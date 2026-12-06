@@ -35,7 +35,7 @@ const used = commands.filter(([, re]) => client.some(line => new RegExp(re).test
 badge("client", "client coverage", `${used.length}/${commands.length} commands`, color(used.length / commands.length))
 for (const [name] of commands) if (!used.some(([n]) => n === name)) console.log(`client command never run: ${name}`)
 
-// A case runs in the cloud when it is a script or a unit test; only a `bar` entry needs the machine.
+// A case runs in the cloud when it is a script or a unit test; an ID with only a `bar` entry needs the machine.
 const cloud = new Set(unitCaseIds()), all = new Set(cloud)
 for (const c of integrationCases()) {
   all.add(c.id)

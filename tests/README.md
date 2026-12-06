@@ -26,8 +26,19 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 An entry in a case file is one of:
 
 - **A script**: `id`, `title` (what it checks), the fake's `state` and the options `start()` in [integration/shell.qml](integration/shell.qml) takes (settings, fake variables, catalog, language, closed), and `run(t)`, the steps and checks. `t` presses keys (`t.key`, `t.type`), clicks (`t.click(t.button("Pause"))`), reads the panel (`t.panel`, `t.vpn`, `t.texts()`), the `nordvpn` calls the fake logged (`t.calls()`) and the saved widget settings (`t.settings`), and checks (`t.check`, `t.eq`). [integration/common.js](integration/common.js) has the steps cases share.
-- **Blocked**: `id` and `blocked`, why the sandbox cannot check it and where it is checked instead (a canvas painting, a look, a known limit).
-- **In the real bar**: `id`, `p` (priority: 1 the panel is broken without it, run before every release; 2 a feature works wrong; 3 a detail of wording or look), `bar` (the state to start from, then the steps) and `expected` (every part of it is checked). Only what the sandbox cannot show: the layer-shell window, real focus, hover and scrolling, the real connection, the terminal the panel opens, the other panels on the bar. A case that changes the connection is run by the maintainer or with them at the machine. One ID can have a script and a bar entry: the script checks the panel's side, the bar entry the real bar's. [Issue 66](https://github.com/imurashka/omarchy-nordvpn/issues/66) moves every bar case a fake can stand in for into the scripts.
+- **In the real bar**: `id`, `p` (priority: 1 the panel is broken without it, run before every release; 2 a feature works wrong; 3 a detail of wording or look), `bar` (the state to start from, then the steps), `expected` (every part of it is checked) and `why` (why the cloud cannot run it). Only what needs the real machine: the layer-shell window and its keyboard focus, the other windows of the real bar, the real tunnel, a reboot. A case that changes the connection is run by the maintainer or with them at the machine. One ID can have a script and a bar entry: the script checks the panel's side, the bar entry the real bar's.
+
+A case that only checks what a `plugin/*.js` module returns is a test in [unit/cases.test.mjs](unit/cases.test.mjs), not a script: node runs it faster, and on every PR. A case that a script cannot check is a bar entry or is not kept; there is no case that is skipped.
+
+The cases left for the real bar (`tests/integration/run.sh --bar` prints them with their steps):
+
+| ID | Why the cloud cannot run it |
+|---|---|
+| KEY-01 | the keyboard focus of the real layer-shell window; the sandbox swaps the shell's `KeyboardPanel` for a plain item |
+| KEY-147 | a click outside the panel is caught by the shell's real `KeyboardPanel` window |
+| SET-26 | auto-connect needs a reboot and the real daemon connecting at startup |
+| BAR-29 | where the panel opens beside a vertical bar is laid out by the real bar's windows on a real monitor |
+| ST-38 (`lt`) | a bug: the three Lithuanian buttons need about 390 px of a 360 px row; once fixed it is a script, as the `ru` one is |
 
 Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh); `not-installed` is the option `installed: false`.
 
@@ -56,4 +67,4 @@ The integration workflow writes the README's badges with [tools/ci/badges.mjs](.
 
 ## A run
 
-A run is recorded as a comment on the ticket or release issue it serves: the commit, the counts `run.sh` prints, then one line per case that did not pass (`KEY-12 fail: ...`), with the bar cases run by hand. Each failure becomes a fix, with its case passing, or an issue.
+CI records every run on `main` in its log. A run of the bar cases by hand is recorded as a comment on the ticket or release issue it serves: the commit, then one line per case that did not pass (`KEY-01 fail: ...`). Each failure becomes a fix, with its case passing, or an issue.

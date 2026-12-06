@@ -143,6 +143,17 @@ var cases = [
     t.check(/^Paused · (14:5\d|15:00) left$/.test(C.hero(t)), "head " + C.hero(t))
     t.eq(C.mainTexts(t), ["Resume now", "Disconnect"], "buttons")
   } },
+  { id: "ACT-44", state: "connected", title: "Every length runs its own pause", run: function(t) {
+    ;["5m", "30m", "1h"].forEach(function(length) {
+      t.clearCalls()
+      press(t, "Pause")
+      lengths(t, length)
+      t.check(C.called(t, "nordvpn pause " + length), length + ": calls " + t.calls())
+      t.check(C.state(t, "paused"), length + ": not paused")
+      press(t, "Resume now")
+      t.check(C.state(t, "connected"), length + ": not resumed")
+    })
+  } },
   { id: "ACT-22", state: "connected", title: "The length picked last is lit next time, and saved", run: function(t) {
     press(t, "Pause")
     lengths(t, "15m")
