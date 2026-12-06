@@ -1,25 +1,37 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.Commons
 import "Geo.js" as Geo
 
-// The map, on a card the color of the rest of the shell's cards.
+// The connection on one card: the map, where you are with pause beside it,
+// and the numbers, on the fill of the rest of the shell's cards.
 Rectangle {
+  id: mapCard
   required property var panel
-  implicitHeight: map.implicitHeight + 2 * panel.metrics.group
+  implicitHeight: body.implicitHeight + 2 * panel.metrics.group
   radius: Style.cornerRadius
-  color: Util.alpha(panel.foreground, 0.04)
+  color: Style.normalFillFor(panel.foreground, panel.accent)
 
-  WorldMap {
-    id: map
+  ColumnLayout {
+    id: body
     anchors.fill: parent
     anchors.margins: panel.metrics.group
-    foreground: panel.foreground
-    accent: panel.vpn.blocked ? panel.urgent : panel.accent
-    fontFamily: panel.fontFamily
-    home: Geo.homeFromZone(panel.vpn.zonePath, panel.vpn.catalog)
-    server: Geo.serverPlace(panel.vpn, panel.pendingTarget)
-    markers: Geo.favoritePlaces(panel.vpn.catalog, panel.favTiles)
-    mode: Geo.mapMode(panel.vpn)
-    live: panel.opened
+    anchors.bottomMargin: panel.metrics.inset
+    spacing: panel.metrics.group
+
+    WorldMap {
+      Layout.fillWidth: true
+      Layout.preferredHeight: implicitHeight
+      foreground: panel.foreground
+      accent: panel.vpn.blocked ? panel.urgent : panel.accent
+      fontFamily: panel.fontFamily
+      home: Geo.homeFromZone(panel.vpn.zonePath, panel.vpn.catalog)
+      server: Geo.serverPlace(panel.vpn, panel.pendingTarget)
+      markers: Geo.favoritePlaces(panel.vpn.catalog, panel.favTiles)
+      mode: Geo.mapMode(panel.vpn)
+      live: panel.opened
+    }
+    PlaceRow { panel: mapCard.panel; Layout.fillWidth: true; visible: panel.ready }
+    StatGrid { panel: mapCard.panel; Layout.fillWidth: true; visible: panel.ready }
   }
 }

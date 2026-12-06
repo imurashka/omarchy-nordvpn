@@ -40,7 +40,7 @@ function rowForKey(key, catalog, favorites) {
   return null
 }
 
-// The favorites, as the tiles above the tabs show them, in the order they
+// The favorites, as their tiles show them, in the order they
 // were starred. Keys whose place left the catalog are skipped.
 function favoriteRows(catalog, favorites) {
   var favs = favorites instanceof Array ? favorites : []
@@ -55,12 +55,11 @@ function favoriteRows(catalog, favorites) {
 // The rows of the Locations list. Headers carry a `label` key the panel
 // translates; every other row is something to connect to.
 //
-// With no query: the recommended server, recent connections that aren't
-// favorites (those are tiles), then every country, the expanded one
-// followed by its cities. With a query: the matches, favorites included;
-// when it matches nothing, the matches of the same keys typed on another
-// keyboard layout (`layouts`, see KeyLayouts.js).
-function locationRows(catalog, query, favorites, recents, expandedCode, layouts) {
+// With no query: the recommended server, then every country, the expanded
+// one followed by its cities. With a query: the matches, favorites
+// included; when it matches nothing, the matches of the same keys typed on
+// another keyboard layout (`layouts`, see KeyLayouts.js).
+function locationRows(catalog, query, favorites, expandedCode, layouts) {
   var favs = favorites instanceof Array ? favorites : []
   var rows = []
   if (String(query || "").trim() !== "") {
@@ -80,19 +79,6 @@ function locationRows(catalog, query, favorites, recents, expandedCode, layouts)
   }
 
   rows.push({ type: "quick", key: "r", target: { kind: "recommended" } })
-
-  var recentRows = []
-  var rec = recents instanceof Array ? recents : []
-  for (var r = 0; r < rec.length && recentRows.length < 3; r++) {
-    if (favs.indexOf(rec[r]) !== -1 || rec[r] === "r") continue
-    var rr = rowForKey(rec[r], catalog, favs)
-    if (rr) { rr.recent = true; recentRows.push(rr) }
-  }
-  if (recentRows.length > 0) {
-    rows.push({ type: "header", label: "recent" })
-    rows = rows.concat(recentRows)
-  }
-
   rows.push({ type: "header", label: "countries", count: catalog.length })
   for (var i = 0; i < catalog.length; i++) {
     var c = catalog[i]
@@ -101,6 +87,42 @@ function locationRows(catalog, query, favorites, recents, expandedCode, layouts)
     if (row.expanded) for (var j = 0; j < c.cities.length; j++) rows.push(cityRow(c, c.cities[j], favs, true))
   }
   return rows
+}
+
+// The recent places as tiles, newest first: the ones that are not
+// favorites (those have a tile already) and not the recommended server.
+function recentRows(catalog, recents, favorites) {
+  var favs = favorites instanceof Array ? favorites : []
+  var rec = recents instanceof Array ? recents : []
+  var out = []
+  for (var r = 0; r < rec.length; r++) {
+    if (favs.indexOf(rec[r]) !== -1 || rec[r] === "r") continue
+    var row = rowForKey(rec[r], catalog, favs)
+    if (row) out.push(row)
+  }
+  return out
+}
+
+// A tile's short text: a country's ISO code (a translated name can be
+// long), a city's name (cities are not translated), a group's short name.
+function tileText(row) {
+  if (!row) return ""
+  if (row.type === "country") return row.target.code || String(row.title || "")
+  if (row.type === "group") return row.short
+  return String(row.title || "")
+}
+
+// How many tiles share one row `width` wide, `gap` apart, each as wide as
+// the others: the most of the first tiles whose widest one (`widths`, what
+// each needs) still fits in an equal share of the row.
+function fitCount(widths, width, gap) {
+  for (var n = widths.length; n > 0; n--) {
+    var share = (width - (n - 1) * gap) / n
+    var widest = 0
+    for (var i = 0; i < n; i++) widest = Math.max(widest, widths[i])
+    if (widest <= share) return n
+  }
+  return 0
 }
 
 function isSelectable(row) {
@@ -153,7 +175,7 @@ function pushRecent(list, key, max) {
 function groupRow(group, favorites) {
   var t = { kind: "group", group: group }
   var key = Catalog.targetKey(t)
-  return { type: "group", key: key, target: t, title: Catalog.groupLabel(group), icon: Catalog.groupIcon(group), favorite: favorites.indexOf(key) !== -1 }
+  return { type: "group", key: key, target: t, title: Catalog.groupLabel(group), short: Catalog.groupShort(group), icon: Catalog.groupIcon(group), favorite: favorites.indexOf(key) !== -1 }
 }
 
 // Is this row the connection? While a connect runs, the row it goes to;

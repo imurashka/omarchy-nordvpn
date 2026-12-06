@@ -32,9 +32,10 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | File | What it holds |
 |---|---|
 | `plugin/Panel.qml` | The bar icon, the page's order, the keys, and the wiring: it applies what `Cursor.js` returns, scrolls and focuses |
-| `plugin/MapCard.qml`, `PlaceRow.qml`, `StatGrid.qml` | The map on its card; the place and the pause chips; the numbers |
-| `plugin/FavoriteGrid.qml`, `FavoriteTile.qml` | The favorites as tiles |
-| `plugin/Tabs.qml` | Locations, Specialty, Settings |
+| `plugin/MapCard.qml`, `PlaceRow.qml`, `StatGrid.qml` | The connection on one card: the map, the place with the pause chips, the numbers |
+| `plugin/TileRow.qml`, `PlaceTile.qml` | A row of favorite or recent tiles, as many as fit, sharing the row equally; one tile. Tiles packed against the left edge at their own width were tried in #34 and the maintainer rejected them: tiles fill the row |
+| `plugin/Pulse.qml` | The connecting pulse every glyph of the connection uses |
+| `plugin/Tabs.qml` | Locations, Specialty, Settings, sharing the row. The kit's `ButtonGroup` (tabs as wide as their text) was tried in #34 and the maintainer rejected it: keep these |
 | `plugin/LocationsView.qml`, `LocationRow.qml` | The Locations tab: the search field and the list |
 | `plugin/SpecialtyView.qml`, `SettingsView.qml`, `Card.qml` | The Specialty and Settings tabs, one card per row |
 | `plugin/ScrollBox.qml`, `ScrollList.qml` | A box and a list that scroll, with their clip off the content's edge |
@@ -43,7 +44,7 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `plugin/Cli.js` | What `nordvpn` prints, parsed; the arguments of every change, checked; the poll interval; what a finished action means |
 | `plugin/Catalog.js` | The server catalog, validated and named in the UI language; targets, their keys and connect arguments; search (English or local name, ISO code, the `UK` alias); server load |
 | `plugin/KeyLayouts.js`, `layout_keys.py` | A query typed on the wrong keyboard layout, retyped on the others; the search tries that only when the query as typed finds nothing. Copied from Omarchy's menu ([omacom/omarchy#21289](https://github.com/omacom/omarchy/pull/21289)): when Omarchy ships it as a shared helper, the plugin moves to it |
-| `plugin/Rows.js` | The rows of the Locations list, the favorite tiles and the Specialty cards; favorites and recents |
+| `plugin/Rows.js` | The rows of the Locations list, the favorite and recent tiles (their text, how many fit) and the Specialty cards; favorites and recents |
 | `plugin/Cursor.js` | The keyboard cursor: which areas the page has, what each key does to the cursor, what Enter, F and Delete act on |
 | `plugin/Labels.js` | What the bar icon and the panel say: the state, the place under the map, the numbers, the option lists, a country's name in the UI language |
 | `plugin/Geo.js` | The map's places, home from the time zone, the arc |

@@ -50,9 +50,8 @@ function clock(seconds, tr) {
   return h > 0 ? tr.num(h) + ":" + two(m) + ":" + two(sec) : tr.num(m) + ":" + two(sec)
 }
 
-// The pause chips, or one resume chip while paused.
-function pauseOptions(paused, tr) {
-  if (paused) return [{ value: "resume", label: tr.t("pause.resume"), icon: "\u{F040C}" }]
+// The pause chips. While paused there are none: the power switch resumes.
+function pauseOptions(tr) {
   return Cli.PAUSES.map(function(v) { return { value: v, label: tr.t("pause." + v) } })
 }
 

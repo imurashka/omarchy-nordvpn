@@ -7,21 +7,42 @@ import { catalog, connectedText, tr, vpn } from "./fixtures.mjs"
 const Rows = load("Rows.js")
 const Catalog = load("Catalog.js")
 
-test("location rows: quick, recents that aren't favorites, countries, expansion", () => {
-  const rows = Rows.locationRows(catalog, "", ["t:DE:Berlin", "c:US"], ["c:LA", "c:US", "r"], "DE")
+test("location rows: quick, countries, expansion", () => {
+  const rows = Rows.locationRows(catalog, "", ["t:DE:Berlin", "c:US"], "DE")
   const types = rows.map(r => r.type + (r.label ? ":" + r.label : ""))
-  assert.deepEqual(types.slice(0, 4), ["quick", "header:recent", "country", "header:countries"])
-  assert.equal(rows[2].target.code, "LA")
-  assert.equal(rows[2].recent, true)
+  assert.deepEqual(types.slice(0, 3), ["quick", "header:countries", "country"])
   const de = rows.findIndex(r => r.type === "country" && r.target.code === "DE")
   assert.equal(rows[de].expanded, true)
   assert.deepEqual(rows.slice(de + 1, de + 4).map(r => r.title), ["Berlin", "Frankfurt", "Hamburg"])
   assert.equal(rows[de + 1].nested, true)
   const us = rows.find(r => r.type === "country" && r.target.code === "US")
   assert.equal(us.favorite, true)
-  // Only the Recent section's rows can be removed from it.
-  const la = rows.find((r, i) => i > 3 && r.type === "country" && r.target.code === "LA")
-  assert.equal(la.recent, undefined)
+})
+
+test("recent tiles: newest first, without favorites, the fastest server or lost places", () => {
+  const tiles = Rows.recentRows(catalog, ["c:LA", "c:US", "r", "c:ZZ", "g:P2P", "t:DE:Berlin"], ["c:US"])
+  assert.deepEqual(tiles.map(t => t.key), ["c:LA", "g:P2P", "t:DE:Berlin"])
+  assert.deepEqual(Rows.recentRows(catalog, null, null), [])
+})
+
+test("a tile's text: the ISO code, the city, the group's short name", () => {
+  const [la, p2p, berlin, double] = Rows.recentRows(catalog, ["c:LA", "g:P2P", "t:DE:Berlin", "g:Double_VPN"], [])
+  assert.equal(Rows.tileText(la), "LA")
+  assert.equal(Rows.tileText(p2p), "P2P")
+  assert.equal(Rows.tileText(berlin), "Berlin")
+  assert.equal(Rows.tileText(double), "Double")
+  // Without the API a country has no code: its name stands in.
+  const names = Catalog.catalogFromNames(["Germany"])
+  assert.equal(Rows.tileText(Rows.favoriteRows(names, ["n:Germany"])[0]), "Germany")
+})
+
+test("as many equal tiles as fit in one row", () => {
+  assert.equal(Rows.fitCount([40, 40, 40], 129, 5), 2)
+  assert.equal(Rows.fitCount([40, 40, 40], 130, 0), 3)
+  assert.equal(Rows.fitCount([200], 130, 5), 0)
+  assert.equal(Rows.fitCount([], 130, 5), 0)
+  // A wide fourth tile would squeeze every share below it.
+  assert.equal(Rows.fitCount([30, 30, 30, 90], 200, 0), 3)
 })
 
 test("favorite tiles keep their order and skip what left the catalog", () => {
@@ -35,7 +56,7 @@ test("without the API, a favorite finds its country by name, not the first one",
 })
 
 test("stepping over headers", () => {
-  const rows = Rows.locationRows(catalog, "", [], ["c:US"], "")
+  const rows = Rows.locationRows(catalog, "", [], "")
   assert.equal(Rows.firstSelectable(rows), 0)
   assert.equal(rows[Rows.stepIndex(rows, 0, 1)].type, "country")
   assert.equal(Rows.stepIndex(rows, 0, -1), 0)
@@ -48,7 +69,7 @@ test("favorites toggle and recents stay short", () => {
 })
 
 test("the current row: the pending one while connecting, else the status", () => {
-  const rows = Rows.locationRows(catalog, "", [], [], "DE")
+  const rows = Rows.locationRows(catalog, "", [], "DE")
   const frankfurt = rows.find(r => r.type === "city" && r.title === "Frankfurt")
   const germany = rows.find(r => r.type === "country" && r.title === "Germany")
   const us = rows.find(r => r.type === "country" && r.title === "United States")
@@ -61,7 +82,7 @@ test("the current row: the pending one while connecting, else the status", () =>
 })
 
 test("a row's glyph, title and subtitle", () => {
-  const rows = Rows.locationRows(catalog, "", [], ["g:P2P"], "US")
+  const rows = Rows.locationRows(catalog, "", [], "US")
   assert.equal(Rows.title(rows[0], tr), "quick.title")
   assert.equal(Rows.subtitle(rows[0], tr), "quick.help")
   assert.equal(Rows.lead(rows[0]), "\u{F140B}")
@@ -70,22 +91,21 @@ test("a row's glyph, title and subtitle", () => {
   assert.equal(Rows.leadIsFlag(us), true)
   const nested = rows.find(r => r.type === "city" && r.title === "Seattle")
   assert.equal(Rows.subtitle(nested, tr), "servers#90|90")
-  const found = Rows.locationRows(catalog, "seattle", [], [], "")[0]
+  const found = Rows.locationRows(catalog, "seattle", [], "")[0]
   assert.equal(Rows.subtitle(found, tr), "United States · servers#90|90")
   assert.equal(Rows.title(rows.find(r => r.label === "countries"), tr), "header.countries#4|4")
-  assert.equal(Rows.title(rows.find(r => r.label === "recent"), tr), "header.recent")
   const group = Rows.groupRow("Double_VPN", ["g:Double_VPN"])
-  assert.deepEqual([group.key, group.title, group.favorite], ["g:Double_VPN", "Double VPN", true])
+  assert.deepEqual([group.key, group.title, group.short, group.favorite], ["g:Double_VPN", "Double VPN", "Double", true])
   assert.equal(Rows.subtitle(group, tr), "")
 })
 
 test("rows show the local name and fall back to the query retyped on another layout", () => {
   const local = Catalog.localize(catalog, c => c.code === "DE" ? "Германия" : c.name)
-  const de = Rows.locationRows(local, "", [], [], "").find(r => r.type === "country" && r.target.code === "DE")
+  const de = Rows.locationRows(local, "", [], "").find(r => r.type === "country" && r.target.code === "DE")
   assert.equal(de.title, "Германия")
   assert.equal(de.target.name, "Germany")
   // us,ru: the keys of "ger" type "пук".
   const layouts = [["g", "e", "r"], ["п", "у", "к"]]
-  assert.equal(Rows.locationRows(local, "пук", [], [], "", null).length, 0)
-  assert.equal(Rows.locationRows(local, "пук", [], [], "", layouts)[0].target.code, "DE")
+  assert.equal(Rows.locationRows(local, "пук", [], "", null).length, 0)
+  assert.equal(Rows.locationRows(local, "пук", [], "", layouts)[0].target.code, "DE")
 })
