@@ -8,7 +8,7 @@ How work leaves a session: the commit, the branch, the PR and the merge.
 
 ## Branches
 
-`<type>/<short-slug>`, the type being the one the commit lands under. Branch off an up-to-date `main` in the main checkout. Once the PR is merged, go back with `git switch main && git pull --ff-only && git branch -d <branch>`. When the main checkout holds changes that are not this session's, or another branch is checked out, make a worktree instead: `git worktree add -b <branch> .claude/worktrees/<slug> origin/main`, and remove it with `git worktree remove` once the PR is merged.
+`<type>/<short-slug>`, the type being the one the commit lands under. Branch off an up-to-date `main` in the main checkout. Once the PR is merged, go back with `git switch main && git pull --ff-only && git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). When the main checkout holds changes that are not this session's, or another branch is checked out, make a worktree instead: `git worktree add -b <branch> .claude/worktrees/<slug> origin/main`, and remove it with `git worktree remove` once the PR is merged.
 
 ## Pull requests
 
