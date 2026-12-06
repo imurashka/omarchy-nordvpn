@@ -270,6 +270,7 @@ var cases = [
     t.check(values.every(function(v) { return v === values[0] }), "heights " + JSON.stringify(heights))
   } },
   { id: "ST-38", state: "connected", language: "ru", title: "Russian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
+  { id: "ST-38", state: "connected", language: "lt", title: "Lithuanian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
   { id: "ST-39", title: "Setup and sign-in states: no caption, no buttons", state: "daemon-down", run: function(t) {
     var bad = []
     ;["daemon-down", "no-access", "signed-out"].forEach(function(s) {
@@ -441,9 +442,4 @@ var cases = [
     t.eq(C.hero(t), "🇵🇱 Warsaw, Poland · " + C.LTR("#282"), "line")
     t.check(C.called(t, "nordvpn settings") && C.called(t, "nordvpn groups") && C.called(t, "nordvpn account"), "not read again: " + JSON.stringify(t.calls()))
   } },
-
-  // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "ST-38", p: 3, bar: "Language `lt`, state `connected`",
-    expected: "`Prisijungti iš naujo`, `Pristabdyti`, `Atsijungti` fit uncut; the row stays full",
-    why: "bug: in lt the three labels need about 390 px in a 360 px row and are cut; it becomes a script like the ru one once fixed, see PR" }
 ]
