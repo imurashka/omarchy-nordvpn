@@ -71,8 +71,10 @@ ShellRoot {
       }
     }
     function switchPanelFrom(panel, direction) { root.switched = direction; return true }
-    function showTooltip() {}
-    function hideTooltip() {}
+    // The text the bar's tooltip would show now ("" when hidden).
+    property string tooltip: ""
+    function showTooltip(item, text) { tooltip = text }
+    function hideTooltip() { tooltip = "" }
   }
 
   Process {
@@ -139,6 +141,7 @@ ShellRoot {
     get vpn() { return root.widget ? root.widget.vpn : null },
     get settings() { return root.settingsNow },
     get switched() { return root.switched },
+    get tooltip() { return fakeBar.tooltip },
     calls: function() { return root.t.sh("cat \"$FAKE_NORDVPN_DIR/calls\" 2>/dev/null").split("\n").filter(function(l) { return l !== "" }) },
     clearCalls: function() { root.t.sh(": >\"$FAKE_NORDVPN_DIR/calls\"") },
     fake: function(args) { return root.t.sh("bash " + JSON.stringify(root.fakeScript) + " " + args) },
@@ -237,6 +240,7 @@ ShellRoot {
   function build(opts) {
     if (widget) { widget.close(); widget.destroy(); widget = null; qt.wait(50) }
     switched = 0
+    fakeBar.tooltip = ""
     var settings = opts.settings !== undefined ? opts.settings : Common.DEFAULT_SETTINGS
     settingsNow = settings
     var component = Qt.createComponent(env("CASES_PANEL_URL", ""))
