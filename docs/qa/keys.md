@@ -84,15 +84,15 @@ Every case runs in the sandbox with QtTest pressing keys, unless it says `bar`. 
 | KEY-92 | 1 | sandbox | KEY-90, then `↓` twice and `Enter` | Connects to the third row |
 | KEY-93 | 1 | sandbox | KEY-90, then `↑` | The cursor goes to the buttons under the map (a search hides the tabs) |
 | KEY-94 | 2 | sandbox | KEY-93, then `Enter` | Presses that button; the search stays |
-| KEY-95 | 1 | sandbox | Type `ger`, `→` on Germany | Germany's cities open; the caret in the field does not move |
-| KEY-96 | 2 | sandbox | Type `germ`, then `←` to move the caret and fix a letter | Decide: `←` and `→` act on the list while a query is typed, so the caret cannot be moved with them. Expected per the README: they close and open cities. `Home`, `End` and the mouse still move the caret |
+| KEY-95 | 1 | sandbox | Type `ger` (the caret at the end), cursor on Germany; `→` | Germany's cities open; the caret stays at the end |
+| KEY-96 | 2 | sandbox | Type `germ`; `←`, `←`; type `x`; then `→` in the middle of the text | `←` moves the caret (no country is open, so there is nothing to close): the text reads `gexrm`. `→` in the middle moves the caret too. Only `→` with the caret at the end opens a country, and `←` on an open country or one of its cities closes it |
 | KEY-97 | 1 | sandbox | Type `ger`; `Esc` | The query clears; the tabs come back; the panel stays open |
 | KEY-98 | 1 | sandbox | KEY-97, then `Esc` again | The panel closes |
 | KEY-99 | 2 | sandbox | Query `ger`; Pause lengths open; `Esc` | The lengths close first; the query stays |
 | KEY-100 | 2 | sandbox | Query `ger`, cursor on Germany; `Ctrl+S` | Germany gets a star |
 | KEY-101 | 2 | sandbox | Query `ger`; `Delete` | Deletes the character after the caret; nothing is removed from the favorites |
 | KEY-102 | 2 | sandbox | Favorites tab, empty field, cursor on a favorite (reached with `↓`); `Delete` | Unstars it (KEY-74 from the field) |
-| KEY-103 | 2 | sandbox | Clear a query with `Esc`, then `Enter` without moving | Decide: today the first row of the tab is connected (the Fastest server on Locations, the first favorite on Favorites). Expected: `Enter` presses what the cursor shows; with no cursor shown, nothing happens |
+| KEY-103 | 2 | sandbox | Clear a query with `Esc`, then `Enter` without moving | Nothing happens: `Enter` acts only on what the cursor shows, and no cursor shows. (With a query typed, the first result has the cursor, and `Enter` connects to it: KEY-91) |
 | KEY-104 | 2 | sandbox | Type a query that finds nothing (`zzz`) | `No place or server by that name`; `Enter` and `↓` do nothing |
 | KEY-105 | 3 | sandbox | Type spaces only | The tabs stay; nothing is searched |
 
@@ -127,7 +127,7 @@ Every case runs in the sandbox with QtTest pressing keys, unless it says `bar`. 
 | KEY-132 | 1 | sandbox | Dialog open; `←` or `→`, then `Enter` on `Cancel` | The dialog closes; nothing runs |
 | KEY-133 | 1 | bar | Dialog open; select `Sign out`, `Enter` | A floating terminal runs `nordvpn logout`; the panel turns to the sign-in card within 3 s of the logout |
 | KEY-134 | 2 | sandbox | Dialog open; close the panel and open it | The dialog is gone |
-| KEY-135 | 2 | sandbox | Open the dialog; `Enter` at once | Decide: the selected button when the dialog opens. Today it is `Sign out`, as in the shell's other confirm dialogs, so `Enter` twice in a row signs out |
+| KEY-135 | 1 | sandbox | Open the dialog; `Enter` at once | `Cancel` is selected when the dialog opens, so `Enter` closes it and nothing runs. `Enter` on Account then `Enter` again must never sign out and drop the VPN |
 
 ## The mouse
 
