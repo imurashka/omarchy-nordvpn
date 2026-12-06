@@ -53,6 +53,7 @@ ScrollBox {
       id: protocolCard
       Layout.fillWidth: true
       title: panel.strings.t("setting.protocol")
+      clickable: false
       hasCursor: settingsBox.cursorOn("protocol")
       onHovered: settingsBox.pointAt("protocol")
       below: Component {
@@ -76,6 +77,7 @@ ScrollBox {
       Layout.fillWidth: true
       title: panel.strings.t("account.title")
       description: panel.vpn.subscription !== "" ? panel.strings.t("account.subscription").arg(panel.vpn.subscription) : panel.strings.t("account.unknown")
+      clickable: false
       hasCursor: settingsBox.cursorOn("account")
       onHovered: settingsBox.pointAt("account")
       trailing: Component {
@@ -86,7 +88,7 @@ ScrollBox {
           fontFamily: panel.fontFamily
           fontSize: Style.font.bodySmall
           bordered: true
-          onClicked: panel.vpn.logout()
+          onClicked: panel.confirmingSignOut = true
         }
       }
     }

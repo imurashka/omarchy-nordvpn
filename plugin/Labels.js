@@ -12,6 +12,15 @@
 var GLOBE = "\u{F01E7}"
 var QUICK = "\u{F140B}"
 
+// %1, %2... in a string, filled with values in one pass, so a value that
+// holds "%2" itself stays as it is (String.arg would fill it again).
+function fill(s, values) {
+  return String(s).replace(/%(\d+)/g, function(m, n) {
+    var v = values[Number(n) - 1]
+    return v === undefined ? m : String(v)
+  })
+}
+
 var PROTOCOLS = [
   { value: "nordlynx", label: "NordLynx" },
   { value: "openvpn_udp", label: "UDP" },

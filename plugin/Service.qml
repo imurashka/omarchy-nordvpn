@@ -112,7 +112,6 @@ Item {
     }
     pendingKey = Catalog.targetKey(target)
     run("connect", Catalog.connectArgs(target))
-    delayedRefresh.restart()
   }
 
   property var _queued: null
@@ -195,15 +194,15 @@ Item {
     stdout: StdioCollector { onStreamFinished: root.zonePath = String(text || "").trim().slice(0, 200) }
   }
 
-  // The load of the server in use, from Nord's public API: when the server
-  // changes, and every minute while the panel is open.
+  // The load of the server in use, from Nord's public API: only while the
+  // panel is open, when it opens, when the server changes and every minute.
   property int serverLoad: -1
   property string _loadName: ""
   property string _loadOut: ""
   readonly property string loadName: connected && Catalog.validServerName(status.server) ? status.server : ""
   onLoadNameChanged: {
     serverLoad = -1
-    fetchLoad()
+    if (panelOpen) fetchLoad()
   }
   onPanelOpenChanged: if (panelOpen) fetchLoad()
 
@@ -256,12 +255,6 @@ Item {
     interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy, root.settings ? root.settings.refreshIntervalSec : undefined)
     repeat: true
     running: root.installed
-    onTriggered: root.refresh()
-  }
-
-  Timer {
-    id: delayedRefresh
-    interval: 400
     onTriggered: root.refresh()
   }
 
