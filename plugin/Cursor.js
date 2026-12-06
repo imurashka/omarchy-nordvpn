@@ -152,13 +152,16 @@ function recentKey(c, page) {
 }
 
 // Up and Down in the search field: the first key puts the cursor on the
-// list's first row, the next ones step through it.
+// list's first row, the next ones step through it, and up from the first
+// row leaves the list as it does outside the field.
 function searchStep(cursor, page, dy) {
   var c = copy(cursor)
   if (!c.active || c.area !== "content") {
     c.active = true
     c.area = "content"
     c.locIndex = Math.max(0, Rows.firstSelectable(page.rows))
+  } else if (dy < 0 && c.locIndex <= Rows.firstSelectable(page.rows)) {
+    return move(c, page, 0, -1)
   } else {
     c.locIndex = Rows.stepIndex(page.rows, c.locIndex, dy)
   }

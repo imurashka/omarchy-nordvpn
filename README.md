@@ -42,7 +42,7 @@ Signed out, the panel offers one tile that runs `nordvpn login` in a floating te
 
 | Where | Keys |
 |---|---|
-| Search field | type to filter, `↑` `↓` move, `Enter` connect, `Ctrl+S` star, `←` `→` close and open a country's cities, `Shift+Delete` drop a recent place, `Esc` clear, then close |
+| Search field | type to filter, `↑` `↓` move (`↑` from the first row leaves the field), `Enter` connect, `Ctrl+S` star, `←` `→` close and open a country's cities, `Shift+Delete` drop a recent place, `Esc` clear, then close |
 | Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities, `Enter` activate, `f` star, `x` or `Delete` drop a recent place, `/` search, `1` `2` `3` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close, `Tab` the next panel on the bar |
 
 ## IPC

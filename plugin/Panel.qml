@@ -216,7 +216,11 @@ Panel {
   function favoriteCursor() { toggleFavorite(Cursor.favoriteKey(cursorState(), cursorPage())) }
 
   // Up, Down or Enter (dy 0) in the search field.
-  function searchStep(dy) { applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy)) }
+  function searchStep(dy) {
+    applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
+    // Up from the list's first row leaves the field for the rest of the page.
+    if (area !== "content" && keyCatcher) keyCatcher.forceActiveFocus()
+  }
 
   // x, Delete or Shift+Delete on a Recent row.
   function forgetCursor() { forgetRecent(Cursor.recentKey(cursorState(), cursorPage())) }

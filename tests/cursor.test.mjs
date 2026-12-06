@@ -141,6 +141,8 @@ test("the search field steps the list, starting at its first row", () => {
   assert.deepEqual([c.area, c.locIndex], ["content", 0])
   c = Cursor.searchStep(c, p, 1)
   assert.notEqual(c.locIndex, 0)
+  c = Cursor.searchStep(Cursor.searchStep(c, p, -1), p, -1)
+  assert.equal(c.area, "tabs")
 })
 
 test("fit: the cursor leaves areas, headers and tiles that went away", () => {
