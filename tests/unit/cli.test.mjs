@@ -97,17 +97,14 @@ test("only known values reach `nordvpn set` and `pause`", () => {
   assert.equal(Cli.pauseArgs("2h"), null)
 })
 
-test("a finished action: its error, its message, what to read again", () => {
+test("a finished action: its error, what to read again", () => {
   const failed = Cli.actionResult(["connect", "de"], 1, "", "\u001b[31mWhoops! Connection failed.\u001b[0m\n")
   assert.equal(failed.error, "Whoops! Connection failed.")
   assert.equal(failed.rereadSettings, false)
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
-  assert.deepEqual(set, { error: "", message: "Protocol is set to 'NordLynx' successfully.", rereadSettings: true, rereadGroups: true })
-  const connected = Cli.actionResult(["set", "protocol", "openvpn_tcp"], 0, "Protocol is set to 'OpenVPN TCP' successfully.\nYou're connected to the VPN. Please reconnect to apply the setting.\n", "")
-  assert.equal(connected.message, "You're connected to the VPN. Please reconnect to apply the setting.")
+  assert.deepEqual(set, { error: "", rereadSettings: true, rereadGroups: true })
   assert.equal(Cli.actionResult(["set", "tray", "on"], 0, "ok", "").rereadGroups, false)
-  assert.equal(Cli.actionResult(["pause", "5m"], 0, "Paused", "").message, "")
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
-  assert.deepEqual([lan.error, lan.message], ["", "LAN discovery is already set to disabled."])
+  assert.equal(lan.error, "")
 })

@@ -119,10 +119,12 @@ function placeName(vpn, tr) {
   return s.city !== "" ? tr.t("cityInCountry", s.city, country) : country
 }
 
-// The line under "NordVPN": a small flag (`lead`) and where you are, or
-// the state. Double VPN's server is "United Kingdom - Netherlands #10" and
-// the status names the exit; the lead shows both flags then.
+// The line under "NordVPN": the last action's error, or a small flag
+// (`lead`) and where you are, or the state. Double VPN's server is "United
+// Kingdom - Netherlands #10" and the status names the exit; the lead shows
+// both flags then.
 function heroLine(vpn, pendingTarget, tr) {
+  if (vpn.lastError) return { via: "", lead: "", text: vpn.lastError }
   var s = vpn.status
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }

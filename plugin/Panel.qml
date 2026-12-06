@@ -475,10 +475,9 @@ Panel {
   // change:
   //
   //   page
-  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, or the state
+  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, the state, or an error
   //     MapCard       the map, and MainAction under it: the buttons of the state
   //     StatsCard     the numbers
-  //     message       an error or what is going on
   //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
   //     sign-in       a card while signed out
   //     SearchBox     one search over places and specialty servers
@@ -578,20 +577,6 @@ Panel {
           HeroBar { panel: root; Layout.fillWidth: true }
           MapCard { panel: root; id: mapCard; Layout.fillWidth: true; visible: vpn.installed }
           StatsCard { panel: root; Layout.fillWidth: true; visible: root.ready }
-
-          Text {
-            Layout.fillWidth: true
-            visible: text !== ""
-            textFormat: Text.PlainText
-            horizontalAlignment: Text.AlignLeft
-            text: vpn.lastError !== "" ? vpn.lastError : vpn.actionStatus
-            color: vpn.lastError !== "" ? root.urgent : root.dim
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.bodySmall
-            wrapMode: Text.WordWrap
-            maximumLineCount: 3
-            elide: Text.ElideRight
-          }
 
           // Not installed, daemon down or no access: one card that runs
           // Omarchy's NordVPN installer in a terminal.

@@ -28,17 +28,13 @@ var cases = [
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
     t.eq(bad, [], "lines")
   } },
-  { id: "SET-03", state: "off", title: "Kill Switch on: the switch follows the settings read again, the line shows for 3.5 s", run: function(t) {
+  { id: "SET-03", state: "off", title: "Kill Switch on: the switch follows the settings read again, and the client's line does not show", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch")
     t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Kill Switch").checked }, 3000), "switch did not follow")
     var calls = t.calls()
     t.check(calls.indexOf("nordvpn settings", calls.indexOf("nordvpn set killswitch on")) !== -1, "settings not read again " + calls)
-    var line = "Kill Switch has been successfully set to 'enabled'."
-    t.check(t.shows(line), "no line")
-    t.wait(2000)
-    t.check(t.shows(line), "line gone before 3.5 s")
-    t.check(t.until(function() { return !t.shows(line) }, 3000), "line still there after 5 s")
+    t.check(!t.shows("Kill Switch has been successfully set to 'enabled'."), "the client's line shows")
   } },
   { id: "SET-04", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on, disconnect: the head, the icon and the map turn urgent", run: function(t) {
     t.click(t.button("Disconnect")); C.state(t, "disconnected")
@@ -159,11 +155,11 @@ var cases = [
     t.check(C.called(t, "nordvpn groups"), "groups not read again")
     t.check(t.shows("TCP") && t.find(function(i) { return i.options !== undefined && i.value === "openvpn_tcp" }), "selected or title")
   } },
-  { id: "SET-32", state: "connected", title: "Connected, switch the protocol: the reconnect line, the head stays, Reconnect applies it", run: function(t) {
+  { id: "SET-32", state: "connected", title: "Connected, switch the protocol: the head stays, Reconnect applies it", run: function(t) {
     open(t); t.clearCalls(); show(t, 7)
     t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
-    t.check(t.until(function() { return t.shows("You're connected to the VPN. Please reconnect to apply the setting.") }, 3000), "no reconnect line: " + t.vpn.actionStatus)
+    t.until(function() { return t.vpn.vpnSettings.protocol === "openvpn_tcp" }, 3000)
     t.eq([t.vpn.connectionState, C.hero(t)], ["connected", "🇵🇱 Warsaw, Poland · " + C.LTR("#282")], "state, head")
     t.clearCalls(); t.click(t.button("Reconnect"))
     t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())

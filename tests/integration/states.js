@@ -331,20 +331,13 @@ var cases = [
     t.eq(shown, [], "shows the numbers")
   } },
 
-  // The message line
-  { id: "ST-60", state: "off", vars: ["CONNECT_FAIL=Something broke: the server said no."], title: "A failed connect shows its first line in the urgent color", run: function(t) {
+  // An error
+  { id: "ST-60", state: "off", vars: ["CONNECT_FAIL=Something broke: the server said no."], title: "A failed connect shows its first line in the head, in the urgent color", run: function(t) {
     C.clickRow(t, "Germany")
     t.until(function() { return t.vpn.lastError !== "" }, 4000)
+    t.eq(C.hero(t), "Something broke: the server said no.", "head")
     var line = t.find(function(i) { return i.text === "Something broke: the server said no." && i.visible })
-    t.check(line && C.sameColor(line.color, t.panel.urgent) && line.maximumLineCount === 3, "message line")
-  } },
-  { id: "ST-61", state: "off", title: "A setting's line shows dim, then goes", run: function(t) {
-    C.setView(t, "settings")
-    t.panel.activateSetting("killswitch")
-    t.until(function() { return t.vpn.actionStatus !== "" }, 3000)
-    var line = t.find(function(i) { return i.text === t.vpn.actionStatus && i.visible && i.maximumLineCount === 3 })
-    t.check(line && C.sameColor(line.color, t.panel.dim), "not dim: " + t.vpn.actionStatus)
-    t.check(t.until(function() { return t.vpn.actionStatus === "" }, 5000), "stays")
+    t.check(line && C.sameColor(line.color, t.panel.urgent), "not urgent")
   } },
   { id: "ST-62", state: "off", vars: ["CONNECT_FAIL=The specified server does not exist."], title: "An old error does not survive closing the panel", run: function(t) {
     C.clickRow(t, "Germany")

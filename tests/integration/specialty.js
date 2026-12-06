@@ -155,11 +155,10 @@ var cases = [
     C.state(t, "connected")
     t.check(C.hero(t).indexOf("🇬🇧 › 🇳🇱 Amsterdam, Netherlands · " + C.LTR("#10")) !== -1, "head " + C.hero(t))
   } },
-  { id: "SPC-26", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN"], recent: [] }, title: "Double VPN favorite on NordWhisper: the client's error, Not protected", run: function(t) {
+  { id: "SPC-26", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN"], recent: [] }, title: "Double VPN favorite on NordWhisper: the client's error in the head", run: function(t) {
     C.clickRow(t, "Double VPN")
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    t.check(t.shows("The specified server is not available at the moment or does not support your connection settings."), "error " + t.vpn.lastError)
-    t.check(C.state(t, "disconnected") && C.hero(t) === "Not protected", "head " + C.hero(t))
+    t.check(C.state(t, "disconnected") && C.hero(t) === "The specified server is not available at the moment or does not support your connection settings.", "head " + C.hero(t))
   } },
   { id: "SPC-27", state: "off", title: "A Double VPN server connected from a terminal: both flags, the card not current", run: function(t) {
     open(t)
@@ -183,12 +182,11 @@ var cases = [
     C.state(t, "connected")
     t.check(t.until(function() { return card(t, "Obfuscated").current }, 2000), "not current")
   } },
-  { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text, back to off, nothing pulsing", run: function(t) {
+  { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text in the head, back to off, nothing pulsing", run: function(t) {
     open(t); t.click(card(t, "Dedicated IP"))
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    t.check(t.shows("You don’t have a dedicated IP subscription."), "error " + t.vpn.lastError)
     t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
-    t.eq([C.hero(t), t.findAll(function(i) { return i.pulsing === true && i.visible }).length], ["Not protected", 0], "head, pulsing")
+    t.eq([C.hero(t).indexOf("You don’t have a dedicated IP subscription.") === 0, t.findAll(function(i) { return i.pulsing === true && i.visible }).length], [true, 0], "head, pulsing")
   } },
   { id: "SPC-34", state: "off", title: "Standard VPN Servers: connects, the card current with no Group line", run: function(t) {
     open(t); t.clearCalls(); clickCard(t, "Standard VPN Servers")

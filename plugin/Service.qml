@@ -41,7 +41,7 @@ Item {
   property string _landingKey: ""
   // The status while last connected: the place a pause left, for the map and Resume.
   property var lastConnected: null
-  property string actionStatus: ""
+  // The first line of the last failed action; the panel's head shows it.
   property string lastError: ""
 
   readonly property string connectionState: status.state
@@ -104,7 +104,6 @@ Item {
     if (!args || actionProcess.running) return false
     action = kind
     _actionArgs = args
-    actionStatus = ""
     lastError = ""
     _actionOut = ""
     _actionErr = ""
@@ -213,11 +212,6 @@ Item {
     // A cancelled connect is no error and no place to remember.
     lastError = canceled ? "" : result.error
     if (kind === "connect" && (canceled || result.error !== "")) pendingKey = ""
-    // A connect speaks for itself in the hero; a setting says what it did.
-    if (result.message !== "") {
-      actionStatus = result.message
-      actionStatusTimer.restart()
-    }
     if (kind === "connect" && !canceled) {
       if (exitCode === 0) _landingKey = pendingKey
       connectedTarget(pendingKey, exitCode === 0)
@@ -363,12 +357,6 @@ Item {
     repeat: true
     running: true
     onTriggered: root.refresh()
-  }
-
-  Timer {
-    id: actionStatusTimer
-    interval: 3500
-    onTriggered: root.actionStatus = ""
   }
 
   // A connect can hang on a network that is coming and going; give up on it
