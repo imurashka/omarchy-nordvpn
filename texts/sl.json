@@ -62,10 +62,10 @@
 
   "specialty.help": "Strežniki za poseben namen. Kateri so prikazani, je odvisno od protokola.",
   "group.Dedicated_IP": "Lasten naslov za strani, ki blokirajo skupne",
+  "group.Dedicated_Server": "Strežnik samo zate, z NordLynx",
   "group.Double_VPN": "Prek dveh strežnikov v dveh državah",
   "group.Onion_Over_VPN": "VPN in nato omrežje Tor, za strani .onion",
-  "group.P2P": "Strežniki za torrente in izmenjavo datotek",
-  "group.Obfuscated_Servers": "Skrije sam VPN v omrežjih, ki blokirajo VPN",
+  "group.Obfuscated": "Skrije sam VPN v omrežjih, ki blokirajo VPN",
   "group.Standard_VPN_Servers": "Običajni strežniki, najhitrejši za vsak dan",
 
   "setting.killswitch": "Kill Switch",

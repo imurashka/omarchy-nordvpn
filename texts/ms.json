@@ -62,10 +62,10 @@
 
   "specialty.help": "Pelayan untuk tujuan tertentu. Yang dipaparkan bergantung pada protokol.",
   "group.Dedicated_IP": "Alamat anda sendiri, untuk laman yang menyekat alamat kongsi",
+  "group.Dedicated_Server": "Pelayan untuk anda seorang, dengan NordLynx",
   "group.Double_VPN": "Melalui dua pelayan di dua negara",
   "group.Onion_Over_VPN": "VPN, kemudian rangkaian Tor, untuk laman .onion",
-  "group.P2P": "Pelayan untuk torrent dan perkongsian fail",
-  "group.Obfuscated_Servers": "Sembunyikan VPN itu sendiri, pada rangkaian yang menyekat VPN",
+  "group.Obfuscated": "Sembunyikan VPN itu sendiri, pada rangkaian yang menyekat VPN",
   "group.Standard_VPN_Servers": "Pelayan biasa, paling pantas untuk setiap hari",
 
   "setting.killswitch": "Kill Switch",

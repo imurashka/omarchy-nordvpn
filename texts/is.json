@@ -62,10 +62,10 @@
 
   "specialty.help": "Þjónar í ákveðnum tilgangi. Hverjir birtast fer eftir samskiptareglunni.",
   "group.Dedicated_IP": "Þitt eigið vistfang, fyrir síður sem loka á sameiginleg",
+  "group.Dedicated_Server": "Þjónn bara fyrir þig, með NordLynx",
   "group.Double_VPN": "Í gegnum tvo þjóna í tveimur löndum",
   "group.Onion_Over_VPN": "VPN og síðan Tor-netið, fyrir .onion-síður",
-  "group.P2P": "Þjónar fyrir torrent og skráadeilingu",
-  "group.Obfuscated_Servers": "Fela sjálft VPN-ið á netum sem loka á VPN",
+  "group.Obfuscated": "Fela sjálft VPN-ið á netum sem loka á VPN",
   "group.Standard_VPN_Servers": "Venjulegir þjónar, hraðastir til daglegra nota",
 
   "setting.killswitch": "Kill Switch",

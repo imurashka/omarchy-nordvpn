@@ -84,7 +84,9 @@ test("auto-connect says where it goes", () => {
   const on = Cli.parseSettings("Protocol: NordLynx\nAuto-connect: enabled\nAuto-connect country: Germany\n")
   assert.equal(Labels.autoConnectText(on, last, tr), "setting.autoconnect.to|Germany")
   const fastest = Cli.parseSettings("Protocol: NordLynx\nAuto-connect: enabled\n")
-  assert.equal(Labels.autoConnectText(fastest, last, tr), "setting.autoconnect.fastest")
+  assert.equal(Labels.autoConnectText(fastest, last, tr), "")
+  assert.equal(Labels.autoConnectText(fastest, last, tr, { kind: "recommended" }), "setting.autoconnect.fastest")
+  assert.equal(Labels.autoConnectText(fastest, last, tr, { kind: "country", code: "PL", name: "Poland" }), "setting.autoconnect.to|Poland")
   assert.equal(Labels.autoConnectText(Cli.parseSettings(""), last, tr), "setting.autoconnect.off|cityInCountry|Berlin|Germany")
 })
 

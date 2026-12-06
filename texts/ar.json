@@ -62,10 +62,10 @@
 
   "specialty.help": "خوادم لغرض محدد. ما يظهر منها يعتمد على البروتوكول.",
   "group.Dedicated_IP": "عنوان خاص بك، للمواقع التي تحظر العناوين المشتركة",
+  "group.Dedicated_Server": "خادم لك وحدك، عبر NordLynx",
   "group.Double_VPN": "عبر خادمين في دولتين",
   "group.Onion_Over_VPN": "الـ VPN ثم شبكة Tor، لمواقع .onion",
-  "group.P2P": "خوادم للتورنت ومشاركة الملفات",
-  "group.Obfuscated_Servers": "تخفي الـ VPN نفسه في الشبكات التي تحظره",
+  "group.Obfuscated": "تخفي الـ VPN نفسه في الشبكات التي تحظره",
   "group.Standard_VPN_Servers": "خوادم عادية، الأسرع للاستخدام اليومي",
 
   "setting.killswitch": "Kill Switch",

@@ -62,10 +62,10 @@
 
   "specialty.help": "Seva kwa kazi maalum. Zinazoonekana hutegemea itifaki.",
   "group.Dedicated_IP": "Anwani yako mwenyewe, kwa tovuti zinazozuia za pamoja",
+  "group.Dedicated_Server": "Seva yako peke yako, kwa NordLynx",
   "group.Double_VPN": "Kupitia seva mbili katika nchi mbili",
   "group.Onion_Over_VPN": "VPN, kisha mtandao wa Tor, kwa tovuti za .onion",
-  "group.P2P": "Seva za torrent na kushiriki faili",
-  "group.Obfuscated_Servers": "Ficha VPN yenyewe, kwenye mitandao inayozuia VPN",
+  "group.Obfuscated": "Ficha VPN yenyewe, kwenye mitandao inayozuia VPN",
   "group.Standard_VPN_Servers": "Seva za kawaida, zenye kasi zaidi kwa kila siku",
 
   "setting.killswitch": "Kill Switch",

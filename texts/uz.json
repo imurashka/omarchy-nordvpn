@@ -62,10 +62,10 @@
 
   "specialty.help": "Maxsus vazifali serverlar. Roʻyxat protokolga bogʻliq.",
   "group.Dedicated_IP": "Shaxsiy manzil: umumiy manzillarni bloklaydigan saytlar uchun",
+  "group.Dedicated_Server": "Faqat siz uchun server, NordLynx bilan",
   "group.Double_VPN": "Ikki mamlakatdagi ikki server orqali",
   "group.Onion_Over_VPN": "Avval VPN, keyin Tor tarmogʻi: .onion saytlar uchun",
-  "group.P2P": "Torrentlar va fayl almashish uchun serverlar",
-  "group.Obfuscated_Servers": "VPN bloklanadigan tarmoqlarda VPN ni yashiradi",
+  "group.Obfuscated": "VPN bloklanadigan tarmoqlarda VPN ni yashiradi",
   "group.Standard_VPN_Servers": "Oddiy serverlar, har kuni uchun eng tezi",
 
   "setting.killswitch": "Kill Switch",

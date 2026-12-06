@@ -62,10 +62,10 @@
 
   "specialty.help": "Freastalaithe chun críche ar leith. Braitheann an liosta ar an bprótacal.",
   "group.Dedicated_IP": "Do sheoladh féin, do shuíomhanna a chuireann bac ar sheoltaí comhroinnte",
+  "group.Dedicated_Server": "Freastalaí duit féin amháin, le NordLynx",
   "group.Double_VPN": "Trí dhá fhreastalaí i dhá thír",
   "group.Onion_Over_VPN": "An VPN, ansin líonra Tor, do shuíomhanna .onion",
-  "group.P2P": "Freastalaithe do thorrents agus do chomhroinnt comhad",
-  "group.Obfuscated_Servers": "Folaigh an VPN féin, ar líonraí a chuireann bac ar VPNanna",
+  "group.Obfuscated": "Folaigh an VPN féin, ar líonraí a chuireann bac ar VPNanna",
   "group.Standard_VPN_Servers": "Gnáthfhreastalaithe, na cinn is tapúla don ghnáthlá",
 
   "setting.killswitch": "Kill Switch",

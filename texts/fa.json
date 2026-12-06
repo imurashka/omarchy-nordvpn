@@ -62,10 +62,10 @@
 
   "specialty.help": "سرورهایی برای یک کار خاص. فهرست به پروتکل بستگی دارد.",
   "group.Dedicated_IP": "آدرس اختصاصی، برای سایت‌هایی که آدرس مشترک را مسدود می‌کنند",
+  "group.Dedicated_Server": "سروری فقط برای شما، با NordLynx",
   "group.Double_VPN": "از طریق دو سرور در دو کشور",
   "group.Onion_Over_VPN": "اول VPN، بعد شبکهٔ Tor، برای سایت‌های .onion",
-  "group.P2P": "سرورهایی برای تورنت و اشتراک فایل",
-  "group.Obfuscated_Servers": "پنهان کردن خود VPN، در شبکه‌هایی که VPN را مسدود می‌کنند",
+  "group.Obfuscated": "پنهان کردن خود VPN، در شبکه‌هایی که VPN را مسدود می‌کنند",
   "group.Standard_VPN_Servers": "سرورهای معمولی، سریع‌ترین برای هر روز",
 
   "setting.killswitch": "Kill Switch",

@@ -62,10 +62,10 @@
 
   "specialty.help": "විශේෂ අරමුණු සඳහා සේවාදායක. පෙන්වන ඒවා ප්‍රොටෝකෝලය මත රඳා පවතී.",
   "group.Dedicated_IP": "ඔබේම ලිපිනය, බෙදාගත් ඒවා අවහිර කරන අඩවි සඳහා",
+  "group.Dedicated_Server": "ඔබට පමණක් සේවාදායකයක්, NordLynx සමඟ",
   "group.Double_VPN": "රටවල් දෙකක සේවාදායක දෙකක් හරහා",
   "group.Onion_Over_VPN": "VPN, පසුව Tor ජාලය, .onion අඩවි සඳහා",
-  "group.P2P": "ටොරන්ට් සහ ගොනු බෙදාගැනීම සඳහා සේවාදායක",
-  "group.Obfuscated_Servers": "VPN අවහිර කරන ජාලවල VPN එකම සඟවයි",
+  "group.Obfuscated": "VPN අවහිර කරන ජාලවල VPN එකම සඟවයි",
   "group.Standard_VPN_Servers": "සාමාන්‍ය සේවාදායක, දිනපතා භාවිතයට වේගවත්ම",
 
   "setting.killswitch": "Kill Switch",

@@ -62,10 +62,10 @@
 
   "specialty.help": "Belirli işler için sunucular. Görünenler protokole bağlıdır.",
   "group.Dedicated_IP": "Ortak adresleri engelleyen siteler için size özel adres",
+  "group.Dedicated_Server": "Yalnızca size ait sunucu, NordLynx ile",
   "group.Double_VPN": "İki ülkede iki sunucu üzerinden",
   "group.Onion_Over_VPN": "Önce VPN, sonra Tor ağı: .onion siteleri için",
-  "group.P2P": "Torrent ve dosya paylaşımı için sunucular",
-  "group.Obfuscated_Servers": "VPN'leri engelleyen ağlarda VPN'i gizler",
+  "group.Obfuscated": "VPN'leri engelleyen ağlarda VPN'i gizler",
   "group.Standard_VPN_Servers": "Sıradan sunucular, her gün için en hızlısı",
 
   "setting.killswitch": "Kill Switch",

@@ -62,10 +62,10 @@
 
   "specialty.help": "용도별 서버입니다. 표시되는 서버는 프로토콜에 따라 다릅니다.",
   "group.Dedicated_IP": "공유 주소를 차단하는 사이트를 위한 나만의 주소",
+  "group.Dedicated_Server": "나만 쓰는 서버 (NordLynx)",
   "group.Double_VPN": "두 국가의 서버 두 곳을 거쳐 연결",
   "group.Onion_Over_VPN": "VPN 다음 Tor 네트워크로, .onion 사이트용",
-  "group.P2P": "토렌트와 파일 공유용 서버",
-  "group.Obfuscated_Servers": "VPN을 차단하는 네트워크에서 VPN 사용을 숨김",
+  "group.Obfuscated": "VPN을 차단하는 네트워크에서 VPN 사용을 숨김",
   "group.Standard_VPN_Servers": "일상용 일반 서버, 가장 빠름",
 
   "setting.killswitch": "Kill Switch",

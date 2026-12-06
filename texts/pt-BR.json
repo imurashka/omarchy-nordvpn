@@ -62,10 +62,10 @@
 
   "specialty.help": "Servidores para um fim. Quais aparecem depende do protocolo.",
   "group.Dedicated_IP": "Seu próprio endereço, para sites que bloqueiam os compartilhados",
+  "group.Dedicated_Server": "Um servidor só seu, com NordLynx",
   "group.Double_VPN": "Por dois servidores em dois países",
   "group.Onion_Over_VPN": "A VPN e depois a rede Tor, para sites .onion",
-  "group.P2P": "Servidores para torrents e compartilhamento de arquivos",
-  "group.Obfuscated_Servers": "Oculta a própria VPN em redes que bloqueiam VPNs",
+  "group.Obfuscated": "Oculta a própria VPN em redes que bloqueiam VPNs",
   "group.Standard_VPN_Servers": "Servidores comuns, os mais rápidos para o dia a dia",
 
   "setting.killswitch": "Kill Switch",

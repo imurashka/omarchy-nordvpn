@@ -62,10 +62,10 @@
 
   "specialty.help": "Célzott szerverek. Hogy melyek látszanak, a protokolltól függ.",
   "group.Dedicated_IP": "Saját cím olyan oldalakhoz, amelyek tiltják a közöseket",
+  "group.Dedicated_Server": "Csak a tiéd szerver, NordLynxszel",
   "group.Double_VPN": "Két szerveren át, két országban",
   "group.Onion_Over_VPN": "Előbb a VPN, aztán a Tor hálózat, .onion oldalakhoz",
-  "group.P2P": "Szerverek torrenthez és fájlmegosztáshoz",
-  "group.Obfuscated_Servers": "Magát a VPN-t rejtik el, ahol tiltják a VPN-t",
+  "group.Obfuscated": "Magát a VPN-t rejtik el, ahol tiltják a VPN-t",
   "group.Standard_VPN_Servers": "Átlagos szerverek, a leggyorsabbak mindennapra",
 
   "setting.killswitch": "Kill Switch",

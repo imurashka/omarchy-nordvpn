@@ -62,10 +62,10 @@
 
   "specialty.help": "खास काम के सर्वर। कौन-से दिखेंगे, यह प्रोटोकॉल पर निर्भर है।",
   "group.Dedicated_IP": "आपका अपना पता, उन साइटों के लिए जो साझा पते रोकती हैं",
+  "group.Dedicated_Server": "सिर्फ़ आपके लिए एक सर्वर, NordLynx पर",
   "group.Double_VPN": "दो देशों के दो सर्वरों से होकर",
   "group.Onion_Over_VPN": "पहले VPN, फिर Tor नेटवर्क, .onion साइटों के लिए",
-  "group.P2P": "टोरेंट और फ़ाइल शेयरिंग के सर्वर",
-  "group.Obfuscated_Servers": "VPN को ही छिपाएँ, उन नेटवर्क पर जो VPN रोकते हैं",
+  "group.Obfuscated": "VPN को ही छिपाएँ, उन नेटवर्क पर जो VPN रोकते हैं",
   "group.Standard_VPN_Servers": "सामान्य सर्वर, रोज़ के लिए सबसे तेज़",
 
   "setting.killswitch": "Kill Switch",

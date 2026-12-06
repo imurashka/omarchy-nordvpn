@@ -62,10 +62,10 @@
 
   "specialty.help": "Servere pentru un anumit scop. Lista depinde de protocol.",
   "group.Dedicated_IP": "Adresa ta proprie, pentru site-uri care le blochează pe cele comune",
+  "group.Dedicated_Server": "Un server doar pentru tine, cu NordLynx",
   "group.Double_VPN": "Prin două servere din două țări",
   "group.Onion_Over_VPN": "VPN-ul, apoi rețeaua Tor, pentru site-uri .onion",
-  "group.P2P": "Servere pentru torrente și partajare de fișiere",
-  "group.Obfuscated_Servers": "Ascund chiar VPN-ul, în rețele care blochează VPN-uri",
+  "group.Obfuscated": "Ascund chiar VPN-ul, în rețele care blochează VPN-uri",
   "group.Standard_VPN_Servers": "Servere obișnuite, cele mai rapide pentru fiecare zi",
 
   "setting.killswitch": "Kill Switch",

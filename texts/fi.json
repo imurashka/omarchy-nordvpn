@@ -62,10 +62,10 @@
 
   "specialty.help": "Palvelimia eri tarkoituksiin. Valikoima riippuu protokollasta.",
   "group.Dedicated_IP": "Oma osoite sivuille, jotka estävät jaetut",
+  "group.Dedicated_Server": "Vain sinun palvelimesi, NordLynxillä",
   "group.Double_VPN": "Kahden palvelimen kautta kahdessa maassa",
   "group.Onion_Over_VPN": "Ensin VPN, sitten Tor-verkko, .onion-sivuille",
-  "group.P2P": "Palvelimet torrenteille ja tiedostojen jakoon",
-  "group.Obfuscated_Servers": "Piilottaa itse VPN:n verkoissa, jotka estävät VPN:t",
+  "group.Obfuscated": "Piilottaa itse VPN:n verkoissa, jotka estävät VPN:t",
   "group.Standard_VPN_Servers": "Tavalliset palvelimet, nopeimmat joka päivään",
 
   "setting.killswitch": "Kill Switch",

@@ -62,10 +62,10 @@
 
   "specialty.help": "Servere til et formål. Hvilke der vises, afhænger af protokollen.",
   "group.Dedicated_IP": "Din egen adresse til sider, der blokerer delte",
+  "group.Dedicated_Server": "En server kun til dig, med NordLynx",
   "group.Double_VPN": "Gennem to servere i to lande",
   "group.Onion_Over_VPN": "VPN og derefter Tor-netværket, til .onion-sider",
-  "group.P2P": "Servere til torrents og fildeling",
-  "group.Obfuscated_Servers": "Skjul selve VPN'en på netværk, der blokerer VPN",
+  "group.Obfuscated": "Skjul selve VPN'en på netværk, der blokerer VPN",
   "group.Standard_VPN_Servers": "Almindelige servere, de hurtigste til hverdag",
 
   "setting.killswitch": "Kill Switch",

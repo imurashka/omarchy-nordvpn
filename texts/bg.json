@@ -62,10 +62,10 @@
 
   "specialty.help": "Сървъри за конкретна цел. Кои се показват зависи от протокола.",
   "group.Dedicated_IP": "Твой собствен адрес за сайтове, които блокират общите",
+  "group.Dedicated_Server": "Сървър само за теб, с NordLynx",
   "group.Double_VPN": "През два сървъра в две държави",
   "group.Onion_Over_VPN": "VPN, после мрежата Tor, за сайтове .onion",
-  "group.P2P": "Сървъри за торенти и споделяне на файлове",
-  "group.Obfuscated_Servers": "Скриват самия VPN в мрежи, които блокират VPN",
+  "group.Obfuscated": "Скриват самия VPN в мрежи, които блокират VPN",
   "group.Standard_VPN_Servers": "Обикновени сървъри, най-бързите за всеки ден",
 
   "setting.killswitch": "Kill Switch",

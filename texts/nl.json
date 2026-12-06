@@ -62,10 +62,10 @@
 
   "specialty.help": "Servers voor een doel. Welke je ziet, hangt af van het protocol.",
   "group.Dedicated_IP": "Je eigen adres, voor sites die gedeelde adressen blokkeren",
+  "group.Dedicated_Server": "Een server alleen voor jou, met NordLynx",
   "group.Double_VPN": "Via twee servers in twee landen",
   "group.Onion_Over_VPN": "Eerst de VPN, dan het Tor-netwerk, voor .onion-sites",
-  "group.P2P": "Servers voor torrents en het delen van bestanden",
-  "group.Obfuscated_Servers": "Verbergt de VPN zelf, op netwerken die VPN's blokkeren",
+  "group.Obfuscated": "Verbergt de VPN zelf, op netwerken die VPN's blokkeren",
   "group.Standard_VPN_Servers": "Gewone servers, de snelste voor elke dag",
 
   "setting.killswitch": "Kill Switch",

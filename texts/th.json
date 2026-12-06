@@ -62,10 +62,10 @@
 
   "specialty.help": "เซิร์ฟเวอร์สำหรับงานเฉพาะ รายการขึ้นอยู่กับโปรโตคอล",
   "group.Dedicated_IP": "ที่อยู่ของคุณเอง สำหรับเว็บที่บล็อกที่อยู่ที่ใช้ร่วมกัน",
+  "group.Dedicated_Server": "เซิร์ฟเวอร์สำหรับคุณคนเดียว ผ่าน NordLynx",
   "group.Double_VPN": "ผ่านสองเซิร์ฟเวอร์ในสองประเทศ",
   "group.Onion_Over_VPN": "VPN แล้วต่อด้วยเครือข่าย Tor สำหรับเว็บ .onion",
-  "group.P2P": "เซิร์ฟเวอร์สำหรับทอร์เรนต์และแชร์ไฟล์",
-  "group.Obfuscated_Servers": "ซ่อนตัว VPN ในเครือข่ายที่บล็อก VPN",
+  "group.Obfuscated": "ซ่อนตัว VPN ในเครือข่ายที่บล็อก VPN",
   "group.Standard_VPN_Servers": "เซิร์ฟเวอร์ทั่วไป เร็วที่สุดสำหรับใช้ทุกวัน",
 
   "setting.killswitch": "Kill Switch",

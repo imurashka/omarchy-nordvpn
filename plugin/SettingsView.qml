@@ -32,7 +32,7 @@ ScrollBox {
         // The panel's keyboard cursor stands in for Tab focus.
         activeFocusOnTab: false
         label: panel.strings.t("setting." + modelData)
-        description: modelData === "autoconnect" ? Labels.autoConnectText(panel.vpn.vpnSettings, panel.lastTarget, panel.tr) : panel.strings.t("setting." + modelData + ".help")
+        description: modelData === "autoconnect" ? Labels.autoConnectText(panel.vpn.vpnSettings, panel.lastTarget, panel.tr, panel.autoConnectTarget) : panel.strings.t("setting." + modelData + ".help")
         checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
         hasCursor: settingsBox.cursorOn(modelData)
         foreground: panel.foreground

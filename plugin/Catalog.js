@@ -152,10 +152,10 @@ function groupLabel(group) {
 }
 
 // A group's name on a one-line tile.
+// The groups nordvpn 6.1.1 lists (research #55); Obfuscated is short already.
 var GROUP_SHORT = {
-  Double_VPN: "Double", Onion_Over_VPN: "Onion", Obfuscated_Servers: "Obfuscated", Standard_VPN_Servers: "Standard",
-  Dedicated_IP: "Dedicated IP", Dedicated_Server: "Dedicated", The_Americas: "Americas", Asia_Pacific: "Asia Pacific",
-  Africa_The_Middle_East_And_India: "Africa, ME, India"
+  Double_VPN: "Double", Onion_Over_VPN: "Onion", Standard_VPN_Servers: "Standard",
+  Dedicated_IP: "Dedicated IP", Dedicated_Server: "Dedicated"
 }
 
 function groupShort(group) {
@@ -166,7 +166,6 @@ function groupIcon(group) {
   var g = String(group || "").toLowerCase()
   if (g.indexOf("double") !== -1) return "\u{F0D3C}"
   if (g.indexOf("onion") !== -1) return "\u{F05F9}"
-  if (g.indexOf("p2p") !== -1) return "\u{F04E1}"
   if (g.indexOf("obfuscated") !== -1) return "\u{F0BC4}"
   if (g.indexOf("dedicated_ip") !== -1) return "\u{F0A60}"
   if (g.indexOf("dedicated") !== -1) return "\u{F048D}"

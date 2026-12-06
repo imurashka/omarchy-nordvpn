@@ -62,10 +62,10 @@
 
   "specialty.help": "Serveriai konkrečiam tikslui. Kurie rodomi, priklauso nuo protokolo.",
   "group.Dedicated_IP": "Jūsų atskiras adresas svetainėms, kurios blokuoja bendrus",
+  "group.Dedicated_Server": "Tik jūsų serveris, su NordLynx",
   "group.Double_VPN": "Per du serverius dviejose šalyse",
   "group.Onion_Over_VPN": "VPN, o po jo Tor tinklas, .onion svetainėms",
-  "group.P2P": "Serveriai torrentams ir failų mainams",
-  "group.Obfuscated_Servers": "Slepia patį VPN tinkluose, kurie blokuoja VPN",
+  "group.Obfuscated": "Slepia patį VPN tinkluose, kurie blokuoja VPN",
   "group.Standard_VPN_Servers": "Įprasti serveriai, greičiausi kasdienai",
 
   "setting.killswitch": "Kill Switch",

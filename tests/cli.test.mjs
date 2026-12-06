@@ -106,4 +106,6 @@ test("a finished action: its error, its message, what to read again", () => {
   assert.deepEqual(set, { error: "", message: "Protocol is set to 'NordLynx' successfully.", rereadSettings: true, rereadGroups: true })
   assert.equal(Cli.actionResult(["set", "tray", "on"], 0, "ok", "").rereadGroups, false)
   assert.equal(Cli.actionResult(["pause", "5m"], 0, "Paused", "").message, "")
+  const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
+  assert.deepEqual([lan.error, lan.message], ["", "LAN discovery is already set to disabled."])
 })

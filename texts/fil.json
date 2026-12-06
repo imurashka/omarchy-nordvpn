@@ -62,10 +62,10 @@
 
   "specialty.help": "Mga server para sa isang layunin. Depende sa protocol kung alin ang lalabas.",
   "group.Dedicated_IP": "Sariling address, para sa mga site na nagba-block ng shared",
+  "group.Dedicated_Server": "Server na para sa iyo lang, sa NordLynx",
   "group.Double_VPN": "Dumadaan sa dalawang server sa dalawang bansa",
   "group.Onion_Over_VPN": "Ang VPN, saka ang Tor network, para sa mga .onion site",
-  "group.P2P": "Mga server para sa torrent at pagbabahagi ng file",
-  "group.Obfuscated_Servers": "Itinatago ang VPN mismo, sa mga network na nagba-block ng VPN",
+  "group.Obfuscated": "Itinatago ang VPN mismo, sa mga network na nagba-block ng VPN",
   "group.Standard_VPN_Servers": "Karaniwang server, pinakamabilis para sa araw-araw",
 
   "setting.killswitch": "Kill Switch",

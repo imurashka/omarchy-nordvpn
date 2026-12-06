@@ -62,10 +62,10 @@
 
   "specialty.help": "Serverid kindlaks otstarbeks. Valik sõltub protokollist.",
   "group.Dedicated_IP": "Sinu oma aadress saitidele, mis jagatuid blokeerivad",
+  "group.Dedicated_Server": "Ainult sinu server, NordLynxiga",
   "group.Double_VPN": "Läbi kahe serveri kahes riigis",
   "group.Onion_Over_VPN": "VPN, siis Tor-võrk, .onion saitide jaoks",
-  "group.P2P": "Serverid torrentite ja failijagamise jaoks",
-  "group.Obfuscated_Servers": "Peidab VPN-i ennast võrkudes, mis VPN-e blokeerivad",
+  "group.Obfuscated": "Peidab VPN-i ennast võrkudes, mis VPN-e blokeerivad",
   "group.Standard_VPN_Servers": "Tavalised serverid, kiireimad igapäevaseks",
 
   "setting.killswitch": "Kill Switch",
