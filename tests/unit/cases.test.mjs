@@ -78,6 +78,19 @@ test("BAR-41: the manifest describes the panel as it is", () => {
   assert.doesNotMatch(m.barWidget.description, gone)
 })
 
+test("BAR-40: the bar's settings name the widget and the interval the panel polls at", () => {
+  const m = JSON.parse(read("manifest.json"))
+  assert.equal(m.barWidget.displayName, "NordVPN")
+  const [s] = m.barWidget.schema
+  assert.equal(s.key, "refreshIntervalSec")
+  assert.equal(m.barWidget.defaults.refreshIntervalSec, s.defaultValue)
+  // Closed and idle, the panel polls at the setting, clamped to the schema's bounds.
+  assert.equal(Cli.pollInterval(false, false, undefined), s.defaultValue * 1000)
+  assert.equal(Cli.pollInterval(false, false, s.min - 1), s.min * 1000)
+  assert.equal(Cli.pollInterval(false, false, s.max + 1), s.max * 1000)
+  assert.match(read("plugin/Service.qml"), /pollInterval\([^)]*settings\.refreshIntervalSec/)
+})
+
 test("BAR-42: README and GLOSSARY name no part the panel no longer has", () => {
   assert.doesNotMatch(read("README.md"), gone)
   assert.doesNotMatch(read("GLOSSARY.md"), gone)
