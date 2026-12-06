@@ -62,10 +62,10 @@
 
   "specialty.help": "Server untuk tujuan tertentu. Yang tampil tergantung protokol.",
   "group.Dedicated_IP": "Alamat milik Anda sendiri, untuk situs yang memblokir alamat bersama",
+  "group.Dedicated_Server": "Server khusus untuk Anda, dengan NordLynx",
   "group.Double_VPN": "Melalui dua server di dua negara",
   "group.Onion_Over_VPN": "VPN, lalu jaringan Tor, untuk situs .onion",
-  "group.P2P": "Server untuk torrent dan berbagi file",
-  "group.Obfuscated_Servers": "Menyamarkan VPN di jaringan yang memblokir VPN",
+  "group.Obfuscated": "Menyamarkan VPN di jaringan yang memblokir VPN",
   "group.Standard_VPN_Servers": "Server biasa, tercepat untuk sehari-hari",
 
   "setting.killswitch": "Kill Switch",

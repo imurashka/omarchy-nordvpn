@@ -62,10 +62,10 @@
 
   "specialty.help": "特定用途的伺服器。顯示哪些取決於通訊協定。",
   "group.Dedicated_IP": "專屬位址，用於封鎖共用位址的網站",
+  "group.Dedicated_Server": "專屬伺服器（NordLynx）",
   "group.Double_VPN": "經過兩個國家的兩台伺服器",
   "group.Onion_Over_VPN": "先 VPN，再經 Tor 網路，用於 .onion 網站",
-  "group.P2P": "用於 torrent 與檔案分享的伺服器",
-  "group.Obfuscated_Servers": "在封鎖 VPN 的網路上隱藏 VPN 本身",
+  "group.Obfuscated": "在封鎖 VPN 的網路上隱藏 VPN 本身",
   "group.Standard_VPN_Servers": "一般伺服器，日常使用最快",
 
   "setting.killswitch": "Kill Switch",

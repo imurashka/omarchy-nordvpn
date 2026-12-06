@@ -211,7 +211,9 @@ function pauseArgs(duration) {
 // the error to show, the line a change printed, and whether settings and
 // groups need reading again (the groups follow the protocol).
 function actionResult(args, exitCode, out, err) {
-  var failed = exitCode !== 0
+  // "LAN discovery is already set to ..." exits 1 in 6.1.1; the setting is
+  // what was asked, so it is no failure.
+  var failed = exitCode !== 0 && !(args[0] === "set" && /is already set to/i.test(stripAnsi(out + " " + err)))
   var isSet = args[0] === "set"
   return {
     error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore

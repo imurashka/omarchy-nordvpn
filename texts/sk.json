@@ -62,10 +62,10 @@
 
   "specialty.help": "Servery na konkrétny účel. Ponuka závisí od protokolu.",
   "group.Dedicated_IP": "Vlastná adresa pre weby, ktoré blokujú zdieľané",
+  "group.Dedicated_Server": "Server len pre teba, cez NordLynx",
   "group.Double_VPN": "Cez dva servery v dvoch krajinách",
   "group.Onion_Over_VPN": "VPN a potom sieť Tor, pre weby .onion",
-  "group.P2P": "Servery na torrenty a zdieľanie súborov",
-  "group.Obfuscated_Servers": "Skryjú samotnú VPN v sieťach, ktoré VPN blokujú",
+  "group.Obfuscated": "Skryjú samotnú VPN v sieťach, ktoré VPN blokujú",
   "group.Standard_VPN_Servers": "Bežné servery, najrýchlejšie na každý deň",
 
   "setting.killswitch": "Kill Switch",

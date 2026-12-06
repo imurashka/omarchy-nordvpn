@@ -62,10 +62,10 @@
 
   "specialty.help": "Διακομιστές για ειδική χρήση. Οι διαθέσιμοι εξαρτώνται από το πρωτόκολλο.",
   "group.Dedicated_IP": "Δική σου διεύθυνση, για sites που μπλοκάρουν τις κοινές",
+  "group.Dedicated_Server": "Ένας server μόνο για σένα, με NordLynx",
   "group.Double_VPN": "Μέσω δύο διακομιστών σε δύο χώρες",
   "group.Onion_Over_VPN": "Το VPN και μετά το δίκτυο Tor, για sites .onion",
-  "group.P2P": "Διακομιστές για torrent και κοινή χρήση αρχείων",
-  "group.Obfuscated_Servers": "Κρύβουν το ίδιο το VPN, σε δίκτυα που μπλοκάρουν VPN",
+  "group.Obfuscated": "Κρύβουν το ίδιο το VPN, σε δίκτυα που μπλοκάρουν VPN",
   "group.Standard_VPN_Servers": "Συνηθισμένοι διακομιστές, οι πιο γρήγοροι για κάθε μέρα",
 
   "setting.killswitch": "Kill Switch",

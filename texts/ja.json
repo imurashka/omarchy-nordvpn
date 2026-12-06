@@ -62,10 +62,10 @@
 
   "specialty.help": "目的別のサーバーです。表示されるものはプロトコルによって変わります。",
   "group.Dedicated_IP": "専用のアドレス。共有アドレスをブロックするサイト向け",
+  "group.Dedicated_Server": "あなた専用のサーバー（NordLynx）",
   "group.Double_VPN": "2 か国の 2 台のサーバーを経由",
   "group.Onion_Over_VPN": "VPN の後に Tor ネットワーク。.onion サイト向け",
-  "group.P2P": "トレントやファイル共有向けのサーバー",
-  "group.Obfuscated_Servers": "VPN をブロックするネットワークで VPN 自体を隠す",
+  "group.Obfuscated": "VPN をブロックするネットワークで VPN 自体を隠す",
   "group.Standard_VPN_Servers": "通常のサーバー。普段使いに最速",
 
   "setting.killswitch": "Kill Switch",

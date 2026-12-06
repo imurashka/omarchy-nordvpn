@@ -62,10 +62,10 @@
 
   "specialty.help": "বিশেষ কাজের সার্ভার। কোনগুলো দেখাবে তা প্রোটোকলের ওপর নির্ভর করে।",
   "group.Dedicated_IP": "আপনার নিজস্ব ঠিকানা, যেসব সাইট শেয়ার করা ঠিকানা আটকায় তাদের জন্য",
+  "group.Dedicated_Server": "শুধু আপনার জন্য একটি সার্ভার, NordLynx-এ",
   "group.Double_VPN": "দুই দেশের দুটি সার্ভারের মধ্য দিয়ে",
   "group.Onion_Over_VPN": "প্রথমে VPN, তারপর Tor নেটওয়ার্ক, .onion সাইটের জন্য",
-  "group.P2P": "টরেন্ট ও ফাইল শেয়ারের জন্য সার্ভার",
-  "group.Obfuscated_Servers": "VPN-কেই লুকায়, যেসব নেটওয়ার্ক VPN আটকায় সেখানে",
+  "group.Obfuscated": "VPN-কেই লুকায়, যেসব নেটওয়ার্ক VPN আটকায় সেখানে",
   "group.Standard_VPN_Servers": "সাধারণ সার্ভার, প্রতিদিনের জন্য দ্রুততম",
 
   "setting.killswitch": "Kill Switch",

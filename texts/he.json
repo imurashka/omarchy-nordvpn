@@ -62,10 +62,10 @@
 
   "specialty.help": "שרתים למטרה מסוימת. אילו מהם מוצגים תלוי בפרוטוקול.",
   "group.Dedicated_IP": "כתובת משלכם, לאתרים שחוסמים כתובות משותפות",
+  "group.Dedicated_Server": "שרת רק בשבילכם, עם NordLynx",
   "group.Double_VPN": "דרך שני שרתים בשתי מדינות",
   "group.Onion_Over_VPN": "ה-VPN ואחריו רשת Tor, לאתרי .onion",
-  "group.P2P": "שרתים לטורנטים ולשיתוף קבצים",
-  "group.Obfuscated_Servers": "הסתרת ה-VPN עצמו, ברשתות שחוסמות VPN",
+  "group.Obfuscated": "הסתרת ה-VPN עצמו, ברשתות שחוסמות VPN",
   "group.Standard_VPN_Servers": "שרתים רגילים, המהירים ביותר לשימוש יומיומי",
 
   "setting.killswitch": "Kill Switch",

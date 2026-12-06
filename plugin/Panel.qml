@@ -105,6 +105,8 @@ Panel {
   readonly property var areas: Cursor.areas(vpn, searching)
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
+  // The target the panel last turned auto-connect on with, or null.
+  readonly property var autoConnectTarget: Catalog.targetFromKey(String(setting("autoConnectTarget", "")), vpn.catalog)
   readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
 
   // One layout in every state: only the words, glyphs and values change.
@@ -181,7 +183,12 @@ Panel {
   function activateSetting(id) {
     if (id === "protocol") vpn.setProtocol(protocols[protocolIndex].value)
     else if (id === "account") confirmingSignOut = true
-    else if (id === "autoconnect") vpn.setAutoConnect(!vpn.vpnSettings.autoConnect, root.lastTarget)
+    else if (id === "autoconnect") {
+      var on = !vpn.vpnSettings.autoConnect
+      // Remembered, since the client never prints the target (Labels.autoConnectText).
+      saveSettings({ autoConnectTarget: on ? Catalog.targetKey(root.lastTarget) : "" })
+      vpn.setAutoConnect(on, root.lastTarget)
+    }
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
 

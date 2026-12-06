@@ -62,10 +62,10 @@
 
   "specialty.help": "Máy chủ cho mục đích riêng. Danh sách tùy theo giao thức.",
   "group.Dedicated_IP": "Địa chỉ riêng, cho các trang chặn địa chỉ dùng chung",
+  "group.Dedicated_Server": "Máy chủ chỉ dành cho bạn, qua NordLynx",
   "group.Double_VPN": "Qua hai máy chủ ở hai quốc gia",
   "group.Onion_Over_VPN": "VPN, rồi mạng Tor, cho các trang .onion",
-  "group.P2P": "Máy chủ cho torrent và chia sẻ tệp",
-  "group.Obfuscated_Servers": "Ẩn chính VPN, trên các mạng chặn VPN",
+  "group.Obfuscated": "Ẩn chính VPN, trên các mạng chặn VPN",
   "group.Standard_VPN_Servers": "Máy chủ thường, nhanh nhất cho hằng ngày",
 
   "setting.killswitch": "Kill Switch",

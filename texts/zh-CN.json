@@ -62,10 +62,10 @@
 
   "specialty.help": "用于特定用途的服务器。显示哪些取决于协议。",
   "group.Dedicated_IP": "你专属的地址，用于屏蔽共享地址的网站",
+  "group.Dedicated_Server": "你专属的服务器（NordLynx）",
   "group.Double_VPN": "经过两个国家的两台服务器",
   "group.Onion_Over_VPN": "先经 VPN，再经 Tor 网络，用于 .onion 网站",
-  "group.P2P": "用于种子下载和文件共享的服务器",
-  "group.Obfuscated_Servers": "隐藏 VPN 本身，用于屏蔽 VPN 的网络",
+  "group.Obfuscated": "隐藏 VPN 本身，用于屏蔽 VPN 的网络",
   "group.Standard_VPN_Servers": "普通服务器，日常使用最快",
 
   "setting.killswitch": "Kill Switch",

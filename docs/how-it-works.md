@@ -15,7 +15,7 @@ For contributors: where the panel's data comes from, how it stays safe, and whic
 
 The CLI names a country with underscores and drops apostrophes (`Lao_Peoples_Democratic_Republic`), and lowercases what it is given, so the API's names work as connect arguments after `tagName()`.
 
-Favorites, recent places, the last place used and the pause length picked last are saved in the widget's entry in `~/.config/omarchy/shell.json` (`favorites`, `recent`, `lastTarget`, `pauseLast`).
+Favorites, recent places, the last place used and the pause length picked last are saved in the widget's entry in `~/.config/omarchy/shell.json` (`favorites`, `recent`, `lastTarget`, `pauseLast`, and `autoConnectTarget`, the place auto-connect was turned on with, since the client never prints it).
 
 ## Safety
 
