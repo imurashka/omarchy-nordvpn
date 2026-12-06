@@ -380,9 +380,8 @@ Panel {
   //
   //   page
   //     hero          the state and the power switch
-  //     MapCard       the world map
-  //     PlaceRow      where you are, and pause
-  //     StatGrid      the connection's numbers, or the switches that matter
+  //     MapCard       the connection on one card: the map, PlaceRow (where
+  //                   you are, and pause) and StatGrid (the numbers)
   //     message       an error or what is going on
   //     setup         a tile while NordVPN cannot work: not installed, daemon down, no access
   //     sign-in       a tile while signed out
@@ -512,8 +511,6 @@ Panel {
           }
 
           MapCard { panel: root; Layout.fillWidth: true; visible: vpn.installed }
-          PlaceRow { panel: root; Layout.fillWidth: true; visible: root.ready }
-          StatGrid { panel: root; Layout.fillWidth: true; visible: root.ready }
 
           Text {
             Layout.fillWidth: true

@@ -29,7 +29,7 @@ RowLayout {
       text: String(panel.place.title)
       color: panel.foreground
       font.family: panel.fontFamily
-      font.pixelSize: Style.font.displayLarge
+      font.pixelSize: Style.font.display
       font.bold: true
       // "Amsterdam" beside the pause chips shrinks to fit before it elides.
       fontSizeMode: Text.HorizontalFit
