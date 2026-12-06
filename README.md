@@ -46,7 +46,7 @@ Signed out, the panel offers one card that runs `nordvpn login` in a floating te
 | Where | Keys |
 |---|---|
 | Search field | type to search, `↑` `↓` move (`↑` from the first row leaves the field), `Enter` press what the cursor is on (nothing when no cursor shows), `Ctrl+S` star, `Delete` (field empty) remove from Favorites, `→` open a country's cities with the caret at the end of the query, `←` close them on an open country or its cities (elsewhere both move the caret), `Esc` close the pause lengths, clear, then close |
-| Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities or walk the buttons, `Enter` activate, `f` star, `x` or `Delete` remove from Favorites (unstar a favorite, drop a recent place), `/` search, `1` `2` `3` `4` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close the pause lengths, then the panel, `Tab` the next panel on the bar |
+| Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities, walk the buttons or pick the protocol, `Enter` activate, `f` star, `x` or `Delete` remove from Favorites (unstar a favorite, drop a recent place), `/` search, `1` `2` `3` `4` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close the pause lengths, then the panel, `Tab` the next panel on the bar |
 
 ## IPC
 
