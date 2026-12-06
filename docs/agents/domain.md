@@ -19,8 +19,9 @@ If a file is not there, go on without it. The `/domain-modeling` skill creates `
 │   ├── adr/
 │   │   └── 0001-<decision>.md
 │   └── agents/
-├── Panel.qml
-└── Model.js
+└── plugin/
+    ├── Panel.qml
+    └── Model.js
 ```
 
 ## Use the glossary's vocabulary
