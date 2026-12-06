@@ -39,7 +39,7 @@ The three lists of places. A row is the fastest server, a country, a city or a s
 | LOC-05 | 1 | sandbox | Each country row | Flag, name, `N servers · N cities` (the city part only with more than one city); a chevron only with more than one city |
 | LOC-06 | 2 | sandbox | `header.countries` and `servers` with 1 | `1 country`, `1 server`, `1 city`: the singular form |
 | LOC-07 | 1 | sandbox, bar | Click `Fastest server` | Connects to the fastest server (`nordvpn connect`) |
-| LOC-08 | 2 | sandbox | Connected through Quick connect | `Fastest server` is not marked current (the connection is shown as its country). Clicking it connects again, it does not disconnect |
+| LOC-08 | 1 | sandbox | Connected through Quick connect (or `Fastest server`, or Reconnect after it) | `Fastest server` is current, like any other row the connection went through; the country it landed in is current too. A click on `Fastest server` disconnects. After a connect from a terminal the panel cannot tell how the connection was made: `Fastest server` stays current while the last place used is the fastest server. Known limit |
 | LOC-09 | 1 | sandbox | Connected to Warsaw, Poland; open Poland | Both Poland and Warsaw are current |
 | LOC-10 | 1 | sandbox | Connected to Warsaw; click Kraków under Poland | Connects to Kraków (`nordvpn connect Poland Krakow` or the name the CLI takes); does not disconnect |
 | LOC-11 | 1 | sandbox | Connected to Warsaw; click Poland | Disconnects (the country row is current) |

@@ -38,6 +38,10 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **Reconnect** goes to the last place while it is still the connection (the fastest server stays the fastest server); after a connect from a terminal, to the place `nordvpn status` names (`Catalog.reconnectTarget`).
 - **The caption over the buttons** (your IP, or what is going on) stays until the maintainer has used the panel for a while.
 - **Favorites rows** open a country's cities as in Locations; `Delete` or `x` takes a place out (a city under a country is not one). The tiles' right click went with the tiles.
+- **The search field's arrows**: `→` opens a country's cities only with the caret at the end of the query, and `←` closes them only on an open country or its cities; otherwise both move the caret, so a typo can be fixed.
+- **Enter acts on what the cursor shows**, and on nothing when no cursor shows (after `Esc` clears a query). With a query typed, the first result has the cursor.
+- **Sign out asks with `Cancel` selected**, unlike the shell's other confirm dialogs: `Enter` on Account, then `Enter` again, must never sign out and drop the VPN.
+- **`Fastest server` is current** while the connection went through it (Quick connect, the row, or Reconnect after them), as any other row, and a click on it disconnects. The panel knows that only from the last place used, so after a connect from a terminal it can be wrong.
 - **Key hints** leave out `←→ cities`: the chevron on a country says it opens. The keys still work.
 - **Arabic, Persian and Urdu** make the panel a little taller: their font's lines are taller. That is fine.
 
