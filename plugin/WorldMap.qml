@@ -44,6 +44,11 @@ Item {
   readonly property var serverPoint: pointFor(server)
   readonly property var homePoint: pointFor(home)
   readonly property bool hasArc: Geo.hasArc(homePoint, serverPoint, step)
+  // What the canvases draw, so the regression cases can read it.
+  readonly property bool arcShown: hasArc && mode !== "off"
+  readonly property bool serverShown: serverPoint !== null && mode !== "off"
+  readonly property bool animating: motion.running
+  readonly property bool mirrored: LayoutMirroring.enabled
 
   onWidthChanged: dots.requestPaint()
   onHeightChanged: dots.requestPaint()
@@ -59,6 +64,7 @@ Item {
   onPhaseChanged: overlay.requestPaint()
 
   NumberAnimation on phase {
+    id: motion
     running: root.live && root.mode !== "paused" && !Style.reduceMotion
     from: 0
     to: 1
@@ -121,7 +127,7 @@ Item {
       }
 
       // The arc.
-      if (root.hasArc && root.mode !== "off") {
+      if (root.arcShown) {
         var end = root.mode === "connecting" ? p : 1
         var steps = 48
         ctx.beginPath()
@@ -166,7 +172,7 @@ Item {
       }
 
       // The server: a dot, and a ring that pulses outward while connected.
-      if (root.serverPoint && root.mode !== "off") {
+      if (root.serverShown) {
         pt = root.serverPoint
         var dot = Math.max(2.8, s * 0.65)
         if (root.mode === "on") {

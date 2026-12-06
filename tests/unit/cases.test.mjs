@@ -5,11 +5,12 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { load } from "./load.mjs"
-import { catalog, withCoords } from "./fixtures.mjs"
+import { catalog, withCoords, tr, vpn } from "./fixtures.mjs"
 
 const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
 const Geo = load("Geo.js")
+const Labels = load("Labels.js")
 const read = file => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
 
 test("LOC-20: a city with spaces connects as United_States New_York", () => {
@@ -51,6 +52,26 @@ test("DATA-40: home from the time zone link", () => {
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Europe/Warsaw", withCoords).city, "Warsaw")
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/posix/Europe/Warsaw", withCoords).city, "Warsaw")
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Poland", withCoords).code, "PL")
+})
+
+test("ST-10: paused without a Pause time left line reads Paused", () => {
+  assert.equal(Labels.heroLine(vpn("Status: Paused\n"), null, tr).text, "state.paused")
+})
+
+// The catalog the sandbox uses, a saved answer of the NordVPN API.
+const saved = Catalog.parseCatalog(read("tools/look-panel/countries.json"))
+
+test("MAP-07: an old one-word time zone puts home on the country's city with the most servers", () => {
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Poland", saved).city, "Warsaw")
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Poland", withCoords).city, "Warsaw")
+})
+
+test("MAP-08: UTC or a city Nord has no server in: no home, the server alone, no arc", () => {
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/UTC", saved), null)
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/America/Adak", saved), null)
+  const server = Geo.pointFor(Geo.placeOf(saved, "Netherlands", "Amsterdam"), 360, 130, 74, -56)
+  assert.ok(server)
+  assert.equal(Geo.hasArc(null, server, 4), false)
 })
 
 test("DATA-61: the email of `nordvpn account` is never kept", () => {
