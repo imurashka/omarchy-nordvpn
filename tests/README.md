@@ -54,15 +54,14 @@ Unless a case says otherwise, it starts with the panel just opened, English, Nor
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c 'tools/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
-The integration workflow writes the README's badges with [tools/ci/badges.mjs](../tools/ci/badges.mjs) to the branch `badges`, and shields.io reads them from there:
+The integration workflow writes the README's badges and its card of numbers with [tools/ci/badges.mjs](../tools/ci/badges.mjs), and its pictures with [tools/ci/pictures.sh](../tools/ci/pictures.sh) (three panels rendered by `tools/look-panel.sh`, and the card as a PNG), to the branch `badges`; the README and shields.io read them from there. The card shows the unit tests, the integration tests, the code coverage, and the share of the rows of the README's "NordVPN features" table the plugin does (a `partial` row counts half). The badges:
 
 | Badge | Counted as |
 |---|---|
-| unit tests | the tests of `node --test tests/` that pass, of all |
-| integration tests | the cases of `run.sh` that pass, of all that ran |
-| cases in CI | the case IDs with a script or a test in [unit/cases.test.mjs](unit/cases.test.mjs), of all case IDs, the ones only in the real bar included; 100% is the goal |
-| JS coverage | the line coverage of `plugin/*.js` by the unit tests (`--experimental-test-coverage`); QML is not measured |
-| client coverage | the commands of [integration/client.txt](integration/client.txt) the run made the fake log, of all the plugin can run; the job's log names the ones never run |
+| version | the `version` of `manifest.json` |
+| unit | the tests of `node --test tests/`: how many, green when all pass, else how many fail |
+| integration | the cases of `run.sh`: how many, green when all pass, else how many fail |
+| coverage | the line coverage of `plugin/*.js` by the unit tests (`--experimental-test-coverage`); QML is not measured |
 
 ## A run
 

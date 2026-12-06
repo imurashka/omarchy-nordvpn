@@ -17,12 +17,6 @@ export function integrationCases() {
   return all
 }
 
-// The IDs of the cases in tests/unit/cases.test.mjs.
-export function unitCaseIds() {
-  const src = readFileSync(new URL("../unit/cases.test.mjs", dir), "utf8")
-  return [...src.matchAll(/^test\("([A-Z0-9]+-\d+):/gm)].map(m => m[1])
-}
-
 if (process.argv[2] === "bar") {
   const only = process.argv.slice(3)
   const picked = integrationCases().filter(c => c.bar && (only.length === 0 || only.some(o => c.id === o || (o.endsWith("-") && c.id.startsWith(o)))))

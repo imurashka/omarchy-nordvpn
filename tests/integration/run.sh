@@ -13,8 +13,6 @@
 # Prints one line per case (pass, or fail with what was wrong), then the
 # counts. Exits 1 when a case failed.
 # --bar prints the cases done by hand in the real bar instead, as a list.
-# With CASES_CLIENT_LOG set, every `nordvpn` call of the run is added to that
-# file (the client coverage of tests/README.md).
 
 set -uo pipefail
 
@@ -25,7 +23,6 @@ if [[ ${1:-} == --bar ]]; then
   exec node "$repo/tests/integration/cases.mjs" bar "$@"
 fi
 
-[[ -n ${CASES_CLIENT_LOG:-} ]] && export FAKE_NORDVPN_LOG=$CASES_CLIENT_LOG
 only="$*"
 jobs=${CASES_JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
 
