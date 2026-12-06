@@ -13,7 +13,7 @@
 # Kingdom to Netherlands #10), off, connecting, paused, signed-out,
 # daemon-down, no-access, blocked (off with Kill Switch on).
 # Variables a case may set after the preset:
-#   CONNECT_SECONDS  how long a connect takes (default 1)
+#   CONNECT_SECONDS  how long a connect takes (default 0.2 s)
 #   CONNECT_FAIL     the error a connect prints, exit 1
 #   GROUPS_FAIL      1: `groups` exits 1
 #   COUNTRIES_FAIL   1: `countries` exits 1
@@ -25,6 +25,8 @@
 #   STATUS_HANG      1: `status` hangs
 #   SET_SECONDS      how long a `set` takes (default at once)
 
+# A SIGINT before a connect starts cancels nothing and changes nothing.
+trap 'exit 0' INT
 dir=${FAKE_NORDVPN_DIR:?FAKE_NORDVPN_DIR is not set}
 state_file=$dir/state
 
@@ -33,7 +35,7 @@ defaults() {
   LAST_SERVER="" LAST_HOST="" LAST_COUNTRY="" LAST_CITY="" LAST_GROUP="" CONNECTED_AT=0
   PROTOCOL=nordlynx KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=disabled NOTIFY=disabled TRAY=disabled
   LOGIN=yes PROBLEM="" SUBSCRIPTION="Active until Aug 14, 2027"
-  CONNECT_SECONDS=1 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS=""
+  CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS=""
 }
 
 save() {
@@ -99,17 +101,16 @@ connect() {
   fi
   # The client refuses a place it cannot reach before it starts connecting.
   if [[ -n $fail ]]; then
-    sleep 0.3
     echo "$fail"
     exit 1
   fi
-  local before
+  local before name=${found%%|*}
   before=$(cat "$state_file")
+  # SIGINT cancels, as the CLI does: the state goes back to what it was.
+  trap 'printf "%s\n" "$before" >"$state_file"; echo "Connection to $name canceled."; exit 0' INT
   STATUS=connecting PAUSE_END=0
   save
-  local name=${found%%|*}
   echo "Connecting to $name"
-  trap 'printf "%s\n" "$before" >"$state_file"; echo "Connection to $name canceled."; exit 0' INT
   sleep "$CONNECT_SECONDS" & wait $!
   trap - INT
   load

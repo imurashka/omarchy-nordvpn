@@ -82,3 +82,7 @@ function sameColor(a, b) {
 function subtitle(t, row) { return Rows.subtitle(row, t.panel.tr) }
 function title(t, row) { return Rows.title(row, t.panel.tr) }
 function lead(t, row) { return Rows.lead(row) }
+
+// Waits until the fake's connect has started (its status says Connecting),
+// so a cancel reaches a connect that is under way.
+function connectStarted(t) { return t.until(function() { return t.vpn.connectionState === "connecting" }, 2500) }

@@ -24,21 +24,19 @@ var cases = [
     t.eq(t.settings.lastTarget, "r", "lastTarget")
     t.check(t.settings.recent.indexOf("r") === -1, "recent lists r")
   } },
-  { id: "ACT-03", state: "off", vars: ["CONNECT_SECONDS=6"], title: "Cancel stops a connect at once", run: function(t) {
+  { id: "ACT-03", state: "off", vars: ["CONNECT_SECONDS=3"], title: "Cancel stops a connect at once", run: function(t) {
     press(t, "Quick connect")
-    t.until(function() { return t.vpn.connecting }, 1500)
-    t.wait(300)
+    C.connectStarted(t)
     press(t, "Cancel")
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" && !t.vpn.connecting }, 2500), "still " + t.vpn.connectionState + (t.vpn.connecting ? " connecting" : ""))
-    t.wait(5000)
+    t.wait(3200)
     t.eq(t.vpn.connectionState, "disconnected", "state once the connect would have ended")
   } },
   { id: "ACT-04", state: "off", vars: ["CONNECT_SECONDS=6"], title: "No red error after a cancel", run: function(t) {
     press(t, "Quick connect")
-    t.until(function() { return t.vpn.connecting }, 1500)
-    t.wait(300)
+    C.connectStarted(t)
     press(t, "Cancel")
-    t.wait(2500)
+    t.wait(800)
     t.eq(t.vpn.lastError, "", "error")
   } },
   { id: "ACT-05", state: "connected", title: "Disconnect", run: function(t) {
@@ -219,8 +217,7 @@ var cases = [
   } },
   { id: "ACT-41", state: "off", vars: ["CONNECT_SECONDS=3"], title: "A click on Sweden while Germany connects", run: function(t) {
     C.clickRow(t, "Germany")
-    t.until(function() { return t.vpn.connecting }, 1500)
-    t.wait(300)
+    C.connectStarted(t)
     C.clickRow(t, "Sweden")
     t.check(t.until(function() { return t.vpn.connected && t.vpn.status.country === "Sweden" }, 4500), "ended on " + t.vpn.status.country + " " + t.vpn.connectionState)
     t.wait(300)
