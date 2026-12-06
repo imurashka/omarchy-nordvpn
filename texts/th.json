@@ -37,6 +37,7 @@
 
   "header.countries": { "other": "%1 ประเทศ" },
   "header.recent": "ล่าสุด",
+  "favorites.empty": "ติดดาวสถานที่ หรือเชื่อมต่อกับที่นั้น แล้วจะแสดงที่นี่",
   "header.specialty": "เซิร์ฟเวอร์เฉพาะทาง",
   "header.places": "ประเทศและเมือง",
   "tab.favorites": "รายการโปรด",

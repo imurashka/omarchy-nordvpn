@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "nchi %1", "other": "nchi %1" },
   "header.recent": "Za hivi karibuni",
+  "favorites.empty": "Weka nyota kwenye mahali, au unganisha nalo, na litaonekana hapa",
   "header.specialty": "Seva maalum",
   "header.places": "Nchi na miji",
   "tab.favorites": "Vipendwa",

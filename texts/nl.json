@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 land", "other": "%1 landen" },
   "header.recent": "Recent",
+  "favorites.empty": "Geef een plek een ster, of maak er verbinding mee, en hij verschijnt hier",
   "header.specialty": "Speciale servers",
   "header.places": "Landen en steden",
   "tab.favorites": "Favorieten",

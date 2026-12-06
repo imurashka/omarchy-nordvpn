@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 krajina", "few": "%1 krajiny", "other": "%1 krajín" },
   "header.recent": "Nedávne",
+  "favorites.empty": "Označ miesto hviezdičkou alebo sa k nemu pripoj a objaví sa tu",
   "header.specialty": "Špeciálne servery",
   "header.places": "Krajiny a mestá",
   "tab.favorites": "Obľúbené",

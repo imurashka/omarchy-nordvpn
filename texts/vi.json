@@ -37,6 +37,7 @@
 
   "header.countries": { "other": "%1 quốc gia" },
   "header.recent": "Gần đây",
+  "favorites.empty": "Gắn sao cho một nơi, hoặc kết nối tới đó, và nơi đó sẽ hiện ở đây",
   "header.specialty": "Máy chủ đặc biệt",
   "header.places": "Quốc gia và thành phố",
   "tab.favorites": "Yêu thích",

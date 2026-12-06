@@ -116,16 +116,18 @@ test("enter, F and Delete act on what the cursor is on", () => {
   assert.equal(Cursor.activate(start, p), null)
   assert.deepEqual(Cursor.activate({ ...start, active: true, area: "setup" }, p), { action: "setup" })
   assert.deepEqual(Cursor.activate({ ...start, active: true, area: "main", mainIndex: 9 }, p), { action: "main", id: "disconnect" })
-  assert.equal(Cursor.activate({ ...start, active: true, view: "favorites", locIndex: 1 }, p).row.key, "c:US")
+  assert.equal(Cursor.activate({ ...start, active: true, view: "favorites", locIndex: 0 }, p).row.key, "r")
   const specialty = page({ list: false })
   assert.equal(Cursor.activate({ ...start, active: true, view: "specialty", groupIndex: 1 }, specialty).row.key, "g:Double_VPN")
-  assert.equal(Cursor.favoriteKey({ ...start, active: true, view: "favorites", locIndex: 2 }, p), "t:DE:Berlin")
+  assert.equal(Cursor.favoriteKey({ ...start, active: true, view: "favorites", locIndex: 3 }, p), "t:DE:Berlin")
   assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "main" }, p), "")
   // A hidden cursor stars nothing, though it still sits on a row.
-  assert.equal(Cursor.favoriteKey({ ...start, view: "favorites", locIndex: 2 }, p), "")
+  assert.equal(Cursor.favoriteKey({ ...start, view: "favorites", locIndex: 3 }, p), "")
   const seattle = p.rows.findIndex(r => r.key === "t:US:Seattle")
   assert.deepEqual(Cursor.removal({ ...start, active: true, view: "favorites", locIndex: seattle }, p), { list: "recent", key: "t:US:Seattle" })
-  assert.deepEqual(Cursor.removal({ ...start, active: true, view: "favorites", locIndex: 1 }, p), { list: "favorites", key: "c:US" })
+  assert.deepEqual(Cursor.removal({ ...start, active: true, view: "favorites", locIndex: 1 }, p), { list: "favorites", key: p.rows[1].key })
+  // Fastest server is no place to take out.
+  assert.equal(Cursor.removal({ ...start, active: true, view: "favorites", locIndex: 0 }, p), null)
   // Only the Favorites tab takes places out.
   assert.equal(Cursor.removal({ ...start, active: true, view: "locations", locIndex: 1 }, page()), null)
   assert.equal(Cursor.removal({ ...start, view: "favorites", locIndex: 1 }, p), null)

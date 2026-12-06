@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 کشور", "other": "%1 کشور" },
   "header.recent": "اخیر",
+  "favorites.empty": "به مکانی ستاره بدهید یا به آن وصل شوید تا اینجا نمایش داده شود",
   "header.specialty": "سرورهای ویژه",
   "header.places": "کشورها و شهرها",
   "tab.favorites": "علاقه‌مندی‌ها",

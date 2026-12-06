@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 kraj", "few": "%1 kraje", "many": "%1 krajów", "other": "%1 kraju" },
   "header.recent": "Ostatnie",
+  "favorites.empty": "Oznacz miejsce gwiazdką albo połącz się z nim, a pojawi się tutaj",
   "header.specialty": "Serwery specjalne",
   "header.places": "Kraje i miasta",
   "tab.favorites": "Ulubione",

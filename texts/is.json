@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 land", "other": "%1 lönd" },
   "header.recent": "Nýlegt",
+  "favorites.empty": "Stjörnumerktu stað, eða tengstu honum, og hann birtist hér",
   "header.specialty": "Sérþjónar",
   "header.places": "Lönd og borgir",
   "tab.favorites": "Eftirlæti",

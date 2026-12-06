@@ -125,7 +125,7 @@ function placeName(vpn, tr) {
 function heroLine(vpn, pendingTarget, tr) {
   var s = vpn.status
   // A connect of the panel's while connected (a switch) says where it goes.
-  if (vpn.connecting && pendingTarget) return { lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
+  if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var text = placeName(vpn, tr)
@@ -135,9 +135,11 @@ function heroLine(vpn, pendingTarget, tr) {
     var flag = c ? Catalog.flag(c.code) : ""
     var hops = s.server.split(" - ")
     var entry = hops.length > 1 ? Catalog.findCountryByName(vpn.catalog, hops[0]) : null
-    return { lead: entry && flag !== "" ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }
+    // The way in first: "Fastest server ›", or a group's, before where it landed.
+    var via = Catalog.viaTarget(vpn)
+    return { via: via ? targetFlag(via, vpn.catalog) + " " + targetLabel(via, tr) + " ›" : "", lead: entry && flag !== "" ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }
   }
-  return { lead: "", text: stateText(vpn, tr) }
+  return { via: "", lead: "", text: stateText(vpn, tr) }
 }
 
 // The buttons under the map, as ids, for the state. While the pause lengths
@@ -187,7 +189,9 @@ function stats(vpn, tr) {
 }
 
 function tooltip(vpn, tr) {
-  return vpn.connected ? tr.t("tooltip.connected", placeName(vpn, tr) || vpn.status.server) : stateText(vpn, tr)
+  if (!vpn.connected) return stateText(vpn, tr)
+  var via = Catalog.viaTarget(vpn)
+  return tr.t("tooltip.connected", (via ? targetLabel(via, tr) + " › " : "") + (placeName(vpn, tr) || vpn.status.server))
 }
 
 // The Auto-connect card's line: where it connects to, or where it would.

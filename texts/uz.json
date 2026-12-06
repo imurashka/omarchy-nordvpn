@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 ta mamlakat", "other": "%1 ta mamlakat" },
   "header.recent": "Soʻnggilar",
+  "favorites.empty": "Joyni yulduzcha bilan belgilang yoki unga ulaning, u shu yerda chiqadi",
   "header.specialty": "Maxsus serverlar",
   "header.places": "Mamlakatlar va shaharlar",
   "tab.favorites": "Sevimlilar",

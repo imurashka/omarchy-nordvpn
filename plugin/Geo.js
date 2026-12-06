@@ -62,10 +62,13 @@ function mapMode(vpn) {
   return vpn.connecting ? "connecting" : (vpn.connected ? "on" : (vpn.paused ? "paused" : "off"))
 }
 
-// The server on the map: where `nordvpn status` says it is, or, while a
-// connect has not said yet, where the target is. Null while off.
+// The server on the map: where `nordvpn status` says it is (paused, where
+// it was), or, while a connect has not said yet, where the target is. Null
+// while off.
 function serverPlace(vpn, pendingTarget) {
   var s = vpn.status
+  // Paused, the status names no place: the one the pause left.
+  if (vpn.paused && vpn.lastConnected && vpn.lastConnected.country !== "") return placeOf(vpn.catalog, vpn.lastConnected.country, vpn.lastConnected.city)
   if ((vpn.connected || vpn.paused || vpn.connecting) && s.country !== "") return placeOf(vpn.catalog, s.country, s.city)
   if (vpn.connecting && pendingTarget) return placeOfTarget(vpn.catalog, pendingTarget)
   return null

@@ -39,6 +39,7 @@
 
   "header.countries": { "one": "%1 country", "other": "%1 countries" },
   "header.recent": "Recent",
+  "favorites.empty": "Star a place, or connect to one, and it shows here",
   "header.specialty": "Specialty servers",
   "header.places": "Countries and cities",
 

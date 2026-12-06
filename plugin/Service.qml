@@ -32,6 +32,15 @@ Item {
   // and for a connect, the key of its target.
   property string action: ""
   property string pendingKey: ""
+  // The way in of the panel's own connect (Catalog.wayInTarget): the key it
+  // was made to, kept while the server stays the one it landed on, and
+  // through a pause; a connect from a terminal to another server, or a
+  // disconnect, ends it.
+  property string wayInKey: ""
+  property string wayInServer: ""
+  property string _landingKey: ""
+  // The status while last connected: the place a pause left, for the map and Resume.
+  property var lastConnected: null
   property string actionStatus: ""
   property string lastError: ""
 
@@ -209,7 +218,10 @@ Item {
       actionStatus = result.message
       actionStatusTimer.restart()
     }
-    if (kind === "connect" && !canceled) connectedTarget(pendingKey, exitCode === 0)
+    if (kind === "connect" && !canceled) {
+      if (exitCode === 0) _landingKey = pendingKey
+      connectedTarget(pendingKey, exitCode === 0)
+    }
     if (result.rereadSettings) settingsProcess.running = true
     if (result.rereadGroups) groupsProcess.running = true
     refresh()
@@ -225,6 +237,27 @@ Item {
   }
 
   signal connectedTarget(string key, bool ok)
+
+  // After each status: the way in lands, holds or ends (see wayInKey).
+  function followWayIn() {
+    var s = status
+    if (s.state === "connected") {
+      if (_landingKey !== "") {
+        wayInKey = _landingKey
+        wayInServer = s.server
+        _landingKey = ""
+      } else if (wayInKey !== "" && s.server !== wayInServer) {
+        wayInKey = ""
+        wayInServer = ""
+      }
+      lastConnected = s
+    } else if (s.state === "disconnected") {
+      wayInKey = ""
+      wayInServer = ""
+      _landingKey = ""
+      lastConnected = null
+    }
+  }
 
   Component.onCompleted: {
     // The cached catalog shows at once; a fresh one replaces it when it lands.
@@ -381,6 +414,7 @@ Item {
       if (parsed.known) root.status = parsed
       else if (exitCode !== 0) root.status = Cli.parseStatus("")
       if (root.pendingKey !== "" && !root.connecting && root.action === "") root.pendingKey = ""
+      root.followWayIn()
     }
     onRunningChanged: if (running) root._statusOut = ""
   }

@@ -56,6 +56,16 @@ RowLayout {
       Layout.fillWidth: true
       spacing: 0
       Text {
+        // The way in, before the flag: "Fastest server ›" (Labels.heroLine).
+        visible: text !== ""
+        Layout.rightMargin: Style.spacing.sm
+        textFormat: Text.PlainText
+        text: panel.heroLine.via
+        color: panel.dim
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.bodySmall
+      }
+      Text {
         id: lead
         // Kept while empty, at one height for flags, so the line never moves.
         Layout.preferredHeight: Math.round(Style.font.body * 1.4)

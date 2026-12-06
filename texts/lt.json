@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 šalis", "few": "%1 šalys", "other": "%1 šalių" },
   "header.recent": "Paskutiniai",
+  "favorites.empty": "Pažymėkite vietą žvaigždute arba prisijunkite prie jos, ir ji atsiras čia",
   "header.specialty": "Specialūs serveriai",
   "header.places": "Šalys ir miestai",
   "tab.favorites": "Mėgstamiausi",

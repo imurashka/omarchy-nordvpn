@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 riik", "other": "%1 riiki" },
   "header.recent": "Hiljutised",
+  "favorites.empty": "Märgi koht tärniga või loo sellega ühendus ja see ilmub siia",
   "header.specialty": "Eriserverid",
   "header.places": "Riigid ja linnad",
   "tab.favorites": "Lemmikud",

@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 देश", "other": "%1 देश" },
   "header.recent": "हाल के",
+  "favorites.empty": "किसी जगह को स्टार करें या उससे कनेक्ट करें, वह यहाँ दिखेगी",
   "header.specialty": "विशेष सर्वर",
   "header.places": "देश और शहर",
   "tab.favorites": "पसंदीदा",

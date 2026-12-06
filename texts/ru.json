@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 страна", "few": "%1 страны", "many": "%1 стран", "other": "%1 страны" },
   "header.recent": "Недавние",
+  "favorites.empty": "Отметьте место звёздочкой или подключитесь к нему, и оно появится здесь",
   "header.specialty": "Спецсерверы",
   "header.places": "Страны и города",
   "tab.favorites": "Избранное",

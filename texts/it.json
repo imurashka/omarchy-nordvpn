@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 paese", "many": "%1 paesi", "other": "%1 paesi" },
   "header.recent": "Recenti",
+  "favorites.empty": "Aggiungi un luogo ai preferiti, o connettiti a uno, e comparirà qui",
   "header.specialty": "Server speciali",
   "header.places": "Paesi e città",
   "tab.favorites": "Preferiti",

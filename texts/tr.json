@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 ülke", "other": "%1 ülke" },
   "header.recent": "Son kullanılanlar",
+  "favorites.empty": "Bir yeri yıldızlayın ya da ona bağlanın, burada görünür",
   "header.specialty": "Özel sunucular",
   "header.places": "Ülkeler ve şehirler",
   "tab.favorites": "Favoriler",

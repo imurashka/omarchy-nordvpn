@@ -37,6 +37,7 @@
 
   "header.countries": { "other": "국가 %1개" },
   "header.recent": "최근",
+  "favorites.empty": "장소에 별표를 하거나 연결하면 여기에 표시됩니다",
   "header.specialty": "특수 서버",
   "header.places": "국가 및 도시",
   "tab.favorites": "즐겨찾기",

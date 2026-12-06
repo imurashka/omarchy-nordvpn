@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 país", "many": "%1 países", "other": "%1 países" },
   "header.recent": "Recentes",
+  "favorites.empty": "Marque um lugar com estrela, ou conecte-se a um, e ele aparece aqui",
   "header.specialty": "Servidores especiais",
   "header.places": "Países e cidades",
   "tab.favorites": "Favoritos",
