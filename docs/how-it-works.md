@@ -9,7 +9,7 @@ For contributors: where the panel's data comes from, how it stays safe, and whic
 | State, server, IP, traffic, uptime | `nordvpn status` | every second while the panel is open, every 1.5 s while connecting, every `refreshIntervalSec` (10 s) otherwise |
 | Settings, groups, sign-in | `nordvpn settings`, `nordvpn groups`, `nordvpn account` | when the panel opens, and after a change |
 | Countries, cities, coordinates, server counts | `https://api.nordvpn.com/v1/servers/countries`, cached in `~/.cache/imurashka.nordvpn/countries.json` | once a day, when the panel opens; the cache shows at once. Without it the list falls back to `nordvpn countries`: names only |
-| Server load | `https://api.nordvpn.com/v1/servers?filters[servers.name]=<server>` | when the server changes, and every minute while the panel is open. The API ignores a `hostname` filter and answers with some other server, so the query goes by the name `nordvpn status` prints (`Germany #1671`), and only an answer about that server counts |
+| Server load | `https://api.nordvpn.com/v1/servers?filters[servers.name]=<server>` | only while the panel is open: when it opens, when the server changes, and every minute. The API ignores a `hostname` filter and answers with some other server, so the query goes by the name `nordvpn status` prints (`Germany #1671`), and only an answer about that server counts |
 | Home | `readlink /etc/localtime` | once |
 
 The CLI names a country with underscores and drops apostrophes (`Lao_Peoples_Democratic_Republic`), and lowercases what it is given, so the API's names work as connect arguments after `tagName()`.
