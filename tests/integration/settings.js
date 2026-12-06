@@ -1,7 +1,9 @@
 .pragma library
 .import "common.js" as C
 
-// docs/qa/settings.md: the Settings tab.
+// The Settings tab: seven switches, the protocol and the account, in that
+// order. A switch runs `nordvpn set <name> on|off` and shows what
+// `nordvpn settings` reads back, not what was clicked.
 
 function open(t) { C.setView(t, "settings") }
 function toggle(t, label) { return t.find(function(i) { return i.label === label && i.checked !== undefined && i.visible }) }
@@ -150,5 +152,39 @@ var cases = [
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
     open(t); t.check(t.shows("Subscription: Active %1 until %2"), "text " + t.vpn.subscription)
-  } }
+  } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "SET-03", p: 1, bar: "Click Kill Switch (off)",
+    expected: "Runs `nordvpn set killswitch on`; the switch turns on after the settings are read again; the line the CLI prints shows for 3.5 s" },
+  { id: "SET-04", p: 1, bar: "Kill Switch on; disconnect",
+    expected: "The head says `Kill Switch is blocking the internet`, the bar icon is urgent, the map's accent turns urgent; a web page does not load" },
+  { id: "SET-05", p: 1, bar: "SET-04, then connect",
+    expected: "The tunnel comes up; nothing is blocked; the icon is the connected shield" },
+  { id: "SET-06", p: 2, bar: "Click LAN discovery, Threat Protection, Notifications, Tray icon in turn",
+    expected: "Each runs `nordvpn set lan-discovery`, `protection`, `notify`, `tray` with `on` or `off`, the opposite of what it shows; each switch follows. `set lan-discovery` to the value it already has exits 1 (`LAN discovery is already set to ...`): the panel must not show that as a failure" },
+  { id: "SET-07", p: 2, bar: "Tray icon on",
+    expected: "NordVPN's own icon shows in the tray; off hides it" },
+  { id: "SET-08", p: 2, bar: "Threat Protection on while connected",
+    expected: "`nordvpn settings` prints it enabled; the switch is on" },
+  { id: "SET-09", p: 1, bar: "Protocol NordLynx; click Post-quantum encryption",
+    expected: "Runs `nordvpn set post-quantum on`; the switch turns on" },
+  { id: "SET-10", p: 2, bar: "Protocol OpenVPN UDP or NordWhisper",
+    expected: "`nordvpn settings` prints no `Post-quantum VPN` line, so the switch shows off; clicking it shows `Post-quantum encryption is not compatible with OpenVPN UDP. Switch to NordLynx to use this encryption.` in the message line" },
+  { id: "SET-21", p: 1, bar: "SET-20; click Auto-connect",
+    expected: "Runs `nordvpn set autoconnect on pl`; the line says `At startup, to Poland`. The release client prints only `Auto-connect: enabled` in `nordvpn settings`, never the target, so the line must not claim `the fastest server` when it cannot know" },
+  { id: "SET-22", p: 2, bar: "Last place used New York; turn Auto-connect on",
+    expected: "Runs `nordvpn set autoconnect on United_States New_York`; the line says New York, United States" },
+  { id: "SET-23", p: 2, bar: "Last place used Double VPN; turn Auto-connect on",
+    expected: "Runs `nordvpn set autoconnect on Double_VPN`, or what the client takes for a group; the line names Double VPN" },
+  { id: "SET-25", p: 1, bar: "Auto-connect on; click it",
+    expected: "Runs `nordvpn set autoconnect off`; the line goes back to `Off · turning it on picks …`" },
+  { id: "SET-26", p: 1, bar: "Auto-connect on to Poland; reboot",
+    expected: "The client connects to Poland at startup; the bar icon shows it" },
+  { id: "SET-31", p: 1, bar: "Click `TCP`",
+    expected: "Runs `nordvpn set protocol openvpn_tcp`; the selected button and the protocol beside the title follow; the groups are read again" },
+  { id: "SET-32", p: 1, bar: "Connected; switch the protocol",
+    expected: "The client keeps the tunnel on the old protocol and prints `You are connected to the VPN. Please reconnect to apply the setting.`; the panel shows that line and the head stays true to `nordvpn status`; `Reconnect` applies it" },
+  { id: "SET-42", p: 2, bar: "An expired subscription",
+    expected: "`Subscription: Inactive`" }
 ]

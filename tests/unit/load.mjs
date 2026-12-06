@@ -9,7 +9,7 @@ const loaded = {}
 export function load(file) {
   if (loaded[file]) return loaded[file]
   const deps = {}
-  const source = readFileSync(new URL(`../plugin/${file}`, import.meta.url), "utf8")
+  const source = readFileSync(new URL(`../../plugin/${file}`, import.meta.url), "utf8")
     .replace(/^\.pragma library\s*$/m, "")
     .replace(/^\.import "(\w+\.js)" as (\w+)\s*$/gm, (_, dep, name) => { deps[name] = load(dep); return "" })
   const names = [...source.matchAll(/^(?:function|var) (\w+)/gm)].map(m => m[1])

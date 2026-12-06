@@ -1,4 +1,4 @@
-# The sandbox tools/look-panel.sh and tools/run-cases.sh run the panel in:
+# The sandbox tools/look-panel.sh and tests/integration/run.sh run the panel in:
 # a quickshell config of the shell's own modules, KeyboardPanel swapped for
 # the stub beside this file, and a bin folder that goes first on the PATH.
 # Nothing in it reaches the real client, the screen or the network.

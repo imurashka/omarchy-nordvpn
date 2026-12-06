@@ -1,7 +1,9 @@
 .pragma library
 .import "common.js" as C
 
-// docs/qa/actions.md: the buttons under the map and what the client is asked.
+// The buttons under the map: what each does to the connection, what the
+// client is asked (`nordvpn ...`), and what the panel shows while and after.
+// The bar cases change the real connection.
 
 function press(t, text) { t.click(t.button(text)) }
 function lengths(t, text) { t.click(t.find(function(i) { return i.text === text && i.selected !== undefined && i.visible && i.width > 0 })) }
@@ -240,5 +242,49 @@ var cases = [
       t.wait(150)
     })
     t.eq(t.settings.recent, ["c:DE", "c:JP", "c:FR", "c:SE", "c:NL", "c:PL"], "recent")
-  } }
+  } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "ACT-01", p: 1, bar: "State `off`; click `Quick connect`",
+    expected: "Runs `nordvpn connect` with no argument. The head shows `Connecting to Fastest server…`, the button turns to `Cancel`; then the head shows the place NordVPN picked" },
+  { id: "ACT-02", p: 1, bar: "After ACT-01",
+    expected: "The last place used is the fastest server (`lastTarget` `r`); the recent places do not list it" },
+  { id: "ACT-03", p: 1, bar: "State `connecting` (started in the panel); click `Cancel`",
+    expected: "The connect stops at once and the panel turns to `off`. In 6.1.1 `nordvpn disconnect` does not cancel a connect: it waits until the tunnel is up, then takes it down. Only SIGINT to the running `nordvpn connect` cancels it" },
+  { id: "ACT-05", p: 1, bar: "State `connected`; click `Disconnect`",
+    expected: "Runs `nordvpn disconnect`; the panel turns to `off`; the numbers turn to `—`" },
+  { id: "ACT-10", p: 1, bar: "Connected to Germany from the panel; click `Reconnect`",
+    expected: "Runs `nordvpn connect de`; the head shows `Connecting to Germany…`, then Germany again (another server number is fine)" },
+  { id: "ACT-11", p: 2, bar: "Connected to New York from the panel; click `Reconnect`",
+    expected: "Runs `nordvpn connect United_States New_York`; back in New York" },
+  { id: "ACT-12", p: 2, bar: "Connected through Quick connect; click `Reconnect`",
+    expected: "Runs `nordvpn connect`: the fastest server stays the fastest server, which may be in another country" },
+  { id: "ACT-13", p: 1, bar: "Connected through Double VPN from the panel; click `Reconnect`",
+    expected: "Connects through Double VPN again, not to the exit country as a plain server" },
+  { id: "ACT-14", p: 2, bar: "Connected through Onion Over VPN from the Specialty tab; click `Reconnect`",
+    expected: "Connects through Onion Over VPN again" },
+  { id: "ACT-15", p: 2, bar: "Last place used Germany; connect to Sweden from a terminal; open the panel; click `Reconnect`",
+    expected: "Connects to Sweden, the place `nordvpn status` names, not Germany" },
+  { id: "ACT-16", p: 3, bar: "Connect from a terminal to a server by name (`nordvpn connect pl318`); click `Reconnect`",
+    expected: "Connects to the city of that server (Warsaw, Poland); the same server is not kept. Known limit" },
+  { id: "ACT-21", p: 1, bar: "ACT-20, then click `15m`",
+    expected: "Runs `nordvpn pause 15m`. The row closes; the head shows `Paused · 14:59 left`, counting down; the buttons are `Resume now` and `Disconnect`" },
+  { id: "ACT-24", p: 1, bar: "ACT-20, then click the numbers card, the head or the list",
+    expected: "The lengths close; the click does nothing else" },
+  { id: "ACT-25", p: 2, bar: "ACT-20, then click the map",
+    expected: "The lengths stay open (the map is inside the card that holds them)" },
+  { id: "ACT-28", p: 1, bar: "Paused; wait until the time is up",
+    expected: "The client connects by itself to the same server it used before; the panel shows the connection, without a click" },
+  { id: "ACT-29", p: 1, bar: "Paused after a connect to Germany in the panel; click `Resume now`",
+    expected: "Connects to Germany again and the pause ends (a plain `nordvpn connect` would pick the recommended server, so Resume must pass the place)" },
+  { id: "ACT-30", p: 2, bar: "Connect to Sweden from a terminal, pause from a terminal, open the panel, click `Resume now`",
+    expected: "Resumes to Sweden, the place paused, not the last place used in the panel" },
+  { id: "ACT-31", p: 1, bar: "Paused; click `Disconnect`",
+    expected: "The client prints `Pause canceled. You are disconnected from the VPN.` (exit 0); the panel shows `off`; once the pause time has passed the client is still off" },
+  { id: "ACT-32", p: 3, bar: "Pause for 5m, close the panel, wait 5 minutes",
+    expected: "The bar icon turns from paused to connected by itself within the widget's interval" },
+  { id: "ACT-40", p: 1, bar: "State `connected` to Poland; click Germany in Locations",
+    expected: "Runs `nordvpn connect de` (the client switches servers itself); the head ends on Germany; Germany becomes the first recent place" },
+  { id: "ACT-41", p: 2, bar: "A connect to Germany runs; click Sweden",
+    expected: "The Germany connect is cancelled, then Sweden connects at once; the head ends on Sweden; the recent places get Sweden, not Germany. (A second `nordvpn connect` while one runs exits 0 with `Connecting to NordVPN is already in progress.` and changes nothing)" }
 ]

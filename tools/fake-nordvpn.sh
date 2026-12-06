@@ -1,7 +1,7 @@
 #!/bin/bash
 # A stand-in for `nordvpn` that prints what nordvpn-linux 6.1.1 prints and
 # keeps its state between calls, so the sandbox (tools/look-panel.sh,
-# tools/run-cases.sh) can connect, pause and change settings without the
+# tests/integration/run.sh) can connect, pause and change settings without the
 # real client. The texts and exit codes are those of research #55.
 #
 #   fake-nordvpn.sh init <preset> [VAR=value...]   start a state

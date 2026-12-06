@@ -1,7 +1,8 @@
 .pragma library
 .import "common.js" as C
 
-// docs/qa/language.md: languages, plural forms, digits, right-to-left.
+// Languages: 50 files in texts/, English the source. tools/check.mjs checks
+// keys, plural forms and placeholders; these check the panel in a language.
 
 var STATES = [["connected", {}], ["double", {}], ["off", {}], ["connecting", {}], ["paused", {}], ["blocked", {}], ["signed-out", {}], ["daemon-down", {}], ["no-access", {}], ["off", { installed: false }]]
 var VIEWS = ["favorites", "locations", "specialty", "settings"]
@@ -57,5 +58,11 @@ var cases = [
   { id: "L10N-09-zh", language: "zh-CN", state: "off", title: "zh-CN hints fit two lines", run: hintsFit },
   { id: "L10N-09-ko", language: "ko", state: "off", title: "ko hints fit two lines", run: hintsFit },
   { id: "L10N-09-ja", language: "ja", state: "off", title: "ja hints fit two lines", run: hintsFit },
-  { id: "L10N-10", blocked: "a known gap of tools/check.mjs, not a behaviour" }
+  { id: "L10N-10", blocked: "a known gap of tools/check.mjs, not a behaviour" },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "L10N-05", p: 1, bar: "`ar`",
+    expected: "The panel mirrors: glyphs on the right, texts aligned right, the chevron of a country points left; the map and flags are not mirrored; `#282` reads left to right" },
+  { id: "L10N-07", p: 2, bar: "Switch the shell's language while the panel is open",
+    expected: "The texts change to the new language without a restart" }
 ]
