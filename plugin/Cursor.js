@@ -137,6 +137,7 @@ function activate(c, page) {
 
 // F: the key to star or unstar, or "".
 function favoriteKey(c, page) {
+  if (!c.active) return ""
   var row = null
   if (c.area === "favorites") row = page.favTiles[c.favIndex]
   else if (c.area === "content" && c.view === "locations") row = page.rows[c.locIndex]

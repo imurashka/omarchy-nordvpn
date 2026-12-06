@@ -58,7 +58,7 @@
   "cities.hide": "Hide cities",
   "favorite.add": "Add to favorites",
   "favorite.remove": "Remove from favorites",
-  "recent.remove": "Remove from recent (Shift+Delete)",
+  "recent.remove": "Remove from recent (Delete or Shift+Delete)",
 
   "specialty.help": "Servers for a purpose. Which ones show depends on the protocol.",
   "group.Dedicated_IP": "Your own address, for sites that block shared ones",
@@ -99,7 +99,7 @@
   "signin.help": "Opens a terminal that takes you to the browser and back",
   "notInstalled": "The nordvpn client is not installed. Install it with: omarchy install service nordvpn",
 
-  "keys.locations": "↑↓ move · → cities · Enter connect · Ctrl+S star",
+  "keys.locations": "↑↓ move · ←→ cities · Enter connect · Ctrl+S star",
   "keys.specialty": "j/k move · Enter connect · f star · 1 2 3 tabs",
   "keys.settings": "j/k move · Enter toggle · h/l protocol · 1 2 3 tabs"
 }

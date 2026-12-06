@@ -126,8 +126,10 @@ test("enter, F and Delete act on what the cursor is on", () => {
   assert.deepEqual(Cursor.activate({ ...start, active: true, area: "pause", pauseIndex: 9 }, p), { action: "pause", value: "1h" })
   assert.equal(Cursor.activate({ ...start, active: true, area: "favorites", favIndex: 1 }, p).row.key, "c:US")
   assert.equal(Cursor.activate({ ...start, active: true, view: "specialty", groupIndex: 1 }, p).row.key, "g:Double_VPN")
-  assert.equal(Cursor.favoriteKey({ ...start, area: "favorites", favIndex: 4 }, p), "t:DE:Berlin")
-  assert.equal(Cursor.favoriteKey({ ...start, area: "hero" }, p), "")
+  assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "favorites", favIndex: 4 }, p), "t:DE:Berlin")
+  assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "hero" }, p), "")
+  // A hidden cursor stars nothing, though it still sits on a row.
+  assert.equal(Cursor.favoriteKey({ ...start, area: "favorites", favIndex: 4 }, p), "")
   const recent = p.rows.findIndex(r => r.recent)
   assert.equal(Cursor.recentKey({ ...start, active: true, locIndex: recent }, p), "t:US:Seattle")
   assert.equal(Cursor.recentKey({ ...start, active: true, locIndex: 0 }, p), "")

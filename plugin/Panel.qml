@@ -376,7 +376,9 @@ Panel {
     owner: root
     bar: root.bar
     open: root.opened
-    focusTarget: panel.loadedContent
+    // KeyboardPanel focuses this after every open, after our own code, so it
+    // must be the search field whenever the Locations tab shows one.
+    focusTarget: root.view === "locations" && root.ready && root.searchField ? root.searchField : panel.loadedContent
     contentWidth: panel.fittedContentWidth(Style.space(420))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 
