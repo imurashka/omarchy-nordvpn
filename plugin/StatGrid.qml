@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 
-// The numbers: uptime, traffic and load while connected; the switches that
-// matter while not.
+// The numbers: uptime, traffic and load (Labels.stats), "—" while there is
+// no connection.
 GridLayout {
   required property var panel
   columns: Math.max(1, panel.stats.length)

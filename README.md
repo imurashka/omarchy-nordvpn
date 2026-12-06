@@ -18,9 +18,9 @@ This is an unofficial plugin. It is not made, endorsed or supported by Nord Secu
    omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
    ```
 
-3. Sign in: `nordvpn login` in a terminal, or the Sign in tile in the panel.
+3. Sign in: `nordvpn login` in a terminal, or the Sign in card in the panel.
 
-   When the client is missing, `nordvpnd` is not running, or your user may not use it, the panel says so and shows a Set up NordVPN tile instead. It runs step 1 in a terminal, where you type your password; every step that is already done is skipped.
+   When the client is missing, `nordvpnd` is not running, or your user may not use it, the panel says so and shows a Set up NordVPN card instead. It runs step 1 in a terminal, where you type your password; every step that is already done is skipped.
 
 4. Optional: turn off Nord's own tray icon, which the bar icon replaces, under Settings > Tray icon in the panel, or with `nordvpn set tray off`.
 
@@ -29,23 +29,24 @@ Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plug
 ## What it shows
 
 - **Bar icon:** a shield for connected, off, connecting, paused, or Kill Switch blocking the internet (in the urgent color), and for the NordVPN service not running or not reachable by your user (in the urgent color too). Left click opens the panel, right click turns the VPN on or off, middle click refreshes. It works on a bar at any edge of the screen, left and right included.
-- **Hero:** state, protocol, and the on/off switch. The switch connects to the last place used, or the fastest server; while paused it resumes.
+- **Head:** the state's shield, "NordVPN" with the protocol beside it, and under them where you are: a small flag, the city, the country and the server number (Double VPN shows both flags), or the state.
 - **World map:** land as dots, home as a white dot, the server as an accent dot that pulses, and an arc between them that a packet runs along. While connecting, the arc grows toward the server. Favorites show as rings. Home comes from the system time zone (`Europe/Warsaw`, or the old `Poland`), matched against Nord's city list; without a match the map shows the server alone.
-- **Place:** on the map's card, with the numbers: the flag, the city, the country, the server number and its IP; while connected, pause for 5, 15 or 30 minutes or an hour.
-- **Numbers:** uptime, traffic down and up, and the server's load with a meter. While off: Kill Switch, auto-connect, Threat Protection and LAN discovery.
-- **Favorites and recent places:** two rows of tiles, favorites on top: a country shows its flag and ISO code, a city its flag and name, a group its glyph and a short name. As many as fit in the width share each row. A click connects, a right click (or `x`) takes the tile out of its row: it unstars a favorite and drops a recent place.
-- **Locations:** the search field takes the keyboard when the panel opens. Without a query: the fastest server, then every country with its server and city counts, a country's cities a click away. With one: countries (by name in your language or in English, or by ISO code, `UK` included) and cities, exact matches first, then the start of a name, then the start of a word, then anywhere; accents do not matter. A query typed on the wrong keyboard layout (`пук` on `us,ru`) finds what the same keys type on your other layouts. Country names follow the shell's language; cities stay in English.
+- **Buttons under the map:** what you do most, for the state. Off: Quick connect, to the server NordVPN picks. Connecting: Cancel. Connected: your IP, Pause and Disconnect; Pause shows 5m, 15m, 30m and 1h, with the length you picked last lit. Paused: Resume now and Disconnect.
+- **Numbers:** uptime, traffic down and up, and the server's load with a meter, on a card of their own; `—` while there is no connection.
+- **Search:** above the tabs, and it takes the keyboard when the panel opens on a list. A query hides the tabs and finds specialty servers (Double VPN, P2P…) and places: countries (by name in your language or in English, or by ISO code, `UK` included) and cities, exact matches first, then the start of a name, then the start of a word, then anywhere; accents do not matter. A query typed on the wrong keyboard layout (`пук` on `us,ru`) finds what the same keys type on your other layouts.
+- **Favorites:** your favorites, then the places you connected to last. The panel opens here when there is one; `Delete` (or `x`) unstars a favorite or drops a recent place.
+- **Locations:** the fastest server, then every country with its server and city counts, a country's cities a click away. Country names follow the shell's language; cities stay in English.
 - **Specialty:** the server groups `nordvpn groups` lists (Double VPN, Onion over VPN, P2P, Obfuscated; which ones depends on the protocol), a card each with what the group is for. A click connects through the group, or disconnects when it is the connection. They are cards, not switches: one connection is up at a time.
 - **Settings:** Kill Switch, auto-connect (to the last place used), LAN discovery, Threat Protection, post-quantum encryption, Nord's notifications and tray icon, the protocol, the subscription and sign-out (it asks first).
 
-Signed out, the panel offers one tile that runs `nordvpn login` in a floating terminal and checks the account every 3 seconds for 2 minutes.
+Signed out, the panel offers one card that runs `nordvpn login` in a floating terminal and checks the account every 3 seconds for 2 minutes.
 
 ## Keys
 
 | Where | Keys |
 |---|---|
-| Search field | type to filter, `↑` `↓` move (`↑` from the first row leaves the field), `Enter` connect, `Ctrl+S` star, `←` `→` close and open a country's cities, `Esc` clear, then close |
-| Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities, `Enter` activate, `f` star, `x` or `Delete` take a tile out of its row (unstar a favorite, drop a recent place), `/` search, `1` `2` `3` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close, `Tab` the next panel on the bar |
+| Search field | type to search, `↑` `↓` move (`↑` from the first row leaves the field), `Enter` connect, `Ctrl+S` star, `Delete` (field empty) remove from Favorites, `←` `→` close and open a country's cities, `Esc` close the pause lengths, clear, then close |
+| Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities or walk the buttons, `Enter` activate, `f` star, `x` or `Delete` remove from Favorites (unstar a favorite, drop a recent place), `/` search, `1` `2` `3` `4` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close the pause lengths, then the panel, `Tab` the next panel on the bar |
 
 ## IPC
 
@@ -56,7 +57,7 @@ omarchy-shell imurashka.nordvpn connect t:US:New\ York
 omarchy-shell imurashka.nordvpn connect g:Double_VPN
 omarchy-shell imurashka.nordvpn disconnect
 omarchy-shell imurashka.nordvpn toggleVpn
-omarchy-shell imurashka.nordvpn openView settings   # locations, specialty, settings
+omarchy-shell imurashka.nordvpn openView settings   # favorites, locations, specialty, settings
 omarchy-shell imurashka.nordvpn status              # disconnected, connecting, connected, paused
 ```
 

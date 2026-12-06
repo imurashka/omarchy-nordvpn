@@ -11,8 +11,9 @@ import "Labels.js" as Labels
 import "Rows.js" as Rows
 
 // NordVPN in the Omarchy bar: an icon that shows the connection, and a
-// keyboard-driven panel with a live world map, the connection's numbers,
-// favorites as tiles, and every country and city Nord has.
+// keyboard-driven panel with a live world map, the buttons of the state,
+// the connection's numbers, one search, and tabs for favorites and recent
+// places, every country and city Nord has, specialty servers and settings.
 Panel {
   id: root
   ipcTarget: "imurashka.nordvpn"
@@ -42,20 +43,17 @@ Panel {
   readonly property Item settingsFlick: panel.loadedContent ? panel.loadedContent.settingsFlick : null
   readonly property Item specialtyFlick: panel.loadedContent ? panel.loadedContent.specialtyFlick : null
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
-  // How many tiles fit in each one-line row (TileRow.qml).
-  readonly property int favShown: panel.loadedContent ? panel.loadedContent.favShown : 0
-  readonly property int recentShown: panel.loadedContent ? panel.loadedContent.recentShown : 0
 
-  // The keyboard cursor (Cursor.js): the area it is in, and in each area
-  // the item it is on.
+  // The tab on show, and the keyboard cursor (Cursor.js): the area it is
+  // in, and in each area the item it is on.
   property string view: "locations"
   property string area: "content"
   property bool cursorActive: false
   // Sign out waits for a yes in the dialog.
   property bool confirmingSignOut: false
-  property int pauseIndex: 0
-  property int favIndex: 0
-  property int recentIndex: 0
+  // Pause has turned the buttons under the map into the pause lengths.
+  property bool pauseOpen: false
+  property int mainIndex: 0
   property int locIndex: 0
   property int groupIndex: 0
   property int settingIndex: 0
@@ -74,37 +72,43 @@ Panel {
   readonly property var favorites: arrayOf(setting("favorites", []))
   readonly property var recents: arrayOf(setting("recent", []))
   readonly property string lastTargetKey: String(setting("lastTarget", "r"))
+  // The pause length picked last, lit when Pause opens the lengths; 5m at first.
+  readonly property string pauseLast: Cli.PAUSES.indexOf(String(setting("pauseLast", ""))) !== -1 ? String(setting("pauseLast", "")) : Cli.PAUSES[0]
 
   readonly property string setupHelp: Labels.setupHelp(vpn, tr)
   readonly property bool ready: setupHelp === "" && vpn.loggedIn !== false
-  // While paused the power switch resumes; there is no second control for it.
-  readonly property bool showPause: ready && vpn.connected
   // The catalog with the countries named and sorted in the UI language.
   readonly property var catalog: Catalog.localize(vpn.catalog, function(c) { return Labels.countryName(c.code, c.name, root.tr) })
-  readonly property var rows: Rows.locationRows(catalog, query, favorites, expandedCode, vpn.layoutKeys)
-  // A query that finds nothing may be typed on the wrong layout: read them.
-  readonly property bool searchMissed: query.trim() !== "" && rows.length === 0
-  onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
-  readonly property var favTiles: Rows.favoriteRows(catalog, favorites)
-  readonly property var recentTiles: Rows.recentRows(catalog, recents, favorites)
-  // The tiles on show: the cursor walks only these.
-  readonly property var favOnShow: favTiles.slice(0, favShown)
-  readonly property var recentOnShow: recentTiles.slice(0, recentShown)
+  readonly property var favRows: Rows.favoriteRows(catalog, favorites)
+  readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, recents, favorites).length > 0
   readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
+  // A query searches over every tab and hides the tabs.
+  readonly property bool searching: query.trim() !== ""
+  // The content is a list of `rows`: the Favorites or Locations tab, or a search.
+  readonly property bool listView: searching || view === "favorites" || view === "locations"
+  readonly property var rows: searching ? Rows.searchRows(catalog, query, favorites, expandedCode, vpn.layoutKeys, groupRows)
+    : (view === "favorites" ? Rows.favoritesTab(catalog, favorites, recents) : Rows.locationRows(catalog, "", favorites, expandedCode, vpn.layoutKeys))
+  // A query that finds nothing may be typed on the wrong layout: read them.
+  readonly property bool searchMissed: searching && rows.length === 0
+  onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
   readonly property var toggleIds: Object.keys(Cli.OPTIONS)
   readonly property var settingIds: toggleIds.concat(["protocol", "account"])
   readonly property var protocols: Labels.protocols(tr)
+  readonly property string protocolName: Labels.protocolName(vpn.vpnSettings.protocol)
   readonly property var pauseOptions: Labels.pauseOptions(tr)
   readonly property var tabOptions: Labels.tabs(tr)
-  readonly property var areas: Cursor.areas(vpn, showPause, favOnShow.length, recentOnShow.length)
+  readonly property var areas: Cursor.areas(vpn, searching)
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
 
-  readonly property var place: Labels.place(vpn, pendingTarget, lastTarget, tr)
+  // One layout in every state: only the words, glyphs and values change.
+  readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { lead: "", text: Labels.stateText(vpn, tr) }
+  readonly property var mainActions: Labels.mainActions(vpn, pauseOpen)
+  readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr)
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
-  readonly property string tooltip: Labels.tooltip(vpn, place.title, tr)
+  readonly property string tooltip: Labels.tooltip(vpn, tr)
 
   function arrayOf(value) { return value instanceof Array ? value : [] }
 
@@ -123,11 +127,11 @@ Panel {
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
 
-  // Takes a tile out of its row: a favorite is unstarred, a recent place
-  // dropped. The next tile moves up.
-  function removeTile(area, key) {
+  // Takes a place out of the Favorites tab: a favorite is unstarred, a
+  // recent place dropped.
+  function removePlace(list, key) {
     if (!key) return
-    if (area === "favorites") toggleFavorite(key)
+    if (list === "favorites") toggleFavorite(key)
     else saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
   }
 
@@ -138,9 +142,30 @@ Panel {
     else vpn.connectTo(row.target)
   }
 
+  // The bar icon's right click and the IPC call: off when on, else back to
+  // the last place.
   function powerToggle() {
     if (vpn.connected || vpn.connecting) vpn.disconnect()
     else vpn.connectTo(root.lastTarget)
+  }
+
+  // A button under the map (Labels.mainActions).
+  function runMain(id) {
+    if (Cli.PAUSES.indexOf(id) !== -1) {
+      pauseOpen = false
+      saveSettings({ pauseLast: id })
+      vpn.pause(id)
+    } else if (id === "pause") {
+      pauseOpen = true
+      mainIndex = Math.max(0, Cli.PAUSES.indexOf(pauseLast))
+    } else if (id === "quick") vpn.connectTo({ kind: "recommended" })
+    else if (id === "resume") vpn.connectTo(root.lastTarget)
+    else vpn.disconnect()
+  }
+  // The lengths close when the connection changes under them.
+  onMainActionsChanged: {
+    if (pauseOpen && !vpn.connected) pauseOpen = false
+    fitCursor()
   }
 
   function activateSetting(id) {
@@ -153,7 +178,7 @@ Panel {
   function setView(next) {
     if (view === next) return
     view = next
-    if (next === "locations") Qt.callLater(focusSearch)
+    if (next === "locations" || next === "favorites") Qt.callLater(focusSearch)
     else if (keyCatcher) keyCatcher.forceActiveFocus()
   }
 
@@ -171,7 +196,7 @@ Panel {
     return cursorActive && area === name && (index === undefined || index === true)
   }
 
-  // Mouse over an item puts the cursor on it: pointAt("favorites", { favIndex: 2 }).
+  // Mouse over an item puts the cursor on it: pointAt("main", { mainIndex: 1 }).
   function pointAt(name, indexes) {
     cursorActive = true
     area = name
@@ -179,13 +204,13 @@ Panel {
   }
 
   function cursorState() {
-    return { active: cursorActive, area: area, view: view, pauseIndex: pauseIndex, favIndex: favIndex, recentIndex: recentIndex, locIndex: locIndex,
+    return { active: cursorActive, area: area, view: view, mainIndex: mainIndex, locIndex: locIndex,
       groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, expandedCode: expandedCode }
   }
 
   function cursorPage() {
-    return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), pause: pauseOptions.map(function(o) { return o.value }),
-      favTiles: favOnShow, recentTiles: recentOnShow, rows: rows, groups: groupRows, settingIds: settingIds,
+    return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), main: mainActions, list: listView,
+      rows: rows, groups: groupRows, settingIds: settingIds,
       protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol) }
   }
 
@@ -194,9 +219,7 @@ Panel {
     var areaChanged = c.area !== area
     cursorActive = c.active
     area = c.area
-    pauseIndex = c.pauseIndex
-    favIndex = c.favIndex
-    recentIndex = c.recentIndex
+    mainIndex = c.mainIndex
     groupIndex = c.groupIndex
     settingIndex = c.settingIndex
     protocolIndex = c.protocolIndex
@@ -215,8 +238,7 @@ Panel {
     if (!a) return
     if (a.action === "setup") vpn.setup()
     else if (a.action === "login") vpn.login()
-    else if (a.action === "power") powerToggle()
-    else if (a.action === "pause") vpn.pause(a.value)
+    else if (a.action === "main") runMain(a.id)
     else if (a.action === "choose") chooseRow(a.row)
     else if (a.action === "setting") activateSetting(a.id)
   }
@@ -230,21 +252,21 @@ Panel {
     if (area !== "content" && keyCatcher) keyCatcher.forceActiveFocus()
   }
 
-  // x or Delete on a tile.
+  // x or Delete on a place of the Favorites tab.
   function removeCursor() {
     var r = Cursor.removal(cursorState(), cursorPage())
-    if (r) removeTile(r.list === "favorites" ? "favorites" : "recents", r.key)
+    if (r) removePlace(r.list, r.key)
   }
 
   function scrollAreaIntoView() {
     if (!panelFlick) return
-    var target = area === "hero" ? 0 : (area === "content" ? panelFlick.contentHeight : -1)
+    var target = area === "main" ? 0 : (area === "content" ? panelFlick.contentHeight : -1)
     if (target < 0) return
     Qt.callLater(function() { if (panelFlick) panelFlick.contentY = Math.max(0, Math.min(target, panelFlick.contentHeight - panelFlick.height)) })
   }
 
   function scrollToCursor() {
-    if (view === "locations" && locationList && locIndex >= 0 && locIndex < rows.length)
+    if (listView && locationList && locIndex >= 0 && locIndex < rows.length)
       Qt.callLater(function() { if (locationList) locationList.positionViewAtIndex(locIndex, ListView.Contain) })
     else if (view === "settings") scrollCardIntoView(settingsFlick, settingIndex)
     else if (view === "specialty") scrollCardIntoView(specialtyFlick, groupIndex)
@@ -268,12 +290,14 @@ Panel {
   onOpenedChanged: {
     if (opened) {
       cursorActive = false
+      // Favorites first while there is a favorite or a recent place.
+      view = hasPlaces ? "favorites" : "locations"
       area = "content"
       vpn.refreshDetails()
       if (panelFlick) panelFlick.contentY = 0
       if (locationList) locationList.positionViewAtBeginning()
       Qt.callLater(function() {
-        if (view === "locations" && ready) focusSearch()
+        if (listView && ready) focusSearch()
         else if (keyCatcher) keyCatcher.forceActiveFocus()
       })
     } else {
@@ -282,29 +306,29 @@ Panel {
       if (searchField) searchField.text = ""
       expandedCode = ""
       confirmingSignOut = false
+      pauseOpen = false
     }
   }
 
   onQueryChanged: {
+    // A query set from outside (tools/look-panel.sh --set query=...) shows in the field.
+    if (searchField && searchField.text !== query) searchField.text = query
     locIndex = Math.max(0, Rows.firstSelectable(rows))
     area = "content"
-    cursorActive = query.trim() !== ""
+    cursorActive = searching
     if (locationList) locationList.positionViewAtBeginning()
   }
   // After the page changes under the cursor. While the panel is being built,
   // one of these lists can change before the others have a value.
   function fitCursor() {
-    if (!areas || !rows || !favOnShow || !recentOnShow) return
+    if (!areas || !rows || !mainActions) return
     var c = Cursor.fit(cursorState(), cursorPage())
     area = c.area
     locIndex = c.locIndex
-    favIndex = c.favIndex
-    recentIndex = c.recentIndex
+    mainIndex = c.mainIndex
   }
   onRowsChanged: fitCursor()
   onAreasChanged: fitCursor()
-  onFavOnShowChanged: fitCursor()
-  onRecentOnShowChanged: fitCursor()
 
   Service {
     id: service
@@ -331,9 +355,9 @@ Panel {
     }
     function disconnect(): string { vpn.disconnect(); return "ok" }
     function toggleVpn(): string { root.powerToggle(); return "ok" }
-    // Opens the panel on a tab: locations, specialty or settings.
+    // Opens the panel on a tab: favorites, locations, specialty or settings.
     function openView(name: string): string {
-      if (["locations", "specialty", "settings"].indexOf(name) === -1) return "unknown view"
+      if (["favorites", "locations", "specialty", "settings"].indexOf(name) === -1) return "unknown view"
       root.setView(name)
       root.open()
       return "ok"
@@ -361,7 +385,7 @@ Panel {
   QtObject {
     id: layoutMetrics
     readonly property int section: Style.spacing.lg      // between the page's blocks
-    readonly property int group: Style.spacing.lg        // between the items of a block: tiles, tabs, stat columns
+    readonly property int group: Style.spacing.lg        // between the items of a block: buttons, stat columns
     readonly property int row: Style.spacing.sm          // between the rows of a list
     readonly property int line: Style.spacing.labelGap   // between the lines of one item
     readonly property int inset: Style.spacing.rowPaddingX // from a row's or card's edge to its content
@@ -376,19 +400,20 @@ Panel {
 
   // The panel. Every block is a file of its own (or a component at the end
   // of this one), and the page lists them in order, like the sections of an
-  // HTML page. Each file gets this Panel as `panel`:
+  // HTML page. Each file gets this Panel as `panel`. The blocks are the same
+  // in every state of the connection; only their words, glyphs and values
+  // change:
   //
   //   page
-  //     hero          the state and the power switch
-  //     MapCard       the connection on one card: the map, PlaceRow (where
-  //                   you are, and pause) and StatGrid (the numbers)
+  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, or the state
+  //     MapCard       the map, and MainAction under it: the buttons of the state
+  //     StatsCard     the numbers
   //     message       an error or what is going on
-  //     setup         a tile while NordVPN cannot work: not installed, daemon down, no access
-  //     sign-in       a tile while signed out
-  //     TileRow       favorites, one line of tiles
-  //     TileRow       recent places, one line of tiles
-  //     Tabs          Locations, Specialty, Settings
-  //     the tab       LocationsView, SpecialtyView or SettingsView
+  //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
+  //     sign-in       a card while signed out
+  //     SearchBox     one search over places and specialty servers
+  //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
+  //     the tab       LocationsView (Favorites, Locations, a search), SpecialtyView or SettingsView
   //     KeyHints      the keys of the tab
   KeyboardPanel {
     id: panel
@@ -397,20 +422,18 @@ Panel {
     bar: root.bar
     open: root.opened
     // KeyboardPanel focuses this after every open, after our own code, so it
-    // must be the search field whenever the Locations tab shows one.
-    focusTarget: root.view === "locations" && root.ready && root.searchField ? root.searchField : panel.loadedContent
+    // must be the search field whenever a list is on show.
+    focusTarget: root.listView && root.ready && root.searchField ? root.searchField : panel.loadedContent
     contentWidth: panel.fittedContentWidth(Style.space(420))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 
     content: PanelKeyCatcher {
       id: keyCatcher
-      readonly property Item searchField: locationsView.searchField
+      readonly property Item searchField: searchBox
       readonly property Item locationList: locationsView.list
       readonly property Item settingsFlick: settingsView
       readonly property Item specialtyFlick: specialtyView.list
       readonly property Item panelFlick: pageScroll
-      readonly property int favShown: favoriteRow.shown
-      readonly property int recentShown: recentRow.shown
       implicitHeight: page.implicitHeight
       anchors.fill: parent
       blocked: root.confirmingSignOut
@@ -441,19 +464,25 @@ Panel {
 
       onMoveRequested: function(dx, dy) { root.moveCursor(dx, dy) }
       onActivateRequested: root.activateCursor()
-      onCloseRequested: root.close()
+      // Esc closes the pause lengths first, then the panel.
+      onCloseRequested: {
+        if (root.pauseOpen) root.pauseOpen = false
+        else root.close()
+      }
       onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
-        if (t === "/") { root.setView("locations"); Qt.callLater(root.focusSearch) }
+        if (t === "/") root.focusSearch()
         else if (t === "f" || t === "F") root.favoriteCursor()
-        else if (t === "1") root.setView("locations")
-        else if (t === "2") root.setView("specialty")
-        else if (t === "3") root.setView("settings")
+        else if (t === "1") root.setView("favorites")
+        else if (t === "2") root.setView("locations")
+        else if (t === "3") root.setView("specialty")
+        else if (t === "4") root.setView("settings")
         else if (t === "d" || t === "D") vpn.disconnect()
         else if (t === "c" || t === "C") vpn.connectTo(root.lastTarget)
         else if (t === "r" || t === "R") vpn.refreshDetails()
       }
+
 
       // The whole page scrolls on a short screen; on a tall one it fits.
       ScrollBox {
@@ -464,53 +493,23 @@ Panel {
         anchors.rightMargin: -metrics.gutter
         contentHeight: page.implicitHeight
 
+        // A click away from the buttons under the map closes the pause lengths.
+        TapHandler {
+          enabled: root.pauseOpen
+          onTapped: function(point) {
+            var p = mapCard.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
+            if (!mapCard.contains(p)) root.pauseOpen = false
+          }
+        }
+
         ColumnLayout {
           id: page
           width: parent.width
           spacing: metrics.section
 
-          PanelHero {
-            id: hero
-            Layout.fillWidth: true
-            title: "NordVPN"
-            // The protocol goes on the state line: the hero's detail pill sits
-            // high beside the switch and breaks the header's symmetry.
-            meta: Labels.heroMeta(vpn, root.ready, root.tr)
-            foreground: root.foreground
-            fontFamily: root.fontFamily
-            iconOpacity: vpn.connected ? 1.0 : 0.6
-            iconComponent: Component {
-              Text {
-                id: heroGlyph
-                textFormat: Text.PlainText
-                text: root.barGlyph
-                color: vpn.blocked || vpn.problem !== "" ? root.urgent : (vpn.connected ? root.accent : root.foreground)
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.display
-                Pulse { target: heroGlyph; pulsing: vpn.connecting }
-              }
-            }
-            trailingControl: Component {
-              ToggleSwitch {
-                id: powerSwitch
-                visible: root.ready
-                checked: vpn.connected || vpn.connecting
-                busy: vpn.connecting || vpn.busy
-                hasCursor: root.hot("hero")
-                foreground: hero.foreground
-                onHovered: function(on) { if (on) root.pointAt("hero") }
-                onToggled: root.powerToggle()
-
-                PanelToolTip {
-                  visible: powerSwitch.containsMouse
-                  text: Labels.powerTooltip(vpn, root.lastTarget, root.tr)
-                  fontFamily: hero.fontFamily
-                }
-              }
-            }
-          }
-
-          MapCard { panel: root; Layout.fillWidth: true; visible: vpn.installed }
+          HeroBar { panel: root; Layout.fillWidth: true }
+          MapCard { panel: root; id: mapCard; Layout.fillWidth: true; visible: vpn.installed }
+          StatsCard { panel: root; Layout.fillWidth: true; visible: root.ready }
 
           Text {
             Layout.fillWidth: true
@@ -526,7 +525,7 @@ Panel {
             elide: Text.ElideRight
           }
 
-          // Not installed, daemon down or no access: one tile that runs
+          // Not installed, daemon down or no access: one card that runs
           // Omarchy's NordVPN installer in a terminal.
           Card {
             panel: root
@@ -540,7 +539,7 @@ Panel {
             onClicked: vpn.setup()
           }
 
-          // Signed out: one tile that opens the login in a terminal.
+          // Signed out: one card that opens the login in a terminal.
           Card {
             panel: root
             Layout.fillWidth: true
@@ -553,21 +552,14 @@ Panel {
             onClicked: vpn.login()
           }
 
-          // Favorites, then recent places, one line of tiles each.
-          ColumnLayout {
-            Layout.fillWidth: true
-            visible: root.ready && (root.favTiles.length > 0 || root.recentTiles.length > 0)
-            spacing: metrics.group
-            TileRow { panel: root; id: favoriteRow; Layout.fillWidth: true; area: "favorites"; tiles: root.favTiles; visible: root.favTiles.length > 0 }
-            TileRow { panel: root; id: recentRow; Layout.fillWidth: true; area: "recents"; tiles: root.recentTiles; visible: root.recentTiles.length > 0 }
-          }
+          SearchBox { panel: root; id: searchBox; Layout.fillWidth: true; visible: root.ready }
+          Tabs { panel: root; id: tabRow; Layout.fillWidth: true; visible: root.ready && !root.searching }
 
-          Tabs { panel: root; Layout.fillWidth: true; visible: root.ready }
-
-          // The tabs are one height, so the panel keeps its size from tab to tab.
-          LocationsView { panel: root; id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "locations" }
-          SpecialtyView { panel: root; id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "specialty" }
-          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "settings" }
+          // The tabs are one height, so the panel keeps its size from tab to
+          // tab; a search takes the tabs' row too.
+          LocationsView { panel: root; id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight + (root.searching ? tabRow.implicitHeight + metrics.section : 0); visible: root.ready && root.listView }
+          SpecialtyView { panel: root; id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.searching && root.view === "specialty" }
+          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.searching && root.view === "settings" }
 
           KeyHints { Layout.fillWidth: true; visible: root.ready }
         }
@@ -578,7 +570,7 @@ Panel {
   // The keys of the tab on show, under everything.
   component KeyHints: Text {
     textFormat: Text.PlainText
-    text: Labels.keyHints(root.view, root.tr)
+    text: Labels.keyHints(root.searching ? "locations" : root.view, root.tr)
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption

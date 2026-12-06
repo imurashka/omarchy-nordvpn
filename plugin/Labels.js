@@ -2,9 +2,9 @@
 .import "Cli.js" as Cli
 .import "Catalog.js" as Catalog
 
-// What the bar icon and the panel say: the state, the place under the map,
-// the numbers, and the option lists. `vpn` is the Service, or any object
-// with its properties. `tr` is the panel's translator:
+// What the bar icon and the panel say: the state, the line under the title,
+// the buttons under the map, the numbers, and the option lists. `vpn` is the
+// Service, or any object with its properties. `tr` is the panel's translator:
 //   tr.t(key, a, b...)         the string, with %1, %2... filled in
 //   tr.tn(key, count, a, b...) the plural form for count, filled in
 //   tr.num(n)                  a number in the user's language
@@ -50,13 +50,14 @@ function clock(seconds, tr) {
   return h > 0 ? tr.num(h) + ":" + two(m) + ":" + two(sec) : tr.num(m) + ":" + two(sec)
 }
 
-// The pause chips. While paused there are none: the power switch resumes.
+// The pause lengths, for the pause buttons.
 function pauseOptions(tr) {
   return Cli.PAUSES.map(function(v) { return { value: v, label: tr.t("pause." + v) } })
 }
 
 function tabs(tr) {
   return [
+    { value: "favorites", label: tr.t("tab.favorites"), icon: "\u{F04CE}" },
     { value: "locations", label: tr.t("tab.locations"), icon: GLOBE },
     { value: "specialty", label: tr.t("tab.specialty"), icon: "\u{F0F58}" },
     { value: "settings", label: tr.t("tab.settings"), icon: "\u{F0493}" }
@@ -108,67 +109,82 @@ function stateText(vpn, tr) {
   return tr.t("state.disconnected")
 }
 
-// The hero's line under its title: the state, and the protocol once the
-// settings are known.
-function heroMeta(vpn, ready, tr) {
-  var state = stateText(vpn, tr)
-  return ready && vpn.vpnSettings.known ? state + " · " + protocolName(vpn.vpnSettings.protocol) : state
-}
-
-// The big line under the map: where you are, where you're going, or where
-// the switch will take you.
-function place(vpn, pendingTarget, lastTarget, tr) {
+// Where the connection is, in words: "Warsaw, Poland" or "Poland", or ""
+// while there is no connection.
+function placeName(vpn, tr) {
   var s = vpn.status
-  if ((vpn.connected || vpn.paused || vpn.connecting) && s.country !== "") {
-    var c = Catalog.findCountryByName(vpn.catalog, s.country)
-    var country = c ? countryName(c.code, s.country, tr) : s.country
-    var first = []
-    if (s.city !== "") first.push(country)
-    if (s.group !== "") first.push(s.group)
-    // The server and its address go on a line of their own, so a pause box
-    // beside them never cuts them off.
-    var second = []
-    if (s.server !== "") second.push(s.server.replace(/^.*?(#\d+)$/, "$1"))
-    if (s.ip !== "") second.push(s.ip)
-    return { flag: c ? Catalog.flag(c.code) : GLOBE, title: s.city !== "" ? s.city : country, caption: first.join(" · "), detail: second.join(" · ") }
-  }
-  if (vpn.connecting && pendingTarget) return { flag: targetFlag(pendingTarget, vpn.catalog), title: targetLabel(pendingTarget, tr), caption: tr.t("place.connecting"), detail: "" }
-  return { flag: targetFlag(lastTarget, vpn.catalog), title: targetLabel(lastTarget, tr), caption: tr.t("place.next"), detail: "" }
+  if (s.country === "") return ""
+  var c = Catalog.findCountryByName(vpn.catalog, s.country)
+  var country = c ? countryName(c.code, s.country, tr) : s.country
+  return s.city !== "" ? tr.t("cityInCountry", s.city, country) : country
 }
 
-// The numbers: uptime, traffic and load while connected; the switches that
-// matter while not. `meter` is the load as a fraction, -1 while unknown.
+// The line under "NordVPN": a small flag (`lead`) and where you are, or
+// the state. Double VPN's server is "United Kingdom - Netherlands #10" and
+// the status names the exit; the lead shows both flags then.
+function heroLine(vpn, pendingTarget, tr) {
+  var s = vpn.status
+  if (vpn.connected && s.country !== "") {
+    var c = Catalog.findCountryByName(vpn.catalog, s.country)
+    var text = placeName(vpn, tr)
+    var number = s.server.replace(/^.*?(#\d+)$/, "$1")
+    // Isolated left to right, so a right-to-left language keeps "#282", not "282#".
+    if (number !== s.server) text += " · \u2066" + number + "\u2069"
+    var flag = c ? Catalog.flag(c.code) : ""
+    var hops = s.server.split(" - ")
+    var entry = hops.length > 1 ? Catalog.findCountryByName(vpn.catalog, hops[0]) : null
+    return { lead: entry && flag !== "" ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }
+  }
+  if (vpn.connecting && pendingTarget) return { lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
+  return { lead: "", text: stateText(vpn, tr) }
+}
+
+// The buttons under the map, as ids, for the state. While the pause lengths
+// are open (`pauseOpen`), the lengths (Cli.PAUSES) instead.
+//   off          quick                 connect to the fastest server
+//   connecting   cancel
+//   connected    pause, disconnect     pause opens the lengths
+//   paused       resume, disconnect
+function mainActions(vpn, pauseOpen) {
+  if (vpn.connected) return pauseOpen ? Cli.PAUSES.slice() : ["pause", "disconnect"]
+  if (vpn.paused) return ["resume", "disconnect"]
+  if (vpn.connecting) return ["cancel"]
+  return ["quick"]
+}
+
+var MAIN_ICONS = { quick: Catalog.QUICK, cancel: "\u{F0156}", pause: "\u{F03E4}", disconnect: "\u{F0425}", resume: "\u{F040A}" }
+
+// One button of mainActions: its text, its glyph, and whether it is the
+// state's main one, drawn filled.
+function mainAction(id, tr) {
+  if (Cli.PAUSES.indexOf(id) !== -1) return { text: tr.t("pause." + id), icon: "", primary: false }
+  return { text: tr.t("main." + id), icon: MAIN_ICONS[id] || "", primary: id === "quick" || id === "resume" }
+}
+
+// The line over the buttons.
+function mainCaption(vpn, pauseOpen, tr) {
+  if (vpn.connected) return pauseOpen ? tr.t("main.pauseHow") : (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
+  if (vpn.paused) return tr.t("main.pausedHelp")
+  if (vpn.connecting) return tr.t("main.connectingHelp")
+  return tr.t("main.offHelp")
+}
+
+// The numbers: uptime, traffic and load, "—" while there is no connection,
+// so the card looks the same in every state. `meter` is the load as a
+// fraction, 0 while unknown.
 function stats(vpn, tr) {
   var s = vpn.status
-  var v = vpn.vpnSettings
-  if (vpn.connected || vpn.paused) return [
-    { label: tr.t("stat.uptime"), value: s.uptime >= 0 ? clock(s.uptime, tr) : "—" },
-    { label: tr.t("stat.down"), value: s.received || "—" },
-    { label: tr.t("stat.up"), value: s.sent || "—" },
-    { label: tr.t("stat.load"), value: vpn.serverLoad >= 0 ? tr.t("stat.loadValue", tr.num(vpn.serverLoad)) : "—", meter: vpn.serverLoad >= 0 ? vpn.serverLoad / 100 : -1 }
-  ]
-  function onOff(label, on) { return { label: tr.t(label), value: on ? tr.t("on") : tr.t("off"), hot: on } }
+  var live = vpn.connected || vpn.paused
   return [
-    onOff("stat.killswitch", v.killSwitch),
-    onOff("stat.autoconnect", v.autoConnect),
-    onOff("stat.protection", v.protection),
-    onOff("stat.lan", v.lanDiscovery)
+    { label: tr.t("stat.uptime"), value: live && s.uptime >= 0 ? clock(s.uptime, tr) : "—" },
+    { label: tr.t("stat.down"), value: live && s.received ? s.received : "—" },
+    { label: tr.t("stat.up"), value: live && s.sent ? s.sent : "—" },
+    { label: tr.t("stat.load"), value: live && vpn.serverLoad >= 0 ? tr.t("stat.loadValue", tr.num(vpn.serverLoad)) : "—", meter: live && vpn.serverLoad >= 0 ? vpn.serverLoad / 100 : 0 }
   ]
 }
 
-function tooltip(vpn, placeTitle, tr) {
-  return vpn.connected ? tr.t("tooltip.connected", placeTitle) : stateText(vpn, tr)
-}
-
-function powerTooltip(vpn, lastTarget, tr) {
-  return vpn.connected || vpn.connecting ? tr.t("power.off") : tr.t("power.on", targetLabel(lastTarget, tr))
-}
-
-// A favorite tile's tooltip: what a click does.
-function tileTooltip(row, current, tr) {
-  if (current) return tr.t("tile.disconnect")
-  if (!row) return ""
-  return tr.t("tile.connect", row.type === "city" ? tr.t("cityInCountry", row.title, row.country) : row.title)
+function tooltip(vpn, tr) {
+  return vpn.connected ? tr.t("tooltip.connected", placeName(vpn, tr) || vpn.status.server) : stateText(vpn, tr)
 }
 
 // The Auto-connect card's line: where it connects to, or where it would.

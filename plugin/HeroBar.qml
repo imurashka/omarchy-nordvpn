@@ -1,0 +1,86 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.Commons
+import qs.Ui
+
+// The panel's head: the state's glyph; "NordVPN" with the protocol beside
+// it, small and grey; under it a small flag and where you are, or the
+// state. There is no power switch: the buttons under the map (MainAction)
+// connect, pause and disconnect.
+RowLayout {
+  id: hero
+  required property var panel
+  spacing: Style.spacing.lg
+
+  Text {
+    id: glyph
+    Layout.alignment: Qt.AlignVCenter
+    textFormat: Text.PlainText
+    text: panel.barGlyph
+    color: panel.vpn.blocked || panel.vpn.problem !== "" ? panel.urgent : (panel.vpn.connected ? panel.accent : panel.foreground)
+    opacity: panel.vpn.connected ? 1.0 : 0.6
+    font.family: panel.fontFamily
+    font.pixelSize: Style.font.display
+    Pulse { target: glyph; pulsing: panel.vpn.connecting }
+  }
+
+  ColumnLayout {
+    Layout.fillWidth: true
+    Layout.alignment: Qt.AlignVCenter
+    spacing: Style.space(2)
+
+    Row {
+      spacing: Style.spacing.md
+      Text {
+        id: title
+        textFormat: Text.PlainText
+        text: "NordVPN"
+        color: panel.foreground
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.title
+        font.bold: true
+      }
+      Text {
+        anchors.baseline: title.baseline
+        textFormat: Text.PlainText
+        text: panel.ready && panel.vpn.vpnSettings.known ? panel.protocolName.toUpperCase() : ""
+        color: panel.label
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+        font.bold: true
+        font.letterSpacing: 1.2
+      }
+    }
+
+    RowLayout {
+      Layout.fillWidth: true
+      spacing: 0
+      Text {
+        id: lead
+        // Kept while empty, at one height for flags, so the line never moves.
+        Layout.preferredHeight: Math.round(Style.font.body * 1.4)
+        Layout.preferredWidth: text === "" ? 0 : implicitWidth
+        Layout.rightMargin: text === "" ? 0 : Style.spacing.sm
+        verticalAlignment: Text.AlignVCenter
+        textFormat: Text.PlainText
+        text: panel.heroLine.lead
+        color: panel.foreground
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.body
+        Pulse { target: lead; pulsing: panel.vpn.connecting }
+      }
+      Text {
+        Layout.fillWidth: true
+        textFormat: Text.PlainText
+        // Set, so a right-to-left language mirrors it to the right; unset, it
+        // follows the text, and a Latin name like "Warsaw" stays on the left.
+        horizontalAlignment: Text.AlignLeft
+        text: panel.heroLine.text
+        color: panel.vpn.connected ? panel.foreground : panel.dim
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.bodySmall
+        elide: Text.ElideRight
+      }
+    }
+  }
+}

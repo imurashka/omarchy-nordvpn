@@ -8,15 +8,14 @@ const Cursor = load("Cursor.js")
 const Rows = load("Rows.js")
 
 const settingIds = ["killswitch", "autoconnect", "protocol", "account"]
+const favorites = ["c:DE", "c:US", "t:DE:Berlin"]
 
 function page(over = {}) {
-  const favorites = over.favorites ?? ["c:DE", "c:US", "c:LA", "c:AD", "t:DE:Berlin"]
   return {
-    areas: ["hero", "pause", "favorites", "recents", "tabs", "content"],
-    tabs: ["locations", "specialty", "settings"],
-    pause: ["5m", "15m", "30m", "1h"],
-    favTiles: Rows.favoriteRows(catalog, favorites),
-    recentTiles: Rows.recentRows(catalog, ["t:US:Seattle", "g:P2P"], favorites),
+    areas: ["main", "tabs", "content"],
+    tabs: ["favorites", "locations", "specialty", "settings"],
+    main: ["pause", "disconnect"],
+    list: true,
     rows: Rows.locationRows(catalog, "", favorites, over.expanded ?? ""),
     groups: [Rows.groupRow("P2P", []), Rows.groupRow("Double_VPN", [])],
     settingIds, protocolCount: 4, currentProtocol: 2,
@@ -24,7 +23,10 @@ function page(over = {}) {
   }
 }
 
-const start = { active: false, area: "content", view: "locations", pauseIndex: 0, favIndex: 0, recentIndex: 0, locIndex: 0,
+// The Favorites tab: favorites, then the recent places under a header.
+const favoritesPage = () => page({ rows: Rows.favoritesTab(catalog, favorites, ["t:US:Seattle", "g:P2P"]) })
+
+const start = { active: false, area: "content", view: "locations", mainIndex: 0, locIndex: 0,
   groupIndex: 0, settingIndex: 0, protocolIndex: 0, expandedCode: "" }
 
 function keys(cursor, p, ...moves) {
@@ -32,14 +34,13 @@ function keys(cursor, p, ...moves) {
   return cursor
 }
 
-test("areas follow what the panel shows", () => {
-  assert.deepEqual(Cursor.areas({ installed: false }, false, 0), ["setup"])
-  assert.deepEqual(Cursor.areas({ installed: true, problem: "daemon", loggedIn: null }, false, 3), ["setup"])
-  assert.deepEqual(Cursor.areas({ installed: true, problem: "access", loggedIn: false }, false, 3), ["setup"])
-  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false, 3), ["signin"])
-  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, true, 2, 1), ["hero", "pause", "favorites", "recents", "tabs", "content"])
-  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, false, 0, 1), ["hero", "recents", "tabs", "content"])
-  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, false, 0, 0), ["hero", "tabs", "content"])
+test("areas follow what the panel shows; a search hides the tabs", () => {
+  assert.deepEqual(Cursor.areas({ installed: false }, false), ["setup"])
+  assert.deepEqual(Cursor.areas({ installed: true, problem: "daemon", loggedIn: null }, false), ["setup"])
+  assert.deepEqual(Cursor.areas({ installed: true, problem: "access", loggedIn: false }, false), ["setup"])
+  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false), ["signin"])
+  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, false), ["main", "tabs", "content"])
+  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, true), ["main", "content"])
 })
 
 test("the first key only shows the cursor, and leaves the input alone", () => {
@@ -51,49 +52,33 @@ test("the first key only shows the cursor, and leaves the input alone", () => {
   assert.equal(c.locIndex, 0)
 })
 
-test("up from the list's top goes through tabs, recents, favorites and pause to the hero", () => {
+test("up from the list's top goes through the tabs to the buttons under the map", () => {
   const p = page()
   let c = keys({ ...start, active: true }, p, [0, -1])
   assert.equal(c.area, "tabs")
   c = keys(c, p, [0, -1])
-  assert.deepEqual([c.area, c.recentIndex], ["recents", 0])
+  assert.deepEqual([c.area, c.mainIndex], ["main", 0])
   c = keys(c, p, [0, -1])
-  assert.deepEqual([c.area, c.favIndex], ["favorites", 0])
-  c = keys(c, p, [0, -1], [0, -1])
-  assert.equal(c.area, "hero")
-  c = keys(c, p, [0, -1])
-  assert.equal(c.area, "hero")
+  assert.equal(c.area, "main")
 })
 
 test("down into the content lands on its first row, up into it on its last", () => {
   const p = page()
   const down = keys({ ...start, active: true, area: "tabs" }, p, [0, 1])
   assert.deepEqual([down.area, down.locIndex], ["content", 0])
-  const settings = keys({ ...start, active: true, area: "tabs", view: "settings", settingIndex: 3 }, p, [0, 1])
+  const settings = keys({ ...start, active: true, area: "tabs", view: "settings", settingIndex: 3 }, page({ list: false }), [0, 1])
   assert.equal(settings.settingIndex, 0)
 })
 
-test("tiles: left and right in a row, up and down between the rows", () => {
-  // Three favorites fit in the row; the rest stay off it.
-  const p = page({ favTiles: Rows.favoriteRows(catalog, ["c:DE", "c:US", "c:LA"]) })
-  let c = { ...start, active: true, area: "favorites", favIndex: 0 }
-  c = keys(c, p, [1, 0], [1, 0], [1, 0])
-  assert.equal(c.favIndex, 2)
-  c = keys(c, p, [0, 1])
-  // Each row keeps its own place: the cursor lands where it was in recents.
-  assert.deepEqual([c.area, c.recentIndex], ["recents", 0])
-  c = keys(c, p, [1, 0], [1, 0])
-  assert.equal(c.recentIndex, 1)
-  c = keys(c, p, [0, 1])
-  assert.equal(c.area, "tabs")
-})
-
-test("left and right switch tabs and pause chips", () => {
+test("left and right switch tabs and walk the buttons", () => {
   const p = page()
-  let c = keys({ ...start, active: true, area: "tabs" }, p, [1, 0], [1, 0], [1, 0])
+  let c = keys({ ...start, active: true, area: "tabs" }, p, [1, 0], [1, 0], [1, 0], [1, 0])
   assert.equal(c.view, "settings")
-  c = keys({ ...start, active: true, area: "pause" }, p, [1, 0], [1, 0], [1, 0], [1, 0], [1, 0])
-  assert.equal(c.pauseIndex, 3)
+  c = keys({ ...start, active: true, area: "main" }, p, [1, 0], [1, 0])
+  assert.equal(c.mainIndex, 1)
+  const lengths = page({ main: ["5m", "15m", "30m", "1h"] })
+  c = keys({ ...c, mainIndex: 1 }, lengths, [1, 0], [1, 0], [1, 0])
+  assert.equal(c.mainIndex, 3)
 })
 
 test("right opens a country, left closes it, left on a city goes to its country", () => {
@@ -109,15 +94,16 @@ test("right opens a country, left closes it, left on a city goes to its country"
 })
 
 test("the list skips headers, and up from its top leaves it", () => {
-  const p = page()
-  let c = keys({ ...start, active: true }, p, [0, 1])
-  assert.notEqual(p.rows[c.locIndex].type, "header")
+  const p = favoritesPage()
+  const recentHeader = p.rows.findIndex(r => r.type === "header")
+  let c = keys({ ...start, active: true, view: "favorites", locIndex: recentHeader - 1 }, p, [0, 1])
+  assert.equal(c.locIndex, recentHeader + 1)
   c = keys({ ...start, active: true, locIndex: 0 }, p, [0, -1])
   assert.equal(c.area, "tabs")
 })
 
 test("the protocol card: landing on it shows the protocol in use", () => {
-  const p = page()
+  const p = page({ list: false })
   let c = keys({ ...start, active: true, view: "settings", settingIndex: 1 }, p, [0, 1])
   assert.deepEqual([c.settingIndex, c.protocolIndex], [2, 2])
   c = keys(c, p, [1, 0], [1, 0], [1, 0])
@@ -126,23 +112,23 @@ test("the protocol card: landing on it shows the protocol in use", () => {
 })
 
 test("enter, F and Delete act on what the cursor is on", () => {
-  const p = page()
+  const p = favoritesPage()
   assert.equal(Cursor.activate(start, p), null)
-  assert.deepEqual(Cursor.activate({ ...start, active: true, area: "hero" }, p), { action: "power" })
   assert.deepEqual(Cursor.activate({ ...start, active: true, area: "setup" }, p), { action: "setup" })
-  assert.deepEqual(Cursor.activate({ ...start, active: true, area: "pause", pauseIndex: 9 }, p), { action: "pause", value: "1h" })
-  assert.equal(Cursor.activate({ ...start, active: true, area: "favorites", favIndex: 1 }, p).row.key, "c:US")
-  assert.equal(Cursor.activate({ ...start, active: true, area: "recents", recentIndex: 1 }, p).row.key, "g:P2P")
-  assert.equal(Cursor.activate({ ...start, active: true, view: "specialty", groupIndex: 1 }, p).row.key, "g:Double_VPN")
-  assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "favorites", favIndex: 4 }, p), "t:DE:Berlin")
-  assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "recents" }, p), "t:US:Seattle")
-  assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "hero" }, p), "")
+  assert.deepEqual(Cursor.activate({ ...start, active: true, area: "main", mainIndex: 9 }, p), { action: "main", id: "disconnect" })
+  assert.equal(Cursor.activate({ ...start, active: true, view: "favorites", locIndex: 1 }, p).row.key, "c:US")
+  const specialty = page({ list: false })
+  assert.equal(Cursor.activate({ ...start, active: true, view: "specialty", groupIndex: 1 }, specialty).row.key, "g:Double_VPN")
+  assert.equal(Cursor.favoriteKey({ ...start, active: true, view: "favorites", locIndex: 2 }, p), "t:DE:Berlin")
+  assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "main" }, p), "")
   // A hidden cursor stars nothing, though it still sits on a row.
-  assert.equal(Cursor.favoriteKey({ ...start, area: "favorites", favIndex: 4 }, p), "")
-  assert.deepEqual(Cursor.removal({ ...start, active: true, area: "recents", recentIndex: 1 }, p), { list: "recent", key: "g:P2P" })
-  assert.deepEqual(Cursor.removal({ ...start, active: true, area: "favorites", favIndex: 1 }, p), { list: "favorites", key: "c:US" })
-  assert.equal(Cursor.removal({ ...start, active: true, locIndex: 0 }, p), null)
-  assert.equal(Cursor.removal({ ...start, area: "recents" }, p), null)
+  assert.equal(Cursor.favoriteKey({ ...start, view: "favorites", locIndex: 2 }, p), "")
+  const seattle = p.rows.findIndex(r => r.key === "t:US:Seattle")
+  assert.deepEqual(Cursor.removal({ ...start, active: true, view: "favorites", locIndex: seattle }, p), { list: "recent", key: "t:US:Seattle" })
+  assert.deepEqual(Cursor.removal({ ...start, active: true, view: "favorites", locIndex: 1 }, p), { list: "favorites", key: "c:US" })
+  // Only the Favorites tab takes places out.
+  assert.equal(Cursor.removal({ ...start, active: true, view: "locations", locIndex: 1 }, page()), null)
+  assert.equal(Cursor.removal({ ...start, view: "favorites", locIndex: 1 }, p), null)
 })
 
 test("the search field steps the list, starting at its first row", () => {
@@ -155,9 +141,9 @@ test("the search field steps the list, starting at its first row", () => {
   assert.equal(c.area, "tabs")
 })
 
-test("fit: the cursor leaves areas, headers and tiles that went away", () => {
-  const p = page({ areas: ["hero", "tabs", "content"], favorites: ["c:DE"] })
+test("fit: the cursor leaves areas, headers and buttons that went away", () => {
+  const p = page({ areas: ["main", "content"], main: ["quick"] })
   const header = p.rows.findIndex(r => r.type === "header")
-  const c = Cursor.fit({ ...start, area: "favorites", locIndex: header, favIndex: 3, recentIndex: 5 }, p)
-  assert.deepEqual([c.area, c.locIndex, c.favIndex, c.recentIndex], ["content", 0, 0, 1])
+  const c = Cursor.fit({ ...start, area: "tabs", locIndex: header, mainIndex: 3 }, p)
+  assert.deepEqual([c.area, c.locIndex, c.mainIndex], ["content", 0, 0])
 })

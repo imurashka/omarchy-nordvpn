@@ -2,8 +2,8 @@
 .import "Catalog.js" as Catalog
 .import "KeyLayouts.js" as KeyLayouts
 
-// The rows the panel lists: the Locations list, the favorite tiles, the
-// Specialty cards, and the favorites and recents behind them.
+// The rows the panel lists: the Favorites and Locations tabs, the search
+// results, the Specialty cards, and the favorites and recents behind them.
 
 function countryRow(c, favorites, expanded) {
   var t = { kind: "country", code: c.code, name: c.name }
@@ -40,8 +40,8 @@ function rowForKey(key, catalog, favorites) {
   return null
 }
 
-// The favorites, as their tiles show them, in the order they
-// were starred. Keys whose place left the catalog are skipped.
+// The favorites, in the order they were starred. Keys whose place left the
+// catalog are skipped.
 function favoriteRows(catalog, favorites) {
   var favs = favorites instanceof Array ? favorites : []
   var out = []
@@ -89,8 +89,8 @@ function locationRows(catalog, query, favorites, expandedCode, layouts) {
   return rows
 }
 
-// The recent places as tiles, newest first: the ones that are not
-// favorites (those have a tile already) and not the recommended server.
+// The recent places, newest first: the ones that are not favorites (those
+// are listed already) and not the recommended server.
 function recentRows(catalog, recents, favorites) {
   var favs = favorites instanceof Array ? favorites : []
   var rec = recents instanceof Array ? recents : []
@@ -103,26 +103,25 @@ function recentRows(catalog, recents, favorites) {
   return out
 }
 
-// A tile's short text: a country's ISO code (a translated name can be
-// long), a city's name (cities are not translated), a group's short name.
-function tileText(row) {
-  if (!row) return ""
-  if (row.type === "country") return row.target.code || String(row.title || "")
-  if (row.type === "group") return row.short
-  return String(row.title || "")
+// The Favorites tab: the favorites, then the recent places under a header.
+// The tab's name heads the favorites, so they get no header of their own.
+// Each row says which list it is in (`list`), for Delete.
+function favoritesTab(catalog, favorites, recents) {
+  var favs = favoriteRows(catalog, favorites).map(function(r) { r.list = "favorites"; return r })
+  var rec = recentRows(catalog, recents, favorites).map(function(r) { r.list = "recent"; return r })
+  return rec.length > 0 ? favs.concat([{ type: "header", label: "recent" }], rec) : favs
 }
 
-// How many tiles share one row `width` wide, `gap` apart, each as wide as
-// the others: the most of the first tiles whose widest one (`widths`, what
-// each needs) still fits in an equal share of the row.
-function fitCount(widths, width, gap) {
-  for (var n = widths.length; n > 0; n--) {
-    var share = (width - (n - 1) * gap) / n
-    var widest = 0
-    for (var i = 0; i < n; i++) widest = Math.max(widest, widths[i])
-    if (widest <= share) return n
-  }
-  return 0
+// What a query finds over every tab: the specialty groups whose name holds
+// it, then the places (locationRows). With groups found, each part gets a
+// header; without, the places stand alone, as in the Locations tab.
+function searchRows(catalog, query, favorites, expandedCode, layouts, groupRows) {
+  var places = locationRows(catalog, query, favorites, expandedCode, layouts)
+  var q = String(query || "").trim().toLowerCase()
+  var groups = q === "" ? [] : (groupRows || []).filter(function(g) { return (g.title + " " + g.short).toLowerCase().indexOf(q) !== -1 })
+  if (groups.length === 0) return places
+  var rows = [{ type: "header", label: "specialty" }].concat(groups)
+  return places.length > 0 ? rows.concat([{ type: "header", label: "places" }], places) : rows
 }
 
 function isSelectable(row) {
