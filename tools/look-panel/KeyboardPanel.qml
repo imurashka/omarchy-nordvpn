@@ -24,6 +24,8 @@ Item {
   property Item focusTarget: null
   property Component content: null
   property bool contentRequested: false
+  // The card's room on the screen as the real one has it, 0 for no limit; a case sets it for a short screen.
+  property real availableCardHeight: 0
   default property alias contentItem: contentHolder.children
   readonly property Item loadedContent: contentLoader.item
   readonly property real loadedContentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
@@ -40,6 +42,7 @@ Item {
   }
   function fittedContentHeight(implicitHeight, cap) {
     var h = Math.max(verticalContentInset, (Number(implicitHeight) || 0) + verticalContentInset)
+    if (availableCardHeight > 0) h = Math.min(h, availableCardHeight)
     return Math.round(cap !== undefined && Number(cap) > 0 ? Math.min(h, Number(cap)) : h)
   }
   function cappedContentHeight(height) { return Math.round(Math.max(padding * 2, Number(height) || padding * 2)) }

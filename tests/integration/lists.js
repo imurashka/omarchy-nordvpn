@@ -50,6 +50,7 @@ var cases = [
   { id: "FAV-09", state: "off", title: "Click Poland connects", run: function(t) {
     t.clearCalls(); C.clickRow(t, "Poland")
     t.check(C.called(t, "nordvpn connect pl"), "calls " + t.calls())
+    t.check(C.state(t, "connected") && t.vpn.status.country === "Poland", "not connected to Poland: " + t.vpn.connectionState + " " + t.vpn.status.country)
   } },
   { id: "FAV-10", state: "connected", title: "Connected to Poland: its row is current", run: function(t) {
     t.check(C.isCurrent(t, "Poland"), "not current")
@@ -57,6 +58,7 @@ var cases = [
   { id: "FAV-11", state: "connected", title: "Click the current Poland disconnects", run: function(t) {
     t.clearCalls(); C.clickRow(t, "Poland")
     t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
+    t.check(C.state(t, "disconnected"), "still " + t.vpn.connectionState)
   } },
   { id: "FAV-12", state: "off", settings: { favorites: ["c:DE"], recent: [] }, title: "The chevron opens the cities; the list stays", run: function(t) {
     var item = t.find(function(i) { return i.row && i.row.title === "Germany" && i.rowIndex !== undefined })
@@ -98,6 +100,14 @@ var cases = [
     C.setView(t, "favorites")
     t.check(C.rowIndex(t, "Poland") !== -1 || t.shows("No server list yet") || t.shows("Loading the server list…"), "favorites gone: " + JSON.stringify(C.rowTitles(t)))
   } },
+  { id: "FAV-19", state: "off", title: "A star is saved to the shell and kept after a restart", run: function(t) {
+    t.panel.toggleFavorite("c:SE"); t.wait(150)
+    // What the shell writes to shell.json is what the panel gets after a restart.
+    var saved = JSON.parse(JSON.stringify(t.settings))
+    t.eq(saved.favorites, ["c:PL", "c:GB", "t:US:New York", "c:SE"], "saved favorites")
+    t.rebuild({ settings: saved })
+    t.check(row(t, "Sweden") && row(t, "Sweden").favorite && C.rowIndex(t, "Sweden") < C.rowIndex(t, "# recent"), "Sweden not a favorite: " + JSON.stringify(C.rowTitles(t)))
+  } },
   { id: "FAV-20", state: "off", title: "The fastest server never shows under Recent", run: function(t) {
     t.key(Qt.Key_Return); C.state(t, "connected"); t.wait(200)
     var recent = C.rowTitles(t).slice(C.rowIndex(t, "# recent") + 1)
@@ -136,11 +146,6 @@ var cases = [
     t.panel.toggleExpand("DE"); t.wait(100)
     t.check(C.rowIndex(t, "Berlin") !== -1, "cities translated")
   } },
-  { id: "LOC-04", state: "off", language: "ru", title: "A country without a translation keeps its English name", run: function(t) {
-    var missing = t.vpn.catalog.filter(function(c) { return t.panel.tr.t("country." + c.code) === "country." + c.code })
-    if (missing.length === 0) { t.blocked("every catalog country has a Russian name"); return }
-    t.check(t.panel.catalog.some(function(c) { return c.local === missing[0].name }), "no English name")
-  } },
   { id: "LOC-05", state: "off", title: "Each country row: flag, counts, chevron only with cities", run: function(t) {
     C.setView(t, "locations")
     var bad = t.panel.rows.slice(2).filter(function(r) {
@@ -155,6 +160,7 @@ var cases = [
   { id: "LOC-07", state: "off", title: "Click Fastest server", run: function(t) {
     C.setView(t, "locations"); t.clearCalls(); C.clickRow(t, "Fastest server")
     t.check(C.called(t, "nordvpn connect") && t.calls().indexOf("nordvpn connect") !== -1, "calls " + t.calls())
+    t.check(C.state(t, "connected"), "not connected: " + t.vpn.connectionState)
   } },
   { id: "LOC-08", state: "off", title: "Through Fastest server: it is current, Poland is not", run: function(t) {
     t.key(Qt.Key_Return); C.state(t, "connected")
@@ -304,15 +310,5 @@ var cases = [
     var a = t.panel.rows.length
     t.panel.searchField.text = "<b>x</b>"; t.wait(150)
     t.eq([a, t.panel.rows.length, t.panel.searchField.text], [0, 0, "<b>x</b>"], "rows and text")
-  } },
-
-  // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "FAV-09", p: 1, bar: "Click Poland",
-    expected: "Connects to Poland" },
-  { id: "FAV-11", p: 1, bar: "Connected to Poland; click Poland",
-    expected: "Disconnects" },
-  { id: "FAV-19", p: 1, bar: "Star a place; restart the shell (`omarchy-restart-shell`)",
-    expected: "The star is kept (`favorites` in `~/.config/omarchy/shell.json`)" },
-  { id: "LOC-07", p: 1, bar: "Click `Fastest server`",
-    expected: "Connects to the fastest server (`nordvpn connect`)" }
+  } }
 ]

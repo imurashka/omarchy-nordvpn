@@ -3,7 +3,7 @@
 // Run: node --test tests/
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { load } from "./load.mjs"
 import { catalog, withCoords, tr, vpn } from "./fixtures.mjs"
 
@@ -15,6 +15,13 @@ const read = file => readFileSync(new URL(`../../${file}`, import.meta.url), "ut
 
 test("LOC-20: a city with spaces connects as United_States New_York", () => {
   assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "US", name: "United States", city: "New York" }), ["connect", "United_States", "New_York"])
+})
+
+test("LOC-04: a country without a translation keeps its English name, and sorts by it", () => {
+  const Labels = load("Labels.js")
+  const ru = { t: key => ({ "country.DE": "Германия" })[key] ?? key }
+  const places = Catalog.localize([{ name: "Germany", code: "DE" }, { name: "Atlantis", code: "XA" }], c => Labels.countryName(c.code, c.name, ru))
+  assert.deepEqual(places.map(c => c.local), ["Atlantis", "Германия"])
 })
 
 test("SRC-09: exact, then name starts, then word starts, then anywhere; at most 120", () => {
@@ -115,6 +122,35 @@ test("BAR-40: the bar's settings name the widget and the interval the panel poll
 test("BAR-42: README and GLOSSARY name no part the panel no longer has", () => {
   assert.doesNotMatch(read("README.md"), gone)
   assert.doesNotMatch(read("GLOSSARY.md"), gone)
+})
+
+test("KEY-164: every key a hint names is in the README's key table, in the row of its tab", () => {
+  const en = JSON.parse(read("texts/en.json"))
+  const table = Object.fromEntries([...read("README.md").matchAll(/^\| (Search field|Elsewhere) \| (.*) \|$/gm)]
+    .map(m => [m[1], [...m[2].matchAll(/`([^`]+)`/g)].map(k => k[1])]))
+  // The search field takes the keys on Favorites and Locations; the panel itself on the others.
+  const rowOf = { favorites: "Search field", locations: "Search field", specialty: "Elsewhere", settings: "Elsewhere" }
+  for (const [view, row] of Object.entries(rowOf)) {
+    const keys = en["keys." + view].split(" · ").flatMap(hint => {
+      const k = hint.split(" ")[0]
+      if (k === "↑↓") return ["↑", "↓"]
+      if (k === "1-4") return ["1", "2", "3", "4"]
+      return k.length === 3 && k[1] === "/" ? [k[0], k[2]] : [k]
+    })
+    assert.ok(keys.length > 2, view)
+    assert.deepEqual(keys.filter(k => !table[row].includes(k)), [], `${view}: keys missing from the README's row "${row}"`)
+  }
+})
+
+test("L10N-08: brand and feature names stay in English in every language", () => {
+  const files = readdirSync(new URL("../../texts/", import.meta.url)).filter(f => f.endsWith(".json"))
+  assert.ok(files.length > 40)
+  const kept = { "setting.killswitch": "Kill Switch", "setting.protection": "Threat Protection", "signin.title": "NordVPN", "protocol.nordlynx": "NordLynx" }
+  const bad = files.flatMap(f => {
+    const s = JSON.parse(read("texts/" + f))
+    return Object.entries(kept).filter(([key, name]) => !String(s[key]).includes(name)).map(([key]) => `${f} ${key}`)
+  })
+  assert.deepEqual(bad, [])
 })
 
 test("L10N-01: tools/check.mjs passes", async () => {

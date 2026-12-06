@@ -16,6 +16,13 @@ function searchFocused(t) { return t.panel.searchField && t.panel.searchField.ac
 // To the tabs from the buttons.
 function toTabs(t) { for (var i = 0; i < 4 && t.panel.area !== "tabs"; i++) t.key(t.panel.area === "main" ? K.down : K.up) }
 function toView(t, view) { C.setView(t, view); t.wait(150) }
+// A tab of the row of tabs, by its view.
+function tab(t, view) { return t.find(function(i) { return i.modelData && i.modelData.value === view && i.open !== undefined && i.visible }) }
+// The button with the glyph `icon` on the list's row `title` (the star, the chevron).
+function rowButton(t, title, icon) {
+  var r = t.row(title)
+  return r ? t.find(function(i) { return i.iconText === icon && i.parent && i.parent.parent === r }) : null
+}
 
 var cases = [
   // Opening and closing
@@ -63,6 +70,17 @@ var cases = [
     t.type("ger"); t.key(K.right)
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(300)
     t.eq([t.panel.query, t.panel.expandedCode, Math.round(t.panel.locationList.contentY), cur(t)], ["", "", 0, "main:0"], "query, open country, scroll, cursor")
+  } },
+  { id: "KEY-10", state: "connected", title: "Tab and Shift+Tab ask the bar for the next and the previous panel", run: function(t) {
+    // The bar's own move to the other panel is the shell's (switchPanelFrom).
+    var out = []
+    t.key(Qt.Key_Tab); out.push(t.switched)
+    t.key(Qt.Key_Backtab, Qt.ShiftModifier); out.push(t.switched)
+    toView(t, "specialty")
+    t.check(!searchFocused(t), "the search field has the focus on Specialty")
+    t.key(Qt.Key_Tab); out.push(t.switched)
+    t.key(Qt.Key_Backtab, Qt.ShiftModifier); out.push(t.switched)
+    t.eq(out, [1, -1, 1, -1], "directions from the search field, then from Specialty")
   } },
   { id: "KEY-11", state: "connected", closed: true, title: "openView specialty: the panel has the focus", run: function(t) {
     C.ipc(t, "openView").openView("specialty")
@@ -503,6 +521,18 @@ var cases = [
     t.clearCalls(); t.key(K.enter)
     t.check(!t.panel.confirmingSignOut && C.notCalled(t, "terminal"), "signed out or still open")
   } },
+  { id: "KEY-133", state: "connected", title: "Sign out, Enter: nordvpn logout in a terminal, then the sign-in card", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter)
+    var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
+    t.key(K.right)
+    t.eq(dialog.selectedIndex, 1, "Sign out not selected")
+    t.clearCalls(); t.key(K.enter)
+    t.check(C.called(t, "terminal nordvpn logout"), "calls " + t.calls())
+    t.check(!t.panel.confirmingSignOut, "dialog still open")
+    // What the terminal would do; the panel checks the account every 3 s.
+    t.fake("logout")
+    t.check(t.until(function() { return t.card("Sign in to NordVPN") !== null }, 3500), "no sign-in card: " + JSON.stringify(t.texts().slice(0, 8)))
+  } },
   { id: "KEY-134", state: "connected", title: "The dialog does not survive the panel", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter)
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
@@ -511,6 +541,79 @@ var cases = [
   { id: "KEY-135", state: "connected", title: "Enter at once on the dialog cancels", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
     t.check(C.notCalled(t, "terminal"), "signed out")
+  } },
+
+  // The mouse
+  { id: "KEY-140", state: "connected", title: "Hover a row, a tab, a button, a card: the cursor goes there, the keys go on from there", run: function(t) {
+    var out = []
+    t.hover(t.row("Netherlands")); out.push(cur(t))
+    t.key(K.down); out.push(cur(t))
+    t.hover(tab(t, "locations")); out.push(cur(t))
+    t.hover(t.button("Pause")); out.push(cur(t))
+    t.key(K.right); out.push(cur(t))
+    toView(t, "specialty")
+    t.hover(t.card("Double VPN")); out.push(cur(t))
+    t.key(Qt.Key_J); out.push(cur(t))
+    t.eq(out, ["content:Netherlands", "content:Double VPN", "tabs:favorites", "main:1", "main:2", "content:1", "content:2"], "cursor")
+  } },
+  { id: "KEY-141", state: "connected", title: "A click on a row, a card or a button does what Enter does", run: function(t) {
+    t.click(t.button("Pause"))
+    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h"], "Pause: the lengths")
+    t.key(K.esc)
+    t.clearCalls(); C.clickRow(t, "Germany")
+    t.check(C.called(t, "nordvpn connect de"), "row: " + t.calls())
+    C.state(t, "connected")
+    toView(t, "specialty")
+    t.clearCalls(); t.click(t.card("Double VPN"))
+    t.check(C.called(t, "nordvpn connect Double_VPN"), "card: " + t.calls())
+  } },
+  { id: "KEY-142", state: "connected", title: "A click on a tab shows it", run: function(t) {
+    var out = []
+    ;["settings", "specialty", "locations", "favorites"].forEach(function(v) { t.click(tab(t, v)); t.wait(100); out.push(t.panel.view) })
+    t.eq(out, ["settings", "specialty", "locations", "favorites"], "tabs")
+  } },
+  { id: "KEY-143", state: "off", title: "Hover a row without a star: the star shows; its click stars without connecting", run: function(t) {
+    var star = rowButton(t, "Netherlands", "\u{F04D2}")
+    t.check(star && star.opacity === 0, "the star shows before the hover")
+    t.hover(t.row("Netherlands"))
+    t.check(t.until(function() { return star.opacity === 1 }, 1000), "no star on hover")
+    t.clearCalls(); t.click(star)
+    t.check(t.settings.favorites.indexOf("c:NL") !== -1, "not starred: " + t.settings.favorites)
+    t.check(C.notCalled(t, "nordvpn connect"), "connected: " + t.calls())
+  } },
+  { id: "KEY-144", state: "off", title: "The chevron opens and closes the cities; nothing connects", run: function(t) {
+    t.clearCalls()
+    t.click(rowButton(t, "United Kingdom", "\u{F0142}")); t.wait(100)
+    var a = t.panel.expandedCode
+    t.click(rowButton(t, "United Kingdom", "\u{F0140}")); t.wait(100)
+    t.eq([a, t.panel.expandedCode], ["GB", ""], "open, closed")
+    t.check(C.notCalled(t, "nordvpn connect") && C.notCalled(t, "nordvpn disconnect", 10), "calls " + t.calls())
+  } },
+  { id: "KEY-145", state: "connected", title: "The wheel scrolls the list; the cursor stays where the keys put it", run: function(t) {
+    // The pointer rests on the list; the keys move the cursor; then the wheel.
+    // Rows passing under the still pointer must not take the cursor (Panel.qml pointAt).
+    toView(t, "locations")
+    var row = t.row(t.panel.rows[2].title)
+    t.hover(row)
+    t.key(K.down); t.key(K.down)
+    var at = cur(t), list = t.panel.locationList, y = list.contentY
+    for (var i = 0; i < 3; i++) t.wheel(row, -120)
+    t.check(t.until(function() { return list.contentY > y + 50 }, 2000), "did not scroll: " + y + " to " + list.contentY)
+    t.wait(200)
+    t.eq(cur(t), at, "cursor")
+    t.check(list.contentY > y + 50, "the list jumped back to the cursor")
+  } },
+  { id: "KEY-146", state: "connected", title: "A short screen: the page scrolls to the list and back to the buttons", run: function(t) {
+    var card = t.find(function(i) { return i.availableCardHeight !== undefined && i.fittedContentHeight !== undefined })
+    card.availableCardHeight = 400
+    var page = t.panel.panelFlick
+    t.check(t.until(function() { return page.height > 0 && page.contentHeight > page.height + 100 }, 2000), "the page fits: " + page.height + " of " + page.contentHeight)
+    t.eq(Math.round(page.contentY), 0, "page at the top")
+    C.cursorTo(t, "Poland")
+    t.check(t.until(function() { return page.contentY > 100 }, 2000), "the page did not scroll to the list: " + page.contentY)
+    for (var i = 0; i < 6 && t.panel.area !== "main"; i++) t.key(K.up)
+    t.eq(cur(t), "main:0", "cursor")
+    t.check(t.until(function() { return page.contentY < 1 }, 2000), "the page did not scroll to the buttons: " + page.contentY)
   } },
 
   // Right-to-left
@@ -550,33 +653,12 @@ var cases = [
     toView(t, "settings")
     t.check(t.shows("j/k move · Enter toggle · h/l protocol · / search · 1-4 tabs"), "hints")
   } },
-  { id: "KEY-164", blocked: "a reading of the hints against the README's key table, done by hand in the run" },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "KEY-01", p: 1, bar: "State `connected`, favorites saved; open the panel",
-    expected: "The Favorites tab shows. The cursor is on `Reconnect`. The search field has the focus (its caret blinks)" },
-  { id: "KEY-03", p: 1, bar: "KEY-01, then `Enter`",
-    expected: "Presses `Reconnect`" },
-  { id: "KEY-07", p: 1, bar: "KEY-01, then type `ger`",
-    expected: "The text goes to the search field; the tabs hide; Germany is listed; the cursor moves to the first result" },
-  { id: "KEY-10", p: 2, bar: "Open the panel, press `Tab`, then `Shift+Tab`",
-    expected: "`Tab` moves to the next panel on the bar; `Shift+Tab` to the previous one" },
-  { id: "KEY-133", p: 1, bar: "Dialog open; select `Sign out`, `Enter`",
-    expected: "A floating terminal runs `nordvpn logout`; the panel turns to the sign-in card within 3 s of the logout" },
-  { id: "KEY-140", p: 1, bar: "Hover a row, a card, a tab, a button",
-    expected: "The cursor moves to it; the keys go on from there (`↓` after hovering a row goes to the next row)" },
-  { id: "KEY-141", p: 1, bar: "Click a row, a card, a button",
-    expected: "Does what `Enter` on it does" },
-  { id: "KEY-142", p: 1, bar: "Click a tab",
-    expected: "Shows the tab" },
-  { id: "KEY-143", p: 1, bar: "Hover a row without a star",
-    expected: "The star shows on hover; a click on it stars the row without connecting" },
-  { id: "KEY-144", p: 2, bar: "Click the chevron of a country",
-    expected: "The cities open or close; nothing connects" },
-  { id: "KEY-145", p: 2, bar: "Scroll the list with the wheel",
-    expected: "It scrolls; the cursor does not jump" },
-  { id: "KEY-146", p: 2, bar: "A short screen (or a large scale): the panel taller than the screen",
-    expected: "The whole page scrolls; the cursor moving to the buttons or the list scrolls the page to them" },
+  { id: "KEY-01", p: 1, bar: "State `connected`, favorites saved; open the panel, press `Enter`, open it again and type `ger`",
+    expected: "The Favorites tab shows. The cursor is on `Reconnect`. The search field has the focus (its caret blinks). `Enter` presses `Reconnect`; `ger` goes to the search field",
+    why: "the keyboard focus of the real layer-shell window; the sandbox swaps the shell's KeyboardPanel for a plain item" },
   { id: "KEY-147", p: 2, bar: "Click outside the panel",
-    expected: "The panel closes" }
+    expected: "The panel closes",
+    why: "the click outside is caught by the shell's real KeyboardPanel window, which the sandbox swaps for a plain item" }
 ]
