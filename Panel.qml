@@ -825,10 +825,14 @@ Panel {
     uniformCellWidths: true
     columnSpacing: metrics.group
 
+    // The model is the count, not the array: `nordvpn status` rebuilds the
+    // array every second, and a new array would rebuild every column, so
+    // the load's meter would grow from zero each time.
     Repeater {
-      model: root.stats
+      model: root.stats.length
       ColumnLayout {
-        required property var modelData
+        required property int index
+        readonly property var modelData: root.stats[index] || ({})
         Layout.fillWidth: true
         // The load's meter makes its column taller; the labels stay on one line.
         Layout.alignment: Qt.AlignTop
