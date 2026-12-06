@@ -83,6 +83,9 @@ Panel {
   readonly property var catalog: Catalog.localize(vpn.catalog, function(c) { return Labels.countryName(c.code, c.name, root.tr) })
   readonly property var favRows: Rows.favoriteRows(catalog, favorites)
   readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, recents, favorites).length > 0
+  // Saved places need the full catalog: a names-only list (no API, no cache)
+  // has no codes, so the Favorites tab says the list is missing instead.
+  readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^[ct]:/.test(String(k)) })
   readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
   // A query searches over every tab and hides the tabs.
   readonly property bool searching: query.trim() !== ""
