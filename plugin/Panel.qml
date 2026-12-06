@@ -570,15 +570,6 @@ Panel {
         anchors.rightMargin: -metrics.gutter
         contentHeight: page.implicitHeight
 
-        // A click away from the buttons under the map closes the pause lengths.
-        TapHandler {
-          enabled: root.pauseOpen
-          onTapped: function(point) {
-            var p = mapCard.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
-            if (!mapCard.contains(p)) root.pauseOpen = false
-          }
-        }
-
         ColumnLayout {
           id: page
           width: parent.width
@@ -640,6 +631,19 @@ Panel {
 
           KeyHints { Layout.fillWidth: true; visible: root.ready }
         }
+      }
+
+      // While the pause lengths are open, a click away from the map card only
+      // closes them (a row under it must not connect); the card takes its own.
+      MouseArea {
+        id: pauseCatcher
+        anchors.fill: pageScroll
+        z: 10
+        enabled: root.pauseOpen
+        onPressed: function(mouse) {
+          if (mapCard.contains(mapCard.mapFromItem(pauseCatcher, mouse.x, mouse.y))) mouse.accepted = false
+        }
+        onReleased: root.pauseOpen = false
       }
     }
   }

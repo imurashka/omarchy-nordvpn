@@ -299,6 +299,8 @@ Item {
   // The load of the server in use, from Nord's public API: only while the
   // panel is open, when it opens, when the server changes and every minute.
   property int serverLoad: -1
+  // How often the load is read again; a case shortens it.
+  property int loadIntervalMs: 60000
   property string _loadName: ""
   property string _loadOut: ""
   readonly property string loadName: connected && Catalog.validServerName(status.server) ? status.server : ""
@@ -330,7 +332,7 @@ Item {
   }
 
   Timer {
-    interval: 60000
+    interval: root.loadIntervalMs
     repeat: true
     running: root.panelOpen && root.loadName !== ""
     onTriggered: root.fetchLoad()
@@ -370,10 +372,11 @@ Item {
   }
 
   // A connect can hang on a network that is coming and going; give up on it
-  // so the panel takes clicks again.
+  // so the panel takes clicks again. A case shortens the time.
+  property int actionTimeoutMs: 90000
   Timer {
     id: actionWatchdog
-    interval: 90000
+    interval: root.actionTimeoutMs
     onTriggered: if (actionProcess.running) actionProcess.running = false
   }
 
