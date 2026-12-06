@@ -214,6 +214,28 @@ Item {
     stdout: StdioCollector { onStreamFinished: root.zonePath = String(text || "").trim().slice(0, 200) }
   }
 
+  // What each key types on every configured keyboard layout (layout_keys.py),
+  // for a search typed on the wrong one. Read the first time a search finds
+  // nothing, kept while the panel is open, and read again after it closes,
+  // so a layout added meanwhile counts. One layout reads as [].
+  property var layoutKeys: null
+  property string _layoutOut: ""
+
+  function readLayouts() {
+    if (layoutKeys === null && !layoutProcess.running) layoutProcess.running = true
+  }
+
+  Process {
+    id: layoutProcess
+    command: ["python3", String(Qt.resolvedUrl("layout_keys.py")).replace(/^file:\/\//, "")]
+    stdout: StdioCollector { onStreamFinished: root._layoutOut = text }
+    onExited: function(exitCode) {
+      var rows = []
+      if (exitCode === 0) try { rows = JSON.parse(root._layoutOut) } catch (e) { rows = [] }
+      root.layoutKeys = rows instanceof Array ? rows : []
+    }
+  }
+
   // The load of the server in use, from Nord's public API: only while the
   // panel is open, when it opens, when the server changes and every minute.
   property int serverLoad: -1
@@ -224,7 +246,10 @@ Item {
     serverLoad = -1
     if (panelOpen) fetchLoad()
   }
-  onPanelOpenChanged: if (panelOpen) fetchLoad()
+  onPanelOpenChanged: {
+    if (panelOpen) fetchLoad()
+    else if (!layoutProcess.running) layoutKeys = null
+  }
 
   function fetchLoad() {
     if (loadName === "" || loadProcess.running) return

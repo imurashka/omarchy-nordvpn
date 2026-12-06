@@ -78,3 +78,14 @@ test("a row's glyph, title and subtitle", () => {
   assert.deepEqual([group.key, group.title, group.favorite], ["g:Double_VPN", "Double VPN", true])
   assert.equal(Rows.subtitle(group, tr), "")
 })
+
+test("rows show the local name and fall back to the query retyped on another layout", () => {
+  const local = Catalog.localize(catalog, c => c.code === "DE" ? "Германия" : c.name)
+  const de = Rows.locationRows(local, "", [], [], "").find(r => r.type === "country" && r.target.code === "DE")
+  assert.equal(de.title, "Германия")
+  assert.equal(de.target.name, "Germany")
+  // us,ru: the keys of "ger" type "пук".
+  const layouts = [["g", "e", "r"], ["п", "у", "к"]]
+  assert.equal(Rows.locationRows(local, "пук", [], [], "", null).length, 0)
+  assert.equal(Rows.locationRows(local, "пук", [], [], "", layouts)[0].target.code, "DE")
+})

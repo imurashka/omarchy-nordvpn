@@ -74,8 +74,13 @@ Panel {
   readonly property string setupHelp: Labels.setupHelp(vpn, tr)
   readonly property bool ready: setupHelp === "" && vpn.loggedIn !== false
   readonly property bool showPause: ready && (vpn.connected || vpn.paused)
-  readonly property var rows: Rows.locationRows(vpn.catalog, query, favorites, recents, expandedCode)
-  readonly property var favTiles: Rows.favoriteRows(vpn.catalog, favorites)
+  // The catalog with the countries named and sorted in the UI language.
+  readonly property var catalog: Catalog.localize(vpn.catalog, function(c) { return Labels.countryName(c.code, c.name, root.tr) })
+  readonly property var rows: Rows.locationRows(catalog, query, favorites, recents, expandedCode, vpn.layoutKeys)
+  // A query that finds nothing may be typed on the wrong layout: read them.
+  readonly property bool searchMissed: query.trim() !== "" && rows.length === 0
+  onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
+  readonly property var favTiles: Rows.favoriteRows(catalog, favorites)
   readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
   readonly property int favColumns: 4
   readonly property var toggleIds: Object.keys(Cli.OPTIONS)

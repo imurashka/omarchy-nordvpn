@@ -173,6 +173,18 @@ function targetMatchesStatus(t, status) {
   return false
 }
 
+// The catalog with each country's name in the UI language as `local`,
+// sorted by it. `nameOf(country)` gives that name.
+function localize(catalog, nameOf) {
+  var out = catalog.map(function(c) {
+    var copy = Object.assign({}, c)
+    copy.local = nameOf(c)
+    return copy
+  })
+  out.sort(function(a, b) { return a.local.localeCompare(b.local) })
+  return out
+}
+
 function matchScore(name, q) {
   var f = fold(name)
   if (f === q) return 0
@@ -182,16 +194,27 @@ function matchScore(name, q) {
   return -1
 }
 
-// Search over countries (by name or ISO code) and cities. Best matches
-// first: exact, then prefix, then word start, then anywhere.
+// Codes people type that are not the country's ISO code.
+var CODE_ALIASES = { uk: "GB" }
+
+// The ISO code (or its alias) first, then the best of the English and the
+// local name.
+function countryScore(c, q) {
+  if (c.code !== "" && (fold(c.code) === q || CODE_ALIASES[q] === c.code)) return 0
+  var english = matchScore(c.name, q)
+  var local = c.local ? matchScore(c.local, q) : -1
+  return english < 0 ? local : local < 0 ? english : Math.min(english, local)
+}
+
+// Search over countries (by English or local name, or ISO code) and cities.
+// Best matches first: exact, then prefix, then word start, then anywhere.
 function search(catalog, query) {
   var q = fold(String(query || "").trim())
   if (q === "") return []
   var hits = []
   for (var i = 0; i < catalog.length; i++) {
     var c = catalog[i]
-    var score = matchScore(c.name, q)
-    if (c.code !== "" && fold(c.code) === q) score = 0
+    var score = countryScore(c, q)
     if (score >= 0) hits.push({ score: score, order: 0, target: { kind: "country", code: c.code, name: c.name }, country: c })
     for (var j = 0; j < c.cities.length; j++) {
       var city = c.cities[j]
@@ -202,8 +225,8 @@ function search(catalog, query) {
   hits.sort(function(a, b) {
     if (a.score !== b.score) return a.score - b.score
     if (a.order !== b.order) return a.order - b.order
-    var an = a.city ? a.city.name : a.country.name
-    var bn = b.city ? b.city.name : b.country.name
+    var an = a.city ? a.city.name : a.country.local || a.country.name
+    var bn = b.city ? b.city.name : b.country.local || b.country.name
     return an.localeCompare(bn)
   })
   return hits.slice(0, MAX_RESULTS)

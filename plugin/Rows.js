@@ -1,5 +1,6 @@
 .pragma library
 .import "Catalog.js" as Catalog
+.import "KeyLayouts.js" as KeyLayouts
 
 // The rows the panel lists: the Locations list, the favorite tiles, the
 // Specialty cards, and the favorites and recents behind them.
@@ -7,7 +8,7 @@
 function countryRow(c, favorites, expanded) {
   var t = { kind: "country", code: c.code, name: c.name }
   return {
-    type: "country", key: Catalog.targetKey(t), target: t, flag: Catalog.flag(c.code), title: c.name,
+    type: "country", key: Catalog.targetKey(t), target: t, flag: Catalog.flag(c.code), title: c.local || c.name,
     servers: c.servers, cities: c.cities.length,
     favorite: favorites.indexOf(Catalog.targetKey(t)) !== -1,
     expandable: c.cities.length > 1, expanded: expanded === c.code
@@ -18,7 +19,7 @@ function cityRow(c, city, favorites, nested) {
   var t = { kind: "city", code: c.code, name: c.name, city: city.name }
   return {
     type: "city", key: Catalog.targetKey(t), target: t, flag: Catalog.flag(c.code), title: city.name,
-    country: c.name, servers: city.servers, nested: nested === true,
+    country: c.local || c.name, servers: city.servers, nested: nested === true,
     favorite: favorites.indexOf(Catalog.targetKey(t)) !== -1
   }
 }
@@ -56,12 +57,16 @@ function favoriteRows(catalog, favorites) {
 //
 // With no query: the recommended server, recent connections that aren't
 // favorites (those are tiles), then every country, the expanded one
-// followed by its cities. With a query: the matches, favorites included.
-function locationRows(catalog, query, favorites, recents, expandedCode) {
+// followed by its cities. With a query: the matches, favorites included;
+// when it matches nothing, the matches of the same keys typed on another
+// keyboard layout (`layouts`, see KeyLayouts.js).
+function locationRows(catalog, query, favorites, recents, expandedCode, layouts) {
   var favs = favorites instanceof Array ? favorites : []
   var rows = []
   if (String(query || "").trim() !== "") {
     var hits = Catalog.search(catalog, query)
+    var retyped = hits.length === 0 ? KeyLayouts.retypings(query, layouts) : []
+    for (var k = 0; hits.length === 0 && k < retyped.length; k++) hits = Catalog.search(catalog, retyped[k])
     for (var h = 0; h < hits.length; h++) {
       var hit = hits[h]
       if (hit.city) rows.push(cityRow(hit.country, hit.city, favs, false))
