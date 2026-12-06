@@ -34,7 +34,8 @@ test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn(""), tr), "state.disconnected")
 })
 
-test("the line under the title: where you are, the target on the way, or the state", () => {
+test("the line under the title: an error, where you are, the target on the way, or the state", () => {
+  assert.deepEqual(Labels.heroLine(vpn(connectedText, { lastError: "Whoops! Connection failed." }), null, tr), { via: "", lead: "", text: "Whoops! Connection failed." })
   assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { via: "", lead: "\u{1F1E9}\u{1F1EA}", text: "cityInCountry|Frankfurt|Germany · \u2066#1234\u2069" })
   const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
   assert.deepEqual(going, { via: "", lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States" })

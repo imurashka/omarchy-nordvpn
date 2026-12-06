@@ -288,8 +288,7 @@ var cases = [
     var before = t.settings.recent.slice()
     C.clickRow(t, "Germany")
     t.until(function() { return t.vpn.lastError !== "" }, 4000)
-    t.eq(C.hero(t), "Not protected", "head")
-    t.check(t.shows("The specified server is not available"), "no error shown")
+    t.eq(C.hero(t), "The specified server is not available at the moment or does not support your connection settings.", "head")
     t.eq(t.settings.recent, before, "recent")
   } },
   { id: "ACT-43", state: "off", vars: ["CONNECT_SECONDS=0"], settings: { favorites: [], recent: [] }, title: "Seven places: the last six, newest first", run: function(t) {

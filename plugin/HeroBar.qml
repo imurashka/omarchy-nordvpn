@@ -4,8 +4,8 @@ import qs.Commons
 import qs.Ui
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
-// it, small and grey; under it a small flag and where you are, or the
-// state. There is no power switch: the buttons under the map (MainAction)
+// it, small and grey; under it a small flag and where you are, the state,
+// or the last action's error in the urgent color. There is no power switch: the buttons under the map (MainAction)
 // connect, pause and disconnect.
 RowLayout {
   id: hero
@@ -86,9 +86,12 @@ RowLayout {
         // follows the text, and a Latin name like "Warsaw" stays on the left.
         horizontalAlignment: Text.AlignLeft
         text: panel.heroLine.text
-        color: panel.vpn.connected ? panel.foreground : panel.dim
+        color: panel.vpn.lastError !== "" ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
+        // An error is read whole; a place stays on one line.
+        wrapMode: panel.vpn.lastError !== "" ? Text.WordWrap : Text.NoWrap
+        maximumLineCount: 3
         elide: Text.ElideRight
       }
     }
