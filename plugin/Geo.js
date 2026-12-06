@@ -1,6 +1,11 @@
 .pragma library
 .import "Catalog.js" as Catalog
 
+// A place on the map: a city of the catalog and its country.
+function placeAt(country, city) {
+  return { lat: city.lat, lon: city.lon, city: city.name, country: country.name, code: country.code }
+}
+
 // The world map: where places sit, home from the time zone, and the arc
 // between home and the server.
 
@@ -14,10 +19,10 @@ function placeOf(catalog, countryName, cityName) {
   for (var i = 0; i < c.cities.length; i++) {
     var city = c.cities[i]
     if (city.lat === null) continue
-    if (wanted !== "" && Catalog.fold(city.name) === wanted) return { lat: city.lat, lon: city.lon, city: city.name, country: c.name, code: c.code }
+    if (wanted !== "" && Catalog.fold(city.name) === wanted) return placeAt(c, city)
     if (!best || city.servers > best.servers) best = city
   }
-  return best ? { lat: best.lat, lon: best.lon, city: best.name, country: c.name, code: c.code } : null
+  return best ? placeAt(c, best) : null
 }
 
 function placeOfTarget(catalog, t) {
@@ -40,7 +45,7 @@ function homeFromZone(zonePath, catalog) {
     var c = catalog[i]
     for (var j = 0; j < c.cities.length; j++) {
       var ci = c.cities[j]
-      if (ci.lat !== null && Catalog.fold(ci.name) === city) return { lat: ci.lat, lon: ci.lon, city: ci.name, country: c.name, code: c.code }
+      if (ci.lat !== null && Catalog.fold(ci.name) === city) return placeAt(c, ci)
     }
   }
   return null

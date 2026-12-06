@@ -1,8 +1,5 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
-import qs.Ui
 
 // Favorites, as tiles: one click away. Fewer than a row's worth share the
 // row between them.

@@ -27,7 +27,7 @@ function rowForKey(key, catalog, favorites) {
   var t = Catalog.targetFromKey(key, catalog)
   if (!t) return null
   if (t.kind === "recommended") return { type: "quick", key: "r", target: t }
-  if (t.kind === "group") return { type: "group", key: key, target: t, title: Catalog.groupLabel(t.group), icon: Catalog.groupIcon(t.group), favorite: favorites.indexOf(key) !== -1 }
+  if (t.kind === "group") return groupRow(t.group, favorites)
   var c = Catalog.findCountry(catalog, t.code) || Catalog.findCountryByName(catalog, t.name)
   if (!c) return null
   if (t.kind === "country") {
@@ -118,6 +118,11 @@ function firstSelectable(rows) {
   return -1
 }
 
+function lastSelectable(rows) {
+  for (var i = rows.length - 1; i >= 0; i--) if (isSelectable(rows[i])) return i
+  return -1
+}
+
 // Adds or removes a key, keeping the order the user starred them in.
 function toggleKey(list, key) {
   var out = []
@@ -157,11 +162,11 @@ function isCurrent(row, vpn) {
 // The glyph before a row's title: the flag where there is one.
 function lead(row) {
   if (!row) return ""
-  if (row.type === "quick") return "\u{F140B}"
+  if (row.type === "quick") return Catalog.QUICK
   if (row.type === "group") return row.icon
   if (row.flag) return row.flag
   if (row.type === "city") return "\u{F034E}"
-  return row.type === "country" ? "\u{F01E7}" : ""
+  return row.type === "country" ? Catalog.GLOBE : ""
 }
 
 function leadIsFlag(row) {

@@ -1,8 +1,6 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
-import qs.Ui
 
 // The numbers: uptime, traffic and load while connected; the switches that
 // matter while not. The columns are the favorites' columns, so each number

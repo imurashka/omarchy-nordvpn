@@ -1,8 +1,5 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import qs.Commons
-import qs.Ui
 import "Geo.js" as Geo
 
 // The map, on a card the color of the rest of the shell's cards.

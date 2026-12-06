@@ -26,7 +26,7 @@ Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plug
 
 ## What it shows
 
-- **Bar icon:** a shield for connected, off, connecting, paused, or Kill Switch blocking the internet (in the urgent color). Left click opens the panel, right click turns the VPN on or off, middle click refreshes.
+- **Bar icon:** a shield for connected, off, connecting, paused, or Kill Switch blocking the internet (in the urgent color). Left click opens the panel, right click turns the VPN on or off, middle click refreshes. It works on a bar at any edge of the screen, left and right included.
 - **Hero:** state, protocol, and the on/off switch. The switch connects to the last place used, or the fastest server.
 - **World map:** land as dots, home as a white dot, the server as an accent dot that pulses, and an arc between them that a packet runs along. While connecting, the arc grows toward the server. Favorites show as rings. Home comes from the system time zone (`Europe/Warsaw`, or the old `Poland`), matched against Nord's city list; without a match the map shows the server alone.
 - **Place:** the flag, the city, the country, the server number and its IP; pause for 5, 15 or 30 minutes or an hour, or resume.
@@ -34,7 +34,7 @@ Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plug
 - **Favorites:** tiles of flags; a click connects, a right click unpins.
 - **Locations:** the search field takes the keyboard when the panel opens. Without a query: the fastest server, up to three recent places (a cross on hover drops one from Recent), then every country with its server and city counts, a country's cities a click away. With one: countries (by name or ISO code) and cities, exact matches first, then the start of a name, then the start of a word, then anywhere; accents do not matter.
 - **Specialty:** the server groups `nordvpn groups` lists (Double VPN, Onion over VPN, P2P, Obfuscated; which ones depends on the protocol), a card each with what the group is for. A click connects through the group, or disconnects when it is the connection. They are cards, not switches: one connection is up at a time.
-- **Settings:** Kill Switch, auto-connect (to the last place used), LAN discovery, Threat Protection, post-quantum encryption, Nord's notifications and tray icon, the protocol, the subscription and sign-out.
+- **Settings:** Kill Switch, auto-connect (to the last place used), LAN discovery, Threat Protection, post-quantum encryption, Nord's notifications and tray icon, the protocol, the subscription and sign-out (it asks first).
 
 Signed out, the panel offers one tile that runs `nordvpn login` in a floating terminal and checks the account every 3 seconds for 2 minutes.
 

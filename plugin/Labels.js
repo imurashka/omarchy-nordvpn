@@ -9,8 +9,7 @@
 //   tr.tn(key, count, a, b...) the plural form for count, filled in
 //   tr.num(n)                  a number in the user's language
 
-var GLOBE = "\u{F01E7}"
-var QUICK = "\u{F140B}"
+var GLOBE = Catalog.GLOBE
 
 // %1, %2... in a string, filled with values in one pass, so a value that
 // holds "%2" itself stays as it is (String.arg would fill it again).
@@ -21,32 +20,40 @@ function fill(s, values) {
   })
 }
 
-var PROTOCOLS = [
-  { value: "nordlynx", label: "NordLynx" },
-  { value: "openvpn_udp", label: "UDP" },
-  { value: "openvpn_tcp", label: "TCP" },
-  { value: "nordwhisper", label: "Whisper" }
-]
+// Each of Cli.PROTOCOLS: its short name and the key of its tooltip.
+var PROTOCOL_LABELS = {
+  nordlynx: { label: "NordLynx", tip: "protocol.nordlynx" },
+  openvpn_udp: { label: "UDP", tip: "protocol.udp" },
+  openvpn_tcp: { label: "TCP", tip: "protocol.tcp" },
+  nordwhisper: { label: "Whisper", tip: "protocol.whisper" }
+}
 
 function protocols(tr) {
-  var tips = { nordlynx: "protocol.nordlynx", openvpn_udp: "protocol.udp", openvpn_tcp: "protocol.tcp", nordwhisper: "protocol.whisper" }
-  return PROTOCOLS.map(function(p) { return { value: p.value, label: p.label, tooltip: tr.t(tips[p.value]) } })
+  return Cli.PROTOCOLS.map(function(p) { return { value: p, label: PROTOCOL_LABELS[p].label, tooltip: tr.t(PROTOCOL_LABELS[p].tip) } })
 }
 
 function protocolName(value) {
-  for (var i = 0; i < PROTOCOLS.length; i++) if (PROTOCOLS[i].value === value) return PROTOCOLS[i].label
-  return "—"
+  return PROTOCOL_LABELS.hasOwnProperty(value) ? PROTOCOL_LABELS[value].label : "—"
 }
 
 function protocolIndex(value) {
-  for (var i = 0; i < PROTOCOLS.length; i++) if (PROTOCOLS[i].value === value) return i
-  return 0
+  return Math.max(0, Cli.PROTOCOLS.indexOf(value))
+}
+
+// A duration as a clock, "4:05" or "1:02:03", in the user's digits.
+function clock(seconds, tr) {
+  var s = Math.max(0, Math.floor(seconds))
+  var h = Math.floor(s / 3600)
+  var m = Math.floor((s % 3600) / 60)
+  var sec = s % 60
+  function two(n) { return (n < 10 ? tr.num(0) : "") + tr.num(n) }
+  return h > 0 ? tr.num(h) + ":" + two(m) + ":" + two(sec) : tr.num(m) + ":" + two(sec)
 }
 
 // The pause chips, or one resume chip while paused.
 function pauseOptions(paused, tr) {
   if (paused) return [{ value: "resume", label: tr.t("pause.resume"), icon: "\u{F040C}" }]
-  return ["5m", "15m", "30m", "1h"].map(function(v) { return { value: v, label: tr.t("pause." + v) } })
+  return Cli.PAUSES.map(function(v) { return { value: v, label: tr.t("pause." + v) } })
 }
 
 function tabs(tr) {
@@ -66,7 +73,7 @@ function targetLabel(t, tr) {
 }
 
 function targetFlag(t, catalog) {
-  if (!t || t.kind === "recommended") return QUICK
+  if (!t || t.kind === "recommended") return Catalog.QUICK
   if (t.kind === "group") return Catalog.groupIcon(t.group)
   var c = Catalog.findCountry(catalog, t.code)
   return c ? Catalog.flag(c.code) || GLOBE : GLOBE
@@ -84,7 +91,7 @@ function stateText(vpn, tr) {
   if (!vpn.installed) return tr.t("state.notInstalled")
   if (vpn.loggedIn === false) return tr.t("state.signedOut")
   if (vpn.connecting) return tr.t("state.connecting")
-  if (vpn.paused) return vpn.status.pauseLeft >= 0 ? tr.t("state.pausedLeft", Cli.formatClock(vpn.status.pauseLeft)) : tr.t("state.paused")
+  if (vpn.paused) return vpn.status.pauseLeft >= 0 ? tr.t("state.pausedLeft", clock(vpn.status.pauseLeft, tr)) : tr.t("state.paused")
   if (vpn.connected) return tr.t("state.connected")
   if (vpn.blocked) return tr.t("state.blocked")
   return tr.t("state.disconnected")
@@ -123,10 +130,10 @@ function stats(vpn, tr) {
   var s = vpn.status
   var v = vpn.vpnSettings
   if (vpn.connected || vpn.paused) return [
-    { label: tr.t("stat.uptime"), value: s.uptime >= 0 ? Cli.formatClock(s.uptime) : "—" },
+    { label: tr.t("stat.uptime"), value: s.uptime >= 0 ? clock(s.uptime, tr) : "—" },
     { label: tr.t("stat.down"), value: s.received || "—" },
     { label: tr.t("stat.up"), value: s.sent || "—" },
-    { label: tr.t("stat.load"), value: vpn.serverLoad >= 0 ? tr.num(vpn.serverLoad) + "%" : "—", meter: vpn.serverLoad >= 0 ? vpn.serverLoad / 100 : -1 }
+    { label: tr.t("stat.load"), value: vpn.serverLoad >= 0 ? tr.t("stat.loadValue", tr.num(vpn.serverLoad)) : "—", meter: vpn.serverLoad >= 0 ? vpn.serverLoad / 100 : -1 }
   ]
   function onOff(label, on) { return { label: tr.t(label), value: on ? tr.t("on") : tr.t("off"), hot: on } }
   return [

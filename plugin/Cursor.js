@@ -36,11 +36,6 @@ function copy(cursor) {
   return out
 }
 
-function lastSelectable(rows) {
-  for (var i = rows.length - 1; i >= 0; i--) if (Rows.isSelectable(rows[i])) return i
-  return 0
-}
-
 // Moves into the next or previous area. Entering the content from above
 // lands on its first item, from below on its last.
 function stepArea(c, page, delta) {
@@ -52,7 +47,7 @@ function stepArea(c, page, delta) {
   c.area = page.areas[clampIndex(i + delta, page.areas.length)]
   if (c.area === "favorites") c.favIndex = clampIndex(c.favIndex, page.favTiles.length)
   if (c.area !== "content") return c
-  if (c.view === "locations") c.locIndex = delta < 0 ? lastSelectable(page.rows) : Math.max(0, Rows.firstSelectable(page.rows))
+  if (c.view === "locations") c.locIndex = Math.max(0, delta < 0 ? Rows.lastSelectable(page.rows) : Rows.firstSelectable(page.rows))
   else if (c.view === "specialty") c.groupIndex = 0
   else c.settingIndex = 0
   return c

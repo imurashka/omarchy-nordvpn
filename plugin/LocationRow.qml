@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
@@ -23,8 +22,6 @@ CursorSurface {
   hasCursor: !isHeader && panel.hot("content") && panel.view === "locations" && panel.locIndex === rowIndex
   current: !isHeader && isCurrent
   foreground: panel.foreground
-  fill: isHeader ? "transparent" : panel.hoverFill
-  currentFill: panel.selectedFill
   implicitHeight: isHeader ? headerText.implicitHeight + 3 * panel.metrics.row : Math.max(Style.space(40), rowContent.implicitHeight + 3 * panel.metrics.row)
 
   Text {

@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
-import qs.Ui
 
 // The same box as a list.
 ListView {

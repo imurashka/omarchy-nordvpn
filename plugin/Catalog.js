@@ -1,9 +1,14 @@
 .pragma library
+.import "Cli.js" as Cli
 
 // The server catalog from api.nordvpn.com, validated, and the targets the
 // panel connects to: their keys, their `nordvpn connect` arguments, search.
 
-var MAX_NAME = 80
+// The glyphs of the whole world and of the recommended server.
+var GLOBE = "\u{F01E7}"
+var QUICK = "\u{F140B}"
+
+var MAX_NAME = Cli.MAX_NAME
 var MAX_COUNTRIES = 400
 var MAX_CITIES = 300
 var MAX_RESULTS = 120
@@ -154,7 +159,7 @@ function groupIcon(group) {
   if (g.indexOf("obfuscated") !== -1) return "\u{F0BC4}"
   if (g.indexOf("dedicated_ip") !== -1) return "\u{F0A60}"
   if (g.indexOf("dedicated") !== -1) return "\u{F048D}"
-  if (g.indexOf("standard") !== -1) return "\u{F01E7}"
+  if (g.indexOf("standard") !== -1) return GLOBE
   return "\u{F0582}"
 }
 
