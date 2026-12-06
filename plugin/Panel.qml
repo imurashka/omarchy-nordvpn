@@ -16,6 +16,7 @@ import "Rows.js" as Rows
 // favorites as tiles, and every country and city Nord has.
 Panel {
   id: root
+  ipcTarget: "imurashka.nordvpn"
 
   Commons.Translations { id: translations; directory: Qt.resolvedUrl("i18n") }
 
