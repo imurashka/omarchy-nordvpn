@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs the `sandbox` cases of docs/qa/ that tools/cases/cases.js scripts:
+# Runs the sandbox regression cases of tools/cases/ (docs/qa/README.md):
 # the whole panel in an offscreen quickshell (tools/look-panel/sandbox.sh),
 # the fake `nordvpn` keeping its state between calls, QtTest pressing the
 # keys and clicking. Nothing shows on screen, no keyboard focus moves, and
@@ -7,6 +7,8 @@
 #
 #   tools/run-cases.sh [ID or prefix-]...     tools/run-cases.sh KEY-01 ACT-
 #
+# The cases run in several sandboxes at once (CASES_JOBS, the number of
+# CPUs up to 6 by default), each with its own fake, cache and quickshell.
 # Prints one line per case (pass, fail with what was wrong, or blocked with
 # why it cannot run here), then the counts. Exits 1 when a case failed.
 
@@ -14,48 +16,69 @@ set -uo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 only="$*"
+jobs=${CASES_JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
 
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+top=$(mktemp -d)
+trap 'rm -rf "$top"' EXIT
 
 # shellcheck source=tools/look-panel/sandbox.sh
 source "$repo/tools/look-panel/sandbox.sh"
-sandbox "$work" "$repo/tools/cases/shell.qml"
-cp "$repo"/tools/cases/*.js "$work/config/"
-# The plugin's own modules, for the cases that ask what a row says.
-mkdir -p "$work/config/plugin" && cp "$repo"/plugin/*.js "$work/config/plugin/"
-
 url=$(jq -Rrn --arg path "$repo/plugin/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
 
-# One quickshell for each language the cases use: the shell reads it once.
-languages=$( (echo en; grep -ohE 'language: "[a-zA-Z-]+"' "$repo"/tools/cases/*.js | cut -d'"' -f2) | sort -u)
-results="$work/results"
-: >"$results"
-for language in $languages; do
+# One shard of the cases of one language, in a sandbox of its own: the
+# shell reads the language once. A shard whose quickshell dies goes on
+# after the case it died in, which fails.
+shard() {
+  local language=$1 index=$2 count=$3
+  local work="$top/$language.$index"
+  mkdir -p "$work"
+  sandbox "$work" "$repo/tools/cases/shell.qml"
+  cp "$repo"/tools/cases/*.js "$work/config/"
+  # The plugin's own modules, for the cases that ask what a row says.
+  mkdir -p "$work/config/plugin" && cp "$repo"/plugin/*.js "$work/config/plugin/"
   echo "$language" >"$work/language"
-  after=""
+  local after="" results="$work/results"
+  : >"$results"
   while true; do
     env "${sandbox_env[@]}" OMARCHY_LANGUAGE_FILE="$work/language" \
       CASES_WORK="$work" CASES_FAKE="$repo/tools/fake-nordvpn.sh" CASES_PANEL_URL="$url" \
-      CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" \
-      timeout 1800 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
+      CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" CASES_SHARD="$index/$count" \
+      env --default-signal=INT timeout 1800 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
     grep -oE 'CASE (\S+) (pass|fail|blocked).*' "$work/log" | sed 's/^CASE //' >>"$results"
-    grep "CASE_LOG" "$work/log" | sed 's/^.*CASE_LOG /  log: /'
+    grep "CASE_LOG" "$work/log" | sed 's/^.*CASE_LOG /  log: /' >>"$work/notes"
     grep -q CASES_DONE "$work/log" && break
-    # The shell died in a case: that case fails, and the run goes on after it.
     after=$(grep -oE 'CASE_START \S+' "$work/log" | tail -1 | cut -d' ' -f2)
     if [[ -z $after ]]; then
-      echo "The run in '$language' did not start:" >&2
-      grep -E "ERROR|WARN" "$work/log" | tail -20 >&2
+      { echo "The run in '$language' did not start:"; grep -E "ERROR|WARN" "$work/log" | tail -20; } >>"$work/notes"
       break
     fi
     echo "$after fail: quickshell crashed or hung ($(grep -E 'ERROR' "$work/log" | tail -1 | sed -E 's/^ *ERROR: //'))" >>"$results"
   done
-done
+}
 
-sort -V "$results"
-pass=$(grep -c ' pass$' "$results")
-fail=$(grep -c ' fail' "$results")
-blocked=$(grep -c ' blocked' "$results")
+# English carries most cases, so it is split; each other language is one shard.
+languages=$(grep -ohE 'language: "[a-zA-Z-]+"' "$repo"/tools/cases/*.js | cut -d'"' -f2 | sort -u)
+running=0
+for i in $(seq 0 $((jobs - 1))); do
+  # A background job of a script starts with SIGINT ignored, and its children
+  # inherit that: quickshell gets it back (env --default-signal in shard), so
+  # the fake can take the SIGINT with which the panel cancels a connect.
+  shard en "$i" "$jobs" &
+  running=$((running + 1))
+done
+for language in $languages; do
+  [[ $language == en ]] && continue
+  if (( running >= jobs )); then wait -n; running=$((running - 1)); fi
+  shard "$language" 0 1 &
+  running=$((running + 1))
+done
+wait
+
+cat "$top"/*/notes 2>/dev/null
+cat "$top"/*/results | sort -V >"$top/results"
+cat "$top/results"
+pass=$(grep -c ' pass$' "$top/results")
+fail=$(grep -c ' fail' "$top/results")
+blocked=$(grep -c ' blocked' "$top/results")
 echo "passed $pass, failed $fail, blocked $blocked"
 (( fail == 0 ))

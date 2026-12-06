@@ -69,7 +69,7 @@ var cases = [
     t.check(g && Math.abs(g.opacity - 0.6) < 0.01, "glyph opacity")
     t.check(/^Paused · 4:3[12] left$/.test(C.hero(t)), "line " + C.hero(t))
     var first = C.hero(t)
-    t.wait(2100)
+    t.wait(1100)
     t.check(C.hero(t) !== first, "does not count down")
   } },
   { id: "ST-09", state: "paused", vars: ["PAUSE_LEFT=3723"], title: "Paused for over an hour", run: function(t) {

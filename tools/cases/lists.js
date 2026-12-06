@@ -162,7 +162,7 @@ var cases = [
   } },
   { id: "LOC-21", state: "off", title: "After a connect from a terminal, Fastest server is no longer current", run: function(t) {
     t.key(Qt.Key_Return); C.state(t, "connected")
-    t.fake("connect de"); t.wait(1300)
+    t.fake("connect de"); t.until(function() { return t.vpn.status.country === "Germany" }, 3000)
     C.setView(t, "locations")
     t.eq([C.isCurrent(t, "Fastest server"), C.isCurrent(t, "Germany")], [false, true], "current")
   } },

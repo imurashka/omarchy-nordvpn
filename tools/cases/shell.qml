@@ -101,7 +101,7 @@ ShellRoot {
     key: function(key, modifiers) {
       if (typeof key !== "number") { root.fail("key() takes a Qt.Key_ code, got " + JSON.stringify(key)); return }
       qt.keyClick(key, modifiers === undefined ? Qt.NoModifier : modifiers)
-      qt.wait(60)
+      qt.wait(20)
     },
     // QTest::keyClick(char) aborts the whole process (QTEST_ASSERT in
     // qasciikey.cpp) on a character outside ASCII, so only printable ASCII
@@ -116,14 +116,14 @@ ShellRoot {
         if (!f || !f.activeFocus) { root.fail("cannot type '" + text[i] + "': no focused text field"); return }
         f.insert(f.cursorPosition, text[i])
       }
-      qt.wait(120)
+      qt.wait(40)
     },
     click: function(item, button) {
       if (!item) { root.fail("nothing to click"); return }
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
-      qt.wait(120)
+      qt.wait(50)
     },
-    hover: function(item) { if (item) { qt.mouseMove(item, item.width / 2, item.height / 2); qt.wait(80) } },
+    hover: function(item) { if (item) { qt.mouseMove(item, item.width / 2, item.height / 2); qt.wait(30) } },
     get panel() { return root.widget },
     get vpn() { return root.widget ? root.widget.vpn : null },
     get settings() { return root.settingsNow },
@@ -166,7 +166,7 @@ ShellRoot {
       var ok = false
       try { ok = fn() } catch (e) { ok = false }
       if (ok) return true
-      qt.wait(25)
+      qt.wait(10)
     }
     try { return fn() } catch (e) { return false }
   }
@@ -239,7 +239,9 @@ ShellRoot {
     }, 4000)
     if (opts.closed) return true
     widget.open()
-    qt.wait(300)
+    // Open: the content is built and the first focus has landed.
+    until(function() { return widget.keyCatcher && widget.keyCatcher.visible }, 2000)
+    qt.wait(60)
     // The groups come with the open.
     if (widget.ready) until(function() { return widget.vpn.groups.length > 0 }, 1500)
     return true
@@ -260,6 +262,9 @@ ShellRoot {
       if (only.length === 0) return true
       return only.some(function(o) { return c.id === o || (o.slice(-1) === "-" && c.id.indexOf(o) === 0) })
     })
+    // run-cases.sh runs shards of the list side by side: CASES_SHARD "index/count".
+    var shard = env("CASES_SHARD", "0/1").split("/").map(Number)
+    list = list.filter(function(c, i) { return i % shard[1] === shard[0] })
     // After a crash, run-cases.sh starts again after the case that crashed.
     var after = list.map(function(c) { return c.id }).indexOf(env("CASES_AFTER", ""))
     for (var i = after + 1; i < list.length; i++) {

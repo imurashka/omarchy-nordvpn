@@ -36,7 +36,7 @@ var cases = [
   } },
   { id: "KEY-06", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Enter presses Cancel", run: function(t) {
     t.key(K.enter)
-    t.until(function() { return t.vpn.connecting }, 1500)
+    C.connectStarted(t)
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(300)
     t.eq(C.mainTexts(t), ["Cancel"], "button")
     t.key(K.enter)
