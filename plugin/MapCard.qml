@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.Commons
 import "Geo.js" as Geo
 
-// The connection on one card: the map, where you are with pause beside it,
+// The connection on one card: the map, a line on the place with pause beside it,
 // and the numbers, on the fill of the rest of the shell's cards.
 Rectangle {
   id: mapCard

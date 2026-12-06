@@ -379,9 +379,9 @@ Panel {
   // HTML page. Each file gets this Panel as `panel`:
   //
   //   page
-  //     hero          the state and the power switch
-  //     MapCard       the connection on one card: the map, PlaceRow (where
-  //                   you are, and pause) and StatGrid (the numbers)
+  //     hero          the place (or NordVPN), the state and the power switch
+  //     MapCard       the connection on one card: the map, PlaceRow (the
+  //                   country, server and address, and pause) and StatGrid
   //     message       an error or what is going on
   //     setup         a tile while NordVPN cannot work: not installed, daemon down, no access
   //     sign-in       a tile while signed out
@@ -472,18 +472,18 @@ Panel {
           PanelHero {
             id: hero
             Layout.fillWidth: true
-            title: "NordVPN"
-            // The protocol goes on the state line: the hero's detail pill sits
-            // high beside the switch and breaks the header's symmetry.
+            // Ready, the hero is the place: its flag and name; the state and
+            // the protocol go on the line under it. Otherwise NordVPN and why.
+            title: root.ready ? String(root.place.title) : "NordVPN"
             meta: Labels.heroMeta(vpn, root.ready, root.tr)
             foreground: root.foreground
             fontFamily: root.fontFamily
-            iconOpacity: vpn.connected ? 1.0 : 0.6
+            iconOpacity: root.ready || vpn.connected ? 1.0 : 0.6
             iconComponent: Component {
               Text {
                 id: heroGlyph
                 textFormat: Text.PlainText
-                text: root.barGlyph
+                text: root.ready ? root.place.flag : root.barGlyph
                 color: vpn.blocked || vpn.problem !== "" ? root.urgent : (vpn.connected ? root.accent : root.foreground)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.display
