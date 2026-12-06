@@ -89,3 +89,12 @@ test("the setup tile: what is wrong, or nothing", () => {
   assert.equal(Labels.setupHelp(vpn("", { problem: "access" }), tr), "setup.noAccess")
   assert.equal(Labels.setupHelp(vpn("", { loggedIn: false }), tr), "")
 })
+
+test("countries in the UI language where a string exists", () => {
+  const ru = { ...tr, t: (key, ...args) => key === "country.DE" ? "Германия" : tr.t(key, ...args) }
+  assert.equal(Labels.countryName("DE", "Germany", ru), "Германия")
+  assert.equal(Labels.countryName("US", "United States", ru), "United States")
+  assert.equal(Labels.countryName("", "Germany", ru), "Germany")
+  assert.equal(Labels.targetLabel({ kind: "city", code: "DE", name: "Germany", city: "Berlin" }, ru), "cityInCountry|Berlin|Германия")
+  assert.equal(Labels.place(vpn(connectedText), null, null, ru).caption, "Германия")
+})

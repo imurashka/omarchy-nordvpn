@@ -56,3 +56,17 @@ test("flags", () => {
   assert.equal(Catalog.flag("DE"), "\u{1F1E9}\u{1F1EA}")
   assert.equal(Catalog.flag("de"), "")
 })
+
+test("search finds a country by its ISO code, the UK alias and its local name", () => {
+  const gb = Catalog.parseCatalog(JSON.stringify([
+    { name: "United Kingdom", code: "GB", serverCount: 1, cities: [] },
+    { name: "Ukraine", code: "UA", serverCount: 1, cities: [] }]))
+  assert.equal(Catalog.search(gb, "gb")[0].target.code, "GB")
+  assert.deepEqual(Catalog.search(gb, "UK").map(h => h.target.code), ["GB", "UA"])
+  const local = Catalog.localize(catalog, c => ({ DE: "Германия", US: "США" })[c.code] || c.name)
+  assert.equal(Catalog.search(local, "герм")[0].target.code, "DE")
+  assert.equal(Catalog.search(local, "germ")[0].target.code, "DE")
+  assert.equal(Catalog.search(local, "сш")[0].target.name, "United States")
+  assert.deepEqual(local.map(c => c.local), ["Andorra", "Lao People's Democratic Republic", "Германия", "США"])
+  assert.equal(catalog[0].local, undefined)
+})

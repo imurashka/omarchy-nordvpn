@@ -64,10 +64,18 @@ function tabs(tr) {
   ]
 }
 
+// A country's name in the UI language (`country.<CODE>`), or the English
+// name the catalog has when there is no such string.
+function countryName(code, name, tr) {
+  var key = "country." + code
+  var local = code ? tr.t(key) : key
+  return local !== key ? local : name
+}
+
 function targetLabel(t, tr) {
   if (!t || t.kind === "recommended") return tr.t("quick.title")
-  if (t.kind === "country") return t.name
-  if (t.kind === "city") return tr.t("cityInCountry", t.city, t.name)
+  if (t.kind === "country") return countryName(t.code, t.name, tr)
+  if (t.kind === "city") return tr.t("cityInCountry", t.city, countryName(t.code, t.name, tr))
   if (t.kind === "group") return Catalog.groupLabel(t.group)
   return ""
 }
@@ -114,15 +122,16 @@ function place(vpn, pendingTarget, lastTarget, tr) {
   var s = vpn.status
   if ((vpn.connected || vpn.paused || vpn.connecting) && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
+    var country = c ? countryName(c.code, s.country, tr) : s.country
     var first = []
-    if (s.city !== "") first.push(s.country)
+    if (s.city !== "") first.push(country)
     if (s.group !== "") first.push(s.group)
     // The server and its address go on a line of their own, so a pause box
     // beside them never cuts them off.
     var second = []
     if (s.server !== "") second.push(s.server.replace(/^.*?(#\d+)$/, "$1"))
     if (s.ip !== "") second.push(s.ip)
-    return { flag: c ? Catalog.flag(c.code) : GLOBE, title: s.city !== "" ? s.city : s.country, caption: first.join(" · "), detail: second.join(" · ") }
+    return { flag: c ? Catalog.flag(c.code) : GLOBE, title: s.city !== "" ? s.city : country, caption: first.join(" · "), detail: second.join(" · ") }
   }
   if (vpn.connecting && pendingTarget) return { flag: targetFlag(pendingTarget, vpn.catalog), title: targetLabel(pendingTarget, tr), caption: tr.t("place.connecting"), detail: "" }
   return { flag: targetFlag(lastTarget, vpn.catalog), title: targetLabel(lastTarget, tr), caption: tr.t("place.next"), detail: "" }
