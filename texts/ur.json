@@ -104,7 +104,7 @@
   "setup.noAccess": "آپ کو nordvpnd سروس کی اجازت نہیں۔ ٹرمینل کھلے گا جو آپ کو nordvpn گروپ میں شامل کرے گا؛ پھر ری بوٹ کریں",
   "keys.favorites": "↑↓ منتقل · Enter جڑیں · Ctrl+S ستارہ · Delete ہٹائیں",
 
-  "keys.locations": "↑↓ منتقل · ←→ شہر · Enter جڑیں · Ctrl+S ستارہ",
+  "keys.locations": "↑↓ منتقل · Enter جڑیں · Ctrl+S ستارہ",
   "keys.specialty": "j/k منتقل · Enter جڑیں · f ستارہ · / تلاش · 1-4 ٹیبز",
   "keys.settings": "j/k منتقل · Enter آن/بند · h/l پروٹوکول · / تلاش · 1-4 ٹیبز",
 

@@ -104,7 +104,7 @@
   "setup.noAccess": "Nie masz dostępu do usługi nordvpnd. Otworzy się terminal, który doda cię do grupy nordvpn; potem uruchom ponownie komputer",
   "keys.favorites": "↑↓ wybór · Enter połącz · Ctrl+S gwiazdka · Delete usuń",
 
-  "keys.locations": "↑↓ wybór · ←→ miasta · Enter połącz · Ctrl+S gwiazdka",
+  "keys.locations": "↑↓ wybór · Enter połącz · Ctrl+S gwiazdka",
   "keys.specialty": "j/k wybór · Enter połącz · f gwiazdka · / szukaj · 1-4 karty",
   "keys.settings": "j/k wybór · Enter przełącz · h/l protokół · / szukaj · 1-4 karty",
 

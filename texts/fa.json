@@ -104,7 +104,7 @@
   "setup.noAccess": "به سرویس nordvpnd دسترسی ندارید. ترمینالی باز می‌شود که شما را به گروه nordvpn اضافه می‌کند؛ سپس رایانه را دوباره راه‌اندازی کنید",
   "keys.favorites": "↑↓ حرکت · Enter اتصال · Ctrl+S ستاره · Delete حذف",
 
-  "keys.locations": "↑↓ حرکت · ←→ شهرها · Enter اتصال · Ctrl+S ستاره",
+  "keys.locations": "↑↓ حرکت · Enter اتصال · Ctrl+S ستاره",
   "keys.specialty": "j/k حرکت · Enter اتصال · f ستاره · / جستجو · 1-4 زبانه‌ها",
   "keys.settings": "j/k حرکت · Enter تغییر · h/l پروتکل · / جستجو · 1-4 زبانه‌ها",
 

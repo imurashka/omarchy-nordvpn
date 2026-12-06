@@ -104,7 +104,7 @@
   "setup.noAccess": "Du har ikke adgang til tjenesten nordvpnd. Åbner en terminal, der føjer dig til gruppen nordvpn; genstart derefter",
   "keys.favorites": "↑↓ flyt · Enter forbind · Ctrl+S stjerne · Delete fjern",
 
-  "keys.locations": "↑↓ flyt · ←→ byer · Enter forbind · Ctrl+S stjerne",
+  "keys.locations": "↑↓ flyt · Enter forbind · Ctrl+S stjerne",
   "keys.specialty": "j/k flyt · Enter forbind · f stjerne · / søg · 1-4 faner",
   "keys.settings": "j/k flyt · Enter skift · h/l protokol · / søg · 1-4 faner",
 

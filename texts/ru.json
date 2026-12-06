@@ -104,7 +104,7 @@
   "setup.noAccess": "Нет прав на службу nordvpnd. Откроется терминал: он добавит тебя в группу nordvpn, потом перезагрузи компьютер",
   "keys.favorites": "↑↓ выбор · Enter подключить · Ctrl+S звезда · Delete убрать",
 
-  "keys.locations": "↑↓ выбор · ←→ города · Enter подключить · Ctrl+S звезда",
+  "keys.locations": "↑↓ выбор · Enter подключить · Ctrl+S звезда",
   "keys.specialty": "j/k выбор · Enter подключить · f в избранное · / поиск · 1-4 вкладки",
   "keys.settings": "j/k выбор · Enter переключить · h/l протокол · / поиск · 1-4 вкладки",
 

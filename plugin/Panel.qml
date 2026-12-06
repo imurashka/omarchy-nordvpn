@@ -124,6 +124,7 @@ Panel {
 
   function toggleFavorite(key) {
     if (!key || key === "r") return
+    keepListScroll()
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
 
@@ -131,6 +132,7 @@ Panel {
   // recent place dropped.
   function removePlace(list, key) {
     if (!key) return
+    keepListScroll()
     if (list === "favorites") toggleFavorite(key)
     else saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
   }
@@ -188,7 +190,18 @@ Panel {
   }
 
   function toggleExpand(code) {
+    keepListScroll()
     expandedCode = expandedCode === code ? "" : code
+  }
+
+  // A new array of rows (a country opened or closed, a star) resets the list to
+  // its top. Call this before such a change: it puts the list back where it was.
+  function keepListScroll() {
+    if (!locationList) return
+    var y = locationList.contentY
+    Qt.callLater(function() {
+      if (locationList) locationList.contentY = Math.max(0, Math.min(y, locationList.contentHeight - locationList.height))
+    })
   }
 
   // --- keyboard cursor ---------------------------------------------------
@@ -224,6 +237,7 @@ Panel {
     groupIndex = c.groupIndex
     settingIndex = c.settingIndex
     protocolIndex = c.protocolIndex
+    if (c.expandedCode !== expandedCode) keepListScroll()
     expandedCode = c.expandedCode
     // After expandedCode, so the rows are the new ones.
     locIndex = c.locIndex

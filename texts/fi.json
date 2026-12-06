@@ -104,7 +104,7 @@
   "setup.noAccess": "Sinulla ei ole oikeutta palveluun nordvpnd. Avaa päätteen, joka lisää sinut ryhmään nordvpn; käynnistä sitten kone uudelleen",
   "keys.favorites": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti · Delete poista",
 
-  "keys.locations": "↑↓ siirry · ←→ kaupungit · Enter yhdistä · Ctrl+S tähti",
+  "keys.locations": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti",
   "keys.specialty": "j/k siirry · Enter yhdistä · f tähti · / hae · 1-4 välilehdet",
   "keys.settings": "j/k siirry · Enter vaihda · h/l protokolla · / hae · 1-4 välilehdet",
 

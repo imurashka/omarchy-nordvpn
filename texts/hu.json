@@ -104,7 +104,7 @@
   "setup.noAccess": "Nincs jogod a nordvpnd szolgáltatáshoz. Megnyílik egy terminál, amely hozzáad a nordvpn csoporthoz; utána indítsd újra a gépet",
   "keys.favorites": "↑↓ mozgás · Enter csatlakozás · Ctrl+S csillag · Delete eltávolítás",
 
-  "keys.locations": "↑↓ mozgás · ←→ városok · Enter csatlakozás · Ctrl+S csillag",
+  "keys.locations": "↑↓ mozgás · Enter csatlakozás · Ctrl+S csillag",
   "keys.specialty": "j/k mozgás · Enter csatlakozás · f csillag · / keresés · 1-4 fülek",
   "keys.settings": "j/k mozgás · Enter váltás · h/l protokoll · / keresés · 1-4 fülek",
 

@@ -104,7 +104,7 @@
   "setup.noAccess": "คุณไม่มีสิทธิ์ใช้บริการ nordvpnd จะเปิดเทอร์มินัลเพื่อเพิ่มคุณในกลุ่ม nordvpn แล้วรีบูตเครื่อง",
   "keys.favorites": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว · Delete ลบ",
 
-  "keys.locations": "↑↓ เลื่อน · ←→ เมือง · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
+  "keys.locations": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
   "keys.specialty": "j/k เลื่อน · Enter เชื่อมต่อ · f ติดดาว · / ค้นหา · 1-4 แท็บ",
   "keys.settings": "j/k เลื่อน · Enter เปิด/ปิด · h/l โปรโตคอล · / ค้นหา · 1-4 แท็บ",
 

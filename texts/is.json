@@ -104,7 +104,7 @@
   "setup.noAccess": "Þú mátt ekki nota þjónustuna nordvpnd. Opnar útstöð sem bætir þér í hópinn nordvpn; endurræstu svo",
   "keys.favorites": "↑↓ færa · Enter tengja · Ctrl+S stjarna · Delete fjarlægja",
 
-  "keys.locations": "↑↓ færa · ←→ borgir · Enter tengja · Ctrl+S stjarna",
+  "keys.locations": "↑↓ færa · Enter tengja · Ctrl+S stjarna",
   "keys.specialty": "j/k færa · Enter tengja · f stjarna · / leita · 1-4 flipar",
   "keys.settings": "j/k færa · Enter víxla · h/l samskiptaregla · / leita · 1-4 flipar",
 

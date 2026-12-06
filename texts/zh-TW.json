@@ -104,7 +104,7 @@
   "setup.noAccess": "你無權使用 nordvpnd 服務。將開啟終端機把你加入 nordvpn 群組，之後請重新開機",
   "keys.favorites": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號 · Delete 移除",
 
-  "keys.locations": "↑↓ 移動 · ←→ 城市 · Enter 連線 · Ctrl+S 加星號",
+  "keys.locations": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號",
   "keys.specialty": "j/k 移動 · Enter 連線 · f 加星號 · / 搜尋 · 1-4 分頁",
   "keys.settings": "j/k 移動 · Enter 切換 · h/l 通訊協定 · / 搜尋 · 1-4 分頁",
 

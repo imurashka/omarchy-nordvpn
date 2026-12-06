@@ -104,7 +104,7 @@
   "setup.noAccess": "Wala kang pahintulot sa serbisyong nordvpnd. Magbubukas ng terminal na magdadagdag sa iyo sa grupong nordvpn; saka i-reboot",
   "keys.favorites": "↑↓ lumipat · Enter kumonekta · Ctrl+S star · Delete alisin",
 
-  "keys.locations": "↑↓ lumipat · ←→ lungsod · Enter kumonekta · Ctrl+S star",
+  "keys.locations": "↑↓ lumipat · Enter kumonekta · Ctrl+S star",
   "keys.specialty": "j/k lumipat · Enter kumonekta · f star · / maghanap · 1-4 tab",
   "keys.settings": "j/k lumipat · Enter i-toggle · h/l protocol · / maghanap · 1-4 tab",
 

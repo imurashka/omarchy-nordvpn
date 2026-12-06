@@ -104,7 +104,7 @@
   "setup.noAccess": "Nu ai acces la serviciul nordvpnd. Deschide un terminal care te adaugă în grupul nordvpn; apoi repornește",
   "keys.favorites": "↑↓ mută · Enter conectează · Ctrl+S favorit · Delete elimină",
 
-  "keys.locations": "↑↓ mută · ←→ orașe · Enter conectează · Ctrl+S favorit",
+  "keys.locations": "↑↓ mută · Enter conectează · Ctrl+S favorit",
   "keys.specialty": "j/k mută · Enter conectează · f favorit · / caută · 1-4 file",
   "keys.settings": "j/k mută · Enter comută · h/l protocol · / caută · 1-4 file",
 

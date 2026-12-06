@@ -104,7 +104,7 @@
   "setup.noAccess": "Нямаш права за услугата nordvpnd. Отваря терминал, който те добавя в групата nordvpn; после рестартирай",
   "keys.favorites": "↑↓ избор · Enter свържи · Ctrl+S звезда · Delete премахни",
 
-  "keys.locations": "↑↓ избор · ←→ градове · Enter свържи · Ctrl+S звезда",
+  "keys.locations": "↑↓ избор · Enter свържи · Ctrl+S звезда",
   "keys.specialty": "j/k избор · Enter свържи · f звезда · / търсене · 1-4 раздели",
   "keys.settings": "j/k избор · Enter превключи · h/l протокол · / търсене · 1-4 раздели",
 

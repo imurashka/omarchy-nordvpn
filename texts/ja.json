@@ -104,7 +104,7 @@
   "setup.noAccess": "nordvpnd サービスを使う権限がありません。ターミナルが開いて nordvpn グループに追加します。その後再起動してください",
   "keys.favorites": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り · Delete 削除",
 
-  "keys.locations": "↑↓ 移動 · ←→ 都市 · Enter 接続 · Ctrl+S お気に入り",
+  "keys.locations": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",
   "keys.specialty": "j/k 移動 · Enter 接続 · f お気に入り · / 検索 · 1-4 タブ",
   "keys.settings": "j/k 移動 · Enter 切り替え · h/l プロトコル · / 検索 · 1-4 タブ",
 
