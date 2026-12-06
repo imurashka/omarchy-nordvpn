@@ -94,6 +94,7 @@
   "account.subscription": "Subscription: %1",
   "account.unknown": "Subscription unknown",
   "account.signOut": "Sign out",
+  "account.signOutConfirm": "Sign out of NordVPN on this computer?",
 
   "signin.title": "Sign in to NordVPN",
   "signin.help": "Opens a terminal that takes you to the browser and back",

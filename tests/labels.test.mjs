@@ -9,6 +9,12 @@ const Cli = load("Cli.js")
 
 const last = { kind: "city", code: "DE", name: "Germany", city: "Berlin" }
 
+test("fill: one pass, so a value holding %2 is not filled again", () => {
+  assert.equal(Labels.fill("%1 via %2", ["50%2 off", "Paris"]), "50%2 off via Paris")
+  assert.equal(Labels.fill("%1%", [24]), "24%")
+  assert.equal(Labels.fill("%1 and %3", ["a"]), "a and %3")
+})
+
 test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn("", { installed: false }), tr), "state.notInstalled")
   assert.equal(Labels.stateText(vpn("", { loggedIn: false }), tr), "state.signedOut")

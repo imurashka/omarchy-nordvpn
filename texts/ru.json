@@ -94,6 +94,7 @@
   "account.subscription": "Подписка: %1",
   "account.unknown": "Подписка неизвестна",
   "account.signOut": "Выйти",
+  "account.signOutConfirm": "Выйти из NordVPN на этом компьютере?",
 
   "signin.title": "Войти в NordVPN",
   "signin.help": "Откроется терминал: он отправит в браузер и вернёт обратно",

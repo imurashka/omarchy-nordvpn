@@ -50,7 +50,7 @@ GridLayout {
       }
       // The server's load as a meter under its number.
       Item {
-        visible: modelData.meter !== undefined
+        visible: modelData.meter !== undefined && modelData.meter >= 0
         Layout.fillWidth: true
         Layout.leftMargin: panel.metrics.group
         Layout.rightMargin: panel.metrics.group

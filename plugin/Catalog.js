@@ -9,7 +9,8 @@ var MAX_CITIES = 300
 var MAX_RESULTS = 120
 
 function validName(value) {
-  return typeof value === "string" && value.trim() !== "" && value.length <= MAX_NAME && !/[\u0000-\u001f<>]/.test(value)
+  // A leading "-" would reach `nordvpn connect` as an option.
+  return typeof value === "string" && value.trim() !== "" && value.length <= MAX_NAME && !/[\u0000-\u001f\u007f<>]|^\s*-/.test(value)
 }
 
 function count(value) {
@@ -91,6 +92,8 @@ function targetKey(t) {
 }
 
 function findCountry(catalog, code) {
+  // Without the API every country's code is "".
+  if (!code) return null
   for (var i = 0; i < catalog.length; i++) if (catalog[i].code === code) return catalog[i]
   return null
 }

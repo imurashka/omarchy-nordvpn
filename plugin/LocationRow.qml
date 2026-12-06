@@ -124,7 +124,7 @@ CursorSurface {
     PanelActionButton {
       visible: locRow.row && locRow.row.type === "country" && locRow.row.expandable === true
       Layout.alignment: Qt.AlignVCenter
-      iconText: locRow.row && locRow.row.expanded ? "\u{F0140}" : "\u{F0142}"
+      iconText: locRow.row && locRow.row.expanded ? "\u{F0140}" : (I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}")
       tooltipText: locRow.row && locRow.row.expanded ? panel.strings.t("cities.hide") : panel.strings.t("cities.show")
       foreground: panel.foreground
       fontFamily: panel.fontFamily

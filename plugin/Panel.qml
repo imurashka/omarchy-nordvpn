@@ -17,6 +17,8 @@ import "Rows.js" as Rows
 Panel {
   id: root
   ipcTarget: "imurashka.nordvpn"
+  // The ShellIpc below serves the target, with more calls than the base's.
+  manageIpc: false
 
   Commons.Translations { id: translations; directory: Qt.resolvedUrl("../texts") }
 
@@ -30,16 +32,8 @@ Panel {
   // `strings` inside the binding that makes it, so a language switch
   // re-renders the text.
   readonly property var tr: ({
-    t: function(key) {
-      var s = strings.t(key)
-      for (var i = 1; i < arguments.length; i++) s = s.arg(arguments[i])
-      return s
-    },
-    tn: function(key, count) {
-      var s = strings.tn(key, count)
-      for (var i = 2; i < arguments.length; i++) s = s.arg(arguments[i])
-      return s
-    },
+    t: function(key) { return Labels.fill(strings.t(key), Array.prototype.slice.call(arguments, 1)) },
+    tn: function(key, count) { return Labels.fill(strings.tn(key, count), Array.prototype.slice.call(arguments, 2)) },
     num: function(n) { return Commons.I18n.formatNumber(n) }
   })
 
@@ -55,6 +49,8 @@ Panel {
   property string view: "locations"
   property string area: "content"
   property bool cursorActive: false
+  // Sign out waits for a yes in the dialog.
+  property bool confirmingSignOut: false
   property int pauseIndex: 0
   property int favIndex: 0
   property int locIndex: 0
@@ -139,7 +135,7 @@ Panel {
 
   function activateSetting(id) {
     if (id === "protocol") vpn.setProtocol(protocols[protocolIndex].value)
-    else if (id === "account") vpn.logout()
+    else if (id === "account") confirmingSignOut = true
     else if (id === "autoconnect") vpn.setAutoConnect(!vpn.vpnSettings.autoConnect, root.lastTarget)
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
@@ -270,6 +266,7 @@ Panel {
       // a filtered list looks like countries are missing.
       if (searchField) searchField.text = ""
       expandedCode = ""
+      confirmingSignOut = false
     }
   }
 
@@ -395,6 +392,32 @@ Panel {
       readonly property Item panelFlick: pageScroll
       implicitHeight: page.implicitHeight
       anchors.fill: parent
+      blocked: root.confirmingSignOut
+
+      ConfirmDialog {
+        anchors.fill: parent
+        z: 20
+        opened: root.confirmingSignOut
+        message: root.strings.t("account.signOutConfirm")
+        confirmText: root.strings.t("account.signOut")
+        foreground: root.foreground
+        fontFamily: root.fontFamily
+        onOpenedChanged: {
+          selectedIndex = 1
+          if (opened) forceActiveFocus()
+          else keyCatcher.forceActiveFocus()
+        }
+        Keys.onPressed: function(event) {
+          handleKey(event)
+          event.accepted = true
+        }
+        onCanceled: root.confirmingSignOut = false
+        onConfirmed: {
+          root.confirmingSignOut = false
+          vpn.logout()
+        }
+      }
+
       onMoveRequested: function(dx, dy) { root.moveCursor(dx, dy) }
       onActivateRequested: root.activateCursor()
       onCloseRequested: root.close()

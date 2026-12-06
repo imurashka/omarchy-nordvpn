@@ -12,6 +12,9 @@ test("drops malformed and markup-shaped catalog entries", () => {
   assert.deepEqual(catalog[1].cities.map(c => c.name), ["Berlin", "Frankfurt", "Hamburg"])
   assert.deepEqual(Catalog.parseCatalog("not json"), [])
   assert.deepEqual(Catalog.parseCatalog("{}"), [])
+  assert.equal(Catalog.validName("-x"), false)
+  assert.equal(Catalog.validName("A\u007fB"), false)
+  assert.equal(Catalog.validName("Bosnia-Herzegovina"), true)
 })
 
 test("connect arguments", () => {

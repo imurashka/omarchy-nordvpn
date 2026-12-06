@@ -5,6 +5,7 @@ import { load } from "./load.mjs"
 import { catalog, connectedText, tr, vpn } from "./fixtures.mjs"
 
 const Rows = load("Rows.js")
+const Catalog = load("Catalog.js")
 
 test("location rows: quick, recents that aren't favorites, countries, expansion", () => {
   const rows = Rows.locationRows(catalog, "", ["t:DE:Berlin", "c:US"], ["c:LA", "c:US", "r"], "DE")
@@ -26,6 +27,11 @@ test("location rows: quick, recents that aren't favorites, countries, expansion"
 test("favorite tiles keep their order and skip what left the catalog", () => {
   const tiles = Rows.favoriteRows(catalog, ["t:DE:Berlin", "c:ZZ", "g:Double_VPN", "c:US"])
   assert.deepEqual(tiles.map(t => t.title), ["Berlin", "Double VPN", "United States"])
+})
+
+test("without the API, a favorite finds its country by name, not the first one", () => {
+  const names = Catalog.catalogFromNames(["Albania", "Germany"])
+  assert.deepEqual(Rows.favoriteRows(names, ["n:Germany"]).map(t => t.title), ["Germany"])
 })
 
 test("stepping over headers", () => {

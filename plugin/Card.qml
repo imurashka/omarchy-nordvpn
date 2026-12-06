@@ -21,6 +21,8 @@ BorderSurface {
   // The connection goes through this card: accent title and selected fill.
   property bool current: false
   property bool pulsing: false
+  // A card whose controls take the clicks does nothing on its own.
+  property bool clickable: true
   property Component trailing: null
   property Component below: null
 
@@ -34,7 +36,7 @@ BorderSurface {
   MouseArea {
     anchors.fill: parent
     hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
+    cursorShape: card.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
     onEntered: card.hovered()
     onClicked: card.clicked()
   }
