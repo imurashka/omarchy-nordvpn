@@ -104,7 +104,7 @@
   "setup.noAccess": "Anda tidak boleh memakai layanan nordvpnd. Membuka terminal yang menambahkan Anda ke grup nordvpn; lalu mulai ulang",
   "keys.favorites": "↑↓ pilih · Enter hubungkan · Ctrl+S bintang · Delete hapus",
 
-  "keys.locations": "↑↓ pilih · ←→ kota · Enter hubungkan · Ctrl+S bintang",
+  "keys.locations": "↑↓ pilih · Enter hubungkan · Ctrl+S bintang",
   "keys.specialty": "j/k pilih · Enter hubungkan · f bintang · / cari · 1-4 tab",
   "keys.settings": "j/k pilih · Enter ubah · h/l protokol · / cari · 1-4 tab",
 

@@ -104,7 +104,7 @@
   "setup.noAccess": "nordvpnd hizmetini kullanma izniniz yok. Sizi nordvpn grubuna ekleyen bir terminal açılır; sonra yeniden başlatın",
   "keys.favorites": "↑↓ gezin · Enter bağlan · Ctrl+S yıldız · Delete kaldır",
 
-  "keys.locations": "↑↓ gezin · ←→ şehirler · Enter bağlan · Ctrl+S yıldız",
+  "keys.locations": "↑↓ gezin · Enter bağlan · Ctrl+S yıldız",
   "keys.specialty": "j/k gezin · Enter bağlan · f yıldız · / ara · 1-4 sekmeler",
   "keys.settings": "j/k gezin · Enter aç/kapat · h/l protokol · / ara · 1-4 sekmeler",
 

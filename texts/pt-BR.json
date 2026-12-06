@@ -104,7 +104,7 @@
   "setup.noAccess": "Você não tem acesso ao serviço nordvpnd. Abre um terminal que adiciona você ao grupo nordvpn; depois reinicie",
   "keys.favorites": "↑↓ mover · Enter conectar · Ctrl+S favoritar · Delete remover",
 
-  "keys.locations": "↑↓ mover · ←→ cidades · Enter conectar · Ctrl+S favoritar",
+  "keys.locations": "↑↓ mover · Enter conectar · Ctrl+S favoritar",
   "keys.specialty": "j/k mover · Enter conectar · f favoritar · / buscar · 1-4 abas",
   "keys.settings": "j/k mover · Enter alternar · h/l protocolo · / buscar · 1-4 abas",
 

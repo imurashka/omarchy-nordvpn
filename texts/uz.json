@@ -104,7 +104,7 @@
   "setup.noAccess": "nordvpnd xizmatiga ruxsatingiz yoʻq. Terminal ochiladi: u sizni nordvpn guruhiga qoʻshadi, keyin kompyuterni qayta ishga tushiring",
   "keys.favorites": "↑↓ tanlash · Enter ulanish · Ctrl+S sevimli · Delete olib tashlash",
 
-  "keys.locations": "↑↓ tanlash · ←→ shaharlar · Enter ulanish · Ctrl+S sevimli",
+  "keys.locations": "↑↓ tanlash · Enter ulanish · Ctrl+S sevimli",
   "keys.specialty": "j/k tanlash · Enter ulanish · f sevimli · / qidirish · 1-4 boʻlimlar",
   "keys.settings": "j/k tanlash · Enter almashtirish · h/l protokol · / qidirish · 1-4 boʻlimlar",
 

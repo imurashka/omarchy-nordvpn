@@ -104,7 +104,7 @@
   "setup.noAccess": "Du darfst den Dienst nordvpnd nicht nutzen. Öffnet ein Terminal, das dich zur Gruppe nordvpn hinzufügt; dann neu starten",
   "keys.favorites": "↑↓ wählen · Enter verbinden · Ctrl+S Stern · Delete entfernen",
 
-  "keys.locations": "↑↓ wählen · ←→ Städte · Enter verbinden · Ctrl+S Stern",
+  "keys.locations": "↑↓ wählen · Enter verbinden · Ctrl+S Stern",
   "keys.specialty": "j/k wählen · Enter verbinden · f Stern · / suchen · 1-4 Tabs",
   "keys.settings": "j/k wählen · Enter umschalten · h/l Protokoll · / suchen · 1-4 Tabs",
 

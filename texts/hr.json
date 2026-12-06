@@ -104,7 +104,7 @@
   "setup.noAccess": "Nemate pristup servisu nordvpnd. Otvara terminal koji vas dodaje u grupu nordvpn; zatim ponovno pokrenite računalo",
   "keys.favorites": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica · Delete ukloni",
 
-  "keys.locations": "↑↓ pomak · ←→ gradovi · Enter poveži · Ctrl+S zvjezdica",
+  "keys.locations": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica",
   "keys.specialty": "j/k pomak · Enter poveži · f zvjezdica · / traži · 1-4 kartice",
   "keys.settings": "j/k pomak · Enter prebaci · h/l protokol · / traži · 1-4 kartice",
 

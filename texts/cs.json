@@ -104,7 +104,7 @@
   "setup.noAccess": "Ke službě nordvpnd nemáte přístup. Otevře se terminál, který vás přidá do skupiny nordvpn; pak restartujte",
   "keys.favorites": "↑↓ pohyb · Enter připojit · Ctrl+S hvězdička · Delete odebrat",
 
-  "keys.locations": "↑↓ pohyb · ←→ města · Enter připojit · Ctrl+S hvězdička",
+  "keys.locations": "↑↓ pohyb · Enter připojit · Ctrl+S hvězdička",
   "keys.specialty": "j/k pohyb · Enter připojit · f hvězdička · / hledat · 1-4 karty",
   "keys.settings": "j/k pohyb · Enter přepnout · h/l protokol · / hledat · 1-4 karty",
 

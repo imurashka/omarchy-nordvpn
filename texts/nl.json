@@ -104,7 +104,7 @@
   "setup.noAccess": "Je mag de service nordvpnd niet gebruiken. Opent een terminal die je aan de groep nordvpn toevoegt; start daarna opnieuw op",
   "keys.favorites": "↑↓ kiezen · Enter verbinden · Ctrl+S ster · Delete verwijderen",
 
-  "keys.locations": "↑↓ kiezen · ←→ steden · Enter verbinden · Ctrl+S ster",
+  "keys.locations": "↑↓ kiezen · Enter verbinden · Ctrl+S ster",
   "keys.specialty": "j/k kiezen · Enter verbinden · f ster · / zoeken · 1-4 tabbladen",
   "keys.settings": "j/k kiezen · Enter schakelen · h/l protocol · / zoeken · 1-4 tabbladen",
 

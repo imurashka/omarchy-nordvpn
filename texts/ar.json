@@ -104,7 +104,7 @@
   "setup.noAccess": "لا يحق لك استخدام خدمة nordvpnd. يفتح طرفية تضيفك إلى مجموعة nordvpn؛ ثم أعد تشغيل الحاسوب",
   "keys.favorites": "↑↓ تنقّل · Enter اتصال · Ctrl+S تمييز · Delete إزالة",
 
-  "keys.locations": "↑↓ تنقّل · ←→ المدن · Enter اتصال · Ctrl+S تمييز",
+  "keys.locations": "↑↓ تنقّل · Enter اتصال · Ctrl+S تمييز",
   "keys.specialty": "j/k تنقّل · Enter اتصال · f تمييز · / بحث · 1-4 الألسنة",
   "keys.settings": "j/k تنقّل · Enter تبديل · h/l البروتوكول · / بحث · 1-4 الألسنة",
 

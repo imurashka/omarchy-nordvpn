@@ -104,7 +104,7 @@
   "setup.noAccess": "你无权使用 nordvpnd 服务。将打开终端把你加入 nordvpn 组，然后请重启",
   "keys.favorites": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏 · Delete 移除",
 
-  "keys.locations": "↑↓ 移动 · ←→ 城市 · Enter 连接 · Ctrl+S 收藏",
+  "keys.locations": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏",
   "keys.specialty": "j/k 移动 · Enter 连接 · f 收藏 · / 搜索 · 1-4 标签页",
   "keys.settings": "j/k 移动 · Enter 切换 · h/l 协议 · / 搜索 · 1-4 标签页",
 

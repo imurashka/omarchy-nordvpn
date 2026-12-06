@@ -104,7 +104,7 @@
   "setup.noAccess": "nordvpnd সার্ভিস ব্যবহারের অনুমতি আপনার নেই। একটি টার্মিনাল খোলে, যা আপনাকে nordvpn গ্রুপে যোগ করে; তারপর রিবুট করুন",
   "keys.favorites": "↑↓ সরান · Enter সংযোগ · Ctrl+S তারকা · Delete মুছুন",
 
-  "keys.locations": "↑↓ সরান · ←→ শহর · Enter সংযোগ · Ctrl+S তারকা",
+  "keys.locations": "↑↓ সরান · Enter সংযোগ · Ctrl+S তারকা",
   "keys.specialty": "j/k সরান · Enter সংযোগ · f তারকা · / খুঁজুন · 1-4 ট্যাব",
   "keys.settings": "j/k সরান · Enter চালু/বন্ধ · h/l প্রোটোকল · / খুঁজুন · 1-4 ট্যাব",
 

@@ -104,7 +104,7 @@
   "setup.noAccess": "Non puoi usare il servizio nordvpnd. Apre un terminale che ti aggiunge al gruppo nordvpn; poi riavvia",
   "keys.favorites": "↑↓ sposta · Enter connetti · Ctrl+S preferito · Delete rimuovi",
 
-  "keys.locations": "↑↓ sposta · ←→ città · Enter connetti · Ctrl+S preferito",
+  "keys.locations": "↑↓ sposta · Enter connetti · Ctrl+S preferito",
   "keys.specialty": "j/k sposta · Enter connetti · f preferito · / cerca · 1-4 schede",
   "keys.settings": "j/k sposta · Enter attiva/disattiva · h/l protocollo · / cerca · 1-4 schede",
 

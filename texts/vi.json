@@ -104,7 +104,7 @@
   "setup.noAccess": "Bạn không có quyền dùng dịch vụ nordvpnd. Mở terminal để thêm bạn vào nhóm nordvpn; sau đó khởi động lại",
   "keys.favorites": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao · Delete xóa",
 
-  "keys.locations": "↑↓ di chuyển · ←→ thành phố · Enter kết nối · Ctrl+S gắn sao",
+  "keys.locations": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",
   "keys.specialty": "j/k di chuyển · Enter kết nối · f gắn sao · / tìm · 1-4 thẻ",
   "keys.settings": "j/k di chuyển · Enter bật/tắt · h/l giao thức · / tìm · 1-4 thẻ",
 

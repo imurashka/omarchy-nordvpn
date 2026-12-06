@@ -104,7 +104,7 @@
   "setup.noAccess": "Tev nav piekļuves pakalpojumam nordvpnd. Atver termināli, kas tevi pievieno grupai nordvpn; pēc tam pārstartē datoru",
   "keys.favorites": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne · Delete noņemt",
 
-  "keys.locations": "↑↓ izvēle · ←→ pilsētas · Enter savienot · Ctrl+S zvaigzne",
+  "keys.locations": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne",
   "keys.specialty": "j/k izvēle · Enter savienot · f zvaigzne · / meklēt · 1-4 cilnes",
   "keys.settings": "j/k izvēle · Enter pārslēgt · h/l protokols · / meklēt · 1-4 cilnes",
 

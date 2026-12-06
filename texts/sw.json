@@ -104,7 +104,7 @@
   "setup.noAccess": "Huna ruhusa ya kutumia huduma ya nordvpnd. Hufungua terminal inayokuongeza kwenye kikundi cha nordvpn; kisha washa upya kompyuta",
   "keys.favorites": "↑↓ sogeza · Enter unganisha · Ctrl+S nyota · Delete ondoa",
 
-  "keys.locations": "↑↓ sogeza · ←→ miji · Enter unganisha · Ctrl+S nyota",
+  "keys.locations": "↑↓ sogeza · Enter unganisha · Ctrl+S nyota",
   "keys.specialty": "j/k sogeza · Enter unganisha · f nyota · / tafuta · 1-4 vichupo",
   "keys.settings": "j/k sogeza · Enter washa/zima · h/l itifaki · / tafuta · 1-4 vichupo",
 

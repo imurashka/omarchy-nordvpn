@@ -106,7 +106,7 @@
   "setup.noAccess": "You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot",
 
   "keys.favorites": "↑↓ move · Enter connect · Ctrl+S star · Delete remove",
-  "keys.locations": "↑↓ move · ←→ cities · Enter connect · Ctrl+S star",
+  "keys.locations": "↑↓ move · Enter connect · Ctrl+S star",
   "keys.specialty": "j/k move · Enter connect · f star · / search · 1-4 tabs",
   "keys.settings": "j/k move · Enter toggle · h/l protocol · / search · 1-4 tabs",
 

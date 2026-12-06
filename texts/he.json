@@ -104,7 +104,7 @@
   "setup.noAccess": "אין לכם הרשאה לשירות nordvpnd. נפתח מסוף שמוסיף אתכם לקבוצה nordvpn; אחר כך הפעילו מחדש את המחשב",
   "keys.favorites": "↑↓ מעבר · Enter התחברות · Ctrl+S כוכב · Delete הסרה",
 
-  "keys.locations": "↑↓ מעבר · ←→ ערים · Enter התחברות · Ctrl+S כוכב",
+  "keys.locations": "↑↓ מעבר · Enter התחברות · Ctrl+S כוכב",
   "keys.specialty": "j/k מעבר · Enter התחברות · f כוכב · / חיפוש · 1-4 לשוניות",
   "keys.settings": "j/k מעבר · Enter הפעלה/כיבוי · h/l פרוטוקול · / חיפוש · 1-4 לשוניות",
 

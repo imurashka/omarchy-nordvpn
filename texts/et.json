@@ -104,7 +104,7 @@
   "setup.noAccess": "Sul pole õigust teenust nordvpnd kasutada. Avab terminali, mis lisab sind gruppi nordvpn; seejärel taaskäivita",
   "keys.favorites": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik · Delete eemalda",
 
-  "keys.locations": "↑↓ liigu · ←→ linnad · Enter ühendu · Ctrl+S lemmik",
+  "keys.locations": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik",
   "keys.specialty": "j/k liigu · Enter ühendu · f lemmik · / otsi · 1-4 vahelehed",
   "keys.settings": "j/k liigu · Enter lülita · h/l protokoll · / otsi · 1-4 vahelehed",
 

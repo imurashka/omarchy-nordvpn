@@ -104,7 +104,7 @@
   "setup.noAccess": "आप nordvpnd सेवा उपयोग नहीं कर सकते। एक टर्मिनल खुलेगा जो आपको nordvpn समूह में जोड़ेगा; फिर रीबूट करें",
   "keys.favorites": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार · Delete हटाएँ",
 
-  "keys.locations": "↑↓ चुनें · ←→ शहर · Enter कनेक्ट · Ctrl+S स्टार",
+  "keys.locations": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार",
   "keys.specialty": "j/k चुनें · Enter कनेक्ट · f स्टार · / खोजें · 1-4 टैब",
   "keys.settings": "j/k चुनें · Enter बदलें · h/l प्रोटोकॉल · / खोजें · 1-4 टैब",
 

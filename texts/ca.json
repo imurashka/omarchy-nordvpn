@@ -104,7 +104,7 @@
   "setup.noAccess": "No tens permís per usar el servei nordvpnd. Obre un terminal que t'afegeix al grup nordvpn; després reinicia",
   "keys.favorites": "↑↓ mou · Enter connecta · Ctrl+S preferit · Delete treu",
 
-  "keys.locations": "↑↓ mou · ←→ ciutats · Enter connecta · Ctrl+S preferit",
+  "keys.locations": "↑↓ mou · Enter connecta · Ctrl+S preferit",
   "keys.specialty": "j/k mou · Enter connecta · f preferit · / cerca · 1-4 pestanyes",
   "keys.settings": "j/k mou · Enter commuta · h/l protocol · / cerca · 1-4 pestanyes",
 
