@@ -24,7 +24,7 @@ ColumnLayout {
 
   Text {
     Layout.fillWidth: true
-    visible: panel.query.trim() === "" && panel.vpn.catalog.length === 0
+    visible: panel.query.trim() === "" && (panel.vpn.catalog.length === 0 || (panel.view === "favorites" && panel.placesWaiting))
     textFormat: Text.PlainText
     text: panel.vpn.catalogLoading ? panel.strings.t("catalog.loading") : panel.strings.t("catalog.empty")
     color: panel.dim

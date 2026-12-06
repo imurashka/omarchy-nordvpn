@@ -90,10 +90,10 @@ var cases = [
     t.panel.toggleFavorite("c:GB"); t.wait(100)
     t.eq(t.settings.favorites, ["c:XX", "c:PL", "t:DE:Atlantis", "c:GB"], "saved keys")
   } },
-  { id: "FAV-18", state: "off", catalog: "names", title: "Names-only catalog: the favorites still show", run: function(t) {
+  { id: "FAV-18", state: "off", catalog: "names", title: "Names-only catalog: the favorites show, or the tab says the server list is missing", run: function(t) {
     t.until(function() { return t.vpn.catalog.length > 0 }, 3000)
     C.setView(t, "favorites")
-    t.check(C.rowIndex(t, "Poland") !== -1 || t.texts().some(function(s) { return /loading/i.test(s) }), "favorites gone: " + JSON.stringify(C.rowTitles(t)))
+    t.check(C.rowIndex(t, "Poland") !== -1 || t.shows("No server list yet") || t.shows("Loading the server list…"), "favorites gone: " + JSON.stringify(C.rowTitles(t)))
   } },
   { id: "FAV-20", state: "off", title: "The fastest server never shows under Recent", run: function(t) {
     t.key(Qt.Key_Return); C.state(t, "connected"); t.wait(200)

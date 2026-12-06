@@ -175,12 +175,15 @@ function toggleKey(list, key) {
     if (typeof src[i] === "string") out.push(src[i])
   }
   if (!had) out.push(key)
-  return out.slice(0, 50)
+  // At most 50: the oldest go, so the one just starred stays.
+  return out.slice(-50)
 }
 
 function pushRecent(list, key, max) {
-  var out = [key]
   var src = list instanceof Array ? list : []
+  // The fastest server is never a recent place: it would take a slot unseen.
+  if (key === "r") return src.filter(function(k) { return typeof k === "string" })
+  var out = [key]
   for (var i = 0; i < src.length && out.length < (max || 6); i++)
     if (typeof src[i] === "string" && src[i] !== key) out.push(src[i])
   return out

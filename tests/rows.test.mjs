@@ -69,6 +69,9 @@ test("favorites toggle and recents stay short", () => {
   assert.deepEqual(Rows.toggleKey(["c:DE"], "c:US"), ["c:DE", "c:US"])
   assert.deepEqual(Rows.toggleKey(["c:DE", "c:US"], "c:DE"), ["c:US"])
   assert.deepEqual(Rows.pushRecent(["a", "b", "c"], "b", 3), ["b", "a", "c"])
+  assert.deepEqual(Rows.pushRecent(["a", "b"], "r", 3), ["a", "b"])
+  const fifty = Array.from({ length: 50 }, (_, i) => "c:" + i)
+  assert.deepEqual(Rows.toggleKey(fifty, "c:new"), fifty.slice(1).concat(["c:new"]))
 })
 
 test("the current row: the pending one while connecting, else the status", () => {
