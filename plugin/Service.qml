@@ -16,6 +16,8 @@ Item {
   property bool panelOpen: false
 
   property bool installed: true
+  // Why `nordvpn status` fails: "daemon", "access" or "" (Cli.statusProblem).
+  property string problem: ""
   property var status: Cli.parseStatus("")
   property var vpnSettings: Cli.parseSettings("")
   // true, false, or null while unknown (daemon down, no network).
@@ -57,7 +59,9 @@ Item {
   property string _disconnectErr: ""
 
   function refresh() {
-    if (!statusProcess.running) statusProcess.running = true
+    // Not installed: look again, so the panel comes up once setup installs it.
+    if (!installed) whichProcess.running = true
+    else if (!statusProcess.running) statusProcess.running = true
   }
 
   // What the panel needs when it opens: settings, groups, login state, and
@@ -152,6 +156,22 @@ Item {
     Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "nordvpn", "logout"])
     loginWatch.ticks = 0
     loginWatch.restart()
+  }
+
+  // Omarchy's own installer, in a terminal where the user types their
+  // password: it installs nordvpn-bin, starts nordvpnd and adds the user to
+  // the `nordvpn` group, each step a no-op when already done. The status poll
+  // sees the result.
+  function setup() {
+    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "omarchy-install-service-nordvpn"])
+  }
+
+  // The daemon answers again: what was read while it was down is stale.
+  onProblemChanged: {
+    if (problem !== "") return
+    if (!settingsProcess.running) settingsProcess.running = true
+    if (!accountProcess.running) accountProcess.running = true
+    if (!groupsProcess.running) groupsProcess.running = true
   }
 
   function finishAction(exitCode) {
@@ -254,7 +274,7 @@ Item {
     id: statusTimer
     interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy, root.settings ? root.settings.refreshIntervalSec : undefined)
     repeat: true
-    running: root.installed
+    running: true
     onTriggered: root.refresh()
   }
 
@@ -301,8 +321,10 @@ Item {
   Process {
     id: statusProcess
     command: ["nordvpn", "status"]
-    stdout: StdioCollector { onStreamFinished: root._statusOut = text }
+    stdout: StdioCollector { onStreamFinished: root._statusOut += text }
+    stderr: StdioCollector { onStreamFinished: root._statusOut += "\n" + text }
     onExited: function(exitCode) {
+      root.problem = exitCode !== 0 ? Cli.statusProblem(root._statusOut) : ""
       var parsed = Cli.parseStatus(root._statusOut)
       if (parsed.known) root.status = parsed
       else if (exitCode !== 0) root.status = Cli.parseStatus("")

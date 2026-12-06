@@ -48,7 +48,7 @@ export const tr = {
 export function vpn(statusText = "", props = {}) {
   const status = Cli.parseStatus(statusText)
   return {
-    installed: true, loggedIn: true, catalog, status, vpnSettings: Cli.parseSettings(""), serverLoad: -1, pendingKey: "",
+    installed: true, problem: "", loggedIn: true, catalog, status, vpnSettings: Cli.parseSettings(""), serverLoad: -1, pendingKey: "",
     connected: status.state === "connected", paused: status.state === "paused", connecting: status.state === "connecting",
     blocked: false, ...props
   }

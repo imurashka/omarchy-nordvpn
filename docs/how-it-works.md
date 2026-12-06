@@ -53,3 +53,17 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `tools/check.mjs` | Checks `manifest.json`, and that `texts/en.json` and `texts/ru.json` hold the same keys: `node tools/check.mjs` |
 
 The output formats `Cli.js` parses are those of nordvpn-linux 6.1.1 (`cli/cli_status.go`, `cli/cli_settings.go`, `cli/cli_account.go`).
+
+## When NordVPN cannot work
+
+Every `nordvpn` command first pings the daemon and, when that fails, prints why in red and exits with 1 (`cli/cli.go`, the texts in `cli/messages.go` and `internal/errors.go`). The panel reads the failed `nordvpn status` (stdout and stderr) and `Cli.statusProblem` maps it to a state:
+
+| State | What the CLI prints |
+|---|---|
+| not installed | nothing: `command -v nordvpn` fails; checked again on every poll |
+| daemon down | `We couldn't reach System Daemon.`, or `Couldn't find /run/nordvpn/nordvpnd.sock` and `The NordVPN background service isn't running` |
+| no access | `Permission denied. Please grant necessary permissions ...` (not in the `nordvpn` group, or not logged in again since) |
+
+Each has its own text and bar icon, and the panel shows one Set up NordVPN tile instead of the rest. The tile runs `omarchy-launch-floating-terminal-with-presentation omarchy-install-service-nordvpn`, as Omarchy's menu Install > Service > NordVPN does: it installs `nordvpn-bin`, enables `nordvpnd` and adds the user to the group, each step a no-op when done. The plugin itself never asks for root: the Marketplace security baseline would flag that as the `privilege` and `service-management` capabilities, so the words for those tools stay out of the plugin's code and the README.
+
+There is no "update required" state. When the daemon says the client is outdated, the CLI prints that only on a terminal and goes on with the command, so the shell never sees it, and nothing stops working; the update comes with the system update.

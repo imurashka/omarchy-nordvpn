@@ -24,6 +24,8 @@ test("clock: in the user's digits", () => {
 
 test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn("", { installed: false }), tr), "state.notInstalled")
+  assert.equal(Labels.stateText(vpn("", { problem: "daemon", loggedIn: false }), tr), "state.daemonDown")
+  assert.equal(Labels.stateText(vpn("", { problem: "access", blocked: true }), tr), "state.noAccess")
   assert.equal(Labels.stateText(vpn("", { loggedIn: false }), tr), "state.signedOut")
   assert.equal(Labels.stateText(vpn("Status: Paused\nPause time left: 04:59\n"), tr), "state.pausedLeft|4:59")
   assert.equal(Labels.stateText(vpn("Status: Paused\n"), tr), "state.paused")
@@ -57,6 +59,8 @@ test("the numbers while connected, the switches while not", () => {
 test("the bar icon and the tooltips", () => {
   assert.equal(Labels.barGlyph(vpn("", { blocked: true, connecting: true })), "\u{F0ECC}")
   assert.equal(Labels.barGlyph(vpn(connectedText)), "\u{F099D}")
+  assert.equal(Labels.barGlyph(vpn("", { problem: "daemon", blocked: true })), "\u{F0ADD}")
+  assert.equal(Labels.barGlyph(vpn("", { problem: "access" })), "\u{F0BC5}")
   assert.equal(Labels.tooltip(vpn(connectedText), "Frankfurt", tr), "tooltip.connected|Frankfurt")
   assert.equal(Labels.powerTooltip(vpn(""), last, tr), "power.on|cityInCountry|Berlin|Germany")
   assert.equal(Labels.tileTooltip({ type: "city", title: "Berlin", country: "Germany" }, false, tr), "tile.connect|cityInCountry|Berlin|Germany")
@@ -77,4 +81,11 @@ test("option lists", () => {
   assert.equal(Labels.protocolName("openvpn_tcp"), "TCP")
   assert.equal(Labels.protocolIndex("nordwhisper"), 3)
   assert.equal(Labels.protocols(tr)[0].tooltip, "protocol.nordlynx")
+})
+
+test("the setup tile: what is wrong, or nothing", () => {
+  assert.equal(Labels.setupHelp(vpn("", { installed: false }), tr), "setup.notInstalled")
+  assert.equal(Labels.setupHelp(vpn("", { problem: "daemon" }), tr), "setup.daemonDown")
+  assert.equal(Labels.setupHelp(vpn("", { problem: "access" }), tr), "setup.noAccess")
+  assert.equal(Labels.setupHelp(vpn("", { loggedIn: false }), tr), "")
 })
