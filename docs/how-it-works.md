@@ -23,7 +23,7 @@ Every command runs as an argument list, never through a shell with a value in it
 
 ## The panel's layout
 
-Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/issues/46), from renders made with `tools/look-panel.sh`:
+Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/issues/46) from renders made with `tools/look-panel.sh`, and after a first use in the bar (PRs 49-51):
 
 - **One layout in every state.** The blocks never come and go with the connection; only their words, glyphs, buttons and values change, so the panel keeps one height. The numbers show `—` while there is no connection.
 - **The head** says "NordVPN" with the protocol beside it, small and grey, and under it where you are with a small flag and the server number. It has no "Protected": a place there says it.
@@ -33,6 +33,13 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **One search above the tabs** finds places and specialty servers; settings are not searched (there are nine, all on one tab).
 - **Favorites is a tab**, the first, and the panel opens on it when there is a favorite or a recent place. It is a list like Locations: favorites, then the recent places under a header. Two rows of tiles above the tabs, with or without headings, and one card for both were turned down: they read as one more grid of buttons.
 - **The tabs** are flat, the one on show underlined in the accent.
+- **The map stays.** Taking it out was weighed: it adds little but its look, and the maintainer keeps it for that.
+- **The head's line** shows Double VPN as two flags, entry then exit (`🇬🇧 › 🇳🇱 Amsterdam, Netherlands · #10`); the server number is isolated left to right, so right-to-left languages show `#282`.
+- **Reconnect** goes to the last place while it is still the connection (the fastest server stays the fastest server); after a connect from a terminal, to the place `nordvpn status` names (`Catalog.reconnectTarget`).
+- **The caption over the buttons** (your IP, or what is going on) stays until the maintainer has used the panel for a while.
+- **Favorites rows** open a country's cities as in Locations; `Delete` or `x` takes a place out (a city under a country is not one). The tiles' right click went with the tiles.
+- **Key hints** leave out `←→ cities`: the chevron on a country says it opens. The keys still work.
+- **Arabic, Persian and Urdu** make the panel a little taller: their font's lines are taller. That is fine.
 
 ## Files
 
