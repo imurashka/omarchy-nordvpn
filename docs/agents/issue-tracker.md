@@ -29,7 +29,7 @@ GitHub shares one number space across issues and PRs, so a bare `#42` can be eit
 
 ## Rejected requests
 
-The out-of-scope knowledge base of `/triage` is `docs/out-of-scope/`, not `.out-of-scope/` at the root: one file per rejected concept, read before triaging and written when Ivan rejects an enhancement. Reopening a rejected concept is Ivan's decision.
+The out-of-scope knowledge base of `/triage` is `docs/out-of-scope/`, not `.out-of-scope/` at the root: one file per rejected concept, read before triaging and written when the maintainer rejects an enhancement. Reopening a rejected concept is the maintainer's decision.
 
 ## When a skill says "publish to the issue tracker"
 
@@ -58,4 +58,4 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then add a one-line gist with the link at the top of the map's `## Decisions so far`, newest first.
 - **Edit a map body**: other sessions edit it too, and an edit replaces it whole. Fetch it right before, write it with `gh issue edit <n> --body-file <file>`, fetch it again and check that nothing of theirs was lost.
 - **Research findings**: a research ticket's findings live in its resolution comment: `## Resolution` with the answer, then `## Findings` with the evidence. A fact a later reader needs goes into a doc or an ADR in the PR that acts on it.
-- **Prototype ticket**: variants live on a branch `prototype/<slug>` off `main`, never merged. Once Ivan has picked, the pick lands on `main` through a PR, and the session deletes the branch.
+- **Prototype ticket**: variants live on a branch `prototype/<slug>` off `main`, never merged. Once the maintainer has picked, the pick lands on `main` through a PR, and the session deletes the branch.

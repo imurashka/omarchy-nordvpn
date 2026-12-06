@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 // Loaded in this realm, not a vm context, so `instanceof Array` and deep
 // equality see the same Array as the tests.
-const source = readFileSync(new URL("../Model.js", import.meta.url), "utf8").replace(/^\.pragma library\s*$/m, "")
+const source = readFileSync(new URL("../plugin/Model.js", import.meta.url), "utf8").replace(/^\.pragma library\s*$/m, "")
 const names = [...source.matchAll(/^function (\w+)/gm)].map(m => m[1])
 const M = new Function(source + "\nreturn { " + names.join(", ") + " }")()
 
