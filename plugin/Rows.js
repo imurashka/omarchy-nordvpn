@@ -105,11 +105,27 @@ function recentRows(catalog, recents, favorites) {
 
 // The Favorites tab: the favorites, then the recent places under a header.
 // The tab's name heads the favorites, so they get no header of their own.
-// Each row says which list it is in (`list`), for Delete.
-function favoritesTab(catalog, favorites, recents) {
-  var favs = favoriteRows(catalog, favorites).map(function(r) { r.list = "favorites"; return r })
-  var rec = recentRows(catalog, recents, favorites).map(function(r) { r.list = "recent"; return r })
-  return rec.length > 0 ? favs.concat([{ type: "header", label: "recent" }], rec) : favs
+// Each place says which list it is in (`list`), for Delete; a country with
+// cities opens as in the Locations list (`expandedCode`), its cities under it.
+function favoritesTab(catalog, favorites, recents, expandedCode) {
+  var favs = favorites instanceof Array ? favorites : []
+  function listed(rows, list) {
+    var out = []
+    rows.forEach(function(r) {
+      r.list = list
+      out.push(r)
+      if (r.type !== "country") return
+      var c = Catalog.findCountry(catalog, r.target.code)
+      if (!c) return
+      r.expandable = c.cities.length > 1
+      r.expanded = r.expandable && expandedCode === c.code
+      if (r.expanded) for (var i = 0; i < c.cities.length; i++) out.push(cityRow(c, c.cities[i], favs, true))
+    })
+    return out
+  }
+  var fav = listed(favoriteRows(catalog, favorites), "favorites")
+  var rec = listed(recentRows(catalog, recents, favorites), "recent")
+  return rec.length > 0 ? fav.concat([{ type: "header", label: "recent" }], rec) : fav
 }
 
 // What a query finds over every tab: the specialty groups whose name holds

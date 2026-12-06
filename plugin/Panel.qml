@@ -87,7 +87,7 @@ Panel {
   // The content is a list of `rows`: the Favorites or Locations tab, or a search.
   readonly property bool listView: searching || view === "favorites" || view === "locations"
   readonly property var rows: searching ? Rows.searchRows(catalog, query, favorites, expandedCode, vpn.layoutKeys, groupRows)
-    : (view === "favorites" ? Rows.favoritesTab(catalog, favorites, recents) : Rows.locationRows(catalog, "", favorites, expandedCode, vpn.layoutKeys))
+    : (view === "favorites" ? Rows.favoritesTab(catalog, favorites, recents, expandedCode) : Rows.locationRows(catalog, "", favorites, expandedCode, vpn.layoutKeys))
   // A query that finds nothing may be typed on the wrong layout: read them.
   readonly property bool searchMissed: searching && rows.length === 0
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
