@@ -215,9 +215,12 @@ function actionResult(args, exitCode, out, err) {
   // what was asked, so it is no failure.
   var failed = exitCode !== 0 && !(args[0] === "set" && /is already set to/i.test(stripAnsi(out + " " + err)))
   var isSet = args[0] === "set"
+  // `set protocol` and `set post-quantum` while connected add a line that
+  // asks for a reconnect: that is the one the user must read.
+  var reconnect = stripAnsi(out).split(/\r?\n/).filter(function(l) { return /reconnect to apply/i.test(l) })[0]
   return {
     error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
-    message: !failed && isSet ? firstLine(out) : "",
+    message: !failed && isSet ? (reconnect ? clean(reconnect) : firstLine(out)) : "",
     rereadSettings: isSet,
     rereadGroups: isSet && args[1] === "protocol"
   }
