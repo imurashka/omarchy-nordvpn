@@ -1,7 +1,11 @@
 .pragma library
 .import "common.js" as C
 
-// docs/qa/states.md: what the panel shows in each state of the client.
+// What the panel shows in each state of the client, block by block: the head,
+// the map, the caption and buttons under it, the numbers, the message line,
+// the setup or sign-in card. Every text must say what is really going on.
+// The blocks never come and go with the connection, so the panel keeps one
+// height while NordVPN works; only setup and sign-in replace the lower blocks.
 
 function glyph(t) { return t.find(function(i) { return String(i.parent).indexOf("HeroBar") === 0 && i.text === t.panel.barGlyph }) }
 function protocolText(t) { return t.find(function(i) { return i.font && i.font.letterSpacing > 1 && i.text !== undefined && String(i.parent).indexOf("QQuickRow") === 0 && i.text !== "NordVPN" }) }
@@ -143,8 +147,8 @@ var cases = [
     t.check(map && map.serverPoint, "the map has no place while paused")
   } },
   { id: "MAP-06", blocked: "canvas painting; the urgent color is chosen in WorldMap.qml from vpn.blocked" },
-  { id: "MAP-07", blocked: "Geo.js, covered in node (tests/geo.test.mjs)" },
-  { id: "MAP-08", blocked: "Geo.js, covered in node (tests/geo.test.mjs)" },
+  { id: "MAP-07", blocked: "Geo.js, covered in node (tests/unit/geo.test.mjs)" },
+  { id: "MAP-08", blocked: "Geo.js, covered in node (tests/unit/geo.test.mjs)" },
   { id: "MAP-09", blocked: "an attached property; WorldMap.qml sets LayoutMirroring.enabled: false, seen in tools/look-panel.sh --language ar" },
   { id: "MAP-11", state: "off", installed: false, title: "Not installed hides the map", run: function(t) {
     var card = t.find(function(i) { return String(i).indexOf("MapCard") === 0 })
@@ -323,5 +327,23 @@ var cases = [
       if (!hot || !ran) bad.push(p[0] + (p[1].installed === false ? "/not-installed" : "") + (hot ? "" : " no cursor") + (ran ? "" : " Enter did nothing"))
     })
     t.eq(bad, [], "cards")
-  } }
+  } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "MAP-05", p: 2, bar: "State `paused` (the status prints only `Status` and `Pause time left`)",
+    expected: "The map shows where the paused connection was, the arc dashed and still. Today the status names no place while paused, so the map can only know it from the panel" },
+  { id: "MAP-10", p: 3, bar: "Panel open while connected",
+    expected: "The packet moves smoothly; closing the panel stops the animation (no CPU use while closed)" },
+  { id: "ST-52", p: 2, bar: "Panel open while connected",
+    expected: "Uptime and traffic move every second" },
+  { id: "ST-75", p: 1, bar: "Click the setup card",
+    expected: "A floating terminal runs `omarchy-install-service-nordvpn`; when it ends and NordVPN works, the panel shows the normal blocks without a restart" },
+  { id: "ST-76", p: 2, bar: "State `no-access`; run the setup card, do not reboot",
+    expected: "The panel still shows `No access to the service`: the group applies after a new login. The card's text says to reboot" },
+  { id: "ST-77", p: 1, bar: "Click the sign-in card; finish the login in the browser",
+    expected: "The panel shows the normal blocks within 3 s of the login, without reopening" },
+  { id: "ST-78", p: 2, bar: "Click the sign-in card; close the terminal without logging in",
+    expected: "The panel stays on the sign-in card; after 2 minutes it stops checking the account" },
+  { id: "ST-79", p: 2, bar: "Stop `nordvpnd` while the panel is open; start it again",
+    expected: "The panel turns to `Service not running` within a second, then back to normal; settings, groups and account are read again" }
 ]

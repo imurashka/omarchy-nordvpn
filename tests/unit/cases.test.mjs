@@ -1,5 +1,5 @@
-// The `node` regression cases, by ID (docs/qa/README.md). The sandbox ones
-// are in tools/cases/.
+// The regression cases that need no panel, by ID (tests/README.md); the
+// others are in tests/integration/.
 // Run: node --test tests/
 import { test } from "node:test"
 import assert from "node:assert/strict"
@@ -10,7 +10,7 @@ import { catalog, withCoords } from "./fixtures.mjs"
 const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
 const Geo = load("Geo.js")
-const read = file => readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
+const read = file => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
 
 test("LOC-20: a city with spaces connects as United_States New_York", () => {
   assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "US", name: "United States", city: "New York" }), ["connect", "United_States", "New_York"])
@@ -85,5 +85,5 @@ test("BAR-42: README and GLOSSARY name no part the panel no longer has", () => {
 
 test("L10N-01: tools/check.mjs passes", async () => {
   const { execFileSync } = await import("node:child_process")
-  execFileSync(process.execPath, [new URL("../tools/check.mjs", import.meta.url).pathname], { stdio: "pipe" })
+  execFileSync(process.execPath, [new URL("../../tools/check.mjs", import.meta.url).pathname], { stdio: "pipe" })
 })

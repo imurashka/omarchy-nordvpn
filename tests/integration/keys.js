@@ -1,7 +1,13 @@
 .pragma library
 .import "common.js" as C
 
-// docs/qa/keys.md: the keyboard cursor and focus.
+// The keyboard. The cursor is the highlight on one item of one area: the
+// buttons under the map (`main`), the tabs, or the content of the tab; setup
+// and sign-in are areas of their own. The focus is where typed text goes:
+// the search field on Favorites, Locations and while searching, the panel
+// itself on Specialty and Settings. The mouse moves the cursor too. The logic
+// is in Cursor.js; keys reach it from Panel.qml and SearchBox.qml. The bar
+// cases check what only the real layer-shell window shows.
 
 var K = { down: Qt.Key_Down, up: Qt.Key_Up, left: Qt.Key_Left, right: Qt.Key_Right, enter: Qt.Key_Return, esc: Qt.Key_Escape, del: Qt.Key_Delete, space: Qt.Key_Space }
 
@@ -531,5 +537,33 @@ var cases = [
     toView(t, "settings")
     t.check(t.shows("j/k move · Enter toggle · h/l protocol · / search · 1-4 tabs"), "hints")
   } },
-  { id: "KEY-164", blocked: "a reading of the hints against the README's key table, done by hand in the run" }
+  { id: "KEY-164", blocked: "a reading of the hints against the README's key table, done by hand in the run" },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "KEY-01", p: 1, bar: "State `connected`, favorites saved; open the panel",
+    expected: "The Favorites tab shows. The cursor is on `Reconnect`. The search field has the focus (its caret blinks)" },
+  { id: "KEY-03", p: 1, bar: "KEY-01, then `Enter`",
+    expected: "Presses `Reconnect`" },
+  { id: "KEY-07", p: 1, bar: "KEY-01, then type `ger`",
+    expected: "The text goes to the search field; the tabs hide; Germany is listed; the cursor moves to the first result" },
+  { id: "KEY-10", p: 2, bar: "Open the panel, press `Tab`, then `Shift+Tab`",
+    expected: "`Tab` moves to the next panel on the bar; `Shift+Tab` to the previous one" },
+  { id: "KEY-133", p: 1, bar: "Dialog open; select `Sign out`, `Enter`",
+    expected: "A floating terminal runs `nordvpn logout`; the panel turns to the sign-in card within 3 s of the logout" },
+  { id: "KEY-140", p: 1, bar: "Hover a row, a card, a tab, a button",
+    expected: "The cursor moves to it; the keys go on from there (`↓` after hovering a row goes to the next row)" },
+  { id: "KEY-141", p: 1, bar: "Click a row, a card, a button",
+    expected: "Does what `Enter` on it does" },
+  { id: "KEY-142", p: 1, bar: "Click a tab",
+    expected: "Shows the tab" },
+  { id: "KEY-143", p: 1, bar: "Hover a row without a star",
+    expected: "The star shows on hover; a click on it stars the row without connecting" },
+  { id: "KEY-144", p: 2, bar: "Click the chevron of a country",
+    expected: "The cities open or close; nothing connects" },
+  { id: "KEY-145", p: 2, bar: "Scroll the list with the wheel",
+    expected: "It scrolls; the cursor does not jump" },
+  { id: "KEY-146", p: 2, bar: "A short screen (or a large scale): the panel taller than the screen",
+    expected: "The whole page scrolls; the cursor moving to the buttons or the list scrolls the page to them" },
+  { id: "KEY-147", p: 2, bar: "Click outside the panel",
+    expected: "The panel closes" }
 ]

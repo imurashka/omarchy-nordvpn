@@ -12,10 +12,11 @@ import "lists.js" as Lists
 import "specialty.js" as Specialty
 import "settings.js" as Settings
 import "data.js" as Data
+import "bar.js" as Bar
 import "language.js" as Language
 
-// tools/run-cases.sh runs this in the sandbox (tools/look-panel/sandbox.sh):
-// for each case of cases.js in the language CASES_LANGUAGE whose ID
+// tests/integration/run.sh runs this in the sandbox (tools/look-panel/sandbox.sh):
+// for each scripted case of tests/integration/*.js in the language CASES_LANGUAGE whose ID
 // matches CASES_ONLY, it starts the fake in the case's state, builds the
 // panel (CASES_PANEL_URL) afresh, opens it, runs the case's steps with
 // QtTest pressing keys and clicking, and prints one line:
@@ -268,16 +269,18 @@ ShellRoot {
   function runAll() {
     var language = env("CASES_LANGUAGE", "en")
     var only = env("CASES_ONLY", "").split(/[ ,]+/).filter(function(s) { return s !== "" })
-    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Language.cases)
+    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Language.cases)
     var list = all.filter(function(c) {
+      // A bar case is done by hand (run.sh --bar lists them).
+      if (!c.run && !c.blocked) return false
       if ((c.language || "en") !== language) return false
       if (only.length === 0) return true
       return only.some(function(o) { return c.id === o || (o.slice(-1) === "-" && c.id.indexOf(o) === 0) })
     })
-    // run-cases.sh runs shards of the list side by side: CASES_SHARD "index/count".
+    // run.sh runs shards of the list side by side: CASES_SHARD "index/count".
     var shard = env("CASES_SHARD", "0/1").split("/").map(Number)
     list = list.filter(function(c, i) { return i % shard[1] === shard[0] })
-    // After a crash, run-cases.sh starts again after the case that crashed.
+    // After a crash, run.sh starts again after the case that crashed.
     var after = list.map(function(c) { return c.id }).indexOf(env("CASES_AFTER", ""))
     for (var i = after + 1; i < list.length; i++) {
       var c = list[i]

@@ -1,7 +1,10 @@
 .pragma library
 .import "common.js" as C
 
-// docs/qa/lists.md: the Favorites and Locations tabs and the search.
+// The Favorites and Locations tabs and the search. A row is the fastest
+// server, a country, a city or a server group; a current row is the
+// connection (accent glyph, bold accent title). The rows come from Rows.js
+// and Catalog.js.
 
 function row(t, title) { return t.panel.rows[C.rowIndex(t, title)] }
 function sub(t, title) { var r = row(t, title); return r ? C.subtitle(t, r) : "<no row>" }
@@ -301,5 +304,15 @@ var cases = [
     var a = t.panel.rows.length
     t.panel.searchField.text = "<b>x</b>"; t.wait(150)
     t.eq([a, t.panel.rows.length, t.panel.searchField.text], [0, 0, "<b>x</b>"], "rows and text")
-  } }
+  } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "FAV-09", p: 1, bar: "Click Poland",
+    expected: "Connects to Poland" },
+  { id: "FAV-11", p: 1, bar: "Connected to Poland; click Poland",
+    expected: "Disconnects" },
+  { id: "FAV-19", p: 1, bar: "Star a place; restart the shell (`omarchy-restart-shell`)",
+    expected: "The star is kept (`favorites` in `~/.config/omarchy/shell.json`)" },
+  { id: "LOC-07", p: 1, bar: "Click `Fastest server`",
+    expected: "Connects to the fastest server (`nordvpn connect`)" }
 ]

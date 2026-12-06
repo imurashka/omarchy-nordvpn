@@ -1,20 +1,41 @@
 #!/bin/bash
-# Runs the sandbox regression cases of tools/cases/ (docs/qa/README.md):
-# the whole panel in an offscreen quickshell (tools/look-panel/sandbox.sh),
-# the fake `nordvpn` keeping its state between calls, QtTest pressing the
-# keys and clicking. Nothing shows on screen, no keyboard focus moves, and
-# the real client, terminal and network are never touched.
+# Runs the integration cases of tests/integration/ (tests/README.md): the
+# whole panel in an offscreen quickshell (tools/look-panel/sandbox.sh), the
+# fake `nordvpn` keeping its state between calls, QtTest pressing the keys
+# and clicking. Nothing shows on screen, no keyboard focus moves, and the
+# real client, terminal and network are never touched.
 #
-#   tools/run-cases.sh [ID or prefix-]...     tools/run-cases.sh KEY-01 ACT-
+#   tests/integration/run.sh [ID or prefix-]...    tests/integration/run.sh KEY-01 ACT-
+#   tests/integration/run.sh --bar [ID or prefix-]...
 #
 # The cases run in several sandboxes at once (CASES_JOBS, the number of
 # CPUs up to 6 by default), each with its own fake, cache and quickshell.
 # Prints one line per case (pass, fail with what was wrong, or blocked with
 # why it cannot run here), then the counts. Exits 1 when a case failed.
+# --bar prints the cases done by hand in the real bar instead, as a list.
 
 set -uo pipefail
 
-repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+
+if [[ ${1:-} == --bar ]]; then
+  shift
+  # The case files are QML JavaScript libraries: node reads their lists with
+  # the two QML lines dropped and Qt standing in for the key codes.
+  exec node -e '
+    const fs = require("fs"), dir = process.argv[1], only = process.argv.slice(2)
+    const Qt = new Proxy({}, { get: () => 0 })
+    const all = []
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "common.js").sort()) {
+      const src = fs.readFileSync(dir + "/" + f, "utf8").replace(/^\.(pragma|import).*$/gm, "")
+      all.push(...new Function("Qt", "C", src + "\nreturn cases")(Qt, {}).filter(c => c.bar))
+    }
+    const picked = all.filter(c => only.length === 0 || only.some(o => c.id === o || (o.endsWith("-") && c.id.startsWith(o))))
+    for (const c of picked) console.log(`${c.id} (P${c.p}): ${c.bar}\n  expected: ${c.expected}`)
+    console.log(`${picked.length} cases in the real bar`)
+  ' "$repo/tests/integration" "$@"
+fi
+
 only="$*"
 jobs=${CASES_JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
 
@@ -32,8 +53,8 @@ shard() {
   local language=$1 index=$2 count=$3
   local work="$top/$language.$index"
   mkdir -p "$work"
-  sandbox "$work" "$repo/tools/cases/shell.qml"
-  cp "$repo"/tools/cases/*.js "$work/config/"
+  sandbox "$work" "$repo/tests/integration/shell.qml"
+  cp "$repo"/tests/integration/*.js "$work/config/"
   # The plugin's own modules, for the cases that ask what a row says.
   mkdir -p "$work/config/plugin" && cp "$repo"/plugin/*.js "$work/config/plugin/"
   echo "$language" >"$work/language"
@@ -57,7 +78,7 @@ shard() {
 }
 
 # English carries most cases, so it is split; each other language is one shard.
-languages=$(grep -ohE 'language: "[a-zA-Z-]+"' "$repo"/tools/cases/*.js | cut -d'"' -f2 | sort -u)
+languages=$(grep -ohE 'language: "[a-zA-Z-]+"' "$repo"/tests/integration/*.js | cut -d'"' -f2 | sort -u)
 running=0
 for i in $(seq 0 $((jobs - 1))); do
   # A background job of a script starts with SIGINT ignored, and its children

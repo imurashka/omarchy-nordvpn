@@ -1,12 +1,12 @@
 .pragma library
 .import "common.js" as C
 
-// docs/qa/data.md and docs/qa/bar.md: polling, the catalog, the load,
-// layouts, saved settings, shown text, the bar icon and the IPC calls.
+// Polling and commands, the catalog and its cache, server load, home and
+// keyboard layouts, saved settings, and the safety of shown text. Where
+// the data comes from and when: docs/how-it-works.md.
 
 function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
 function countries(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 }).length }
-function icon(t) { return t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }) }
 
 var cases = [
   // Polling
@@ -124,36 +124,20 @@ var cases = [
   } },
 
   // Shown text
-  { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>X</b>", "CITY=Warsaw"], title: "Status text is plain (control characters: tests/cli.test.mjs)", run: function(t) {
+  { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>X</b>", "CITY=Warsaw"], title: "Status text is plain (control characters: tests/unit/cli.test.mjs)", run: function(t) {
     var line = t.find(function(i) { return i.text === t.panel.heroLine.text && i.textFormat !== undefined })
     t.eq([t.panel.heroLine.text.indexOf("Warsaw, <b>X</b>") === 0, line ? line.textFormat : -1], [true, 0], "text, format (0 is plain)")
-  } },
+  } },,
 
-  // The bar icon
-  { id: "BAR-01", state: "connected", title: "Connected icon", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F099D}", false], "glyph, urgent") } },
-  { id: "BAR-02", state: "off", title: "Off icon", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F099C}", false], "glyph, urgent") } },
-  { id: "BAR-03", state: "connecting", title: "Connecting icon", run: function(t) { t.eq(icon(t).text, "\u{F11A2}", "glyph") } },
-  { id: "BAR-04", state: "paused", title: "Paused icon", run: function(t) { t.eq(icon(t).text, "\u{F199B}", "glyph") } },
-  { id: "BAR-05", state: "blocked", title: "Blocked icon, urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F0ECC}", true], "glyph, urgent") } },
-  { id: "BAR-06", state: "daemon-down", title: "Daemon-down icon, urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F0ADD}", true], "glyph, urgent") } },
-  { id: "BAR-07", state: "no-access", title: "No-access icon, urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F0BC5}", true], "glyph, urgent") } },
-  { id: "BAR-08", state: "off", installed: false, title: "Not installed: open shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F099C}", false], "glyph, urgent") } },
-  { id: "BAR-09", state: "signed-out", title: "Signed out: open shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F099C}", false], "glyph, urgent") } },
-  { id: "BAR-10", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Connected with Kill Switch: connected shield", run: function(t) { t.eq([icon(t).text, icon(t).active], ["\u{F099D}", false], "glyph, urgent") } },
-
-  // IPC
-  { id: "IPC-08", state: "off", title: "Unknown targets", run: function(t) {
-    var ipc = C.ipc(t, "connect"); t.clearCalls()
-    var out = ["c:XX", "t:DE:Atlantis", "x", "c:de"].map(function(k) { return ipc.connect(k) })
-    t.eq(out, ["unknown target", "unknown target", "unknown target", "unknown target"], "answers")
-    t.check(C.notCalled(t, "nordvpn connect"), "ran")
-  } },
-  { id: "IPC-09", state: "off", catalog: "none", title: "No catalog: a country key is unknown", run: function(t) {
-    t.eq(C.ipc(t, "connect").connect("c:DE"), "unknown target", "answer")
-  } },
-  { id: "IPC-16", state: "daemon-down", title: "status in daemon-down and not installed", run: function(t) {
-    var a = C.ipc(t, "status").status()
-    t.start("off", { installed: false })
-    t.eq([a, C.ipc(t, "status").status()], ["disconnected", "disconnected"], "answers")
-  } }
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "DATA-08", p: 3, bar: "Panel closed for an hour",
+    expected: "No `curl` runs (the load is read only while the panel is open; the catalog once a day when the panel opens)" },
+  { id: "DATA-27", p: 2, bar: "Kill Switch on, disconnected (the firewall drops the panel's `curl`), no cache",
+    expected: "The list falls back to `nordvpn countries`, which the daemon answers; `curl` gives up within its time limit; the panel never hangs" },
+  { id: "DATA-30", p: 1, bar: "Connected, open the panel",
+    expected: "One request to `api.nordvpn.com/v1/servers?filters[servers.name]=Poland%20%23282&limit=1`; `LOAD` shows the load" },
+  { id: "DATA-32", p: 2, bar: "Panel open for 3 minutes",
+    expected: "The load is read again every minute" },
+  { id: "DATA-50", p: 1, bar: "Star, connect, pick a pause length; look at `~/.config/omarchy/shell.json`",
+    expected: "The widget's entry holds `favorites`, `recent`, `lastTarget`, `pauseLast`, and its other keys (`refreshIntervalSec`) unchanged" }
 ]
