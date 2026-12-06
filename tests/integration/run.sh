@@ -13,6 +13,8 @@
 # Prints one line per case (pass, fail with what was wrong, or blocked with
 # why it cannot run here), then the counts. Exits 1 when a case failed.
 # --bar prints the cases done by hand in the real bar instead, as a list.
+# With CASES_CLIENT_LOG set, every `nordvpn` call of the run is added to that
+# file (the client coverage of tests/README.md).
 
 set -uo pipefail
 
@@ -20,22 +22,10 @@ repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
 if [[ ${1:-} == --bar ]]; then
   shift
-  # The case files are QML JavaScript libraries: node reads their lists with
-  # the two QML lines dropped and Qt standing in for the key codes.
-  exec node -e '
-    const fs = require("fs"), dir = process.argv[1], only = process.argv.slice(2)
-    const Qt = new Proxy({}, { get: () => 0 })
-    const all = []
-    for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "common.js").sort()) {
-      const src = fs.readFileSync(dir + "/" + f, "utf8").replace(/^\.(pragma|import).*$/gm, "")
-      all.push(...new Function("Qt", "C", src + "\nreturn cases")(Qt, {}).filter(c => c.bar))
-    }
-    const picked = all.filter(c => only.length === 0 || only.some(o => c.id === o || (o.endsWith("-") && c.id.startsWith(o))))
-    for (const c of picked) console.log(`${c.id} (P${c.p}): ${c.bar}\n  expected: ${c.expected}`)
-    console.log(`${picked.length} cases in the real bar`)
-  ' "$repo/tests/integration" "$@"
+  exec node "$repo/tests/integration/cases.mjs" bar "$@"
 fi
 
+[[ -n ${CASES_CLIENT_LOG:-} ]] && export FAKE_NORDVPN_LOG=$CASES_CLIENT_LOG
 only="$*"
 jobs=${CASES_JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
 

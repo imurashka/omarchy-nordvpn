@@ -1,5 +1,11 @@
 # NordVPN for the Omarchy bar
 
+[![unit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Funit.json)](tests/README.md#ci-and-the-badges)
+[![integration tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fintegration.json)](tests/README.md#ci-and-the-badges)
+[![cases in CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fcloud.json)](tests/README.md#ci-and-the-badges)
+[![JS coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fcoverage.json)](tests/README.md#ci-and-the-badges)
+[![client coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fclient.json)](tests/README.md#ci-and-the-badges)
+
 A bar widget and keyboard-driven panel for the official NordVPN client on Omarchy. The client (`nordvpnd`, driven through the `nordvpn` CLI) does the work: it picks the least loaded server in a country, reconnects, and enforces Kill Switch. The plugin shows its state and gives it commands.
 
 This is an unofficial plugin. It is not made, endorsed or supported by Nord Security; NordVPN is their trademark.
