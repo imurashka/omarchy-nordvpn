@@ -136,6 +136,8 @@ ShellRoot {
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
       qt.wait(50)
     },
+    // The mouse wheel over the middle of `item`: dy 120 is a notch, negative scrolls down.
+    wheel: function(item, dy) { if (item) { qt.mouseWheel(item, item.width / 2, item.height / 2, 0, dy); qt.wait(50) } },
     hover: function(item) { if (item) { qt.mouseMove(item, item.width / 2, item.height / 2); qt.wait(30) } },
     get panel() { return root.widget },
     get vpn() { return root.widget ? root.widget.vpn : null },
