@@ -2,6 +2,28 @@
 
 A bar widget and keyboard-driven panel for the official NordVPN client on Omarchy. The client (`nordvpnd`, driven through the `nordvpn` CLI) does the work: it picks the least loaded server in a country, reconnects, and enforces Kill Switch. The plugin shows its state and gives it commands.
 
+This is an unofficial plugin. It is not made, endorsed or supported by Nord Security; NordVPN is their trademark.
+
+## Install
+
+1. Install the NordVPN client the Omarchy way. This installs `nordvpn-bin`, starts `nordvpnd` and adds you to the `nordvpn` group; reboot (or log out and back in) when it asks, so the group applies:
+
+   ```sh
+   omarchy install service nordvpn
+   ```
+
+2. Add the plugin and put it on the bar. `omarchy plugin add` shows the URL, asks before it enables anything, and offers a bar section (right by default):
+
+   ```sh
+   omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
+   ```
+
+3. Sign in: `nordvpn login` in a terminal, or the Sign in tile in the panel.
+
+4. Optional: turn off Nord's own tray icon, which the bar icon replaces, under Settings > Tray icon in the panel, or with `nordvpn set tray off`.
+
+Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plugin remove imurashka.nordvpn`.
+
 ## What it shows
 
 - **Bar icon:** a shield for connected, off, connecting, paused, or Kill Switch blocking the internet (in the urgent color), with the country code beside it while connected. Left click opens the panel, right click turns the VPN on or off, middle click refreshes.
@@ -69,3 +91,7 @@ Every command runs as an argument list, never through a shell with a value in it
 | `tests/model.test.mjs` | Tests for `Model.js`: `node --test tests/` |
 
 The output formats `Model.js` parses are those of nordvpn-linux 6.1.1 (`cli/cli_status.go`, `cli/cli_settings.go`, `cli/cli_account.go`).
+
+## License
+
+MIT, in [LICENSE](LICENSE).

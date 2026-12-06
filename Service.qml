@@ -32,10 +32,10 @@ Item {
   property string actionStatus: ""
   property string lastError: ""
 
-  readonly property string state: status.state
-  readonly property bool connected: state === "connected"
-  readonly property bool paused: state === "paused"
-  readonly property bool connecting: state === "connecting" || action === "connect"
+  readonly property string connectionState: status.state
+  readonly property bool connected: connectionState === "connected"
+  readonly property bool paused: connectionState === "paused"
+  readonly property bool connecting: connectionState === "connecting" || action === "connect"
   readonly property bool busy: actionProcess.running || disconnectProcess.running
   // Kill Switch with no tunnel up: the machine is offline on purpose.
   readonly property bool blocked: vpnSettings.killSwitch && !connected && !connecting

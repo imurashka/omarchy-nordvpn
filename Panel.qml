@@ -476,7 +476,7 @@ Panel {
       root.open()
       return "ok"
     }
-    function status(): string { return vpn.state }
+    function status(): string { return vpn.connectionState }
   }
 
   BarIconButton {
@@ -586,6 +586,7 @@ Panel {
             iconComponent: Component {
               Text {
                 id: heroGlyph
+                textFormat: Text.PlainText
                 text: root.barGlyph
                 color: vpn.blocked ? root.urgent : (vpn.connected ? root.accent : root.foreground)
                 font.family: root.fontFamily
