@@ -22,14 +22,12 @@ import "language.js" as Language
 // QtTest pressing keys and clicking, and prints one line:
 //   CASE <id> pass
 //   CASE <id> fail: <what was wrong>
-//   CASE <id> blocked: <why it cannot run here>
 ShellRoot {
   id: root
   property var widget: null
   property var settingsNow: ({})
   property int switched: 0
   property string failure: ""
-  property string blocked: ""
 
   readonly property string work: env("CASES_WORK", "")
   readonly property string fakeScript: env("CASES_FAKE", "")
@@ -170,7 +168,6 @@ ShellRoot {
       var a = JSON.stringify(actual), e = JSON.stringify(expected)
       if (a !== e) root.fail(message + ": " + a + ", expected " + e)
     },
-    blocked: function(why) { if (root.blocked === "") root.blocked = why },
     log: function(s) { console.log("CASE_LOG " + s) }
   })
 
@@ -278,7 +275,7 @@ ShellRoot {
     var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Language.cases)
     var list = all.filter(function(c) {
       // A bar case is done by hand (run.sh --bar lists them).
-      if (!c.run && !c.blocked) return false
+      if (!c.run) return false
       if ((c.language || "en") !== language) return false
       if (only.length === 0) return true
       return only.some(function(o) { return c.id === o || (o.slice(-1) === "-" && c.id.indexOf(o) === 0) })
@@ -292,14 +289,12 @@ ShellRoot {
       var c = list[i]
       console.log("CASE_START " + c.id)
       failure = ""
-      blocked = ""
       try {
-        if (c.blocked) blocked = c.blocked
-        else if (start(c.state || "connected", c)) c.run(t)
+        if (start(c.state || "connected", c)) c.run(t)
       } catch (e) {
         fail("threw " + e + (e.lineNumber ? " at line " + e.lineNumber : ""))
       }
-      console.log("CASE " + c.id + (blocked !== "" ? " blocked: " + blocked : failure !== "" ? " fail: " + failure : " pass"))
+      console.log("CASE " + c.id + (failure !== "" ? " fail: " + failure : " pass"))
     }
     if (widget) { widget.close(); widget.destroy() }
     console.log("CASES_DONE")

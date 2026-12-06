@@ -10,8 +10,8 @@
 #
 # The cases run in several sandboxes at once (CASES_JOBS, the number of
 # CPUs up to 6 by default), each with its own fake, cache and quickshell.
-# Prints one line per case (pass, fail with what was wrong, or blocked with
-# why it cannot run here), then the counts. Exits 1 when a case failed.
+# Prints one line per case (pass, or fail with what was wrong), then the
+# counts. Exits 1 when a case failed.
 # --bar prints the cases done by hand in the real bar instead, as a list.
 # With CASES_CLIENT_LOG set, every `nordvpn` call of the run is added to that
 # file (the client coverage of tests/README.md).
@@ -55,7 +55,7 @@ shard() {
       CASES_WORK="$work" CASES_FAKE="$repo/tools/fake-nordvpn.sh" CASES_PANEL_URL="$url" \
       CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" CASES_SHARD="$index/$count" \
       env --default-signal=INT timeout 1800 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
-    grep -oE 'CASE (\S+) (pass|fail|blocked).*' "$work/log" | sed 's/^CASE //' >>"$results"
+    grep -oE 'CASE (\S+) (pass|fail).*' "$work/log" | sed 's/^CASE //' >>"$results"
     grep "CASE_LOG" "$work/log" | sed 's/^.*CASE_LOG /  log: /' >>"$work/notes"
     grep -q CASES_DONE "$work/log" && break
     after=$(grep -oE 'CASE_START \S+' "$work/log" | tail -1 | cut -d' ' -f2)
@@ -90,6 +90,5 @@ cat "$top"/*/results | sort -V >"$top/results"
 cat "$top/results"
 pass=$(grep -c ' pass$' "$top/results")
 fail=$(grep -c ' fail' "$top/results")
-blocked=$(grep -c ' blocked' "$top/results")
-echo "passed $pass, failed $fail, blocked $blocked"
+echo "passed $pass, failed $fail"
 (( fail == 0 ))

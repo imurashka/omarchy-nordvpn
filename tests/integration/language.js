@@ -66,9 +66,9 @@ var cases = [
     t.check(t.findAll(function(i) { return i.iconText === "\u{F0141}" && i.visible }).length > 0, "no left chevron")
     t.check(t.panel.heroLine.text.indexOf(C.LTR("#282")) !== -1, "number")
   } },
-  { id: "L10N-06-ar", language: "ar", state: "connected", title: "Arabic: no text is cut", run: noneCut },
-  { id: "L10N-06-fa", language: "fa", state: "connected", title: "Persian: no text is cut", run: noneCut },
-  { id: "L10N-06-ur", language: "ur", state: "connected", title: "Urdu: no text is cut", run: noneCut },
+  { id: "L10N-06", language: "ar", state: "connected", title: "Arabic: no text is cut", run: noneCut },
+  { id: "L10N-11", language: "fa", state: "connected", title: "Persian: no text is cut", run: noneCut },
+  { id: "L10N-12", language: "ur", state: "connected", title: "Urdu: no text is cut", run: noneCut },
   { id: "L10N-07", state: "off", title: "The shell's language switched while the panel is open: the texts follow", run: function(t) {
     var file = "\"$CASES_WORK/language\""
     t.sh("echo de >" + file)

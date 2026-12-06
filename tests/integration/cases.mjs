@@ -26,6 +26,6 @@ export function unitCaseIds() {
 if (process.argv[2] === "bar") {
   const only = process.argv.slice(3)
   const picked = integrationCases().filter(c => c.bar && (only.length === 0 || only.some(o => c.id === o || (o.endsWith("-") && c.id.startsWith(o)))))
-  for (const c of picked) console.log(`${c.id} (P${c.p}): ${c.bar}\n  expected: ${c.expected}`)
+  for (const c of picked) console.log(`${c.id} (P${c.p}): ${c.bar}\n  expected: ${c.expected}\n  why not in CI: ${c.why}`)
   console.log(`${picked.length} cases in the real bar`)
 }

@@ -259,7 +259,7 @@ var cases = [
   { id: "KEY-68", state: "connected", title: "→ on a country with one city does nothing", run: function(t) {
     toView(t, "locations")
     var one = t.panel.rows.filter(function(r) { return r.type === "country" && r.cities === 1 })[0]
-    if (!one) { t.blocked("no one-city country in the catalog"); return }
+    if (!one) { t.check(false, "no one-city country in the catalog"); return }
     C.cursorTo(t, one.title); t.key(K.right)
     t.eq(t.panel.expandedCode, "", "opened")
   } },
