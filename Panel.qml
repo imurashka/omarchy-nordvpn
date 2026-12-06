@@ -51,7 +51,6 @@ Panel {
   readonly property var favorites: arrayOf(setting("favorites", []))
   readonly property var recents: arrayOf(setting("recent", []))
   readonly property string lastTargetKey: String(setting("lastTarget", "r"))
-  readonly property bool showCountry: setting("showCountry", true) !== false
 
   readonly property bool ready: vpn.installed && vpn.loggedIn !== false
   readonly property bool showPause: ready && (vpn.connected || vpn.paused)
@@ -111,11 +110,6 @@ Panel {
     if (vpn.paused) return "\u{F199B}"
     if (vpn.connected) return "\u{F099D}"
     return "\u{F099C}"
-  }
-  readonly property string barLabel: {
-    if (!showCountry || !vpn.connected) return ""
-    var c = Model.findCountryByName(vpn.catalog, vpn.status.country)
-    return c && c.code !== "" ? c.code : ""
   }
 
   function arrayOf(value) { return value instanceof Array ? value : [] }
@@ -484,7 +478,6 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.barGlyph
-    labelText: root.barLabel
     active: vpn.blocked
     tooltipText: root.tooltip
     onPressed: function(buttonCode) {
