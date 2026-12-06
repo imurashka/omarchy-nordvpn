@@ -216,7 +216,11 @@ Panel {
   function favoriteCursor() { toggleFavorite(Cursor.favoriteKey(cursorState(), cursorPage())) }
 
   // Up, Down or Enter (dy 0) in the search field.
-  function searchStep(dy) { applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy)) }
+  function searchStep(dy) {
+    applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
+    // Up from the list's first row leaves the field for the rest of the page.
+    if (area !== "content" && keyCatcher) keyCatcher.forceActiveFocus()
+  }
 
   // x, Delete or Shift+Delete on a Recent row.
   function forgetCursor() { forgetRecent(Cursor.recentKey(cursorState(), cursorPage())) }
@@ -376,7 +380,9 @@ Panel {
     owner: root
     bar: root.bar
     open: root.opened
-    focusTarget: panel.loadedContent
+    // KeyboardPanel focuses this after every open, after our own code, so it
+    // must be the search field whenever the Locations tab shows one.
+    focusTarget: root.view === "locations" && root.ready && root.searchField ? root.searchField : panel.loadedContent
     contentWidth: panel.fittedContentWidth(Style.space(420))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 

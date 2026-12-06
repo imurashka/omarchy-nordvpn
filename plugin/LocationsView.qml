@@ -28,13 +28,17 @@ ColumnLayout {
         event.accepted = true
       } else if (event.key === Qt.Key_Escape) {
         if (text !== "") text = ""
-        else panel.keyCatcher.forceActiveFocus()
+        else panel.close()
+        event.accepted = true
+      } else if (panel.cursorActive && (Util.readingKey(event) === Qt.Key_Right || Util.readingKey(event) === Qt.Key_Left)) {
+        // On the list, not the text: open or close a country's cities.
+        panel.moveCursor(Util.readingKey(event) === Qt.Key_Right ? 1 : -1, 0)
         event.accepted = true
       } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
         panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
         event.accepted = true
       } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) {
-        if (panel.rows[panel.locIndex]) panel.toggleFavorite(panel.rows[panel.locIndex].key)
+        panel.favoriteCursor()
         event.accepted = true
       } else if ((event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_Delete && panel.cursorActive) {
         // A browser's address bar drops a suggestion the same way.

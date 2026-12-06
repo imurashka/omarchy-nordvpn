@@ -58,7 +58,7 @@
   "cities.hide": "Скрыть города",
   "favorite.add": "В избранное",
   "favorite.remove": "Убрать из избранного",
-  "recent.remove": "Убрать из недавних (Shift+Delete)",
+  "recent.remove": "Убрать из недавних (Delete или Shift+Delete)",
 
   "specialty.help": "Серверы под задачу. Набор зависит от протокола.",
   "group.Dedicated_IP": "Свой адрес для сайтов, которые блокируют общие",
@@ -99,7 +99,7 @@
   "signin.help": "Откроется терминал: он отправит в браузер и вернёт обратно",
   "notInstalled": "Клиент nordvpn не установлен. Поставь его командой: omarchy install service nordvpn",
 
-  "keys.locations": "↑↓ выбор · → города · Enter подключить · Ctrl+S звезда",
+  "keys.locations": "↑↓ выбор · ←→ города · Enter подключить · Ctrl+S звезда",
   "keys.specialty": "j/k выбор · Enter подключить · f в избранное · 1 2 3 вкладки",
   "keys.settings": "j/k выбор · Enter переключить · h/l протокол · 1 2 3 вкладки"
 }
