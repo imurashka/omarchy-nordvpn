@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
-import "Model.js" as Model
+import "Geo.js" as Geo
 import "WorldMask.js" as Mask
 
 // The dotted world map at the top of the panel: land as a grid of dots,
@@ -39,15 +39,11 @@ Item {
 
   implicitHeight: Math.round(width * (north - south) / 360)
 
-  function pointFor(place) {
-    if (!place || place.lat === null || place.lat === undefined) return null
-    return Model.project(place.lat, place.lon, width, height, north, south)
-  }
+  function pointFor(place) { return Geo.pointFor(place, width, height, north, south) }
 
   readonly property var serverPoint: pointFor(server)
   readonly property var homePoint: pointFor(home)
-  readonly property bool hasArc: serverPoint !== null && homePoint !== null
-    && Math.abs(serverPoint.x - homePoint.x) + Math.abs(serverPoint.y - homePoint.y) > step * 2
+  readonly property bool hasArc: Geo.hasArc(homePoint, serverPoint, step)
 
   onWidthChanged: dots.requestPaint()
   onHeightChanged: dots.requestPaint()
@@ -70,16 +66,7 @@ Item {
     loops: Animation.Infinite
   }
 
-  // The point on the arc a fraction `t` of the way from home to the server:
-  // a quadratic curve lifted by a third of the distance, like a flight path.
-  function arcAt(t) {
-    var a = homePoint, b = serverPoint
-    var dx = b.x - a.x, dy = b.y - a.y
-    var lift = Math.min(height * 0.45, Math.sqrt(dx * dx + dy * dy) * 0.33)
-    var cx = (a.x + b.x) / 2, cy = Math.min(a.y, b.y) - lift
-    var u = 1 - t
-    return { x: u * u * a.x + 2 * u * t * cx + t * t * b.x, y: u * u * a.y + 2 * u * t * cy + t * t * b.y }
-  }
+  function arcAt(t) { return Geo.arcAt(homePoint, serverPoint, t, height) }
 
   Canvas {
     id: dots

@@ -1,0 +1,55 @@
+// Tests for Catalog.js. Run: node --test tests/
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { load } from "./load.mjs"
+import { catalog } from "./fixtures.mjs"
+
+const Catalog = load("Catalog.js")
+
+test("drops malformed and markup-shaped catalog entries", () => {
+  assert.deepEqual(catalog.map(c => c.code), ["AD", "DE", "LA", "US"])
+  assert.deepEqual(catalog[0].cities.map(c => c.name), ["Andorra la Vella"])
+  assert.deepEqual(catalog[1].cities.map(c => c.name), ["Berlin", "Frankfurt", "Hamburg"])
+  assert.deepEqual(Catalog.parseCatalog("not json"), [])
+  assert.deepEqual(Catalog.parseCatalog("{}"), [])
+})
+
+test("connect arguments", () => {
+  assert.deepEqual(Catalog.connectArgs({ kind: "recommended" }), ["connect"])
+  assert.deepEqual(Catalog.connectArgs({ kind: "country", code: "DE", name: "Germany" }), ["connect", "de"])
+  assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "US", name: "United States", city: "New York" }), ["connect", "United_States", "New_York"])
+  assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "LA", name: "Lao People's Democratic Republic", city: "Vientiane" }), ["connect", "Lao_Peoples_Democratic_Republic", "Vientiane"])
+  assert.deepEqual(Catalog.connectArgs({ kind: "group", group: "Double_VPN" }), ["connect", "Double_VPN"])
+})
+
+test("keys round-trip through targetFromKey", () => {
+  for (const t of [{ kind: "recommended" }, { kind: "country", code: "DE", name: "Germany" }, { kind: "city", code: "DE", name: "Germany", city: "Berlin" }, { kind: "group", group: "Onion_Over_VPN" }]) {
+    assert.deepEqual(Catalog.targetFromKey(Catalog.targetKey(t), catalog), t)
+  }
+  assert.equal(Catalog.targetFromKey("t:DE:Atlantis", catalog), null)
+  assert.equal(Catalog.targetFromKey("g:$(rm -rf)", catalog), null)
+})
+
+test("search ranks prefix matches first and finds cities and codes", () => {
+  assert.equal(Catalog.search(catalog, "ger")[0].target.code, "DE")
+  assert.equal(Catalog.search(catalog, "us")[0].target.code, "US")
+  const berlin = Catalog.search(catalog, "berl")
+  assert.equal(berlin.length, 1)
+  assert.equal(berlin[0].target.city, "Berlin")
+  assert.equal(Catalog.search(catalog, "vella")[0].target.city, "Andorra la Vella")
+  assert.deepEqual(Catalog.search(catalog, "   "), [])
+})
+
+test("server names and loads from the API", () => {
+  assert.equal(Catalog.validServerName("Germany #1671"), true)
+  assert.equal(Catalog.validServerName("United States #9001"), true)
+  assert.equal(Catalog.validServerName("Germany #1671&limit=999"), false)
+  assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":4}]', "Germany #1671"), 4)
+  // What the API sends back for a filter it ignores: some other server.
+  assert.equal(Catalog.parseServerLoad('[{"name":"United Kingdom #765","load":9}]', "Germany #1671"), -1)
+})
+
+test("flags", () => {
+  assert.equal(Catalog.flag("DE"), "\u{1F1E9}\u{1F1EA}")
+  assert.equal(Catalog.flag("de"), "")
+})

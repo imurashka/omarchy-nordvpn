@@ -5,18 +5,37 @@ import Quickshell
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
-import "Model.js" as Model
+import "Catalog.js" as Catalog
+import "Cli.js" as Cli
+import "Cursor.js" as Cursor
+import "Geo.js" as Geo
+import "Labels.js" as Labels
+import "Rows.js" as Rows
 
 // NordVPN in the Omarchy bar: an icon that shows the connection, and a
 // keyboard-driven panel with a live world map, the connection's numbers,
 // favorites as tiles, and every country and city Nord has.
 Panel {
   id: root
-  moduleName: "imurashka.nordvpn"
-  ipcTarget: "imurashka.nordvpn"
-  manageIpc: false
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  // The translator the JS modules take (see Labels.js). Each call reads
+  // `strings` inside the binding that makes it, so a language switch
+  // re-renders the text.
+  readonly property var tr: ({
+    t: function(key) {
+      var s = strings.t(key)
+      for (var i = 1; i < arguments.length; i++) s = s.arg(arguments[i])
+      return s
+    },
+    tn: function(key, count) {
+      var s = strings.tn(key, count)
+      for (var i = 2; i < arguments.length; i++) s = s.arg(arguments[i])
+      return s
+    },
+    num: function(n) { return Commons.I18n.formatNumber(n) }
+  })
 
   readonly property Item keyCatcher: panel.loadedContent
   readonly property Item searchField: panel.loadedContent ? panel.loadedContent.searchField : null
@@ -25,8 +44,8 @@ Panel {
   readonly property Item specialtyFlick: panel.loadedContent ? panel.loadedContent.specialtyFlick : null
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
 
-  // The tab on show, and where the keyboard cursor is: the power switch
-  // ("hero"), the pause chips, the favorite tiles, the tabs, or the tab.
+  // The keyboard cursor (Cursor.js): the area it is in, and in each area
+  // the item it is on.
   property string view: "locations"
   property string area: "content"
   property bool cursorActive: false
@@ -35,7 +54,7 @@ Panel {
   property int locIndex: 0
   property int groupIndex: 0
   property int settingIndex: 0
-  property int protocolCursor: 0
+  property int protocolIndex: 0
   property string query: ""
   property string expandedCode: ""
 
@@ -54,140 +73,28 @@ Panel {
 
   readonly property bool ready: vpn.installed && vpn.loggedIn !== false
   readonly property bool showPause: ready && (vpn.connected || vpn.paused)
-  readonly property var rows: Model.locationRows(vpn.catalog, query, favorites, recents, expandedCode)
-  readonly property var favTiles: Model.favoriteRows(vpn.catalog, favorites)
+  readonly property var rows: Rows.locationRows(vpn.catalog, query, favorites, recents, expandedCode)
+  readonly property var favTiles: Rows.favoriteRows(vpn.catalog, favorites)
+  readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
   readonly property int favColumns: 4
   readonly property var settingIds: ["killswitch", "autoconnect", "lan-discovery", "protection", "post-quantum", "notify", "tray", "protocol", "account"]
   readonly property var toggleIds: ["killswitch", "autoconnect", "lan-discovery", "protection", "post-quantum", "notify", "tray"]
-  readonly property var protocols: [
-    { value: "nordlynx", label: "NordLynx", tooltip: strings.t("protocol.nordlynx") },
-    { value: "openvpn_udp", label: "UDP", tooltip: strings.t("protocol.udp") },
-    { value: "openvpn_tcp", label: "TCP", tooltip: strings.t("protocol.tcp") },
-    { value: "nordwhisper", label: "Whisper", tooltip: strings.t("protocol.whisper") }
-  ]
-  readonly property var pauseOptions: vpn.paused
-    ? [{ value: "resume", label: strings.t("pause.resume"), icon: "\u{F040C}" }]
-    : [{ value: "5m", label: strings.t("pause.5m") }, { value: "15m", label: strings.t("pause.15m") }, { value: "30m", label: strings.t("pause.30m") }, { value: "1h", label: strings.t("pause.1h") }]
-  readonly property var tabOptions: [
-    { value: "locations", label: strings.t("tab.locations"), icon: "\u{F01E7}" },
-    { value: "specialty", label: strings.t("tab.specialty"), icon: "\u{F0F58}" },
-    { value: "settings", label: strings.t("tab.settings"), icon: "\u{F0493}" }
-  ]
-  readonly property var areas: {
-    if (!vpn.installed) return []
-    if (vpn.loggedIn === false) return ["signin"]
-    var list = ["hero"]
-    if (showPause) list.push("pause")
-    if (favTiles.length > 0) list.push("favorites")
-    list.push("tabs", "content")
-    return list
-  }
+  readonly property var protocols: Labels.protocols(tr)
+  readonly property var pauseOptions: Labels.pauseOptions(vpn.paused, tr)
+  readonly property var tabOptions: Labels.tabs(tr)
+  readonly property var areas: Cursor.areas(vpn, showPause, favTiles.length)
 
-  readonly property var lastTarget: Model.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
-  readonly property var pendingTarget: vpn.pendingKey !== "" ? Model.targetFromKey(vpn.pendingKey, vpn.catalog) : null
+  readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
+  readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
 
-  // Places for the map.
-  readonly property var homePlace: Model.homeFromZone(vpn.zonePath, vpn.catalog)
-  readonly property var serverPlace: {
-    var s = vpn.status
-    if ((vpn.connected || vpn.paused || vpn.connecting) && s.country !== "") return Model.placeOf(vpn.catalog, s.country, s.city)
-    if (vpn.connecting && pendingTarget) return Model.placeOfTarget(vpn.catalog, pendingTarget)
-    return null
-  }
-  readonly property var favoritePlaces: {
-    var out = []
-    for (var i = 0; i < favTiles.length; i++) {
-      var p = Model.placeOfTarget(vpn.catalog, favTiles[i].target)
-      if (p) out.push(p)
-    }
-    return out
-  }
-  readonly property string mapMode: vpn.connecting ? "connecting" : (vpn.connected ? "on" : (vpn.paused ? "paused" : "off"))
-
-  readonly property string barGlyph: {
-    if (vpn.blocked) return "\u{F0ECC}"
-    if (vpn.connecting) return "\u{F11A2}"
-    if (vpn.paused) return "\u{F199B}"
-    if (vpn.connected) return "\u{F099D}"
-    return "\u{F099C}"
-  }
+  readonly property var place: Labels.place(vpn, pendingTarget, lastTarget, tr)
+  readonly property var stats: Labels.stats(vpn, tr)
+  readonly property string barGlyph: Labels.barGlyph(vpn)
+  readonly property string tooltip: Labels.tooltip(vpn, place.title, tr)
 
   function arrayOf(value) { return value instanceof Array ? value : [] }
 
-  function targetLabel(t) {
-    if (!t || t.kind === "recommended") return strings.t("quick.title")
-    if (t.kind === "country") return t.name
-    if (t.kind === "city") return strings.t("cityInCountry").arg(t.city).arg(t.name)
-    if (t.kind === "group") return Model.groupLabel(t.group)
-    return ""
-  }
-
-  function targetFlag(t) {
-    if (!t || t.kind === "recommended") return "\u{F140B}"
-    if (t.kind === "group") return Model.groupIcon(t.group)
-    var c = Model.findCountry(vpn.catalog, t.code)
-    return c ? Model.flag(c.code) || "\u{F01E7}" : "\u{F01E7}"
-  }
-
-  function stateText() {
-    if (!vpn.installed) return strings.t("state.notInstalled")
-    if (vpn.loggedIn === false) return strings.t("state.signedOut")
-    if (vpn.connecting) return strings.t("state.connecting")
-    if (vpn.paused) return vpn.status.pauseLeft >= 0 ? strings.t("state.pausedLeft").arg(Model.formatClock(vpn.status.pauseLeft)) : strings.t("state.paused")
-    if (vpn.connected) return strings.t("state.connected")
-    if (vpn.blocked) return strings.t("state.blocked")
-    return strings.t("state.disconnected")
-  }
-
-  // The big line under the map: where you are, where you're going, or
-  // where the switch will take you.
-  readonly property var place: {
-    var s = vpn.status
-    if ((vpn.connected || vpn.paused || (vpn.connecting && s.country !== "")) && s.country !== "") {
-      var c = Model.findCountryByName(vpn.catalog, s.country)
-      var first = []
-      if (s.city !== "") first.push(s.country)
-      if (s.group !== "") first.push(s.group)
-      // The server and its address go on a line of their own, so a pause
-      // box beside them never cuts them off.
-      var second = []
-      if (s.server !== "") second.push(s.server.replace(/^.*?(#\d+)$/, "$1"))
-      if (s.ip !== "") second.push(s.ip)
-      return { flag: c ? Model.flag(c.code) : "\u{F01E7}", title: s.city !== "" ? s.city : s.country, caption: first.join(" · "), detail: second.join(" · ") }
-    }
-    if (vpn.connecting && pendingTarget) return { flag: targetFlag(pendingTarget), title: targetLabel(pendingTarget), caption: strings.t("place.connecting"), detail: "" }
-    return { flag: targetFlag(lastTarget), title: targetLabel(lastTarget), caption: strings.t("place.next"), detail: "" }
-  }
-
-  readonly property var stats: {
-    var s = vpn.status
-    var v = vpn.vpnSettings
-    if (vpn.connected || vpn.paused) return [
-      { label: strings.t("stat.uptime"), value: s.uptime >= 0 ? Model.formatClock(s.uptime) : "—" },
-      { label: strings.t("stat.down"), value: s.received || "—" },
-      { label: strings.t("stat.up"), value: s.sent || "—" },
-      { label: strings.t("stat.load"), value: vpn.serverLoad >= 0 ? Commons.I18n.formatNumber(vpn.serverLoad) + "%" : "—", meter: vpn.serverLoad >= 0 ? vpn.serverLoad / 100 : -1 }
-    ]
-    return [
-      { label: strings.t("stat.killswitch"), value: v.killSwitch ? strings.t("on") : strings.t("off"), hot: v.killSwitch },
-      { label: strings.t("stat.autoconnect"), value: v.autoConnect ? strings.t("on") : strings.t("off"), hot: v.autoConnect },
-      { label: strings.t("stat.protection"), value: v.protection ? strings.t("on") : strings.t("off"), hot: v.protection },
-      { label: strings.t("stat.lan"), value: v.lanDiscovery ? strings.t("on") : strings.t("off"), hot: v.lanDiscovery }
-    ]
-  }
-
-  function protocolName(value) {
-    for (var i = 0; i < protocols.length; i++) if (protocols[i].value === value) return protocols[i].label
-    return "—"
-  }
-
-  readonly property string tooltip: vpn.connected ? strings.t("tooltip.connected").arg(place.title) : stateText()
-
-  function rowIsCurrent(row) {
-    if (!row || !row.target) return false
-    if (vpn.connecting) return row.key === vpn.pendingKey
-    return Model.targetMatchesStatus(row.target, vpn.status)
-  }
+  function rowIsCurrent(row) { return Rows.isCurrent(row, vpn) }
 
   function saveSettings(patch) {
     if (!root.bar || !root.bar.shell || typeof root.bar.shell.updateEntryInline !== "function") return
@@ -199,18 +106,12 @@ Panel {
 
   function toggleFavorite(key) {
     if (!key || key === "r") return
-    saveSettings({ favorites: Model.toggleKey(favorites, key) })
+    saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
 
   // Drops a place from Recent; the next older one takes its row.
   function forgetRecent(key) {
-    saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
-  }
-
-  // x, Delete or Shift+Delete on a Recent row.
-  function forgetCursor() {
-    var row = rows[locIndex]
-    if (cursorActive && area === "content" && view === "locations" && row && row.recent) forgetRecent(row.key)
+    if (key) saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
   }
 
   // A click on the connection already up turns it off.
@@ -228,6 +129,13 @@ Panel {
   function choosePause(value) {
     if (value === "resume") vpn.connectTo(root.lastTarget)
     else vpn.pause(value)
+  }
+
+  function activateSetting(id) {
+    if (id === "protocol") vpn.setProtocol(protocols[protocolIndex].value)
+    else if (id === "account") vpn.logout()
+    else if (id === "autoconnect") vpn.setAutoConnect(!vpn.vpnSettings.autoConnect, root.lastTarget)
+    else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
 
   function setView(next) {
@@ -251,100 +159,58 @@ Panel {
     return cursorActive && area === name && (index === undefined || index === true)
   }
 
-  function stepArea(delta) {
-    var i = areas.indexOf(area)
-    if (i < 0) { area = areas.length > 0 ? areas[areas.length - 1] : "content"; return }
-    area = areas[Math.max(0, Math.min(areas.length - 1, i + delta))]
-    if (area === "content") enterContent(delta)
-    if (area === "favorites") favIndex = Math.max(0, Math.min(favTiles.length - 1, favIndex))
-    scrollAreaIntoView()
+  // Mouse over an item puts the cursor on it: pointAt("favorites", { favIndex: 2 }).
+  function pointAt(name, indexes) {
+    cursorActive = true
+    area = name
+    for (var k in indexes) root[k] = indexes[k]
   }
 
-  function enterContent(delta) {
-    if (view === "locations") locIndex = delta < 0 ? lastSelectable() : Math.max(0, Model.firstSelectable(rows))
-    else if (view === "specialty") groupIndex = 0
-    else settingIndex = 0
-    scrollToCursor()
+  function cursorState() {
+    return { active: cursorActive, area: area, view: view, pauseIndex: pauseIndex, favIndex: favIndex, locIndex: locIndex,
+      groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, expandedCode: expandedCode }
   }
 
-  function lastSelectable() {
-    for (var i = rows.length - 1; i >= 0; i--) if (Model.isSelectable(rows[i])) return i
-    return 0
+  function cursorPage() {
+    return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), pause: pauseOptions.map(function(o) { return o.value }),
+      favTiles: favTiles, favColumns: favColumns, rows: rows, groups: groupRows, settingIds: settingIds,
+      protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol) }
   }
 
-  function moveCursor(dx, dy) {
-    if (!cursorActive) { cursorActive = true; if (areas.indexOf(area) < 0) area = "content"; return }
-    if (areas.indexOf(area) < 0) area = areas.length > 0 ? areas[0] : "content"
-    if (area === "content") { moveInContent(dx, dy); return }
-    if (area === "favorites") {
-      if (dx !== 0) { favIndex = Math.max(0, Math.min(favTiles.length - 1, favIndex + dx)); return }
-      var next = favIndex + dy * favColumns
-      if (next >= 0 && next < favTiles.length) { favIndex = next; return }
-      if (dy > 0 && Math.floor(favIndex / favColumns) < Math.floor((favTiles.length - 1) / favColumns)) { favIndex = favTiles.length - 1; return }
-      stepArea(dy)
-      return
-    }
-    if (dy !== 0) { stepArea(dy); return }
-    if (area === "pause") pauseIndex = Math.max(0, Math.min(pauseOptions.length - 1, pauseIndex + dx))
-    else if (area === "tabs") {
-      var t = tabOptions.map(function(o) { return o.value }).indexOf(view)
-      setView(tabOptions[Math.max(0, Math.min(tabOptions.length - 1, t + dx))].value)
-    }
+  // Takes a cursor from Cursor.js, then scrolls to it.
+  function applyCursor(c) {
+    var areaChanged = c.area !== area
+    cursorActive = c.active
+    area = c.area
+    pauseIndex = c.pauseIndex
+    favIndex = c.favIndex
+    groupIndex = c.groupIndex
+    settingIndex = c.settingIndex
+    protocolIndex = c.protocolIndex
+    expandedCode = c.expandedCode
+    // After expandedCode, so the rows are the new ones.
+    locIndex = c.locIndex
+    setView(c.view)
+    if (areaChanged) scrollAreaIntoView()
+    if (area === "content") scrollToCursor()
   }
 
-  function moveInContent(dx, dy) {
-    if (view === "locations") {
-      var row = rows[locIndex]
-      if (dx > 0 && row && row.type === "country" && row.expandable && !row.expanded) { expandedCode = row.target.code; return }
-      if (dx < 0 && row && row.type === "country" && row.expanded) { expandedCode = ""; return }
-      if (dx < 0 && row && row.type === "city" && row.nested) {
-        for (var i = locIndex; i >= 0; i--) if (rows[i].type === "country") { locIndex = i; break }
-        expandedCode = ""
-        return
-      }
-      if (dy === 0) return
-      var next = Model.stepIndex(rows, locIndex, dy)
-      if (next === locIndex && dy < 0) { stepArea(-1); return }
-      locIndex = next
-    } else if (view === "specialty") {
-      if (dy < 0 && groupIndex <= 0) { stepArea(-1); return }
-      groupIndex = Math.max(0, Math.min(vpn.groups.length - 1, groupIndex + dy))
-    } else {
-      if (settingIds[settingIndex] === "protocol" && dx !== 0) {
-        protocolCursor = Math.max(0, Math.min(protocols.length - 1, protocolCursor + dx))
-        return
-      }
-      if (dy < 0 && settingIndex <= 0) { stepArea(-1); return }
-      settingIndex = Math.max(0, Math.min(settingIds.length - 1, settingIndex + dy))
-      if (settingIds[settingIndex] === "protocol") protocolCursor = protocolIndexOf(vpn.vpnSettings.protocol)
-    }
-    scrollToCursor()
-  }
-
-  function protocolIndexOf(value) {
-    for (var i = 0; i < protocols.length; i++) if (protocols[i].value === value) return i
-    return 0
-  }
+  function moveCursor(dx, dy) { applyCursor(Cursor.move(cursorState(), cursorPage(), dx, dy)) }
 
   function activateCursor() {
-    if (!cursorActive) return
-    if (area === "signin") vpn.login()
-    else if (area === "hero") powerToggle()
-    else if (area === "pause") choosePause(pauseOptions[Math.min(pauseIndex, pauseOptions.length - 1)].value)
-    else if (area === "favorites") chooseRow(favTiles[favIndex])
-    else if (area === "content") {
-      if (view === "locations") chooseRow(rows[locIndex])
-      else if (view === "specialty") { if (vpn.groups.length > 0) chooseRow(groupRow(vpn.groups[groupIndex])) }
-      else activateSetting(settingIds[settingIndex])
-    }
+    var a = Cursor.activate(cursorState(), cursorPage())
+    if (!a) return
+    if (a.action === "login") vpn.login()
+    else if (a.action === "power") powerToggle()
+    else if (a.action === "pause") choosePause(a.value)
+    else if (a.action === "choose") chooseRow(a.row)
+    else if (a.action === "setting") activateSetting(a.id)
   }
 
-  function favoriteCursor() {
-    if (area === "favorites" && favTiles[favIndex]) toggleFavorite(favTiles[favIndex].key)
-    else if (area !== "content") return
-    else if (view === "locations" && rows[locIndex]) toggleFavorite(rows[locIndex].key)
-    else if (view === "specialty" && vpn.groups.length > 0) toggleFavorite(groupRow(vpn.groups[groupIndex]).key)
-  }
+  function favoriteCursor() { toggleFavorite(Cursor.favoriteKey(cursorState(), cursorPage())) }
+
+  // x, Delete or Shift+Delete on a Recent row.
+  function forgetCursor() { forgetRecent(Cursor.recentKey(cursorState(), cursorPage())) }
 
   function scrollAreaIntoView() {
     if (!panelFlick) return
@@ -372,40 +238,6 @@ Panel {
     })
   }
 
-  function groupRow(group) {
-    var t = { kind: "group", group: group }
-    var key = Model.targetKey(t)
-    return { type: "group", key: key, target: t, title: Model.groupLabel(group), icon: Model.groupIcon(group), favorite: favorites.indexOf(key) !== -1 }
-  }
-
-  function settingChecked(id) {
-    var s = vpn.vpnSettings
-    if (id === "killswitch") return s.killSwitch
-    if (id === "autoconnect") return s.autoConnect
-    if (id === "lan-discovery") return s.lanDiscovery
-    if (id === "protection") return s.protection
-    if (id === "post-quantum") return s.postQuantum
-    if (id === "notify") return s.notify
-    if (id === "tray") return s.tray
-    return false
-  }
-
-  function activateSetting(id) {
-    if (id === "protocol") { vpn.setProtocol(protocols[protocolCursor].value); return }
-    if (id === "account") { vpn.logout(); return }
-    if (id === "autoconnect") { vpn.setAutoConnect(!vpn.vpnSettings.autoConnect, root.lastTarget); return }
-    vpn.setOption(id, !settingChecked(id))
-  }
-
-  function autoConnectDescription() {
-    var s = vpn.vpnSettings
-    if (s.autoConnect) {
-      var place = s.autoConnectCity !== "" ? strings.t("cityInCountry").arg(s.autoConnectCity).arg(s.autoConnectCountry) : (s.autoConnectCountry || s.autoConnectGroup.replace(/_/g, " "))
-      return place !== "" ? strings.t("setting.autoconnect.to").arg(place) : strings.t("setting.autoconnect.fastest")
-    }
-    return strings.t("setting.autoconnect.off").arg(targetLabel(root.lastTarget))
-  }
-
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -429,14 +261,23 @@ Panel {
   }
 
   onQueryChanged: {
-    locIndex = Math.max(0, Model.firstSelectable(rows))
+    locIndex = Math.max(0, Rows.firstSelectable(rows))
     area = "content"
     cursorActive = query.trim() !== ""
     if (locationList) locationList.positionViewAtBeginning()
   }
-  onRowsChanged: if (locIndex >= rows.length || !Model.isSelectable(rows[locIndex])) locIndex = Math.max(0, Model.firstSelectable(rows))
-  onAreasChanged: if (areas.indexOf(area) < 0) area = areas.length > 0 ? areas[areas.length - 1] : "content"
-  onFavTilesChanged: if (favIndex >= favTiles.length) favIndex = Math.max(0, favTiles.length - 1)
+  // After the page changes under the cursor. While the panel is being built,
+  // one of these lists can change before the others have a value.
+  function fitCursor() {
+    if (!areas || !rows || !favTiles) return
+    var c = Cursor.fit(cursorState(), cursorPage())
+    area = c.area
+    locIndex = c.locIndex
+    favIndex = c.favIndex
+  }
+  onRowsChanged: fitCursor()
+  onAreasChanged: fitCursor()
+  onFavTilesChanged: fitCursor()
 
   Service {
     id: vpn
@@ -444,7 +285,7 @@ Panel {
     panelOpen: root.opened
     onConnectedTarget: function(key, ok) {
       if (!ok || key === "") return
-      root.saveSettings({ lastTarget: key, recent: Model.pushRecent(root.recents, key, 6) })
+      root.saveSettings({ lastTarget: key, recent: Rows.pushRecent(root.recents, key, 6) })
     }
   }
 
@@ -456,7 +297,7 @@ Panel {
     function hide(): void { root.close() }
     function toggle(): void { root.toggle() }
     function connect(key: string): string {
-      var t = key === "" ? root.lastTarget : Model.targetFromKey(key, vpn.catalog)
+      var t = key === "" ? root.lastTarget : Catalog.targetFromKey(key, vpn.catalog)
       if (!t) return "unknown target"
       vpn.connectTo(t)
       return "ok"
@@ -573,7 +414,7 @@ Panel {
             title: "NordVPN"
             // The protocol goes on the state line: the hero's detail pill sits
             // high beside the switch and breaks the header's symmetry.
-            meta: root.ready && vpn.vpnSettings.known ? root.stateText() + " · " + root.protocolName(vpn.vpnSettings.protocol) : root.stateText()
+            meta: Labels.heroMeta(vpn, root.ready, root.tr)
             foreground: root.foreground
             fontFamily: root.fontFamily
             iconOpacity: vpn.connected ? 1.0 : 0.6
@@ -602,12 +443,12 @@ Panel {
                 busy: vpn.connecting || vpn.busy
                 hasCursor: root.hot("hero")
                 foreground: hero.foreground
-                onHovered: function(on) { if (on) { root.cursorActive = true; root.area = "hero" } }
+                onHovered: function(on) { if (on) root.pointAt("hero") }
                 onToggled: root.powerToggle()
 
                 PanelToolTip {
                   visible: powerSwitch.containsMouse
-                  text: vpn.connected || vpn.connecting ? strings.t("power.off") : strings.t("power.on").arg(root.targetLabel(root.lastTarget))
+                  text: Labels.powerTooltip(vpn, root.lastTarget, root.tr)
                   fontFamily: hero.fontFamily
                 }
               }
@@ -650,7 +491,7 @@ Panel {
             title: strings.t("signin.title")
             subtitle: strings.t("signin.help")
             hasCursor: root.hot("signin")
-            onHovered: { root.cursorActive = true; root.area = "signin" }
+            onHovered: root.pointAt("signin")
             onClicked: vpn.login()
           }
 
@@ -718,10 +559,10 @@ Panel {
       foreground: root.foreground
       accent: vpn.blocked ? root.urgent : root.accent
       fontFamily: root.fontFamily
-      home: root.homePlace
-      server: root.serverPlace
-      markers: root.favoritePlaces
-      mode: root.mapMode
+      home: Geo.homeFromZone(vpn.zonePath, vpn.catalog)
+      server: Geo.serverPlace(vpn, root.pendingTarget)
+      markers: Geo.favoritePlaces(vpn.catalog, root.favTiles)
+      mode: Geo.mapMode(vpn)
       live: root.opened
     }
   }
@@ -805,7 +646,7 @@ Panel {
         fontFamily: root.fontFamily
         fontSize: Style.font.caption
         cursorIndex: root.hot("pause") ? root.pauseIndex : -1
-        onHovered: function(index, on) { if (on) { root.cursorActive = true; root.area = "pause"; root.pauseIndex = index } }
+        onHovered: function(index, on) { if (on) root.pointAt("pause", { pauseIndex: index }) }
         onChanged: function(value) { root.choosePause(value) }
       }
     }
@@ -917,7 +758,7 @@ Panel {
         foreground: root.foreground
         fontFamily: root.fontFamily
         fontSize: Style.font.bodySmall
-        onHovered: function(on) { if (on) { root.cursorActive = true; root.area = "tabs" } }
+        onHovered: function(on) { if (on) root.pointAt("tabs") }
         onClicked: root.setView(modelData.value)
       }
     }
@@ -937,18 +778,10 @@ Panel {
       onTextChanged: root.query = text
       Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
-          var dy = event.key === Qt.Key_Down ? 1 : -1
-          if (!root.cursorActive || root.area !== "content") {
-            root.cursorActive = true
-            root.area = "content"
-            root.locIndex = Math.max(0, Model.firstSelectable(root.rows))
-          } else {
-            root.locIndex = Model.stepIndex(root.rows, root.locIndex, dy)
-          }
-          root.scrollToCursor()
+          root.applyCursor(Cursor.searchStep(root.cursorState(), root.cursorPage(), event.key === Qt.Key_Down ? 1 : -1))
           event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-          if (!root.cursorActive) { root.cursorActive = true; root.area = "content"; root.locIndex = Math.max(0, Model.firstSelectable(root.rows)) }
+          if (!root.cursorActive) root.applyCursor(Cursor.searchStep(root.cursorState(), root.cursorPage(), 0))
           root.chooseRow(root.rows[root.locIndex])
           event.accepted = true
         } else if (event.key === Qt.Key_Escape) {
@@ -1045,7 +878,7 @@ Panel {
             id: groupCard
             required property var modelData
             required property int index
-            readonly property var row: root.groupRow(modelData)
+            readonly property var row: root.groupRows[index]
             Layout.fillWidth: true
             glyph: row.icon
             title: row.title
@@ -1053,7 +886,7 @@ Panel {
             current: root.rowIsCurrent(row)
             pulsing: current && vpn.connecting
             hasCursor: root.hot("content") && root.view === "specialty" && root.groupIndex === index
-            onHovered: { root.cursorActive = true; root.area = "content"; root.groupIndex = index }
+            onHovered: root.pointAt("content", { groupIndex: index })
             onClicked: root.chooseRow(row)
             // A starred group keeps its star; the others show it under the cursor.
             trailing: Component {
@@ -1085,7 +918,7 @@ Panel {
       return root.settingIds[index] === "protocol" ? protocolCard : (root.settingIds[index] === "account" ? accountCard : null)
     }
     function cursorOn(id) { return root.hot("content") && root.view === "settings" && root.settingIds[root.settingIndex] === id }
-    function pointAt(id) { root.cursorActive = true; root.area = "content"; root.settingIndex = root.settingIds.indexOf(id) }
+    function pointAt(id) { root.pointAt("content", { settingIndex: root.settingIds.indexOf(id) }) }
 
     ColumnLayout {
       id: settingsColumn
@@ -1100,14 +933,14 @@ Panel {
           required property string modelData
           Layout.fillWidth: true
           title: strings.t("setting." + modelData)
-          description: modelData === "autoconnect" ? root.autoConnectDescription() : strings.t("setting." + modelData + ".help")
+          description: modelData === "autoconnect" ? Labels.autoConnectText(vpn.vpnSettings, root.lastTarget, root.tr) : strings.t("setting." + modelData + ".help")
           hasCursor: settingsBox.cursorOn(modelData)
           onHovered: settingsBox.pointAt(modelData)
           onClicked: root.activateSetting(modelData)
           // The card owns the click; the switch only shows the state.
           trailing: Component {
             ToggleSwitch {
-              checked: root.settingChecked(toggleCard.modelData)
+              checked: Cli.optionOn(vpn.vpnSettings, toggleCard.modelData)
               interactive: false
               foreground: root.foreground
             }
@@ -1129,8 +962,8 @@ Panel {
             foreground: root.foreground
             fontFamily: root.fontFamily
             fontSize: Style.font.bodySmall
-            cursorIndex: protocolCard.hasCursor ? root.protocolCursor : -1
-            onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); root.protocolCursor = index } }
+            cursorIndex: protocolCard.hasCursor ? root.protocolIndex : -1
+            onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); root.protocolIndex = index } }
             onChanged: function(value) { vpn.setProtocol(value) }
           }
         }
@@ -1266,7 +1099,7 @@ Panel {
   // The keys of the tab on show, under everything.
   component KeyHints: Text {
     textFormat: Text.PlainText
-    text: root.view === "locations" ? strings.t("keys.locations") : (root.view === "specialty" ? strings.t("keys.specialty") : strings.t("keys.settings"))
+    text: Labels.keyHints(root.view, root.tr)
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption
@@ -1337,7 +1170,7 @@ Panel {
       hoverEnabled: true
       acceptedButtons: Qt.LeftButton | Qt.RightButton
       cursorShape: Qt.PointingHandCursor
-      onEntered: { root.cursorActive = true; root.area = "favorites"; root.favIndex = favTile.tileIndex }
+      onEntered: root.pointAt("favorites", { favIndex: favTile.tileIndex })
       onClicked: function(mouse) {
         if (mouse.button === Qt.RightButton) root.toggleFavorite(favTile.row.key)
         else root.chooseRow(favTile.row)
@@ -1346,7 +1179,7 @@ Panel {
 
     PanelToolTip {
       visible: favMouse.containsMouse
-      text: favTile.isCurrent ? strings.t("tile.disconnect") : strings.t("tile.connect").arg(favTile.row && favTile.row.type === "city" ? strings.t("cityInCountry").arg(favTile.row.title).arg(favTile.row.country) : (favTile.row ? favTile.row.title : ""))
+      text: Labels.tileTooltip(favTile.row, favTile.isCurrent, root.tr)
       fontFamily: root.fontFamily
     }
   }
@@ -1424,25 +1257,9 @@ Panel {
     readonly property bool isHeader: row && row.type === "header"
     readonly property bool isCurrent: root.rowIsCurrent(row)
     readonly property bool rowHot: locMouse.containsMouse || hasCursor
-    readonly property string leadText: {
-      if (!row) return ""
-      if (row.type === "quick") return "\u{F140B}"
-      if (row.type === "group") return row.icon
-      if (row.flag) return row.flag
-      if (row.type === "city") return "\u{F034E}"
-      return row.type === "country" ? "\u{F01E7}" : ""
-    }
-    readonly property bool leadIsFlag: !!row && !!row.flag && (row.type === "country" || row.type === "city")
-    readonly property string subtitle: {
-      if (!row) return ""
-      if (row.type === "quick") return strings.t("quick.help")
-      if (row.type === "group") return ""
-      var parts = []
-      if (row.type === "city" && !row.nested) parts.push(row.country)
-      if (row.servers > 0) parts.push(strings.tn("servers", row.servers).arg(Commons.I18n.formatNumber(row.servers)))
-      if (row.type === "country" && row.cities > 1) parts.push(strings.tn("cities", row.cities).arg(Commons.I18n.formatNumber(row.cities)))
-      return parts.join(" · ")
-    }
+    readonly property string leadText: Rows.lead(row)
+    readonly property bool leadIsFlag: Rows.leadIsFlag(row)
+    readonly property string subtitle: Rows.subtitle(row, root.tr)
 
     hasCursor: !isHeader && root.hot("content") && root.view === "locations" && root.locIndex === rowIndex
     current: !isHeader && isCurrent
@@ -1459,11 +1276,7 @@ Panel {
       anchors.leftMargin: metrics.inset
       anchors.bottomMargin: Style.spacing.xxs
       textFormat: Text.PlainText
-      text: {
-        if (!locRow.isHeader) return ""
-        if (locRow.row.label === "countries") return strings.tn("header.countries", locRow.row.count).arg(Commons.I18n.formatNumber(locRow.row.count)).toUpperCase()
-        return strings.t("header." + locRow.row.label).toUpperCase()
-      }
+      text: locRow.isHeader ? Rows.title(locRow.row, root.tr).toUpperCase() : ""
       color: root.label
       font.family: root.fontFamily
       font.pixelSize: Style.font.caption
@@ -1476,11 +1289,7 @@ Panel {
       enabled: !locRow.isHeader
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
-      onEntered: {
-        root.cursorActive = true
-        root.area = "content"
-        root.locIndex = locRow.rowIndex
-      }
+      onEntered: root.pointAt("content", { locIndex: locRow.rowIndex })
       onClicked: root.chooseRow(locRow.row)
     }
 
@@ -1520,7 +1329,7 @@ Panel {
         Text {
           Layout.fillWidth: true
           textFormat: Text.PlainText
-          text: locRow.row ? (locRow.row.type === "quick" ? strings.t("quick.title") : String(locRow.row.title || "")) : ""
+          text: Rows.title(locRow.row, root.tr)
           color: locRow.isCurrent ? root.accent : root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.body

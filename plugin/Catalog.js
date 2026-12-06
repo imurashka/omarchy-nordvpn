@@ -1,0 +1,225 @@
+.pragma library
+
+// The server catalog from api.nordvpn.com, validated, and the targets the
+// panel connects to: their keys, their `nordvpn connect` arguments, search.
+
+var MAX_NAME = 80
+var MAX_COUNTRIES = 400
+var MAX_CITIES = 300
+var MAX_RESULTS = 120
+
+function validName(value) {
+  return typeof value === "string" && value.trim() !== "" && value.length <= MAX_NAME && !/[\u0000-\u001f<>]/.test(value)
+}
+
+function count(value) {
+  var n = Number(value)
+  return isFinite(n) && n >= 0 ? Math.min(100000, Math.floor(n)) : 0
+}
+
+// The catalog from https://api.nordvpn.com/v1/servers/countries, checked
+// field by field: anything malformed is dropped rather than shown.
+function parseCatalog(text) {
+  var data
+  try { data = JSON.parse(String(text || "")) } catch (e) { return [] }
+  if (!(data instanceof Array)) return []
+  var out = []
+  var seen = {}
+  for (var i = 0; i < data.length && i < MAX_COUNTRIES; i++) {
+    var c = data[i]
+    if (!c || !validName(c.name) || typeof c.code !== "string" || !/^[A-Z]{2}$/.test(c.code) || seen[c.code]) continue
+    seen[c.code] = true
+    var cities = []
+    var list = c.cities instanceof Array ? c.cities : []
+    for (var j = 0; j < list.length && j < MAX_CITIES; j++) {
+      var city = list[j]
+      if (!city || !validName(city.name)) continue
+      var lat = Number(city.latitude)
+      var lon = Number(city.longitude)
+      var placed = isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+      cities.push({ name: city.name.trim(), servers: count(city.serverCount), lat: placed ? lat : null, lon: placed ? lon : null })
+    }
+    cities.sort(function(a, b) { return a.name.localeCompare(b.name) })
+    out.push({ code: c.code, name: c.name.trim(), servers: count(c.serverCount), cities: cities })
+  }
+  out.sort(function(a, b) { return a.name.localeCompare(b.name) })
+  return out
+}
+
+// Without the API the panel still lists what `nordvpn countries` prints:
+// names only, no flags, cities or counts.
+function catalogFromNames(names) {
+  var out = []
+  for (var i = 0; i < names.length; i++) {
+    var name = String(names[i]).replace(/_/g, " ")
+    out.push({ code: "", name: name, servers: 0, cities: [] })
+  }
+  return out
+}
+
+function flag(code) {
+  if (!/^[A-Z]{2}$/.test(String(code || ""))) return ""
+  return String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65)
+}
+
+// A name as `nordvpn connect` takes it: spaces as underscores, apostrophes
+// dropped ("Lao People's Democratic Republic" -> Lao_Peoples_...). The CLI
+// lowercases the whole tag itself.
+function tagName(name) {
+  return String(name || "").replace(/['’]/g, "").trim().replace(/\s+/g, "_")
+}
+
+function fold(text) {
+  var s = String(text || "").toLowerCase()
+  if (typeof s.normalize === "function") s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  return s
+}
+
+// A connection target and its key. Keys are what favorites, recents and
+// the last target store in shell.json:
+//   "r"              the server NordVPN recommends
+//   "c:DE"           a country, by ISO code (or "n:Name" without a code)
+//   "t:DE:Berlin"    a city
+//   "g:Double_VPN"   a server group
+function targetKey(t) {
+  if (!t) return ""
+  if (t.kind === "recommended") return "r"
+  if (t.kind === "country") return t.code ? "c:" + t.code : "n:" + t.name
+  if (t.kind === "city") return "t:" + t.code + ":" + t.city
+  if (t.kind === "group") return "g:" + t.group
+  return ""
+}
+
+function findCountry(catalog, code) {
+  for (var i = 0; i < catalog.length; i++) if (catalog[i].code === code) return catalog[i]
+  return null
+}
+
+function findCountryByName(catalog, name) {
+  var f = fold(String(name || "").replace(/_/g, " "))
+  for (var i = 0; i < catalog.length; i++) if (fold(catalog[i].name) === f) return catalog[i]
+  return null
+}
+
+function targetFromKey(key, catalog) {
+  var k = String(key || "")
+  if (k === "r") return { kind: "recommended" }
+  var m
+  if ((m = /^c:([A-Z]{2})$/.exec(k))) {
+    var c = findCountry(catalog, m[1])
+    return c ? { kind: "country", code: c.code, name: c.name } : null
+  }
+  if ((m = /^n:(.{1,80})$/.exec(k))) {
+    var n = findCountryByName(catalog, m[1])
+    return n ? { kind: "country", code: n.code, name: n.name } : null
+  }
+  if ((m = /^t:([A-Z]{2}):(.{1,80})$/.exec(k))) {
+    var country = findCountry(catalog, m[1])
+    if (!country) return null
+    for (var i = 0; i < country.cities.length; i++)
+      if (country.cities[i].name === m[2]) return { kind: "city", code: country.code, name: country.name, city: m[2] }
+    return null
+  }
+  if ((m = /^g:([A-Za-z][A-Za-z0-9_]{0,60})$/.exec(k))) return { kind: "group", group: m[1] }
+  return null
+}
+
+// The arguments after `nordvpn` that connect to a target.
+function connectArgs(t) {
+  if (!t || t.kind === "recommended") return ["connect"]
+  if (t.kind === "country") return ["connect", t.code ? t.code.toLowerCase() : tagName(t.name)]
+  if (t.kind === "city") return ["connect", tagName(t.name), tagName(t.city)]
+  if (t.kind === "group") return ["connect", t.group]
+  return ["connect"]
+}
+
+// Arguments after `nordvpn set autoconnect on`.
+function autoConnectArgs(t) {
+  var args = connectArgs(t)
+  return args.slice(1)
+}
+
+function groupLabel(group) {
+  return String(group || "").replace(/_/g, " ")
+}
+
+function groupIcon(group) {
+  var g = String(group || "").toLowerCase()
+  if (g.indexOf("double") !== -1) return "\u{F0D3C}"
+  if (g.indexOf("onion") !== -1) return "\u{F05F9}"
+  if (g.indexOf("p2p") !== -1) return "\u{F04E1}"
+  if (g.indexOf("obfuscated") !== -1) return "\u{F0BC4}"
+  if (g.indexOf("dedicated_ip") !== -1) return "\u{F0A60}"
+  if (g.indexOf("dedicated") !== -1) return "\u{F048D}"
+  if (g.indexOf("standard") !== -1) return "\u{F01E7}"
+  return "\u{F0582}"
+}
+
+// Is this target the connection `nordvpn status` describes?
+function targetMatchesStatus(t, status) {
+  if (!t || !status || (status.state !== "connected" && status.state !== "connecting")) return false
+  var country = fold(status.country)
+  if (t.kind === "country") return country !== "" && fold(t.name) === country && status.group === ""
+  if (t.kind === "city") return country !== "" && fold(t.name) === country && fold(t.city) === fold(status.city)
+  if (t.kind === "group") return fold(groupLabel(t.group)) === fold(status.group)
+  return false
+}
+
+function matchScore(name, q) {
+  var f = fold(name)
+  if (f === q) return 0
+  if (f.indexOf(q) === 0) return 1
+  if (f.indexOf(" " + q) !== -1) return 2
+  if (f.indexOf(q) !== -1) return 3
+  return -1
+}
+
+// Search over countries (by name or ISO code) and cities. Best matches
+// first: exact, then prefix, then word start, then anywhere.
+function search(catalog, query) {
+  var q = fold(String(query || "").trim())
+  if (q === "") return []
+  var hits = []
+  for (var i = 0; i < catalog.length; i++) {
+    var c = catalog[i]
+    var score = matchScore(c.name, q)
+    if (c.code !== "" && fold(c.code) === q) score = 0
+    if (score >= 0) hits.push({ score: score, order: 0, target: { kind: "country", code: c.code, name: c.name }, country: c })
+    for (var j = 0; j < c.cities.length; j++) {
+      var city = c.cities[j]
+      var cs = matchScore(city.name, q)
+      if (cs >= 0) hits.push({ score: cs, order: 1, target: { kind: "city", code: c.code, name: c.name, city: city.name }, country: c, city: city })
+    }
+  }
+  hits.sort(function(a, b) {
+    if (a.score !== b.score) return a.score - b.score
+    if (a.order !== b.order) return a.order - b.order
+    var an = a.city ? a.city.name : a.country.name
+    var bn = b.city ? b.city.name : b.country.name
+    return an.localeCompare(bn)
+  })
+  return hits.slice(0, MAX_RESULTS)
+}
+
+// A Nord server name as `nordvpn status` prints it ("Germany #1671"),
+// checked before it goes into an API query. The API ignores a hostname
+// filter and answers with some other server, but it does filter by name.
+function validServerName(name) {
+  return /^[A-Za-z][A-Za-z .'-]{1,60} #\d{1,6}$/.test(String(name || ""))
+}
+
+// The load of one server, from api.nordvpn.com/v1/servers?filters[servers.name]=...
+// Only an answer about that very server counts.
+function parseServerLoad(text, name) {
+  var data
+  try { data = JSON.parse(String(text || "")) } catch (e) { return -1 }
+  if (!(data instanceof Array)) return -1
+  for (var i = 0; i < data.length && i < 5; i++) {
+    var s = data[i]
+    if (s && s.name === name) {
+      var n = Number(s.load)
+      return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : -1
+    }
+  }
+  return -1
+}
