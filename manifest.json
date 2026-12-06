@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "imurashka",
   "license": "MIT",
-  "description": "NordVPN in the Omarchy bar: a live world map of the connection, favorites as tiles, search over every country and city, specialty servers, and the client's settings.",
+  "description": "NordVPN in the Omarchy bar: a live world map of the connection, favorites and recent places, search over every country and city, specialty servers, and the client's settings.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "plugin/Panel.qml" },
   "barWidget": {

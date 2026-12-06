@@ -1,0 +1,84 @@
+.pragma library
+.import "plugin/Rows.js" as Rows
+
+// What every case file shares: the default settings, the glyphs, and the
+// steps cases repeat.
+
+var DEFAULT_SETTINGS = { favorites: ["c:PL", "c:GB", "t:US:New York"], recent: ["c:PL", "c:NL", "g:Double_VPN", "c:DE", "c:SE", "t:JP:Tokyo"] }
+
+var QUICK = "\u{F140B}"
+var LTR = function(s) { return "⁦" + s + "⁩" }
+
+// The head's line, lead and text together.
+function hero(t) { var h = t.panel.heroLine; return (h.lead ? h.lead + " " : "") + h.text }
+
+// Waits until a `nordvpn` call starting with `line` is logged.
+function called(t, line, ms) {
+  return t.until(function() { return t.calls().some(function(c) { return c === line || c.indexOf(line + " ") === 0 }) }, ms || 3000)
+}
+
+function notCalled(t, prefix, ms) {
+  t.wait(ms || 600)
+  return !t.calls().some(function(c) { return c.indexOf(prefix) === 0 })
+}
+
+function state(t, s, ms) { return t.until(function() { return t.vpn.connectionState === s && t.vpn.action === "" }, ms || 5000) }
+
+// The buttons under the map, as their texts.
+function mainTexts(t) {
+  return t.findAll(function(i) { return i.iconText !== undefined && i.text !== undefined && i.visible && i.hasCursor !== undefined && i.parent && i.parent.parent && String(i.parent).indexOf("QQuickRowLayout") === 0 && i.width > 0 }).map(function(i) { return i.text })
+}
+
+// The rows of the list, as their titles (headers as "# title").
+function rowTitles(t) {
+  return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : (r.type === "quick" ? "Fastest server" : r.title) })
+}
+
+function rowIndex(t, title) { return rowTitles(t).indexOf(title) }
+
+// Puts the keyboard cursor on the list's row `title` with the arrow keys
+// from the buttons under the map.
+function cursorTo(t, title) {
+  var target = rowIndex(t, title)
+  if (target < 0) { t.check(false, "no row " + title + " in " + JSON.stringify(rowTitles(t))); return false }
+  for (var n = 0; n < 6 && t.panel.area !== "content"; n++) t.key(Qt.Key_Down)
+  for (var i = 0; i < 400 && t.panel.locIndex !== target; i++) t.key(t.panel.locIndex < target ? Qt.Key_Down : Qt.Key_Up)
+  t.check(t.panel.area === "content" && t.panel.locIndex === target, "cursor not on " + title)
+  return t.panel.locIndex === target
+}
+
+// Scrolls the list to the row and clicks it.
+function clickRow(t, title) {
+  var index = rowIndex(t, title)
+  if (index < 0) { t.check(false, "no row " + title); return }
+  t.panel.locationList.positionViewAtIndex(index, 1)
+  t.wait(100)
+  var item = t.find(function(i) { return i.rowIndex === index && i.row !== undefined && i.visible })
+  t.click(item)
+}
+
+function isCurrent(t, title) {
+  var r = t.panel.rows[rowIndex(t, title)]
+  return !!r && t.panel.rowIsCurrent(r)
+}
+
+function setView(t, view) { t.panel.setView(view); t.wait(150) }
+
+function ipc(t, name) {
+  var data = t.panel.data
+  for (var i = 0; i < data.length; i++) if (data[i] && typeof data[i][name] === "function" && typeof data[i].openView === "function") return data[i]
+  return null
+}
+
+// The cards of the Specialty tab, as their titles.
+function groupTitles(t) { return t.panel.groupRows.map(function(g) { return g.title }) }
+
+// Two colors within a rounding step of each other.
+function sameColor(a, b) {
+  return !!a && !!b && Math.abs(a.r - b.r) < 0.01 && Math.abs(a.g - b.g) < 0.01 && Math.abs(a.b - b.b) < 0.01 && Math.abs(a.a - b.a) < 0.01
+}
+
+// What a row says, as LocationRow draws it.
+function subtitle(t, row) { return Rows.subtitle(row, t.panel.tr) }
+function title(t, row) { return Rows.title(row, t.panel.tr) }
+function lead(t, row) { return Rows.lead(row) }

@@ -1,0 +1,282 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import QtTest
+import qs.Commons
+import qs.Commons as Commons
+import "common.js" as Common
+import "states.js" as States
+import "actions.js" as Actions
+import "keys.js" as Keys
+import "lists.js" as Lists
+import "specialty.js" as Specialty
+import "settings.js" as Settings
+import "data.js" as Data
+import "language.js" as Language
+
+// tools/run-cases.sh runs this in the sandbox (tools/look-panel/sandbox.sh):
+// for each case of cases.js in the language CASES_LANGUAGE whose ID
+// matches CASES_ONLY, it starts the fake in the case's state, builds the
+// panel (CASES_PANEL_URL) afresh, opens it, runs the case's steps with
+// QtTest pressing keys and clicking, and prints one line:
+//   CASE <id> pass
+//   CASE <id> fail: <what was wrong>
+//   CASE <id> blocked: <why it cannot run here>
+ShellRoot {
+  id: root
+  property var widget: null
+  property var settingsNow: ({})
+  property int switched: 0
+  property string failure: ""
+  property string blocked: ""
+
+  readonly property string work: env("CASES_WORK", "")
+  readonly property string fakeScript: env("CASES_FAKE", "")
+  readonly property string cachePath: work + "/cache/imurashka.nordvpn/countries.json"
+
+  function env(name, fallback) {
+    var v = Quickshell.env(name)
+    return v === null || v === undefined || v === "" ? fallback : String(v)
+  }
+
+  FloatingWindow {
+    id: win
+    implicitWidth: 800
+    implicitHeight: 1600
+    color: Commons.Color.background
+    Item { id: host; width: 400; height: Style.bar.sizeHorizontal }
+    TestCase { id: qt; when: false; name: "cases" }
+  }
+
+  // What the panel needs of the bar: its colors, font, the shell that saves
+  // the widget's settings, and the switch to the next panel.
+  QtObject {
+    id: fakeBar
+    property color foreground: Commons.Color.foreground
+    property color barForeground: Commons.Color.foreground
+    property color urgent: Commons.Color.urgent
+    property string fontFamily: Style.font.family
+    property int iconSize: Style.space(16)
+    property int sizeHorizontal: Style.bar.sizeHorizontal
+    property int barSize: Style.bar.sizeHorizontal
+    property bool vertical: false
+    property string position: "top"
+    property bool foregroundAnimationEnabled: false
+    property QtObject shell: QtObject {
+      function updateEntryInline(name, entry) {
+        root.settingsNow = entry
+        if (root.widget) root.widget.settings = entry
+      }
+    }
+    function switchPanelFrom(panel, direction) { root.switched = direction; return true }
+    function showTooltip() {}
+    function hideTooltip() {}
+  }
+
+  Process {
+    id: shProcess
+    property string out: ""
+    property bool done: true
+    stdout: StdioCollector { onStreamFinished: { shProcess.out = text; shProcess.done = true } }
+  }
+
+  // --- what a case gets as `t` -------------------------------------------
+
+  readonly property var t: ({
+    // Runs a shell command and returns what it printed.
+    sh: function(command) {
+      shProcess.done = false
+      shProcess.out = ""
+      shProcess.command = ["bash", "-c", command]
+      shProcess.running = true
+      root.until(function() { return shProcess.done && !shProcess.running }, 10000)
+      return shProcess.out
+    },
+    wait: function(ms) { qt.wait(ms) },
+    until: function(fn, ms) { return root.until(fn, ms) },
+    start: function(preset, opts) { return root.start(preset, opts || {}) },
+    // Builds the panel again with the fake as it is now (a reopen of the shell).
+    rebuild: function(opts) { return root.build(opts || {}) },
+    // A Qt.Key_ code; a string goes through type(), which keeps QTest off non-ASCII.
+    key: function(key, modifiers) {
+      if (typeof key !== "number") { root.fail("key() takes a Qt.Key_ code, got " + JSON.stringify(key)); return }
+      qt.keyClick(key, modifiers === undefined ? Qt.NoModifier : modifiers)
+      qt.wait(60)
+    },
+    // QTest::keyClick(char) aborts the whole process (QTEST_ASSERT in
+    // qasciikey.cpp) on a character outside ASCII, so only printable ASCII
+    // goes through it. Any other character is inserted at the caret of the
+    // focused search field, which changes its text as typing does; with no
+    // focused field the case fails instead.
+    type: function(text) {
+      for (var i = 0; i < text.length; i++) {
+        var code = text.charCodeAt(i)
+        if (code >= 0x20 && code <= 0x7e) { qt.keyClick(text[i]); continue }
+        var f = root.widget ? root.widget.searchField : null
+        if (!f || !f.activeFocus) { root.fail("cannot type '" + text[i] + "': no focused text field"); return }
+        f.insert(f.cursorPosition, text[i])
+      }
+      qt.wait(120)
+    },
+    click: function(item, button) {
+      if (!item) { root.fail("nothing to click"); return }
+      qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
+      qt.wait(120)
+    },
+    hover: function(item) { if (item) { qt.mouseMove(item, item.width / 2, item.height / 2); qt.wait(80) } },
+    get panel() { return root.widget },
+    get vpn() { return root.widget ? root.widget.vpn : null },
+    get settings() { return root.settingsNow },
+    get switched() { return root.switched },
+    calls: function() { return root.t.sh("cat \"$FAKE_NORDVPN_DIR/calls\" 2>/dev/null").split("\n").filter(function(l) { return l !== "" }) },
+    clearCalls: function() { root.t.sh(": >\"$FAKE_NORDVPN_DIR/calls\"") },
+    fake: function(args) { return root.t.sh("bash " + JSON.stringify(root.fakeScript) + " " + args) },
+    // Changes the fake's state: setVar("STATUS=disconnected", ...).
+    setVar: function() {
+      var lines = Array.prototype.slice.call(arguments).map(function(a) {
+        var at = a.indexOf("=")
+        return "printf '%s=%q\\n' " + JSON.stringify(a.slice(0, at)) + " " + JSON.stringify(a.slice(at + 1)) + " >>\"$FAKE_NORDVPN_DIR/state\""
+      })
+      root.t.sh(lines.join("; "))
+    },
+    texts: function() { return root.texts(root.widget) },
+    shows: function(text) { return root.texts(root.widget).some(function(s) { return s.indexOf(text) !== -1 }) },
+    find: function(fn) { return root.findItem(root.widget, fn) },
+    findAll: function(fn) { var out = []; root.collect(root.widget, fn, out); return out },
+    // A row of the list whose title is `title`.
+    row: function(title) {
+      return root.findItem(root.widget, function(i) { return i.row !== undefined && i.rowIndex !== undefined && i.row && i.row.title === title || (i.row && i.row.type === "quick" && title === "Fastest server" && i.rowIndex !== undefined) })
+    },
+    card: function(title) { return root.findItem(root.widget, function(i) { return i.title === title && i.description !== undefined && i.glyph !== undefined && i.visible }) },
+    button: function(text) { return root.findItem(root.widget, function(i) { return i.text === text && i.iconText !== undefined && i.visible && i.width > 0 }) },
+    check: function(cond, message) { if (!cond) root.fail(message) },
+    eq: function(actual, expected, message) {
+      var a = JSON.stringify(actual), e = JSON.stringify(expected)
+      if (a !== e) root.fail(message + ": " + a + ", expected " + e)
+    },
+    blocked: function(why) { if (root.blocked === "") root.blocked = why },
+    log: function(s) { console.log("CASE_LOG " + s) }
+  })
+
+  function fail(message) { if (failure === "") failure = message }
+
+  function until(fn, ms) {
+    var end = Date.now() + (ms || 3000)
+    while (Date.now() < end) {
+      var ok = false
+      try { ok = fn() } catch (e) { ok = false }
+      if (ok) return true
+      qt.wait(25)
+    }
+    try { return fn() } catch (e) { return false }
+  }
+
+  // A Text (or a component built on one, like KeyHints) or a text field.
+  function isText(item) {
+    return typeof item.text === "string" && item.font !== undefined && (item.lineCount !== undefined || item.cursorPosition !== undefined)
+  }
+
+  function collect(item, fn, out) {
+    if (!item) return
+    try { if (fn(item)) out.push(item) } catch (e) {}
+    var kids = item.children || []
+    var seen = false
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i] === item.contentItem) seen = true
+      collect(kids[i], fn, out)
+    }
+    // A ListView's rows sit under its contentItem.
+    if (item.contentItem && !seen) collect(item.contentItem, fn, out)
+  }
+
+  function findItem(item, fn) {
+    var out = []
+    collect(item, fn, out)
+    return out.length > 0 ? out[0] : null
+  }
+
+  function texts(item) {
+    var out = []
+    collect(item, function(i) { return isText(i) && i.visible && i.opacity > 0 && String(i.text) !== "" }, out)
+    return out.map(function(i) { return String(i.text) })
+  }
+
+  // The fake in `preset` (with `opts.vars`), then the panel built and opened.
+  //   opts.settings   the widget's entry (the default favorites and recents unless given)
+  //   opts.vars       ["CONNECT_SECONDS=3", ...] for the fake
+  //   opts.catalog    "api" (default: the cache), "download" (no cache; the API answers),
+  //                   "names" (no cache, no API: `nordvpn countries`) or "none" (nothing at all)
+  //   opts.installed  false: no nordvpn on the PATH
+  //   opts.load       the server load the API answers, "fail" or "other"
+  //   opts.layouts    the keyboard layouts, "us,ru"
+  //   opts.closed     true: build it, but leave it closed
+  function start(preset, opts) {
+    t.fake("init " + preset + " " + (opts.vars || []).map(function(v) { return JSON.stringify(v) }).join(" "))
+    var catalog = opts.catalog || "api"
+    var bin = JSON.stringify(work + "/bin/nordvpn")
+    t.sh("cd \"$FAKE_NORDVPN_DIR\" && rm -f curl-delay no-catalog && echo " + JSON.stringify(String(opts.load === undefined ? 42 : opts.load)) + " >load && echo "
+      + JSON.stringify(opts.layouts || "us") + " >layouts; "
+      + (opts.installed === false ? "mv -f " + bin + " " + bin + ".off; " : "[ -f " + bin + ".off ] && mv -f " + bin + ".off " + bin + "; ")
+      + (catalog === "api" ? "cp " + JSON.stringify(work + "/catalog.json") + " " + JSON.stringify(cachePath) : "rm -f " + JSON.stringify(cachePath))
+      + (catalog === "names" || catalog === "none" ? "; touch \"$FAKE_NORDVPN_DIR/no-catalog\"" : "") + "; true")
+    if (catalog === "none") t.setVar("COUNTRIES_FAIL=1")
+    return build(opts)
+  }
+
+  function build(opts) {
+    if (widget) { widget.close(); widget.destroy(); widget = null; qt.wait(50) }
+    switched = 0
+    var settings = opts.settings !== undefined ? opts.settings : Common.DEFAULT_SETTINGS
+    settingsNow = settings
+    var component = Qt.createComponent(env("CASES_PANEL_URL", ""))
+    if (component.status !== Component.Ready) { fail(component.errorString()); return false }
+    widget = component.createObject(host, { moduleName: "imurashka.nordvpn", settings: settings, bar: fakeBar })
+    if (!widget) { fail("could not build the panel"); return false }
+    // The first poll: installed or not, the state, the settings, the account.
+    until(function() {
+      var v = widget.vpn
+      return !v.installed || v.problem !== "" || (v.status.known && v.vpnSettings.known && v.loggedIn !== null) || v.loggedIn === false
+    }, 4000)
+    if (opts.closed) return true
+    widget.open()
+    qt.wait(300)
+    // The groups come with the open.
+    if (widget.ready) until(function() { return widget.vpn.groups.length > 0 }, 1500)
+    return true
+  }
+
+  Timer {
+    interval: 300
+    running: true
+    onTriggered: root.runAll()
+  }
+
+  function runAll() {
+    var language = env("CASES_LANGUAGE", "en")
+    var only = env("CASES_ONLY", "").split(/[ ,]+/).filter(function(s) { return s !== "" })
+    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Language.cases)
+    var list = all.filter(function(c) {
+      if ((c.language || "en") !== language) return false
+      if (only.length === 0) return true
+      return only.some(function(o) { return c.id === o || (o.slice(-1) === "-" && c.id.indexOf(o) === 0) })
+    })
+    // After a crash, run-cases.sh starts again after the case that crashed.
+    var after = list.map(function(c) { return c.id }).indexOf(env("CASES_AFTER", ""))
+    for (var i = after + 1; i < list.length; i++) {
+      var c = list[i]
+      console.log("CASE_START " + c.id)
+      failure = ""
+      blocked = ""
+      try {
+        if (c.blocked) blocked = c.blocked
+        else if (start(c.state || "connected", c)) c.run(t)
+      } catch (e) {
+        fail("threw " + e + (e.lineNumber ? " at line " + e.lineNumber : ""))
+      }
+      console.log("CASE " + c.id + (blocked !== "" ? " blocked: " + blocked : failure !== "" ? " fail: " + failure : " pass"))
+    }
+    if (widget) { widget.close(); widget.destroy() }
+    console.log("CASES_DONE")
+    Qt.quit()
+  }
+}

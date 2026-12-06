@@ -12,15 +12,16 @@ _Avoid_: server list.
 
 **Home**: the place of the user's time zone, drawn on the map.
 
-**Favorite**: a target the user starred. Favorites show as a row of tiles above the tabs.
+**Favorite**: a target the user starred. Favorites are listed first on the Favorites tab.
 
-**Recent**: one of the last targets connected to that is not a favorite. Recents show as a second row of tiles under the favorites and can be dropped from it.
+**Recent**: one of the last targets connected to that is not a favorite. Recents are listed under the favorites on the Favorites tab and can be dropped from it.
 
-**Last target**: the target the power switch connects to: the last one connected to, or the recommended server.
+**Last target**: the target `c`, the bar icon's right click and the `connect ""` call connect to: the last one connected to, or the recommended server.
 
-**Hero**: the top of the panel: the title, the state and the power switch.
+**Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state.
+_Avoid_: hero.
 
-**Area**: one part of the page that the keyboard cursor moves between: sign-in, hero, pause, favorites, tabs, content.
+**Area**: one part of the page that the keyboard cursor moves between: setup, sign-in, main (the buttons under the map), tabs, content.
 
 **Cursor**: the keyboard's place on the page: an area, and inside it one item. The mouse moves it too.
 

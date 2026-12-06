@@ -1,0 +1,96 @@
+# The sandbox tools/look-panel.sh and tools/run-cases.sh run the panel in:
+# a quickshell config of the shell's own modules, KeyboardPanel swapped for
+# the stub beside this file, and a bin folder that goes first on the PATH.
+# Nothing in it reaches the real client, the screen or the network.
+#
+#   source tools/look-panel/sandbox.sh
+#   sandbox <work dir> <shell.qml>
+#
+# It leaves:
+#   $work/config               the quickshell config, with <shell.qml> as its shell.qml
+#   $work/bin                  nordvpn (tools/fake-nordvpn.sh), and stand-ins for
+#                              the floating terminal, curl and hyprctl
+#   $work/fake                 the fake's state and the calls every command logs
+#   $work/cache                the server catalog copied from the user's cache
+#   sandbox_env                the environment quickshell runs with (an array)
+
+sandbox() {
+  local work=$1 shell=$2
+  local omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
+  local repo
+  repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+
+  mkdir -p "$work/config/Ui" "$work/bin" "$work/cache/imurashka.nordvpn" "$work/fake"
+  local item name
+  for item in "$omarchy"/shell/*; do
+    name=$(basename "$item")
+    [[ $name == shell.qml || $name == Ui ]] || ln -s "$item" "$work/config/$name"
+  done
+  for item in "$omarchy"/shell/Ui/*; do
+    [[ $(basename "$item") == KeyboardPanel.qml ]] || ln -s "$item" "$work/config/Ui/"
+  done
+  cp "$repo/tools/look-panel/KeyboardPanel.qml" "$work/config/Ui/"
+  cp "$shell" "$work/config/shell.qml"
+
+  export FAKE_NORDVPN_DIR="$work/fake"
+  printf '#!/bin/bash\nexec bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
+  # The terminal the setup and sign-in cards open: logged, never opened.
+  printf '#!/bin/bash\necho "terminal $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
+  # curl: the catalog from the copy below, the load of the server asked for
+  # ($work/fake/load holds it, or "fail"), and every call logged.
+  cat >"$work/bin/curl" <<EOF
+#!/bin/bash
+echo "curl \$*" >>"$work/fake/calls"
+load=\$(cat "$work/fake/load" 2>/dev/null || echo 42)
+[[ \$load == fail ]] && exit 7
+[[ -f "$work/fake/curl-delay" ]] && sleep "\$(cat "$work/fake/curl-delay")"
+out=""
+for ((i = 1; i <= \$#; i++)); do [[ \${!i} == -o ]] && { j=\$((i + 1)); out=\${!j}; }; done
+url=\${!#}
+if [[ \$url == *servers/countries* ]]; then
+  [[ -f "$work/catalog.json" && ! -f "$work/fake/no-catalog" ]] || exit 7
+  cp "$work/catalog.json" "\$out"
+elif [[ \$url == *filters* ]]; then
+  name=\$(sed -E 's/.*servers\.name\]=([^&]*).*/\1/' <<<"\$url" | sed 's/%20/ /g; s/%23/#/g')
+  [[ \$load == other ]] && name="Somewhere #1"
+  printf '[{"name":"%s","load":%s}]\n' "\$name" "\${load/other/42}"
+fi
+EOF
+  # hyprctl: the keyboard layouts ($work/fake/layouts, "us" by default).
+  cat >"$work/bin/hyprctl" <<EOF
+#!/bin/bash
+echo "hyprctl \$*" >>"$work/fake/calls"
+layouts=\$(cat "$work/fake/layouts" 2>/dev/null || echo us)
+[[ \$3 == input:kb_layout ]] || layouts=""
+printf '{"option":"%s","str":"%s","set":true}\n' "\$3" "\$layouts"
+EOF
+  chmod +x "$work/bin/"*
+  # The PATH: the stand-ins first, then every other program but a real
+  # nordvpn, so a case without the fake can never reach the real client.
+  mkdir -p "$work/sys"
+  local dir file
+  local IFS=:
+  for dir in $PATH; do
+    [[ -d $dir ]] || continue
+    for file in "$dir"/*; do
+      name=${file##*/}
+      [[ $name == nordvpn || -e $work/sys/$name ]] || ln -s "$file" "$work/sys/$name" 2>/dev/null
+    done
+  done
+  unset IFS
+
+  # The server catalog from the cache, copied fresh so the panel does not
+  # download it again; without one the panel falls back to `nordvpn countries`.
+  local catalog="${XDG_CACHE_HOME:-$HOME/.cache}/imurashka.nordvpn/countries.json"
+  if [[ -f $catalog ]]; then
+    cp "$catalog" "$work/cache/imurashka.nordvpn/"
+    cp "$catalog" "$work/catalog.json"
+  fi
+
+  local scale
+  scale=$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)
+  [[ $scale =~ ^[0-9.]+$ ]] || scale=1
+  sandbox_scale=$scale
+  sandbox_env=(PATH="$work/bin:$work/sys" XDG_CACHE_HOME="$work/cache" FAKE_NORDVPN_DIR="$work/fake"
+    QS_DISABLE_CRASH_HANDLER=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= QT_SCALE_FACTOR="$scale")
+}

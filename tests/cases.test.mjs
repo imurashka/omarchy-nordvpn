@@ -1,0 +1,89 @@
+// The `node` regression cases, by ID (docs/qa/README.md). The sandbox ones
+// are in tools/cases/.
+// Run: node --test tests/
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { load } from "./load.mjs"
+import { catalog, withCoords } from "./fixtures.mjs"
+
+const Catalog = load("Catalog.js")
+const Cli = load("Cli.js")
+const Geo = load("Geo.js")
+const read = file => readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
+
+test("LOC-20: a city with spaces connects as United_States New_York", () => {
+  assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "US", name: "United States", city: "New York" }), ["connect", "United_States", "New_York"])
+})
+
+test("SRC-09: exact, then name starts, then word starts, then anywhere; at most 120", () => {
+  const names = ["Anan", "An", "Bandar", "Big Anse", "Andorra"]
+  const big = Catalog.parseCatalog(JSON.stringify(names.map((name, i) => ({ name, code: String.fromCharCode(65 + i) + "Z", cities: [] }))))
+  assert.deepEqual(Catalog.search(big, "an").map(h => h.country.name), ["An", "Anan", "Andorra", "Big Anse", "Bandar"])
+  const many = Catalog.parseCatalog(JSON.stringify([{ name: "Atlantis", code: "AT", cities: Array.from({ length: 200 }, (_, i) => ({ name: "Ancity " + i })) }]))
+  assert.equal(Catalog.search(many, "an").length, 120)
+})
+
+test("DATA-24: malformed catalog entries are dropped, the rest load", () => {
+  const bad = Catalog.parseCatalog(JSON.stringify([
+    { name: "x".repeat(81), code: "AA", cities: [] },
+    { name: "<b>B</b>", code: "BB", cities: [] },
+    { name: "C\u0001", code: "CC", cities: [] },
+    { name: "Dee", code: "dd", cities: [] },
+    { name: "Eland", code: "EE", cities: [{ name: "Far", latitude: 91, longitude: 0 }] }
+  ]))
+  assert.deepEqual(bad.map(c => c.code), ["EE"])
+  assert.equal(bad[0].cities[0].lat, null)
+})
+
+test("DATA-25: a catalog that is not JSON or not an array gives nothing", () => {
+  assert.deepEqual(Catalog.parseCatalog("<html>"), [])
+  assert.deepEqual(Catalog.parseCatalog('{"a":1}'), [])
+})
+
+test("DATA-34: no load request for a name that is not <Name> #<number>", () => {
+  assert.equal(Catalog.validServerName("pl282.nordvpn.com"), false)
+  assert.equal(Catalog.validServerName("Poland #282&limit=999"), false)
+  assert.equal(Catalog.validServerName("Poland #282"), true)
+})
+
+test("DATA-40: home from the time zone link", () => {
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Europe/Warsaw", withCoords).city, "Warsaw")
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/posix/Europe/Warsaw", withCoords).city, "Warsaw")
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Poland", withCoords).code, "PL")
+})
+
+test("DATA-61: the email of `nordvpn account` is never kept", () => {
+  const a = Cli.parseAccount("Account information\nEmail address: someone@example.com\nSubscription: Active until Aug 14, 2027\n", 0)
+  assert.ok(!JSON.stringify(a).includes("@"))
+})
+
+test("DATA-62: an error line loses its colors and is cut to 200 characters", () => {
+  const line = Cli.firstLine("\u001b[31m" + "e".repeat(500) + "\u001b[0m\n")
+  assert.equal(line, "e".repeat(200))
+})
+
+test("DATA-63: a city named -rf or --help is dropped", () => {
+  const c = Catalog.parseCatalog(JSON.stringify([{ name: "Germany", code: "DE", cities: [{ name: "-rf" }, { name: "--help" }, { name: "Berlin" }] }]))
+  assert.deepEqual(c[0].cities.map(x => x.name), ["Berlin"])
+  assert.ok(catalog.length > 0)
+})
+
+// Words for parts the panel no longer has.
+const gone = /\btiles?\b|power switch|hero switch/i
+
+test("BAR-41: the manifest describes the panel as it is", () => {
+  const m = JSON.parse(read("manifest.json"))
+  assert.doesNotMatch(m.description, gone)
+  assert.doesNotMatch(m.barWidget.description, gone)
+})
+
+test("BAR-42: README and GLOSSARY name no part the panel no longer has", () => {
+  assert.doesNotMatch(read("README.md"), gone)
+  assert.doesNotMatch(read("GLOSSARY.md"), gone)
+})
+
+test("L10N-01: tools/check.mjs passes", async () => {
+  const { execFileSync } = await import("node:child_process")
+  execFileSync(process.execPath, [new URL("../tools/check.mjs", import.meta.url).pathname], { stdio: "pipe" })
+})

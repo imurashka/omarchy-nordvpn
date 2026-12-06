@@ -13,9 +13,6 @@ What the icon in the bar shows and does with the panel closed, and the calls `om
 | BAR-05 | 1 | sandbox, bar | State `blocked` (Kill Switch on, no tunnel) | The blocking shield (`F0ECC`) in the urgent color |
 | BAR-06 | 1 | sandbox, bar | State `daemon-down` | The service-down glyph (`F0ADD`) in the urgent color |
 | BAR-07 | 1 | sandbox, bar | State `no-access` | The no-access glyph (`F0BC5`) in the urgent color |
-| BAR-08 | 2 | sandbox | State `not-installed` | The open shield (`F099C`); the icon is not urgent (nothing on the machine is broken, the client is missing) |
-| BAR-09 | 2 | sandbox | State `signed-out` | The open shield, not urgent |
-| BAR-10 | 2 | sandbox | State `connected` with Kill Switch on | The connected shield, not the blocking one: the tunnel is up, so nothing is blocked |
 | BAR-11 | 2 | bar | Hover the icon in each state | Tooltip: `NordVPN: Warsaw, Poland` while connected; otherwise the state's text (`Not protected`, `Connecting…`, `Paused · 4:32 left`, `Kill Switch is blocking the internet`, `Service not running`, `No access to the service`, `Not installed`, `Signed out`) |
 | BAR-15 | 2 | bar | Hover the icon while connected through `Fastest server` | Tooltip `NordVPN: Fastest server › Warsaw, Poland` |
 | BAR-12 | 3 | bar | Hover the icon while connected through Double VPN | Tooltip names the exit, `NordVPN: Amsterdam, Netherlands` |
@@ -50,20 +47,15 @@ What the icon in the bar shows and does with the panel closed, and the calls `om
 | IPC-05 | 2 | bar | State `off`; `connect g:Double_VPN` | Prints `ok`; connects through Double VPN |
 | IPC-06 | 2 | bar | State `off`; `connect r` | Prints `ok`; connects to the fastest server |
 | IPC-07 | 2 | bar | `connect ""` | Prints `ok`; connects to the last place used |
-| IPC-08 | 2 | sandbox | `connect c:XX`, `connect t:DE:Atlantis`, `connect x`, `connect "c:de"` | Prints `unknown target` each time; nothing runs |
-| IPC-09 | 3 | sandbox | The catalog is not loaded yet (no cache, no network); `connect c:DE` | Prints `unknown target`: a country key needs the catalog. Known limit |
 | IPC-10 | 1 | bar | State `connected`; `disconnect` | Prints `ok`; disconnects |
 | IPC-11 | 2 | bar | `toggleVpn` in states `off`, `connected`, `connecting`, `paused` | Prints `ok`; does what the right click does (BAR-22 to BAR-25) |
 | IPC-12 | 2 | bar | Panel closed; `openView settings` | Prints `ok`; the panel opens on the Settings tab |
 | IPC-13 | 2 | bar | Panel closed; `openView specialty`, then `openView locations`, then `openView favorites` | Each opens the panel on that tab |
 | IPC-14 | 3 | bar | `openView foo` | Prints `unknown view`; the panel does not open |
 | IPC-15 | 1 | bar | `status` in states `off`, `connecting`, `connected`, `paused` | Prints `disconnected`, `connecting`, `connected`, `paused` |
-| IPC-16 | 3 | sandbox | `status` in `daemon-down` and `not-installed` | Prints `disconnected` (the call knows the connection only). Known limit; the README lists the four values |
 
 ## Texts outside the panel
 
 | ID | P | Run | Case | Expected |
 |---|---|---|---|---|
 | BAR-40 | 2 | bar | The widget in the bar's settings | Name `NordVPN`; the description and the setting `Status check while the panel is closed (seconds)` are true of what the panel does |
-| BAR-41 | 2 | node | `manifest.json` description | Describes the panel as it is now (no favorites as tiles, no power switch) |
-| BAR-42 | 2 | node | `README.md` and `GLOSSARY.md` | Every feature, key and IPC call they name works as written; no word for a part the panel no longer has (tiles, power switch, hero switch) |
