@@ -53,7 +53,10 @@ Item {
   onHeightChanged: dots.requestPaint()
   onForegroundChanged: { dots.requestPaint(); overlay.requestPaint() }
   onAccentChanged: { dots.requestPaint(); overlay.requestPaint() }
-  onServerPointChanged: { dots.requestPaint(); overlay.requestPaint() }
+  // The panel builds a new place object on every status poll, once a second
+  // while open; the dot layer repaints only when the server's spot moves.
+  readonly property string serverSpot: serverPoint ? serverPoint.x + "," + serverPoint.y : ""
+  onServerSpotChanged: { dots.requestPaint(); overlay.requestPaint() }
   onHomePointChanged: overlay.requestPaint()
   onMarkersChanged: overlay.requestPaint()
   onModeChanged: { phase = 0; dots.requestPaint(); overlay.requestPaint() }
