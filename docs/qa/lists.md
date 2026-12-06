@@ -6,11 +6,11 @@ The three lists of places. A row is the fastest server, a country, a city or a s
 
 | ID | P | Run | Case | Expected |
 |---|---|---|---|---|
-| FAV-01 | 1 | node, sandbox | Default settings | Rows: Poland, United Kingdom, New York (the favorites, in the order starred, each with a filled star); a `Recent` header; then Netherlands, Double VPN, Germany, Sweden, Tokyo. Poland is a favorite, so it is not repeated under Recent |
+| FAV-01 | 1 | node, sandbox | Default settings | Rows: `Fastest server` first; then Poland, United Kingdom, New York (the favorites, in the order starred, each with a filled star); a `Recent` header; then Netherlands, Double VPN, Germany, Sweden, Tokyo. Poland is a favorite, so it is not repeated under Recent |
 | FAV-02 | 1 | sandbox | Default settings | The favorites have no header of their own; the tab's name heads them |
 | FAV-03 | 2 | node, sandbox | Favorites only, no recent places | No `Recent` header |
 | FAV-04 | 2 | node, sandbox | Recent places only | No favorites rows; `Recent` header, then the places |
-| FAV-05 | 2 | sandbox | No favorites, no recent places, open the Favorites tab with `1` or a click | The tab says there is nothing yet and how to add a place (star a row, or connect to one). It is not a blank box |
+| FAV-05 | 2 | sandbox | No favorites, no recent places, open the Favorites tab with `1` or a click | `Fastest server`, then a line that says how to add a place (star a row, or connect to one) |
 | FAV-06 | 1 | sandbox | A favorite country row | Flag, the country's name, under it `N servers · N cities`; a chevron when it has more than one city |
 | FAV-07 | 1 | sandbox | A favorite city row (New York) | Flag, `New York`, under it `United States · N servers` |
 | FAV-08 | 2 | sandbox | A recent group row (Double VPN) | The group's glyph and `Double VPN`; no line under it |
@@ -27,6 +27,7 @@ The three lists of places. A row is the fastest server, a country, a city or a s
 | FAV-19 | 1 | bar | Star a place; restart the shell (`omarchy-restart-shell`) | The star is kept (`favorites` in `~/.config/omarchy/shell.json`) |
 | FAV-20 | 2 | sandbox | Connect to Quick connect | The fastest server never shows under Recent |
 | FAV-21 | 2 | sandbox | Connect to a group through Specialty | The group shows under Recent with its glyph |
+| FAV-22 | 1 | sandbox | Connected to Germany; Favorites tab; `↓` to `Fastest server`, `Enter` | Connects to the fastest server: one key from the tab the panel opens on |
 
 ## Locations tab
 
@@ -39,7 +40,8 @@ The three lists of places. A row is the fastest server, a country, a city or a s
 | LOC-05 | 1 | sandbox | Each country row | Flag, name, `N servers · N cities` (the city part only with more than one city); a chevron only with more than one city |
 | LOC-06 | 2 | sandbox | `header.countries` and `servers` with 1 | `1 country`, `1 server`, `1 city`: the singular form |
 | LOC-07 | 1 | sandbox, bar | Click `Fastest server` | Connects to the fastest server (`nordvpn connect`) |
-| LOC-08 | 1 | sandbox | Connected through Quick connect (or `Fastest server`, or Reconnect after it) | `Fastest server` is current, like any other row the connection went through; the country it landed in is current too. A click on `Fastest server` disconnects. After a connect from a terminal the panel cannot tell how the connection was made: `Fastest server` stays current while the last place used is the fastest server. Known limit |
+| LOC-08 | 1 | sandbox | Connected through Quick connect, the `Fastest server` row, or Reconnect after them; NordVPN picked Warsaw, Poland | `Fastest server` is current; Poland and Warsaw are not (the connection was not made to them). A click on `Fastest server` disconnects; a click on Poland connects to Poland itself, so the connection is pinned there |
+| LOC-21 | 2 | sandbox | LOC-08, then `nordvpn connect de` from a terminal | Once the server changes without the panel, `Fastest server` is no longer current; Germany is |
 | LOC-09 | 1 | sandbox | Connected to Warsaw, Poland; open Poland | Both Poland and Warsaw are current |
 | LOC-10 | 1 | sandbox | Connected to Warsaw; click Kraków under Poland | Connects to Kraków (`nordvpn connect Poland Krakow` or the name the CLI takes); does not disconnect |
 | LOC-11 | 1 | sandbox | Connected to Warsaw; click Poland | Disconnects (the country row is current) |

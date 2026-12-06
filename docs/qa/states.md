@@ -9,6 +9,9 @@ The layout rule: the blocks never come and go with the connection, so the panel 
 | ID | P | Run | Case | Expected |
 |---|---|---|---|---|
 | ST-01 | 1 | sandbox | State `connected` | Glyph: the connected shield in the accent color, full opacity. Title `NordVPN`, beside it `NORDLYNX` small and grey. Line: 🇵🇱 flag, then `Warsaw, Poland · #282` in the foreground color |
+| ST-22 | 1 | sandbox | Connected through `Fastest server` (ST-01 otherwise) | Line: the fastest-server glyph and `Fastest server ›`, then 🇵🇱 and `Warsaw, Poland · #282`: the way in first, then where NordVPN put you |
+| ST-23 | 2 | sandbox | Connected through Onion Over VPN (`Group: Onion Over VPN`) | Line: the group's glyph and `Onion Over VPN ›`, then the flag and the place. Double VPN keeps its two flags (ST-02) |
+| ST-24 | 2 | sandbox | ST-22, then the client reconnects by itself to the same server (after a pause, or a network change) | The line still starts with `Fastest server ›` |
 | ST-02 | 1 | sandbox | State `double` | Line: `🇬🇧 › 🇳🇱` then `Amsterdam, Netherlands · #10`: entry flag, then exit flag, then the exit place |
 | ST-03 | 1 | sandbox | State `off` | Glyph: open shield, foreground color at 60% opacity. Line: `Not protected` in the dim color, no flag, no gap where the flag would be |
 | ST-04 | 1 | sandbox | State `connecting` after Quick connect in the panel | Glyph and line pulse. Line: the fastest-server glyph and `Connecting to Fastest server…` |
