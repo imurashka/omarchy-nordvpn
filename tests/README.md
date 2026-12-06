@@ -38,7 +38,6 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | KEY-147 | a click outside the panel is caught by the shell's real `KeyboardPanel` window |
 | SET-26 | auto-connect needs a reboot and the real daemon connecting at startup |
 | BAR-29 | where the panel opens beside a vertical bar is laid out by the real bar's windows on a real monitor |
-| ST-38 (`lt`) | a bug: the three Lithuanian buttons need about 390 px of a 360 px row; once fixed it is a script, as the `ru` one is |
 
 Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh); `not-installed` is the option `installed: false`.
 
