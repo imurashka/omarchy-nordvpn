@@ -1,0 +1,158 @@
+.pragma library
+.import "Cli.js" as Cli
+.import "Catalog.js" as Catalog
+
+// What the bar icon and the panel say: the state, the place under the map,
+// the numbers, and the option lists. `vpn` is the Service, or any object
+// with its properties. `tr` is the panel's translator:
+//   tr.t(key, a, b...)         the string, with %1, %2... filled in
+//   tr.tn(key, count, a, b...) the plural form for count, filled in
+//   tr.num(n)                  a number in the user's language
+
+var GLOBE = "\u{F01E7}"
+var QUICK = "\u{F140B}"
+
+var PROTOCOLS = [
+  { value: "nordlynx", label: "NordLynx" },
+  { value: "openvpn_udp", label: "UDP" },
+  { value: "openvpn_tcp", label: "TCP" },
+  { value: "nordwhisper", label: "Whisper" }
+]
+
+function protocols(tr) {
+  var tips = { nordlynx: "protocol.nordlynx", openvpn_udp: "protocol.udp", openvpn_tcp: "protocol.tcp", nordwhisper: "protocol.whisper" }
+  return PROTOCOLS.map(function(p) { return { value: p.value, label: p.label, tooltip: tr.t(tips[p.value]) } })
+}
+
+function protocolName(value) {
+  for (var i = 0; i < PROTOCOLS.length; i++) if (PROTOCOLS[i].value === value) return PROTOCOLS[i].label
+  return "—"
+}
+
+function protocolIndex(value) {
+  for (var i = 0; i < PROTOCOLS.length; i++) if (PROTOCOLS[i].value === value) return i
+  return 0
+}
+
+// The pause chips, or one resume chip while paused.
+function pauseOptions(paused, tr) {
+  if (paused) return [{ value: "resume", label: tr.t("pause.resume"), icon: "\u{F040C}" }]
+  return ["5m", "15m", "30m", "1h"].map(function(v) { return { value: v, label: tr.t("pause." + v) } })
+}
+
+function tabs(tr) {
+  return [
+    { value: "locations", label: tr.t("tab.locations"), icon: GLOBE },
+    { value: "specialty", label: tr.t("tab.specialty"), icon: "\u{F0F58}" },
+    { value: "settings", label: tr.t("tab.settings"), icon: "\u{F0493}" }
+  ]
+}
+
+function targetLabel(t, tr) {
+  if (!t || t.kind === "recommended") return tr.t("quick.title")
+  if (t.kind === "country") return t.name
+  if (t.kind === "city") return tr.t("cityInCountry", t.city, t.name)
+  if (t.kind === "group") return Catalog.groupLabel(t.group)
+  return ""
+}
+
+function targetFlag(t, catalog) {
+  if (!t || t.kind === "recommended") return QUICK
+  if (t.kind === "group") return Catalog.groupIcon(t.group)
+  var c = Catalog.findCountry(catalog, t.code)
+  return c ? Catalog.flag(c.code) || GLOBE : GLOBE
+}
+
+function barGlyph(vpn) {
+  if (vpn.blocked) return "\u{F0ECC}"
+  if (vpn.connecting) return "\u{F11A2}"
+  if (vpn.paused) return "\u{F199B}"
+  if (vpn.connected) return "\u{F099D}"
+  return "\u{F099C}"
+}
+
+function stateText(vpn, tr) {
+  if (!vpn.installed) return tr.t("state.notInstalled")
+  if (vpn.loggedIn === false) return tr.t("state.signedOut")
+  if (vpn.connecting) return tr.t("state.connecting")
+  if (vpn.paused) return vpn.status.pauseLeft >= 0 ? tr.t("state.pausedLeft", Cli.formatClock(vpn.status.pauseLeft)) : tr.t("state.paused")
+  if (vpn.connected) return tr.t("state.connected")
+  if (vpn.blocked) return tr.t("state.blocked")
+  return tr.t("state.disconnected")
+}
+
+// The hero's line under its title: the state, and the protocol once the
+// settings are known.
+function heroMeta(vpn, ready, tr) {
+  var state = stateText(vpn, tr)
+  return ready && vpn.vpnSettings.known ? state + " · " + protocolName(vpn.vpnSettings.protocol) : state
+}
+
+// The big line under the map: where you are, where you're going, or where
+// the switch will take you.
+function place(vpn, pendingTarget, lastTarget, tr) {
+  var s = vpn.status
+  if ((vpn.connected || vpn.paused || vpn.connecting) && s.country !== "") {
+    var c = Catalog.findCountryByName(vpn.catalog, s.country)
+    var first = []
+    if (s.city !== "") first.push(s.country)
+    if (s.group !== "") first.push(s.group)
+    // The server and its address go on a line of their own, so a pause box
+    // beside them never cuts them off.
+    var second = []
+    if (s.server !== "") second.push(s.server.replace(/^.*?(#\d+)$/, "$1"))
+    if (s.ip !== "") second.push(s.ip)
+    return { flag: c ? Catalog.flag(c.code) : GLOBE, title: s.city !== "" ? s.city : s.country, caption: first.join(" · "), detail: second.join(" · ") }
+  }
+  if (vpn.connecting && pendingTarget) return { flag: targetFlag(pendingTarget, vpn.catalog), title: targetLabel(pendingTarget, tr), caption: tr.t("place.connecting"), detail: "" }
+  return { flag: targetFlag(lastTarget, vpn.catalog), title: targetLabel(lastTarget, tr), caption: tr.t("place.next"), detail: "" }
+}
+
+// The numbers: uptime, traffic and load while connected; the switches that
+// matter while not. `meter` is the load as a fraction, -1 while unknown.
+function stats(vpn, tr) {
+  var s = vpn.status
+  var v = vpn.vpnSettings
+  if (vpn.connected || vpn.paused) return [
+    { label: tr.t("stat.uptime"), value: s.uptime >= 0 ? Cli.formatClock(s.uptime) : "—" },
+    { label: tr.t("stat.down"), value: s.received || "—" },
+    { label: tr.t("stat.up"), value: s.sent || "—" },
+    { label: tr.t("stat.load"), value: vpn.serverLoad >= 0 ? tr.num(vpn.serverLoad) + "%" : "—", meter: vpn.serverLoad >= 0 ? vpn.serverLoad / 100 : -1 }
+  ]
+  function onOff(label, on) { return { label: tr.t(label), value: on ? tr.t("on") : tr.t("off"), hot: on } }
+  return [
+    onOff("stat.killswitch", v.killSwitch),
+    onOff("stat.autoconnect", v.autoConnect),
+    onOff("stat.protection", v.protection),
+    onOff("stat.lan", v.lanDiscovery)
+  ]
+}
+
+function tooltip(vpn, placeTitle, tr) {
+  return vpn.connected ? tr.t("tooltip.connected", placeTitle) : stateText(vpn, tr)
+}
+
+function powerTooltip(vpn, lastTarget, tr) {
+  return vpn.connected || vpn.connecting ? tr.t("power.off") : tr.t("power.on", targetLabel(lastTarget, tr))
+}
+
+// A favorite tile's tooltip: what a click does.
+function tileTooltip(row, current, tr) {
+  if (current) return tr.t("tile.disconnect")
+  if (!row) return ""
+  return tr.t("tile.connect", row.type === "city" ? tr.t("cityInCountry", row.title, row.country) : row.title)
+}
+
+// The Auto-connect card's line: where it connects to, or where it would.
+function autoConnectText(settings, lastTarget, tr) {
+  if (settings.autoConnect) {
+    var where = settings.autoConnectCity !== "" ? tr.t("cityInCountry", settings.autoConnectCity, settings.autoConnectCountry)
+      : (settings.autoConnectCountry || settings.autoConnectGroup.replace(/_/g, " "))
+    return where !== "" ? tr.t("setting.autoconnect.to", where) : tr.t("setting.autoconnect.fastest")
+  }
+  return tr.t("setting.autoconnect.off", targetLabel(lastTarget, tr))
+}
+
+function keyHints(view, tr) {
+  return tr.t("keys." + view)
+}

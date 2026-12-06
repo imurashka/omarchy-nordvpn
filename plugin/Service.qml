@@ -2,7 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
-import "Model.js" as Model
+import "Catalog.js" as Catalog
+import "Cli.js" as Cli
 
 // Everything the panel knows about NordVPN, read from the nordvpn CLI, plus
 // the server catalog from Nord's public API. Every command runs as an argv
@@ -15,8 +16,8 @@ Item {
   property bool panelOpen: false
 
   property bool installed: true
-  property var status: Model.parseStatus("")
-  property var vpnSettings: Model.parseSettings("")
+  property var status: Cli.parseStatus("")
+  property var vpnSettings: Cli.parseSettings("")
   // true, false, or null while unknown (daemon down, no network).
   property var loggedIn: null
   property string subscription: ""
@@ -39,11 +40,6 @@ Item {
   readonly property bool busy: actionProcess.running || disconnectProcess.running
   // Kill Switch with no tunnel up: the machine is offline on purpose.
   readonly property bool blocked: vpnSettings.killSwitch && !connected && !connecting
-
-  readonly property int refreshIntervalSec: {
-    var n = parseInt(String(settings && settings.refreshIntervalSec !== undefined ? settings.refreshIntervalSec : 10), 10)
-    return isFinite(n) ? Math.max(3, Math.min(600, n)) : 10
-  }
 
   readonly property string catalogUrl: "https://api.nordvpn.com/v1/servers/countries"
   readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/imurashka.nordvpn"
@@ -82,16 +78,19 @@ Item {
   }
 
   function applyCatalogText(text) {
-    var parsed = Model.parseCatalog(text)
+    var parsed = Catalog.parseCatalog(text)
     if (parsed.length > 0) {
       catalog = parsed
       catalogFromApi = true
     }
   }
 
+  property var _actionArgs: []
+
   function run(kind, args) {
-    if (actionProcess.running) return false
+    if (!args || actionProcess.running) return false
     action = kind
+    _actionArgs = args
     actionStatus = ""
     lastError = ""
     _actionOut = ""
@@ -111,8 +110,8 @@ Item {
       disconnect()
       return
     }
-    pendingKey = Model.targetKey(target)
-    run("connect", Model.connectArgs(target))
+    pendingKey = Catalog.targetKey(target)
+    run("connect", Catalog.connectArgs(target))
     delayedRefresh.restart()
   }
 
@@ -127,23 +126,19 @@ Item {
   }
 
   function pause(duration) {
-    if (!/^(5m|15m|30m|1h|24h)$/.test(String(duration))) return
-    run("pause", ["pause", duration])
+    run("pause", Cli.pauseArgs(duration))
   }
 
   function setOption(name, enabled) {
-    var allowed = ["killswitch", "lan-discovery", "protection", "post-quantum", "notify", "tray", "autoconnect"]
-    if (allowed.indexOf(name) === -1) return
-    run("set", ["set", name, enabled ? "on" : "off"])
+    run("set", Cli.optionArgs(name, enabled))
   }
 
   function setAutoConnect(enabled, target) {
-    run("set", enabled ? ["set", "autoconnect", "on"].concat(Model.autoConnectArgs(target)) : ["set", "autoconnect", "off"])
+    run("set", enabled ? ["set", "autoconnect", "on"].concat(Catalog.autoConnectArgs(target)) : ["set", "autoconnect", "off"])
   }
 
   function setProtocol(value) {
-    if (["nordlynx", "openvpn_udp", "openvpn_tcp", "nordwhisper"].indexOf(value) === -1) return
-    run("set", ["set", "protocol", value])
+    run("set", Cli.protocolArgs(value))
   }
 
   // Login and logout ask questions and open a browser, so they run in a
@@ -162,21 +157,19 @@ Item {
 
   function finishAction(exitCode) {
     var kind = action
-    var out = Model.stripAnsi(_actionOut)
-    var err = Model.stripAnsi(_actionErr)
+    var result = Cli.actionResult(_actionArgs, exitCode, _actionOut, _actionErr)
     action = ""
     actionWatchdog.stop()
-    if (exitCode !== 0) {
-      lastError = Model.firstLine(err) || Model.firstLine(out) || "nordvpn exited with " + exitCode  // i18n: ignore
-      if (kind === "connect") pendingKey = ""
-    } else if (kind === "set") {
-      // A connect speaks for itself in the hero; a setting says what it did.
-      actionStatus = Model.firstLine(out)
+    lastError = result.error
+    if (result.error !== "" && kind === "connect") pendingKey = ""
+    // A connect speaks for itself in the hero; a setting says what it did.
+    if (result.message !== "") {
+      actionStatus = result.message
       actionStatusTimer.restart()
     }
     if (kind === "connect") connectedTarget(pendingKey, exitCode === 0)
-    if (kind === "set") settingsProcess.running = true
-    if (kind === "set" && /protocol/.test(String(actionProcess.command))) groupsProcess.running = true
+    if (result.rereadSettings) settingsProcess.running = true
+    if (result.rereadGroups) groupsProcess.running = true
     refresh()
     if (_queued) {
       var next = _queued
@@ -207,7 +200,7 @@ Item {
   property int serverLoad: -1
   property string _loadName: ""
   property string _loadOut: ""
-  readonly property string loadName: connected && Model.validServerName(status.server) ? status.server : ""
+  readonly property string loadName: connected && Catalog.validServerName(status.server) ? status.server : ""
   onLoadNameChanged: {
     serverLoad = -1
     fetchLoad()
@@ -228,7 +221,7 @@ Item {
     id: loadProcess
     stdout: StdioCollector { onStreamFinished: root._loadOut = text }
     onExited: function(exitCode) {
-      if (exitCode === 0 && root._loadName === root.loadName) root.serverLoad = Model.parseServerLoad(root._loadOut, root._loadName)
+      if (exitCode === 0 && root._loadName === root.loadName) root.serverLoad = Catalog.parseServerLoad(root._loadOut, root._loadName)
     }
   }
 
@@ -260,7 +253,7 @@ Item {
 
   Timer {
     id: statusTimer
-    interval: root.panelOpen ? 1000 : (root.connecting || root.busy ? 1500 : root.refreshIntervalSec * 1000)
+    interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy, root.settings ? root.settings.refreshIntervalSec : undefined)
     repeat: true
     running: root.installed
     onTriggered: root.refresh()
@@ -317,9 +310,9 @@ Item {
     command: ["nordvpn", "status"]
     stdout: StdioCollector { onStreamFinished: root._statusOut = text }
     onExited: function(exitCode) {
-      var parsed = Model.parseStatus(root._statusOut)
+      var parsed = Cli.parseStatus(root._statusOut)
       if (parsed.known) root.status = parsed
-      else if (exitCode !== 0) root.status = Model.parseStatus("")
+      else if (exitCode !== 0) root.status = Cli.parseStatus("")
       if (root.pendingKey !== "" && !root.connecting && root.action === "") root.pendingKey = ""
     }
     onRunningChanged: if (running) root._statusOut = ""
@@ -330,7 +323,7 @@ Item {
     command: ["nordvpn", "settings"]
     stdout: StdioCollector { onStreamFinished: root._settingsOut = text }
     onExited: function(exitCode) {
-      var parsed = Model.parseSettings(root._settingsOut)
+      var parsed = Cli.parseSettings(root._settingsOut)
       if (parsed.known) root.vpnSettings = parsed
     }
     onRunningChanged: if (running) root._settingsOut = ""
@@ -342,7 +335,7 @@ Item {
     stdout: StdioCollector { onStreamFinished: root._accountOut = text }
     stderr: StdioCollector { onStreamFinished: if (text !== "") root._accountOut += "\n" + text }
     onExited: function(exitCode) {
-      var parsed = Model.parseAccount(root._accountOut, exitCode)
+      var parsed = Cli.parseAccount(root._accountOut, exitCode)
       var was = root.loggedIn
       root.loggedIn = parsed.loggedIn
       root.subscription = parsed.subscription
@@ -359,7 +352,7 @@ Item {
     command: ["nordvpn", "groups"]
     stdout: StdioCollector { onStreamFinished: root._groupsOut = text }
     onExited: function(exitCode) {
-      if (exitCode === 0) root.groups = Model.parseList(root._groupsOut)
+      if (exitCode === 0) root.groups = Cli.parseList(root._groupsOut)
     }
     onRunningChanged: if (running) root._groupsOut = ""
   }
@@ -370,7 +363,7 @@ Item {
     command: ["nordvpn", "countries"]
     stdout: StdioCollector { onStreamFinished: root._countriesOut = text }
     onExited: function(exitCode) {
-      if (exitCode === 0 && !root.catalogFromApi) root.catalog = Model.catalogFromNames(Model.parseList(root._countriesOut))
+      if (exitCode === 0 && !root.catalogFromApi) root.catalog = Catalog.catalogFromNames(Cli.parseList(root._countriesOut))
     }
   }
 
@@ -399,7 +392,7 @@ Item {
     stdout: StdioCollector { onStreamFinished: root._disconnectOut = text }
     stderr: StdioCollector { onStreamFinished: root._disconnectErr = text }
     onExited: function(exitCode) {
-      if (exitCode !== 0) root.lastError = Model.firstLine(root._disconnectErr) || Model.firstLine(root._disconnectOut)
+      if (exitCode !== 0) root.lastError = Cli.firstLine(root._disconnectErr) || Cli.firstLine(root._disconnectOut)
       root.refresh()
     }
   }

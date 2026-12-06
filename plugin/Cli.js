@@ -1,0 +1,223 @@
+.pragma library
+
+// What the nordvpn CLI prints, parsed, and what the panel asks it to do,
+// checked. Nothing here runs a process or touches QML, so tests/ can load
+// it in node.
+
+var MAX_TEXT = 200
+var MAX_NAME = 80
+
+function stripAnsi(text) {
+  return String(text || "").replace(/\u001b\[[0-9;]*[A-Za-z]/g, "")
+}
+
+// Keeps untrusted text short and free of control characters before the
+// panel shows it.
+function clean(text, max) {
+  var s = stripAnsi(text).replace(/[\u0000-\u001f\u007f]/g, " ").trim()
+  var limit = max || MAX_TEXT
+  return s.length > limit ? s.slice(0, limit) : s
+}
+
+// "Key: value" lines, as `nordvpn status` and `nordvpn settings` print them.
+function parseKeyValues(text) {
+  var out = {}
+  var lines = stripAnsi(text).split(/\r?\n/)
+  for (var i = 0; i < lines.length && i < 200; i++) {
+    var line = lines[i]
+    var at = line.indexOf(":")
+    if (at <= 0) continue
+    var key = line.slice(0, at).trim()
+    if (key === "" || key.length > 60) continue
+    out[key] = clean(line.slice(at + 1))
+  }
+  return out
+}
+
+function isEnabled(value) {
+  return /^(enabled|on|true)$/i.test(String(value || "").trim())
+}
+
+// "1 hour 5 minutes 3 seconds", the durafmt text `nordvpn status` prints
+// after Uptime.
+function parseUptime(text) {
+  var units = { year: 31536000, week: 604800, day: 86400, hour: 3600, minute: 60, second: 1 }
+  var total = 0
+  var found = false
+  var re = /(\d+)\s*(year|week|day|hour|minute|second)s?\b/gi
+  var m
+  while ((m = re.exec(String(text || ""))) !== null) {
+    total += parseInt(m[1], 10) * units[m[2].toLowerCase()]
+    found = true
+  }
+  return found ? total : -1
+}
+
+// "04:59" or "01:02:03", the clock `nordvpn status` prints after
+// "Pause time left".
+function parseClock(text) {
+  var parts = String(text || "").trim().split(":")
+  if (parts.length < 2 || parts.length > 3) return -1
+  var total = 0
+  for (var i = 0; i < parts.length; i++) {
+    if (!/^\d{1,3}$/.test(parts[i])) return -1
+    total = total * 60 + parseInt(parts[i], 10)
+  }
+  return total
+}
+
+function formatClock(seconds) {
+  var s = Math.max(0, Math.floor(seconds))
+  var h = Math.floor(s / 3600)
+  var m = Math.floor((s % 3600) / 60)
+  var sec = s % 60
+  function two(n) { return n < 10 ? "0" + n : String(n) }
+  return h > 0 ? h + ":" + two(m) + ":" + two(sec) : m + ":" + two(sec)
+}
+
+function parseStatus(text) {
+  var kv = parseKeyValues(text)
+  var raw = String(kv["Status"] || "").toLowerCase()
+  var state = "disconnected"
+  if (raw === "connected") state = "connected"
+  else if (raw === "connecting") state = "connecting"
+  else if (raw === "paused") state = "paused"
+  var transfer = String(kv["Transfer"] || "")
+  var tm = /^(.+?) received, (.+?) sent$/.exec(transfer)
+  return {
+    known: raw !== "",
+    state: state,
+    server: clean(kv["Server"] || "", MAX_NAME),
+    hostname: clean(kv["Hostname"] || "", MAX_NAME),
+    ip: clean(kv["IP"] || "", 64),
+    country: clean(kv["Country"] || "", MAX_NAME),
+    city: clean(kv["City"] || "", MAX_NAME),
+    group: clean(kv["Group"] || "", MAX_NAME),
+    protocol: clean(kv["Protocol"] || kv["Current technology"] || "", 40),
+    postQuantum: isEnabled(kv["Post-quantum VPN"]),
+    received: tm ? clean(tm[1], 30) : "",
+    sent: tm ? clean(tm[2], 30) : "",
+    uptime: kv["Uptime"] !== undefined ? parseUptime(kv["Uptime"]) : -1,
+    pauseLeft: kv["Pause time left"] !== undefined ? parseClock(kv["Pause time left"]) : -1
+  }
+}
+
+function parseSettings(text) {
+  var kv = parseKeyValues(text)
+  return {
+    known: kv["Protocol"] !== undefined,
+    protocol: protocolValue(kv["Protocol"]),
+    killSwitch: isEnabled(kv["Kill Switch"]),
+    autoConnect: isEnabled(kv["Auto-connect"]),
+    autoConnectCountry: clean(kv["Auto-connect country"] || "", MAX_NAME),
+    autoConnectCity: clean(kv["Auto-connect city"] || "", MAX_NAME),
+    autoConnectGroup: clean(kv["Auto-connect group"] || "", MAX_NAME),
+    lanDiscovery: isEnabled(kv["LAN Discovery"]),
+    protection: isEnabled(kv["Real-time protection"] || kv["Threat Protection Lite"]),
+    postQuantum: isEnabled(kv["Post-quantum VPN"]),
+    notify: isEnabled(kv["Notify"]),
+    tray: isEnabled(kv["Tray"]),
+    meshnet: isEnabled(kv["Meshnet"])
+  }
+}
+
+// The value `nordvpn set protocol` takes, from the display name
+// `nordvpn settings` prints ("NordLynx", "OpenVPN UDP", "NordWhisper").
+function protocolValue(display) {
+  var s = String(display || "").toLowerCase()
+  if (s.indexOf("lynx") !== -1) return "nordlynx"
+  if (s.indexOf("whisper") !== -1) return "nordwhisper"
+  if (s.indexOf("openvpn") !== -1 && s.indexOf("tcp") !== -1) return "openvpn_tcp"
+  if (s.indexOf("openvpn") !== -1) return "openvpn_udp"
+  return ""
+}
+
+// `nordvpn account`: logged in when it prints the account block. Only the
+// subscription line is kept; the email stays out of the panel.
+function parseAccount(text, exitCode) {
+  var plain = stripAnsi(text)
+  if (/not logged in/i.test(plain)) return { loggedIn: false, subscription: "" }
+  if (exitCode !== 0 || !/Account information/i.test(plain)) return { loggedIn: null, subscription: "" }
+  var kv = parseKeyValues(plain)
+  var sub = clean(kv["Subscription"] || kv["VPN Service"] || "", 80)
+  return { loggedIn: true, subscription: sub }
+}
+
+// One name per line, as `nordvpn groups` and `nordvpn countries` print them
+// when not on a terminal.
+function parseList(text) {
+  var out = []
+  var lines = stripAnsi(text).split(/[\r\n\t,]+/)
+  for (var i = 0; i < lines.length && out.length < 500; i++) {
+    var s = lines[i].trim()
+    if (/^[A-Za-z][A-Za-z0-9_'.-]{0,79}$/.test(s) && out.indexOf(s) === -1) out.push(s)
+  }
+  return out
+}
+
+function firstLine(text) {
+  var lines = stripAnsi(text).split(/\r?\n/)
+  for (var i = 0; i < lines.length; i++) {
+    var s = clean(lines[i])
+    if (s !== "") return s
+  }
+  return ""
+}
+
+// The status poll's interval in milliseconds: every second while the panel
+// is open, so uptime and transfer move; every 1.5 s while a connect or
+// disconnect runs; otherwise the widget's `refreshIntervalSec` setting,
+// 3 to 600 seconds, 10 when it is unset or not a number.
+function pollInterval(panelOpen, busy, setting) {
+  if (panelOpen) return 1000
+  if (busy) return 1500
+  var n = parseInt(String(setting === undefined || setting === null ? 10 : setting), 10)
+  return (isFinite(n) ? Math.max(3, Math.min(600, n)) : 10) * 1000
+}
+
+// The switches of `nordvpn set`, by the name the CLI takes, and the field of
+// parseSettings that holds each.
+var OPTIONS = {
+  "killswitch": "killSwitch",
+  "autoconnect": "autoConnect",
+  "lan-discovery": "lanDiscovery",
+  "protection": "protection",
+  "post-quantum": "postQuantum",
+  "notify": "notify",
+  "tray": "tray"
+}
+var PROTOCOLS = ["nordlynx", "openvpn_udp", "openvpn_tcp", "nordwhisper"]
+var PAUSES = ["5m", "15m", "30m", "1h", "24h"]
+
+function optionOn(settings, name) {
+  var field = OPTIONS.hasOwnProperty(name) ? OPTIONS[name] : ""
+  return field !== "" && !!settings && settings[field] === true
+}
+
+// The arguments after `nordvpn` for a change the panel or its IPC asks for,
+// or null for any value the CLI must not get.
+function optionArgs(name, enabled) {
+  return OPTIONS.hasOwnProperty(name) ? ["set", name, enabled ? "on" : "off"] : null
+}
+
+function protocolArgs(value) {
+  return PROTOCOLS.indexOf(value) !== -1 ? ["set", "protocol", value] : null
+}
+
+function pauseArgs(duration) {
+  return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
+}
+
+// What a finished `nordvpn connect`, `pause` or `set` means for the panel:
+// the error to show, the line a change printed, and whether settings and
+// groups need reading again (the groups follow the protocol).
+function actionResult(args, exitCode, out, err) {
+  var failed = exitCode !== 0
+  var isSet = args[0] === "set"
+  return {
+    error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
+    message: !failed && isSet ? firstLine(out) : "",
+    rereadSettings: isSet,
+    rereadGroups: isSet && args[1] === "protocol"
+  }
+}

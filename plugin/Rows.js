@@ -1,0 +1,188 @@
+.pragma library
+.import "Catalog.js" as Catalog
+
+// The rows the panel lists: the Locations list, the favorite tiles, the
+// Specialty cards, and the favorites and recents behind them.
+
+function countryRow(c, favorites, expanded) {
+  var t = { kind: "country", code: c.code, name: c.name }
+  return {
+    type: "country", key: Catalog.targetKey(t), target: t, flag: Catalog.flag(c.code), title: c.name,
+    servers: c.servers, cities: c.cities.length,
+    favorite: favorites.indexOf(Catalog.targetKey(t)) !== -1,
+    expandable: c.cities.length > 1, expanded: expanded === c.code
+  }
+}
+
+function cityRow(c, city, favorites, nested) {
+  var t = { kind: "city", code: c.code, name: c.name, city: city.name }
+  return {
+    type: "city", key: Catalog.targetKey(t), target: t, flag: Catalog.flag(c.code), title: city.name,
+    country: c.name, servers: city.servers, nested: nested === true,
+    favorite: favorites.indexOf(Catalog.targetKey(t)) !== -1
+  }
+}
+
+function rowForKey(key, catalog, favorites) {
+  var t = Catalog.targetFromKey(key, catalog)
+  if (!t) return null
+  if (t.kind === "recommended") return { type: "quick", key: "r", target: t }
+  if (t.kind === "group") return { type: "group", key: key, target: t, title: Catalog.groupLabel(t.group), icon: Catalog.groupIcon(t.group), favorite: favorites.indexOf(key) !== -1 }
+  var c = Catalog.findCountry(catalog, t.code) || Catalog.findCountryByName(catalog, t.name)
+  if (!c) return null
+  if (t.kind === "country") {
+    var row = countryRow(c, favorites, "")
+    row.expandable = false
+    return row
+  }
+  for (var i = 0; i < c.cities.length; i++) if (c.cities[i].name === t.city) return cityRow(c, c.cities[i], favorites, false)
+  return null
+}
+
+// The favorites, as the tiles above the tabs show them, in the order they
+// were starred. Keys whose place left the catalog are skipped.
+function favoriteRows(catalog, favorites) {
+  var favs = favorites instanceof Array ? favorites : []
+  var out = []
+  for (var i = 0; i < favs.length; i++) {
+    var row = rowForKey(favs[i], catalog, favs)
+    if (row && row.type !== "quick") out.push(row)
+  }
+  return out
+}
+
+// The rows of the Locations list. Headers carry a `label` key the panel
+// translates; every other row is something to connect to.
+//
+// With no query: the recommended server, recent connections that aren't
+// favorites (those are tiles), then every country, the expanded one
+// followed by its cities. With a query: the matches, favorites included.
+function locationRows(catalog, query, favorites, recents, expandedCode) {
+  var favs = favorites instanceof Array ? favorites : []
+  var rows = []
+  if (String(query || "").trim() !== "") {
+    var hits = Catalog.search(catalog, query)
+    for (var h = 0; h < hits.length; h++) {
+      var hit = hits[h]
+      if (hit.city) rows.push(cityRow(hit.country, hit.city, favs, false))
+      else {
+        var cr = countryRow(hit.country, favs, expandedCode)
+        rows.push(cr)
+        if (cr.expanded) for (var e = 0; e < hit.country.cities.length; e++) rows.push(cityRow(hit.country, hit.country.cities[e], favs, true))
+      }
+    }
+    return rows
+  }
+
+  rows.push({ type: "quick", key: "r", target: { kind: "recommended" } })
+
+  var recentRows = []
+  var rec = recents instanceof Array ? recents : []
+  for (var r = 0; r < rec.length && recentRows.length < 3; r++) {
+    if (favs.indexOf(rec[r]) !== -1 || rec[r] === "r") continue
+    var rr = rowForKey(rec[r], catalog, favs)
+    if (rr) { rr.recent = true; recentRows.push(rr) }
+  }
+  if (recentRows.length > 0) {
+    rows.push({ type: "header", label: "recent" })
+    rows = rows.concat(recentRows)
+  }
+
+  rows.push({ type: "header", label: "countries", count: catalog.length })
+  for (var i = 0; i < catalog.length; i++) {
+    var c = catalog[i]
+    var row = countryRow(c, favs, expandedCode)
+    rows.push(row)
+    if (row.expanded) for (var j = 0; j < c.cities.length; j++) rows.push(cityRow(c, c.cities[j], favs, true))
+  }
+  return rows
+}
+
+function isSelectable(row) {
+  return !!row && row.type !== "header"
+}
+
+// The next selectable row from `index` in direction `delta`, or `index`
+// when there is none.
+function stepIndex(rows, index, delta) {
+  var i = index
+  while (true) {
+    i += delta
+    if (i < 0 || i >= rows.length) return index
+    if (isSelectable(rows[i])) return i
+  }
+}
+
+function firstSelectable(rows) {
+  for (var i = 0; i < rows.length; i++) if (isSelectable(rows[i])) return i
+  return -1
+}
+
+// Adds or removes a key, keeping the order the user starred them in.
+function toggleKey(list, key) {
+  var out = []
+  var had = false
+  var src = list instanceof Array ? list : []
+  for (var i = 0; i < src.length; i++) {
+    if (src[i] === key) { had = true; continue }
+    if (typeof src[i] === "string") out.push(src[i])
+  }
+  if (!had) out.push(key)
+  return out.slice(0, 50)
+}
+
+function pushRecent(list, key, max) {
+  var out = [key]
+  var src = list instanceof Array ? list : []
+  for (var i = 0; i < src.length && out.length < (max || 6); i++)
+    if (typeof src[i] === "string" && src[i] !== key) out.push(src[i])
+  return out
+}
+
+// A Specialty card: a server group to connect through.
+function groupRow(group, favorites) {
+  var t = { kind: "group", group: group }
+  var key = Catalog.targetKey(t)
+  return { type: "group", key: key, target: t, title: Catalog.groupLabel(group), icon: Catalog.groupIcon(group), favorite: favorites.indexOf(key) !== -1 }
+}
+
+// Is this row the connection? While a connect runs, the row it goes to;
+// otherwise the one `nordvpn status` describes. `vpn` is the Service.
+function isCurrent(row, vpn) {
+  if (!row || !row.target) return false
+  if (vpn.connecting) return row.key === vpn.pendingKey
+  return Catalog.targetMatchesStatus(row.target, vpn.status)
+}
+
+// The glyph before a row's title: the flag where there is one.
+function lead(row) {
+  if (!row) return ""
+  if (row.type === "quick") return "\u{F140B}"
+  if (row.type === "group") return row.icon
+  if (row.flag) return row.flag
+  if (row.type === "city") return "\u{F034E}"
+  return row.type === "country" ? "\u{F01E7}" : ""
+}
+
+function leadIsFlag(row) {
+  return !!row && !!row.flag && (row.type === "country" || row.type === "city")
+}
+
+// The line under a row's title. `tr` is the panel's translator.
+function subtitle(row, tr) {
+  if (!row) return ""
+  if (row.type === "quick") return tr.t("quick.help")
+  if (row.type === "group" || row.type === "header") return ""
+  var parts = []
+  if (row.type === "city" && !row.nested) parts.push(row.country)
+  if (row.servers > 0) parts.push(tr.tn("servers", row.servers, tr.num(row.servers)))
+  if (row.type === "country" && row.cities > 1) parts.push(tr.tn("cities", row.cities, tr.num(row.cities)))
+  return parts.join(" · ")
+}
+
+function title(row, tr) {
+  if (!row) return ""
+  if (row.type === "quick") return tr.t("quick.title")
+  if (row.type === "header") return row.label === "countries" ? tr.tn("header.countries", row.count, tr.num(row.count)) : tr.t("header." + row.label)
+  return String(row.title || "")
+}
