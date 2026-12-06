@@ -26,6 +26,9 @@ RowLayout {
     Text {
       Layout.fillWidth: true
       textFormat: Text.PlainText
+      // Set, so a right-to-left language mirrors it to the right; unset, it
+      // follows the text, and a Latin name like "Warsaw" stays on the left.
+      horizontalAlignment: Text.AlignLeft
       text: String(panel.place.title)
       color: panel.foreground
       font.family: panel.fontFamily
@@ -40,6 +43,7 @@ RowLayout {
       Layout.fillWidth: true
       visible: text !== ""
       textFormat: Text.PlainText
+      horizontalAlignment: Text.AlignLeft
       text: String(panel.place.caption).toUpperCase()
       color: panel.label
       font.family: panel.fontFamily
@@ -51,6 +55,7 @@ RowLayout {
       Layout.fillWidth: true
       visible: text !== ""
       textFormat: Text.PlainText
+      horizontalAlignment: Text.AlignLeft
       text: String(panel.place.detail || "")
       color: panel.dim
       font.family: panel.fontFamily

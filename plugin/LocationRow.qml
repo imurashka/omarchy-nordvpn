@@ -76,6 +76,7 @@ CursorSurface {
       Text {
         Layout.fillWidth: true
         textFormat: Text.PlainText
+        horizontalAlignment: Text.AlignLeft
         text: Rows.title(locRow.row, panel.tr)
         color: locRow.isCurrent ? panel.accent : panel.foreground
         font.family: panel.fontFamily
@@ -87,6 +88,7 @@ CursorSurface {
         Layout.fillWidth: true
         visible: text !== ""
         textFormat: Text.PlainText
+        horizontalAlignment: Text.AlignLeft
         text: locRow.subtitle
         color: panel.dim
         font.family: panel.fontFamily

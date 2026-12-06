@@ -516,6 +516,7 @@ Panel {
             Layout.fillWidth: true
             visible: text !== ""
             textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignLeft
             text: vpn.lastError !== "" ? vpn.lastError : vpn.actionStatus
             color: vpn.lastError !== "" ? root.urgent : root.dim
             font.family: root.fontFamily
