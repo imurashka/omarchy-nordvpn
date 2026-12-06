@@ -9,7 +9,7 @@
 #   tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON]
 #
 #   --state     connected (default), double (Double VPN), off, connecting,
-#               paused, signed-out, daemon-down or no-access
+#               paused, signed-out, daemon-down, no-access or blocked
 #   --language  an Omarchy language code (ar, de, pt-BR...) for this render
 #               only; the default is the language the shell uses now
 #   --set       gives a property of the panel a value once it is open, as
@@ -27,7 +27,7 @@ set -uo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
 usage="Usage: tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON]"
-states="connected double off connecting paused signed-out daemon-down no-access"
+states="connected double off connecting paused signed-out daemon-down no-access blocked"
 
 state=connected
 language=""
@@ -68,17 +68,10 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# The shell's own modules, with KeyboardPanel swapped for the stub.
-mkdir -p "$work/config/Ui" "$work/bin" "$work/cache/imurashka.nordvpn"
-for item in "$omarchy"/shell/*; do
-  name=$(basename "$item")
-  [[ $name == shell.qml || $name == Ui ]] || ln -s "$item" "$work/config/$name"
-done
-for item in "$omarchy"/shell/Ui/*; do
-  [[ $(basename "$item") == KeyboardPanel.qml ]] || ln -s "$item" "$work/config/Ui/"
-done
-cp "$repo/tools/look-panel/KeyboardPanel.qml" "$work/config/Ui/"
-cp "$repo/tools/look-panel/shell.qml" "$work/config/"
+# shellcheck source=tools/look-panel/sandbox.sh
+source "$repo/tools/look-panel/sandbox.sh"
+sandbox "$work" "$repo/tools/look-panel/shell.qml"
+bash "$repo/tools/fake-nordvpn.sh" init "$state"
 
 # The language: Commons.I18n takes the file OMARCHY_LANGUAGE_FILE names over
 # ~/.config/omarchy/language, so the user's choice is never touched.
@@ -88,21 +81,10 @@ if [[ -n $language ]]; then
   language_env=(OMARCHY_LANGUAGE_FILE="$work/language")
 fi
 
-# `nordvpn` on the PATH is the fake, in the state asked for.
-printf '#!/bin/bash\nexec bash %q %q "$@"\n' "$repo/tools/fake-nordvpn.sh" "$state" >"$work/bin/nordvpn"
-chmod +x "$work/bin/nordvpn"
-
-# The server catalog from the cache, copied fresh so the panel does not
-# download it again; without one the panel falls back to `nordvpn countries`.
-catalog="${XDG_CACHE_HOME:-$HOME/.cache}/imurashka.nordvpn/countries.json"
-[[ -f $catalog ]] && cp "$catalog" "$work/cache/imurashka.nordvpn/"
-
-scale=$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)
-[[ $scale =~ ^[0-9.]+$ ]] || scale=1
+scale=$sandbox_scale
 url=$(jq -Rrn --arg path "$repo/plugin/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
 
-env "${language_env[@]}" PATH="$work/bin:$PATH" XDG_CACHE_HOME="$work/cache" \
-  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= QT_SCALE_FACTOR="$scale" \
+env "${language_env[@]}" "${sandbox_env[@]}" \
   LOOK_PANEL_URL="$url" LOOK_PANEL_OUT="$work/shot.png" LOOK_PANEL_SETS="$sets" LOOK_PANEL_SETTINGS="$settings" \
   timeout 30 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
 

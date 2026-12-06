@@ -1,6 +1,6 @@
 # The buttons under the map
 
-What each button does to the connection, what the client is asked (`nordvpn ...`), and what the panel shows while and after. The buttons of each state are in [states.md](states.md). In the sandbox, the fake `nordvpn` must keep the state between calls for these cases; in the bar they change the real connection.
+What each button does to the connection, what the client is asked (`nordvpn ...`), and what the panel shows while and after, with the real client: these cases change the real connection. The sandbox runs the rest in `tools/cases/actions.js`.
 
 ## Quick connect, Cancel, Disconnect
 
@@ -9,10 +9,7 @@ What each button does to the connection, what the client is asked (`nordvpn ...`
 | ACT-01 | 1 | sandbox, bar | State `off`; click `Quick connect` | Runs `nordvpn connect` with no argument. The head shows `Connecting to Fastest server…`, the button turns to `Cancel`; then the head shows the place NordVPN picked |
 | ACT-02 | 1 | sandbox, bar | After ACT-01 | The last place used is the fastest server (`lastTarget` `r`); the recent places do not list it |
 | ACT-03 | 1 | sandbox, bar | State `connecting` (started in the panel); click `Cancel` | The connect stops at once and the panel turns to `off`. In 6.1.1 `nordvpn disconnect` does not cancel a connect: it waits until the tunnel is up, then takes it down. Only SIGINT to the running `nordvpn connect` cancels it |
-| ACT-04 | 2 | sandbox | ACT-03 | No red error after the cancel; the client prints `Connection to <place> canceled.`, exit 0 |
 | ACT-05 | 1 | sandbox, bar | State `connected`; click `Disconnect` | Runs `nordvpn disconnect`; the panel turns to `off`; the numbers turn to `—` |
-| ACT-06 | 2 | sandbox | Any button pressed twice fast | One command runs; the second press does nothing while the first runs |
-| ACT-07 | 2 | sandbox | A connect hangs (the fake never exits) | After 90 s the panel gives up on it and takes clicks again; the message line says it failed |
 
 ## Reconnect
 
@@ -30,14 +27,9 @@ What each button does to the connection, what the client is asked (`nordvpn ...`
 
 | ID | P | Run | Case | Expected |
 |---|---|---|---|---|
-| ACT-20 | 1 | sandbox | State `connected`; click `Pause` | Nothing runs yet. The row turns into `5m 15m 30m 1h` in one frame with the last length picked lit (`5m` the first time); the cursor is on the lit one |
 | ACT-21 | 1 | sandbox, bar | ACT-20, then click `15m` | Runs `nordvpn pause 15m`. The row closes; the head shows `Paused · 14:59 left`, counting down; the buttons are `Resume now` and `Disconnect` |
-| ACT-22 | 2 | sandbox | After ACT-21, disconnect, connect, click `Pause` | `15m` is lit: the length picked last is kept, also across a shell restart (`pauseLast` in `shell.json`) |
-| ACT-23 | 1 | sandbox | ACT-20, then `Esc` | The lengths close and the three buttons come back; the panel stays open; nothing runs |
 | ACT-24 | 1 | bar | ACT-20, then click the numbers card, the head or the list | The lengths close; the click does nothing else |
 | ACT-25 | 2 | bar | ACT-20, then click the map | The lengths stay open (the map is inside the card that holds them) |
-| ACT-26 | 2 | sandbox | ACT-20, then the connection drops (disconnect from a terminal) | The lengths close by themselves; the button `Quick connect` shows |
-| ACT-27 | 2 | sandbox | ACT-20; close the panel and open it again | The three buttons show, not the lengths |
 | ACT-28 | 1 | bar | Paused; wait until the time is up | The client connects by itself to the same server it used before; the panel shows the connection, without a click |
 | ACT-29 | 1 | sandbox, bar | Paused after a connect to Germany in the panel; click `Resume now` | Connects to Germany again and the pause ends (a plain `nordvpn connect` would pick the recommended server, so Resume must pass the place) |
 | ACT-30 | 2 | bar | Connect to Sweden from a terminal, pause from a terminal, open the panel, click `Resume now` | Resumes to Sweden, the place paused, not the last place used in the panel |
@@ -50,5 +42,3 @@ What each button does to the connection, what the client is asked (`nordvpn ...`
 |---|---|---|---|---|
 | ACT-40 | 1 | sandbox, bar | State `connected` to Poland; click Germany in Locations | Runs `nordvpn connect de` (the client switches servers itself); the head ends on Germany; Germany becomes the first recent place |
 | ACT-41 | 2 | sandbox, bar | A connect to Germany runs; click Sweden | The Germany connect is cancelled, then Sweden connects at once; the head ends on Sweden; the recent places get Sweden, not Germany. (A second `nordvpn connect` while one runs exits 0 with `Connecting to NordVPN is already in progress.` and changes nothing) |
-| ACT-42 | 2 | sandbox | A connect to a place fails (the CLI prints an error, exit 1) | The head goes back to the state before; the error shows in the message line; the place is not added to the recent places |
-| ACT-43 | 2 | sandbox | Seven different places connected in turn | The recent places hold the last six, newest first, with no duplicates |
