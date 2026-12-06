@@ -60,6 +60,8 @@ Panel {
   property int protocolIndex: 0
   property string query: ""
   property string expandedCode: ""
+  // The tab the next open shows (the openView call), or "" for the usual one.
+  property string openOn: ""
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
@@ -308,9 +310,12 @@ Panel {
       // connect, Resume now, Cancel); the keyboard stays in the search field,
       // so typing searches at once.
       cursorActive = true
-      // Favorites first while there is a favorite or a recent place.
-      view = hasPlaces ? "favorites" : "locations"
-      area = "main"
+      // The tab openView asked for, else Favorites while there is a favorite
+      // or a recent place.
+      view = openOn !== "" ? openOn : (hasPlaces ? "favorites" : "locations")
+      openOn = ""
+      // The first area: the buttons, or the setup or sign-in card.
+      area = areas.length > 0 ? areas[0] : "main"
       mainIndex = 0
       vpn.refreshDetails()
       if (panelFlick) panelFlick.contentY = 0
@@ -326,6 +331,8 @@ Panel {
       expandedCode = ""
       confirmingSignOut = false
       pauseOpen = false
+      // An error is about an action of this opening; it is stale at the next.
+      vpn.lastError = ""
     }
   }
 
@@ -377,7 +384,8 @@ Panel {
     // Opens the panel on a tab: favorites, locations, specialty or settings.
     function openView(name: string): string {
       if (["favorites", "locations", "specialty", "settings"].indexOf(name) === -1) return "unknown view"
-      root.setView(name)
+      if (root.opened) root.setView(name)
+      else root.openOn = name
       root.open()
       return "ok"
     }
