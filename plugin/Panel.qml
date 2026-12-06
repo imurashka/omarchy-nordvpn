@@ -18,7 +18,7 @@ Panel {
   id: root
   ipcTarget: "imurashka.nordvpn"
 
-  Commons.Translations { id: translations; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: translations; directory: Qt.resolvedUrl("../i18n") }
 
   // What the view files (LocationsView.qml and the rest) read through their
   // `panel` property.
