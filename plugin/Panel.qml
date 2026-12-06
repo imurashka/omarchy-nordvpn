@@ -571,8 +571,9 @@ Panel {
             id: hero
             Layout.fillWidth: true
             title: "NordVPN"
-            meta: root.stateText()
-            detail: root.ready && vpn.vpnSettings.known ? root.protocolName(vpn.vpnSettings.protocol) : ""
+            // The protocol goes on the state line: the hero's detail pill sits
+            // high beside the switch and breaks the header's symmetry.
+            meta: root.ready && vpn.vpnSettings.known ? root.stateText() + " · " + root.protocolName(vpn.vpnSettings.protocol) : root.stateText()
             foreground: root.foreground
             fontFamily: root.fontFamily
             iconOpacity: vpn.connected ? 1.0 : 0.6
