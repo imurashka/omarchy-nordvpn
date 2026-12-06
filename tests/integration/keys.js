@@ -144,6 +144,19 @@ var cases = [
     for (var i = 0; i < 4; i++) { t.key(K.right); seen.push(t.panel.view) }
     t.eq(seen, ["locations", "specialty", "settings", "settings"], "tabs")
   } },
+  { id: "KEY-165", state: "connected", title: "→ twice on the tabs with the pointer left over the list: the third tab shows, the cursor stays on the tabs", run: function(t) {
+    // A new tab puts other rows under the still pointer; they must not take the cursor.
+    t.hover(t.row("Netherlands"))
+    t.eq(cur(t), "content:Netherlands", "the pointer puts the cursor on its row")
+    for (var n = 0; n < 20 && t.panel.area !== "tabs"; n++) t.key(K.up)
+    t.eq(cur(t), "tabs:favorites", "↑ from the row to the tabs")
+    var seen = []
+    for (var i = 0; i < 2; i++) { t.key(K.right); t.wait(100); seen.push(cur(t)) }
+    t.eq(seen, ["tabs:locations", "tabs:specialty"], "cursor")
+    // A real move of the pointer still takes the cursor.
+    t.hover(t.card("Double VPN"))
+    t.eq(cur(t), "content:1", "the pointer moved onto Double VPN, the second card")
+  } },
   { id: "KEY-41", state: "connected", title: "← walks back to Favorites", run: function(t) {
     toView(t, "settings"); toTabs(t)
     var seen = []

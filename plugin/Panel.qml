@@ -43,6 +43,11 @@ Panel {
   readonly property Item settingsFlick: panel.loadedContent ? panel.loadedContent.settingsFlick : null
   readonly property Item specialtyFlick: panel.loadedContent ? panel.loadedContent.specialtyFlick : null
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
+  readonly property var pointer: panel.loadedContent ? panel.loadedContent.pointer : null
+  // Where the mouse pointer was at the last key that moved the cursor, and
+  // the item a hover asked for since then (pointAt).
+  property point keyPointer: Qt.point(-1, -1)
+  property var heldPoint: null
 
   // The tab on show, and the keyboard cursor (Cursor.js): the area it is
   // in, and in each area the item it is on.
@@ -196,6 +201,7 @@ Panel {
   }
 
   function setView(next) {
+    keyMoved()
     if (view === next) return
     view = next
     if (next === "locations" || next === "favorites") Qt.callLater(focusSearch)
@@ -228,10 +234,32 @@ Panel {
   }
 
   // Mouse over an item puts the cursor on it: pointAt("main", { mainIndex: 1 }).
+  // A new tab or a scroll puts other items under a pointer that did not
+  // move, and Qt sends them a hover: that must not pull the cursor off the
+  // place the keys put it. Such a hover is held until the pointer moves.
   function pointAt(name, indexes) {
+    if (pointerStill()) { heldPoint = { name: name, indexes: indexes }; return }
+    heldPoint = null
     cursorActive = true
     area = name
     for (var k in indexes) root[k] = indexes[k]
+  }
+
+  function pointerStill() {
+    if (!pointer || !pointer.hovered) return false
+    var p = pointer.point.scenePosition
+    return p.x === keyPointer.x && p.y === keyPointer.y
+  }
+
+  // The item under the pointer gets the hover before the panel's pointer
+  // watch does, so a real move applies the hover held a moment ago.
+  function pointerMoved() {
+    if (heldPoint && !pointerStill()) pointAt(heldPoint.name, heldPoint.indexes)
+  }
+
+  function keyMoved() {
+    keyPointer = pointer && pointer.hovered ? pointer.point.scenePosition : Qt.point(-1, -1)
+    heldPoint = null
   }
 
   function cursorState() {
@@ -247,6 +275,7 @@ Panel {
 
   // Takes a cursor from Cursor.js, then scrolls to it.
   function applyCursor(c) {
+    keyMoved()
     var areaChanged = c.area !== area
     cursorActive = c.active
     area = c.area
@@ -475,9 +504,14 @@ Panel {
       readonly property Item settingsFlick: settingsView
       readonly property Item specialtyFlick: specialtyView.list
       readonly property Item panelFlick: pageScroll
+      readonly property var pointer: pointerWatch
       implicitHeight: page.implicitHeight
       anchors.fill: parent
       blocked: root.confirmingSignOut
+
+      // On top, so it sees a pointer move before the item under it does
+      // (root.pointAt); it takes no clicks and hides no hover.
+      HoverHandler { id: pointerWatch; onPointChanged: root.pointerMoved() }
 
       ConfirmDialog {
         anchors.fill: parent
