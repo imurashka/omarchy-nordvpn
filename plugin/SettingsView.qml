@@ -5,8 +5,8 @@ import qs.Ui
 import "Labels.js" as Labels
 import "Cli.js" as Cli
 
-// The Settings tab: the client's switches, the protocol and the account,
-// one card each, in the order of the panel's settingIds.
+// The Settings tab: the client's switches (the kit's Toggle), the protocol
+// and the account, in the order of the panel's settingIds.
 ScrollBox {
   id: settingsBox
   contentHeight: settingsColumn.implicitHeight
@@ -26,24 +26,20 @@ ScrollBox {
     Repeater {
       id: toggles
       model: panel.toggleIds
-      Card {
-        panel: settingsBox.panel
-        id: toggleCard
+      Toggle {
         required property string modelData
         Layout.fillWidth: true
-        title: panel.strings.t("setting." + modelData)
+        // The panel's keyboard cursor stands in for Tab focus.
+        activeFocusOnTab: false
+        label: panel.strings.t("setting." + modelData)
         description: modelData === "autoconnect" ? Labels.autoConnectText(panel.vpn.vpnSettings, panel.lastTarget, panel.tr) : panel.strings.t("setting." + modelData + ".help")
+        checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
         hasCursor: settingsBox.cursorOn(modelData)
-        onHovered: settingsBox.pointAt(modelData)
+        foreground: panel.foreground
+        fontFamily: panel.fontFamily
+        titleSize: Style.font.body
+        onHovered: function(on) { if (on) settingsBox.pointAt(modelData) }
         onClicked: panel.activateSetting(modelData)
-        // The card owns the click; the switch only shows the state.
-        trailing: Component {
-          ToggleSwitch {
-            checked: Cli.optionOn(panel.vpn.vpnSettings, toggleCard.modelData)
-            interactive: false
-            foreground: panel.foreground
-          }
-        }
       }
     }
 

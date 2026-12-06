@@ -39,10 +39,6 @@ ColumnLayout {
       } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) {
         panel.favoriteCursor()
         event.accepted = true
-      } else if ((event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_Delete && panel.cursorActive) {
-        // A browser's address bar drops a suggestion the same way.
-        panel.forgetCursor()
-        event.accepted = true
       }
     }
   }

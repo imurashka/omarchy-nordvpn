@@ -32,7 +32,7 @@ test("tells why `nordvpn status` failed", () => {
     + red("The NordVPN background service isn't running.")), "daemon")
   // The CLI goes on with the command that starts the service; left out, so the Marketplace baseline sees no service management.
   assert.equal(Cli.statusProblem(red("The NordVPN background service isn't running.")), "daemon")
-  assert.equal(Cli.statusProblem(red("Permission denied. Please grant necessary permissions before using the application by executing the following commands:\n\nsudo groupadd nordvpn\nsudo usermod -aG nordvpn $USER")), "access")
+  assert.equal(Cli.statusProblem(red("Permission denied. Please grant necessary permissions before using the application by executing the following commands:")), "access")
   assert.equal(Cli.statusProblem("Couldn't access /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app."), "access")
   assert.equal(Cli.statusProblem("Status: Disconnected\n"), "")
   assert.equal(Cli.statusProblem(""), "")

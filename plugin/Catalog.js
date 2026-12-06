@@ -151,6 +151,17 @@ function groupLabel(group) {
   return String(group || "").replace(/_/g, " ")
 }
 
+// A group's name on a one-line tile.
+var GROUP_SHORT = {
+  Double_VPN: "Double", Onion_Over_VPN: "Onion", Obfuscated_Servers: "Obfuscated", Standard_VPN_Servers: "Standard",
+  Dedicated_IP: "Dedicated IP", Dedicated_Server: "Dedicated", The_Americas: "Americas", Asia_Pacific: "Asia Pacific",
+  Africa_The_Middle_East_And_India: "Africa, ME, India"
+}
+
+function groupShort(group) {
+  return GROUP_SHORT.hasOwnProperty(group) ? GROUP_SHORT[group] : groupLabel(group)
+}
+
 function groupIcon(group) {
   var g = String(group || "").toLowerCase()
   if (g.indexOf("double") !== -1) return "\u{F0D3C}"

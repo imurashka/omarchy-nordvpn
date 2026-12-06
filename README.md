@@ -29,12 +29,12 @@ Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plug
 ## What it shows
 
 - **Bar icon:** a shield for connected, off, connecting, paused, or Kill Switch blocking the internet (in the urgent color), and for the NordVPN service not running or not reachable by your user (in the urgent color too). Left click opens the panel, right click turns the VPN on or off, middle click refreshes. It works on a bar at any edge of the screen, left and right included.
-- **Hero:** state, protocol, and the on/off switch. The switch connects to the last place used, or the fastest server.
+- **Hero:** state, protocol, and the on/off switch. The switch connects to the last place used, or the fastest server; while paused it resumes.
 - **World map:** land as dots, home as a white dot, the server as an accent dot that pulses, and an arc between them that a packet runs along. While connecting, the arc grows toward the server. Favorites show as rings. Home comes from the system time zone (`Europe/Warsaw`, or the old `Poland`), matched against Nord's city list; without a match the map shows the server alone.
-- **Place:** the flag, the city, the country, the server number and its IP; pause for 5, 15 or 30 minutes or an hour, or resume.
+- **Place:** on the map's card, with the numbers: the flag, the city, the country, the server number and its IP; while connected, pause for 5, 15 or 30 minutes or an hour.
 - **Numbers:** uptime, traffic down and up, and the server's load with a meter. While off: Kill Switch, auto-connect, Threat Protection and LAN discovery.
-- **Favorites:** tiles of flags; a click connects, a right click unpins.
-- **Locations:** the search field takes the keyboard when the panel opens. Without a query: the fastest server, up to three recent places (a cross on hover drops one from Recent), then every country with its server and city counts, a country's cities a click away. With one: countries (by name in your language or in English, or by ISO code, `UK` included) and cities, exact matches first, then the start of a name, then the start of a word, then anywhere; accents do not matter. A query typed on the wrong keyboard layout (`пук` on `us,ru`) finds what the same keys type on your other layouts. Country names follow the shell's language; cities stay in English.
+- **Favorites and recent places:** two rows of tiles, favorites on top: a country shows its flag and ISO code, a city its flag and name, a group its glyph and a short name. As many as fit in the width share each row. A click connects, a right click (or `x`) takes the tile out of its row: it unstars a favorite and drops a recent place.
+- **Locations:** the search field takes the keyboard when the panel opens. Without a query: the fastest server, then every country with its server and city counts, a country's cities a click away. With one: countries (by name in your language or in English, or by ISO code, `UK` included) and cities, exact matches first, then the start of a name, then the start of a word, then anywhere; accents do not matter. A query typed on the wrong keyboard layout (`пук` on `us,ru`) finds what the same keys type on your other layouts. Country names follow the shell's language; cities stay in English.
 - **Specialty:** the server groups `nordvpn groups` lists (Double VPN, Onion over VPN, P2P, Obfuscated; which ones depends on the protocol), a card each with what the group is for. A click connects through the group, or disconnects when it is the connection. They are cards, not switches: one connection is up at a time.
 - **Settings:** Kill Switch, auto-connect (to the last place used), LAN discovery, Threat Protection, post-quantum encryption, Nord's notifications and tray icon, the protocol, the subscription and sign-out (it asks first).
 
@@ -44,8 +44,8 @@ Signed out, the panel offers one tile that runs `nordvpn login` in a floating te
 
 | Where | Keys |
 |---|---|
-| Search field | type to filter, `↑` `↓` move (`↑` from the first row leaves the field), `Enter` connect, `Ctrl+S` star, `←` `→` close and open a country's cities, `Shift+Delete` drop a recent place, `Esc` clear, then close |
-| Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities, `Enter` activate, `f` star, `x` or `Delete` drop a recent place, `/` search, `1` `2` `3` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close, `Tab` the next panel on the bar |
+| Search field | type to filter, `↑` `↓` move (`↑` from the first row leaves the field), `Enter` connect, `Ctrl+S` star, `←` `→` close and open a country's cities, `Esc` clear, then close |
+| Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities, `Enter` activate, `f` star, `x` or `Delete` take a tile out of its row (unstar a favorite, drop a recent place), `/` search, `1` `2` `3` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close, `Tab` the next panel on the bar |
 
 ## IPC
 

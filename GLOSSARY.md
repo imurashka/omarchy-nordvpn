@@ -12,9 +12,9 @@ _Avoid_: server list.
 
 **Home**: the place of the user's time zone, drawn on the map.
 
-**Favorite**: a target the user starred. Favorites show as tiles above the tabs.
+**Favorite**: a target the user starred. Favorites show as a row of tiles above the tabs.
 
-**Recent**: one of the last targets connected to that is not a favorite. Recents show at the top of the Locations list and can be dropped from it.
+**Recent**: one of the last targets connected to that is not a favorite. Recents show as a second row of tiles under the favorites and can be dropped from it.
 
 **Last target**: the target the power switch connects to: the last one connected to, or the recommended server.
 

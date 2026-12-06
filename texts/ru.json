@@ -30,14 +30,11 @@
   "tooltip.connected": "NordVPN: %1",
 
   "pause.label": "Пауза",
-  "pause.pausedLabel": "На паузе",
   "pause.5m": "5м",
   "pause.15m": "15м",
   "pause.30m": "30м",
   "pause.1h": "1ч",
-  "pause.resume": "Продолжить",
 
-  "header.recent": "Недавние",
   "header.countries": { "one": "%1 страна", "few": "%1 страны", "many": "%1 стран", "other": "%1 страны" },
 
   "tile.connect": "Подключиться: %1 · правый клик убирает",
@@ -61,7 +58,6 @@
   "cities.hide": "Скрыть города",
   "favorite.add": "В избранное",
   "favorite.remove": "Убрать из избранного",
-  "recent.remove": "Убрать из недавних (Delete или Shift+Delete)",
 
   "specialty.help": "Серверы под задачу. Набор зависит от протокола.",
   "group.Dedicated_IP": "Свой адрес для сайтов, которые блокируют общие",

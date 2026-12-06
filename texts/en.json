@@ -30,17 +30,14 @@
   "tooltip.connected": "NordVPN: %1",
 
   "pause.label": "Pause",
-  "pause.pausedLabel": "Paused",
   "pause.5m": "5m",
   "pause.15m": "15m",
   "pause.30m": "30m",
   "pause.1h": "1h",
-  "pause.resume": "Resume",
 
-  "header.recent": "Recent",
   "header.countries": { "one": "%1 country", "other": "%1 countries" },
 
-  "tile.connect": "Connect to %1 · right-click to unpin",
+  "tile.connect": "Connect to %1 · right-click to remove",
   "tile.disconnect": "Disconnect",
 
   "tab.locations": "Locations",
@@ -61,7 +58,6 @@
   "cities.hide": "Hide cities",
   "favorite.add": "Add to favorites",
   "favorite.remove": "Remove from favorites",
-  "recent.remove": "Remove from recent (Delete or Shift+Delete)",
 
   "specialty.help": "Servers for a purpose. Which ones show depends on the protocol.",
   "group.Dedicated_IP": "Your own address, for sites that block shared ones",
