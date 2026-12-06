@@ -26,9 +26,17 @@ Every command runs as an argument list, never through a shell with a value in it
 
 Logic lives in plain JS libraries (`.pragma library`) with no QML in them, so `node --test` runs them; the QML files lay out, bind, run processes and draw. A JS module that needs another imports it with `.import "Catalog.js" as Catalog`, the way Omarchy's notifications plugin does. Text goes through a translator the panel passes in (`tr` in `Panel.qml`, described at the top of `Labels.js`), so the modules never call `strings.t` themselves. All files sit flat in `plugin/`, as in Omarchy's own plugins.
 
+Each block of the panel is a QML file of its own. It gets the `Panel` as `required property var panel` and reads everything through it (`panel.vpn`, `panel.strings`, `panel.metrics`, `panel.rows`); it never reaches outside by an unqualified name. A file name must not match a type in `QtQuick.Controls` or `qs.Ui`: an imported type wins over a file in the folder, so `TabBar.qml` would be ignored.
+
 | File | What it holds |
 |---|---|
-| `plugin/Panel.qml` | The bar icon, the panel's layout, and the wiring: it applies what `Cursor.js` returns, scrolls and focuses |
+| `plugin/Panel.qml` | The bar icon, the page's order, the keys, and the wiring: it applies what `Cursor.js` returns, scrolls and focuses |
+| `plugin/MapCard.qml`, `PlaceRow.qml`, `StatGrid.qml` | The map on its card; the place and the pause chips; the numbers |
+| `plugin/FavoriteGrid.qml`, `FavoriteTile.qml` | The favorites as tiles |
+| `plugin/Tabs.qml` | Locations, Specialty, Settings |
+| `plugin/LocationsView.qml`, `LocationRow.qml` | The Locations tab: the search field and the list |
+| `plugin/SpecialtyView.qml`, `SettingsView.qml`, `Card.qml` | The Specialty and Settings tabs, one card per row |
+| `plugin/ScrollBox.qml`, `ScrollList.qml` | A box and a list that scroll, with their clip off the content's edge |
 | `plugin/Service.qml` | The processes, polling and watchdogs |
 | `plugin/WorldMap.qml` | The map: a dot layer repainted on change, an overlay repainted per frame while the panel is open |
 | `plugin/Cli.js` | What `nordvpn` prints, parsed; the arguments of every change, checked; the poll interval; what a finished action means |

@@ -1,0 +1,22 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import qs.Commons
+import qs.Ui
+
+// A box that scrolls: overflow-y: auto, with margin-inline: -gutter and
+// padding-inline: gutter, so its clip sits off the content's edge (see
+// metrics.gutter). Inside it, content is contentWidth wide.
+Flickable {
+  required property var panel
+  Layout.leftMargin: -panel.metrics.gutter
+  Layout.rightMargin: -panel.metrics.gutter
+  leftMargin: panel.metrics.gutter
+  rightMargin: panel.metrics.gutter
+  contentWidth: width - leftMargin - rightMargin
+  flickableDirection: Flickable.VerticalFlick
+  boundsBehavior: Flickable.StopAtBounds
+  interactive: contentHeight > height
+  clip: true
+  ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+}
