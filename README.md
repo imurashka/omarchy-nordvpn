@@ -1,14 +1,29 @@
 # NordVPN for the Omarchy bar
 
-[![unit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Funit.json)](tests/README.md#ci-and-the-badges)
-[![integration tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fintegration.json)](tests/README.md#ci-and-the-badges)
-[![cases in CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fcloud.json)](tests/README.md#ci-and-the-badges)
-[![JS coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fcoverage.json)](tests/README.md#ci-and-the-badges)
-[![client coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fclient.json)](tests/README.md#ci-and-the-badges)
+[![version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json)](manifest.json)
+[![unit](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Funit.json)](#tested)
+[![integration](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fintegration.json)](#tested)
+[![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fcoverage.json)](#tested)
+[![license](https://img.shields.io/github/license/imurashka/omarchy-nordvpn)](LICENSE)
+
+![The panel on the Specialty tab through Double VPN, connected to Warsaw, and in Arabic](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png)
+
+<sub>Rendered offscreen by CI from the latest `main`, with a stand-in for `nordvpn`.</sub>
 
 A bar widget and keyboard-driven panel for the official NordVPN client on Omarchy. The client (`nordvpnd`, driven through the `nordvpn` CLI) does the work: it picks the least loaded server in a country, reconnects, and enforces Kill Switch. The plugin shows its state and gives it commands.
 
 This is an unofficial plugin. It is not made, endorsed or supported by Nord Security; NordVPN is their trademark.
+
+## Tested
+
+Every change to `main` builds the whole panel in a clean Arch Linux container and drives it like a person would, against a stand-in for `nordvpn` 6.1.1 that answers, connects, pauses and fails the way the real client does. The numbers are from the last run.
+
+![Unit tests, integration tests and code coverage of the last run on main](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/stats.png)
+
+- **Unit tests** check the logic in node: what `nordvpn` prints, the server catalog, the lists, the keyboard cursor, the labels, the map. **Code coverage** is the share of its lines they run. They also run on every pull request.
+- **Integration tests** open the real panel in Omarchy's own shell, offscreen, and press keys and click: every state of the client, every button, key, tab, setting, bar click and IPC call, in left-to-right and right-to-left languages.
+
+How it works: [tests/README.md](tests/README.md).
 
 ## Install
 

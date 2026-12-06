@@ -8,8 +8,7 @@
 #   fake-nordvpn.sh <nordvpn arguments...>          what `nordvpn` does
 #
 # The state lives in $FAKE_NORDVPN_DIR/state, a file of shell variables;
-# every call is added to $FAKE_NORDVPN_DIR/calls, one line each, and to
-# $FAKE_NORDVPN_LOG when set, which no case clears (the client coverage).
+# every call is added to $FAKE_NORDVPN_DIR/calls, one line each.
 # Presets: connected (Warsaw, Poland #282), double (Double VPN, United
 # Kingdom to Netherlands #10), off, connecting, paused, signed-out,
 # daemon-down, no-access, blocked (off with Kill Switch on).
@@ -108,7 +107,7 @@ connect() {
   local before name=${found%%|*}
   before=$(cat "$state_file")
   # SIGINT cancels, as the CLI does: the state goes back to what it was.
-  trap 'printf "%s\n" "$before" >"$state_file"; [[ -n ${FAKE_NORDVPN_LOG:-} ]] && echo "nordvpn connect: SIGINT" >>"$FAKE_NORDVPN_LOG"; echo "Connection to $name canceled."; exit 0' INT
+  trap 'printf "%s\n" "$before" >"$state_file"; echo "Connection to $name canceled."; exit 0' INT
   STATUS=connecting PAUSE_END=0
   save
   echo "Connecting to $name"
@@ -209,7 +208,6 @@ if [[ $1 == init ]]; then
 fi
 
 echo "nordvpn $*" >>"$dir/calls"
-[[ -n ${FAKE_NORDVPN_LOG:-} ]] && echo "nordvpn $*" >>"$FAKE_NORDVPN_LOG"
 # What started this call, so a case can tell an argument list from a shell line.
 cat "/proc/$PPID/comm" >>"$dir/parents" 2>/dev/null
 load

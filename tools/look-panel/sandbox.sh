@@ -35,7 +35,7 @@ sandbox() {
   export FAKE_NORDVPN_DIR="$work/fake"
   printf '#!/bin/bash\nexec bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
   # The terminal the setup and sign-in cards open: logged, never opened.
-  printf '#!/bin/bash\necho "terminal $*" >>%q\n[[ -n ${FAKE_NORDVPN_LOG:-} ]] && echo "terminal $*" >>"$FAKE_NORDVPN_LOG"\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
+  printf '#!/bin/bash\necho "terminal $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
   # curl: the catalog from the copy below, the load of the server asked for
   # ($work/fake/load holds it, or "fail"), and every call logged.
   cat >"$work/bin/curl" <<EOF
@@ -87,7 +87,7 @@ EOF
   cp "$repo/tools/look-panel/countries.json" "$work/catalog.json"
 
   local scale
-  scale=$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)
+  scale=${SANDBOX_SCALE:-$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)}
   [[ $scale =~ ^[0-9.]+$ ]] || scale=1
   sandbox_scale=$scale
   sandbox_env=(PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" XDG_CACHE_HOME="$work/cache" FAKE_NORDVPN_DIR="$work/fake"
