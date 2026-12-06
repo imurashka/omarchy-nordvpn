@@ -351,7 +351,8 @@ Panel {
     if (searchField && searchField.text !== query) searchField.text = query
     locIndex = Math.max(0, Rows.firstSelectable(rows))
     area = "content"
-    cursorActive = searching
+    // query, not searching: that binding may not have caught up yet here.
+    cursorActive = query.trim() !== ""
     if (locationList) locationList.positionViewAtBeginning()
   }
   // After the page changes under the cursor. While the panel is being built,
@@ -484,7 +485,9 @@ Panel {
         foreground: root.foreground
         fontFamily: root.fontFamily
         onOpenedChanged: {
-          selectedIndex = 1
+          // Cancel first, unlike the shell's other confirm dialogs: Enter on
+          // Account, then Enter again, must never sign out and drop the VPN.
+          selectedIndex = 0
           if (opened) forceActiveFocus()
           else keyCatcher.forceActiveFocus()
         }
