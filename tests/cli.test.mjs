@@ -11,7 +11,6 @@ test("parses a connected status", () => {
   assert.equal(s.state, "connected")
   assert.equal(s.country, "Germany")
   assert.equal(s.city, "Frankfurt")
-  assert.equal(s.hostname, "de1234.nordvpn.com")
   assert.equal(s.received, "1.25 MiB")
   assert.equal(s.sent, "312.40 KiB")
   assert.equal(s.uptime, 3903)

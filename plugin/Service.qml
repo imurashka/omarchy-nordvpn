@@ -360,11 +360,13 @@ Item {
     }
   }
 
-  // Downloads the catalog into the cache; the WatchedFile above picks it up.
-  // HTTPS only, 20 seconds, 2 MB at most, replaced in one rename.
+  // Downloads the catalog into the cache, unless the cache is under a day old
+  // (its mtime, so a shell restart does not download it again); the
+  // WatchedFile above picks it up. HTTPS only, 20 seconds, 2 MB at most,
+  // replaced in one rename.
   Process {
     id: catalogProcess
-    command: ["sh", "-c", "mkdir -p \"$1\" && curl -sfL --proto =https --max-time 20 --max-filesize 2000000 -o \"$2.part\" \"$3\" && mv \"$2.part\" \"$2\"", "sh", root.cacheDir, root.cachePath, root.catalogUrl]
+    command: ["sh", "-c", "mkdir -p \"$1\" && { [ -n \"$(find \"$2\" -mmin -1440 2>/dev/null)\" ] || { curl -sfL --proto =https --max-time 20 --max-filesize 2000000 -o \"$2.part\" \"$3\" && mv \"$2.part\" \"$2\"; }; }", "sh", root.cacheDir, root.cachePath, root.catalogUrl]
     onExited: function(exitCode) {
       root.catalogLoading = false
       if (exitCode === 0) cacheFile.reread()

@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import qs.Commons
-import qs.Ui
 
 // A box that scrolls: overflow-y: auto, with margin-inline: -gutter and
 // padding-inline: gutter, so its clip sits off the content's edge (see

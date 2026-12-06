@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
@@ -66,7 +65,6 @@ Panel {
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property color label: Qt.darker(foreground, 1.5)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color hoverFill: bar ? Style.hoverFillFor(bar.foreground, Commons.Color.accent) : "transparent"
   readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
 
   readonly property var favorites: arrayOf(setting("favorites", []))
@@ -79,8 +77,8 @@ Panel {
   readonly property var favTiles: Rows.favoriteRows(vpn.catalog, favorites)
   readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
   readonly property int favColumns: 4
-  readonly property var settingIds: ["killswitch", "autoconnect", "lan-discovery", "protection", "post-quantum", "notify", "tray", "protocol", "account"]
-  readonly property var toggleIds: ["killswitch", "autoconnect", "lan-discovery", "protection", "post-quantum", "notify", "tray"]
+  readonly property var toggleIds: Object.keys(Cli.OPTIONS)
+  readonly property var settingIds: toggleIds.concat(["protocol", "account"])
   readonly property var protocols: Labels.protocols(tr)
   readonly property var pauseOptions: Labels.pauseOptions(vpn.paused, tr)
   readonly property var tabOptions: Labels.tabs(tr)

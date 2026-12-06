@@ -66,15 +66,6 @@ function parseClock(text) {
   return total
 }
 
-function formatClock(seconds) {
-  var s = Math.max(0, Math.floor(seconds))
-  var h = Math.floor(s / 3600)
-  var m = Math.floor((s % 3600) / 60)
-  var sec = s % 60
-  function two(n) { return n < 10 ? "0" + n : String(n) }
-  return h > 0 ? h + ":" + two(m) + ":" + two(sec) : m + ":" + two(sec)
-}
-
 function parseStatus(text) {
   var kv = parseKeyValues(text)
   var raw = String(kv["Status"] || "").toLowerCase()
@@ -88,13 +79,10 @@ function parseStatus(text) {
     known: raw !== "",
     state: state,
     server: clean(kv["Server"] || "", MAX_NAME),
-    hostname: clean(kv["Hostname"] || "", MAX_NAME),
     ip: clean(kv["IP"] || "", 64),
     country: clean(kv["Country"] || "", MAX_NAME),
     city: clean(kv["City"] || "", MAX_NAME),
     group: clean(kv["Group"] || "", MAX_NAME),
-    protocol: clean(kv["Protocol"] || kv["Current technology"] || "", 40),
-    postQuantum: isEnabled(kv["Post-quantum VPN"]),
     received: tm ? clean(tm[1], 30) : "",
     sent: tm ? clean(tm[2], 30) : "",
     uptime: kv["Uptime"] !== undefined ? parseUptime(kv["Uptime"]) : -1,
@@ -116,8 +104,7 @@ function parseSettings(text) {
     protection: isEnabled(kv["Real-time protection"] || kv["Threat Protection Lite"]),
     postQuantum: isEnabled(kv["Post-quantum VPN"]),
     notify: isEnabled(kv["Notify"]),
-    tray: isEnabled(kv["Tray"]),
-    meshnet: isEnabled(kv["Meshnet"])
+    tray: isEnabled(kv["Tray"])
   }
 }
 
@@ -187,7 +174,7 @@ var OPTIONS = {
   "tray": "tray"
 }
 var PROTOCOLS = ["nordlynx", "openvpn_udp", "openvpn_tcp", "nordwhisper"]
-var PAUSES = ["5m", "15m", "30m", "1h", "24h"]
+var PAUSES = ["5m", "15m", "30m", "1h"]
 
 function optionOn(settings, name) {
   var field = OPTIONS.hasOwnProperty(name) ? OPTIONS[name] : ""

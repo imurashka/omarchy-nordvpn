@@ -15,6 +15,13 @@ test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill("%1 and %3", ["a"]), "a and %3")
 })
 
+test("clock: in the user's digits", () => {
+  assert.equal(Labels.clock(245, tr), "4:05")
+  assert.equal(Labels.clock(3723, tr), "1:02:03")
+  const arabic = { ...tr, num: n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) }
+  assert.equal(Labels.clock(245, arabic), "٤:٠٥")
+})
+
 test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn("", { installed: false }), tr), "state.notInstalled")
   assert.equal(Labels.stateText(vpn("", { loggedIn: false }), tr), "state.signedOut")
@@ -40,7 +47,7 @@ test("the place: the connection, the target on the way, or the next one", () => 
 
 test("the numbers while connected, the switches while not", () => {
   const on = Labels.stats(vpn(connectedText, { serverLoad: 42 }), tr)
-  assert.deepEqual(on.map(s => s.value), ["1:05:03", "1.25 MiB", "312.40 KiB", "42%"])
+  assert.deepEqual(on.map(s => s.value), ["1:05:03", "1.25 MiB", "312.40 KiB", "stat.loadValue|42"])
   assert.equal(on[3].meter, 0.42)
   assert.equal(Labels.stats(vpn(connectedText), tr)[3].meter, -1)
   const off = Labels.stats(vpn("", { vpnSettings: Cli.parseSettings("Protocol: NordLynx\nKill Switch: enabled\n") }), tr)

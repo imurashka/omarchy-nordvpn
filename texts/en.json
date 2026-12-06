@@ -15,6 +15,7 @@
   "stat.down": "Down",
   "stat.up": "Up",
   "stat.load": "Load",
+  "stat.loadValue": "%1%",
   "stat.protection": "Threat",
   "stat.killswitch": "Kill Switch",
   "stat.autoconnect": "Auto",
