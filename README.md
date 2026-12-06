@@ -26,7 +26,7 @@ Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plug
 
 ## What it shows
 
-- **Bar icon:** a shield for connected, off, connecting, paused, or Kill Switch blocking the internet (in the urgent color), with the country code beside it while connected. Left click opens the panel, right click turns the VPN on or off, middle click refreshes.
+- **Bar icon:** a shield for connected, off, connecting, paused, or Kill Switch blocking the internet (in the urgent color). Left click opens the panel, right click turns the VPN on or off, middle click refreshes.
 - **Hero:** state, protocol, and the on/off switch. The switch connects to the last place used, or the fastest server.
 - **World map:** land as dots, home as a white dot, the server as an accent dot that pulses, and an arc between them that a packet runs along. While connecting, the arc grows toward the server. Favorites show as rings. Home comes from the system time zone (`Europe/Warsaw`, or the old `Poland`), matched against Nord's city list; without a match the map shows the server alone.
 - **Place:** the flag, the city, the country, the server number and its IP; pause for 5, 15 or 30 minutes or an hour, or resume.
