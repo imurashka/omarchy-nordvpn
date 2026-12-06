@@ -13,7 +13,7 @@
     "description": "Connect, switch country or city, pause, and change NordVPN settings.",
     "category": "Network",
     "allowMultiple": false,
-    "defaultSection": "right",
+    "defaultSection": "centerEnd",
     "defaults": {
       "refreshIntervalSec": 10
     },
