@@ -28,11 +28,32 @@ var cases = [
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
     t.eq(bad, [], "lines")
   } },
-  { id: "SET-03", state: "off", title: "Kill Switch on", run: function(t) {
+  { id: "SET-03", state: "off", title: "Kill Switch on: the switch follows the settings read again, the line shows for 3.5 s", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch")
     t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Kill Switch").checked }, 3000), "switch did not follow")
-    t.check(t.shows("Kill Switch has been successfully set to 'enabled'."), "no line")
+    var calls = t.calls()
+    t.check(calls.indexOf("nordvpn settings", calls.indexOf("nordvpn set killswitch on")) !== -1, "settings not read again " + calls)
+    var line = "Kill Switch has been successfully set to 'enabled'."
+    t.check(t.shows(line), "no line")
+    t.wait(2000)
+    t.check(t.shows(line), "line gone before 3.5 s")
+    t.check(t.until(function() { return !t.shows(line) }, 3000), "line still there after 5 s")
+  } },
+  { id: "SET-04", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on, disconnect: the head, the icon and the map turn urgent", run: function(t) {
+    t.click(t.button("Disconnect")); C.state(t, "disconnected")
+    t.check(t.until(function() { return C.hero(t) === "Kill Switch is blocking the internet" }, 3000), "head " + C.hero(t))
+    var icon = t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined })
+    t.eq(icon ? [icon.text, icon.active] : [], ["\u{F0ECC}", true], "icon glyph, urgent")
+    var map = t.find(function(i) { return i.serverPoint !== undefined })
+    t.check(map && C.sameColor(map.accent, t.panel.urgent), "map accent not urgent")
+  } },
+  { id: "SET-05", state: "blocked", title: "Blocked, then connect: nothing urgent, the connected shield", run: function(t) {
+    t.key(Qt.Key_Return); C.state(t, "connected")
+    var icon = t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined })
+    t.eq(icon ? [icon.text, icon.active, t.vpn.blocked] : [], ["\u{F099D}", false, false], "icon glyph, urgent, blocked")
+    var map = t.find(function(i) { return i.serverPoint !== undefined })
+    t.check(map && C.sameColor(map.accent, t.panel.accent), "map accent not the normal one")
   } },
   { id: "SET-06", state: "off", title: "LAN, Threat Protection, Notifications, Tray; a stale LAN switch shows no failure", run: function(t) {
     open(t); t.clearCalls()
@@ -49,17 +70,26 @@ var cases = [
     click(t, "LAN discovery"); t.until(function() { return t.vpn.action === "" }, 3000); t.wait(300)
     t.eq(t.vpn.lastError, "", "a failure shows")
   } },
+  { id: "SET-08", state: "connected", title: "Threat Protection on while connected", run: function(t) {
+    open(t); t.clearCalls(); click(t, "Threat Protection")
+    t.check(C.called(t, "nordvpn set protection on"), "calls " + t.calls())
+    t.check(t.until(function() { return toggle(t, "Threat Protection").checked && t.vpn.vpnSettings.protection }, 3000), "switch")
+    t.eq(t.vpn.connectionState, "connected", "state")
+  } },
   { id: "SET-09", state: "off", title: "Post-quantum on", run: function(t) {
     open(t); t.clearCalls(); click(t, "Post-quantum encryption")
     t.check(C.called(t, "nordvpn set post-quantum on"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Post-quantum encryption").checked }, 3000), "switch")
   } },
-  { id: "SET-10", state: "off", vars: ["PROTOCOL=openvpn_udp"], title: "Post-quantum on OpenVPN UDP: off, and the client's error", run: function(t) {
+  { id: "SET-10", state: "off", vars: ["PROTOCOL=openvpn_udp", "PQ=enabled"], title: "Post-quantum on OpenVPN UDP or NordWhisper: off, and the client's error", run: function(t) {
     open(t)
     t.eq(toggle(t, "Post-quantum encryption").checked, false, "switch")
     click(t, "Post-quantum encryption")
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
     t.check(t.shows("Post-quantum encryption is not compatible with OpenVPN UDP. Switch to NordLynx to use this encryption."), "error " + t.vpn.lastError)
+    t.setVar("PROTOCOL=nordwhisper"); t.vpn.refreshDetails()
+    t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000)
+    t.eq(toggle(t, "Post-quantum encryption").checked, false, "switch on NordWhisper")
   } },
   { id: "SET-11", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set: urgent line, switch as the client has it", run: function(t) {
     open(t); click(t, "Kill Switch")
@@ -78,7 +108,6 @@ var cases = [
     open(t); t.clearCalls(); click(t, "Kill Switch"); click(t, "Notifications"); t.wait(800)
     t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn set ") === 0 }), ["nordvpn set killswitch on"], "sets")
   } },
-  { id: "SET-14", blocked: "a known limit of the first second after the shell starts, not a behaviour to keep" },
 
   // Auto-connect
   { id: "SET-20", state: "off", settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, title: "Off: the line names the last place", run: function(t) {
@@ -130,6 +159,16 @@ var cases = [
     t.check(C.called(t, "nordvpn groups"), "groups not read again")
     t.check(t.shows("TCP") && t.find(function(i) { return i.options !== undefined && i.value === "openvpn_tcp" }), "selected or title")
   } },
+  { id: "SET-32", state: "connected", title: "Connected, switch the protocol: the reconnect line, the head stays, Reconnect applies it", run: function(t) {
+    open(t); t.clearCalls(); show(t, 7)
+    t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
+    t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
+    t.check(t.until(function() { return t.shows("You're connected to the VPN. Please reconnect to apply the setting.") }, 3000), "no reconnect line: " + t.vpn.actionStatus)
+    t.eq([t.vpn.connectionState, C.hero(t)], ["connected", "🇵🇱 Warsaw, Poland · " + C.LTR("#282")], "state, head")
+    t.clearCalls(); t.click(t.button("Reconnect"))
+    t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
+    t.check(C.state(t, "connected"), "not connected again")
+  } },
   { id: "SET-33", state: "off", title: "Click the protocol in use", run: function(t) {
     open(t); show(t, 7)
     t.click(t.find(function(i) { return i.text === "NordLynx" && i.visible && i.width > 0 && i.lineCount !== undefined }))
@@ -146,6 +185,9 @@ var cases = [
   { id: "SET-41", state: "off", vars: ["SUBSCRIPTION="], title: "No subscription line", run: function(t) {
     open(t); t.check(t.shows("Subscription unknown"), "text")
   } },
+  { id: "SET-42", state: "off", vars: ["SUBSCRIPTION=Inactive"], title: "An expired subscription", run: function(t) {
+    open(t); show(t, 8); t.check(t.shows("Subscription: Inactive"), "text " + t.vpn.subscription)
+  } },
   { id: "SET-43", state: "off", title: "Sign out asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, 8); t.click(t.button("Sign out"))
     t.check(t.panel.confirmingSignOut && C.notCalled(t, "terminal"), "no dialog, or it ran")
@@ -155,36 +197,7 @@ var cases = [
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "SET-03", p: 1, bar: "Click Kill Switch (off)",
-    expected: "Runs `nordvpn set killswitch on`; the switch turns on after the settings are read again; the line the CLI prints shows for 3.5 s" },
-  { id: "SET-04", p: 1, bar: "Kill Switch on; disconnect",
-    expected: "The head says `Kill Switch is blocking the internet`, the bar icon is urgent, the map's accent turns urgent; a web page does not load" },
-  { id: "SET-05", p: 1, bar: "SET-04, then connect",
-    expected: "The tunnel comes up; nothing is blocked; the icon is the connected shield" },
-  { id: "SET-06", p: 2, bar: "Click LAN discovery, Threat Protection, Notifications, Tray icon in turn",
-    expected: "Each runs `nordvpn set lan-discovery`, `protection`, `notify`, `tray` with `on` or `off`, the opposite of what it shows; each switch follows. `set lan-discovery` to the value it already has exits 1 (`LAN discovery is already set to ...`): the panel must not show that as a failure" },
-  { id: "SET-07", p: 2, bar: "Tray icon on",
-    expected: "NordVPN's own icon shows in the tray; off hides it" },
-  { id: "SET-08", p: 2, bar: "Threat Protection on while connected",
-    expected: "`nordvpn settings` prints it enabled; the switch is on" },
-  { id: "SET-09", p: 1, bar: "Protocol NordLynx; click Post-quantum encryption",
-    expected: "Runs `nordvpn set post-quantum on`; the switch turns on" },
-  { id: "SET-10", p: 2, bar: "Protocol OpenVPN UDP or NordWhisper",
-    expected: "`nordvpn settings` prints no `Post-quantum VPN` line, so the switch shows off; clicking it shows `Post-quantum encryption is not compatible with OpenVPN UDP. Switch to NordLynx to use this encryption.` in the message line" },
-  { id: "SET-21", p: 1, bar: "SET-20; click Auto-connect",
-    expected: "Runs `nordvpn set autoconnect on pl`; the line says `At startup, to Poland`. The release client prints only `Auto-connect: enabled` in `nordvpn settings`, never the target, so the line must not claim `the fastest server` when it cannot know" },
-  { id: "SET-22", p: 2, bar: "Last place used New York; turn Auto-connect on",
-    expected: "Runs `nordvpn set autoconnect on United_States New_York`; the line says New York, United States" },
-  { id: "SET-23", p: 2, bar: "Last place used Double VPN; turn Auto-connect on",
-    expected: "Runs `nordvpn set autoconnect on Double_VPN`, or what the client takes for a group; the line names Double VPN" },
-  { id: "SET-25", p: 1, bar: "Auto-connect on; click it",
-    expected: "Runs `nordvpn set autoconnect off`; the line goes back to `Off · turning it on picks …`" },
   { id: "SET-26", p: 1, bar: "Auto-connect on to Poland; reboot",
-    expected: "The client connects to Poland at startup; the bar icon shows it" },
-  { id: "SET-31", p: 1, bar: "Click `TCP`",
-    expected: "Runs `nordvpn set protocol openvpn_tcp`; the selected button and the protocol beside the title follow; the groups are read again" },
-  { id: "SET-32", p: 1, bar: "Connected; switch the protocol",
-    expected: "The client keeps the tunnel on the old protocol and prints `You are connected to the VPN. Please reconnect to apply the setting.`; the panel shows that line and the head stays true to `nordvpn status`; `Reconnect` applies it" },
-  { id: "SET-42", p: 2, bar: "An expired subscription",
-    expected: "`Subscription: Inactive`" }
+    why: "it needs a reboot and the real client's daemon connecting at startup",
+    expected: "The client connects to Poland at startup; the bar icon shows it" }
 ]
