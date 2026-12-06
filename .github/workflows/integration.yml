@@ -1,0 +1,60 @@
+name: integration
+
+# The integration cases of tests/integration/ and the README's badges, on
+# every push to main. Not on PRs and not a required check: a run takes a few
+# minutes. A push that lands while a run is going cancels it, so the badges
+# always speak for the latest main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: integration-main
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Omarchy's shell, quickshell and QtTest
+        run: tools/ci/arch-setup.sh
+      - name: Unit tests and JS coverage
+        run: node --test --experimental-test-coverage --test-coverage-include='plugin/*.js' --test-reporter=tap tests/ | tee unit.tap
+      - name: Integration cases
+        run: CASES_CLIENT_LOG="$PWD/client.log" tests/integration/run.sh 2>&1 | tee integration.txt
+      - name: Badges
+        if: ${{ !cancelled() }}
+        run: touch unit.tap integration.txt client.log && node tools/ci/badges.mjs unit.tap integration.txt client.log badges
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: badges
+          path: badges/
+
+  # The badges go to the branch `badges`, which the README reads through shields.io.
+  badges:
+    needs: integration
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: badges
+          path: badges
+      - name: Push to the badges branch
+        working-directory: badges
+        run: |
+          git init -q -b badges
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "badges for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" badges

@@ -11,7 +11,7 @@
 #   $work/bin                  nordvpn (tools/fake-nordvpn.sh), and stand-ins for
 #                              the floating terminal, curl and hyprctl
 #   $work/fake                 the fake's state and the calls every command logs
-#   $work/cache                the server catalog copied from the user's cache
+#   $work/cache                the server catalog (countries.json beside this file)
 #   sandbox_env                the environment quickshell runs with (an array)
 
 sandbox() {
@@ -35,7 +35,7 @@ sandbox() {
   export FAKE_NORDVPN_DIR="$work/fake"
   printf '#!/bin/bash\nexec bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
   # The terminal the setup and sign-in cards open: logged, never opened.
-  printf '#!/bin/bash\necho "terminal $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
+  printf '#!/bin/bash\necho "terminal $*" >>%q\n[[ -n ${FAKE_NORDVPN_LOG:-} ]] && echo "terminal $*" >>"$FAKE_NORDVPN_LOG"\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
   # curl: the catalog from the copy below, the load of the server asked for
   # ($work/fake/load holds it, or "fail"), and every call logged.
   cat >"$work/bin/curl" <<EOF
@@ -79,18 +79,15 @@ EOF
   done
   unset IFS
 
-  # The server catalog from the cache, copied fresh so the panel does not
-  # download it again; without one the panel falls back to `nordvpn countries`.
-  local catalog="${XDG_CACHE_HOME:-$HOME/.cache}/imurashka.nordvpn/countries.json"
-  if [[ -f $catalog ]]; then
-    cp "$catalog" "$work/cache/imurashka.nordvpn/"
-    cp "$catalog" "$work/catalog.json"
-  fi
+  # The server catalog: a copy of the API's answer kept beside this file, so
+  # every machine and CI show the same places, and the panel finds it cached.
+  cp "$repo/tools/look-panel/countries.json" "$work/cache/imurashka.nordvpn/"
+  cp "$repo/tools/look-panel/countries.json" "$work/catalog.json"
 
   local scale
   scale=$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)
   [[ $scale =~ ^[0-9.]+$ ]] || scale=1
   sandbox_scale=$scale
-  sandbox_env=(PATH="$work/bin:$work/sys" XDG_CACHE_HOME="$work/cache" FAKE_NORDVPN_DIR="$work/fake"
+  sandbox_env=(PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" XDG_CACHE_HOME="$work/cache" FAKE_NORDVPN_DIR="$work/fake"
     QS_DISABLE_CRASH_HANDLER=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= QT_SCALE_FACTOR="$scale")
 }

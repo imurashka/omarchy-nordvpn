@@ -1,0 +1,30 @@
+# The `nordvpn` commands the plugin can run, for the client coverage badge
+# (tests/README.md): a name, a tab, then a regular expression over the lines
+# the fake logs (`nordvpn <arguments>`, `terminal nordvpn <arguments>`, and
+# `nordvpn connect: SIGINT` when the panel cancels a connect).
+# A command the plugin gains or loses changes this list in the same PR.
+status	^nordvpn status$
+settings	^nordvpn settings$
+account	^nordvpn account$
+groups	^nordvpn groups$
+countries	^nordvpn countries$
+connect: the fastest server	^nordvpn connect$
+connect: a country	^nordvpn connect (?!(Double_VPN|Onion_Over_VPN|Standard_VPN_Servers|Dedicated_IP|Dedicated_Server|Obfuscated)$)\S+$
+connect: a city	^nordvpn connect \S+ \S+$
+connect: a group	^nordvpn connect (Double_VPN|Onion_Over_VPN|Standard_VPN_Servers|Dedicated_IP|Dedicated_Server|Obfuscated)$
+cancel a connect	^nordvpn connect: SIGINT$
+disconnect	^nordvpn disconnect$
+pause 5m	^nordvpn pause 5m$
+pause 15m	^nordvpn pause 15m$
+pause 30m	^nordvpn pause 30m$
+pause 1h	^nordvpn pause 1h$
+set killswitch	^nordvpn set killswitch (on|off)$
+set autoconnect	^nordvpn set autoconnect (on|off)
+set lan-discovery	^nordvpn set lan-discovery (on|off)$
+set protection	^nordvpn set protection (on|off)$
+set post-quantum	^nordvpn set post-quantum (on|off)$
+set notify	^nordvpn set notify (on|off)$
+set tray	^nordvpn set tray (on|off)$
+set protocol	^nordvpn set protocol (nordlynx|openvpn_udp|openvpn_tcp|nordwhisper)$
+login	^terminal nordvpn login$
+logout	^terminal nordvpn logout$

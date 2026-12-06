@@ -4,8 +4,8 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `plugin/*.js` modules in node, one test file per module, and [unit/cases.test.mjs](unit/cases.test.mjs): the regression cases that need no panel, by ID | `node --test tests/`. CI runs it on every PR |
-| [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, and `tests/integration/run.sh --bar` for the list done by hand |
+| [unit/](unit/) | The `plugin/*.js` modules in node, one test file per module, and [unit/cases.test.mjs](unit/cases.test.mjs): the regression cases that need no panel, by ID | `node --test tests/`. CI runs it on every PR and on `main` |
+| [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, which CI runs on every push to `main`, and `tests/integration/run.sh --bar` for the list done by hand |
 
 ## A regression case
 
@@ -33,7 +33,26 @@ Unless a case says otherwise, it starts with the panel just opened, English, Nor
 
 ## The sandbox
 
-`tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn` and stand-ins for the floating terminal, `curl` and `hyprctl`; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in six sandboxes at once (`CASES_JOBS`); a full run takes under two minutes. It is not in CI: it needs quickshell and the Omarchy shell.
+`tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, and the server catalog [tools/look-panel/countries.json](../tools/look-panel/countries.json), a saved answer of the NordVPN API; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in six sandboxes at once (`CASES_JOBS`); a full run takes under two minutes.
+
+## CI and the badges
+
+| Workflow | When | What |
+|---|---|---|
+| [tests.yml](../.github/workflows/tests.yml), check `test` | every PR, required for a merge | `node tools/check.mjs` and `node --test tests/` |
+| [integration.yml](../.github/workflows/integration.yml) | every push to `main`; a push during a run cancels it and starts again | the unit tests with coverage and `tests/integration/run.sh`, in an `archlinux` container set up by [tools/ci/arch-setup.sh](../tools/ci/arch-setup.sh); then the badges |
+
+`podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c 'tools/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
+
+The integration workflow writes the README's badges with [tools/ci/badges.mjs](../tools/ci/badges.mjs) to the branch `badges`, and shields.io reads them from there:
+
+| Badge | Counted as |
+|---|---|
+| unit tests | the tests of `node --test tests/` that pass, of all |
+| integration tests | the cases of `run.sh` that pass, of all that ran |
+| cases in CI | the case IDs with a script or a test in [unit/cases.test.mjs](unit/cases.test.mjs), of all case IDs, the ones only in the real bar included; 100% is the goal |
+| JS coverage | the line coverage of `plugin/*.js` by the unit tests (`--experimental-test-coverage`); QML is not measured |
+| client coverage | the commands of [integration/client.txt](integration/client.txt) the run made the fake log, of all the plugin can run; the job's log names the ones never run |
 
 ## A run
 

@@ -213,9 +213,9 @@ var cases = [
     C.setView(t, "locations")
     C.clickRow(t, "Germany")
     t.check(C.called(t, "nordvpn connect de"), "calls " + t.calls())
-    C.state(t, "connected")
-    t.check(C.hero(t).indexOf("Germany") !== -1, "head " + C.hero(t))
-    t.eq(t.settings.recent[0], "c:DE", "first recent")
+    // The panel is connected before the switch too, so wait for Germany, not for the state.
+    t.check(t.until(function() { return t.vpn.connectionState === "connected" && C.hero(t).indexOf("Germany") !== -1 }, 6000), "head " + C.hero(t))
+    t.check(t.until(function() { return t.settings.recent[0] === "c:DE" }, 2000), "first recent " + t.settings.recent[0])
   } },
   { id: "ACT-41", state: "off", vars: ["CONNECT_SECONDS=3"], title: "A click on Sweden while Germany connects", run: function(t) {
     C.clickRow(t, "Germany")
