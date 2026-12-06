@@ -8,7 +8,6 @@ import qs.Ui
 import "Catalog.js" as Catalog
 import "Cli.js" as Cli
 import "Cursor.js" as Cursor
-import "Geo.js" as Geo
 import "Labels.js" as Labels
 import "Rows.js" as Rows
 
@@ -18,7 +17,13 @@ import "Rows.js" as Rows
 Panel {
   id: root
 
-  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: translations; directory: Qt.resolvedUrl("i18n") }
+
+  // What the view files (LocationsView.qml and the rest) read through their
+  // `panel` property.
+  property alias strings: translations
+  property alias vpn: service
+  property alias metrics: layoutMetrics
 
   // The translator the JS modules take (see Labels.js). Each call reads
   // `strings` inside the binding that makes it, so a language switch
@@ -209,6 +214,9 @@ Panel {
 
   function favoriteCursor() { toggleFavorite(Cursor.favoriteKey(cursorState(), cursorPage())) }
 
+  // Up, Down or Enter (dy 0) in the search field.
+  function searchStep(dy) { applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy)) }
+
   // x, Delete or Shift+Delete on a Recent row.
   function forgetCursor() { forgetRecent(Cursor.recentKey(cursorState(), cursorPage())) }
 
@@ -280,7 +288,7 @@ Panel {
   onFavTilesChanged: fitCursor()
 
   Service {
-    id: vpn
+    id: service
     settings: root.settings
     panelOpen: root.opened
     onConnectedTarget: function(key, ok) {
@@ -332,7 +340,7 @@ Panel {
   // properties on a stylesheet's :root. Values come from the shell's own
   // spacing scale, so a theme that changes it changes this panel too.
   QtObject {
-    id: metrics
+    id: layoutMetrics
     readonly property int section: Style.spacing.xxl     // between the page's blocks
     readonly property int group: Style.spacing.lg        // between the items of a block: tiles, tabs, stat columns
     readonly property int row: Style.spacing.sm          // between the rows of a list
@@ -346,8 +354,9 @@ Panel {
     readonly property int gutter: 2
   }
 
-  // The panel. Every block is a component below, and the page lists them in
-  // order, like the sections of an HTML page:
+  // The panel. Every block is a file of its own (or a component at the end
+  // of this one), and the page lists them in order, like the sections of an
+  // HTML page. Each file gets this Panel as `panel`:
   //
   //   page
   //     hero          the state and the power switch
@@ -357,7 +366,7 @@ Panel {
   //     message       an error or what is going on
   //     sign-in       a tile while signed out
   //     FavoriteGrid  favorites as tiles
-  //     TabBar        Locations, Specialty, Settings
+  //     Tabs          Locations, Specialty, Settings
   //     the tab       LocationsView, SpecialtyView or SettingsView
   //     KeyHints      the keys of the tab
   KeyboardPanel {
@@ -397,6 +406,7 @@ Panel {
 
       // The whole page scrolls on a short screen; on a tall one it fits.
       ScrollBox {
+        panel: root
         id: pageScroll
         anchors.fill: parent
         anchors.leftMargin: -metrics.gutter
@@ -455,9 +465,9 @@ Panel {
             }
           }
 
-          MapCard { Layout.fillWidth: true; visible: vpn.installed }
-          PlaceRow { Layout.fillWidth: true; visible: root.ready }
-          StatGrid { Layout.fillWidth: true; visible: root.ready }
+          MapCard { panel: root; Layout.fillWidth: true; visible: vpn.installed }
+          PlaceRow { panel: root; Layout.fillWidth: true; visible: root.ready }
+          StatGrid { panel: root; Layout.fillWidth: true; visible: root.ready }
 
           Text {
             Layout.fillWidth: true
@@ -496,602 +506,18 @@ Panel {
           }
 
           PanelSeparator { Layout.fillWidth: true; visible: favoriteGrid.visible; foreground: root.foreground }
-          FavoriteGrid { id: favoriteGrid; Layout.fillWidth: true; visible: root.ready && root.favTiles.length > 0 }
+          FavoriteGrid { panel: root; id: favoriteGrid; Layout.fillWidth: true; visible: root.ready && root.favTiles.length > 0 }
 
           PanelSeparator { Layout.fillWidth: true; visible: root.ready; foreground: root.foreground }
-          TabBar { Layout.fillWidth: true; visible: root.ready }
+          Tabs { panel: root; Layout.fillWidth: true; visible: root.ready }
 
           // The tabs are one height, so the panel keeps its size from tab to tab.
-          LocationsView { id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "locations" }
-          SpecialtyView { id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "specialty" }
-          SettingsView { id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "settings" }
+          LocationsView { panel: root; id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "locations" }
+          SpecialtyView { panel: root; id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "specialty" }
+          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && root.view === "settings" }
 
           KeyHints { Layout.fillWidth: true; visible: root.ready }
         }
-      }
-    }
-  }
-
-  // --- Building blocks ----------------------------------------------------
-
-  // A box that scrolls: overflow-y: auto, with margin-inline: -gutter and
-  // padding-inline: gutter, so its clip sits off the content's edge (see
-  // metrics.gutter). Inside it, content is contentWidth wide.
-  component ScrollBox: Flickable {
-    Layout.leftMargin: -metrics.gutter
-    Layout.rightMargin: -metrics.gutter
-    leftMargin: metrics.gutter
-    rightMargin: metrics.gutter
-    contentWidth: width - leftMargin - rightMargin
-    flickableDirection: Flickable.VerticalFlick
-    boundsBehavior: Flickable.StopAtBounds
-    interactive: contentHeight > height
-    clip: true
-    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-  }
-
-  // The same box as a list.
-  component ScrollList: ListView {
-    Layout.leftMargin: -metrics.gutter
-    Layout.rightMargin: -metrics.gutter
-    leftMargin: metrics.gutter
-    rightMargin: metrics.gutter
-    contentWidth: width - leftMargin - rightMargin
-    flickableDirection: Flickable.VerticalFlick
-    boundsBehavior: Flickable.StopAtBounds
-    interactive: contentHeight > height
-    clip: true
-    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-  }
-
-  // --- Page sections --------------------------------------------------------
-
-  // The map, on a card the color of the rest of the shell's cards.
-  component MapCard: Rectangle {
-    implicitHeight: map.implicitHeight + 2 * metrics.group
-    radius: Style.cornerRadius
-    color: Util.alpha(root.foreground, 0.04)
-
-    WorldMap {
-      id: map
-      anchors.fill: parent
-      anchors.margins: metrics.group
-      foreground: root.foreground
-      accent: vpn.blocked ? root.urgent : root.accent
-      fontFamily: root.fontFamily
-      home: Geo.homeFromZone(vpn.zonePath, vpn.catalog)
-      server: Geo.serverPlace(vpn, root.pendingTarget)
-      markers: Geo.favoritePlaces(vpn.catalog, root.favTiles)
-      mode: Geo.mapMode(vpn)
-      live: root.opened
-    }
-  }
-
-  // Where you are: a big flag, the place and what it is; at the far end,
-  // pause (or resume while paused).
-  component PlaceRow: RowLayout {
-    spacing: Style.spacing.xxxl
-
-    Text {
-      Layout.alignment: Qt.AlignVCenter
-      textFormat: Text.PlainText
-      text: root.place.flag
-      color: root.foreground
-      font.family: root.fontFamily
-      // A flag reads as a picture, so it goes past the type scale.
-      font.pixelSize: 42
-    }
-
-    ColumnLayout {
-      Layout.fillWidth: true
-      Layout.alignment: Qt.AlignVCenter
-      spacing: metrics.line
-
-      Text {
-        Layout.fillWidth: true
-        textFormat: Text.PlainText
-        text: String(root.place.title)
-        color: root.foreground
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.displayLarge
-        font.bold: true
-        // "Amsterdam" beside the pause chips shrinks to fit before it elides.
-        fontSizeMode: Text.HorizontalFit
-        minimumPixelSize: Style.font.title
-        elide: Text.ElideRight
-      }
-      Text {
-        Layout.fillWidth: true
-        visible: text !== ""
-        textFormat: Text.PlainText
-        text: String(root.place.caption).toUpperCase()
-        color: root.label
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.bodySmall
-        font.letterSpacing: 1
-        elide: Text.ElideRight
-      }
-      Text {
-        Layout.fillWidth: true
-        visible: text !== ""
-        textFormat: Text.PlainText
-        text: String(root.place.detail || "")
-        color: root.dim
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.caption
-        elide: Text.ElideRight
-      }
-    }
-
-    ColumnLayout {
-      visible: root.showPause
-      Layout.alignment: Qt.AlignVCenter
-      spacing: Style.spacing.md
-
-      Text {
-        Layout.alignment: Qt.AlignRight
-        textFormat: Text.PlainText
-        text: (vpn.paused ? strings.t("pause.pausedLabel") : strings.t("pause.label")).toUpperCase()
-        color: root.label
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.caption
-        font.letterSpacing: 1
-      }
-      ButtonGroup {
-        Layout.alignment: Qt.AlignRight
-        options: root.pauseOptions
-        value: ""
-        focusable: false
-        foreground: root.foreground
-        fontFamily: root.fontFamily
-        fontSize: Style.font.caption
-        cursorIndex: root.hot("pause") ? root.pauseIndex : -1
-        onHovered: function(index, on) { if (on) root.pointAt("pause", { pauseIndex: index }) }
-        onChanged: function(value) { root.choosePause(value) }
-      }
-    }
-  }
-
-  // The numbers: uptime, traffic and load while connected; the switches that
-  // matter while not. The columns are the favorites' columns, so each number
-  // sits over a tile.
-  component StatGrid: GridLayout {
-    columns: Math.max(1, root.stats.length)
-    uniformCellWidths: true
-    columnSpacing: metrics.group
-
-    // The model is the count, not the array: `nordvpn status` rebuilds the
-    // array every second, and a new array would rebuild every column, so
-    // the load's meter would grow from zero each time.
-    Repeater {
-      model: root.stats.length
-      ColumnLayout {
-        required property int index
-        readonly property var modelData: root.stats[index] || ({})
-        Layout.fillWidth: true
-        // The load's meter makes its column taller; the labels stay on one line.
-        Layout.alignment: Qt.AlignTop
-        spacing: metrics.line
-
-        // fillWidth on the texts lets the column fill its cell: a layout is
-        // never wider than its children allow.
-        Text {
-          Layout.fillWidth: true
-          horizontalAlignment: Text.AlignHCenter
-          textFormat: Text.PlainText
-          text: String(modelData.label).toUpperCase()
-          color: root.label
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          font.letterSpacing: 1
-        }
-        Text {
-          Layout.fillWidth: true
-          horizontalAlignment: Text.AlignHCenter
-          textFormat: Text.PlainText
-          text: String(modelData.value)
-          color: modelData.hot === true ? root.accent : root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.title
-          font.bold: modelData.hot === true
-        }
-        // The server's load as a meter under its number.
-        Item {
-          visible: modelData.meter !== undefined
-          Layout.fillWidth: true
-          Layout.leftMargin: metrics.group
-          Layout.rightMargin: metrics.group
-          implicitHeight: Style.space(4)
-          Rectangle {
-            anchors.fill: parent
-            radius: height / 2
-            color: Util.alpha(root.foreground, 0.12)
-          }
-          Rectangle {
-            height: parent.height
-            radius: height / 2
-            width: parent.width * Math.max(0, Math.min(1, Number(modelData.meter)))
-            color: Number(modelData.meter) > 0.8 ? root.urgent : root.foreground
-            Behavior on width { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
-          }
-        }
-      }
-    }
-  }
-
-  // Favorites, as tiles: one click away. Fewer than a row's worth share the
-  // row between them.
-  component FavoriteGrid: GridLayout {
-    columns: root.favColumns
-    uniformCellWidths: true
-    columnSpacing: metrics.group
-    rowSpacing: metrics.group
-
-    Repeater {
-      model: root.favTiles
-      FavoriteTile {
-        required property var modelData
-        required property int index
-        Layout.fillWidth: true
-        row: modelData
-        tileIndex: index
-      }
-    }
-  }
-
-  // The tabs share the row equally.
-  component TabBar: GridLayout {
-    columns: root.tabOptions.length
-    uniformCellWidths: true
-    columnSpacing: metrics.group
-
-    Repeater {
-      model: root.tabOptions
-      Button {
-        required property var modelData
-        Layout.fillWidth: true
-        text: modelData.label
-        iconText: modelData.icon
-        selected: modelData.value === root.view
-        hasCursor: root.hot("tabs") && selected
-        bordered: true
-        foreground: root.foreground
-        fontFamily: root.fontFamily
-        fontSize: Style.font.bodySmall
-        onHovered: function(on) { if (on) root.pointAt("tabs") }
-        onClicked: root.setView(modelData.value)
-      }
-    }
-  }
-
-  // The Locations tab: a search field over every country and city.
-  component LocationsView: ColumnLayout {
-    readonly property Item searchField: search
-    readonly property Item list: locationList
-    spacing: metrics.group
-
-    TextField {
-      id: search
-      Layout.fillWidth: true
-      foreground: root.foreground
-      placeholderText: strings.t("search.placeholder")
-      onTextChanged: root.query = text
-      Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
-          root.applyCursor(Cursor.searchStep(root.cursorState(), root.cursorPage(), event.key === Qt.Key_Down ? 1 : -1))
-          event.accepted = true
-        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-          if (!root.cursorActive) root.applyCursor(Cursor.searchStep(root.cursorState(), root.cursorPage(), 0))
-          root.chooseRow(root.rows[root.locIndex])
-          event.accepted = true
-        } else if (event.key === Qt.Key_Escape) {
-          if (text !== "") text = ""
-          else root.keyCatcher.forceActiveFocus()
-          event.accepted = true
-        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-          root.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
-          event.accepted = true
-        } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) {
-          if (root.rows[root.locIndex]) root.toggleFavorite(root.rows[root.locIndex].key)
-          event.accepted = true
-        } else if ((event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_Delete && root.cursorActive) {
-          // A browser's address bar drops a suggestion the same way.
-          root.forgetCursor()
-          event.accepted = true
-        }
-      }
-    }
-
-    Text {
-      Layout.fillWidth: true
-      visible: root.query.trim() !== "" && root.rows.length === 0
-      textFormat: Text.PlainText
-      text: strings.t("search.none")
-      color: root.dim
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.bodySmall
-      horizontalAlignment: Text.AlignHCenter
-    }
-
-    Text {
-      Layout.fillWidth: true
-      visible: root.query.trim() === "" && vpn.catalog.length === 0
-      textFormat: Text.PlainText
-      text: vpn.catalogLoading ? strings.t("catalog.loading") : strings.t("catalog.empty")
-      color: root.dim
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.bodySmall
-      horizontalAlignment: Text.AlignHCenter
-    }
-
-    ScrollList {
-      id: locationList
-      Layout.fillWidth: true
-      Layout.fillHeight: true
-      spacing: metrics.row
-      model: root.rows
-      delegate: LocationRow {
-        required property var modelData
-        required property int index
-        width: ListView.view.contentWidth
-        row: modelData
-        rowIndex: index
-      }
-    }
-  }
-
-  // The Specialty tab: the server groups the protocol offers, one card each.
-  // A card connects through its group, or disconnects when it is the
-  // connection, like a favorite tile. They are not switches: only one
-  // connection is up at a time, so turning one on would turn the others off.
-  component SpecialtyView: ColumnLayout {
-    readonly property Item list: groupList
-    spacing: metrics.group
-
-    Text {
-      Layout.fillWidth: true
-      textFormat: Text.PlainText
-      text: strings.t("specialty.help")
-      color: root.dim
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
-      wrapMode: Text.WordWrap
-    }
-
-    ScrollBox {
-      id: groupList
-      Layout.fillWidth: true
-      Layout.fillHeight: true
-      contentHeight: groupColumn.implicitHeight
-
-      function rowAt(index) { return groupCards.itemAt(index) }
-
-      ColumnLayout {
-        id: groupColumn
-        width: parent.width
-        spacing: metrics.row
-
-        Repeater {
-          id: groupCards
-          model: vpn.groups
-          Card {
-            id: groupCard
-            required property var modelData
-            required property int index
-            readonly property var row: root.groupRows[index]
-            Layout.fillWidth: true
-            glyph: row.icon
-            title: row.title
-            description: strings.t("group." + modelData, "")
-            current: root.rowIsCurrent(row)
-            pulsing: current && vpn.connecting
-            hasCursor: root.hot("content") && root.view === "specialty" && root.groupIndex === index
-            onHovered: root.pointAt("content", { groupIndex: index })
-            onClicked: root.chooseRow(row)
-            // A starred group keeps its star; the others show it under the cursor.
-            trailing: Component {
-              PanelActionButton {
-                opacity: groupCard.row.favorite || groupCard.hasCursor ? 1.0 : 0.0
-                enabled: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
-                iconText: groupCard.row.favorite ? "\u{F04CE}" : "\u{F04D2}"
-                tooltipText: groupCard.row.favorite ? strings.t("favorite.remove") : strings.t("favorite.add")
-                foreground: groupCard.row.favorite ? root.accent : root.foreground
-                fontFamily: root.fontFamily
-                onClicked: root.toggleFavorite(groupCard.row.key)
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // The Settings tab: the client's switches, the protocol and the account,
-  // one card each, in the order of root.settingIds.
-  component SettingsView: ScrollBox {
-    id: settingsBox
-    contentHeight: settingsColumn.implicitHeight
-
-    function rowAt(index) {
-      if (index < root.toggleIds.length) return toggles.itemAt(index)
-      return root.settingIds[index] === "protocol" ? protocolCard : (root.settingIds[index] === "account" ? accountCard : null)
-    }
-    function cursorOn(id) { return root.hot("content") && root.view === "settings" && root.settingIds[root.settingIndex] === id }
-    function pointAt(id) { root.pointAt("content", { settingIndex: root.settingIds.indexOf(id) }) }
-
-    ColumnLayout {
-      id: settingsColumn
-      width: parent.width
-      spacing: metrics.row
-
-      Repeater {
-        id: toggles
-        model: root.toggleIds
-        Card {
-          id: toggleCard
-          required property string modelData
-          Layout.fillWidth: true
-          title: strings.t("setting." + modelData)
-          description: modelData === "autoconnect" ? Labels.autoConnectText(vpn.vpnSettings, root.lastTarget, root.tr) : strings.t("setting." + modelData + ".help")
-          hasCursor: settingsBox.cursorOn(modelData)
-          onHovered: settingsBox.pointAt(modelData)
-          onClicked: root.activateSetting(modelData)
-          // The card owns the click; the switch only shows the state.
-          trailing: Component {
-            ToggleSwitch {
-              checked: Cli.optionOn(vpn.vpnSettings, toggleCard.modelData)
-              interactive: false
-              foreground: root.foreground
-            }
-          }
-        }
-      }
-
-      Card {
-        id: protocolCard
-        Layout.fillWidth: true
-        title: strings.t("setting.protocol")
-        hasCursor: settingsBox.cursorOn("protocol")
-        onHovered: settingsBox.pointAt("protocol")
-        below: Component {
-          ButtonGroup {
-            options: root.protocols
-            value: vpn.vpnSettings.protocol
-            focusable: false
-            foreground: root.foreground
-            fontFamily: root.fontFamily
-            fontSize: Style.font.bodySmall
-            cursorIndex: protocolCard.hasCursor ? root.protocolIndex : -1
-            onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); root.protocolIndex = index } }
-            onChanged: function(value) { vpn.setProtocol(value) }
-          }
-        }
-      }
-
-      Card {
-        id: accountCard
-        Layout.fillWidth: true
-        title: strings.t("account.title")
-        description: vpn.subscription !== "" ? strings.t("account.subscription").arg(vpn.subscription) : strings.t("account.unknown")
-        hasCursor: settingsBox.cursorOn("account")
-        onHovered: settingsBox.pointAt("account")
-        trailing: Component {
-          Button {
-            text: strings.t("account.signOut")
-            iconText: "\u{F0343}"
-            foreground: root.foreground
-            fontFamily: root.fontFamily
-            fontSize: Style.font.bodySmall
-            bordered: true
-            onClicked: vpn.logout()
-          }
-        }
-      }
-    }
-  }
-
-  // A card: a title and a line under it on the shell's control surface (the
-  // fill and border of its Toggle), with an optional glyph before them, a
-  // control after them (`trailing`) and a control under them (`below`).
-  // Every row of Settings and Specialty is one. The look follows the panel's
-  // cursor: hovering moves the cursor here, and `hasCursor` paints it.
-  component Card: BorderSurface {
-    id: card
-    signal clicked()
-    signal hovered()
-    property string glyph: ""
-    property string title: ""
-    property string description: ""
-    property bool hasCursor: false
-    // The connection goes through this card: accent title and selected fill.
-    property bool current: false
-    property bool pulsing: false
-    property Component trailing: null
-    property Component below: null
-
-    implicitHeight: Math.max(Style.space(54), body.implicitHeight + Style.spacing.huge)
-    radius: Style.cornerRadius
-    color: current ? root.selectedFill : Style.controlFill(false, hasCursor, root.foreground, root.accent)
-    borderSpec: Border.controlSpec(hasCursor ? "hover-cursor" : "normal", root.foreground, root.accent)
-    Behavior on color { ColorAnimation { duration: Style.duration(100) } }
-
-    // Under the content, so the controls in it take their own clicks.
-    MouseArea {
-      anchors.fill: parent
-      hoverEnabled: true
-      cursorShape: Qt.PointingHandCursor
-      onEntered: card.hovered()
-      onClicked: card.clicked()
-    }
-
-    RowLayout {
-      id: body
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
-      anchors.leftMargin: card.borderLeft + metrics.inset
-      anchors.rightMargin: card.borderRight + metrics.inset
-      spacing: metrics.inset
-
-      Text {
-        id: cardGlyph
-        visible: card.glyph !== ""
-        Layout.preferredWidth: Style.space(24)
-        Layout.alignment: Qt.AlignVCenter
-        horizontalAlignment: Text.AlignHCenter
-        textFormat: Text.PlainText
-        text: card.glyph
-        color: card.current ? root.accent : root.dim
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.heading
-        SequentialAnimation on opacity {
-          running: card.pulsing && !Style.reduceMotion
-          loops: Animation.Infinite
-          NumberAnimation { to: 0.3; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-          NumberAnimation { to: 1.0; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-          onRunningChanged: if (!running) cardGlyph.opacity = 1
-        }
-      }
-
-      ColumnLayout {
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignVCenter
-        spacing: Style.spacing.xs
-
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          text: card.title
-          color: card.current ? root.accent : root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.body
-          font.bold: true
-          elide: Text.ElideRight
-        }
-        Text {
-          Layout.fillWidth: true
-          visible: text !== ""
-          textFormat: Text.PlainText
-          text: card.description
-          color: root.label
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          wrapMode: Text.WordWrap
-        }
-        Loader {
-          active: card.below !== null
-          visible: active
-          Layout.topMargin: Style.spacing.xs
-          sourceComponent: card.below
-        }
-      }
-
-      Loader {
-        active: card.trailing !== null
-        visible: active
-        Layout.alignment: Qt.AlignVCenter
-        sourceComponent: card.trailing
       }
     }
   }
@@ -1105,83 +531,6 @@ Panel {
     font.pixelSize: Style.font.caption
     horizontalAlignment: Text.AlignHCenter
     wrapMode: Text.WordWrap
-  }
-
-  // --- Items ------------------------------------------------------------------
-
-  // A favorite: the flag over the name, filled in the accent while it's the
-  // connection, like the agents panel's starter tiles.
-  component FavoriteTile: Rectangle {
-    id: favTile
-    property var row: null
-    property int tileIndex: 0
-    readonly property bool isCurrent: root.rowIsCurrent(row)
-    readonly property bool hot: root.hot("favorites") && root.favIndex === tileIndex || favMouse.containsMouse
-    implicitHeight: favBody.implicitHeight + 2 * metrics.group
-    radius: Style.cornerRadius
-    color: isCurrent ? Util.alpha(root.accent, 0.22) : (hot ? Util.alpha(root.accent, 0.14) : Util.alpha(root.foreground, 0.05))
-    border.width: isCurrent ? Math.max(1, Style.hoverBorderWidth) : 0
-    border.color: root.accent
-
-    ColumnLayout {
-      id: favBody
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
-      anchors.leftMargin: Style.spacing.md
-      anchors.rightMargin: Style.spacing.md
-      spacing: metrics.line
-
-      Text {
-        id: favLead
-        Layout.alignment: Qt.AlignHCenter
-        textFormat: Text.PlainText
-        text: favTile.row ? (favTile.row.type === "group" ? favTile.row.icon : favTile.row.flag) : ""
-        color: favTile.isCurrent ? root.accent : root.foreground
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.displayLarge
-        SequentialAnimation on opacity {
-          running: favTile.isCurrent && vpn.connecting && !Style.reduceMotion
-          loops: Animation.Infinite
-          NumberAnimation { to: 0.3; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-          NumberAnimation { to: 1.0; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-          onRunningChanged: if (!running) favLead.opacity = 1
-        }
-      }
-      Text {
-        Layout.fillWidth: true
-        horizontalAlignment: Text.AlignHCenter
-        textFormat: Text.PlainText
-        text: favTile.row ? String(favTile.row.title || "") : ""
-        color: favTile.isCurrent || favTile.hot ? root.accent : root.foreground
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.bodySmall
-        // "United States" shrinks to fit the tile before it elides.
-        fontSizeMode: Text.HorizontalFit
-        minimumPixelSize: Style.font.caption - 1
-        font.bold: true
-        elide: Text.ElideRight
-      }
-    }
-
-    MouseArea {
-      id: favMouse
-      anchors.fill: parent
-      hoverEnabled: true
-      acceptedButtons: Qt.LeftButton | Qt.RightButton
-      cursorShape: Qt.PointingHandCursor
-      onEntered: root.pointAt("favorites", { favIndex: favTile.tileIndex })
-      onClicked: function(mouse) {
-        if (mouse.button === Qt.RightButton) root.toggleFavorite(favTile.row.key)
-        else root.chooseRow(favTile.row)
-      }
-    }
-
-    PanelToolTip {
-      visible: favMouse.containsMouse
-      text: Labels.tileTooltip(favTile.row, favTile.isCurrent, root.tr)
-      fontFamily: root.fontFamily
-    }
   }
 
   // A wide tile with a glyph, a title and a line under it.
@@ -1247,145 +596,4 @@ Panel {
     }
   }
 
-  // One row of the Locations list: a header, the recommended server, a
-  // country, a city, or a recent server group. The header's text starts
-  // where the rows' glyphs do.
-  component LocationRow: CursorSurface {
-    id: locRow
-    property var row: null
-    property int rowIndex: 0
-    readonly property bool isHeader: row && row.type === "header"
-    readonly property bool isCurrent: root.rowIsCurrent(row)
-    readonly property bool rowHot: locMouse.containsMouse || hasCursor
-    readonly property string leadText: Rows.lead(row)
-    readonly property bool leadIsFlag: Rows.leadIsFlag(row)
-    readonly property string subtitle: Rows.subtitle(row, root.tr)
-
-    hasCursor: !isHeader && root.hot("content") && root.view === "locations" && root.locIndex === rowIndex
-    current: !isHeader && isCurrent
-    foreground: root.foreground
-    fill: isHeader ? "transparent" : root.hoverFill
-    currentFill: root.selectedFill
-    implicitHeight: isHeader ? headerText.implicitHeight + 3 * metrics.row : Math.max(Style.space(40), rowContent.implicitHeight + 3 * metrics.row)
-
-    Text {
-      id: headerText
-      visible: locRow.isHeader
-      anchors.left: parent.left
-      anchors.bottom: parent.bottom
-      anchors.leftMargin: metrics.inset
-      anchors.bottomMargin: Style.spacing.xxs
-      textFormat: Text.PlainText
-      text: locRow.isHeader ? Rows.title(locRow.row, root.tr).toUpperCase() : ""
-      color: root.label
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
-      font.letterSpacing: 1
-    }
-
-    MouseArea {
-      id: locMouse
-      anchors.fill: parent
-      enabled: !locRow.isHeader
-      hoverEnabled: true
-      cursorShape: Qt.PointingHandCursor
-      onEntered: root.pointAt("content", { locIndex: locRow.rowIndex })
-      onClicked: root.chooseRow(locRow.row)
-    }
-
-    RowLayout {
-      id: rowContent
-      visible: !locRow.isHeader
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
-      anchors.leftMargin: metrics.inset + (locRow.row && locRow.row.nested ? metrics.nest : 0)
-      anchors.rightMargin: metrics.row
-      spacing: Style.spacing.xl
-
-      Text {
-        id: lead
-        Layout.preferredWidth: Style.space(28)
-        Layout.alignment: Qt.AlignVCenter
-        horizontalAlignment: Text.AlignHCenter
-        textFormat: Text.PlainText
-        text: locRow.leadText
-        color: locRow.isCurrent ? root.accent : root.dim
-        font.family: root.fontFamily
-        // Flags are pictures and need the room; glyphs stay on the type scale.
-        font.pixelSize: locRow.leadIsFlag ? Math.round(Style.font.display * 0.9) : Style.font.heading
-        SequentialAnimation on opacity {
-          running: locRow.isCurrent && vpn.connecting && !Style.reduceMotion
-          loops: Animation.Infinite
-          NumberAnimation { to: 0.3; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-          NumberAnimation { to: 1.0; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-          onRunningChanged: if (!running) lead.opacity = 1
-        }
-      }
-
-      ColumnLayout {
-        Layout.fillWidth: true
-        spacing: Style.spacing.hairline
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          text: Rows.title(locRow.row, root.tr)
-          color: locRow.isCurrent ? root.accent : root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.body
-          font.bold: locRow.isCurrent
-          elide: Text.ElideRight
-        }
-        Text {
-          Layout.fillWidth: true
-          visible: text !== ""
-          textFormat: Text.PlainText
-          text: locRow.subtitle
-          color: root.dim
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          elide: Text.ElideRight
-        }
-      }
-
-      PanelActionButton {
-        // A starred row keeps its star; the others show it on hover.
-        visible: locRow.row && locRow.row.type !== "quick"
-        opacity: locRow.row && (locRow.row.favorite || locRow.rowHot) ? 1.0 : 0.0
-        enabled: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
-        Layout.alignment: Qt.AlignVCenter
-        iconText: locRow.row && locRow.row.favorite ? "\u{F04CE}" : "\u{F04D2}"
-        tooltipText: locRow.row && locRow.row.favorite ? strings.t("favorite.remove") : strings.t("favorite.add")
-        foreground: locRow.row && locRow.row.favorite ? root.accent : root.foreground
-        fontFamily: root.fontFamily
-        onClicked: root.toggleFavorite(locRow.row.key)
-      }
-
-      PanelActionButton {
-        visible: locRow.row && locRow.row.type === "country" && locRow.row.expandable === true
-        Layout.alignment: Qt.AlignVCenter
-        iconText: locRow.row && locRow.row.expanded ? "\u{F0140}" : "\u{F0142}"
-        tooltipText: locRow.row && locRow.row.expanded ? strings.t("cities.hide") : strings.t("cities.show")
-        foreground: root.foreground
-        fontFamily: root.fontFamily
-        onClicked: root.toggleExpand(locRow.row.target.code)
-      }
-
-      // A Recent row can be dropped from Recent. The cross shows with the
-      // star, on hover or under the cursor, at the far end like a dismiss.
-      PanelActionButton {
-        visible: locRow.row && locRow.row.recent === true
-        opacity: locRow.rowHot ? 1.0 : 0.0
-        enabled: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
-        Layout.alignment: Qt.AlignVCenter
-        iconText: "\u{F0156}"
-        tooltipText: strings.t("recent.remove")
-        foreground: root.foreground
-        fontFamily: root.fontFamily
-        onClicked: root.forgetRecent(locRow.row.key)
-      }
-    }
-  }
 }
