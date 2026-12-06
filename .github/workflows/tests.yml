@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  # The job always runs, because `main` requires it; a PR that changes only docs passes it without the steps.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Whether the change touches more than docs
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(gh pr diff "$PR" -R "$GITHUB_REPOSITORY" --name-only)
+          echo "$files"
+          if echo "$files" | grep -qvE '(\.md$|^LICENSE$|^docs/)'; then code=true; else code=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.scope.outputs.code == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.scope.outputs.code == 'true'
+        with:
+          node-version: lts/*
+      - name: Manifest and strings
+        if: steps.scope.outputs.code == 'true'
+        run: node tools/check.mjs
+      - name: Model tests
+        if: steps.scope.outputs.code == 'true'
+        run: node --test tests/
