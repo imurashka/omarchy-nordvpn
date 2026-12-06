@@ -12,7 +12,7 @@ This is an unofficial plugin. It is not made, endorsed or supported by Nord Secu
    omarchy install service nordvpn
    ```
 
-2. Add the plugin and put it on the bar. `omarchy plugin add` shows the URL, asks before it enables anything, and offers a bar section (right by default):
+2. Add the plugin and put it on the bar. `omarchy plugin add` shows the URL, asks before it enables anything, and offers a bar section (`centerEnd`, right of the clock, by default; a VPN's state is worth keeping in sight). `omarchy bar move imurashka.nordvpn --section right` moves it later:
 
    ```sh
    omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
