@@ -103,7 +103,8 @@ function recentRows(catalog, recents, favorites) {
   return out
 }
 
-// The Favorites tab: the favorites, then the recent places under a header.
+// The Favorites tab: the fastest server, the favorites, then the recent
+// places under a header.
 // The tab's name heads the favorites, so they get no header of their own.
 // Each place says which list it is in (`list`), for Delete; a country with
 // cities opens as in the Locations list (`expandedCode`), its cities under it.
@@ -123,7 +124,9 @@ function favoritesTab(catalog, favorites, recents, expandedCode) {
     })
     return out
   }
-  var fav = listed(favoriteRows(catalog, favorites), "favorites")
+  // The fastest server first, as on Locations: one key from the tab the
+  // panel opens on, and the tab is never empty.
+  var fav = [{ type: "quick", key: "r", target: { kind: "recommended" } }].concat(listed(favoriteRows(catalog, favorites), "favorites"))
   var rec = listed(recentRows(catalog, recents, favorites), "recent")
   return rec.length > 0 ? fav.concat([{ type: "header", label: "recent" }], rec) : fav
 }
@@ -201,6 +204,10 @@ function groupRow(group, favorites) {
 function isCurrent(row, vpn) {
   if (!row || !row.target) return false
   if (vpn.connecting) return row.key === vpn.pendingKey
+  // Through the fastest server or a group, that way in is the connection,
+  // not the country it landed in.
+  var via = Catalog.wayInTarget(vpn)
+  if (via && (via.kind === "recommended" || via.kind === "group")) return vpn.connected && row.key === Catalog.targetKey(via)
   return Catalog.targetMatchesStatus(row.target, vpn.status)
 }
 

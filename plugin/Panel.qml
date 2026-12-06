@@ -107,10 +107,13 @@ Panel {
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // The target the panel last turned auto-connect on with, or null.
   readonly property var autoConnectTarget: Catalog.targetFromKey(String(setting("autoConnectTarget", "")), vpn.catalog)
+  // Where Resume now goes: the way the paused connection was made, or the
+  // place it was in (the status names none while paused), or the last place.
+  readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog) || root.lastTarget
   readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
 
   // One layout in every state: only the words, glyphs and values change.
-  readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { lead: "", text: Labels.stateText(vpn, tr) }
+  readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { via: "", lead: "", text: Labels.stateText(vpn, tr) }
   readonly property var mainActions: Labels.mainActions(vpn, pauseOpen)
   readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr)
   readonly property var stats: Labels.stats(vpn, tr)
@@ -169,7 +172,7 @@ Panel {
       mainIndex = Math.max(0, Cli.PAUSES.indexOf(pauseLast))
     } else if (id === "quick") vpn.connectTo({ kind: "recommended" })
     else if (id === "reconnect") vpn.connectTo(Catalog.reconnectTarget(root.lastTarget, vpn.status, vpn.catalog))
-    else if (id === "resume") vpn.connectTo(root.lastTarget)
+    else if (id === "resume") vpn.connectTo(root.resumeTarget)
     // A connect from a terminal cannot be cancelled; disconnect drops it once it is up.
     else if (id === "cancel") { if (!vpn.cancel()) vpn.disconnect() }
     else vpn.disconnect()

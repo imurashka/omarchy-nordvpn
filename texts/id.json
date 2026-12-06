@@ -37,6 +37,7 @@
 
   "header.countries": { "other": "%1 negara" },
   "header.recent": "Terbaru",
+  "favorites.empty": "Beri bintang pada sebuah tempat, atau sambungkan ke sana, dan tempat itu muncul di sini",
   "header.specialty": "Server khusus",
   "header.places": "Negara dan kota",
   "tab.favorites": "Favorit",

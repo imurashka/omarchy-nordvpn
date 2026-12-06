@@ -40,6 +40,25 @@ ColumnLayout {
     Layout.fillHeight: true
     spacing: panel.metrics.row
     model: panel.rows
+    // The Favorites tab with nothing saved: how to fill it, under Fastest server.
+    footer: Item {
+      readonly property bool shown: panel.view === "favorites" && !panel.searching && !panel.hasPlaces && !panel.placesWaiting
+      width: locationList.contentWidth
+      height: shown ? emptyHint.implicitHeight + panel.metrics.group : 0
+      Text {
+        id: emptyHint
+        visible: parent.shown
+        y: panel.metrics.group
+        width: parent.width
+        textFormat: Text.PlainText
+        text: panel.strings.t("favorites.empty")
+        color: panel.dim
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.bodySmall
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+      }
+    }
     delegate: LocationRow {
       panel: view.panel
       required property var modelData

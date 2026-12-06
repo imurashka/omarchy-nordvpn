@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 מדינה", "two": "%1 מדינות", "other": "%1 מדינות" },
   "header.recent": "אחרונים",
+  "favorites.empty": "סמנו מקום בכוכב, או התחברו אליו, והוא יופיע כאן",
   "header.specialty": "שרתים מיוחדים",
   "header.places": "מדינות וערים",
   "tab.favorites": "מועדפים",

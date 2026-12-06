@@ -27,15 +27,15 @@ test("recent places: newest first, without favorites, the fastest server or lost
 
 test("the Favorites tab: favorites, then recent places under a header", () => {
   const rows = Rows.favoritesTab(catalog, ["c:US", "t:DE:Berlin"], ["c:LA", "c:US", "g:P2P"])
-  assert.deepEqual(rows.map(r => r.type === "header" ? "header:" + r.label : r.key), ["c:US", "t:DE:Berlin", "header:recent", "c:LA", "g:P2P"])
+  assert.deepEqual(rows.map(r => r.type === "header" ? "header:" + r.label : r.key), ["r", "c:US", "t:DE:Berlin", "header:recent", "c:LA", "g:P2P"])
   assert.deepEqual(rows.filter(r => r.list).map(r => r.list), ["favorites", "favorites", "recent", "recent"])
   // No recent place: no header either.
-  assert.deepEqual(Rows.favoritesTab(catalog, ["c:US"], []).map(r => r.key), ["c:US"])
+  assert.deepEqual(Rows.favoritesTab(catalog, ["c:US"], []).map(r => r.key), ["r", "c:US"])
   // A country with cities opens as in Locations; its cities are not places to remove.
   const open = Rows.favoritesTab(catalog, ["c:DE", "c:LA"], [], "DE")
-  assert.deepEqual(open.map(r => r.title), ["Germany", "Berlin", "Frankfurt", "Hamburg", "Lao People's Democratic Republic"])
-  assert.deepEqual([open[0].expandable, open[0].expanded, open[1].nested, open[1].list], [true, true, true, undefined])
-  assert.equal(open[4].expandable, false)
+  assert.deepEqual(open.slice(1).map(r => r.title), ["Germany", "Berlin", "Frankfurt", "Hamburg", "Lao People's Democratic Republic"])
+  assert.deepEqual([open[1].expandable, open[1].expanded, open[2].nested, open[2].list], [true, true, true, undefined])
+  assert.equal(open[5].expandable, false)
 })
 
 test("a search: specialty servers first, each part under a header", () => {

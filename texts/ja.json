@@ -37,6 +37,7 @@
 
   "header.countries": { "other": "%1 か国" },
   "header.recent": "最近",
+  "favorites.empty": "場所にスターを付けるか接続すると、ここに表示されます",
   "header.specialty": "特殊サーバー",
   "header.places": "国と都市",
   "tab.favorites": "お気に入り",

@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 țară", "few": "%1 țări", "other": "%1 de țări" },
   "header.recent": "Recente",
+  "favorites.empty": "Marchează un loc cu stea sau conectează-te la el și apare aici",
   "header.specialty": "Servere speciale",
   "header.places": "Țări și orașe",
   "tab.favorites": "Favorite",

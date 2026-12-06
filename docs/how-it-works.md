@@ -36,6 +36,7 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **The map stays.** Taking it out was weighed: it adds little but its look, and the maintainer keeps it for that.
 - **The head's line** shows Double VPN as two flags, entry then exit (`🇬🇧 › 🇳🇱 Amsterdam, Netherlands · #10`); the server number is isolated left to right, so right-to-left languages show `#282`.
 - **Reconnect** goes to the last place while it is still the connection (the fastest server stays the fastest server); after a connect from a terminal, to the place `nordvpn status` names (`Catalog.reconnectTarget`).
+- **Resume now** goes back the way the paused connection was made (the fastest server, a group, a place), or, after a connect from a terminal, to the place it was in; the map keeps that place, the arc dashed, since `nordvpn status` names none while paused (`Panel.resumeTarget`, `Service.lastConnected`).
 - **The caption over the buttons** (your IP, or what is going on) stays until the maintainer has used the panel for a while.
 - **Favorites rows** open a country's cities as in Locations; `Delete` or `x` takes a place out (a city under a country is not one). The tiles' right click went with the tiles.
 - **The search field's arrows**: `→` opens a country's cities only with the caret at the end of the query, and `←` closes them only on an open country or its cities; otherwise both move the caret, so a typo can be fixed.

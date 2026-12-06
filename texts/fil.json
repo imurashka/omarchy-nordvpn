@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 bansa", "other": "%1 bansa" },
   "header.recent": "Kamakailan",
+  "favorites.empty": "Lagyan ng star ang isang lugar, o kumonekta rito, at lalabas ito dito",
   "header.specialty": "Mga espesyal na server",
   "header.places": "Mga bansa at lungsod",
   "tab.favorites": "Mga paborito",

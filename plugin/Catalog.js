@@ -276,3 +276,22 @@ function reconnectTarget(last, status, catalog) {
   if (!c) return { kind: "recommended" }
   return status.city !== "" ? { kind: "city", code: c.code, name: c.name, city: status.city } : { kind: "country", code: c.code, name: c.name }
 }
+
+// The way the connection was made, when it was the panel's own connect and
+// the server is still the one it landed on (Service.wayInKey): the fastest
+// server, a group, or a place. Null otherwise.
+function wayInTarget(vpn, catalog) {
+  return vpn && vpn.wayInKey ? targetFromKey(vpn.wayInKey, catalog || vpn.catalog) : null
+}
+
+// The way in the head and tooltip name before the place: the fastest
+// server, or a group other than Double VPN (whose two flags say it), from
+// the panel's connect or the `Group` line of `nordvpn status`. Null for a
+// connect to a country or city.
+function viaTarget(vpn) {
+  var t = wayInTarget(vpn)
+  var group = vpn && vpn.status ? String(vpn.status.group || "") : ""
+  if (!t && group !== "") t = { kind: "group", group: group.replace(/ /g, "_") }
+  if (!t || (t.kind !== "recommended" && t.kind !== "group") || t.group === "Double_VPN") return null
+  return t
+}

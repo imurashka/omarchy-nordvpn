@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 ország", "other": "%1 ország" },
   "header.recent": "Legutóbbi",
+  "favorites.empty": "Jelölj meg egy helyet csillaggal, vagy csatlakozz hozzá, és itt megjelenik",
   "header.specialty": "Speciális szerverek",
   "header.places": "Országok és városok",
   "tab.favorites": "Kedvencek",

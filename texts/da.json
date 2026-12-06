@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 land", "other": "%1 lande" },
   "header.recent": "Seneste",
+  "favorites.empty": "Stjernemarkér et sted, eller forbind til det, så vises det her",
   "header.specialty": "Specialservere",
   "header.places": "Lande og byer",
   "tab.favorites": "Favoritter",

@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 maa", "other": "%1 maata" },
   "header.recent": "Viimeisimmät",
+  "favorites.empty": "Merkitse paikka tähdellä tai yhdistä siihen, niin se näkyy tässä",
   "header.specialty": "Erikoispalvelimet",
   "header.places": "Maat ja kaupungit",
   "tab.favorites": "Suosikit",

@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 ملک", "other": "%1 ممالک" },
   "header.recent": "حالیہ",
+  "favorites.empty": "کسی جگہ کو ستارہ دیں یا اس سے جڑیں، وہ یہاں نظر آئے گی",
   "header.specialty": "خصوصی سرورز",
   "header.places": "ممالک اور شہر",
   "tab.favorites": "پسندیدہ",

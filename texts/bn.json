@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1টি দেশ", "other": "%1টি দেশ" },
   "header.recent": "সাম্প্রতিক",
+  "favorites.empty": "কোনো জায়গায় তারা দিন বা সেখানে সংযোগ করুন, তা এখানে দেখাবে",
   "header.specialty": "বিশেষ সার্ভার",
   "header.places": "দেশ ও শহর",
   "tab.favorites": "প্রিয়",

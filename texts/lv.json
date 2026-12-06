@@ -37,6 +37,7 @@
 
   "header.countries": { "zero": "%1 valstu", "one": "%1 valsts", "other": "%1 valstis" },
   "header.recent": "Nesenie",
+  "favorites.empty": "Atzīmē vietu ar zvaigznīti vai pieslēdzies tai, un tā parādīsies šeit",
   "header.specialty": "Īpašie serveri",
   "header.places": "Valstis un pilsētas",
   "tab.favorites": "Izlase",

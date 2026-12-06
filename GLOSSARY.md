@@ -26,3 +26,5 @@ _Avoid_: hero.
 **Cursor**: the keyboard's place on the page: an area, and inside it one item. The mouse moves it too.
 
 **Row**: one item of a list the panel shows: a header, the recommended server, a country, a city, or a server group.
+
+**Way in**: how the panel's own connect was made when it was not to a country or city: the fastest server or a server group. The head names it before the place (`Fastest server › 🇵🇱 Warsaw, Poland`), and its row is the current one, while the server stays the one that connect landed on.

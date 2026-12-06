@@ -10,7 +10,7 @@ var QUICK = "\u{F140B}"
 var LTR = function(s) { return "⁦" + s + "⁩" }
 
 // The head's line, lead and text together.
-function hero(t) { var h = t.panel.heroLine; return (h.lead ? h.lead + " " : "") + h.text }
+function hero(t) { var h = t.panel.heroLine; return (h.via ? h.via + " " : "") + (h.lead ? h.lead + " " : "") + h.text }
 
 // Waits until a `nordvpn` call starting with `line` is logged.
 function called(t, line, ms) {

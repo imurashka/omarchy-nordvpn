@@ -44,6 +44,7 @@ ShellRoot {
     implicitWidth: 800
     implicitHeight: 1600
     color: Commons.Color.background
+    Item { id: winContent; anchors.fill: parent }
     Item { id: host; width: 400; height: Style.bar.sizeHorizontal }
     TestCase { id: qt; when: false; name: "cases" }
   }
@@ -120,6 +121,15 @@ ShellRoot {
     },
     click: function(item, button) {
       if (!item) { root.fail("nothing to click"); return }
+      // The layout may still move the item (a row of buttons that just
+      // changed): click once it has stood still for a moment.
+      for (var n = 0, at = ""; n < 20; n++) {
+        var p = item.mapToItem(null, 0, 0)
+        var now = Math.round(p.x) + "," + Math.round(p.y) + "," + Math.round(item.width)
+        if (now === at) break
+        at = now
+        qt.wait(40)
+      }
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
       qt.wait(50)
     },
@@ -239,6 +249,8 @@ ShellRoot {
     }, 4000)
     if (opts.closed) return true
     widget.open()
+    // The pointer away from the panel, so no row under it takes the cursor.
+    qt.mouseMove(winContent, winContent.width - 2, winContent.height - 2)
     // Open: the content is built and the first focus has landed.
     until(function() { return widget.keyCatcher && widget.keyCatcher.visible }, 2000)
     qt.wait(60)

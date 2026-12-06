@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 zemlja", "few": "%1 zemlje", "other": "%1 zemalja" },
   "header.recent": "Nedavno",
+  "favorites.empty": "Označi mjesto zvjezdicom ili se poveži s njim i pojavit će se ovdje",
   "header.specialty": "Posebni poslužitelji",
   "header.places": "Zemlje i gradovi",
   "tab.favorites": "Favoriti",

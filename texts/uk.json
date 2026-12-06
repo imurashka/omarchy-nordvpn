@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 країна", "few": "%1 країни", "many": "%1 країн", "other": "%1 країни" },
   "header.recent": "Нещодавні",
+  "favorites.empty": "Позначте місце зірочкою або підключіться до нього, і воно з’явиться тут",
   "header.specialty": "Спецсервери",
   "header.places": "Країни та міста",
   "tab.favorites": "Обране",

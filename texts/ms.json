@@ -37,6 +37,7 @@
 
   "header.countries": { "other": "%1 negara" },
   "header.recent": "Terkini",
+  "favorites.empty": "Bintangkan tempat, atau sambung ke tempat itu, dan ia muncul di sini",
   "header.specialty": "Pelayan khas",
   "header.places": "Negara dan bandar",
   "tab.favorites": "Kegemaran",

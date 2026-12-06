@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 land", "other": "%1 länder" },
   "header.recent": "Senaste",
+  "favorites.empty": "Stjärnmärk en plats, eller anslut till den, så visas den här",
   "header.specialty": "Specialservrar",
   "header.places": "Länder och städer",
   "tab.favorites": "Favoriter",

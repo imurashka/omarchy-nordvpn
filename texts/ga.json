@@ -37,6 +37,7 @@
 
   "header.countries": { "one": "%1 tír", "two": "%1 thír", "few": "%1 thír", "many": "%1 dtír", "other": "%1 tír" },
   "header.recent": "Le déanaí",
+  "favorites.empty": "Cuir réalta le háit, nó ceangail léi, agus taispeánfar anseo í",
   "header.specialty": "Freastalaithe speisialta",
   "header.places": "Tíortha agus cathracha",
   "tab.favorites": "Ceanáin",
