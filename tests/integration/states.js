@@ -10,6 +10,27 @@
 function glyph(t) { return t.find(function(i) { return String(i.parent).indexOf("HeroBar") === 0 && i.text === t.panel.barGlyph }) }
 function protocolText(t) { return t.find(function(i) { return i.font && i.font.letterSpacing > 1 && i.text !== undefined && String(i.parent).indexOf("QQuickRow") === 0 && i.text !== "NordVPN" }) }
 function quickConnect(t) { t.key(Qt.Key_Return) }
+// The world map, and what its canvases draw (WorldMap.qml).
+function map(t) { return t.find(function(i) { return i.serverPoint !== undefined && i.arcShown !== undefined }) }
+// Home on the map from the time zone `zone`, over whatever the machine's is.
+function home(t, zone) {
+  t.until(function() { return t.vpn.zonePath !== "" }, 300)
+  t.vpn.zonePath = "/usr/share/zoneinfo/" + zone
+}
+function cities(places) { return (places || []).map(function(p) { return p ? p.city : null }) }
+var AMSTERDAM = ["COUNTRY=Netherlands", "CITY=Amsterdam", "SERVER=Netherlands #900", "HOST=nl900.nordvpn.com"]
+function terminalRan(t, line) { return t.until(function() { return t.calls().indexOf("terminal " + line) !== -1 }, 3000) }
+function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
+// The buttons under the map fit their labels uncut, and fill the row.
+function buttonsFit(t) {
+  var main = t.find(function(i) { return String(i).indexOf("MainAction") === 0 })
+  var buttons = t.findAll(function(i) { return i.iconText !== undefined && i.visible && i.width > 0 && i.parent && i.parent.parent === main })
+  t.eq(buttons.length, 3, "buttons")
+  t.eq(buttons.filter(function(b) { return b.implicitWidth > b.width + 0.5 }).map(function(b) { return b.text + " " + Math.ceil(b.implicitWidth) + " in " + b.width }), [], "cut buttons")
+  var row = buttons.length ? buttons[0].parent : null
+  var right = Math.max.apply(null, buttons.map(function(b) { return b.x + b.width }))
+  t.check(row && Math.abs(right - row.width) < 1, "the row is not full: " + right + " of " + (row ? row.width : 0))
+}
 
 var cases = [
   { id: "ST-01", state: "connected", title: "The head while connected", run: function(t) {
@@ -79,7 +100,6 @@ var cases = [
   { id: "ST-09", state: "paused", vars: ["PAUSE_LEFT=3723"], title: "Paused for over an hour", run: function(t) {
     t.check(/^Paused · 1:02:0[23] left$/.test(C.hero(t)), "line " + C.hero(t))
   } },
-  { id: "ST-10", blocked: "6.1.1 always prints Pause time left while paused; Labels.stateText covers the line in node" },
   { id: "ST-11", state: "blocked", title: "Kill Switch blocking", run: function(t) {
     var g = glyph(t)
     t.check(g && C.sameColor(g.color, t.panel.urgent), "glyph not urgent")
@@ -135,21 +155,59 @@ var cases = [
   } },
 
   // The map
-  { id: "MAP-01", blocked: "the map's dots are painted on a canvas; checked by eye with tools/look-panel.sh --state off" },
-  { id: "MAP-02", blocked: "canvas painting; checked by eye with tools/look-panel.sh --state double" },
-  { id: "MAP-03", blocked: "canvas painting; the two-dot rule is Geo.js, covered in node" },
-  { id: "MAP-04", blocked: "canvas animation" },
-  { id: "MAP-05", state: "connected", title: "Paused: the map knows where the paused connection was", run: function(t) {
+  { id: "MAP-01", state: "off", title: "Off: home on Warsaw, favorites as rings, no server, no arc", run: function(t) {
+    home(t, "Europe/Warsaw")
+    var m = map(t)
+    t.eq([m.mode, m.home ? m.home.city : null, !!m.homePoint], ["off", "Warsaw", true], "mode, home")
+    t.eq(cities(m.markers), ["Warsaw", "London", "New York"], "rings")
+    t.eq([m.serverShown, m.arcShown], [false, false], "server, arc")
+  } },
+  { id: "MAP-02", state: "connected", vars: AMSTERDAM, title: "Connected to Amsterdam: the server in the accent, the arc, the packet moving", run: function(t) {
+    home(t, "Europe/Warsaw")
+    var m = map(t)
+    t.until(function() { return m.server && m.server.city === "Amsterdam" }, 2000)
+    t.eq([m.mode, m.server ? m.server.city : null, m.serverShown, m.arcShown, m.animating], ["on", "Amsterdam", true, true, true], "mode, server, dot, arc, motion")
+    t.check(C.sameColor(m.accent, t.panel.accent), "not in the accent")
+    var p = m.phase
+    t.check(t.until(function() { return m.phase !== p }, 1000), "the packet stands still")
+  } },
+  { id: "MAP-03", state: "connected", title: "Connected to Warsaw from Warsaw: the server dot, no arc", run: function(t) {
+    home(t, "Europe/Warsaw")
+    var m = map(t)
+    t.eq([m.server ? m.server.city : null, m.serverShown, m.hasArc, m.arcShown], ["Warsaw", true, false, false], "server, dot, arc")
+  } },
+  { id: "MAP-04", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Connecting to Germany: the arc grows toward it", run: function(t) {
+    home(t, "Europe/Warsaw")
+    C.clickRow(t, "Germany")
+    t.until(function() { return t.vpn.connecting }, 2000)
+    var m = map(t)
+    t.eq([m.mode, m.server ? m.server.country : null, m.arcShown, m.animating], ["connecting", "Germany", true, true], "mode, server, arc, motion")
+    var p = m.phase
+    t.check(t.until(function() { return m.phase > p }, 1000), "the arc does not grow")
+  } },
+  { id: "MAP-05", state: "connected", vars: AMSTERDAM, title: "Paused: the map knows where the paused connection was, the arc dashed and still", run: function(t) {
+    home(t, "Europe/Warsaw")
     t.click(t.button("Pause"))
     t.click(t.button("5m"))
     C.state(t, "paused")
-    var map = t.find(function(i) { return i.serverPoint !== undefined })
-    t.check(map && map.serverPoint, "the map has no place while paused")
+    var m = map(t)
+    t.eq([m.mode, m.server ? m.server.city : null, m.arcShown, m.animating], ["paused", "Amsterdam", true, false], "mode, server, arc, motion")
   } },
-  { id: "MAP-06", blocked: "canvas painting; the urgent color is chosen in WorldMap.qml from vpn.blocked" },
-  { id: "MAP-07", blocked: "Geo.js, covered in node (tests/unit/geo.test.mjs)" },
-  { id: "MAP-08", blocked: "Geo.js, covered in node (tests/unit/geo.test.mjs)" },
-  { id: "MAP-09", blocked: "an attached property; WorldMap.qml sets LayoutMirroring.enabled: false, seen in tools/look-panel.sh --language ar" },
+  { id: "MAP-06", state: "blocked", title: "Blocked: the accent parts of the map in the urgent color", run: function(t) {
+    t.check(C.sameColor(map(t).accent, t.panel.urgent), "map not urgent")
+  } },
+  { id: "MAP-09", state: "connected", language: "ar", title: "Arabic: the map is not mirrored, America on the left", run: function(t) {
+    var m = map(t)
+    var ny = m.pointFor(m.markers[2])
+    t.eq([m.mirrored, m.markers[2] ? m.markers[2].city : null], [false, "New York"], "mirrored, ring")
+    t.check(ny && ny.x < m.width / 2, "New York not on the left")
+  } },
+  { id: "MAP-10", state: "connected", title: "The map moves while open; closing the panel stops it", run: function(t) {
+    var m = map(t)
+    t.check(m.animating, "no motion while open")
+    t.panel.close()
+    t.check(t.until(function() { return !m.animating }, 1000), "still moves when closed")
+  } },
   { id: "MAP-11", state: "off", installed: false, title: "Not installed hides the map", run: function(t) {
     var card = t.find(function(i) { return String(i).indexOf("MapCard") === 0 })
     t.check(card && !card.visible, "map card shows")
@@ -211,7 +269,7 @@ var cases = [
     var values = Object.keys(heights).map(function(k) { return heights[k] })
     t.check(values.every(function(v) { return v === values[0] }), "heights " + JSON.stringify(heights))
   } },
-  { id: "ST-38", blocked: "the fit of a translated button is a look; checked by eye with tools/look-panel.sh --language ru and lt" },
+  { id: "ST-38", state: "connected", language: "ru", title: "Russian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
   { id: "ST-39", title: "Setup and sign-in states: no caption, no buttons", state: "daemon-down", run: function(t) {
     var bad = []
     ;["daemon-down", "no-access", "signed-out"].forEach(function(s) {
@@ -236,6 +294,12 @@ var cases = [
   { id: "ST-51", state: "off", title: "Off: four dashes", run: function(t) {
     t.eq(t.panel.stats.map(function(x) { return x.value }), ["—", "—", "—", "—"], "values")
     t.eq(t.panel.stats[3].meter, 0, "meter")
+  } },
+  { id: "ST-52", state: "connected", title: "Open, the status is read every second, so uptime and traffic move", run: function(t) {
+    var up = t.panel.stats[0].value
+    t.check(t.until(function() { return t.panel.stats[0].value !== up }, 1500), "uptime stands still at " + up)
+    t.clearCalls()
+    t.check(t.until(function() { return count(t, "nordvpn status") >= 2 }, 2500), "status read " + count(t, "nordvpn status") + " times in 2.5 s")
   } },
   { id: "ST-53", state: "connected", load: 85, title: "Load over 80% in the urgent color", run: function(t) {
     t.until(function() { return t.vpn.serverLoad === 85 }, 3000)
@@ -328,22 +392,58 @@ var cases = [
     })
     t.eq(bad, [], "cards")
   } },
+  { id: "ST-75", state: "off", installed: false, title: "The setup card runs the installer; once it works, the normal blocks without a restart", run: function(t) {
+    t.click(t.card("Set up NordVPN"))
+    t.check(terminalRan(t, "omarchy-install-service-nordvpn"), "no installer in a terminal")
+    // The installer ends: nordvpn is on the PATH.
+    t.sh("mv -f \"$FAKE_NORDVPN_DIR/../bin/nordvpn.off\" \"$FAKE_NORDVPN_DIR/../bin/nordvpn\"")
+    t.check(t.until(function() { return t.vpn.installed && t.panel.ready && !t.card("Set up NordVPN") }, 5000), "still the setup card")
+    t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
+  } },
+  { id: "ST-76", state: "no-access", title: "No access: after the setup card and no reboot, still No access", run: function(t) {
+    t.click(t.card("Set up NordVPN"))
+    t.check(terminalRan(t, "omarchy-install-service-nordvpn"), "no installer in a terminal")
+    t.clearCalls()
+    t.until(function() { return count(t, "nordvpn status") >= 2 }, 3000)
+    t.eq(C.hero(t), "No access to the service", "line")
+    t.check(t.shows("then reboot"), "the card does not say to reboot")
+  } },
+  { id: "ST-77", state: "signed-out", title: "Sign in: the normal blocks within 3 s of the login, without reopening", run: function(t) {
+    t.click(t.card("Sign in to NordVPN"))
+    t.check(terminalRan(t, "nordvpn login"), "no login in a terminal")
+    // The login ends in the browser.
+    t.setVar("LOGIN=yes")
+    t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready && !t.card("Sign in to NordVPN") }, 3500), "still the sign-in card")
+    t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
+  } },
+  { id: "ST-78", state: "signed-out", title: "Sign-in terminal closed without a login: the card stays; the account checks stop after 2 minutes", run: function(t) {
+    t.click(t.card("Sign in to NordVPN"))
+    t.check(terminalRan(t, "nordvpn login"), "no login in a terminal")
+    t.clearCalls()
+    t.check(t.until(function() { return count(t, "nordvpn account") >= 1 }, 4000), "the account is not checked")
+    t.check(t.card("Sign in to NordVPN"), "the sign-in card went")
+    // The watch checks every 3 s, 40 times: let it reach the last one.
+    var watch = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.ticks !== undefined && o.interval === 3000 })[0]
+    t.check(watch && watch.running, "no account watch")
+    if (!watch) return
+    watch.ticks = 39
+    t.check(t.until(function() { return !watch.running }, 4000), "still checks after 40 times")
+    t.clearCalls()
+    t.wait(3500)
+    t.eq(count(t, "nordvpn account"), 0, "account checks after the watch stopped")
+  } },
+  { id: "ST-79", state: "connected", title: "nordvpnd stops and starts while open: Service not running, then normal, details read again", run: function(t) {
+    t.setVar("PROBLEM=daemon")
+    t.check(t.until(function() { return C.hero(t) === "Service not running" }, 1500), "line " + C.hero(t))
+    t.clearCalls()
+    t.setVar("PROBLEM=")
+    t.check(t.until(function() { return t.vpn.connected && t.vpn.problem === "" }, 1500), "not back")
+    t.eq(C.hero(t), "🇵🇱 Warsaw, Poland · " + C.LTR("#282"), "line")
+    t.check(C.called(t, "nordvpn settings") && C.called(t, "nordvpn groups") && C.called(t, "nordvpn account"), "not read again: " + JSON.stringify(t.calls()))
+  } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "MAP-05", p: 2, bar: "State `paused` (the status prints only `Status` and `Pause time left`)",
-    expected: "The map shows where the paused connection was, the arc dashed and still. Today the status names no place while paused, so the map can only know it from the panel" },
-  { id: "MAP-10", p: 3, bar: "Panel open while connected",
-    expected: "The packet moves smoothly; closing the panel stops the animation (no CPU use while closed)" },
-  { id: "ST-52", p: 2, bar: "Panel open while connected",
-    expected: "Uptime and traffic move every second" },
-  { id: "ST-75", p: 1, bar: "Click the setup card",
-    expected: "A floating terminal runs `omarchy-install-service-nordvpn`; when it ends and NordVPN works, the panel shows the normal blocks without a restart" },
-  { id: "ST-76", p: 2, bar: "State `no-access`; run the setup card, do not reboot",
-    expected: "The panel still shows `No access to the service`: the group applies after a new login. The card's text says to reboot" },
-  { id: "ST-77", p: 1, bar: "Click the sign-in card; finish the login in the browser",
-    expected: "The panel shows the normal blocks within 3 s of the login, without reopening" },
-  { id: "ST-78", p: 2, bar: "Click the sign-in card; close the terminal without logging in",
-    expected: "The panel stays on the sign-in card; after 2 minutes it stops checking the account" },
-  { id: "ST-79", p: 2, bar: "Stop `nordvpnd` while the panel is open; start it again",
-    expected: "The panel turns to `Service not running` within a second, then back to normal; settings, groups and account are read again" }
+  { id: "ST-38", p: 3, bar: "Language `lt`, state `connected`",
+    expected: "`Prisijungti iš naujo`, `Pristabdyti`, `Atsijungti` fit uncut; the row stays full",
+    why: "bug: in lt the three labels need about 390 px in a 360 px row and are cut; it becomes a script like the ru one once fixed, see PR" }
 ]
