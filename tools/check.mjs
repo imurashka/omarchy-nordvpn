@@ -37,12 +37,14 @@ if (existsSync(`${omarchy}/shell/Commons/Plural.js`)) {
   for (const code of Object.keys(plural)) if (!codes.includes(code)) errors.push(`tools/check.mjs: "${code}" is not an Omarchy language`);
 }
 
-// The string tables: every file in texts/ is an Omarchy language with every
-// English key, the plural categories of its language, and the placeholders
-// of the English string.
+// The string tables: every Omarchy language has a file in texts/, and every
+// file has every English key, the plural categories of its language, and the
+// placeholders of the English string.
 const placeholders = (s) => (s.match(/%\d+/g) ?? []).sort().join(" ");
 const en = read("texts/en.json");
-for (const file of readdirSync(new URL("../texts", import.meta.url)).sort()) {
+const files = readdirSync(new URL("../texts", import.meta.url)).sort();
+for (const code of Object.keys(plural)) if (!files.includes(`${code}.json`)) errors.push(`texts/${code}.json: missing`);
+for (const file of files) {
   const code = file.replace(/\.json$/, "");
   const where = `texts/${file}`;
   if (!file.endsWith(".json") || !(code in plural)) { errors.push(`${where}: not an Omarchy language`); continue; }
