@@ -31,6 +31,11 @@ test("the Favorites tab: favorites, then recent places under a header", () => {
   assert.deepEqual(rows.filter(r => r.list).map(r => r.list), ["favorites", "favorites", "recent", "recent"])
   // No recent place: no header either.
   assert.deepEqual(Rows.favoritesTab(catalog, ["c:US"], []).map(r => r.key), ["c:US"])
+  // A country with cities opens as in Locations; its cities are not places to remove.
+  const open = Rows.favoritesTab(catalog, ["c:DE", "c:LA"], [], "DE")
+  assert.deepEqual(open.map(r => r.title), ["Germany", "Berlin", "Frankfurt", "Hamburg", "Lao People's Democratic Republic"])
+  assert.deepEqual([open[0].expandable, open[0].expanded, open[1].nested, open[1].list], [true, true, true, undefined])
+  assert.equal(open[4].expandable, false)
 })
 
 test("a search: specialty servers first, each part under a header", () => {
