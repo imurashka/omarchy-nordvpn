@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "imurashka.nordvpn",
+  "name": "NordVPN",
+  "version": "1.0.0",
+  "author": "imurashka",
+  "license": "MIT",
+  "description": "NordVPN in the Omarchy bar: a live world map of the connection, favorites as tiles, search over every country and city, specialty servers, and the client's settings.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "NordVPN",
+    "description": "Connect, switch country or city, pause, and change NordVPN settings.",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 10,
+      "showCountry": true
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Status check while the panel is closed (seconds)",
+        "min": 3,
+        "max": 600,
+        "step": 1,
+        "defaultValue": 10
+      },
+      {
+        "key": "showCountry",
+        "type": "boolean",
+        "label": "Show the country code beside the icon",
+        "defaultValue": true
+      }
+    ]
+  }
+}
