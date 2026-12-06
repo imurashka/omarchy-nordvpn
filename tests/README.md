@@ -54,7 +54,7 @@ Unless a case says otherwise, it starts with the panel just opened, English, Nor
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c 'tools/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
-The integration workflow writes the README's badges and its card of numbers with [tools/ci/badges.mjs](../tools/ci/badges.mjs), and its pictures with [tools/ci/pictures.sh](../tools/ci/pictures.sh) (three panels rendered by `tools/look-panel.sh`, and the card as a PNG), to the branch `badges`; the README and shields.io read them from there. The card shows the unit tests, the integration tests and the code coverage:
+The integration workflow writes the README's badges and its card of numbers with [tools/ci/badges.mjs](../tools/ci/badges.mjs), and its pictures with [tools/ci/pictures.sh](../tools/ci/pictures.sh) (three panels rendered by `tools/look-panel.sh`, and the card as a PNG), to the branch `badges`; the README and shields.io read them from there. The card shows the unit tests, the integration tests, the code coverage, and the share of the rows of the README's "NordVPN features" table the plugin does (a `partial` row counts half). The badges:
 
 | Badge | Counted as |
 |---|---|

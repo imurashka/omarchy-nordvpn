@@ -46,11 +46,12 @@ if (features) {
 writeFileSync(`${out}/stats.svg`, statsCard(cells))
 
 // The rows of the table under "## NordVPN features" in the README, if it has
-// one: a row is done when its last cell is ✓.
+// one: a row counts 1 when its last cell is ✓, a half when it starts with "partial".
 function nordvpnFeatures(readme) {
   const section = readme.split(/^## /m).find(s => s.startsWith("NordVPN features"))
   if (!section) return null
   const rows = section.split("\n").filter(l => l.startsWith("|") && !/^\|\s*(Feature|-)/.test(l))
   const last = l => l.split("|").slice(1, -1).map(c => c.trim()).at(-1)
-  return rows.length ? { all: rows.length, done: rows.filter(l => last(l) === "✓").length } : null
+  const score = l => last(l) === "✓" ? 1 : last(l).startsWith("partial") ? 0.5 : 0
+  return rows.length ? { all: rows.length, done: rows.reduce((n, l) => n + score(l), 0) } : null
 }

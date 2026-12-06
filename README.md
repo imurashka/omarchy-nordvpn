@@ -62,6 +62,58 @@ Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plug
 
 Signed out, the panel offers one card that runs `nordvpn login` in a floating terminal and checks the account every 3 seconds for 2 minutes.
 
+## NordVPN features
+
+What the NordVPN Linux CLI 6.1.1 can do, and what the plugin already does. A row in part counts as half on the numbers card above.
+
+| Feature | Command | In the plugin |
+|---|---|---|
+| Connect to the recommended server | `connect` | ✓ |
+| Connect to a country | `connect <country>` | ✓ |
+| Connect to a city | `connect <country> <city>` | ✓ |
+| Connect to a server group | `connect <group>` | ✓ |
+| Connect to a specific server | `connect <server>` | — ([#57](https://github.com/imurashka/omarchy-nordvpn/issues/57)) |
+| Connect to a group in a country | `connect --group <group> <country>` | — ([#62](https://github.com/imurashka/omarchy-nordvpn/issues/62)) |
+| Disconnect | `disconnect` | ✓ |
+| Pause for 5 minutes to 1 hour | `pause 5m`…`1h` | ✓ |
+| Pause for 24 hours | `pause 24h` | — ([#21](https://github.com/imurashka/omarchy-nordvpn/issues/21)) |
+| Resume before the pause ends | `connect` | ✓ |
+| Connection status | `status` | partial: no server hostname, no post-quantum state of the connection |
+| Log in | `login` | ✓ |
+| Log in with a token | `login --token`, `--callback`; `logout --revoke-token` | — |
+| Log out | `logout` | ✓ |
+| Register an account | `register` | — |
+| Account information | `account` | partial: no email ([#90](https://github.com/imurashka/omarchy-nordvpn/issues/90)) |
+| Countries | `countries` | ✓ |
+| Cities | `cities` | ✓ |
+| Server groups | `groups` | ✓ |
+| Current settings | `settings` | partial: only the ones the panel can change |
+| Auto-connect | `set autoconnect` | ✓ |
+| Threat Protection | `set protection` | ✓ |
+| Kill Switch | `set killswitch` | ✓ |
+| NordVPN notifications | `set notify` | ✓ |
+| NordVPN tray icon | `set tray` | ✓ |
+| Protocol | `set protocol` | ✓ |
+| LAN discovery | `set lan-discovery` | ✓ |
+| Post-quantum encryption | `set post-quantum` | ✓ |
+| Custom DNS | `set dns` | — ([#19](https://github.com/imurashka/omarchy-nordvpn/issues/19)) |
+| Firewall | `set firewall` | — ([#19](https://github.com/imurashka/omarchy-nordvpn/issues/19)) |
+| Firewall mark | `set fwmark` | — |
+| Routing | `set routing` | — |
+| Analytics | `set analytics` | — |
+| Ignore ARP requests | `set arp-ignore` | — |
+| Encrypted Client Hello | `set ech` | — |
+| Restore default settings | `set defaults` | — ([#89](https://github.com/imurashka/omarchy-nordvpn/issues/89)) |
+| Allowlist ports and subnets | `allowlist` | — ([#58](https://github.com/imurashka/omarchy-nordvpn/issues/58)) |
+| Meshnet on or off | `set meshnet` | — ([#59](https://github.com/imurashka/omarchy-nordvpn/issues/59)) |
+| Meshnet peers and their rights | `meshnet peer` | — ([#59](https://github.com/imurashka/omarchy-nordvpn/issues/59)) |
+| Meshnet invitations | `meshnet invite` | — ([#59](https://github.com/imurashka/omarchy-nordvpn/issues/59)) |
+| File sharing | `fileshare` | — ([#59](https://github.com/imurashka/omarchy-nordvpn/issues/59)) |
+| Rate the last connection | `rate` | — ([#60](https://github.com/imurashka/omarchy-nordvpn/issues/60)) |
+| Diagnostics | `diagnostics` | — ([#61](https://github.com/imurashka/omarchy-nordvpn/issues/61)) |
+
+A new feature marks its row in the same PR.
+
 ## Keys
 
 | Where | Keys |
