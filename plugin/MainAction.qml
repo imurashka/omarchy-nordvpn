@@ -1,16 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Commons as Commons
 import qs.Ui
 import "Labels.js" as Labels
 
 // The buttons under the map, across the whole width: a caption, then the
 // buttons of the state (Labels.mainActions), one row high in every state.
-//   off          [ Quick connect ]               filled
+//   off          [ Quick connect ]               selected fill
 //   connecting   [ Cancel ]
-//   connected    [ Pause ] [ Disconnect ]
-//   paused       [ Resume now ] [ Disconnect ]   Resume filled
+//   connected    [ Reconnect ] [ Pause ] [ Disconnect ]
+//   paused       [ Resume now ] [ Disconnect ]   Resume in the selected fill
 // Pause turns the row into one frame of lengths, 5m | 15m | 30m | 1h, the
 // one picked last lit (5m at first); Esc or a click elsewhere closes it.
 // One button as wide as four pause chips, a button as wide as its text,
@@ -49,13 +48,16 @@ ColumnLayout {
         required property int index
         readonly property var look: Labels.mainAction(modelData, panel.tr)
         Layout.fillWidth: true
-        Layout.preferredWidth: 1
+        // Widths follow the labels, so a long one (ru, lt) is not cut; the row stays full.
+        Layout.preferredWidth: implicitWidth
         Layout.fillHeight: true
         text: look.text
         iconText: look.icon
-        bordered: !look.primary
-        background: look.primary ? panel.accent : "transparent"
-        foreground: look.primary ? Commons.Color.background : panel.foreground
+        bordered: true
+        // The main button of the state wears the kit's selected fill, so its text
+        // stays readable under the cursor too.
+        selected: look.primary
+        foreground: panel.foreground
         hasCursor: panel.hot("main") && panel.mainIndex === index
         fontFamily: panel.fontFamily
         fontSize: Style.font.bodySmall

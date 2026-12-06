@@ -11,6 +11,7 @@
   "state.disconnected": "Nije zaštićeno",
   "hero.connectingTo": "Povezivanje: %1…",
   "main.quick": "Brzo poveži",
+  "main.reconnect": "Ponovno poveži",
   "main.cancel": "Odustani",
   "main.pause": "Pauza",
   "main.resume": "Nastavi sada",

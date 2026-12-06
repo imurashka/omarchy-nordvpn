@@ -11,6 +11,7 @@
   "state.disconnected": "Neapsaugota",
   "hero.connectingTo": "Jungiamasi: %1…",
   "main.quick": "Greitas prisijungimas",
+  "main.reconnect": "Prisijungti iš naujo",
   "main.cancel": "Atšaukti",
   "main.pause": "Pristabdyti",
   "main.resume": "Tęsti dabar",

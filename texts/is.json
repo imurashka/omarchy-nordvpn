@@ -11,6 +11,7 @@
   "state.disconnected": "Óvarið",
   "hero.connectingTo": "Tengist %1…",
   "main.quick": "Hraðtenging",
+  "main.reconnect": "Tengja aftur",
   "main.cancel": "Hætta við",
   "main.pause": "Hlé",
   "main.resume": "Halda áfram",

@@ -11,6 +11,7 @@
   "state.disconnected": "Korunmuyor",
   "hero.connectingTo": "Bağlanıyor: %1…",
   "main.quick": "Hızlı bağlan",
+  "main.reconnect": "Yeniden bağlan",
   "main.cancel": "İptal",
   "main.pause": "Duraklat",
   "main.resume": "Şimdi sürdür",

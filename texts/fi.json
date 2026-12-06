@@ -11,6 +11,7 @@
   "state.disconnected": "Ei suojattu",
   "hero.connectingTo": "Yhdistetään: %1…",
   "main.quick": "Pikayhteys",
+  "main.reconnect": "Yhdistä uudelleen",
   "main.cancel": "Peruuta",
   "main.pause": "Tauko",
   "main.resume": "Jatka nyt",

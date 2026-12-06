@@ -11,6 +11,7 @@
   "state.disconnected": "Inte skyddad",
   "hero.connectingTo": "Ansluter till %1…",
   "main.quick": "Snabbanslut",
+  "main.reconnect": "Anslut igen",
   "main.cancel": "Avbryt",
   "main.pause": "Pausa",
   "main.resume": "Återuppta nu",

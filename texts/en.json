@@ -13,6 +13,7 @@
   "hero.connectingTo": "Connecting to %1…",
 
   "main.quick": "Quick connect",
+  "main.reconnect": "Reconnect",
   "main.cancel": "Cancel",
   "main.pause": "Pause",
   "main.resume": "Resume now",

@@ -11,6 +11,7 @@
   "state.disconnected": "Nicht geschützt",
   "hero.connectingTo": "Verbinden mit %1…",
   "main.quick": "Schnell verbinden",
+  "main.reconnect": "Neu verbinden",
   "main.cancel": "Abbrechen",
   "main.pause": "Pausieren",
   "main.resume": "Fortsetzen",

@@ -2,9 +2,10 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load } from "./load.mjs"
-import { catalog } from "./fixtures.mjs"
+import { catalog, connectedText } from "./fixtures.mjs"
 
 const Catalog = load("Catalog.js")
+const Cli = load("Cli.js")
 
 test("drops malformed and markup-shaped catalog entries", () => {
   assert.deepEqual(catalog.map(c => c.code), ["AD", "DE", "LA", "US"])
@@ -69,4 +70,16 @@ test("search finds a country by its ISO code, the UK alias and its local name", 
   assert.equal(Catalog.search(local, "сш")[0].target.name, "United States")
   assert.deepEqual(local.map(c => c.local), ["Andorra", "Lao People's Democratic Republic", "Германия", "США"])
   assert.equal(catalog[0].local, undefined)
+})
+
+test("reconnect: the last place while it is the connection, else what the status names", () => {
+  const status = Cli.parseStatus(connectedText)
+  const berlin = { kind: "city", code: "DE", name: "Germany", city: "Berlin" }
+  const frankfurt = { kind: "city", code: "DE", name: "Germany", city: "Frankfurt" }
+  assert.deepEqual(Catalog.reconnectTarget(frankfurt, status, catalog), frankfurt)
+  // The fastest server stays the fastest server.
+  assert.deepEqual(Catalog.reconnectTarget({ kind: "recommended" }, status, catalog), { kind: "recommended" })
+  // Connected from a terminal somewhere else: the status's city.
+  assert.deepEqual(Catalog.reconnectTarget(berlin, status, catalog), frankfurt)
+  assert.equal(Catalog.reconnectTarget(berlin, Cli.parseStatus(""), catalog), null)
 })

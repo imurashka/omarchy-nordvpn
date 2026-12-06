@@ -11,6 +11,7 @@
   "state.disconnected": "Nem védett",
   "hero.connectingTo": "Csatlakozás: %1…",
   "main.quick": "Gyors csatlakozás",
+  "main.reconnect": "Újracsatlakozás",
   "main.cancel": "Mégse",
   "main.pause": "Szünet",
   "main.resume": "Folytatás most",

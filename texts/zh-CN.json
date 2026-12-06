@@ -11,6 +11,7 @@
   "state.disconnected": "未受保护",
   "hero.connectingTo": "正在连接到 %1…",
   "main.quick": "快速连接",
+  "main.reconnect": "重新连接",
   "main.cancel": "取消",
   "main.pause": "暂停",
   "main.resume": "立即恢复",

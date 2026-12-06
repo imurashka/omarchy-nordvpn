@@ -159,6 +159,7 @@ Panel {
       pauseOpen = true
       mainIndex = Math.max(0, Cli.PAUSES.indexOf(pauseLast))
     } else if (id === "quick") vpn.connectTo({ kind: "recommended" })
+    else if (id === "reconnect") vpn.connectTo(Catalog.reconnectTarget(root.lastTarget, vpn.status, vpn.catalog))
     else if (id === "resume") vpn.connectTo(root.lastTarget)
     else vpn.disconnect()
   }
@@ -248,8 +249,6 @@ Panel {
   // Up, Down or Enter (dy 0) in the search field.
   function searchStep(dy) {
     applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
-    // Up from the list's first row leaves the field for the rest of the page.
-    if (area !== "content" && keyCatcher) keyCatcher.forceActiveFocus()
   }
 
   // x or Delete on a place of the Favorites tab.
@@ -289,10 +288,14 @@ Panel {
 
   onOpenedChanged: {
     if (opened) {
-      cursorActive = false
+      // The cursor starts on the main button of the state (Reconnect, Quick
+      // connect, Resume now, Cancel); the keyboard stays in the search field,
+      // so typing searches at once.
+      cursorActive = true
       // Favorites first while there is a favorite or a recent place.
       view = hasPlaces ? "favorites" : "locations"
-      area = "content"
+      area = "main"
+      mainIndex = 0
       vpn.refreshDetails()
       if (panelFlick) panelFlick.contentY = 0
       if (locationList) locationList.positionViewAtBeginning()

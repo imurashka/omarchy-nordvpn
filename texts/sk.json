@@ -11,6 +11,7 @@
   "state.disconnected": "Nechránené",
   "hero.connectingTo": "Pripája sa: %1…",
   "main.quick": "Rýchle pripojenie",
+  "main.reconnect": "Znova pripojiť",
   "main.cancel": "Zrušiť",
   "main.pause": "Pozastaviť",
   "main.resume": "Obnoviť teraz",

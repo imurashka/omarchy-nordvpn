@@ -11,6 +11,7 @@
   "state.disconnected": "ආරක්ෂිත නැත",
   "hero.connectingTo": "%1 වෙත සම්බන්ධ වෙමින්…",
   "main.quick": "ඉක්මන් සම්බන්ධතාව",
+  "main.reconnect": "නැවත සම්බන්ධ කරන්න",
   "main.cancel": "අවලංගු කරන්න",
   "main.pause": "විරාමය",
   "main.resume": "දැන් නැවත අරඹන්න",
