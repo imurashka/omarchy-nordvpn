@@ -2,7 +2,7 @@
 .import "Rows.js" as Rows
 
 // The panel's keyboard cursor. It sits in one area of the page at a time
-// (sign-in, hero, pause, favorites, tabs, content) and, inside it, on one
+// (setup, sign-in, hero, pause, favorites, tabs, content) and, inside it, on one
 // item. Every function takes the cursor and the page and returns a new
 // cursor or what to do; the panel applies it, scrolls and focuses.
 //
@@ -17,7 +17,7 @@
 
 // The areas of the page, top to bottom, for what the panel shows.
 function areas(vpn, showPause, favCount) {
-  if (!vpn.installed) return []
+  if (!vpn.installed || vpn.problem) return ["setup"]
   if (vpn.loggedIn === false) return ["signin"]
   var list = ["hero"]
   if (showPause) list.push("pause")
@@ -114,12 +114,13 @@ function moveInContent(c, page, dx, dy) {
 }
 
 // Enter: what the item under the cursor does, or null.
-//   { action: "login" | "power" }
+//   { action: "setup" | "login" | "power" }
 //   { action: "pause", value }      a pause chip, or "resume"
 //   { action: "choose", row }       connect to the row, or disconnect from it
 //   { action: "setting", id }       a Settings card
 function activate(c, page) {
   if (!c.active) return null
+  if (c.area === "setup") return { action: "setup" }
   if (c.area === "signin") return { action: "login" }
   if (c.area === "hero") return { action: "power" }
   if (c.area === "pause") return page.pause.length > 0 ? { action: "pause", value: page.pause[Math.min(c.pauseIndex, page.pause.length - 1)] } : null

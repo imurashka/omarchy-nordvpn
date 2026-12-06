@@ -71,7 +71,8 @@ Panel {
   readonly property var recents: arrayOf(setting("recent", []))
   readonly property string lastTargetKey: String(setting("lastTarget", "r"))
 
-  readonly property bool ready: vpn.installed && vpn.loggedIn !== false
+  readonly property string setupHelp: Labels.setupHelp(vpn, tr)
+  readonly property bool ready: setupHelp === "" && vpn.loggedIn !== false
   readonly property bool showPause: ready && (vpn.connected || vpn.paused)
   readonly property var rows: Rows.locationRows(vpn.catalog, query, favorites, recents, expandedCode)
   readonly property var favTiles: Rows.favoriteRows(vpn.catalog, favorites)
@@ -200,7 +201,8 @@ Panel {
   function activateCursor() {
     var a = Cursor.activate(cursorState(), cursorPage())
     if (!a) return
-    if (a.action === "login") vpn.login()
+    if (a.action === "setup") vpn.setup()
+    else if (a.action === "login") vpn.login()
     else if (a.action === "power") powerToggle()
     else if (a.action === "pause") choosePause(a.value)
     else if (a.action === "choose") chooseRow(a.row)
@@ -327,7 +329,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.barGlyph
-    active: vpn.blocked
+    active: vpn.blocked || vpn.problem !== ""
     tooltipText: root.tooltip
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) root.powerToggle()
@@ -364,6 +366,7 @@ Panel {
   //     PlaceRow      where you are, and pause
   //     StatGrid      the connection's numbers, or the switches that matter
   //     message       an error or what is going on
+  //     setup         a tile while NordVPN cannot work: not installed, daemon down, no access
   //     sign-in       a tile while signed out
   //     FavoriteGrid  favorites as tiles
   //     Tabs          Locations, Specialty, Settings
@@ -461,7 +464,7 @@ Panel {
                 id: heroGlyph
                 textFormat: Text.PlainText
                 text: root.barGlyph
-                color: vpn.blocked ? root.urgent : (vpn.connected ? root.accent : root.foreground)
+                color: vpn.blocked || vpn.problem !== "" ? root.urgent : (vpn.connected ? root.accent : root.foreground)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.display
                 SequentialAnimation on opacity {
@@ -510,21 +513,23 @@ Panel {
             elide: Text.ElideRight
           }
 
-          Text {
+          // Not installed, daemon down or no access: one tile that runs
+          // Omarchy's NordVPN installer in a terminal.
+          Tile {
             Layout.fillWidth: true
-            visible: !vpn.installed
-            textFormat: Text.PlainText
-            text: strings.t("notInstalled")
-            color: root.dim
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.body
-            wrapMode: Text.WordWrap
+            visible: root.setupHelp !== ""
+            glyph: "\u{F0493}"
+            title: strings.t("setup.title")
+            subtitle: root.setupHelp
+            hasCursor: root.hot("setup")
+            onHovered: root.pointAt("setup")
+            onClicked: vpn.setup()
           }
 
           // Signed out: one tile that opens the login in a terminal.
           Tile {
             Layout.fillWidth: true
-            visible: vpn.installed && vpn.loggedIn === false
+            visible: root.setupHelp === "" && vpn.loggedIn === false
             glyph: "\u{F0009}"
             title: strings.t("signin.title")
             subtitle: strings.t("signin.help")

@@ -80,6 +80,8 @@ function targetFlag(t, catalog) {
 }
 
 function barGlyph(vpn) {
+  if (vpn.installed && vpn.problem === "daemon") return "\u{F0ADD}"
+  if (vpn.installed && vpn.problem === "access") return "\u{F0BC5}"
   if (vpn.blocked) return "\u{F0ECC}"
   if (vpn.connecting) return "\u{F11A2}"
   if (vpn.paused) return "\u{F199B}"
@@ -89,6 +91,8 @@ function barGlyph(vpn) {
 
 function stateText(vpn, tr) {
   if (!vpn.installed) return tr.t("state.notInstalled")
+  if (vpn.problem === "daemon") return tr.t("state.daemonDown")
+  if (vpn.problem === "access") return tr.t("state.noAccess")
   if (vpn.loggedIn === false) return tr.t("state.signedOut")
   if (vpn.connecting) return tr.t("state.connecting")
   if (vpn.paused) return vpn.status.pauseLeft >= 0 ? tr.t("state.pausedLeft", clock(vpn.status.pauseLeft, tr)) : tr.t("state.paused")
@@ -167,6 +171,15 @@ function autoConnectText(settings, lastTarget, tr) {
     return where !== "" ? tr.t("setting.autoconnect.to", where) : tr.t("setting.autoconnect.fastest")
   }
   return tr.t("setting.autoconnect.off", targetLabel(lastTarget, tr))
+}
+
+// The setup tile's line: what is wrong and what the installer does about it,
+// or "" when nothing needs setting up.
+function setupHelp(vpn, tr) {
+  if (!vpn.installed) return tr.t("setup.notInstalled")
+  if (vpn.problem === "daemon") return tr.t("setup.daemonDown")
+  if (vpn.problem === "access") return tr.t("setup.noAccess")
+  return ""
 }
 
 function keyHints(view, tr) {

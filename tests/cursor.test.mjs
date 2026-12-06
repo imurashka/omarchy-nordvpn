@@ -33,7 +33,9 @@ function keys(cursor, p, ...moves) {
 }
 
 test("areas follow what the panel shows", () => {
-  assert.deepEqual(Cursor.areas({ installed: false }, false, 0), [])
+  assert.deepEqual(Cursor.areas({ installed: false }, false, 0), ["setup"])
+  assert.deepEqual(Cursor.areas({ installed: true, problem: "daemon", loggedIn: null }, false, 3), ["setup"])
+  assert.deepEqual(Cursor.areas({ installed: true, problem: "access", loggedIn: false }, false, 3), ["setup"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false, 3), ["signin"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, true, 2), ["hero", "pause", "favorites", "tabs", "content"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, false, 0), ["hero", "tabs", "content"])
@@ -123,6 +125,7 @@ test("enter, F and Delete act on what the cursor is on", () => {
   const p = page()
   assert.equal(Cursor.activate(start, p), null)
   assert.deepEqual(Cursor.activate({ ...start, active: true, area: "hero" }, p), { action: "power" })
+  assert.deepEqual(Cursor.activate({ ...start, active: true, area: "setup" }, p), { action: "setup" })
   assert.deepEqual(Cursor.activate({ ...start, active: true, area: "pause", pauseIndex: 9 }, p), { action: "pause", value: "1h" })
   assert.equal(Cursor.activate({ ...start, active: true, area: "favorites", favIndex: 1 }, p).row.key, "c:US")
   assert.equal(Cursor.activate({ ...start, active: true, view: "specialty", groupIndex: 1 }, p).row.key, "g:Double_VPN")

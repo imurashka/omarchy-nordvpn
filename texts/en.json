@@ -1,5 +1,7 @@
 {
   "state.notInstalled": "Not installed",
+  "state.daemonDown": "Service not running",
+  "state.noAccess": "No access to the service",
   "state.signedOut": "Signed out",
   "state.connecting": "Connecting…",
   "state.connected": "Protected",
@@ -99,7 +101,10 @@
 
   "signin.title": "Sign in to NordVPN",
   "signin.help": "Opens a terminal that takes you to the browser and back",
-  "notInstalled": "The nordvpn client is not installed. Install it with: omarchy install service nordvpn",
+  "setup.title": "Set up NordVPN",
+  "setup.notInstalled": "The client is not installed. Opens a terminal that installs it and asks for your password",
+  "setup.daemonDown": "The nordvpnd service is not running. Opens a terminal that starts it and asks for your password",
+  "setup.noAccess": "You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot",
 
   "keys.locations": "↑↓ move · ←→ cities · Enter connect · Ctrl+S star",
   "keys.specialty": "j/k move · Enter connect · f star · 1 2 3 tabs",

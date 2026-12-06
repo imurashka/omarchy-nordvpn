@@ -1,5 +1,7 @@
 {
   "state.notInstalled": "Не установлен",
+  "state.daemonDown": "Служба не запущена",
+  "state.noAccess": "Нет доступа к службе",
   "state.signedOut": "Вход не выполнен",
   "state.connecting": "Подключение…",
   "state.connected": "Защищено",
@@ -99,7 +101,10 @@
 
   "signin.title": "Войти в NordVPN",
   "signin.help": "Откроется терминал: он отправит в браузер и вернёт обратно",
-  "notInstalled": "Клиент nordvpn не установлен. Поставь его командой: omarchy install service nordvpn",
+  "setup.title": "Настроить NordVPN",
+  "setup.notInstalled": "Клиент не установлен. Откроется терминал: он поставит клиент и спросит пароль",
+  "setup.daemonDown": "Служба nordvpnd не запущена. Откроется терминал: он запустит её и спросит пароль",
+  "setup.noAccess": "Нет прав на службу nordvpnd. Откроется терминал: он добавит тебя в группу nordvpn, потом перезагрузи компьютер",
 
   "keys.locations": "↑↓ выбор · ←→ города · Enter подключить · Ctrl+S звезда",
   "keys.specialty": "j/k выбор · Enter подключить · f в избранное · 1 2 3 вкладки",

@@ -90,6 +90,18 @@ function parseStatus(text) {
   }
 }
 
+// Why a failed `nordvpn status` failed, from what the CLI printed (it prints
+// these to stdout; stderr is read too): "daemon" when nordvpnd is not
+// running, "access" when the user may not use its socket (not in the
+// `nordvpn` group, or not logged in again since), else "". The texts are
+// those of nordvpn-linux 6.1.1, cli/cli.go and cli/messages.go.
+function statusProblem(text) {
+  var s = stripAnsi(text)
+  if (/couldn't reach system daemon|couldn't find \S*nordvpnd\.sock|background service isn't running/i.test(s)) return "daemon"
+  if (/permission denied|couldn't access \S*nordvpnd\.sock/i.test(s)) return "access"
+  return ""
+}
+
 function parseSettings(text) {
   var kv = parseKeyValues(text)
   return {
