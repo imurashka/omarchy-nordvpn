@@ -9,7 +9,7 @@ Write the code, the docs, the issues, the PRs and the commits in plain technical
 ## Rules for every session
 
 - **`main` is what users install**, so work lands on `main` only through a squash-merged PR. Before a commit, branch, PR or merge, read [docs/agents/git.md](docs/agents/git.md).
-- **Checks**: `node tools/check.mjs` (the manifest and the string keys) and `node --test tests/` (the `plugin/*.js` modules). CI runs both as the required check `test`, and skips them when a PR changes only Markdown, `LICENSE` or `docs/`. A change to the panel is checked in the real bar with `omarchy agent look plugin` (the `omarchy-make-plugin` skill).
+- **Checks**: `node tools/check.mjs` (the manifest and the string keys) and `node --test tests/` (the `plugin/*.js` modules). CI runs both as the required check `test`, and skips them when a PR changes only Markdown, `LICENSE` or `docs/`. A change to the panel is checked offscreen with `tools/look-panel.sh --state <state>` (a PNG of the panel; it never shows on screen or takes the keyboard), and the bar icon with `omarchy agent look plugin` (the `omarchy-make-plugin` skill). The panel is opened in the real bar only when the maintainer asks.
 - **A decision the maintainer makes** goes into the doc that owns its subject, in the same change, so nobody asks it again.
 
 ## Agent skills

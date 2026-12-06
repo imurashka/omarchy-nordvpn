@@ -53,6 +53,8 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `tests/load.mjs` | Loads a module in node as QML does, `.import` lines included |
 | `tests/fixtures.mjs` | CLI output, a catalog, a translator and a Service the tests share |
 | `tools/check.mjs` | Checks `manifest.json`, and that `texts/en.json` and `texts/ru.json` hold the same keys: `node tools/check.mjs` |
+| `tools/look-panel.sh`, `tools/look-panel/` | Draws the panel into a PNG in a quickshell of its own that renders offscreen, and prints the plugin's QML errors: `tools/look-panel.sh --state paused --out panel.png`. The states are those of `tools/fake-nordvpn.sh`; `--set view=settings` opens a tab, `--settings` gives the favorites and recent places. Only `KeyboardPanel` is swapped, for a stub that draws the same card in a plain item, since an offscreen render has no layer shell |
+| `tools/fake-nordvpn.sh` | The `nordvpn` that `look-panel.sh` puts on the PATH: what the CLI prints in one state (connected, off, connecting, paused, signed-out, daemon-down, no-access); a command that would change something fails |
 
 The output formats `Cli.js` parses are those of nordvpn-linux 6.1.1 (`cli/cli_status.go`, `cli/cli_settings.go`, `cli/cli_account.go`).
 
