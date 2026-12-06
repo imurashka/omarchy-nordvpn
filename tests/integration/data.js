@@ -67,7 +67,21 @@ var cases = [
     t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 3000), "empty")
     t.check(t.vpn.catalog.every(function(c) { return c.code === "" }), "codes")
   } },
-  { id: "DATA-26", blocked: "the size and time limits are curl's own flags (--max-filesize, --max-time) and the stand-in does not keep them; a half file never lands because curl writes .part and the shell renames it" },
+  { id: "DATA-26", state: "off", catalog: "download", closed: true, title: "A download that breaks off: the limits are passed, the half file never lands", run: function(t) {
+    t.sh("touch \"$FAKE_NORDVPN_DIR/curl-partial\"")
+    t.panel.open()
+    t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
+    var get = t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 })
+    t.check(get.length === 1 && /^curl -sfL --proto =https --max-time 20 --max-filesize 2000000 -o \S+\.part /.test(get[0]), "request " + get)
+    t.eq(t.sh("test -e \"$CASES_WORK/cache/imurashka.nordvpn/countries.json\" && echo cache").trim(), "", "cache file")
+    t.check(!t.vpn.catalogFromApi && t.vpn.catalog.every(function(c) { return c.code === "" }), "not the names")
+  } },
+  { id: "DATA-27", state: "blocked", catalog: "names", title: "Kill Switch on, no cache, the API out of reach: the names from nordvpn countries", run: function(t) {
+    t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
+    t.check(C.called(t, "nordvpn countries", 100), "no countries")
+    t.check(t.calls().some(function(c) { return c.indexOf("curl -sfL --proto =https --max-time 20 ") === 0 }), "no time limit")
+    t.check(t.panel.ready, "panel not ready")
+  } },
 
   // Server load
   { id: "DATA-30", state: "connected", title: "One load request by server name", run: function(t) {
@@ -75,6 +89,21 @@ var cases = [
     var loads = t.calls().filter(function(c) { return c.indexOf("filters[servers.name]") !== -1 })
     t.eq(loads, ["curl -sfg --proto =https --max-time 10 --max-filesize 500000 https://api.nordvpn.com/v1/servers?filters[servers.name]=Poland%20%23282&limit=1"], "requests")
     t.eq(t.panel.stats[3].value, "42%", "load")
+  } },
+  { id: "DATA-08", state: "connected", closed: true, settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "Closed: no load is read, however long", run: function(t) {
+    // A minute in the plugin; shortened here, and still nothing runs while closed.
+    t.vpn.loadIntervalMs = 300
+    t.wait(300); t.clearCalls(); t.wait(3500)
+    t.check(count(t, "nordvpn status") >= 1, "no polling")
+    t.eq(t.calls().filter(function(c) { return c.indexOf("curl") === 0 }), [], "curl")
+  } },
+  { id: "DATA-32", state: "connected", title: "Open: the load is read again every interval", run: function(t) {
+    t.check(t.until(function() { return t.vpn.serverLoad >= 0 }, 3000), "no load")
+    // A minute in the plugin; shortened here.
+    t.vpn.loadIntervalMs = 500
+    t.clearCalls(); t.wait(1800)
+    var n = t.calls().filter(function(c) { return c.indexOf("filters[servers.name]") !== -1 }).length
+    t.check(n >= 2 && n <= 4, "load read " + n + " times in 1.8 s at 0.5 s")
   } },
   { id: "DATA-31", state: "connected", load: "other", title: "An answer about another server", run: function(t) {
     t.wait(1500); t.eq(t.panel.stats[3].value, "—", "load")
@@ -106,6 +135,16 @@ var cases = [
   } },
 
   // Saved settings
+  { id: "DATA-50", state: "off", settings: { favorites: [], recent: [], refreshIntervalSec: 7, other: "kept" }, title: "A star, a connect and a pause length are saved; other keys stay", run: function(t) {
+    C.setView(t, "locations"); C.cursorTo(t, "Sweden"); t.key(Qt.Key_S, Qt.ControlModifier)
+    C.clickRow(t, "Germany"); C.state(t, "connected")
+    t.click(t.button("Pause"))
+    t.click(t.find(function(i) { return i.text === "15m" && i.selected !== undefined && i.visible && i.width > 0 }))
+    C.state(t, "paused")
+    var s = t.settings
+    t.eq([s.id, s.favorites, s.recent, s.lastTarget, s.pauseLast, s.refreshIntervalSec, s.other],
+      ["imurashka.nordvpn", ["c:SE"], ["c:DE"], "c:DE", "15m", 7, "kept"], "entry")
+  } },
   { id: "DATA-51", state: "off", settings: { favorites: "x", recent: [1, 2, "c:DE"] }, title: "Broken favorites: none shown, the next star is clean", run: function(t) {
     C.setView(t, "locations"); C.cursorTo(t, "Sweden"); t.key(Qt.Key_S, Qt.ControlModifier)
     t.eq(t.settings.favorites, ["c:SE"], "favorites")
@@ -127,17 +166,5 @@ var cases = [
   { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>X</b>", "CITY=Warsaw"], title: "Status text is plain (control characters: tests/unit/cli.test.mjs)", run: function(t) {
     var line = t.find(function(i) { return i.text === t.panel.heroLine.text && i.textFormat !== undefined })
     t.eq([t.panel.heroLine.text.indexOf("Warsaw, <b>X</b>") === 0, line ? line.textFormat : -1], [true, 0], "text, format (0 is plain)")
-  } },,
-
-  // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "DATA-08", p: 3, bar: "Panel closed for an hour",
-    expected: "No `curl` runs (the load is read only while the panel is open; the catalog once a day when the panel opens)" },
-  { id: "DATA-27", p: 2, bar: "Kill Switch on, disconnected (the firewall drops the panel's `curl`), no cache",
-    expected: "The list falls back to `nordvpn countries`, which the daemon answers; `curl` gives up within its time limit; the panel never hangs" },
-  { id: "DATA-30", p: 1, bar: "Connected, open the panel",
-    expected: "One request to `api.nordvpn.com/v1/servers?filters[servers.name]=Poland%20%23282&limit=1`; `LOAD` shows the load" },
-  { id: "DATA-32", p: 2, bar: "Panel open for 3 minutes",
-    expected: "The load is read again every minute" },
-  { id: "DATA-50", p: 1, bar: "Star, connect, pick a pause length; look at `~/.config/omarchy/shell.json`",
-    expected: "The widget's entry holds `favorites`, `recent`, `lastTarget`, `pauseLast`, and its other keys (`refreshIntervalSec`) unchanged" }
+  } },
 ]

@@ -49,6 +49,8 @@ for ((i = 1; i <= \$#; i++)); do [[ \${!i} == -o ]] && { j=\$((i + 1)); out=\${!
 url=\${!#}
 if [[ \$url == *servers/countries* ]]; then
   [[ -f "$work/catalog.json" && ! -f "$work/fake/no-catalog" ]] || exit 7
+  # curl-partial: the download breaks off halfway (curl's exit 18).
+  [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$work/catalog.json" >"\$out"; exit 18; }
   cp "$work/catalog.json" "\$out"
 elif [[ \$url == *filters* ]]; then
   name=\$(sed -E 's/.*servers\.name\]=([^&]*).*/\1/' <<<"\$url" | sed 's/%20/ /g; s/%23/#/g')
