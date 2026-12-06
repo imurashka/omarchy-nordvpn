@@ -66,7 +66,7 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `plugin/LocationsView.qml`, `LocationRow.qml` | The list of the Favorites and Locations tabs and of a search |
 | `plugin/SpecialtyView.qml`, `SettingsView.qml`, `Card.qml` | The Specialty and Settings tabs, one card per row |
 | `plugin/ScrollBox.qml`, `ScrollList.qml` | A box and a list that scroll, with their clip off the content's edge |
-| `plugin/Service.qml` | The processes, polling and watchdogs |
+| `plugin/Service.qml` | The processes, polling and watchdogs. Cancel, and a new connect while one runs, send SIGINT to the running `nordvpn connect`: in 6.1.1 `nordvpn disconnect` does not cancel a connect, it waits for it and then drops the tunnel |
 | `plugin/WorldMap.qml` | The map: a dot layer repainted on change, an overlay repainted per frame while the panel is open |
 | `plugin/Cli.js` | What `nordvpn` prints, parsed; the arguments of every change, checked; the poll interval; what a finished action means |
 | `plugin/Catalog.js` | The server catalog, validated and named in the UI language; targets, their keys and connect arguments; search (English or local name, ISO code, the `UK` alias); server load |

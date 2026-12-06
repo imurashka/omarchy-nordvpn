@@ -163,6 +163,8 @@ Panel {
     } else if (id === "quick") vpn.connectTo({ kind: "recommended" })
     else if (id === "reconnect") vpn.connectTo(Catalog.reconnectTarget(root.lastTarget, vpn.status, vpn.catalog))
     else if (id === "resume") vpn.connectTo(root.lastTarget)
+    // A connect from a terminal cannot be cancelled; disconnect drops it once it is up.
+    else if (id === "cancel") { if (!vpn.cancel()) vpn.disconnect() }
     else vpn.disconnect()
   }
   // The lengths close when the connection changes under them.

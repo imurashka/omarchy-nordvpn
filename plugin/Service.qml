@@ -107,11 +107,11 @@ Item {
 
   function connectTo(target) {
     if (!target) return
-    // A connect already running is replaced: disconnect cancels it, and the
-    // new one starts once that answers.
-    if (actionProcess.running && action === "connect") {
+    // A connect already running is replaced: it is cancelled, and the new
+    // one starts once the cancelled one exits.
+    if (cancel()) {
       _queued = target
-      disconnect()
+      _disconnectAfter = false
       return
     }
     pendingKey = Catalog.targetKey(target)
@@ -119,8 +119,28 @@ Item {
   }
 
   property var _queued: null
+  property bool _canceled: false
+  property bool _disconnectAfter: false
+
+  // Stops a connect the panel started. `nordvpn disconnect` cannot: in 6.1.1
+  // it waits for the connect to finish, then drops the tunnel. The CLI
+  // cancels on SIGINT ("Connection to ... canceled.", exit 0). False when no
+  // connect of the panel's runs (one from a terminal cannot be cancelled).
+  function cancel() {
+    if (!actionProcess.running || action !== "connect") return false
+    _canceled = true
+    actionProcess.signal(2)
+    return true
+  }
 
   function disconnect() {
+    // A connect of the panel's is cancelled first, then the tunnel it may
+    // have switched away from is dropped.
+    if (cancel()) {
+      _queued = null
+      _disconnectAfter = true
+      return
+    }
     if (disconnectProcess.running) return
     lastError = ""
     _disconnectOut = ""
@@ -176,20 +196,27 @@ Item {
 
   function finishAction(exitCode) {
     var kind = action
+    var canceled = kind === "connect" && _canceled
+    _canceled = false
     var result = Cli.actionResult(_actionArgs, exitCode, _actionOut, _actionErr)
     action = ""
     actionWatchdog.stop()
-    lastError = result.error
-    if (result.error !== "" && kind === "connect") pendingKey = ""
+    // A cancelled connect is no error and no place to remember.
+    lastError = canceled ? "" : result.error
+    if (kind === "connect" && (canceled || result.error !== "")) pendingKey = ""
     // A connect speaks for itself in the hero; a setting says what it did.
     if (result.message !== "") {
       actionStatus = result.message
       actionStatusTimer.restart()
     }
-    if (kind === "connect") connectedTarget(pendingKey, exitCode === 0)
+    if (kind === "connect" && !canceled) connectedTarget(pendingKey, exitCode === 0)
     if (result.rereadSettings) settingsProcess.running = true
     if (result.rereadGroups) groupsProcess.running = true
     refresh()
+    if (_disconnectAfter) {
+      _disconnectAfter = false
+      disconnect()
+    }
     if (_queued) {
       var next = _queued
       _queued = null
