@@ -124,6 +124,8 @@ function placeName(vpn, tr) {
 // the status names the exit; the lead shows both flags then.
 function heroLine(vpn, pendingTarget, tr) {
   var s = vpn.status
+  // A connect of the panel's while connected (a switch) says where it goes.
+  if (vpn.connecting && pendingTarget) return { lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var text = placeName(vpn, tr)
@@ -135,7 +137,6 @@ function heroLine(vpn, pendingTarget, tr) {
     var entry = hops.length > 1 ? Catalog.findCountryByName(vpn.catalog, hops[0]) : null
     return { lead: entry && flag !== "" ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }
   }
-  if (vpn.connecting && pendingTarget) return { lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
   return { lead: "", text: stateText(vpn, tr) }
 }
 
@@ -146,9 +147,9 @@ function heroLine(vpn, pendingTarget, tr) {
 //   connected    reconnect, pause, disconnect   pause opens the lengths
 //   paused       resume, disconnect
 function mainActions(vpn, pauseOpen) {
+  if (vpn.connecting) return ["cancel"]
   if (vpn.connected) return pauseOpen ? Cli.PAUSES.slice() : ["reconnect", "pause", "disconnect"]
   if (vpn.paused) return ["resume", "disconnect"]
-  if (vpn.connecting) return ["cancel"]
   return ["quick"]
 }
 
@@ -163,9 +164,11 @@ function mainAction(id, tr) {
 
 // The line over the buttons.
 function mainCaption(vpn, pauseOpen, tr) {
+  if (vpn.connecting) return tr.t("main.connectingHelp")
   if (vpn.connected) return pauseOpen ? tr.t("main.pauseHow") : (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   if (vpn.paused) return tr.t("main.pausedHelp")
-  if (vpn.connecting) return tr.t("main.connectingHelp")
+  // Kill Switch lets nothing out, so no address is visible; the head says why.
+  if (vpn.blocked) return ""
   return tr.t("main.offHelp")
 }
 
