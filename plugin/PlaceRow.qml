@@ -4,7 +4,7 @@ import qs.Commons
 import qs.Ui
 
 // Where you are: a big flag, the place and what it is; at the far end,
-// pause (or resume while paused).
+// pause while connected.
 RowLayout {
   required property var panel
   spacing: Style.spacing.xxxl
@@ -15,8 +15,7 @@ RowLayout {
     text: panel.place.flag
     color: panel.foreground
     font.family: panel.fontFamily
-    // A flag reads as a picture, so it goes past the type scale.
-    font.pixelSize: 42
+    font.pixelSize: Style.font.display
   }
 
   ColumnLayout {
@@ -68,7 +67,7 @@ RowLayout {
     Text {
       Layout.alignment: Qt.AlignRight
       textFormat: Text.PlainText
-      text: (panel.vpn.paused ? panel.strings.t("pause.pausedLabel") : panel.strings.t("pause.label")).toUpperCase()
+      text: panel.strings.t("pause.label").toUpperCase()
       color: panel.label
       font.family: panel.fontFamily
       font.pixelSize: Style.font.caption
@@ -84,7 +83,7 @@ RowLayout {
       fontSize: Style.font.caption
       cursorIndex: panel.hot("pause") ? panel.pauseIndex : -1
       onHovered: function(index, on) { if (on) panel.pointAt("pause", { pauseIndex: index }) }
-      onChanged: function(value) { panel.choosePause(value) }
+      onChanged: function(value) { panel.vpn.pause(value) }
     }
   }
 }

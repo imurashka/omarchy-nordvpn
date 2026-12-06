@@ -42,6 +42,9 @@ Panel {
   readonly property Item settingsFlick: panel.loadedContent ? panel.loadedContent.settingsFlick : null
   readonly property Item specialtyFlick: panel.loadedContent ? panel.loadedContent.specialtyFlick : null
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
+  // How many tiles fit in each one-line row (TileRow.qml).
+  readonly property int favShown: panel.loadedContent ? panel.loadedContent.favShown : 0
+  readonly property int recentShown: panel.loadedContent ? panel.loadedContent.recentShown : 0
 
   // The keyboard cursor (Cursor.js): the area it is in, and in each area
   // the item it is on.
@@ -52,6 +55,7 @@ Panel {
   property bool confirmingSignOut: false
   property int pauseIndex: 0
   property int favIndex: 0
+  property int recentIndex: 0
   property int locIndex: 0
   property int groupIndex: 0
   property int settingIndex: 0
@@ -73,22 +77,26 @@ Panel {
 
   readonly property string setupHelp: Labels.setupHelp(vpn, tr)
   readonly property bool ready: setupHelp === "" && vpn.loggedIn !== false
-  readonly property bool showPause: ready && (vpn.connected || vpn.paused)
+  // While paused the power switch resumes; there is no second control for it.
+  readonly property bool showPause: ready && vpn.connected
   // The catalog with the countries named and sorted in the UI language.
   readonly property var catalog: Catalog.localize(vpn.catalog, function(c) { return Labels.countryName(c.code, c.name, root.tr) })
-  readonly property var rows: Rows.locationRows(catalog, query, favorites, recents, expandedCode, vpn.layoutKeys)
+  readonly property var rows: Rows.locationRows(catalog, query, favorites, expandedCode, vpn.layoutKeys)
   // A query that finds nothing may be typed on the wrong layout: read them.
   readonly property bool searchMissed: query.trim() !== "" && rows.length === 0
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
   readonly property var favTiles: Rows.favoriteRows(catalog, favorites)
+  readonly property var recentTiles: Rows.recentRows(catalog, recents, favorites)
+  // The tiles on show: the cursor walks only these.
+  readonly property var favOnShow: favTiles.slice(0, favShown)
+  readonly property var recentOnShow: recentTiles.slice(0, recentShown)
   readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
-  readonly property int favColumns: 4
   readonly property var toggleIds: Object.keys(Cli.OPTIONS)
   readonly property var settingIds: toggleIds.concat(["protocol", "account"])
   readonly property var protocols: Labels.protocols(tr)
-  readonly property var pauseOptions: Labels.pauseOptions(vpn.paused, tr)
+  readonly property var pauseOptions: Labels.pauseOptions(tr)
   readonly property var tabOptions: Labels.tabs(tr)
-  readonly property var areas: Cursor.areas(vpn, showPause, favTiles.length)
+  readonly property var areas: Cursor.areas(vpn, showPause, favOnShow.length, recentOnShow.length)
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
@@ -115,9 +123,12 @@ Panel {
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
 
-  // Drops a place from Recent; the next older one takes its row.
-  function forgetRecent(key) {
-    if (key) saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
+  // Takes a tile out of its row: a favorite is unstarred, a recent place
+  // dropped. The next tile moves up.
+  function removeTile(area, key) {
+    if (!key) return
+    if (area === "favorites") toggleFavorite(key)
+    else saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
   }
 
   // A click on the connection already up turns it off.
@@ -130,11 +141,6 @@ Panel {
   function powerToggle() {
     if (vpn.connected || vpn.connecting) vpn.disconnect()
     else vpn.connectTo(root.lastTarget)
-  }
-
-  function choosePause(value) {
-    if (value === "resume") vpn.connectTo(root.lastTarget)
-    else vpn.pause(value)
   }
 
   function activateSetting(id) {
@@ -173,13 +179,13 @@ Panel {
   }
 
   function cursorState() {
-    return { active: cursorActive, area: area, view: view, pauseIndex: pauseIndex, favIndex: favIndex, locIndex: locIndex,
+    return { active: cursorActive, area: area, view: view, pauseIndex: pauseIndex, favIndex: favIndex, recentIndex: recentIndex, locIndex: locIndex,
       groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, expandedCode: expandedCode }
   }
 
   function cursorPage() {
     return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), pause: pauseOptions.map(function(o) { return o.value }),
-      favTiles: favTiles, favColumns: favColumns, rows: rows, groups: groupRows, settingIds: settingIds,
+      favTiles: favOnShow, recentTiles: recentOnShow, rows: rows, groups: groupRows, settingIds: settingIds,
       protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol) }
   }
 
@@ -190,6 +196,7 @@ Panel {
     area = c.area
     pauseIndex = c.pauseIndex
     favIndex = c.favIndex
+    recentIndex = c.recentIndex
     groupIndex = c.groupIndex
     settingIndex = c.settingIndex
     protocolIndex = c.protocolIndex
@@ -209,7 +216,7 @@ Panel {
     if (a.action === "setup") vpn.setup()
     else if (a.action === "login") vpn.login()
     else if (a.action === "power") powerToggle()
-    else if (a.action === "pause") choosePause(a.value)
+    else if (a.action === "pause") vpn.pause(a.value)
     else if (a.action === "choose") chooseRow(a.row)
     else if (a.action === "setting") activateSetting(a.id)
   }
@@ -223,8 +230,11 @@ Panel {
     if (area !== "content" && keyCatcher) keyCatcher.forceActiveFocus()
   }
 
-  // x, Delete or Shift+Delete on a Recent row.
-  function forgetCursor() { forgetRecent(Cursor.recentKey(cursorState(), cursorPage())) }
+  // x or Delete on a tile.
+  function removeCursor() {
+    var r = Cursor.removal(cursorState(), cursorPage())
+    if (r) removeTile(r.list === "favorites" ? "favorites" : "recents", r.key)
+  }
 
   function scrollAreaIntoView() {
     if (!panelFlick) return
@@ -284,15 +294,17 @@ Panel {
   // After the page changes under the cursor. While the panel is being built,
   // one of these lists can change before the others have a value.
   function fitCursor() {
-    if (!areas || !rows || !favTiles) return
+    if (!areas || !rows || !favOnShow || !recentOnShow) return
     var c = Cursor.fit(cursorState(), cursorPage())
     area = c.area
     locIndex = c.locIndex
     favIndex = c.favIndex
+    recentIndex = c.recentIndex
   }
   onRowsChanged: fitCursor()
   onAreasChanged: fitCursor()
-  onFavTilesChanged: fitCursor()
+  onFavOnShowChanged: fitCursor()
+  onRecentOnShowChanged: fitCursor()
 
   Service {
     id: service
@@ -348,17 +360,18 @@ Panel {
   // spacing scale, so a theme that changes it changes this panel too.
   QtObject {
     id: layoutMetrics
-    readonly property int section: Style.spacing.xxl     // between the page's blocks
+    readonly property int section: Style.spacing.lg      // between the page's blocks
     readonly property int group: Style.spacing.lg        // between the items of a block: tiles, tabs, stat columns
     readonly property int row: Style.spacing.sm          // between the rows of a list
     readonly property int line: Style.spacing.labelGap   // between the lines of one item
     readonly property int inset: Style.spacing.rowPaddingX // from a row's or card's edge to its content
     readonly property int nest: Style.space(22)          // how far a country's cities sit in from it
     readonly property int tabHeight: Style.space(250)    // the body of every tab; its list scrolls inside
-    // How far a scroll box's clip sits outside its content. At a fractional
-    // scale (1.25) a clip on the content's own edge eats the outer pixel of
-    // a bordered row.
-    readonly property int gutter: 2
+    // How far a scroll box's clip sits outside its content.
+    // shortcut: at a fractional scale (1.25) a clip on the content's own edge
+    // eats the outer pixel of a bordered row; drop this when the kit's
+    // scroll boxes leave room for the border themselves.
+    readonly property int gutter: Style.space(2)
   }
 
   // The panel. Every block is a file of its own (or a component at the end
@@ -373,7 +386,8 @@ Panel {
   //     message       an error or what is going on
   //     setup         a tile while NordVPN cannot work: not installed, daemon down, no access
   //     sign-in       a tile while signed out
-  //     FavoriteGrid  favorites as tiles
+  //     TileRow       favorites, one line of tiles
+  //     TileRow       recent places, one line of tiles
   //     Tabs          Locations, Specialty, Settings
   //     the tab       LocationsView, SpecialtyView or SettingsView
   //     KeyHints      the keys of the tab
@@ -396,6 +410,8 @@ Panel {
       readonly property Item settingsFlick: settingsView
       readonly property Item specialtyFlick: specialtyView.list
       readonly property Item panelFlick: pageScroll
+      readonly property int favShown: favoriteRow.shown
+      readonly property int recentShown: recentRow.shown
       implicitHeight: page.implicitHeight
       anchors.fill: parent
       blocked: root.confirmingSignOut
@@ -427,7 +443,7 @@ Panel {
       onMoveRequested: function(dx, dy) { root.moveCursor(dx, dy) }
       onActivateRequested: root.activateCursor()
       onCloseRequested: root.close()
-      onDeleteRequested: root.forgetCursor()
+      onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
         if (t === "/") { root.setView("locations"); Qt.callLater(root.focusSearch) }
@@ -472,13 +488,7 @@ Panel {
                 color: vpn.blocked || vpn.problem !== "" ? root.urgent : (vpn.connected ? root.accent : root.foreground)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.display
-                SequentialAnimation on opacity {
-                  running: vpn.connecting && !Style.reduceMotion
-                  loops: Animation.Infinite
-                  NumberAnimation { to: 0.35; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-                  NumberAnimation { to: 1.0; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-                  onRunningChanged: if (!running) heroGlyph.opacity = 1
-                }
+                Pulse { target: heroGlyph; pulsing: vpn.connecting }
               }
             }
             trailingControl: Component {
@@ -520,33 +530,42 @@ Panel {
 
           // Not installed, daemon down or no access: one tile that runs
           // Omarchy's NordVPN installer in a terminal.
-          Tile {
+          Card {
+            panel: root
             Layout.fillWidth: true
             visible: root.setupHelp !== ""
             glyph: "\u{F0493}"
             title: strings.t("setup.title")
-            subtitle: root.setupHelp
+            description: root.setupHelp
             hasCursor: root.hot("setup")
             onHovered: root.pointAt("setup")
             onClicked: vpn.setup()
           }
 
           // Signed out: one tile that opens the login in a terminal.
-          Tile {
+          Card {
+            panel: root
             Layout.fillWidth: true
             visible: root.setupHelp === "" && vpn.loggedIn === false
             glyph: "\u{F0009}"
             title: strings.t("signin.title")
-            subtitle: strings.t("signin.help")
+            description: strings.t("signin.help")
             hasCursor: root.hot("signin")
             onHovered: root.pointAt("signin")
             onClicked: vpn.login()
           }
 
-          PanelSeparator { Layout.fillWidth: true; visible: favoriteGrid.visible; foreground: root.foreground }
-          FavoriteGrid { panel: root; id: favoriteGrid; Layout.fillWidth: true; visible: root.ready && root.favTiles.length > 0 }
-
           PanelSeparator { Layout.fillWidth: true; visible: root.ready; foreground: root.foreground }
+
+          // Favorites, then recent places, one line of tiles each.
+          ColumnLayout {
+            Layout.fillWidth: true
+            visible: root.ready && (root.favTiles.length > 0 || root.recentTiles.length > 0)
+            spacing: metrics.group
+            TileRow { panel: root; id: favoriteRow; Layout.fillWidth: true; area: "favorites"; tiles: root.favTiles; visible: root.favTiles.length > 0 }
+            TileRow { panel: root; id: recentRow; Layout.fillWidth: true; area: "recents"; tiles: root.recentTiles; visible: root.recentTiles.length > 0 }
+          }
+
           Tabs { panel: root; Layout.fillWidth: true; visible: root.ready }
 
           // The tabs are one height, so the panel keeps its size from tab to tab.
@@ -570,68 +589,4 @@ Panel {
     horizontalAlignment: Text.AlignHCenter
     wrapMode: Text.WordWrap
   }
-
-  // A wide tile with a glyph, a title and a line under it.
-  component Tile: Rectangle {
-    id: tile
-    signal clicked()
-    signal hovered()
-    property string glyph: ""
-    property string title: ""
-    property string subtitle: ""
-    property bool hasCursor: false
-    readonly property bool hot: hasCursor || tileMouse.containsMouse
-    implicitHeight: tileBody.implicitHeight + 2 * metrics.inset
-    radius: Style.cornerRadius
-    color: hot ? Util.alpha(root.accent, 0.14) : Util.alpha(root.foreground, 0.05)
-
-    RowLayout {
-      id: tileBody
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
-      anchors.leftMargin: metrics.inset
-      anchors.rightMargin: metrics.inset
-      spacing: metrics.inset
-      Text {
-        textFormat: Text.PlainText
-        text: tile.glyph
-        color: root.accent
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.heading
-      }
-      ColumnLayout {
-        Layout.fillWidth: true
-        spacing: Style.spacing.xxs
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          text: tile.title
-          color: tile.hot ? root.accent : root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.body
-          font.bold: true
-        }
-        Text {
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          text: tile.subtitle
-          color: root.dim
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          wrapMode: Text.WordWrap
-        }
-      }
-    }
-
-    MouseArea {
-      id: tileMouse
-      anchors.fill: parent
-      hoverEnabled: true
-      cursorShape: Qt.PointingHandCursor
-      onEntered: tile.hovered()
-      onClicked: tile.clicked()
-    }
-  }
-
 }

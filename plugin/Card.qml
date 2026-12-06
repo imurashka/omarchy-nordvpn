@@ -6,8 +6,9 @@ import qs.Ui
 // A card: a title and a line under it on the shell's control surface (the
 // fill and border of its Toggle), with an optional glyph before them, a
 // control after them (`trailing`) and a control under them (`below`).
-// Every row of Settings and Specialty is one. The look follows the panel's
-// cursor: hovering moves the cursor here, and `hasCursor` paints it.
+// The Specialty rows, the protocol and account in Settings, and the setup
+// and sign-in tiles are cards. The look follows the panel's cursor:
+// hovering moves the cursor here, and `hasCursor` paints it.
 BorderSurface {
   required property var panel
   id: card
@@ -60,13 +61,7 @@ BorderSurface {
       color: card.current ? panel.accent : panel.dim
       font.family: panel.fontFamily
       font.pixelSize: Style.font.heading
-      SequentialAnimation on opacity {
-        running: card.pulsing && !Style.reduceMotion
-        loops: Animation.Infinite
-        NumberAnimation { to: 0.3; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-        NumberAnimation { to: 1.0; duration: Style.duration(520); easing.type: Easing.InOutQuad }
-        onRunningChanged: if (!running) cardGlyph.opacity = 1
-      }
+      Pulse { target: cardGlyph; pulsing: card.pulsing }
     }
 
     ColumnLayout {

@@ -76,8 +76,7 @@ test("auto-connect says where it goes", () => {
 })
 
 test("option lists", () => {
-  assert.deepEqual(Labels.pauseOptions(false, tr).map(o => o.value), ["5m", "15m", "30m", "1h"])
-  assert.deepEqual(Labels.pauseOptions(true, tr).map(o => o.value), ["resume"])
+  assert.deepEqual(Labels.pauseOptions(tr).map(o => o.value), ["5m", "15m", "30m", "1h"])
   assert.equal(Labels.protocolName("openvpn_tcp"), "TCP")
   assert.equal(Labels.protocolIndex("nordwhisper"), 3)
   assert.equal(Labels.protocols(tr)[0].tooltip, "protocol.nordlynx")

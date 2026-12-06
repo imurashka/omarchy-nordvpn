@@ -7,7 +7,7 @@ Rectangle {
   required property var panel
   implicitHeight: map.implicitHeight + 2 * panel.metrics.group
   radius: Style.cornerRadius
-  color: Util.alpha(panel.foreground, 0.04)
+  color: Style.normalFillFor(panel.foreground, panel.accent)
 
   WorldMap {
     id: map

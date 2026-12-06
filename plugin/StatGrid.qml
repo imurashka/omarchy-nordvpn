@@ -3,8 +3,7 @@ import QtQuick.Layouts
 import qs.Commons
 
 // The numbers: uptime, traffic and load while connected; the switches that
-// matter while not. The columns are the favorites' columns, so each number
-// sits over a tile.
+// matter while not.
 GridLayout {
   required property var panel
   columns: Math.max(1, panel.stats.length)
@@ -55,12 +54,12 @@ GridLayout {
         implicitHeight: Style.space(4)
         Rectangle {
           anchors.fill: parent
-          radius: height / 2
+          radius: Math.min(Style.cornerRadius, height / 2)
           color: Util.alpha(panel.foreground, 0.12)
         }
         Rectangle {
           height: parent.height
-          radius: height / 2
+          radius: Math.min(Style.cornerRadius, height / 2)
           width: parent.width * Math.max(0, Math.min(1, Number(modelData.meter)))
           color: Number(modelData.meter) > 0.8 ? panel.urgent : panel.foreground
           Behavior on width { NumberAnimation { duration: Style.duration(200); easing.type: Easing.OutCubic } }
