@@ -72,6 +72,7 @@ BorderSurface {
       Text {
         Layout.fillWidth: true
         textFormat: Text.PlainText
+        horizontalAlignment: Text.AlignLeft
         text: card.title
         color: card.current ? panel.accent : panel.foreground
         font.family: panel.fontFamily
@@ -83,6 +84,7 @@ BorderSurface {
         Layout.fillWidth: true
         visible: text !== ""
         textFormat: Text.PlainText
+        horizontalAlignment: Text.AlignLeft
         text: card.description
         color: panel.label
         font.family: panel.fontFamily

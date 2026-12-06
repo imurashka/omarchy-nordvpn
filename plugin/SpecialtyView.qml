@@ -16,6 +16,7 @@ ColumnLayout {
   Text {
     Layout.fillWidth: true
     textFormat: Text.PlainText
+    horizontalAlignment: Text.AlignLeft
     text: panel.strings.t("specialty.help")
     color: panel.dim
     font.family: panel.fontFamily
