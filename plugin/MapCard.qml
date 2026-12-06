@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import qs.Commons
 import "Geo.js" as Geo
 
-// The connection on one card: the map, where you are with pause beside it,
-// and the numbers, on the fill of the rest of the shell's cards.
+// The map and, under it, the buttons of the state, on the fill of the rest
+// of the shell's cards.
 Rectangle {
   id: mapCard
   required property var panel
@@ -16,7 +16,6 @@ Rectangle {
     id: body
     anchors.fill: parent
     anchors.margins: panel.metrics.group
-    anchors.bottomMargin: panel.metrics.inset
     spacing: panel.metrics.group
 
     WorldMap {
@@ -27,11 +26,10 @@ Rectangle {
       fontFamily: panel.fontFamily
       home: Geo.homeFromZone(panel.vpn.zonePath, panel.vpn.catalog)
       server: Geo.serverPlace(panel.vpn, panel.pendingTarget)
-      markers: Geo.favoritePlaces(panel.vpn.catalog, panel.favTiles)
+      markers: Geo.favoritePlaces(panel.vpn.catalog, panel.favRows)
       mode: Geo.mapMode(panel.vpn)
       live: panel.opened
     }
-    PlaceRow { panel: mapCard.panel; Layout.fillWidth: true; visible: panel.ready }
-    StatGrid { panel: mapCard.panel; Layout.fillWidth: true; visible: panel.ready }
+    MainAction { panel: mapCard.panel; Layout.fillWidth: true; visible: panel.ready }
   }
 }

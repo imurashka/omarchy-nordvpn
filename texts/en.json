@@ -10,42 +10,44 @@
   "state.blocked": "Kill Switch is blocking the internet",
   "state.disconnected": "Not protected",
 
-  "place.connecting": "Connecting",
-  "place.next": "Quick connect",
+  "hero.connectingTo": "Connecting to %1…",
+
+  "main.quick": "Quick connect",
+  "main.cancel": "Cancel",
+  "main.pause": "Pause",
+  "main.resume": "Resume now",
+  "main.disconnect": "Disconnect",
+  "main.ip": "Your IP %1",
+  "main.offHelp": "Your IP is visible",
+  "main.connectingHelp": "Finding the server",
+  "main.pausedHelp": "Back on by itself when the time is up",
+  "main.pauseHow": "Pause for how long?",
 
   "stat.uptime": "Uptime",
   "stat.down": "Down",
   "stat.up": "Up",
   "stat.load": "Load",
   "stat.loadValue": "%1%",
-  "stat.protection": "Threat",
-  "stat.killswitch": "Kill Switch",
-  "stat.autoconnect": "Auto",
-  "stat.lan": "LAN",
-  "on": "On",
-  "off": "Off",
 
-  "power.on": "Connect to %1",
-  "power.off": "Disconnect",
   "tooltip.connected": "NordVPN: %1",
 
-  "pause.label": "Pause",
   "pause.5m": "5m",
   "pause.15m": "15m",
   "pause.30m": "30m",
   "pause.1h": "1h",
 
   "header.countries": { "one": "%1 country", "other": "%1 countries" },
+  "header.recent": "Recent",
+  "header.specialty": "Specialty servers",
+  "header.places": "Countries and cities",
 
-  "tile.connect": "Connect to %1 · right-click to remove",
-  "tile.disconnect": "Disconnect",
-
+  "tab.favorites": "Favorites",
   "tab.locations": "Locations",
   "tab.specialty": "Specialty",
   "tab.settings": "Settings",
 
-  "search.placeholder": "Search countries and cities",
-  "search.none": "No country or city by that name",
+  "search.placeholder": "Search places and servers",
+  "search.none": "No place or server by that name",
   "catalog.loading": "Loading the server list…",
   "catalog.empty": "No server list yet",
 
@@ -102,9 +104,10 @@
   "setup.daemonDown": "The nordvpnd service is not running. Opens a terminal that starts it and asks for your password",
   "setup.noAccess": "You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot",
 
+  "keys.favorites": "↑↓ move · Enter connect · Ctrl+S star · Delete remove",
   "keys.locations": "↑↓ move · ←→ cities · Enter connect · Ctrl+S star",
-  "keys.specialty": "j/k move · Enter connect · f star · 1 2 3 tabs",
-  "keys.settings": "j/k move · Enter toggle · h/l protocol · 1 2 3 tabs",
+  "keys.specialty": "j/k move · Enter connect · f star · / search · 1-4 tabs",
+  "keys.settings": "j/k move · Enter toggle · h/l protocol · / search · 1-4 tabs",
 
   "country.AD": "Andorra",
   "country.AE": "United Arab Emirates",

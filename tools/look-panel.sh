@@ -8,8 +8,8 @@
 #
 #   tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON]
 #
-#   --state     connected (default), off, connecting, paused, signed-out,
-#               daemon-down or no-access
+#   --state     connected (default), double (Double VPN), off, connecting,
+#               paused, signed-out, daemon-down or no-access
 #   --language  an Omarchy language code (ar, de, pt-BR...) for this render
 #               only; the default is the language the shell uses now
 #   --set       gives a property of the panel a value once it is open, as
@@ -27,7 +27,7 @@ set -uo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
 usage="Usage: tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON]"
-states="connected off connecting paused signed-out daemon-down no-access"
+states="connected double off connecting paused signed-out daemon-down no-access"
 
 state=connected
 language=""

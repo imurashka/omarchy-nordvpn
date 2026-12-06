@@ -1,0 +1,114 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
+import "Labels.js" as Labels
+
+// The buttons under the map, across the whole width: a caption, then the
+// buttons of the state (Labels.mainActions), one row high in every state.
+//   off          [ Quick connect ]               filled
+//   connecting   [ Cancel ]
+//   connected    [ Pause ] [ Disconnect ]
+//   paused       [ Resume now ] [ Disconnect ]   Resume filled
+// Pause turns the row into one frame of lengths, 5m | 15m | 30m | 1h, the
+// one picked last lit (5m at first); Esc or a click elsewhere closes it.
+// One button as wide as four pause chips, a button as wide as its text,
+// a text link, chips with a label, a ✕ beside the lengths and a list that
+// drops over the numbers were all tried in #46 and turned down.
+ColumnLayout {
+  id: main
+  required property var panel
+  spacing: Style.spacing.md
+
+  // A button, never shown: the height of every row.
+  Button { id: probe; visible: false; text: "Ag"; iconText: "\u{F040A}"; bordered: true; fontFamily: panel.fontFamily; fontSize: Style.font.bodySmall }
+
+  Text {
+    Layout.fillWidth: true
+    textFormat: Text.PlainText
+    horizontalAlignment: Text.AlignLeft
+    text: panel.mainCaption
+    color: panel.label
+    font.family: panel.fontFamily
+    font.pixelSize: Style.font.caption
+    font.letterSpacing: 1
+    elide: Text.ElideRight
+  }
+
+  RowLayout {
+    Layout.fillWidth: true
+    Layout.preferredHeight: probe.implicitHeight
+    visible: !panel.pauseOpen
+    spacing: Style.spacing.md
+
+    Repeater {
+      model: panel.pauseOpen ? [] : panel.mainActions
+      Button {
+        required property string modelData
+        required property int index
+        readonly property var look: Labels.mainAction(modelData, panel.tr)
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.fillHeight: true
+        text: look.text
+        iconText: look.icon
+        bordered: !look.primary
+        background: look.primary ? panel.accent : "transparent"
+        foreground: look.primary ? Commons.Color.background : panel.foreground
+        hasCursor: panel.hot("main") && panel.mainIndex === index
+        fontFamily: panel.fontFamily
+        fontSize: Style.font.bodySmall
+        onHovered: function(on) { if (on) panel.pointAt("main", { mainIndex: index }) }
+        onClicked: panel.runMain(modelData)
+      }
+    }
+  }
+
+  // The pause lengths in one frame.
+  Rectangle {
+    Layout.fillWidth: true
+    Layout.preferredHeight: probe.implicitHeight
+    visible: panel.pauseOpen
+    radius: Style.cornerRadius
+    color: "transparent"
+    border.width: Style.normalBorderWidth
+    border.color: Style.normalBorderFor(panel.foreground, panel.accent)
+
+    Row {
+      anchors.fill: parent
+      Repeater {
+        model: panel.pauseOpen ? panel.mainActions : []
+        Item {
+          required property string modelData
+          required property int index
+          readonly property bool lit: modelData === panel.pauseLast
+          width: parent.width / panel.mainActions.length
+          height: parent.height
+          // A rule between two lengths, but not beside the lit one.
+          Rectangle {
+            visible: index > 0 && !parent.lit && panel.mainActions[index - 1] !== panel.pauseLast
+            width: 1
+            height: parent.height - 2 * Style.spacing.sm
+            anchors.verticalCenter: parent.verticalCenter
+            color: Util.alpha(panel.foreground, 0.15)
+          }
+          Button {
+            anchors.fill: parent
+            anchors.margins: Style.spacing.xs
+            // Concentric with the frame: its radius less the gap.
+            radius: Math.max(0, Style.cornerRadius - Style.spacing.xs)
+            text: Labels.mainAction(modelData, panel.tr).text
+            selected: parent.lit
+            hasCursor: panel.hot("main") && panel.mainIndex === index
+            foreground: panel.foreground
+            fontFamily: panel.fontFamily
+            fontSize: Style.font.bodySmall
+            onHovered: function(on) { if (on) panel.pointAt("main", { mainIndex: index }) }
+            onClicked: panel.runMain(modelData)
+          }
+        }
+      }
+    }
+  }
+}

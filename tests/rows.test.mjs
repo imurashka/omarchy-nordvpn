@@ -19,35 +19,33 @@ test("location rows: quick, countries, expansion", () => {
   assert.equal(us.favorite, true)
 })
 
-test("recent tiles: newest first, without favorites, the fastest server or lost places", () => {
-  const tiles = Rows.recentRows(catalog, ["c:LA", "c:US", "r", "c:ZZ", "g:P2P", "t:DE:Berlin"], ["c:US"])
-  assert.deepEqual(tiles.map(t => t.key), ["c:LA", "g:P2P", "t:DE:Berlin"])
+test("recent places: newest first, without favorites, the fastest server or lost places", () => {
+  const rows = Rows.recentRows(catalog, ["c:LA", "c:US", "r", "c:ZZ", "g:P2P", "t:DE:Berlin"], ["c:US"])
+  assert.deepEqual(rows.map(t => t.key), ["c:LA", "g:P2P", "t:DE:Berlin"])
   assert.deepEqual(Rows.recentRows(catalog, null, null), [])
 })
 
-test("a tile's text: the ISO code, the city, the group's short name", () => {
-  const [la, p2p, berlin, double] = Rows.recentRows(catalog, ["c:LA", "g:P2P", "t:DE:Berlin", "g:Double_VPN"], [])
-  assert.equal(Rows.tileText(la), "LA")
-  assert.equal(Rows.tileText(p2p), "P2P")
-  assert.equal(Rows.tileText(berlin), "Berlin")
-  assert.equal(Rows.tileText(double), "Double")
-  // Without the API a country has no code: its name stands in.
-  const names = Catalog.catalogFromNames(["Germany"])
-  assert.equal(Rows.tileText(Rows.favoriteRows(names, ["n:Germany"])[0]), "Germany")
+test("the Favorites tab: favorites, then recent places under a header", () => {
+  const rows = Rows.favoritesTab(catalog, ["c:US", "t:DE:Berlin"], ["c:LA", "c:US", "g:P2P"])
+  assert.deepEqual(rows.map(r => r.type === "header" ? "header:" + r.label : r.key), ["c:US", "t:DE:Berlin", "header:recent", "c:LA", "g:P2P"])
+  assert.deepEqual(rows.filter(r => r.list).map(r => r.list), ["favorites", "favorites", "recent", "recent"])
+  // No recent place: no header either.
+  assert.deepEqual(Rows.favoritesTab(catalog, ["c:US"], []).map(r => r.key), ["c:US"])
 })
 
-test("as many equal tiles as fit in one row", () => {
-  assert.equal(Rows.fitCount([40, 40, 40], 129, 5), 2)
-  assert.equal(Rows.fitCount([40, 40, 40], 130, 0), 3)
-  assert.equal(Rows.fitCount([200], 130, 5), 0)
-  assert.equal(Rows.fitCount([], 130, 5), 0)
-  // A wide fourth tile would squeeze every share below it.
-  assert.equal(Rows.fitCount([30, 30, 30, 90], 200, 0), 3)
+test("a search: specialty servers first, each part under a header", () => {
+  const groups = [Rows.groupRow("P2P", []), Rows.groupRow("Double_VPN", [])]
+  const both = Rows.searchRows(catalog, "do", [], "", [], groups)
+  assert.deepEqual(both.slice(0, 3).map(r => r.type === "header" ? "header:" + r.label : r.key), ["header:specialty", "g:Double_VPN", "header:places"])
+  assert.ok(both.some(r => r.key === "c:AD"))
+  // Only places: no headers, as in the Locations tab.
+  assert.equal(Rows.searchRows(catalog, "germ", [], "", [], groups).some(r => r.type === "header"), false)
+  assert.deepEqual(Rows.searchRows(catalog, "p2p", [], "", [], groups).map(r => r.key || r.label), ["specialty", "g:P2P"])
 })
 
-test("favorite tiles keep their order and skip what left the catalog", () => {
-  const tiles = Rows.favoriteRows(catalog, ["t:DE:Berlin", "c:ZZ", "g:Double_VPN", "c:US"])
-  assert.deepEqual(tiles.map(t => t.title), ["Berlin", "Double VPN", "United States"])
+test("favorites keep their order and skip what left the catalog", () => {
+  const rows = Rows.favoriteRows(catalog, ["t:DE:Berlin", "c:ZZ", "g:Double_VPN", "c:US"])
+  assert.deepEqual(rows.map(t => t.title), ["Berlin", "Double VPN", "United States"])
 })
 
 test("without the API, a favorite finds its country by name, not the first one", () => {

@@ -32,39 +32,52 @@ test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn(connectedText), tr), "state.connected")
   assert.equal(Labels.stateText(vpn("", { blocked: true }), tr), "state.blocked")
   assert.equal(Labels.stateText(vpn(""), tr), "state.disconnected")
-  const known = vpn(connectedText, { vpnSettings: Cli.parseSettings("Protocol: NordLynx\n") })
-  assert.equal(Labels.heroMeta(known, true, tr), "state.connected · NordLynx")
-  assert.equal(Labels.heroMeta(known, false, tr), "state.connected")
 })
 
-test("the place: the connection, the target on the way, or the next one", () => {
-  const on = Labels.place(vpn(connectedText), null, last, tr)
-  assert.deepEqual(on, { flag: "\u{1F1E9}\u{1F1EA}", title: "Frankfurt", caption: "Germany", detail: "#1234 · 185.130.184.20" })
-  const going = Labels.place(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, last, tr)
-  assert.deepEqual([going.title, going.caption], ["United States", "place.connecting"])
-  const next = Labels.place(vpn(""), null, last, tr)
-  assert.deepEqual([next.flag, next.title, next.caption], ["\u{1F1E9}\u{1F1EA}", "cityInCountry|Berlin|Germany", "place.next"])
-  assert.equal(Labels.place(vpn(""), null, { kind: "recommended" }, tr).title, "quick.title")
+test("the line under the title: where you are, the target on the way, or the state", () => {
+  assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { lead: "\u{1F1E9}\u{1F1EA}", text: "cityInCountry|Frankfurt|Germany · \u2066#1234\u2069" })
+  const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
+  assert.deepEqual(going, { lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States" })
+  assert.deepEqual(Labels.heroLine(vpn("Status: Paused\nPause time left: 04:59\n"), null, tr), { lead: "", text: "state.pausedLeft|4:59" })
+  assert.deepEqual(Labels.heroLine(vpn(""), null, tr), { lead: "", text: "state.disconnected" })
 })
 
-test("the numbers while connected, the switches while not", () => {
+test("Double VPN: both flags, the exit's place", () => {
+  const double = connectedText.replace("Server: Germany #1234", "Server: United States - Germany #10")
+  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { lead: "\u{1F1FA}\u{1F1F8} › \u{1F1E9}\u{1F1EA}", text: "cityInCountry|Frankfurt|Germany · \u2066#10\u2069" })
+})
+
+test("the buttons under the map, for each state", () => {
+  assert.deepEqual(Labels.mainActions(vpn(""), false), ["quick"])
+  assert.deepEqual(Labels.mainActions(vpn("", { connecting: true }), false), ["cancel"])
+  assert.deepEqual(Labels.mainActions(vpn(connectedText), false), ["pause", "disconnect"])
+  assert.deepEqual(Labels.mainActions(vpn(connectedText), true), ["5m", "15m", "30m", "1h"])
+  assert.deepEqual(Labels.mainActions(vpn("Status: Paused\n"), true), ["resume", "disconnect"])
+  assert.deepEqual(Labels.mainAction("quick", tr), { text: "main.quick", icon: Labels.MAIN_ICONS.quick, primary: true })
+  assert.deepEqual(Labels.mainAction("disconnect", tr).primary, false)
+  assert.deepEqual(Labels.mainAction("15m", tr), { text: "pause.15m", icon: "", primary: false })
+  assert.equal(Labels.mainCaption(vpn(connectedText), false, tr), "main.ip|185.130.184.20")
+  assert.equal(Labels.mainCaption(vpn(connectedText), true, tr), "main.pauseHow")
+  assert.equal(Labels.mainCaption(vpn(""), false, tr), "main.offHelp")
+})
+
+test("the numbers: the same four columns in every state", () => {
   const on = Labels.stats(vpn(connectedText, { serverLoad: 42 }), tr)
   assert.deepEqual(on.map(s => s.value), ["1:05:03", "1.25 MiB", "312.40 KiB", "stat.loadValue|42"])
   assert.equal(on[3].meter, 0.42)
-  assert.equal(Labels.stats(vpn(connectedText), tr)[3].meter, -1)
-  const off = Labels.stats(vpn("", { vpnSettings: Cli.parseSettings("Protocol: NordLynx\nKill Switch: enabled\n") }), tr)
-  assert.deepEqual(off.map(s => s.hot), [true, false, false, false])
+  assert.equal(Labels.stats(vpn(connectedText), tr)[3].meter, 0)
+  const off = Labels.stats(vpn(""), tr)
+  assert.deepEqual(off.map(s => s.label), ["stat.uptime", "stat.down", "stat.up", "stat.load"])
+  assert.deepEqual(off.map(s => s.value), ["—", "—", "—", "—"])
 })
 
-test("the bar icon and the tooltips", () => {
+test("the bar icon and its tooltip", () => {
   assert.equal(Labels.barGlyph(vpn("", { blocked: true, connecting: true })), "\u{F0ECC}")
   assert.equal(Labels.barGlyph(vpn(connectedText)), "\u{F099D}")
   assert.equal(Labels.barGlyph(vpn("", { problem: "daemon", blocked: true })), "\u{F0ADD}")
   assert.equal(Labels.barGlyph(vpn("", { problem: "access" })), "\u{F0BC5}")
-  assert.equal(Labels.tooltip(vpn(connectedText), "Frankfurt", tr), "tooltip.connected|Frankfurt")
-  assert.equal(Labels.powerTooltip(vpn(""), last, tr), "power.on|cityInCountry|Berlin|Germany")
-  assert.equal(Labels.tileTooltip({ type: "city", title: "Berlin", country: "Germany" }, false, tr), "tile.connect|cityInCountry|Berlin|Germany")
-  assert.equal(Labels.tileTooltip(null, true, tr), "tile.disconnect")
+  assert.equal(Labels.tooltip(vpn(connectedText), tr), "tooltip.connected|cityInCountry|Frankfurt|Germany")
+  assert.equal(Labels.tooltip(vpn(""), tr), "state.disconnected")
 })
 
 test("auto-connect says where it goes", () => {
@@ -82,7 +95,7 @@ test("option lists", () => {
   assert.equal(Labels.protocols(tr)[0].tooltip, "protocol.nordlynx")
 })
 
-test("the setup tile: what is wrong, or nothing", () => {
+test("the setup card: what is wrong, or nothing", () => {
   assert.equal(Labels.setupHelp(vpn("", { installed: false }), tr), "setup.notInstalled")
   assert.equal(Labels.setupHelp(vpn("", { problem: "daemon" }), tr), "setup.daemonDown")
   assert.equal(Labels.setupHelp(vpn("", { problem: "access" }), tr), "setup.noAccess")
@@ -95,5 +108,5 @@ test("countries in the UI language where a string exists", () => {
   assert.equal(Labels.countryName("US", "United States", ru), "United States")
   assert.equal(Labels.countryName("", "Germany", ru), "Germany")
   assert.equal(Labels.targetLabel({ kind: "city", code: "DE", name: "Germany", city: "Berlin" }, ru), "cityInCountry|Berlin|Германия")
-  assert.equal(Labels.place(vpn(connectedText), null, null, ru).caption, "Германия")
+  assert.equal(Labels.heroLine(vpn(connectedText), null, ru).text, "cityInCountry|Frankfurt|Германия · \u2066#1234\u2069")
 })

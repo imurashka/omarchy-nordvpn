@@ -15,11 +15,24 @@ For contributors: where the panel's data comes from, how it stays safe, and whic
 
 The CLI names a country with underscores and drops apostrophes (`Lao_Peoples_Democratic_Republic`), and lowercases what it is given, so the API's names work as connect arguments after `tagName()`.
 
-Favorites, recent places and the last place used are saved in the widget's entry in `~/.config/omarchy/shell.json` (`favorites`, `recent`, `lastTarget`).
+Favorites, recent places, the last place used and the pause length picked last are saved in the widget's entry in `~/.config/omarchy/shell.json` (`favorites`, `recent`, `lastTarget`, `pauseLast`).
 
 ## Safety
 
 Every command runs as an argument list, never through a shell with a value in it. The catalog is checked field by field (names up to 80 characters without `<`, `>` or control characters, two-letter upper-case codes, coordinates in range) and anything else is dropped; every text is `PlainText`. `curl` runs HTTPS only, with a time limit and a size limit. The email `nordvpn account` prints never reaches the panel.
+
+## The panel's layout
+
+Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/issues/46), from renders made with `tools/look-panel.sh`:
+
+- **One layout in every state.** The blocks never come and go with the connection; only their words, glyphs, buttons and values change, so the panel keeps one height. The numbers show `—` while there is no connection.
+- **The head** says "NordVPN" with the protocol beside it, small and grey, and under it where you are with a small flag and the server number. It has no "Protected": a place there says it.
+- **No power switch.** The buttons under the map are what you press most: Quick connect, Cancel, Pause and Disconnect, Resume now and Disconnect. The main one of the state (Quick connect, Resume now) is filled in the accent. NordVPN's own Windows app has Pause and Disconnect side by side too.
+- **Pause** turns its row into one frame of lengths, 5m, 15m, 30m, 1h, the one picked last lit (5m at first). Turned down: one button as wide as the four chips, a button as wide as its text, a text link, chips with a label, a ✕ beside the lengths, a list that drops over the numbers, a split button, and one press with the length in Settings.
+- **The numbers** sit on a card of their own, a rule between the columns.
+- **One search above the tabs** finds places and specialty servers; settings are not searched (there are nine, all on one tab).
+- **Favorites is a tab**, the first, and the panel opens on it when there is a favorite or a recent place. It is a list like Locations: favorites, then the recent places under a header. Two rows of tiles above the tabs, with or without headings, and one card for both were turned down: they read as one more grid of buttons.
+- **The tabs** are flat, the one on show underlined in the accent.
 
 ## Files
 
@@ -32,11 +45,13 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | File | What it holds |
 |---|---|
 | `plugin/Panel.qml` | The bar icon, the page's order, the keys, and the wiring: it applies what `Cursor.js` returns, scrolls and focuses |
-| `plugin/MapCard.qml`, `PlaceRow.qml`, `StatGrid.qml` | The connection on one card: the map, the place with the pause chips, the numbers |
-| `plugin/TileRow.qml`, `PlaceTile.qml` | A row of favorite or recent tiles, as many as fit, sharing the row equally; one tile. Tiles packed against the left edge at their own width were tried in #34 and the maintainer rejected them: tiles fill the row |
+| `plugin/HeroBar.qml` | The head: the state's glyph, "NordVPN" and the protocol; where you are (`Labels.heroLine`), or the state. It has no power switch: `MainAction` connects, pauses and disconnects |
+| `plugin/MapCard.qml`, `MainAction.qml` | The map, and under it the buttons of the state (`Labels.mainActions`) with a caption: Quick connect; Cancel; Pause and Disconnect; Resume now and Disconnect. Pause turns the row into one frame of lengths, the one picked last lit |
+| `plugin/StatsCard.qml`, `StatGrid.qml` | The numbers on a card of their own, a rule between the columns |
 | `plugin/Pulse.qml` | The connecting pulse every glyph of the connection uses |
-| `plugin/Tabs.qml` | Locations, Specialty, Settings, sharing the row. The kit's `ButtonGroup` (tabs as wide as their text) was tried in #34 and the maintainer rejected it: keep these |
-| `plugin/LocationsView.qml`, `LocationRow.qml` | The Locations tab: the search field and the list |
+| `plugin/Tabs.qml` | Favorites, Locations, Specialty, Settings, sharing the row: flat, the one on show underlined in the accent |
+| `plugin/SearchBox.qml` | One search over every tab, above the tabs; a query hides the tabs (`Rows.searchRows`) |
+| `plugin/LocationsView.qml`, `LocationRow.qml` | The list of the Favorites and Locations tabs and of a search |
 | `plugin/SpecialtyView.qml`, `SettingsView.qml`, `Card.qml` | The Specialty and Settings tabs, one card per row |
 | `plugin/ScrollBox.qml`, `ScrollList.qml` | A box and a list that scroll, with their clip off the content's edge |
 | `plugin/Service.qml` | The processes, polling and watchdogs |
@@ -44,9 +59,9 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `plugin/Cli.js` | What `nordvpn` prints, parsed; the arguments of every change, checked; the poll interval; what a finished action means |
 | `plugin/Catalog.js` | The server catalog, validated and named in the UI language; targets, their keys and connect arguments; search (English or local name, ISO code, the `UK` alias); server load |
 | `plugin/KeyLayouts.js`, `layout_keys.py` | A query typed on the wrong keyboard layout, retyped on the others; the search tries that only when the query as typed finds nothing. Copied from Omarchy's menu ([omacom/omarchy#21289](https://github.com/omacom/omarchy/pull/21289)): when Omarchy ships it as a shared helper, the plugin moves to it |
-| `plugin/Rows.js` | The rows of the Locations list, the favorite and recent tiles (their text, how many fit) and the Specialty cards; favorites and recents |
-| `plugin/Cursor.js` | The keyboard cursor: which areas the page has, what each key does to the cursor, what Enter, F and Delete act on |
-| `plugin/Labels.js` | What the bar icon and the panel say: the state, the place under the map, the numbers, the option lists, a country's name in the UI language |
+| `plugin/Rows.js` | The rows of the Favorites tab, the Locations list and a search, and the Specialty cards; favorites and recents |
+| `plugin/Cursor.js` | The keyboard cursor: which areas the page has (the buttons under the map, the tabs, the content), what each key does to the cursor, what Enter, F and Delete act on |
+| `plugin/Labels.js` | What the bar icon and the panel say: the state, the line under the title, the buttons under the map and their caption, the numbers, the option lists, a country's name in the UI language |
 | `plugin/Geo.js` | The map's places, home from the time zone, the arc |
 | `plugin/WorldMask.js` | Land on a 1.5° grid, generated by `tools/make-world-mask.mjs` from the coastlines of Omarchy's Elsewhen globe |
 | `texts/` | The panel's strings, one file for each of Omarchy's 50 languages. `en` is the source and `ru` was written by hand; the others are machine translations, made with Omarchy's own strings for the language (`$OMARCHY_PATH/default/i18n/<code>/shell.json`) as the guide to tone and terms. A new or changed English string goes into every file in the same change. Brand names, NordVPN feature names (Kill Switch, Threat Protection), units and keys stay in English. `country.<CODE>` names a country in the language's usual short form; a country without one shows the English name from the catalog. Cities stay in English |
@@ -55,7 +70,7 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `tests/fixtures.mjs` | CLI output, a catalog, a translator and a Service the tests share |
 | `tools/check.mjs` | Checks `manifest.json` and `texts/`: every Omarchy language has a file, and every file is an Omarchy language, holds exactly the keys of `en.json`, gives each plural entry the CLDR categories of its language, and keeps the English placeholders (`%1`, `%2`): `node tools/check.mjs`. The categories are copied from Omarchy's `Plural.js`, which CI does not have; where Omarchy is installed, the copy is compared to it |
 | `tools/look-panel.sh`, `tools/look-panel/` | Draws the panel into a PNG in a quickshell of its own that renders offscreen, and prints the plugin's QML errors: `tools/look-panel.sh --state paused --out panel.png`. The states are those of `tools/fake-nordvpn.sh`; `--set view=settings` opens a tab, `--settings` gives the favorites and recent places, `--language ar` renders in one Omarchy language through `OMARCHY_LANGUAGE_FILE`, without touching the language the user picked. Only `KeyboardPanel` is swapped, for a stub that draws the same card in a plain item, since an offscreen render has no layer shell |
-| `tools/fake-nordvpn.sh` | The `nordvpn` that `look-panel.sh` puts on the PATH: what the CLI prints in one state (connected, off, connecting, paused, signed-out, daemon-down, no-access); a command that would change something fails |
+| `tools/fake-nordvpn.sh` | The `nordvpn` that `look-panel.sh` puts on the PATH: what the CLI prints in one state (connected, double for Double VPN, off, connecting, paused, signed-out, daemon-down, no-access); a command that would change something fails |
 
 The output formats `Cli.js` parses are those of nordvpn-linux 6.1.1 (`cli/cli_status.go`, `cli/cli_settings.go`, `cli/cli_account.go`).
 
@@ -69,6 +84,6 @@ Every `nordvpn` command first pings the daemon and, when that fails, prints why 
 | daemon down | `We couldn't reach System Daemon.`, or `Couldn't find /run/nordvpn/nordvpnd.sock` and `The NordVPN background service isn't running` |
 | no access | `Permission denied. Please grant necessary permissions ...` (not in the `nordvpn` group, or not logged in again since) |
 
-Each has its own text and bar icon, and the panel shows one Set up NordVPN tile instead of the rest. The tile runs `omarchy-launch-floating-terminal-with-presentation omarchy-install-service-nordvpn`, as Omarchy's menu Install > Service > NordVPN does: it installs `nordvpn-bin`, enables `nordvpnd` and adds the user to the group, each step a no-op when done. The plugin itself never asks for root: the Marketplace security baseline would flag that as the `privilege` and `service-management` capabilities, so the words for those tools stay out of the plugin's code and the README.
+Each has its own text and bar icon, and the panel shows one Set up NordVPN card instead of the rest. The card runs `omarchy-launch-floating-terminal-with-presentation omarchy-install-service-nordvpn`, as Omarchy's menu Install > Service > NordVPN does: it installs `nordvpn-bin`, enables `nordvpnd` and adds the user to the group, each step a no-op when done. The plugin itself never asks for root: the Marketplace security baseline would flag that as the `privilege` and `service-management` capabilities, so the words for those tools stay out of the plugin's code and the README.
 
 There is no "update required" state. When the daemon says the client is outdated, the CLI prints that only on a terminal and goes on with the command, so the shell never sees it, and nothing stops working; the update comes with the system update.
