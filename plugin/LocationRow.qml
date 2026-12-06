@@ -19,7 +19,7 @@ CursorSurface {
   readonly property bool leadIsFlag: Rows.leadIsFlag(row)
   readonly property string subtitle: Rows.subtitle(row, panel.tr)
 
-  hasCursor: !isHeader && panel.hot("content") && panel.view === "locations" && panel.locIndex === rowIndex
+  hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
   current: !isHeader && isCurrent
   foreground: panel.foreground
   implicitHeight: isHeader ? headerText.implicitHeight + 3 * panel.metrics.row : Math.max(Style.space(40), rowContent.implicitHeight + 3 * panel.metrics.row)

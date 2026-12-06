@@ -11,6 +11,7 @@
   "state.disconnected": "보호되지 않음",
   "hero.connectingTo": "%1에 연결 중…",
   "main.quick": "빠른 연결",
+  "main.reconnect": "다시 연결",
   "main.cancel": "취소",
   "main.pause": "일시정지",
   "main.resume": "지금 재개",

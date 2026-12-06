@@ -11,6 +11,7 @@
   "state.disconnected": "غير محمي",
   "hero.connectingTo": "جارٍ الاتصال بـ %1…",
   "main.quick": "اتصال سريع",
+  "main.reconnect": "إعادة الاتصال",
   "main.cancel": "إلغاء",
   "main.pause": "إيقاف مؤقت",
   "main.resume": "استئناف الآن",

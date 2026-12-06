@@ -11,6 +11,7 @@
   "state.disconnected": "بدون محافظت",
   "hero.connectingTo": "در حال اتصال به %1…",
   "main.quick": "اتصال سریع",
+  "main.reconnect": "اتصال مجدد",
   "main.cancel": "لغو",
   "main.pause": "توقف",
   "main.resume": "ادامه",

@@ -11,6 +11,7 @@
   "state.disconnected": "Не захищено",
   "hero.connectingTo": "Підключення: %1…",
   "main.quick": "Швидке підключення",
+  "main.reconnect": "Перепідключитися",
   "main.cancel": "Скасувати",
   "main.pause": "Пауза",
   "main.resume": "Відновити зараз",

@@ -11,6 +11,7 @@
   "state.disconnected": "Χωρίς προστασία",
   "hero.connectingTo": "Σύνδεση σε %1…",
   "main.quick": "Γρήγορη σύνδεση",
+  "main.reconnect": "Επανασύνδεση",
   "main.cancel": "Άκυρο",
   "main.pause": "Παύση",
   "main.resume": "Συνέχιση τώρα",

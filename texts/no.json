@@ -11,6 +11,7 @@
   "state.disconnected": "Ikke beskyttet",
   "hero.connectingTo": "Kobler til %1…",
   "main.quick": "Hurtigtilkobling",
+  "main.reconnect": "Koble til igjen",
   "main.cancel": "Avbryt",
   "main.pause": "Pause",
   "main.resume": "Fortsett nå",

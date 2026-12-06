@@ -12,12 +12,16 @@ TextField {
   onTextChanged: panel.query = text
   Keys.onPressed: function(event) {
     if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
-      panel.searchStep(event.key === Qt.Key_Down ? 1 : -1)
+      // Up and down walk the page: the buttons under the map, the tabs, the list.
+      if (panel.area === "content") panel.searchStep(event.key === Qt.Key_Down ? 1 : -1)
+      else panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
       event.accepted = true
     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
       // The cursor may be up on the buttons under the map.
-      if (panel.cursorActive && panel.area !== "content") panel.activateCursor()
-      else {
+      if (panel.area !== "content") {
+        panel.cursorActive = true
+        panel.activateCursor()
+      } else {
         if (!panel.cursorActive) panel.searchStep(0)
         panel.chooseRow(panel.rows[panel.locIndex])
       }

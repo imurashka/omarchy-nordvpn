@@ -11,6 +11,7 @@
   "state.disconnected": "Kaitsmata",
   "hero.connectingTo": "Ühendumine: %1…",
   "main.quick": "Kiirühendus",
+  "main.reconnect": "Ühenda uuesti",
   "main.cancel": "Loobu",
   "main.pause": "Paus",
   "main.resume": "Jätka kohe",

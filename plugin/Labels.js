@@ -143,16 +143,16 @@ function heroLine(vpn, pendingTarget, tr) {
 // are open (`pauseOpen`), the lengths (Cli.PAUSES) instead.
 //   off          quick                 connect to the fastest server
 //   connecting   cancel
-//   connected    pause, disconnect     pause opens the lengths
+//   connected    reconnect, pause, disconnect   pause opens the lengths
 //   paused       resume, disconnect
 function mainActions(vpn, pauseOpen) {
-  if (vpn.connected) return pauseOpen ? Cli.PAUSES.slice() : ["pause", "disconnect"]
+  if (vpn.connected) return pauseOpen ? Cli.PAUSES.slice() : ["reconnect", "pause", "disconnect"]
   if (vpn.paused) return ["resume", "disconnect"]
   if (vpn.connecting) return ["cancel"]
   return ["quick"]
 }
 
-var MAIN_ICONS = { quick: Catalog.QUICK, cancel: "\u{F0156}", pause: "\u{F03E4}", disconnect: "\u{F0425}", resume: "\u{F040A}" }
+var MAIN_ICONS = { quick: Catalog.QUICK, reconnect: "\u{F0450}", cancel: "\u{F0156}", pause: "\u{F03E4}", disconnect: "\u{F0425}", resume: "\u{F040A}" }
 
 // One button of mainActions: its text, its glyph, and whether it is the
 // state's main one, drawn filled.

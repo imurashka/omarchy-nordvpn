@@ -11,6 +11,7 @@
   "state.disconnected": "সুরক্ষিত নয়",
   "hero.connectingTo": "%1-এ সংযোগ হচ্ছে…",
   "main.quick": "দ্রুত সংযোগ",
+  "main.reconnect": "পুনঃসংযোগ",
   "main.cancel": "বাতিল",
   "main.pause": "বিরতি",
   "main.resume": "এখনই চালু",

@@ -11,6 +11,7 @@
   "state.disconnected": "Chưa được bảo vệ",
   "hero.connectingTo": "Đang kết nối tới %1…",
   "main.quick": "Kết nối nhanh",
+  "main.reconnect": "Kết nối lại",
   "main.cancel": "Hủy",
   "main.pause": "Tạm dừng",
   "main.resume": "Tiếp tục ngay",

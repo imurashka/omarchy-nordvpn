@@ -11,6 +11,7 @@
   "state.disconnected": "Nav aizsargāts",
   "hero.connectingTo": "Savienojas: %1…",
   "main.quick": "Ātrais savienojums",
+  "main.reconnect": "Savienot vēlreiz",
   "main.cancel": "Atcelt",
   "main.pause": "Pauze",
   "main.resume": "Atsākt tagad",

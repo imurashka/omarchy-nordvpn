@@ -11,6 +11,7 @@
   "state.disconnected": "ไม่ได้รับการป้องกัน",
   "hero.connectingTo": "กำลังเชื่อมต่อ %1…",
   "main.quick": "เชื่อมต่อด่วน",
+  "main.reconnect": "เชื่อมต่อใหม่",
   "main.cancel": "ยกเลิก",
   "main.pause": "หยุดชั่วคราว",
   "main.resume": "ดำเนินการต่อทันที",
