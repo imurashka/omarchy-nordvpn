@@ -24,6 +24,39 @@ function verticalBar(t, list) {
   return t.find(function(item) { return item.parent === list && item.minimumSize !== undefined && item.policy !== undefined })
 }
 
+function scrollWithMouse(t, list, label, drag) {
+  var bar = verticalBar(t, list)
+  t.check(bar && bar.visible, label + ": fixture must have a scrollbar")
+  if (!bar || !bar.visible) return
+
+  var thumb = bar.contentItem
+  var below = Math.round((thumb.y + thumb.height + bar.height) / 2)
+  var start = list.contentY
+  // Drag the visible thumb and press the track in the wider hit area.
+  var x = Math.round(drag ? thumb.x + thumb.width / 2 : thumb.x - 5)
+  var y = drag ? Math.round(thumb.y + thumb.height / 2) : below
+  t.press(bar, x, y)
+  if (drag) {
+    t.check(Math.abs(list.contentY - start) < 1, label + ": pressing the thumb moved the list")
+    t.move(bar, x, below)
+    t.check(list.contentY > start + 1, label + ": dragging the thumb did not scroll down")
+  } else {
+    t.check(list.contentY > start + 1, label + ": pressing the track did not scroll down")
+  }
+  t.release(bar, x, below)
+  t.check(list.contentY > start + 1, label + ": the list jumped back on release")
+}
+
+function checkScrollbarMouse(t, drag) {
+  var p = t.panel
+  ;["favorites", "locations", "specialty", "settings", "search"].forEach(function(view) {
+    C.setView(t, view === "search" ? "locations" : view)
+    if (view === "search") t.type("a")
+    var list = view === "settings" ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
+    scrollWithMouse(t, list, view, drag)
+  })
+}
+
 function contentRight(item, list) {
   var right = item.mapToItem(list, item.width, 0).x
   for (var i = 0; i < item.children.length; i++) {
@@ -74,7 +107,9 @@ function checkListGutters(t, checkRow) {
       t.eq(row.width, rowWidth, label + ": width")
       t.check(Math.abs(row.mapToItem(p.searchField, 0, 0).x) < 0.01, label + ": row does not line up with the search field")
       t.check(left > 0 && Math.abs(left - rightInset) < 0.01, label + ": cursor insets " + left + " and " + rightInset)
-      t.check(bar.x > right && bar.x >= contentRight(row, list), label + ": scrollbar covers the cursor or row content")
+      var thumbLeft = bar.contentItem.mapToItem(list, 0, 0).x
+      t.check(thumbLeft > right && thumbLeft >= contentRight(row, list), label + ": thumb covers the cursor or row content")
+      t.check(bar.x >= right - p.metrics.listRowInset, label + ": scrollbar hit area extends past the row padding")
       if (checkRow) checkRow(row, view, index, label)
     }
   })
@@ -331,6 +366,21 @@ var cases = [
   } },
   { id: "DATA-70", state: "off", vars: MANY_GROUPS, title: "Every list row has equal inner padding and cursor insets", run: function(t) { checkRowPadding(t, false) } },
   { id: "DATA-71", state: "off", vars: MANY_GROUPS, language: "ar", title: "Arabic: every list row mirrors its inner padding and keeps equal cursor insets", run: function(t) { checkRowPadding(t, true) } },
+  { id: "DATA-72", state: "off", vars: MANY_GROUPS, title: "Each tab and search scrolls when the thumb is dragged", run: function(t) { checkScrollbarMouse(t, true) } },
+  { id: "DATA-73", state: "off", vars: MANY_GROUPS, title: "Each tab and search scrolls when the wider track below the thumb is pressed", run: function(t) { checkScrollbarMouse(t, false) } },
+  { id: "DATA-74", state: "off", vars: MANY_GROUPS, language: "ar", title: "Arabic: each tab and search scrolls when the thumb is dragged", run: function(t) { checkScrollbarMouse(t, true) } },
+  { id: "DATA-75", state: "off", vars: MANY_GROUPS, language: "ar", title: "Arabic: each tab and search scrolls when the wider track below the thumb is pressed", run: function(t) { checkScrollbarMouse(t, false) } },
+  { id: "DATA-76", state: "off", title: "A short screen: the list thumb can be dragged while the page also overflows", run: function(t) {
+    C.setView(t, "locations")
+    var card = t.find(function(i) { return i.availableCardHeight !== undefined && i.fittedContentHeight !== undefined })
+    card.availableCardHeight = 400
+    var page = t.panel.panelFlick
+    t.check(t.until(function() { return page.height > 0 && page.contentHeight > page.height + 100 }, 2000), "the page fits")
+    page.contentY = page.contentHeight - page.height
+    var pageY = page.contentY
+    scrollWithMouse(t, t.panel.locationList, "locations", true)
+    t.eq(page.contentY, pageY, "page position")
+  } },
 
   // Shown text
   { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>country</b>", "CITY=<b>city</b>", "IP=<b>ip</b>", "GROUP=<b>group</b>"], title: "The place, group and IP from status show as plain text", run: function(t) {

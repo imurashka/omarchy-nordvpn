@@ -49,6 +49,8 @@ DATA-67 and DATA-68 check the scrollbar gutter and equal cursor insets on all fo
 
 DATA-70 and DATA-71 measure the inner padding and cursor insets for each row kind in English and Arabic. They measure to the outer edge of the chevron slot on place rows and check that stars line up across tabs and search. FAV-23 checks the star column on Favorites across rows with and without a chevron.
 
+DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and in search, in English and Arabic. DATA-76 drags the list thumb on a short screen while the page also has a scrollbar.
+
 ## The sandbox
 
 `tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, and the server catalog [tools/look-panel/countries.json](../tools/look-panel/countries.json), a saved answer of the NordVPN API; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in six sandboxes at once (`CASES_JOBS`). A full run with all 50 languages takes about two and a half minutes on the maintainer's machine.
