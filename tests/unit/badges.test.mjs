@@ -6,6 +6,7 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { featureColumns, featureCounts, parseFeatures, splitColumns } from "../../tools/ci/features-card.mjs"
+import { shareColor } from "../../tools/ci/stats-card.mjs"
 
 test("NordVPN features read the areas and the status column of their tables", () => {
   const md = `# NordVPN features
@@ -67,4 +68,13 @@ test("the stats card shows feature support even when the test reports are empty"
   const cells = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(match => match[1])
   assert.deepEqual(cells, ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", "50%", "LANGUAGES", "50"])
   assert.match(svg, /width="48\.0" height="3"/)
+})
+
+test("a bar's color goes from red through yellow to green by its share", () => {
+  assert.equal(shareColor(0), "#e05a52")
+  assert.equal(shareColor(0.5), "#e0b84c")
+  assert.equal(shareColor(0.9), "#4caf7d")
+  assert.equal(shareColor(1), "#4caf7d")
+  assert.equal(shareColor(-1), "#e05a52")
+  assert.equal(shareColor(0.7), "#96b465")
 })

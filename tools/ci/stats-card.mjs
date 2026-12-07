@@ -13,6 +13,18 @@ const FONT = "JetBrainsMono Nerd Font, JetBrains Mono, monospace"
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
+// A bar's color by its share: red at 0, yellow at 0.5, green from 0.9 up,
+// blended in between.
+const STOPS = [[0, [0xe0, 0x5a, 0x52]], [0.5, [0xe0, 0xb8, 0x4c]], [0.9, [0x4c, 0xaf, 0x7d]]]
+export function shareColor(share) {
+  const s = Math.max(0, Math.min(1, share))
+  const i = STOPS.findIndex(([at]) => s < at)
+  if (i === -1) return "#" + STOPS.at(-1)[1].map(c => c.toString(16).padStart(2, "0")).join("")
+  const [[a, from], [b, to]] = [STOPS[i - 1], STOPS[i]]
+  const t = (s - a) / (b - a)
+  return "#" + from.map((c, k) => Math.round(c + (to[k] - c) * t).toString(16).padStart(2, "0")).join("")
+}
+
 export function statsCard(cells) {
   const inner = W - 2 * PAD, cw = inner / cells.length
   const parts = cells.map((c, i) => {
@@ -20,7 +32,7 @@ export function statsCard(cells) {
     const sep = i > 0 ? `<path d="M${x} ${PAD + 16}V${H - PAD - 16}" stroke="${LINE}"/>` : ""
     let accent = c.ok ? `<rect x="${mid - 12}" y="${PAD + 79}" width="24" height="3" rx="1.5" fill="${ACCENT}"/>` : ""
     if (c.bar !== undefined) {
-      const fill = c.ok === false ? LABEL : ACCENT
+      const fill = shareColor(c.bar)
       const width = (96 * Math.max(0, Math.min(1, c.bar))).toFixed(1)
       accent = `<rect x="${mid - 48}" y="${PAD + 79}" width="96" height="3" rx="1.5" fill="${TRACK}"/>` +
         `<rect x="${mid - 48}" y="${PAD + 79}" width="${width}" height="3" rx="1.5" fill="${fill}"/>`
