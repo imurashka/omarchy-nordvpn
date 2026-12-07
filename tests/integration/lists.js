@@ -69,6 +69,13 @@ var cases = [
     t.eq(t.panel.expandedCode, "DE", "open")
     t.check(C.rowTitles(t).indexOf("Berlin") > C.rowIndex(t, "Germany") && row(t, "Berlin").nested, "cities not under it")
   } },
+  { id: "FAV-23", state: "off", settings: { favorites: ["c:DE", "c:AD", "t:US:New York"], recent: [] }, title: "The stars stand in one column, with or without a chevron", run: function(t) {
+    var xs = ["Germany", "Andorra", "New York"].map(function(title) {
+      var star = t.find(function(i) { return i.iconText === "\u{F04CE}" && i.parent.parent === t.row(title) })
+      return star ? Math.round(star.mapToItem(null, 0, 0).x) : title + ": no star"
+    })
+    t.eq([xs[1], xs[2]], [xs[0], xs[0]], "star x")
+  } },
   { id: "FAV-13", state: "off", settings: { favorites: ["c:DE"], recent: [] }, title: "Click a city under a favorite country", run: function(t) {
     t.panel.toggleExpand("DE"); t.wait(150)
     t.clearCalls(); C.clickRow(t, "Berlin")

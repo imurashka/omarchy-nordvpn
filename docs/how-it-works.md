@@ -49,6 +49,7 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **Panel height** is 715 logical px with English font metrics, or 894 px at 1.25 scale.
 - **Taller fonts** give Bengali, Hindi and Uzbek 717 px, Hebrew 719 px, Chinese (both), Japanese and Korean 722 px, Thai 726 px, Arabic and Urdu 750 px, and Persian 755 px.
 - The panel may grow by at most about one button's height over 718 px. On a small screen (MacBook size), that is all the room below it. More room comes from re-layout.
+- **The star and the chevron are two columns** at the end of a row on Favorites and Locations, the chevron at the edge, as in iOS and macOS lists. A row with no cities keeps the chevron's place empty, so all stars stand in one column. Specialty has no chevrons and gives that room to its texts.
 - **List headers** take one row slot with their text at the bottom. The first Specialty group lines up with Fastest server on Favorites and Locations. The panel head names the protocol.
 - **Settings** starts with six whole rows. Each row uses the same height, gap, glyph column and cursor fill as Locations. Switch rows leave an 8 px gap between the text and switch at the default spacing. Protocol and Account each use one slot when the text and controls fit side by side, or two slots when the controls need their own line.
 - **One line** for list headers, row titles and descriptions, tab labels, button labels, stat labels and key hints. Shorten translations to fit at the normal font size. The head can shorten a long server or place name with an ellipsis.

@@ -121,6 +121,7 @@ CursorSurface {
     }
 
     PanelActionButton {
+      id: chevron
       visible: locRow.row && locRow.row.type === "country" && locRow.row.expandable === true
       Layout.alignment: Qt.AlignVCenter
       iconText: locRow.row && locRow.row.expanded ? "\u{F0140}" : (I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}")
@@ -128,6 +129,13 @@ CursorSurface {
       foreground: panel.foreground
       fontFamily: panel.fontFamily
       onClicked: panel.toggleExpand(locRow.row.target.code)
+    }
+
+    // Holds the chevron's place, so the stars of all rows stand in one column.
+    // The Specialty list has no chevrons and needs the room for its texts.
+    Item {
+      visible: !chevron.visible && !locRow.specialty && locRow.row && locRow.row.type !== "quick"
+      Layout.preferredWidth: chevron.implicitWidth
     }
   }
 }
