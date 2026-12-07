@@ -21,8 +21,8 @@ A NordVPN panel in the Omarchy bar. Connect, pick a country, a city or a special
 
 Every feature of the NordVPN Linux client 6.1.1, and whether the panel has it: ✅ yes · 🟡 partly · ⬜ not yet, with the issue that tracks it.
 
-<table width="100%">
-<tr><th align="left" width="46%">Feature</th><th width="10%">Status</th><th align="left" width="44%">Notes</th></tr>
+<table>
+<tr><th align="left">Feature</th><th>Status</th><th align="left">Notes</th></tr>
 <tr><td colspan="3"><b>Connecting</b></td></tr>
 <tr><td>Connect to the recommended server</td><td align="center">✅</td><td><b>Quick connect</b>, or <b>Fastest server</b> on Favorites</td></tr>
 <tr><td>Connect to a country</td><td align="center">✅</td><td>Locations tab or search, by name, ISO code or translated name</td></tr>
