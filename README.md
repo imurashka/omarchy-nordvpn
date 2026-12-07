@@ -25,7 +25,7 @@ Every feature of the NordVPN Linux client 6.1.1, and whether the panel has it: �
 <tr><th align="left">Feature</th><th>Status</th><th align="left">Notes</th></tr>
 <tr><td colspan="3"><b>Connecting</b></td></tr>
 <tr><td>Connect to the recommended server</td><td align="center">✅</td><td><b>Quick connect</b>, or <b>Fastest server</b> on Favorites</td></tr>
-<tr><td>Connect to a country</td><td align="center">✅</td><td>Locations tab or search, by name, ISO code or translated name</td></tr>
+<tr><td>Connect to a country</td><td align="center">✅</td><td>Locations tab or search: by name, ISO code (<code>UK</code> finds <code>GB</code>) or translated name</td></tr>
 <tr><td>Connect to a city</td><td align="center">✅</td><td>Open a country with <code>→</code> or a click</td></tr>
 <tr><td>Connect to a server group</td><td align="center">✅</td><td>Specialty tab: Double VPN, Onion Over VPN, Dedicated IP and more</td></tr>
 <tr><td>Disconnect</td><td align="center">✅</td><td><b>Disconnect</b>, <code>d</code>, or a right click on the bar icon</td></tr>
