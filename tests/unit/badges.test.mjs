@@ -5,42 +5,52 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { nordvpnFeatures } from "../../tools/ci/badges.mjs"
+import { featureColumns, featureCounts, parseFeatures, splitColumns } from "../../tools/ci/features-card.mjs"
 
-test("NordVPN features count the status cell of each row up to the next section", () => {
-  const readme = `# NordVPN
+test("NordVPN features read the areas and the status column of their tables", () => {
+  const md = `# NordVPN features
 
-## NordVPN features
+Intro with a | pipe | Yes | row outside any area.
 
-Legend: ✅ yes · 🟡 partly · ⬜ not yet
+## Connecting
 
-<table>
-<tr><th>Feature</th><th>Status</th><th>Notes</th></tr>
-<tr><td colspan="3"><b>✅ Connection</b></td></tr>
-<tr><td>Connect</td><td align="center">✅</td><td></td></tr>
-<tr><td>Pause</td><td align="center">🟡</td><td>Up to one hour</td></tr>
-<tr><td>Missing status</td><td>See the issue</td><td>✅ in the notes</td></tr>
-<tr>
-  <td>Feature controls</td>
-  <td align="center">✅</td>
-  <td></td>
-</tr>
-<tr><td>Custom DNS</td><td align="center">⬜</td><td><a href="#">#19</a></td></tr>
-</table>
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Connect | \`nordvpn connect\` | Yes | |
+| Status | \`nordvpn status\` | Partly | Leaves out the hostname |
+| Server | \`nordvpn connect <server>\` | Not yet | [#57](https://example.com/57) |
+| Odd | \`nordvpn odd\` | Maybe | |
 
-## Keys
+## Empty
 
-<table>
-<tr><td>Shortcuts</td><td>✅</td><td>Key map</td></tr>
-</table>
+No table here.
+
+## Extras
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Rate | \`nordvpn rate\` | Not yet | |
 `
-  assert.deepEqual(nordvpnFeatures(readme), { yes: 2, partly: 1, notYet: 1 })
-  assert.deepEqual(nordvpnFeatures("# NordVPN"), { yes: 0, partly: 0, notYet: 0 })
+  const areas = parseFeatures(md)
+  assert.deepEqual(areas.map(a => a.name), ["Connecting", "Extras"])
+  assert.deepEqual(areas[0].rows[2], { name: "Server", command: "nordvpn connect <server>", status: "notYet", issue: "#57" })
+  assert.deepEqual(featureCounts(areas), { yes: 1, partly: 1, notYet: 2 })
+  assert.deepEqual(featureCounts(parseFeatures("# NordVPN")), { yes: 0, partly: 0, notYet: 0 })
 })
 
-test("the README feature table counts 20 yes, 3 partly, and 20 not yet", () => {
-  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8")
-  assert.deepEqual(nordvpnFeatures(readme), { yes: 20, partly: 3, notYet: 20 })
+test("the features picture splits the areas, in order, into two columns of about the same height", () => {
+  const area = n => ({ name: "A" + n, rows: Array(n).fill({ name: "x", command: "y", status: "yes", issue: "" }) })
+  const [left, right] = splitColumns([area(10), area(2), area(3), area(9)])
+  assert.deepEqual(left.map(a => a.name), ["A10", "A2"])
+  assert.deepEqual(right.map(a => a.name), ["A3", "A9"])
+  const svgs = featureColumns([area(10), area(2), area(3), area(9)])
+  assert.equal(svgs.length, 2)
+  assert.equal(svgs[0].match(/height="(\d+)"/)[1], svgs[1].match(/height="(\d+)"/)[1])
+})
+
+test("docs/nordvpn-features.md counts 20 yes, 3 partly, and 20 not yet", () => {
+  const md = readFileSync(new URL("../../docs/nordvpn-features.md", import.meta.url), "utf8")
+  assert.deepEqual(featureCounts(parseFeatures(md)), { yes: 20, partly: 3, notYet: 20 })
 })
 
 test("the stats card shows feature support even when the test reports are empty", t => {

@@ -24,7 +24,9 @@ if [[ ${heights[0]} != "${heights[1]}" || ${heights[0]} != "${heights[2]}" ]]; t
   echo "The hero panels must have the same height (Favorites, Specialty, Settings: ${heights[*]} px)." >&2
   exit 1
 fi
-panel_strip "$out/hero.png" 2600x1504 784 48 "${hero[@]}"
+# The numbers card spans the row of three panels under them, in one picture.
+rsvg-convert -z 2 "$out/stats.svg" -o "$tmp/stats.png"
+panel_strip "$out/hero.png" 2600x1800 784 48 --under "$tmp/stats.png" "${hero[@]}"
 
 states=()
 for state in off connecting paused signed-out; do
@@ -41,6 +43,8 @@ for code in de ru ja ar; do
 done
 panel_strip "$out/languages.png" 2600x1092 568 40 --fade-bottom 40 "${languages[@]}"
 
-# The card spans the hero's row of three panels: 3 x 784 + 2 x 48 = 2448 px.
-rsvg-convert -z 2 "$out/stats.svg" -o "$tmp/stats.png"
-panel_strip "$out/stats.png" 2600x392 2448 0 "$tmp/stats.png"
+# Two columns of features as wide as the hero's row: 2 x 1200 + 48 = 3 x 784 + 2 x 48.
+rsvg-convert -z 2 "$out/features-1.svg" -o "$tmp/features-1.png"
+rsvg-convert -z 2 "$out/features-2.svg" -o "$tmp/features-2.png"
+height=$(magick identify -format %h "$tmp/features-1.png")
+panel_strip "$out/features.png" "2600x$((height - 8 + 152))" 1200 48 "$tmp/features-1.png" "$tmp/features-2.png"

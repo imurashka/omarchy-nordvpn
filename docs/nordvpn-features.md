@@ -1,0 +1,83 @@
+# NordVPN features
+
+Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. NordVPN lists the commands in [How to install the NordVPN app on Linux](https://support.nordvpn.com/hc/en-us/articles/20196094470929-How-to-install-the-NordVPN-app-on-Linux-distributions), and `man nordvpn` explains each one.
+
+This file is the one list. CI draws it as the features picture of the README and counts it for the numbers card (`tools/ci/features-card.mjs`): a Yes row counts as one, a Partly row as half, a Not yet row as zero. When the panel gets a feature, change its status here in the same PR. Each `##` area is one block of the picture; the picture splits the areas into two columns in this order, so keep the two halves about the same length.
+
+## Connecting
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Connect to the recommended server | `nordvpn connect` | Yes | **Quick connect**, or **Fastest server** on Favorites |
+| Connect to a country | `nordvpn connect <country>` | Yes | Locations tab or search: by name, ISO code (`UK` finds `GB`) or translated name |
+| Connect to a city | `nordvpn connect <country> <city>` | Yes | Open a country with `→` or a click |
+| Connect to a server group | `nordvpn connect <group>` | Yes | Specialty tab: Double VPN, Onion Over VPN, Dedicated IP and more |
+| Disconnect | `nordvpn disconnect` | Yes | **Disconnect**, `d`, or a right click on the bar icon |
+| Browse countries | `nordvpn countries` | Yes | Flags and server counts |
+| Browse cities | `nordvpn cities` | Yes | Under each country |
+| Browse server groups | `nordvpn groups` | Yes | Each group with a line on what it is for |
+| View connection status | `nordvpn status` | Partly | Leaves out the server hostname and the post-quantum mark |
+| Connect to a specific server | `nordvpn connect <server>` | Not yet | [#57](https://github.com/imurashka/omarchy-nordvpn/issues/57) |
+| Connect to a group in a country | `nordvpn connect --group <group> <country>` | Not yet | [#62](https://github.com/imurashka/omarchy-nordvpn/issues/62) |
+
+## Pause and resume
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Pause for 5 minutes to 1 hour | `nordvpn pause <time>` | Yes | 5, 15, 30 or 60 minutes; the last pick stays lit |
+| Resume before the pause ends | `nordvpn connect` | Yes | **Resume now** |
+| Pause for 24 hours | `nordvpn pause 24h` | Not yet | [#21](https://github.com/imurashka/omarchy-nordvpn/issues/21) |
+
+## Account
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Sign in | `nordvpn login` | Yes | Browser sign-in from the panel |
+| Sign out | `nordvpn logout` | Yes | Asks first |
+| View account details | `nordvpn account` | Partly | Leaves out the email address · [#90](https://github.com/imurashka/omarchy-nordvpn/issues/90) |
+| Sign in with a token, or revoke it | `nordvpn login --token` | Not yet | [#88](https://github.com/imurashka/omarchy-nordvpn/issues/88) |
+| Create an account | `nordvpn register` | Not yet | [#88](https://github.com/imurashka/omarchy-nordvpn/issues/88) |
+
+## Extras
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Rate the last connection | `nordvpn rate` | Not yet | [#60](https://github.com/imurashka/omarchy-nordvpn/issues/60) |
+| Collect diagnostics | `nordvpn diagnostics` | Not yet | [#61](https://github.com/imurashka/omarchy-nordvpn/issues/61) |
+
+## Settings
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Connect at startup | `nordvpn set autoconnect` | Yes | Settings tab |
+| NordVPN notifications | `nordvpn set notify` | Yes | Settings tab |
+| NordVPN tray icon | `nordvpn set tray` | Yes | Settings tab |
+| VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper |
+| View current settings | `nordvpn settings` | Partly | Shows the settings the panel can change |
+| Analytics | `nordvpn set analytics` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Restore default settings | `nordvpn set defaults` | Not yet | [#89](https://github.com/imurashka/omarchy-nordvpn/issues/89) |
+
+## Network and security
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Threat Protection | `nordvpn set protection` | Yes | Settings tab |
+| Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet |
+| Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings tab |
+| Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings tab |
+| Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Firewall | `nordvpn set firewall` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Firewall mark | `nordvpn set fwmark` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Traffic routing | `nordvpn set routing` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Ignore ARP requests | `nordvpn set arp-ignore` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Encrypted Client Hello | `nordvpn set ech` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Allowlist ports and subnets | `nordvpn allowlist` | Not yet | [#58](https://github.com/imurashka/omarchy-nordvpn/issues/58) |
+
+## Meshnet and file sharing
+
+| Feature | Command | Status | Notes |
+|---|---|---|---|
+| Turn Meshnet on or off | `nordvpn set meshnet` | Not yet | [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |
+| Meshnet devices and permissions | `nordvpn meshnet peer` | Not yet | [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |
+| Meshnet invitations | `nordvpn meshnet invite` | Not yet | [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |
+| Share files | `nordvpn fileshare` | Not yet | [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |

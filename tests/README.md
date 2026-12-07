@@ -64,9 +64,9 @@ DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c 'tools/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
-The integration workflow uses [tools/ci/badges.mjs](../tools/ci/badges.mjs) to write the badges and the numbers card. [tools/ci/pictures.sh](../tools/ci/pictures.sh) uses `tools/look-panel.sh` to draw Favorites, Double VPN in Specialty, and Settings in `hero.png`. It lines up the bottoms in `states.png` and `languages.png` with a crop and a soft fade, and frames the card like a panel in `stats.png`, as wide as the hero's row of panels, so both images show at the same width. The workflow puts these files on the `badges` branch for the README and shields.io.
+The integration workflow uses [tools/ci/badges.mjs](../tools/ci/badges.mjs) to write the badges, the numbers card, and the two columns of the features picture ([tools/ci/features-card.mjs](../tools/ci/features-card.mjs), from [docs/nordvpn-features.md](../docs/nordvpn-features.md)). [tools/ci/pictures.sh](../tools/ci/pictures.sh) uses `tools/look-panel.sh` to draw Favorites, Double VPN in Specialty, and Settings in `hero.png`, with the card framed like a panel under them, as wide as their row. It lines up the bottoms in `states.png` and `languages.png` with a crop and a soft fade, and frames the two feature columns side by side in `features.png`, as wide as the hero. The workflow puts these files on the `badges` branch for the README and shields.io.
 
-The card shows test counts, code coverage, NordVPN feature support as a percentage with a bar, and the number of languages in `texts/`. It uses a dash when a test result is missing. In the feature table, a ✅ row counts as one, a 🟡 row counts as half, and a ⬜ row counts as zero.
+The card shows test counts, code coverage, NordVPN feature support as a percentage with a bar, and the number of languages in `texts/`. It uses a dash when a test result is missing. In `docs/nordvpn-features.md`, a Yes row counts as one, a Partly row as half, and a Not yet row as zero.
 
 | Badge | Counted as |
 |---|---|
