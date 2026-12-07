@@ -22,7 +22,7 @@ The session that opens a PR merges it, with no review asked: `gh pr merge <n> --
 
 A release is a PR that raises `version` in `manifest.json` (`X.Y.Z`, semantic versioning). When it lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.
 
-Users do not wait for a release: `omarchy plugin add` and `omarchy plugin update` take the HEAD of `main`, so every merge reaches them. A release marks the commit the Marketplace lists.
+A release is what tells users: within six hours their panel finds it on GitHub and shows the Update button, the dot on the shield and one notification ([docs/features.md](../features.md#updates)). Omarchy itself never updates a plugin. `omarchy plugin add` and `omarchy plugin update` take the HEAD of `main`, so an update brings every merge up to then, and a new install gets `main` as it is. A release also marks the commit the Marketplace lists.
 
 ## The Marketplace listing
 

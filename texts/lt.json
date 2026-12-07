@@ -102,6 +102,10 @@
   "setup.notInstalled": "Klientas neįdiegtas. Atidaromas terminalas, kuris jį įdiegs ir paprašys slaptažodžio",
   "setup.daemonDown": "Paslauga nordvpnd neveikia. Atidaromas terminalas, kuris ją paleis ir paprašys slaptažodžio",
   "setup.noAccess": "Neturite teisių į paslaugą nordvpnd. Atidaromas terminalas, kuris įtrauks jus į grupę nordvpn; tada paleiskite kompiuterį iš naujo",
+  "update.action": "Atnaujinti",
+  "update.notes": "Kas naujo %1 versijoje",
+  "update.toastTitle": "Išleistas NordVPN papildinys %1",
+  "update.toastBody": "Jūs turite %1. Prieš diegdamas naujinys parodo savo pakeitimus",
   "keys.favorites": "↑↓ judėti · Enter jungtis · Ctrl+S žvaigždė · Delete šalinti",
 
   "keys.locations": "↑↓ judėti · Enter jungtis · Ctrl+S žvaigždė",

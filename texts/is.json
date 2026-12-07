@@ -102,6 +102,10 @@
   "setup.notInstalled": "Biðlarinn er ekki uppsettur. Opnar útstöð sem setur hann upp og biður um lykilorðið þitt",
   "setup.daemonDown": "Þjónustan nordvpnd er ekki í gangi. Opnar útstöð sem ræsir hana og biður um lykilorðið þitt",
   "setup.noAccess": "Þú mátt ekki nota þjónustuna nordvpnd. Opnar útstöð sem bætir þér í hópinn nordvpn; endurræstu svo",
+  "update.action": "Uppfæra",
+  "update.notes": "Nýtt í %1",
+  "update.toastTitle": "NordVPN-viðbótin %1 er komin út",
+  "update.toastBody": "Þú ert með %1. Uppfærslan sýnir breytingarnar áður en hún setur þær upp",
   "keys.favorites": "↑↓ færa · Enter tengja · Ctrl+S stjarna · Delete fjarlægja",
 
   "keys.locations": "↑↓ færa · Enter tengja · Ctrl+S stjarna",

@@ -102,6 +102,10 @@
   "setup.notInstalled": "Hindi naka-install ang client. Magbubukas ng terminal na mag-i-install nito at hihingi ng password mo",
   "setup.daemonDown": "Hindi tumatakbo ang serbisyong nordvpnd. Magbubukas ng terminal na magsisimula nito at hihingi ng password mo",
   "setup.noAccess": "Wala kang pahintulot sa serbisyong nordvpnd. Magbubukas ng terminal na magdadagdag sa iyo sa grupong nordvpn; saka i-reboot",
+  "update.action": "I-update",
+  "update.notes": "Bago sa %1",
+  "update.toastTitle": "Labas na ang NordVPN plugin %1",
+  "update.toastBody": "Nasa %1 ka. Ipinapakita ng update ang mga pagbabago nito bago i-install",
   "keys.favorites": "↑↓ lumipat · Enter kumonekta · Ctrl+S star · Delete alisin",
 
   "keys.locations": "↑↓ lumipat · Enter kumonekta · Ctrl+S star",

@@ -102,6 +102,10 @@
   "setup.notInstalled": "Mijoz oʻrnatilmagan. Terminal ochiladi: u mijozni oʻrnatadi va parolingizni soʻraydi",
   "setup.daemonDown": "nordvpnd xizmati ishlamayapti. Terminal ochiladi: u xizmatni ishga tushiradi va parolingizni soʻraydi",
   "setup.noAccess": "nordvpnd xizmatiga ruxsatingiz yoʻq. Terminal ochiladi: u sizni nordvpn guruhiga qoʻshadi, keyin kompyuterni qayta ishga tushiring",
+  "update.action": "Yangilash",
+  "update.notes": "%1 da nima yangi",
+  "update.toastTitle": "NordVPN plagini %1 chiqdi",
+  "update.toastBody": "Sizda %1. Yangilanish oʻrnatishdan oldin oʻzgarishlarini koʻrsatadi",
   "keys.favorites": "↑↓ yurish · Enter ulanish · Ctrl+S yulduz · Delete oʻchirish",
 
   "keys.locations": "↑↓ yurish · Enter ulanish · Ctrl+S yulduz",

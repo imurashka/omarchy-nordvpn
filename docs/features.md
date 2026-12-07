@@ -21,6 +21,10 @@ In **Settings**, you can change Kill Switch, auto-connect, LAN discovery, Threat
 
 **Sign in to NordVPN** runs `nordvpn login` in a floating terminal and checks your account every 3 seconds for up to 2 minutes. If the client is missing, its service is down, or your account cannot use the service, choose **Set up NordVPN**. It runs the Omarchy installer in a terminal and skips steps that are already done.
 
+## Updates
+
+The plugin checks for a new release every six hours and when the network comes back. When one is out, the shield in the bar gets a dot, the tooltip names the version, and Omarchy shows one notification for that version. The panel's head shows an **Update** button with a **What's new in …** link under it, which opens the release notes in the browser. **Update**, in the panel or in the notification, runs `omarchy plugin update imurashka.nordvpn` in a floating terminal: it shows the changes, asks before it installs them, and reloads the plugin.
+
 ## Keys
 
 | Where | Keys |

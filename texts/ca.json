@@ -102,6 +102,10 @@
   "setup.notInstalled": "El client no està instal·lat. Obre un terminal que l'instal·la i et demana la contrasenya",
   "setup.daemonDown": "El servei nordvpnd no s'està executant. Obre un terminal que l'inicia i et demana la contrasenya",
   "setup.noAccess": "No tens permís per usar el servei nordvpnd. Obre un terminal que t'afegeix al grup nordvpn; després reinicia",
+  "update.action": "Actualitza",
+  "update.notes": "Novetats de la %1",
+  "update.toastTitle": "Ja ha sortit el connector NordVPN %1",
+  "update.toastBody": "Tens la %1. L'actualització mostra els canvis abans d'instal·lar-los",
   "keys.favorites": "↑↓ mou · Enter connecta · Ctrl+S preferit · Delete treu",
 
   "keys.locations": "↑↓ mou · Enter connecta · Ctrl+S preferit",

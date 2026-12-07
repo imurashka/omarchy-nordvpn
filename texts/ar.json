@@ -102,6 +102,10 @@
   "setup.notInstalled": "العميل غير مثبّت. يفتح طرفية تثبّته وتطلب كلمة مرورك",
   "setup.daemonDown": "خدمة nordvpnd لا تعمل. يفتح طرفية تشغّلها وتطلب كلمة مرورك",
   "setup.noAccess": "لا يحق لك استخدام خدمة nordvpnd. يفتح طرفية تضيفك إلى مجموعة nordvpn؛ ثم أعد تشغيل الحاسوب",
+  "update.action": "تحديث",
+  "update.notes": "ما الجديد في %1",
+  "update.toastTitle": "صدر الإصدار %1 من إضافة NordVPN",
+  "update.toastBody": "لديك %1. يعرض التحديث تغييراته قبل تثبيتها",
   "keys.favorites": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز · ⁦Delete⁩ إزالة",
 
   "keys.locations": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز",

@@ -105,6 +105,11 @@
   "setup.daemonDown": "The nordvpnd service is not running. Opens a terminal that starts it and asks for your password",
   "setup.noAccess": "You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot",
 
+  "update.action": "Update",
+  "update.notes": "What's new in %1",
+  "update.toastTitle": "NordVPN plugin %1 is out",
+  "update.toastBody": "You have %1. The update shows its changes before it installs them",
+
   "keys.favorites": "↑↓ move · Enter connect · Ctrl+S star · Delete remove",
   "keys.locations": "↑↓ move · Enter connect · Ctrl+S star",
   "keys.specialty": "↑↓ move · Enter connect · Ctrl+S star",

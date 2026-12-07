@@ -16,7 +16,7 @@ omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
 
 Then select **Sign in to NordVPN** in the panel. Without the NordVPN client, the panel shows **Set up NordVPN**, which installs it.
 
-**Update.** Omarchy does not update plugins on its own, also not when Omarchy updates:
+**Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. Update runs this command, which shows the changes before it installs them:
 
 ```sh
 omarchy plugin update imurashka.nordvpn
@@ -36,7 +36,7 @@ Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. A 
 
 ## Network and privacy
 
-The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` over HTTPS: it fetches the country and city list once a day, and the current server's load while the panel is open. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`. [How it works](docs/how-it-works.md)
+The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the country and city list once a day, the current server's load while the panel is open, and every six hours the number of its own latest release. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`. [How it works](docs/how-it-works.md)
 
 ## Contributing
 
