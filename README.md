@@ -1,16 +1,6 @@
-<h1 align="center">NordVPN for Omarchy</h1>
+# NordVPN for Omarchy [![version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json)](manifest.json)
 
-<p align="center">
-  <a href="manifest.json"><img alt="version" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json"></a>
-</p>
-
-<p align="center">
-  <b><a href="#install">Install</a></b> ·
-  <b><a href="#nordvpn-features">Features</a></b> ·
-  <b><a href="#keyboard">Keyboard</a></b> ·
-  <b><a href="docs/features.md">Guide</a></b> ·
-  <b><a href="#contributing">Contributing</a></b>
-</p>
+**[Install](#install)** · **[Features](#nordvpn-features)** · **[Keyboard](#keyboard)** · **[Guide](docs/features.md)** · **[Contributing](#contributing)**
 
 ![Three NordVPN panels: connected to Warsaw on Favorites, Double VPN on Specialty, and the Settings tab][hero]
 
@@ -34,40 +24,40 @@ Every feature of the NordVPN Linux client 6.1.1, and whether the panel has it: �
 <table width="100%">
 <tr><th align="left" width="46%">Feature</th><th width="10%">Status</th><th align="left" width="44%">Notes</th></tr>
 <tr><td colspan="3"><b>Connecting</b></td></tr>
-<tr><td>Connect to the recommended server</td><td align="center">✅</td><td></td></tr>
-<tr><td>Connect to a country</td><td align="center">✅</td><td></td></tr>
-<tr><td>Connect to a city</td><td align="center">✅</td><td></td></tr>
-<tr><td>Connect to a server group</td><td align="center">✅</td><td></td></tr>
-<tr><td>Disconnect</td><td align="center">✅</td><td></td></tr>
-<tr><td>Browse countries</td><td align="center">✅</td><td></td></tr>
-<tr><td>Browse cities</td><td align="center">✅</td><td></td></tr>
-<tr><td>Browse server groups</td><td align="center">✅</td><td></td></tr>
+<tr><td>Connect to the recommended server</td><td align="center">✅</td><td><b>Quick connect</b>, or <b>Fastest server</b> on Favorites</td></tr>
+<tr><td>Connect to a country</td><td align="center">✅</td><td>Locations tab or search, by name, ISO code or translated name</td></tr>
+<tr><td>Connect to a city</td><td align="center">✅</td><td>Open a country with <code>→</code> or a click</td></tr>
+<tr><td>Connect to a server group</td><td align="center">✅</td><td>Specialty tab: Double VPN, Onion Over VPN, Dedicated IP and more</td></tr>
+<tr><td>Disconnect</td><td align="center">✅</td><td><b>Disconnect</b>, <code>d</code>, or a right click on the bar icon</td></tr>
+<tr><td>Browse countries</td><td align="center">✅</td><td>Flags, server counts, favorites and recent places</td></tr>
+<tr><td>Browse cities</td><td align="center">✅</td><td>Under each country, with server counts</td></tr>
+<tr><td>Browse server groups</td><td align="center">✅</td><td>Each group with a line on what it is for</td></tr>
 <tr><td>View connection status</td><td align="center">🟡</td><td>Leaves out the server hostname and the post-quantum mark</td></tr>
 <tr><td>Connect to a specific server</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/57">#57</a></td></tr>
 <tr><td>Connect to a group in a chosen country</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/62">#62</a></td></tr>
 <tr><td colspan="3"><b>Pause and resume</b></td></tr>
-<tr><td>Pause for 5 minutes to 1 hour</td><td align="center">✅</td><td></td></tr>
-<tr><td>Resume before the pause ends</td><td align="center">✅</td><td></td></tr>
+<tr><td>Pause for 5 minutes to 1 hour</td><td align="center">✅</td><td>5, 15, 30 or 60 minutes; the last pick stays lit</td></tr>
+<tr><td>Resume before the pause ends</td><td align="center">✅</td><td><b>Resume now</b></td></tr>
 <tr><td>Pause for 24 hours</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/21">#21</a></td></tr>
 <tr><td colspan="3"><b>Account</b></td></tr>
-<tr><td>Sign in</td><td align="center">✅</td><td></td></tr>
-<tr><td>Sign out</td><td align="center">✅</td><td></td></tr>
+<tr><td>Sign in</td><td align="center">✅</td><td>Browser sign-in from the panel</td></tr>
+<tr><td>Sign out</td><td align="center">✅</td><td>Asks first</td></tr>
 <tr><td>View account details</td><td align="center">🟡</td><td>Leaves out the email address · <a href="https://github.com/imurashka/omarchy-nordvpn/issues/90">#90</a></td></tr>
 <tr><td>Sign in with a token or link, or revoke a token</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/88">#88</a></td></tr>
 <tr><td>Create an account</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/88">#88</a></td></tr>
 <tr><td colspan="3"><b>Settings</b></td></tr>
-<tr><td>Connect at startup</td><td align="center">✅</td><td></td></tr>
-<tr><td>NordVPN notifications</td><td align="center">✅</td><td></td></tr>
-<tr><td>NordVPN tray icon</td><td align="center">✅</td><td></td></tr>
-<tr><td>VPN protocol</td><td align="center">✅</td><td></td></tr>
+<tr><td>Connect at startup</td><td align="center">✅</td><td>Switch on the Settings tab</td></tr>
+<tr><td>NordVPN notifications</td><td align="center">✅</td><td>Switch on the Settings tab</td></tr>
+<tr><td>NordVPN tray icon</td><td align="center">✅</td><td>Switch on the Settings tab</td></tr>
+<tr><td>VPN protocol</td><td align="center">✅</td><td>NordLynx, OpenVPN over UDP or TCP, NordWhisper</td></tr>
 <tr><td>View current settings</td><td align="center">🟡</td><td>Shows the settings the panel can change</td></tr>
 <tr><td>Analytics</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
 <tr><td>Restore default settings</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/89">#89</a></td></tr>
 <tr><td colspan="3"><b>Network and security</b></td></tr>
-<tr><td>Threat Protection</td><td align="center">✅</td><td></td></tr>
-<tr><td>Kill Switch</td><td align="center">✅</td><td></td></tr>
-<tr><td>Find devices on the local network</td><td align="center">✅</td><td></td></tr>
-<tr><td>Post-quantum encryption</td><td align="center">✅</td><td></td></tr>
+<tr><td>Threat Protection</td><td align="center">✅</td><td>Switch on the Settings tab</td></tr>
+<tr><td>Kill Switch</td><td align="center">✅</td><td>Switch; the bar icon warns when it blocks the internet</td></tr>
+<tr><td>Find devices on the local network</td><td align="center">✅</td><td>Switch on the Settings tab</td></tr>
+<tr><td>Post-quantum encryption</td><td align="center">✅</td><td>Switch on the Settings tab</td></tr>
 <tr><td>Use custom DNS</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
 <tr><td>Firewall</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
 <tr><td>Firewall mark</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
