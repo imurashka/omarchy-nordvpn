@@ -8,7 +8,7 @@ Write the code, the docs, the issues, the PRs and the commits in plain technical
 
 ## Rules for every session
 
-- **`main` is what users install**, so work lands on `main` only through a squash-merged PR. Before a commit, branch, PR or merge, read [docs/agents/git.md](docs/agents/git.md).
+- **`main` is what users install**, so work lands on `main` only through a squash-merged PR. A release is a PR that raises `version` in `manifest.json`; CI tags and releases it. Before a commit, branch, PR, merge or release, read [docs/agents/git.md](docs/agents/git.md).
 - **Checks**: `node tools/check.mjs` (the manifest and the string keys) and `node --test tests/` (the `plugin/*.js` modules, `tests/unit/`). CI runs both as the required check `test`, and skips them when a PR changes only Markdown, `LICENSE` or `docs/`. The integration cases run in CI on every push to `main` (`.github/workflows/integration.yml`), not on PRs, and write the README's badges. A change to the panel is checked offscreen with `tools/look-panel.sh --state <state>` (a PNG of the panel; it never shows on screen or takes the keyboard), and the bar icon with `omarchy agent look plugin` (the `omarchy-make-plugin` skill). The panel is opened in the real bar only when the maintainer asks.
 - **Regression cases**: every case is in [tests/](tests/README.md): `tests/unit/` (node, CI) and `tests/integration/`, one file per area, run offscreen with a fake `nordvpn` by `tests/integration/run.sh`; the cases that need the real bar are entries there too (`run.sh --bar` lists them). A change of what the panel shows or does changes its cases in the same PR.
 - **A decision the maintainer makes** goes into the doc that owns its subject, in the same change, so nobody asks it again.
