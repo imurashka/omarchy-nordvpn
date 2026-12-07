@@ -143,6 +143,18 @@ function noneCut(t) {
   t.eq(bad, [], "cut")
 }
 
+function latinAlignsRight(t, item, label) {
+  t.check(item, label + ": no text item")
+  if (!item) return
+  // Keep Latin labels like Kill Switch. For other labels, use a short Latin
+  // sample so the check depends on mirroring, not on the direction of Arabic.
+  if (!/^[A-Za-z ]+$/.test(item.text)) {
+    item.text = "VPN"
+    t.wait(40)
+  }
+  t.eq(item.effectiveHorizontalAlignment, Qt.AlignRight, label)
+}
+
 var cases = [
   { id: "L10N-02", state: "off", title: "English: no key shows", run: noKeys },
   { id: "L10N-02-ru", language: "ru", state: "off", title: "Russian: no key shows", run: noKeys },
@@ -161,11 +173,13 @@ var cases = [
     var hero = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 })
     var glyph = hero.children[0]
     t.check(glyph.mapToItem(hero, 0, 0).x > hero.width / 2, "the state's glyph is not on the right")
-    var line = t.find(function(i) { return i.text === t.panel.heroLine.text && i.effectiveHorizontalAlignment !== undefined && i.visible })
+    var line = C.textItem(t, t.panel.heroLine.text, hero)
+    t.check(line, "no line in the head")
+    if (!line) return
     t.eq(line.effectiveHorizontalAlignment, Qt.AlignRight, "the head's line alignment")
+    t.check(line.text.indexOf(C.LTR("#282")) !== -1, "server number is not isolated: " + line.text)
     C.setView(t, "locations")
     t.check(t.findAll(function(i) { return i.iconText === "\u{F0141}" && i.visible }).length > 0, "no left chevron")
-    t.check(t.panel.heroLine.text.indexOf(C.LTR("#282")) !== -1, "number")
   } },
   { id: "L10N-06", language: "ar", state: "connected", title: "Arabic: no text is cut", run: noneCut },
   { id: "L10N-11", language: "fa", state: "connected", title: "Persian: no text is cut", run: noneCut },
@@ -182,4 +196,35 @@ var cases = [
   { id: "L10N-09-zh", language: "zh-CN", state: "off", title: "zh-CN hints fit one line", run: hintsFit },
   { id: "L10N-09-ko", language: "ko", state: "off", title: "ko hints fit one line", run: hintsFit },
   { id: "L10N-09-ja", language: "ja", state: "off", title: "ja hints fit one line", run: hintsFit },
+  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows and cards", run: function(t) {
+    var head = t.find(function(i) { return String(i).startsWith("HeroBar_") && i.visible })
+    var actions = t.find(function(i) { return String(i).startsWith("MainAction_") && i.visible })
+    latinAlignsRight(t, head && C.textItem(t, t.panel.heroLine.text, head), "head")
+    latinAlignsRight(t, actions && C.textItem(t, t.panel.mainCaption, actions), "caption")
+
+    var place = t.row("New York")
+    t.check(place, "no New York row")
+    if (place) {
+      latinAlignsRight(t, C.textItem(t, "New York", place), "place title")
+      latinAlignsRight(t, C.textItem(t, place.subtitle, place), "place description")
+    }
+
+    C.setView(t, "settings")
+    var setting = t.panel.settingsFlick.rowAt(0)
+    t.check(setting, "no first setting")
+    if (setting) {
+      latinAlignsRight(t, C.textItem(t, setting.title, setting), "setting title")
+      latinAlignsRight(t, C.textItem(t, setting.description, setting), "setting description")
+    }
+
+    ;["daemon-down", "signed-out"].forEach(function(state) {
+      t.start(state)
+      var card = t.find(function(i) { return String(i).startsWith("Card_") && i.visible })
+      t.check(card, state + ": no card")
+      if (card) {
+        latinAlignsRight(t, C.textItem(t, card.title, card), state + " title")
+        latinAlignsRight(t, C.textItem(t, card.description, card), state + " description")
+      }
+    })
+  } },
 ]

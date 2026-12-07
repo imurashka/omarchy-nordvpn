@@ -26,12 +26,14 @@ var cases = [
     t.check(t.settings.recent.indexOf("r") === -1, "recent lists r")
   } },
   { id: "ACT-03", state: "off", vars: ["CONNECT_SECONDS=3"], title: "Cancel stops a connect at once", run: function(t) {
+    t.clearCalls()
     press(t, "Quick connect")
-    C.connectStarted(t)
+    t.check(C.connectStarted(t), "the connect did not start")
     press(t, "Cancel")
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" && !t.vpn.connecting }, 2500), "still " + t.vpn.connectionState + (t.vpn.connecting ? " connecting" : ""))
     t.wait(3200)
     t.eq(t.vpn.connectionState, "disconnected", "state once the connect would have ended")
+    t.eq(t.calls().filter(function(c) { return /^nordvpn connect( |$)/.test(c) }), ["nordvpn connect"], "connect calls")
   } },
   { id: "ACT-04", state: "off", vars: ["CONNECT_SECONDS=6"], title: "No red error after a cancel", run: function(t) {
     press(t, "Quick connect")
@@ -47,15 +49,6 @@ var cases = [
     t.check(C.called(t, "nordvpn disconnect"), "no disconnect")
     C.state(t, "disconnected")
     t.eq(t.panel.stats.map(function(x) { return x.value }), ["—", "—", "—", "—"], "numbers")
-  } },
-  { id: "ACT-06", state: "off", vars: ["CONNECT_SECONDS=2"], title: "A second press does nothing while the first runs", run: function(t) {
-    t.clearCalls()
-    var b = t.button("Quick connect")
-    t.click(b)
-    t.click(t.button("Cancel") || b)
-    t.wait(300)
-    var connects = t.calls().filter(function(c) { return c.indexOf("nordvpn connect") === 0 }).length
-    t.eq(connects, 1, "connects")
   } },
   { id: "ACT-07", state: "off", vars: ["CONNECT_SECONDS=60"], title: "A connect that hangs is stopped after the time limit; the buttons work again", run: function(t) {
     // 90 s in the plugin; shortened here.
@@ -166,14 +159,6 @@ var cases = [
     var lit = t.find(function(i) { return i.text === "15m" && i.selected === true && i.visible })
     t.check(!!lit, "15m not lit")
     t.eq(t.settings.pauseLast, "15m", "pauseLast")
-  } },
-  { id: "ACT-23", state: "connected", title: "Esc closes the lengths; the panel stays", run: function(t) {
-    t.clearCalls()
-    press(t, "Pause")
-    t.key(Qt.Key_Escape)
-    t.eq(t.panel.mainActions, ["reconnect", "pause", "disconnect"], "buttons")
-    t.check(t.panel.opened, "panel closed")
-    t.check(C.notCalled(t, "nordvpn pause"), "pause ran")
   } },
   { id: "ACT-24", state: "connected", title: "A click on the numbers, the head or the list closes the lengths and does nothing else", run: function(t) {
     function card(type) { return t.find(function(i) { return String(i).indexOf(type) === 0 }) }

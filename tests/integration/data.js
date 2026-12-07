@@ -8,6 +8,18 @@
 function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
 function countries(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 }).length }
 
+function loadText(t, text) {
+  var stats = t.find(function(i) { return String(i).startsWith("StatsCard_") && i.visible })
+  var label = stats && C.textItem(t, "LOAD", stats)
+  return label && C.textItem(t, text, label.parent)
+}
+
+function plainText(t, text, label, owner) {
+  var item = C.textItem(t, text, owner)
+  t.check(item, label + ": no text item with " + text)
+  if (item) t.eq(item.textFormat, 0, label + ": text format (0 is plain)")
+}
+
 var cases = [
   // Polling
   { id: "DATA-01", state: "off", closed: true, settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "Closed: status every refreshIntervalSec", run: function(t) {
@@ -106,13 +118,17 @@ var cases = [
     t.check(n >= 2 && n <= 4, "load read " + n + " times in 1.8 s at 0.5 s")
   } },
   { id: "DATA-31", state: "connected", load: "other", title: "An answer about another server", run: function(t) {
-    t.wait(1500); t.eq(t.panel.stats[3].value, "—", "load")
+    t.wait(1500)
+    t.check(t.calls().some(function(c) { return c.indexOf("filters[servers.name]=Poland%20%23282") !== -1 }), "no load request for Poland #282")
+    t.check(loadText(t, "—"), "the load has no dash")
   } },
   { id: "DATA-33", state: "connected", title: "The server changes: —, then the new load", run: function(t) {
-    t.until(function() { return t.vpn.serverLoad >= 0 }, 3000)
-    t.sh("echo 77 >\"$FAKE_NORDVPN_DIR/load\"")
+    t.check(t.until(function() { return loadText(t, "42%") }, 3000), "the first load did not show")
+    t.sh("echo 77 >\"$FAKE_NORDVPN_DIR/load\"\necho 1 >\"$FAKE_NORDVPN_DIR/curl-delay\"")
     t.setVar("SERVER=Germany #1234", "COUNTRY=Germany", "CITY=Frankfurt")
-    t.check(t.until(function() { return t.panel.stats[3].value === "77%" }, 3000), "load " + t.panel.stats[3].value)
+    t.check(t.until(function() { return t.vpn.status.server === "Germany #1234" }, 3000), "the server did not change")
+    t.check(loadText(t, "—") && !loadText(t, "42%"), "the old load stayed after the server changed")
+    t.check(t.until(function() { return loadText(t, "77%") }, 3000), "the new load did not show")
   } },
 
   // Layouts
@@ -163,8 +179,35 @@ var cases = [
   } },
 
   // Shown text
-  { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>X</b>", "CITY=Warsaw"], title: "Status text is plain (control characters: tests/unit/cli.test.mjs)", run: function(t) {
-    var line = t.find(function(i) { return i.text === t.panel.heroLine.text && i.textFormat !== undefined })
-    t.eq([t.panel.heroLine.text.indexOf("Warsaw, <b>X</b>") === 0, line ? line.textFormat : -1], [true, 0], "text, format (0 is plain)")
+  { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>country</b>", "CITY=<b>city</b>", "IP=<b>ip</b>", "GROUP=<b>group</b>"], title: "The place, group and IP from status show as plain text", run: function(t) {
+    plainText(t, "<b>city</b>, <b>country</b> · " + C.LTR("#282"), "place in the head")
+    plainText(t, "\u{F0582} <b>group</b> ›", "group in the head")
+    plainText(t, "Your IP <b>ip</b>", "caption")
+  } },
+  { id: "DATA-64", state: "connected", vars: ["SERVER=<b>x</b> #282", "NO_COUNTRY=1"], title: "Without a place, the full server name reaches the bar tooltip as text", run: function(t) {
+    t.panel.close()
+    var icon = t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined })
+    t.check(icon, "no bar icon")
+    if (!icon) return
+    t.hover(icon)
+    t.check(t.until(function() { return t.tooltip !== "" }, 1000), "no tooltip")
+    t.eq(t.tooltip, "NordVPN: <b>x</b> #282", "tooltip sent to the bar")
+    t.check(!t.calls().some(function(c) { return c.indexOf("filters[servers.name]") !== -1 }), "asked the API for a server name with markup")
+  } },
+  { id: "DATA-65", state: "off", vars: ["CONNECT_FAIL=<b>x</b>"], title: "A CLI error shows as plain text in the head", run: function(t) {
+    C.clickRow(t, "Germany")
+    t.check(t.until(function() { return C.textItem(t, "<b>x</b>") }, 4000), "the CLI error did not show")
+    plainText(t, "<b>x</b>", "error in the head")
+  } },
+  { id: "DATA-66", state: "off", title: "The account plan shows as plain text", run: function(t) {
+    t.fake("init off 'SUBSCRIPTION=<b>x</b>'")
+    t.rebuild()
+    C.setView(t, "settings")
+    var index = t.panel.settingIds.indexOf("account")
+    t.panel.scrollSettingIntoView(index)
+    t.wait(150)
+    var account = t.panel.settingsFlick.rowAt(index)
+    t.check(account, "no account row")
+    if (account) plainText(t, "Plan: <b>x</b>", "plan", account)
   } },
 ]

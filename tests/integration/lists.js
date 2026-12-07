@@ -17,10 +17,6 @@ var cases = [
     t.eq(C.rowTitles(t), ["Fastest server", "Poland", "United Kingdom", "New York", "# recent", "Netherlands", "Double VPN", "Germany", "Sweden", "Tokyo"], "rows")
     t.check(["Poland", "United Kingdom", "New York"].every(function(s) { return row(t, s) && row(t, s).favorite }), "favorites not starred")
   } },
-  { id: "FAV-02", state: "off", title: "No header over the favorites", run: function(t) {
-    var first = C.rowTitles(t).indexOf("# recent")
-    t.check(C.rowTitles(t).slice(0, first).every(function(s) { return s.indexOf("# ") !== 0 }), "a header over the favorites")
-  } },
   { id: "FAV-03", state: "off", settings: { favorites: ["c:PL"], recent: [] }, title: "Favorites only: no Recent header", run: function(t) {
     t.check(C.rowTitles(t).indexOf("# recent") === -1, "Recent header")
   } },
@@ -37,8 +33,14 @@ var cases = [
   } },
   { id: "FAV-06", state: "off", title: "A favorite country row", run: function(t) {
     C.setView(t, "favorites")
-    var r = row(t, "United Kingdom")
-    t.check(r.flag === "🇬🇧" && /^\d+ servers · \d+ cities$/.test(C.subtitle(t, r)) && r.expandable, "row " + C.subtitle(t, r))
+    var item = t.row("United Kingdom")
+    t.check(item, "no United Kingdom row")
+    if (!item) return
+    t.check(C.textItem(t, "United Kingdom", item), "no country title")
+    t.check(C.textItem(t, "🇬🇧", item), "no United Kingdom flag")
+    var counts = item.row.servers + " servers · " + item.row.cities + " cities"
+    t.check(C.textItem(t, counts, item), "no server and city counts")
+    t.check(t.find(function(i) { return i.iconText === "\u{F0142}" && i.parent.parent === item && i.visible }), "no chevron")
   } },
   { id: "FAV-07", state: "off", title: "A favorite city row", run: function(t) {
     t.check(/^United States · \d+ servers$/.test(sub(t, "New York")) && row(t, "New York").flag === "🇺🇸", "row " + sub(t, "New York"))
@@ -153,6 +155,19 @@ var cases = [
       return !r.flag || !/servers?/.test(s) || (r.cities > 1) !== r.expandable || (r.cities > 1) !== /cit(y|ies)/.test(s)
     })
     t.eq(bad.map(function(r) { return r.title }), [], "rows")
+    ;[["Albania", "🇦🇱", false], ["Germany", "🇩🇪", true]].forEach(function(example) {
+      var name = example[0]
+      t.panel.locationList.positionViewAtIndex(C.rowIndex(t, name), 1)
+      t.wait(100)
+      var item = t.row(name)
+      t.check(item, "no " + name + " row")
+      if (!item) return
+      t.check(C.textItem(t, name, item) && C.textItem(t, example[1], item), name + ": no title or flag")
+      var description = C.subtitle(t, item.row)
+      t.check(C.textItem(t, description, item), name + ": counts are missing")
+      var chevron = t.find(function(i) { return i.iconText === "\u{F0142}" && i.parent.parent === item && i.visible })
+      t.eq(!!chevron, example[2], name + ": chevron")
+    })
   } },
   { id: "LOC-06", state: "off", title: "Singular forms", run: function(t) {
     t.eq([t.panel.tr.tn("header.countries", 1, 1), t.panel.tr.tn("servers", 1, 1), t.panel.tr.tn("cities", 1, 1)], ["1 country", "1 server", "1 city"], "forms")

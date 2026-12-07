@@ -38,7 +38,9 @@ var cases = [
     t.check(g && C.sameColor(g.color, t.panel.accent) && g.opacity === 1, "glyph not accent at full opacity")
     t.check(t.shows("NordVPN"), "no title")
     t.eq(protocolText(t) ? protocolText(t).text : "", "NORDLYNX", "protocol")
-    t.eq(C.hero(t), "🇵🇱 Warsaw, Poland · " + C.LTR("#282"), "line")
+    var head = g ? g.parent : null
+    t.check(head && C.textItem(t, "🇵🇱", head), "no Poland flag in the head")
+    t.check(head && C.textItem(t, "Warsaw, Poland · " + C.LTR("#282"), head), "no connected place in the head")
   } },
   { id: "ST-22", state: "off", title: "Connected through Fastest server: the way in, then the place", run: function(t) {
     quickConnect(t)
@@ -144,9 +146,6 @@ var cases = [
   } },
   { id: "ST-19", state: "connected", catalog: "none", title: "Connected to a country the catalog does not know", run: function(t) {
     t.eq(C.hero(t), "Warsaw, Poland · " + C.LTR("#282"), "line")
-  } },
-  { id: "ST-20", state: "connected", language: "ar", title: "Arabic keeps #282", run: function(t) {
-    t.check(t.panel.heroLine.text.indexOf(C.LTR("#282")) !== -1, "number not isolated: " + t.panel.heroLine.text)
   } },
   { id: "ST-21", state: "connected", title: "A long place elides, never wraps", run: function(t) {
     var line = t.find(function(i) { return i.text === t.panel.heroLine.text && i.elide !== undefined })
@@ -270,7 +269,7 @@ var cases = [
     t.check(values.every(function(v) { return v === values[0] }), "heights " + JSON.stringify(heights))
   } },
   { id: "ST-38", state: "connected", language: "ru", title: "Russian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
-  { id: "ST-38", state: "connected", language: "lt", title: "Lithuanian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
+  { id: "ST-38-lt", state: "connected", language: "lt", title: "Lithuanian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
   { id: "ST-39", title: "Setup and sign-in states: no caption, no buttons", state: "daemon-down", run: function(t) {
     var bad = []
     ;["daemon-down", "no-access", "signed-out"].forEach(function(s) {
@@ -308,10 +307,6 @@ var cases = [
     var meter = t.find(function(i) { return i.meter !== undefined && i.meter > 0.8 })
     var fill = t.panel.stats[3].meter > 0.8 && t.findAll(function(i) { return i.color !== undefined && i.width > 0 && C.sameColor(i.color, t.panel.urgent) && String(i).indexOf("QQuickRectangle") === 0 }) || []
     t.check(fill.length > 0, "no urgent meter")
-  } },
-  { id: "ST-54", state: "connected", load: "other", title: "The API answers about another server", run: function(t) {
-    t.wait(1500)
-    t.eq(t.panel.stats[3].value, "—", "load")
   } },
   { id: "ST-55", state: "paused", title: "Paused: four dashes", run: function(t) {
     t.eq(t.panel.stats.map(function(x) { return x.value }), ["—", "—", "—", "—"], "values")

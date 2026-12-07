@@ -58,11 +58,14 @@ var cases = [
     })
     t.eq(want.filter(function(w) { return t.calls().indexOf(w) === -1 }), [], "missing calls")
     t.eq(["LAN discovery", "Threat Protection", "Notifications", "Tray icon"].map(function(l) { return toggle(t, l).checked }), [false, true, true, true], "switches")
-    // The client turned LAN discovery back on, the panel has not read it yet.
+    // The panel reads LAN discovery as on, then the client turns it off.
     t.setVar("LAN=enabled")
     t.rebuild({ settings: t.settings }); open(t)
+    t.check(toggle(t, "LAN discovery").checked, "LAN did not start on")
     t.setVar("LAN=disabled")
-    click(t, "LAN discovery"); t.until(function() { return t.vpn.action === "" }, 3000); t.wait(300)
+    t.clearCalls(); click(t, "LAN discovery")
+    t.check(C.called(t, "nordvpn set lan-discovery off"), "no command for the stale switch")
+    t.check(t.until(function() { return t.vpn.action === "" && !toggle(t, "LAN discovery").checked }, 3000), "LAN switch did not follow")
     t.eq(t.vpn.lastError, "", "a failure shows")
   } },
   { id: "SET-08", state: "connected", title: "Threat Protection on while connected", run: function(t) {
