@@ -40,6 +40,7 @@
   "favorites.empty": "ضع نجمة على مكان أو اتصل به ليظهر هنا",
   "header.specialty": "خوادم خاصة",
   "header.places": "الدول والمدن",
+  "header.groups": "مجموعات خوادم %1",
   "tab.favorites": "المفضلة",
 
   "tab.locations": "المواقع",
@@ -61,8 +62,7 @@
   "favorite.add": "إضافة إلى المفضلة",
   "favorite.remove": "إزالة من المفضلة",
 
-  "specialty.help": "خوادم لغرض محدد. ما يظهر منها يعتمد على البروتوكول.",
-  "group.Dedicated_IP": "عنوان خاص بك، للمواقع التي تحظر العناوين المشتركة",
+  "group.Dedicated_IP": "عنوان IP خاص بك",
   "group.Dedicated_Server": "خادم لك وحدك، عبر NordLynx",
   "group.Double_VPN": "عبر خادمين في دولتين",
   "group.Onion_Over_VPN": "الـ VPN ثم شبكة Tor، لمواقع .onion",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "عند بدء التشغيل، بأسرع خادم",
   "setting.autoconnect.off": "متوقف · التشغيل يختار %1",
   "setting.lan-discovery": "اكتشاف LAN",
-  "setting.lan-discovery.help": "الوصول إلى الطابعات والتلفاز والحواسيب في المنزل أثناء الاتصال",
+  "setting.lan-discovery.help": "الوصول إلى أجهزة المنزل",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "حظر مواقع الاحتيال والتصيّد ومعظم الإعلانات",
   "setting.post-quantum": "تشفير ما بعد الكم",
@@ -103,11 +103,11 @@
   "setup.notInstalled": "العميل غير مثبّت. يفتح طرفية تثبّته وتطلب كلمة مرورك",
   "setup.daemonDown": "خدمة nordvpnd لا تعمل. يفتح طرفية تشغّلها وتطلب كلمة مرورك",
   "setup.noAccess": "لا يحق لك استخدام خدمة nordvpnd. يفتح طرفية تضيفك إلى مجموعة nordvpn؛ ثم أعد تشغيل الحاسوب",
-  "keys.favorites": "↑↓ تنقّل · Enter اتصال · Ctrl+S تمييز · Delete إزالة",
+  "keys.favorites": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز · ⁦Delete⁩ إزالة",
 
-  "keys.locations": "↑↓ تنقّل · Enter اتصال · Ctrl+S تمييز",
-  "keys.specialty": "j/k تنقّل · Enter اتصال · f تمييز · / بحث · 1-4 الألسنة",
-  "keys.settings": "j/k تنقّل · Enter تبديل · h/l البروتوكول · / بحث · 1-4 الألسنة",
+  "keys.locations": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز",
+  "keys.specialty": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز",
+  "keys.settings": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تبديل · ⁦←→⁩ البروتوكول",
 
   "country.AD": "أندورا",
   "country.AE": "الإمارات",

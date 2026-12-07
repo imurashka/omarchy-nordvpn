@@ -1,8 +1,8 @@
 .pragma library
 .import "common.js" as C
 
-// The Specialty tab: a card for each group `nordvpn groups` prints, and a
-// card connects with `nordvpn connect <group>`. What 6.1.1 does (research
+// The Specialty tab: a row for each group `nordvpn groups` prints, and a
+// row connects with `nordvpn connect <group>`. What 6.1.1 does (research
 // https://github.com/imurashka/omarchy-nordvpn/issues/55; the lists come from
 // Nord's live server list and can change without a new client):
 //   NordLynx, OpenVPN UDP, TCP  Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server
@@ -16,14 +16,6 @@
 // account, NordLynx and post-quantum off.
 
 function open(t) { C.setView(t, "specialty") }
-function card(t, title) { return t.card(title) }
-function groupRow(t, key) { return t.panel.groupRows.filter(function(g) { return g.key === key })[0] }
-function cardLine(t, group) { return t.panel.strings.t("group." + group, "") }
-// Scrolls a card into view and clicks it; the last cards sit below the fold.
-function clickCard(t, title) {
-  t.panel.scrollCardIntoView(t.panel.specialtyFlick, C.groupTitles(t).indexOf(title)); t.wait(150)
-  t.click(card(t, title))
-}
 // Clicks a protocol button in Settings and waits for the client to have it.
 function pickProtocol(t, label, value) {
   C.setView(t, "settings"); t.panel.scrollCardIntoView(t.panel.settingsFlick, 7); t.wait(150)
@@ -32,38 +24,38 @@ function pickProtocol(t, label, value) {
 }
 
 var cases = [
-  { id: "SPC-01", state: "off", title: "The help line, then a card per group in the client's order", run: function(t) {
+  { id: "SPC-01", state: "off", title: "The protocol header, then a row per group in the client's order", run: function(t) {
     open(t)
-    t.check(t.shows("Servers for a purpose. Which ones show depends on the protocol."), "help line")
-    t.eq(C.groupTitles(t), ["Dedicated IP", "Double VPN", "Onion Over VPN", "Standard VPN Servers", "Dedicated Server"], "cards")
+    t.check(t.shows("Server groups on NordLynx"), "protocol header")
+    t.eq(C.groupTitles(t), ["Dedicated IP", "Double VPN", "Onion Over VPN", "Standard VPN Servers", "Dedicated Server"], "rows")
   } },
-  { id: "SPC-02", state: "off", title: "Each card's glyph and line, on NordLynx and NordWhisper", run: function(t) {
+  { id: "SPC-02", state: "off", title: "Each row's glyph and line, on NordLynx and NordWhisper", run: function(t) {
     open(t)
-    var want = { Dedicated_IP: "Your own address, for sites that block shared ones", Double_VPN: "Through two servers in two countries",
+    var want = { Dedicated_IP: "An IP address only you use", Double_VPN: "Through two servers in two countries",
       Onion_Over_VPN: "The VPN, then the Tor network, for .onion sites", Standard_VPN_Servers: "Ordinary servers, the fastest for every day",
       Obfuscated: "Hide the VPN itself, on networks that block VPNs" }
     var bad = []
     function look() {
       t.vpn.groups.forEach(function(g) {
         if (!want[g]) return
-        var c = card(t, t.panel.groupRows[t.vpn.groups.indexOf(g)].title)
-        if (!c || c.description !== want[g] || c.glyph === "") bad.push(g + ": " + (c ? c.description : "no card"))
+        var c = C.groupItem(t, t.panel.groupRows[t.vpn.groups.indexOf(g)].title)
+        if (!c || c.subtitle !== want[g] || c.leadText === "") bad.push(g + ": " + (c ? c.subtitle : "no row"))
       })
     }
     look()
     t.setVar("PROTOCOL=nordwhisper"); t.vpn.refreshDetails(); t.until(function() { return t.vpn.groups[0] === "Obfuscated" }, 2000); t.wait(200)
     look()
-    t.eq(bad, [], "cards")
+    t.eq(bad, [], "rows")
   } },
   { id: "SPC-03", state: "off", title: "Dedicated Server has a line", run: function(t) {
     open(t)
-    var c = card(t, "Dedicated Server")
-    t.check(c && c.description !== "", "no line")
+    var c = C.groupItem(t, "Dedicated Server")
+    t.check(c && c.subtitle !== "", "no line")
   } },
   { id: "SPC-04", state: "off", vars: ["GROUP_LIST=Double_VPN Foo_Bar"], title: "A group with no text: its name, the generic glyph, no key", run: function(t) {
     open(t)
-    var c = card(t, "Foo Bar")
-    t.check(c && c.description === "" && c.glyph === "\u{F0582}", "card " + (c ? c.description + " " + c.glyph : "missing"))
+    var c = C.groupItem(t, "Foo Bar")
+    t.check(c && c.subtitle === "" && c.leadText === "\u{F0582}", "row " + (c ? c.subtitle + " " + c.leadText : "missing"))
     t.check(!t.texts().some(function(s) { return s.indexOf("group.") !== -1 }), "a key shows")
   } },
   { id: "SPC-05", state: "off", title: "NordLynx groups", run: function(t) {
@@ -75,10 +67,9 @@ var cases = [
     t.setVar("GROUPS_FAIL=1"); t.vpn.refreshDetails(); t.wait(800)
     t.eq([t.vpn.groups, t.vpn.lastError], [before, ""], "groups, error")
   } },
-  { id: "SPC-09", state: "off", settings: { favorites: [], recent: [] }, title: "A card's star: shows under the cursor, stars without connecting", run: function(t) {
+  { id: "SPC-09", state: "off", settings: { favorites: [], recent: [] }, title: "A row's star: shows under the cursor, stars without connecting", run: function(t) {
     open(t)
     t.panel.pointAt("content", { groupIndex: 1 }); t.wait(200)
-    var c = card(t, "Double VPN")
     var star = t.findAll(function(i) { return i.iconText === "\u{F04D2}" && i.visible && i.opacity > 0.5 })[0]
     t.check(!!star, "no star")
     t.clearCalls(); t.click(star)
@@ -98,13 +89,13 @@ var cases = [
     C.cursorTo(t, "P2P"); t.key(Qt.Key_Delete)
     t.eq(t.settings.favorites, [], "favorites")
   } },
-  { id: "SPC-21", state: "double", title: "Double VPN card current", run: function(t) {
+  { id: "SPC-21", state: "double", title: "Double VPN row current", run: function(t) {
     open(t)
-    var c = card(t, "Double VPN")
-    t.check(c && c.current, "not current")
+    var c = C.groupItem(t, "Double VPN")
+    t.check(c && c.isCurrent, "not current")
   } },
-  { id: "SPC-22", state: "double", title: "Click the current Double VPN card disconnects", run: function(t) {
-    open(t); t.clearCalls(); t.click(card(t, "Double VPN"))
+  { id: "SPC-22", state: "double", title: "Click the current Double VPN row disconnects", run: function(t) {
+    open(t); t.clearCalls(); t.click(C.groupItem(t, "Double VPN"))
     t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
   } },
   { id: "SPC-23", state: "double", title: "Double VPN: map on the exit, the IP, the load of the double server", run: function(t) {
@@ -118,7 +109,7 @@ var cases = [
     t.eq([C.isCurrent(t, "Netherlands"), C.isCurrent(t, "United Kingdom")], [false, false], "current")
   } },
   { id: "SPC-25", state: "off", title: "Reconnect through Double VPN", run: function(t) {
-    open(t); t.click(card(t, "Double VPN")); C.state(t, "connected")
+    open(t); t.click(C.groupItem(t, "Double VPN")); C.state(t, "connected")
     t.clearCalls(); t.click(t.button("Reconnect"))
     t.check(C.called(t, "nordvpn connect Double_VPN"), "calls " + t.calls())
   } },
@@ -128,14 +119,15 @@ var cases = [
     t.check(t.shows("The specified server is not available at the moment or does not support your connection settings."), "error " + t.vpn.lastError)
   } },
   { id: "SPC-35", state: "off", title: "Connected through a group: its country's row is not current", run: function(t) {
-    open(t); t.click(card(t, "Onion Over VPN")); C.state(t, "connected")
+    open(t); t.click(C.groupItem(t, "Onion Over VPN")); C.state(t, "connected")
     C.setView(t, "locations")
     t.eq(C.isCurrent(t, "Switzerland"), false, "Switzerland current")
   } },
-  { id: "SPC-06", state: "off", title: "NordWhisper in Settings: the cards follow at once", run: function(t) {
+  { id: "SPC-06", state: "off", title: "NordWhisper in Settings: the rows follow at once", run: function(t) {
     pickProtocol(t, "Whisper", "nordwhisper")
     open(t)
-    t.check(t.until(function() { return C.groupTitles(t).join() === "Obfuscated,Standard VPN Servers,Dedicated Server" }, 3000), "cards " + C.groupTitles(t))
+    t.check(t.until(function() { return C.groupTitles(t).join() === "Obfuscated,Standard VPN Servers,Dedicated Server" }, 3000), "rows " + C.groupTitles(t))
+    t.check(t.shows("Server groups on NordWhisper"), "protocol header")
   } },
   { id: "SPC-07", state: "off", title: "UDP, TCP, then NordLynx: the groups are read again each time", run: function(t) {
     ;[["UDP", "openvpn_udp"], ["TCP", "openvpn_tcp"], ["NordLynx", "nordlynx"]].forEach(function(p) {
@@ -146,10 +138,11 @@ var cases = [
     t.setVar("GROUP_LIST=Double_VPN Standard_VPN_Servers")
     pickProtocol(t, "TCP", "openvpn_tcp")
     open(t)
-    t.check(t.until(function() { return C.groupTitles(t).join() === "Double VPN,Standard VPN Servers" }, 3000), "cards did not follow " + C.groupTitles(t))
+    t.check(t.until(function() { return C.groupTitles(t).join() === "Double VPN,Standard VPN Servers" }, 3000), "rows did not follow " + C.groupTitles(t))
+    t.check(t.shows("Server groups on OpenVPN"), "protocol header")
   } },
   { id: "SPC-20", state: "off", vars: ["CONNECT_SECONDS=1.5"], title: "Click Double VPN: connecting to it, then both flags and the exit place", run: function(t) {
-    open(t); t.clearCalls(); t.click(card(t, "Double VPN"))
+    open(t); t.clearCalls(); t.click(C.groupItem(t, "Double VPN"))
     t.check(C.called(t, "nordvpn connect Double_VPN"), "calls " + t.calls())
     t.check(t.until(function() { return C.hero(t).indexOf("Connecting to Double VPN…") !== -1 }, 2000), "head while connecting " + C.hero(t))
     C.state(t, "connected")
@@ -160,43 +153,43 @@ var cases = [
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
     t.check(C.state(t, "disconnected") && C.hero(t) === "The specified server is not available at the moment or does not support your connection settings.", "head " + C.hero(t))
   } },
-  { id: "SPC-27", state: "off", title: "A Double VPN server connected from a terminal: both flags, the card not current", run: function(t) {
+  { id: "SPC-27", state: "off", title: "A Double VPN server connected from a terminal: both flags, the row not current", run: function(t) {
     open(t)
     t.fake("connect uk")
     t.setVar("SERVER=United Kingdom - Netherlands #10", "HOST=uk-nl10.nordvpn.com", "COUNTRY=Netherlands", "CITY=Amsterdam", "GROUP=")
     t.check(t.until(function() { return C.hero(t).indexOf("🇬🇧 › 🇳🇱") !== -1 }, 3000), "head " + C.hero(t))
-    t.eq(card(t, "Double VPN").current, false, "card current")
+    t.eq(C.groupItem(t, "Double VPN").isCurrent, false, "row current")
   } },
   { id: "SPC-30", state: "off", title: "Onion Over VPN: connects, its place, current; a second click disconnects", run: function(t) {
-    open(t); t.clearCalls(); t.click(card(t, "Onion Over VPN"))
+    open(t); t.clearCalls(); t.click(C.groupItem(t, "Onion Over VPN"))
     t.check(C.called(t, "nordvpn connect Onion_Over_VPN"), "calls " + t.calls())
     C.state(t, "connected")
     t.check(C.hero(t).indexOf("Zurich, Switzerland") !== -1, "head " + C.hero(t))
-    t.check(t.until(function() { return card(t, "Onion Over VPN").current }, 2000), "not current")
-    t.click(card(t, "Onion Over VPN"))
+    t.check(t.until(function() { return C.groupItem(t, "Onion Over VPN").isCurrent }, 2000), "not current")
+    t.click(C.groupItem(t, "Onion Over VPN"))
     t.check(C.state(t, "disconnected"), "not disconnected")
   } },
-  { id: "SPC-31", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "Obfuscated on NordWhisper: connects, the card current", run: function(t) {
-    open(t); t.clearCalls(); t.click(card(t, "Obfuscated"))
+  { id: "SPC-31", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "Obfuscated on NordWhisper: connects, the row current", run: function(t) {
+    open(t); t.clearCalls(); t.click(C.groupItem(t, "Obfuscated"))
     t.check(C.called(t, "nordvpn connect Obfuscated"), "calls " + t.calls())
     C.state(t, "connected")
-    t.check(t.until(function() { return card(t, "Obfuscated").current }, 2000), "not current")
+    t.check(t.until(function() { return C.groupItem(t, "Obfuscated").isCurrent }, 2000), "not current")
   } },
   { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text in the head, back to off, nothing pulsing", run: function(t) {
-    open(t); t.click(card(t, "Dedicated IP"))
+    open(t); t.click(C.groupItem(t, "Dedicated IP"))
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
     t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
     t.eq([C.hero(t).indexOf("You don’t have a dedicated IP subscription.") === 0, t.findAll(function(i) { return i.pulsing === true && i.visible }).length], [true, 0], "head, pulsing")
   } },
-  { id: "SPC-34", state: "off", title: "Standard VPN Servers: connects, the card current with no Group line", run: function(t) {
-    open(t); t.clearCalls(); clickCard(t, "Standard VPN Servers")
+  { id: "SPC-34", state: "off", title: "Standard VPN Servers: connects, the row current with no Group line", run: function(t) {
+    open(t); t.clearCalls(); t.click(C.groupItem(t, "Standard VPN Servers"))
     t.check(C.called(t, "nordvpn connect Standard_VPN_Servers"), "calls " + t.calls())
     C.state(t, "connected")
     t.eq(t.vpn.status.group, "", "group line")
-    t.check(t.until(function() { return card(t, "Standard VPN Servers").current }, 2000), "not current")
+    t.check(t.until(function() { return C.groupItem(t, "Standard VPN Servers").isCurrent }, 2000), "not current")
   } },
   { id: "SPC-36", state: "off", vars: ["PQ=enabled"], title: "Post-quantum on, Dedicated Server: the client's refusal", run: function(t) {
-    open(t); t.clearCalls(); clickCard(t, "Dedicated Server")
+    open(t); t.clearCalls(); t.click(C.groupItem(t, "Dedicated Server"))
     t.check(C.called(t, "nordvpn connect Dedicated_Server"), "calls " + t.calls())
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
     t.check(t.shows("The specified server is not available at the moment or does not support your connection settings."), "error " + t.vpn.lastError)

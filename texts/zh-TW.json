@@ -40,6 +40,7 @@
   "favorites.empty": "為地點加上星號或連線到它，它就會顯示在這裡",
   "header.specialty": "特殊伺服器",
   "header.places": "國家與城市",
+  "header.groups": "%1 的伺服器群組",
   "tab.favorites": "最愛",
 
   "tab.locations": "位置",
@@ -61,8 +62,7 @@
   "favorite.add": "加入最愛",
   "favorite.remove": "從最愛移除",
 
-  "specialty.help": "特定用途的伺服器。顯示哪些取決於通訊協定。",
-  "group.Dedicated_IP": "專屬位址，用於封鎖共用位址的網站",
+  "group.Dedicated_IP": "您專用的 IP 位址",
   "group.Dedicated_Server": "專屬伺服器（NordLynx）",
   "group.Double_VPN": "經過兩個國家的兩台伺服器",
   "group.Onion_Over_VPN": "先 VPN，再經 Tor 網路，用於 .onion 網站",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "開機時連線至最快的伺服器",
   "setting.autoconnect.off": "關閉 · 開啟後將選擇 %1",
   "setting.lan-discovery": "LAN 探索",
-  "setting.lan-discovery.help": "連線時仍可存取家中的印表機、電視與電腦",
+  "setting.lan-discovery.help": "存取家中裝置",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "封鎖詐騙與釣魚網站及大部分廣告",
   "setting.post-quantum": "後量子加密",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號 · Delete 移除",
 
   "keys.locations": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號",
-  "keys.specialty": "j/k 移動 · Enter 連線 · f 加星號 · / 搜尋 · 1-4 分頁",
-  "keys.settings": "j/k 移動 · Enter 切換 · h/l 通訊協定 · / 搜尋 · 1-4 分頁",
+  "keys.specialty": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號",
+  "keys.settings": "↑↓ 移動 · Enter 切換 · ←→ 通訊協定",
 
   "country.AD": "安道爾",
   "country.AE": "阿聯酋",

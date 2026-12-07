@@ -40,6 +40,7 @@
   "favorites.empty": "סמנו מקום בכוכב, או התחברו אליו, והוא יופיע כאן",
   "header.specialty": "שרתים מיוחדים",
   "header.places": "מדינות וערים",
+  "header.groups": "קבוצות שרתים ב־%1",
   "tab.favorites": "מועדפים",
 
   "tab.locations": "מיקומים",
@@ -61,8 +62,7 @@
   "favorite.add": "הוספה למועדפים",
   "favorite.remove": "הסרה מהמועדפים",
 
-  "specialty.help": "שרתים למטרה מסוימת. אילו מהם מוצגים תלוי בפרוטוקול.",
-  "group.Dedicated_IP": "כתובת משלכם, לאתרים שחוסמים כתובות משותפות",
+  "group.Dedicated_IP": "כתובת IP משלכם",
   "group.Dedicated_Server": "שרת רק בשבילכם, עם NordLynx",
   "group.Double_VPN": "דרך שני שרתים בשתי מדינות",
   "group.Onion_Over_VPN": "ה-VPN ואחריו רשת Tor, לאתרי .onion",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "בהפעלה, לשרת המהיר ביותר",
   "setting.autoconnect.off": "כבוי · הפעלה תבחר את %1",
   "setting.lan-discovery": "גילוי ברשת LAN",
-  "setting.lan-discovery.help": "גישה למדפסות, טלוויזיות ומחשבים בבית בזמן החיבור",
+  "setting.lan-discovery.help": "גישה למכשירים בבית",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "חסימת אתרי הונאה ופישינג ורוב הפרסומות",
   "setting.post-quantum": "הצפנה פוסט-קוונטית",
@@ -103,11 +103,11 @@
   "setup.notInstalled": "הלקוח אינו מותקן. נפתח מסוף שמתקין אותו ומבקש את הסיסמה שלכם",
   "setup.daemonDown": "השירות nordvpnd אינו פועל. נפתח מסוף שמפעיל אותו ומבקש את הסיסמה שלכם",
   "setup.noAccess": "אין לכם הרשאה לשירות nordvpnd. נפתח מסוף שמוסיף אתכם לקבוצה nordvpn; אחר כך הפעילו מחדש את המחשב",
-  "keys.favorites": "↑↓ מעבר · Enter התחברות · Ctrl+S כוכב · Delete הסרה",
+  "keys.favorites": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב · ⁦Delete⁩ הסרה",
 
-  "keys.locations": "↑↓ מעבר · Enter התחברות · Ctrl+S כוכב",
-  "keys.specialty": "j/k מעבר · Enter התחברות · f כוכב · / חיפוש · 1-4 לשוניות",
-  "keys.settings": "j/k מעבר · Enter הפעלה/כיבוי · h/l פרוטוקול · / חיפוש · 1-4 לשוניות",
+  "keys.locations": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב",
+  "keys.specialty": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב",
+  "keys.settings": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ הפעלה/כיבוי · ⁦←→⁩ פרוטוקול",
 
   "country.AD": "אנדורה",
   "country.AE": "איחוד האמירויות",

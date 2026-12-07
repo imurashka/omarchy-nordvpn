@@ -40,6 +40,7 @@
   "favorites.empty": "به مکانی ستاره بدهید یا به آن وصل شوید تا اینجا نمایش داده شود",
   "header.specialty": "سرورهای ویژه",
   "header.places": "کشورها و شهرها",
+  "header.groups": "گروه‌های سرور در %1",
   "tab.favorites": "علاقه‌مندی‌ها",
 
   "tab.locations": "مکان‌ها",
@@ -61,8 +62,7 @@
   "favorite.add": "افزودن به علاقه‌مندی‌ها",
   "favorite.remove": "حذف از علاقه‌مندی‌ها",
 
-  "specialty.help": "سرورهایی برای یک کار خاص. فهرست به پروتکل بستگی دارد.",
-  "group.Dedicated_IP": "آدرس اختصاصی، برای سایت‌هایی که آدرس مشترک را مسدود می‌کنند",
+  "group.Dedicated_IP": "نشانی IP مخصوص شما",
   "group.Dedicated_Server": "سروری فقط برای شما، با NordLynx",
   "group.Double_VPN": "از طریق دو سرور در دو کشور",
   "group.Onion_Over_VPN": "اول VPN، بعد شبکهٔ Tor، برای سایت‌های .onion",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "هنگام راه‌اندازی، به سریع‌ترین سرور",
   "setting.autoconnect.off": "خاموش · با روشن کردن، %1 انتخاب می‌شود",
   "setting.lan-discovery": "شبکهٔ محلی",
-  "setting.lan-discovery.help": "دسترسی به چاپگر، تلویزیون و رایانه‌های خانه هنگام اتصال",
+  "setting.lan-discovery.help": "دسترسی به دستگاه‌های خانه",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "مسدود کردن سایت‌های کلاه‌برداری و فیشینگ و بیشتر تبلیغات",
   "setting.post-quantum": "رمزنگاری پساکوانتومی",
@@ -103,11 +103,11 @@
   "setup.notInstalled": "کلاینت نصب نشده است. ترمینالی باز می‌شود که آن را نصب می‌کند و رمز عبور را می‌پرسد",
   "setup.daemonDown": "سرویس nordvpnd اجرا نمی‌شود. ترمینالی باز می‌شود که آن را اجرا می‌کند و رمز عبور را می‌پرسد",
   "setup.noAccess": "به سرویس nordvpnd دسترسی ندارید. ترمینالی باز می‌شود که شما را به گروه nordvpn اضافه می‌کند؛ سپس رایانه را دوباره راه‌اندازی کنید",
-  "keys.favorites": "↑↓ حرکت · Enter اتصال · Ctrl+S ستاره · Delete حذف",
+  "keys.favorites": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره · ⁦Delete⁩ حذف",
 
-  "keys.locations": "↑↓ حرکت · Enter اتصال · Ctrl+S ستاره",
-  "keys.specialty": "j/k حرکت · Enter اتصال · f ستاره · / جستجو · 1-4 زبانه‌ها",
-  "keys.settings": "j/k حرکت · Enter تغییر · h/l پروتکل · / جستجو · 1-4 زبانه‌ها",
+  "keys.locations": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره",
+  "keys.specialty": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره",
+  "keys.settings": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تغییر · ⁦←→⁩ پروتکل",
 
   "country.AD": "آندورا",
   "country.AE": "امارات",

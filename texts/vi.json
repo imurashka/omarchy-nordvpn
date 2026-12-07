@@ -40,6 +40,7 @@
   "favorites.empty": "Gắn sao cho một nơi, hoặc kết nối tới đó, và nơi đó sẽ hiện ở đây",
   "header.specialty": "Máy chủ đặc biệt",
   "header.places": "Quốc gia và thành phố",
+  "header.groups": "Nhóm máy chủ trên %1",
   "tab.favorites": "Yêu thích",
 
   "tab.locations": "Vị trí",
@@ -61,8 +62,7 @@
   "favorite.add": "Thêm vào yêu thích",
   "favorite.remove": "Xóa khỏi yêu thích",
 
-  "specialty.help": "Máy chủ cho mục đích riêng. Danh sách tùy theo giao thức.",
-  "group.Dedicated_IP": "Địa chỉ riêng, cho các trang chặn địa chỉ dùng chung",
+  "group.Dedicated_IP": "Địa chỉ IP của riêng bạn",
   "group.Dedicated_Server": "Máy chủ chỉ dành cho bạn, qua NordLynx",
   "group.Double_VPN": "Qua hai máy chủ ở hai quốc gia",
   "group.Onion_Over_VPN": "VPN, rồi mạng Tor, cho các trang .onion",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "Khi khởi động, tới máy chủ nhanh nhất",
   "setting.autoconnect.off": "Tắt · khi bật sẽ chọn %1",
   "setting.lan-discovery": "Phát hiện LAN",
-  "setting.lan-discovery.help": "Dùng máy in, TV và máy tính trong nhà khi đang kết nối",
+  "setting.lan-discovery.help": "Truy cập thiết bị trong nhà",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "Chặn trang lừa đảo, giả mạo và phần lớn quảng cáo",
   "setting.post-quantum": "Mã hóa hậu lượng tử",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao · Delete xóa",
 
   "keys.locations": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",
-  "keys.specialty": "j/k di chuyển · Enter kết nối · f gắn sao · / tìm · 1-4 thẻ",
-  "keys.settings": "j/k di chuyển · Enter bật/tắt · h/l giao thức · / tìm · 1-4 thẻ",
+  "keys.specialty": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",
+  "keys.settings": "↑↓ di chuyển · Enter bật/tắt · ←→ giao thức",
 
   "country.AD": "Andorra",
   "country.AE": "UAE",

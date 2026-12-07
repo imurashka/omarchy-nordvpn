@@ -42,6 +42,7 @@
   "favorites.empty": "Star a place, or connect to one, and it shows here",
   "header.specialty": "Specialty servers",
   "header.places": "Countries and cities",
+  "header.groups": "Server groups on %1",
 
   "tab.favorites": "Favorites",
   "tab.locations": "Locations",
@@ -63,8 +64,7 @@
   "favorite.add": "Add to favorites",
   "favorite.remove": "Remove from favorites",
 
-  "specialty.help": "Servers for a purpose. Which ones show depends on the protocol.",
-  "group.Dedicated_IP": "Your own address, for sites that block shared ones",
+  "group.Dedicated_IP": "An IP address only you use",
   "group.Dedicated_Server": "A server only you use, on NordLynx",
   "group.Double_VPN": "Through two servers in two countries",
   "group.Onion_Over_VPN": "The VPN, then the Tor network, for .onion sites",
@@ -78,7 +78,7 @@
   "setting.autoconnect.fastest": "At startup, to the fastest server",
   "setting.autoconnect.off": "Off · turning it on picks %1",
   "setting.lan-discovery": "LAN discovery",
-  "setting.lan-discovery.help": "Reach printers, TVs and computers at home while connected",
+  "setting.lan-discovery.help": "Reach devices on your home network",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "Block scam and phishing sites and most ads",
   "setting.post-quantum": "Post-quantum encryption",
@@ -108,8 +108,8 @@
 
   "keys.favorites": "↑↓ move · Enter connect · Ctrl+S star · Delete remove",
   "keys.locations": "↑↓ move · Enter connect · Ctrl+S star",
-  "keys.specialty": "j/k move · Enter connect · f star · / search · 1-4 tabs",
-  "keys.settings": "j/k move · Enter toggle · h/l protocol · / search · 1-4 tabs",
+  "keys.specialty": "↑↓ move · Enter connect · Ctrl+S star",
+  "keys.settings": "↑↓ move · Enter toggle · ←→ protocol",
 
   "country.AD": "Andorra",
   "country.AE": "United Arab Emirates",

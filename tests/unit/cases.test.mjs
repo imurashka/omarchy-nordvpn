@@ -133,9 +133,7 @@ test("KEY-164: every key a hint names is in the README's key table, in the row o
   for (const [view, row] of Object.entries(rowOf)) {
     const keys = en["keys." + view].split(" · ").flatMap(hint => {
       const k = hint.split(" ")[0]
-      if (k === "↑↓") return ["↑", "↓"]
-      if (k === "1-4") return ["1", "2", "3", "4"]
-      return k.length === 3 && k[1] === "/" ? [k[0], k[2]] : [k]
+      return k === "↑↓" || k === "←→" ? [...k] : [k]
     })
     assert.ok(keys.length > 2, view)
     assert.deepEqual(keys.filter(k => !table[row].includes(k)), [], `${view}: keys missing from the README's row "${row}"`)

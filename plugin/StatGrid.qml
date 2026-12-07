@@ -10,6 +10,17 @@ GridLayout {
   uniformCellWidths: true
   columnSpacing: panel.metrics.group
 
+  // Formatted digits can use a taller font than the dash shown when off.
+  Text {
+    id: valueSample
+    visible: false
+    textFormat: Text.PlainText
+    font.family: panel.fontFamily
+    font.pixelSize: Style.font.title
+    font.bold: true
+    text: "— " + panel.tr.num(1234567890)
+  }
+
   // The model is the count, not the array: `nordvpn status` rebuilds the
   // array every second, and a new array would rebuild every column, so
   // the load's meter would grow from zero each time.
@@ -37,7 +48,9 @@ GridLayout {
       }
       Text {
         Layout.fillWidth: true
+        Layout.preferredHeight: valueSample.implicitHeight
         horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
         textFormat: Text.PlainText
         text: String(modelData.value)
         color: modelData.hot === true ? panel.accent : panel.foreground

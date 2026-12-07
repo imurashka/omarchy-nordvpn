@@ -40,6 +40,7 @@
   "favorites.empty": "장소에 별표를 하거나 연결하면 여기에 표시됩니다",
   "header.specialty": "특수 서버",
   "header.places": "국가 및 도시",
+  "header.groups": "%1 서버 그룹",
   "tab.favorites": "즐겨찾기",
 
   "tab.locations": "위치",
@@ -61,8 +62,7 @@
   "favorite.add": "즐겨찾기에 추가",
   "favorite.remove": "즐겨찾기에서 제거",
 
-  "specialty.help": "용도별 서버입니다. 표시되는 서버는 프로토콜에 따라 다릅니다.",
-  "group.Dedicated_IP": "공유 주소를 차단하는 사이트를 위한 나만의 주소",
+  "group.Dedicated_IP": "나만 쓰는 IP 주소",
   "group.Dedicated_Server": "나만 쓰는 서버 (NordLynx)",
   "group.Double_VPN": "두 국가의 서버 두 곳을 거쳐 연결",
   "group.Onion_Over_VPN": "VPN 다음 Tor 네트워크로, .onion 사이트용",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "시작 시 가장 빠른 서버에 연결",
   "setting.autoconnect.off": "꺼짐 · 켜면 %1 선택",
   "setting.lan-discovery": "LAN 검색",
-  "setting.lan-discovery.help": "연결 중에도 집의 프린터, TV, 컴퓨터에 접근",
+  "setting.lan-discovery.help": "집 안의 기기에 접속",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "사기 및 피싱 사이트와 대부분의 광고 차단",
   "setting.post-quantum": "양자 내성 암호화",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기 · Delete 제거",
 
   "keys.locations": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",
-  "keys.specialty": "j/k 이동 · Enter 연결 · f 즐겨찾기 · / 검색 · 1-4 탭",
-  "keys.settings": "j/k 이동 · Enter 전환 · h/l 프로토콜 · / 검색 · 1-4 탭",
+  "keys.specialty": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",
+  "keys.settings": "↑↓ 이동 · Enter 전환 · ←→ 프로토콜",
 
   "country.AD": "안도라",
   "country.AE": "아랍에미리트",

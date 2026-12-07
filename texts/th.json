@@ -40,6 +40,7 @@
   "favorites.empty": "ติดดาวสถานที่ หรือเชื่อมต่อกับที่นั้น แล้วจะแสดงที่นี่",
   "header.specialty": "เซิร์ฟเวอร์เฉพาะทาง",
   "header.places": "ประเทศและเมือง",
+  "header.groups": "กลุ่มเซิร์ฟเวอร์บน %1",
   "tab.favorites": "รายการโปรด",
 
   "tab.locations": "ตำแหน่ง",
@@ -61,8 +62,7 @@
   "favorite.add": "เพิ่มในรายการโปรด",
   "favorite.remove": "ลบออกจากรายการโปรด",
 
-  "specialty.help": "เซิร์ฟเวอร์สำหรับงานเฉพาะ รายการขึ้นอยู่กับโปรโตคอล",
-  "group.Dedicated_IP": "ที่อยู่ของคุณเอง สำหรับเว็บที่บล็อกที่อยู่ที่ใช้ร่วมกัน",
+  "group.Dedicated_IP": "ที่อยู่ IP สำหรับคุณเท่านั้น",
   "group.Dedicated_Server": "เซิร์ฟเวอร์สำหรับคุณคนเดียว ผ่าน NordLynx",
   "group.Double_VPN": "ผ่านสองเซิร์ฟเวอร์ในสองประเทศ",
   "group.Onion_Over_VPN": "VPN แล้วต่อด้วยเครือข่าย Tor สำหรับเว็บ .onion",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "เมื่อเริ่มระบบ เชื่อมต่อเซิร์ฟเวอร์ที่เร็วที่สุด",
   "setting.autoconnect.off": "ปิด · เมื่อเปิดจะเลือก %1",
   "setting.lan-discovery": "ค้นหาใน LAN",
-  "setting.lan-discovery.help": "ใช้เครื่องพิมพ์ ทีวี และคอมพิวเตอร์ในบ้านได้ขณะเชื่อมต่อ",
+  "setting.lan-discovery.help": "เข้าถึงอุปกรณ์ในบ้าน",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "บล็อกเว็บหลอกลวง ฟิชชิง และโฆษณาส่วนใหญ่",
   "setting.post-quantum": "การเข้ารหัสหลังควอนตัม",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว · Delete ลบ",
 
   "keys.locations": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
-  "keys.specialty": "j/k เลื่อน · Enter เชื่อมต่อ · f ติดดาว · / ค้นหา · 1-4 แท็บ",
-  "keys.settings": "j/k เลื่อน · Enter เปิด/ปิด · h/l โปรโตคอล · / ค้นหา · 1-4 แท็บ",
+  "keys.specialty": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
+  "keys.settings": "↑↓ เลื่อน · Enter เปิด/ปิด · ←→ โปรโตคอล",
 
   "country.AD": "อันดอร์รา",
   "country.AE": "สหรัฐอาหรับเอมิเรตส์",

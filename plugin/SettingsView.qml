@@ -1,15 +1,16 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 import "Labels.js" as Labels
 import "Cli.js" as Cli
 
-// The Settings tab: the client's switches (the kit's Toggle), the protocol
+// The Settings tab: the client's switches, the protocol
 // and the account, in the order of the panel's settingIds.
 ScrollBox {
   id: settingsBox
   contentHeight: settingsColumn.implicitHeight
+  readonly property int slots: 5
+  readonly property real cardHeight: (panel.metrics.tabHeight - (slots - 1) * settingsColumn.spacing) / slots
 
   function rowAt(index) {
     if (index < panel.toggleIds.length) return toggles.itemAt(index)
@@ -18,7 +19,7 @@ ScrollBox {
   function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
 
-  ColumnLayout {
+  Column {
     id: settingsColumn
     width: parent.width
     spacing: panel.metrics.row
@@ -26,32 +27,39 @@ ScrollBox {
     Repeater {
       id: toggles
       model: panel.toggleIds
-      Toggle {
+      Card {
+        id: toggle
+        panel: settingsBox.panel
         required property string modelData
-        Layout.fillWidth: true
-        // The panel's keyboard cursor stands in for Tab focus.
-        activeFocusOnTab: false
-        label: panel.strings.t("setting." + modelData)
+        readonly property bool checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
+        width: settingsColumn.width
+        slotHeight: settingsBox.cardHeight
+        title: panel.strings.t("setting." + modelData)
         description: modelData === "autoconnect" ? Labels.autoConnectText(panel.vpn.vpnSettings, panel.lastTarget, panel.tr, panel.autoConnectTarget) : panel.strings.t("setting." + modelData + ".help")
-        checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
         hasCursor: settingsBox.cursorOn(modelData)
-        foreground: panel.foreground
-        fontFamily: panel.fontFamily
-        titleSize: Style.font.body
-        onHovered: function(on) { if (on) settingsBox.pointAt(modelData) }
+        onHovered: settingsBox.pointAt(modelData)
         onClicked: panel.activateSetting(modelData)
+        trailing: Component {
+          ToggleSwitch {
+            checked: toggle.checked
+            foreground: panel.foreground
+            interactive: false
+          }
+        }
       }
     }
 
     Card {
       panel: settingsBox.panel
       id: protocolCard
-      Layout.fillWidth: true
+      width: settingsColumn.width
+      slotHeight: settingsBox.cardHeight
+      allowStacking: true
       title: panel.strings.t("setting.protocol")
       clickable: false
       hasCursor: settingsBox.cursorOn("protocol")
       onHovered: settingsBox.pointAt("protocol")
-      below: Component {
+      trailing: Component {
         ButtonGroup {
           options: panel.protocols
           value: panel.vpn.vpnSettings.protocol
@@ -69,7 +77,9 @@ ScrollBox {
     Card {
       panel: settingsBox.panel
       id: accountCard
-      Layout.fillWidth: true
+      width: settingsColumn.width
+      slotHeight: settingsBox.cardHeight
+      allowStacking: true
       title: panel.strings.t("account.title")
       description: panel.vpn.subscription !== "" ? panel.strings.t("account.subscription").arg(panel.vpn.subscription) : panel.strings.t("account.unknown")
       clickable: false

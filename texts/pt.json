@@ -40,6 +40,7 @@
   "favorites.empty": "Marca um local com estrela, ou liga-te a um, e ele aparece aqui",
   "header.specialty": "Servidores especiais",
   "header.places": "Países e cidades",
+  "header.groups": "Grupos de servidores em %1",
   "tab.favorites": "Favoritos",
 
   "tab.locations": "Locais",
@@ -61,13 +62,12 @@
   "favorite.add": "Adicionar aos favoritos",
   "favorite.remove": "Remover dos favoritos",
 
-  "specialty.help": "Servidores com um fim. Os que aparecem dependem do protocolo.",
-  "group.Dedicated_IP": "Um endereço só teu, para sites que bloqueiam os partilhados",
+  "group.Dedicated_IP": "Um endereço IP só seu",
   "group.Dedicated_Server": "Um servidor só teu, com NordLynx",
   "group.Double_VPN": "Através de dois servidores em dois países",
   "group.Onion_Over_VPN": "A VPN e depois a rede Tor, para sites .onion",
   "group.Obfuscated": "Esconde a própria VPN, em redes que bloqueiam VPNs",
-  "group.Standard_VPN_Servers": "Servidores comuns, os mais rápidos para o dia a dia",
+  "group.Standard_VPN_Servers": "Os servidores mais rápidos para o dia a dia",
 
   "setting.killswitch": "Kill Switch",
   "setting.killswitch.help": "Bloquear a internet sempre que a VPN cair",
@@ -76,9 +76,9 @@
   "setting.autoconnect.fastest": "No arranque, ao servidor mais rápido",
   "setting.autoconnect.off": "Desligada · ao ligar, escolhe %1",
   "setting.lan-discovery": "Deteção na LAN",
-  "setting.lan-discovery.help": "Aceder a impressoras, TVs e computadores de casa com a VPN ligada",
+  "setting.lan-discovery.help": "Aceda aos dispositivos de casa",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Bloquear sites de fraude e phishing e a maioria dos anúncios",
+  "setting.protection.help": "Bloqueia fraude, phishing e a maioria dos anúncios",
   "setting.post-quantum": "Encriptação pós-quântica",
   "setting.post-quantum.help": "Só NordLynx; desligada com IP dedicado e Meshnet",
   "setting.notify": "Notificações",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ mover · Enter ligar · Ctrl+S favorito · Delete remover",
 
   "keys.locations": "↑↓ mover · Enter ligar · Ctrl+S favorito",
-  "keys.specialty": "j/k mover · Enter ligar · f favorito · / procurar · 1-4 separadores",
-  "keys.settings": "j/k mover · Enter alternar · h/l protocolo · / procurar · 1-4 separadores",
+  "keys.specialty": "↑↓ mover · Enter ligar · Ctrl+S favorito",
+  "keys.settings": "↑↓ mover · Enter alternar · ←→ protocolo",
 
   "country.AD": "Andorra",
   "country.AE": "Emirados Árabes Unidos",

@@ -40,6 +40,7 @@
   "favorites.empty": "Označi kraj z zvezdico ali se poveži z njim in prikazal se bo tukaj",
   "header.specialty": "Posebni strežniki",
   "header.places": "Države in mesta",
+  "header.groups": "Skupine strežnikov v %1",
   "tab.favorites": "Priljubljene",
 
   "tab.locations": "Lokacije",
@@ -61,8 +62,7 @@
   "favorite.add": "Dodaj med priljubljene",
   "favorite.remove": "Odstrani iz priljubljenih",
 
-  "specialty.help": "Strežniki za poseben namen. Kateri so prikazani, je odvisno od protokola.",
-  "group.Dedicated_IP": "Lasten naslov za strani, ki blokirajo skupne",
+  "group.Dedicated_IP": "Lasten naslov IP",
   "group.Dedicated_Server": "Strežnik samo zate, z NordLynx",
   "group.Double_VPN": "Prek dveh strežnikov v dveh državah",
   "group.Onion_Over_VPN": "VPN in nato omrežje Tor, za strani .onion",
@@ -76,9 +76,9 @@
   "setting.autoconnect.fastest": "Ob zagonu: najhitrejši strežnik",
   "setting.autoconnect.off": "Izklop · ob vklopu: %1",
   "setting.lan-discovery": "Odkrivanje v LAN",
-  "setting.lan-discovery.help": "Med povezavo dosegajte tiskalnike, TV-je in računalnike doma",
+  "setting.lan-discovery.help": "Dostop do domačih naprav",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Blokiraj prevarantske in lažne strani ter večino oglasov",
+  "setting.protection.help": "Blokiraj prevare, ribarjenje in večino oglasov",
   "setting.post-quantum": "Postkvantno šifriranje",
   "setting.post-quantum.help": "Samo NordLynx; ne deluje z namenskim IP in Meshnet",
   "setting.notify": "Obvestila",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ premik · Enter poveži · Ctrl+S zvezdica · Delete odstrani",
 
   "keys.locations": "↑↓ premik · Enter poveži · Ctrl+S zvezdica",
-  "keys.specialty": "j/k premik · Enter poveži · f zvezdica · / išči · 1-4 zavihki",
-  "keys.settings": "j/k premik · Enter preklopi · h/l protokol · / išči · 1-4 zavihki",
+  "keys.specialty": "↑↓ premik · Enter poveži · Ctrl+S zvezdica",
+  "keys.settings": "↑↓ premik · Enter preklopi · ←→ protokol",
 
   "country.AD": "Andora",
   "country.AE": "Združeni arabski emirati",

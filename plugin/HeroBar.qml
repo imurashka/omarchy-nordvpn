@@ -52,8 +52,22 @@ RowLayout {
       }
     }
 
+    // Measure one line with the fonts used for status text and flags.
+    Text {
+      id: statusSample
+      visible: false
+      textFormat: Text.PlainText
+      font: statusText.font
+      text: ["connected", "disconnected", "connecting", "paused", "blocked"].map(function(state) {
+        return panel.tr.t("state." + state)
+      }).join(" ") + " " + panel.tr.t("state.pausedLeft", panel.tr.num(1234567890))
+        + " " + panel.tr.t("hero.connectingTo", panel.tr.t("quick.title")) + " 🇵🇱"
+    }
+
     RowLayout {
       Layout.fillWidth: true
+      Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight,
+        panel.vpn.lastError !== "" ? statusText.implicitHeight : 0)
       spacing: 0
       Text {
         // The way in, before the flag: "Fastest server ›" (Labels.heroLine).
@@ -66,9 +80,14 @@ RowLayout {
         font.pixelSize: Style.font.bodySmall
       }
       Text {
+        id: flagSample
+        visible: false
+        textFormat: Text.PlainText
+        font: lead.font
+        text: "🇵🇱 › 🇳🇱"
+      }
+      Text {
         id: lead
-        // Kept while empty, at one height for flags, so the line never moves.
-        Layout.preferredHeight: Math.round(Style.font.body * 1.4)
         Layout.preferredWidth: text === "" ? 0 : implicitWidth
         Layout.rightMargin: text === "" ? 0 : Style.spacing.sm
         verticalAlignment: Text.AlignVCenter
@@ -80,6 +99,7 @@ RowLayout {
         Pulse { target: lead; pulsing: panel.vpn.connecting }
       }
       Text {
+        id: statusText
         Layout.fillWidth: true
         textFormat: Text.PlainText
         // Set, so a right-to-left language mirrors it to the right; unset, it

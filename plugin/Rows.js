@@ -192,7 +192,7 @@ function pushRecent(list, key, max) {
   return out
 }
 
-// A Specialty card: a server group to connect through.
+// A Specialty row: a server group to connect through.
 function groupRow(group, favorites) {
   var t = { kind: "group", group: group }
   var key = Catalog.targetKey(t)
@@ -240,6 +240,10 @@ function subtitle(row, tr) {
 function title(row, tr) {
   if (!row) return ""
   if (row.type === "quick") return tr.t("quick.title")
-  if (row.type === "header") return row.label === "countries" ? tr.tn("header.countries", row.count, tr.num(row.count)) : tr.t("header." + row.label)
+  if (row.type === "header") {
+    if (row.label === "countries") return tr.tn("header.countries", row.count, tr.num(row.count))
+    if (row.label === "groups") return tr.t("header.groups", row.protocol)
+    return tr.t("header." + row.label)
+  }
   return String(row.title || "")
 }

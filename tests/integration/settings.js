@@ -6,7 +6,7 @@
 // `nordvpn settings` reads back, not what was clicked.
 
 function open(t) { C.setView(t, "settings") }
-function toggle(t, label) { return t.find(function(i) { return i.label === label && i.checked !== undefined && i.visible }) }
+function toggle(t, label) { return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
 function show(t, index) { t.panel.scrollCardIntoView(t.panel.settingsFlick, index); t.wait(150) }
 function click(t, label) { show(t, LABELS.indexOf(label)); t.click(toggle(t, label)) }
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
@@ -15,14 +15,14 @@ var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection
 var cases = [
   { id: "SET-01", state: "off", title: "The switches in order, then Protocol and Account, each as the client has it", run: function(t) {
     open(t)
-    var order = t.findAll(function(i) { return i.visible && ((i.label !== undefined && i.checked !== undefined) || (i.title !== undefined && i.glyph !== undefined && (i.title === "Protocol" || i.title === "Account"))) })
-      .sort(function(a, b) { return a.mapToItem(null, 0, 0).y - b.mapToItem(null, 0, 0).y }).map(function(i) { return i.label || i.title })
+    var order = t.findAll(function(i) { return i.visible && (i.slotHeight > 0) })
+      .sort(function(a, b) { return a.mapToItem(null, 0, 0).y - b.mapToItem(null, 0, 0).y }).map(function(i) { return i.title })
     t.eq(order, LABELS.concat(["Protocol", "Account"]), "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, false, false, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
     open(t)
-    var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach printers, TVs and computers at home while connected",
+    var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach devices on your home network",
       "Threat Protection": "Block scam and phishing sites and most ads", "Post-quantum encryption": "NordLynx only; off for dedicated IP and Meshnet",
       "Notifications": "NordVPN's own messages on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one" }
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
@@ -190,6 +190,28 @@ var cases = [
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
     open(t); t.check(t.shows("Subscription: Active %1 until %2"), "text " + t.vpn.subscription)
+  } },
+  { id: "SET-45", state: "off", title: "The Settings cards use whole slots and each description fits one line", run: function(t) {
+    open(t)
+    var list = t.panel.settingsFlick
+    var heights = t.panel.settingIds.map(function(id, index) { return list.rowAt(index).height })
+    t.eq(heights, t.panel.settingIds.map(function() { return list.cardHeight }), "card heights")
+    show(t, t.panel.settingIds.length - 1)
+    t.findAll(function(i) { return i.objectName === "settingDescription" && i.visible }).forEach(function(i) {
+      t.check(i.lineCount === 1 && i.contentWidth <= i.width + 0.01, "description does not fit: " + i.text)
+    })
+  } },
+  { id: "SET-46", state: "off", vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon"], title: "A long subscription gives Account two whole slots", run: function(t) {
+    open(t)
+    var list = t.panel.settingsFlick
+    show(t, t.panel.settingIds.length - 1)
+    var card = t.card("Account")
+    t.eq(card.height, 2 * list.cardHeight + t.panel.metrics.row, "card height")
+    t.check(card.mapToItem(list, 0, 0).y + card.height <= list.height + 0.01, "card is cut")
+    var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === card.description })
+    t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "subscription does not fit")
+    t.click(t.button("Sign out"))
+    t.check(t.panel.confirmingSignOut, "no dialog")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

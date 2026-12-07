@@ -40,6 +40,7 @@
   "favorites.empty": "Отбележи място със звезда или се свържи с него и то ще се появи тук",
   "header.specialty": "Специални сървъри",
   "header.places": "Държави и градове",
+  "header.groups": "Групи сървъри на %1",
   "tab.favorites": "Любими",
 
   "tab.locations": "Локации",
@@ -61,8 +62,7 @@
   "favorite.add": "Добави в любими",
   "favorite.remove": "Премахни от любими",
 
-  "specialty.help": "Сървъри за конкретна цел. Кои се показват зависи от протокола.",
-  "group.Dedicated_IP": "Твой собствен адрес за сайтове, които блокират общите",
+  "group.Dedicated_IP": "Собствен IP адрес",
   "group.Dedicated_Server": "Сървър само за теб, с NordLynx",
   "group.Double_VPN": "През два сървъра в две държави",
   "group.Onion_Over_VPN": "VPN, после мрежата Tor, за сайтове .onion",
@@ -76,9 +76,9 @@
   "setting.autoconnect.fastest": "При стартиране: най-бързият сървър",
   "setting.autoconnect.off": "Изкл. · при включване: %1",
   "setting.lan-discovery": "Локална мрежа",
-  "setting.lan-discovery.help": "Достъп до принтери, телевизори и компютри у дома при връзка",
+  "setting.lan-discovery.help": "Достъп до домашните устройства",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Блокирай измамни и фишинг сайтове и повечето реклами",
+  "setting.protection.help": "Спира измами, фишинг и повечето реклами",
   "setting.post-quantum": "Постквантово криптиране",
   "setting.post-quantum.help": "Само NordLynx; изключено за собствен IP и Meshnet",
   "setting.notify": "Известия",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ избор · Enter свържи · Ctrl+S звезда · Delete премахни",
 
   "keys.locations": "↑↓ избор · Enter свържи · Ctrl+S звезда",
-  "keys.specialty": "j/k избор · Enter свържи · f звезда · / търсене · 1-4 раздели",
-  "keys.settings": "j/k избор · Enter превключи · h/l протокол · / търсене · 1-4 раздели",
+  "keys.specialty": "↑↓ избор · Enter свържи · Ctrl+S звезда",
+  "keys.settings": "↑↓ избор · Enter превключи · ←→ протокол",
 
   "country.AD": "Андора",
   "country.AE": "ОАЕ",
