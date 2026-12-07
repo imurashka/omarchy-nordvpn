@@ -1,10 +1,10 @@
 // Writes the README's badges as shields.io endpoint JSON files, the card of
-// numbers (stats.svg, tools/ci/stats-card.mjs) and the two columns of the
-// features picture (features-1.svg, features-2.svg, tools/ci/features-card.mjs),
+// numbers (stats.svg, .github/ci/stats-card.mjs) and the two columns of the
+// features picture (features-1.svg, features-2.svg, .github/ci/features-card.mjs),
 // from docs/nordvpn-features.md and what the integration
 // workflow (.github/workflows/integration.yml) saved:
 //
-//   node tools/ci/badges.mjs <unit TAP output> <run.sh output> <out dir>
+//   node .github/ci/badges.mjs <unit TAP output> <run.sh output> <out dir>
 //
 // How each number is counted is in tests/README.md, "CI and the badges".
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
