@@ -449,6 +449,9 @@ var cases = [
     if (!watch) return
     watch.ticks = 39
     t.check(t.until(function() { return !watch.running }, 4000), "still checks after 40 times")
+    // The 40th tick may start a check that a slow machine logs late: let it end first.
+    var account = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.command && String(o.command) === "nordvpn,account" })[0]
+    t.check(account && t.until(function() { return !account.running }, 4000), "the last account check never ends")
     t.clearCalls()
     t.wait(3500)
     t.eq(count(t, "nordvpn account"), 0, "account checks after the watch stopped")
