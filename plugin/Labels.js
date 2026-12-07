@@ -23,19 +23,17 @@ function fill(s, values) {
 // Each of Cli.PROTOCOLS: its short name and the key of its tooltip.
 var PROTOCOL_LABELS = {
   nordlynx: { label: "NordLynx", tip: "protocol.nordlynx" },
-  openvpn_udp: { label: "UDP", name: "OpenVPN", tip: "protocol.udp" },
-  openvpn_tcp: { label: "TCP", name: "OpenVPN", tip: "protocol.tcp" },
-  nordwhisper: { label: "Whisper", name: "NordWhisper", tip: "protocol.whisper" }
+  openvpn_udp: { label: "UDP", tip: "protocol.udp" },
+  openvpn_tcp: { label: "TCP", tip: "protocol.tcp" },
+  nordwhisper: { label: "Whisper", tip: "protocol.whisper" }
 }
 
 function protocols(tr) {
   return Cli.PROTOCOLS.map(function(p) { return { value: p, label: PROTOCOL_LABELS[p].label, tooltip: tr.t(PROTOCOL_LABELS[p].tip) } })
 }
 
-function protocolName(value, fullName) {
-  if (!PROTOCOL_LABELS.hasOwnProperty(value)) return "—"
-  var protocol = PROTOCOL_LABELS[value]
-  return (fullName && protocol.name) || protocol.label
+function protocolName(value) {
+  return PROTOCOL_LABELS.hasOwnProperty(value) ? PROTOCOL_LABELS[value].label : "—"
 }
 
 function protocolIndex(value) {
@@ -223,5 +221,11 @@ function setupHelp(vpn, tr) {
 }
 
 function keyHints(view, tr) {
-  return tr.t("keys." + view)
+  var text = tr.t("keys." + view)
+  // Keep the catalog's right-to-left mark outside the pairs, so it
+  // still sets the reading direction of the whole line.
+  var direction = text.charAt(0) === "\u200F" ? "\u200F" : ""
+  return direction + text.slice(direction.length).split(" · ").map(function(hint) {
+    return "\u2068" + hint + "\u2069"
+  }).join(" · ")
 }

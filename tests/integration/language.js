@@ -65,7 +65,7 @@ function firstViewFits(t) {
     var p = t.panel
     var list = view === "settings" ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
     var count = view === "settings" ? p.settingIds.length : list.count
-    var slots = view === "settings" ? list.slots : p.metrics.slots
+    var slots = p.metrics.slots
     t.eq(list.height, p.metrics.tabHeight, label + ": list height")
     var lastBottom = 0
     for (var n = 0; n < count; n++) {
@@ -98,7 +98,7 @@ function hintsFit(t) {
   var bad = []
   VIEWS.forEach(function(v) {
     C.setView(t, v)
-    var hint = t.find(function(i) { return i.text === t.panel.tr.t("keys." + v) && i.lineCount !== undefined && i.visible })
+    var hint = t.find(function(i) { return i.objectName === "keyHints" && i.visible })
     if (!hint || hint.lineCount !== 1 || hint.contentWidth > hint.width + 0.01) bad.push(v + ": " + (hint ? hint.lineCount + " lines, " + hint.contentWidth + " of " + hint.width + " px" : "none"))
   })
   t.eq(bad, [], "hints that do not fit")
@@ -165,4 +165,5 @@ var cases = [
   { id: "L10N-14-lt", language: "lt", state: "connected", title: "Lithuanian: visible text fits and labels stay on one line", run: textFits },
   { id: "L10N-14-ar", language: "ar", state: "connected", title: "Arabic: visible text fits and labels stay on one line", run: textFits },
   { id: "L10N-15", state: "connected", title: "English: the first view of each tab has whole items", run: firstViewFits },
+  { id: "L10N-15-ar", language: "ar", state: "connected", title: "Arabic: the first view of each tab has whole items", run: firstViewFits },
 ]

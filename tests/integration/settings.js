@@ -7,7 +7,7 @@
 
 function open(t) { C.setView(t, "settings") }
 function toggle(t, label) { return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
-function show(t, index) { t.panel.scrollCardIntoView(t.panel.settingsFlick, index); t.wait(150) }
+function show(t, index) { t.panel.scrollSettingIntoView(index); t.wait(150) }
 function click(t, label) { show(t, LABELS.indexOf(label)); t.click(toggle(t, label)) }
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
 var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection", "Post-quantum encryption", "Notifications", "Tray icon"]
@@ -15,8 +15,7 @@ var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection
 var cases = [
   { id: "SET-01", state: "off", title: "The switches in order, then Protocol and Account, each as the client has it", run: function(t) {
     open(t)
-    var order = t.findAll(function(i) { return i.visible && (i.slotHeight > 0) })
-      .sort(function(a, b) { return a.mapToItem(null, 0, 0).y - b.mapToItem(null, 0, 0).y }).map(function(i) { return i.title })
+    var order = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     t.eq(order, LABELS.concat(["Protocol", "Account"]), "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, false, false, false], "values")
   } },
@@ -173,9 +172,9 @@ var cases = [
   } },
 
   // Account
-  { id: "SET-40", state: "off", title: "Account card: the subscription, Sign out, no email", run: function(t) {
+  { id: "SET-40", state: "off", title: "Account row: the subscription, Sign out, no email", run: function(t) {
     open(t); show(t, 8)
-    t.check(t.shows("Subscription: Active until Aug 14, 2027") && t.button("Sign out"), "card")
+    t.check(t.shows("Subscription: Active until Aug 14, 2027") && t.button("Sign out"), "account row")
     t.check(!t.texts().some(function(s) { return s.indexOf("@") !== -1 }), "an email shows")
   } },
   { id: "SET-41", state: "off", vars: ["SUBSCRIPTION="], title: "No subscription line", run: function(t) {
@@ -191,12 +190,27 @@ var cases = [
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
     open(t); t.check(t.shows("Subscription: Active %1 until %2"), "text " + t.vpn.subscription)
   } },
-  { id: "SET-45", state: "off", title: "The Settings cards use whole slots and each description fits one line", run: function(t) {
+  { id: "SET-45", state: "off", title: "Settings uses the same slots and text inset as Locations", run: function(t) {
+    C.setView(t, "locations")
+    var title = t.find(function(i) { return i.objectName === "rowTitle" && i.text === "Fastest server" && i.visible })
+    var titleX = title.mapToItem(null, 0, 0).x
     open(t)
     var list = t.panel.settingsFlick
-    var heights = t.panel.settingIds.map(function(id, index) { return list.rowAt(index).height })
-    t.eq(heights, t.panel.settingIds.map(function() { return list.cardHeight }), "card heights")
+    var metrics = t.panel.metrics
+    t.panel.settingIds.forEach(function(id, index) {
+      var row = list.rowAt(index)
+      t.check(row.glyph !== "" && row.glyph !== undefined, id + ": glyph")
+      t.eq(row.height, metrics.rowHeight, id + ": row height")
+      t.eq(row.y, index * (metrics.rowHeight + metrics.row), id + ": row position")
+    })
+    var firstTitle = t.find(function(i) { return i.objectName === "rowTitle" && i.text === "Kill Switch" && i.visible })
+    t.eq(firstTitle.mapToItem(null, 0, 0).x, titleX, "title inset")
     show(t, t.panel.settingIds.length - 1)
+    for (var index = 7; index <= 8; index++) {
+      var row = list.rowAt(index)
+      var y = row.mapToItem(list, 0, 0).y
+      t.check(y >= -0.01 && y + row.height <= list.height + 0.01, row.title + " is cut")
+    }
     t.findAll(function(i) { return i.objectName === "settingDescription" && i.visible }).forEach(function(i) {
       t.check(i.lineCount === 1 && i.contentWidth <= i.width + 0.01, "description does not fit: " + i.text)
     })
@@ -205,10 +219,11 @@ var cases = [
     open(t)
     var list = t.panel.settingsFlick
     show(t, t.panel.settingIds.length - 1)
-    var card = t.card("Account")
-    t.eq(card.height, 2 * list.cardHeight + t.panel.metrics.row, "card height")
-    t.check(card.mapToItem(list, 0, 0).y + card.height <= list.height + 0.01, "card is cut")
-    var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === card.description })
+    var row = list.rowAt(t.panel.settingIds.indexOf("account"))
+    t.eq(row.height, 2 * t.panel.metrics.rowHeight + t.panel.metrics.row, "row height")
+    var y = row.mapToItem(list, 0, 0).y
+    t.check(y >= -0.01 && y + row.height <= list.height + 0.01, "row is cut")
+    var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "subscription does not fit")
     t.click(t.button("Sign out"))
     t.check(t.panel.confirmingSignOut, "no dialog")

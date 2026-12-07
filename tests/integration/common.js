@@ -75,8 +75,8 @@ function groupTitles(t) { return t.panel.groupRows.map(function(g) { return g.ti
 
 function groupItem(t, title) {
   var list = t.panel.specialtyFlick
-  var index = groupTitles(t).indexOf(title) + 1
-  if (index === 0) return null
+  var index = groupTitles(t).indexOf(title)
+  if (index < 0) return null
   return list.itemAtIndex(index)
 }
 

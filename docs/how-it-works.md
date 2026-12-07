@@ -49,10 +49,10 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **Panel height** in English is 715 logical px, or 894 px at 1.25 scale. It was 718 logical px, or 898 px at 1.25 scale.
 - **Arabic, Persian and Urdu** have 42 px rows and a 272 px tab area. In Arabic and Urdu the panel went from 740 to 750 logical px (925 to 938 px at 1.25). In Persian it went from 745 to 755 logical px (931 to 944 px at 1.25).
 - The panel may grow by at most about one button's height over 718 px. On a small screen (MacBook size), that is all the room below it. More room comes from re-layout.
-- **List headers** take one row slot with their text at the bottom. The Specialty tab uses the same rows as Locations, with the current protocol named in its first row.
-- **Settings** fits five equal cards in the same area, 48.8 px each, or 51.2 px in Arabic, Persian and Urdu. Protocol and Account use two slots when the controls need their own line.
-- **One line** for row titles and descriptions, list headers, Settings descriptions and key hints. Shorten the words to fit, as with Dedicated IP and LAN discovery.
-- **Key hints** use arrows and the same key names on each tab, with dots between the hints. Each tab shows keys that work there. The chevron shows that a country can open.
+- **List headers** take one row slot with their text at the bottom. The first Specialty group lines up with Fastest server on Favorites and Locations. The panel head names the protocol.
+- **Settings** starts with six whole rows. Each row uses the same height, gap, glyph column and cursor fill as Locations. Protocol and Account each use one slot when the text and controls fit side by side, or two slots when the controls need their own line.
+- **One line** for row titles and descriptions, list headers and key hints. Shorten the words to fit, as with Dedicated IP and LAN discovery. Settings descriptions can use a slightly smaller font when they need more room.
+- **Key hints** use arrows and the same key names on each tab, with dots between the hints. Each key and its label are isolated as a pair so they stay together in right-to-left languages. Each tab shows keys that work there. The chevron shows that a country can open.
 
 ## Files
 
@@ -72,7 +72,8 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `plugin/Tabs.qml` | Favorites, Locations, Specialty, Settings, sharing the row: flat, the one on show underlined in the accent |
 | `plugin/SearchBox.qml` | One search over every tab, above the tabs; a query hides the tabs (`Rows.searchRows`) |
 | `plugin/LocationsView.qml`, `LocationRow.qml` | The Favorites and Locations lists and search results. LocationRow also draws the Specialty rows |
-| `plugin/SpecialtyView.qml`, `SettingsView.qml`, `Card.qml` | The list of server groups and the Settings cards. Card also draws the setup and sign-in cards |
+| `plugin/SpecialtyView.qml`, `SettingsView.qml`, `SettingRow.qml` | The list of server groups and the Settings rows |
+| `plugin/Card.qml` | The setup and sign-in cards |
 | `plugin/ScrollBox.qml`, `ScrollList.qml` | A box and a list that scroll, with their clip off the content's edge |
 | `plugin/Service.qml` | The processes, polling and watchdogs. Cancel, and a new connect while one runs, send SIGINT to the running `nordvpn connect`: in 6.1.1 `nordvpn disconnect` does not cancel a connect, it waits for it and then drops the tunnel |
 | `plugin/WorldMap.qml` | The map: a dot layer repainted on change, an overlay repainted per frame while the panel is open |

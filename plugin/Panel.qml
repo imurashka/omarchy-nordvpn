@@ -328,17 +328,17 @@ Panel {
   function scrollToCursor() {
     if (listView && locationList && locIndex >= 0 && locIndex < rows.length)
       Qt.callLater(function() { if (locationList) locationList.positionViewAtIndex(locIndex, ListView.Contain) })
-    else if (view === "settings") scrollCardIntoView(settingsFlick, settingIndex)
+    else if (view === "settings") scrollSettingIntoView(settingIndex)
     else if (view === "specialty" && groupIndex < groupRows.length)
       Qt.callLater(function() {
-        // The header is the first row. groupIndex only counts groups.
-        if (specialtyFlick) specialtyFlick.positionViewAtIndex(groupIndex + 1, ListView.Contain)
+        if (specialtyFlick) specialtyFlick.positionViewAtIndex(groupIndex, ListView.Contain)
       })
   }
 
-  // Scrolls Settings just enough to show the card at the keyboard cursor.
-  function scrollCardIntoView(list, index) {
+  // Scrolls Settings just enough to show the whole row at the cursor.
+  function scrollSettingIntoView(index) {
     Qt.callLater(function() {
+      var list = settingsFlick
       var item = list ? list.rowAt(index) : null
       if (!item) return
       var y = item.mapToItem(list.contentItem, 0, 0).y

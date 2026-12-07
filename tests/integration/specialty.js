@@ -18,16 +18,21 @@
 function open(t) { C.setView(t, "specialty") }
 // Clicks a protocol button in Settings and waits for the client to have it.
 function pickProtocol(t, label, value) {
-  C.setView(t, "settings"); t.panel.scrollCardIntoView(t.panel.settingsFlick, 7); t.wait(150)
+  C.setView(t, "settings"); t.panel.scrollSettingIntoView(7); t.wait(150)
   t.click(t.find(function(i) { return i.text === label && i.visible && i.width > 0 && i.lineCount !== undefined }))
   t.check(t.until(function() { return t.vpn.vpnSettings.protocol === value && t.vpn.action === "" }, 3000), "protocol " + t.vpn.vpnSettings.protocol)
 }
 
 var cases = [
-  { id: "SPC-01", state: "off", title: "The protocol header, then a row per group in the client's order", run: function(t) {
+  { id: "SPC-01", state: "off", title: "The list starts with the first group in the client's order", run: function(t) {
+    C.setView(t, "favorites")
+    var firstY = t.panel.locationList.itemAtIndex(0).mapToItem(null, 0, 0).y
     open(t)
-    t.check(t.shows("Server groups on NordLynx"), "protocol header")
-    t.eq(C.groupTitles(t), ["Dedicated IP", "Double VPN", "Onion Over VPN", "Standard VPN Servers", "Dedicated Server"], "rows")
+    var list = t.panel.specialtyFlick
+    var rows = []
+    for (var index = 0; index < list.count; index++) rows.push(list.itemAtIndex(index).row.title)
+    t.eq(rows, ["Dedicated IP", "Double VPN", "Onion Over VPN", "Standard VPN Servers", "Dedicated Server"], "rows")
+    t.eq(list.itemAtIndex(0).mapToItem(null, 0, 0).y, firstY, "first row position")
   } },
   { id: "SPC-02", state: "off", title: "Each row's glyph and line, on NordLynx and NordWhisper", run: function(t) {
     open(t)
@@ -127,7 +132,6 @@ var cases = [
     pickProtocol(t, "Whisper", "nordwhisper")
     open(t)
     t.check(t.until(function() { return C.groupTitles(t).join() === "Obfuscated,Standard VPN Servers,Dedicated Server" }, 3000), "rows " + C.groupTitles(t))
-    t.check(t.shows("Server groups on NordWhisper"), "protocol header")
   } },
   { id: "SPC-07", state: "off", title: "UDP, TCP, then NordLynx: the groups are read again each time", run: function(t) {
     ;[["UDP", "openvpn_udp"], ["TCP", "openvpn_tcp"], ["NordLynx", "nordlynx"]].forEach(function(p) {
@@ -139,7 +143,6 @@ var cases = [
     pickProtocol(t, "TCP", "openvpn_tcp")
     open(t)
     t.check(t.until(function() { return C.groupTitles(t).join() === "Double VPN,Standard VPN Servers" }, 3000), "rows did not follow " + C.groupTitles(t))
-    t.check(t.shows("Server groups on OpenVPN"), "protocol header")
   } },
   { id: "SPC-20", state: "off", vars: ["CONNECT_SECONDS=1.5"], title: "Click Double VPN: connecting to it, then both flags and the exit place", run: function(t) {
     open(t); t.clearCalls(); t.click(C.groupItem(t, "Double VPN"))

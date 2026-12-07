@@ -15,6 +15,13 @@ test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill("%1 and %3", ["a"]), "a and %3")
 })
 
+test("key hints isolate each pair and keep the line's reading direction", () => {
+  const english = { t: key => key === "keys.settings" ? "↑↓ move · Enter toggle · ←→ protocol" : "" }
+  const arabic = { t: key => key === "keys.settings" ? "\u200F\u2066↑↓\u2069 تنقّل · \u2066Enter\u2069 تبديل · \u2066←→\u2069 البروتوكول" : "" }
+  assert.equal(Labels.keyHints("settings", english), "\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068←→ protocol\u2069")
+  assert.equal(Labels.keyHints("settings", arabic), "\u200F\u2068\u2066↑↓\u2069 تنقّل\u2069 · \u2068\u2066Enter\u2069 تبديل\u2069 · \u2068\u2066←→\u2069 البروتوكول\u2069")
+})
+
 test("clock: in the user's digits", () => {
   assert.equal(Labels.clock(245, tr), "4:05")
   assert.equal(Labels.clock(3723, tr), "1:02:03")
