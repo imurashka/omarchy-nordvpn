@@ -41,4 +41,6 @@ for code in de ru ja ar; do
 done
 panel_strip "$out/languages.png" 2600x1092 568 40 --fade-bottom 40 "${languages[@]}"
 
-rsvg-convert -z 2 "$out/stats.svg" -o "$out/stats.png"
+# The card spans the hero's row of three panels: 3 x 784 + 2 x 48 = 2448 px.
+rsvg-convert -z 2 "$out/stats.svg" -o "$tmp/stats.png"
+panel_strip "$out/stats.png" 2600x392 2448 0 "$tmp/stats.png"

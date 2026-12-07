@@ -107,7 +107,7 @@ The plugin gives Omarchy's `KeyboardPanel` the bar and its NordVPN button. On a 
 
 The output formats `Cli.js` parses are those of nordvpn-linux 6.1.1 (`cli/cli_status.go`, `cli/cli_settings.go`, `cli/cli_account.go`).
 
-When the plugin adds support for a NordVPN feature, update its row and the counts in the overview and summary in the same PR. [NordVPN features](../README.md#nordvpn-features)
+When the plugin adds support for a NordVPN feature, change the mark of its row in the same PR; CI counts the marks for the numbers card. The table is one HTML table with a row per area (`colspan`), since a Markdown table has no row that spans the columns. [NordVPN features](../README.md#nordvpn-features)
 
 ## When NordVPN cannot work
 

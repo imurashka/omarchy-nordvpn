@@ -1,181 +1,148 @@
-# NordVPN for the Omarchy bar
+<h1 align="center">NordVPN for Omarchy</h1>
 
-Connect, switch locations, and see your NordVPN status from the Omarchy bar.
+<p align="center">
+  <a href="manifest.json"><img alt="version" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json"></a>
+</p>
 
-[![version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json)](manifest.json) [![unit](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Funit.json)](#tested) [![integration](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fintegration.json)](#tested) [![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fcoverage.json)](#tested) [![license](https://img.shields.io/github/license/imurashka/omarchy-nordvpn)](LICENSE)
+<p align="center">
+  <b><a href="#install">Install</a></b> ·
+  <b><a href="#nordvpn-features">Features</a></b> ·
+  <b><a href="#keyboard">Keyboard</a></b> ·
+  <b><a href="docs/features.md">Guide</a></b> ·
+  <b><a href="#contributing">Contributing</a></b>
+</p>
 
-![Three English NordVPN panels showing connected Favorites, Double VPN in Specialty, and connection options in Settings](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png)
+![Three NordVPN panels: connected to Warsaw on Favorites, Double VPN on Specialty, and the Settings tab][hero]
 
-<sub>Favorites, Double VPN, and Settings.</sub>
+![The test numbers: unit tests, integration tests, code coverage, the share of NordVPN features the plugin supports, and languages][stats]
 
-This is an unofficial plugin. NordVPN is a trademark of Nord Security.
+<p align="center"><sub>Numbers from the latest CI run on <code>main</code> · <a href="tests/README.md">how it is tested</a></sub></p>
 
-## Highlights
+A NordVPN panel in the Omarchy bar. Connect, pick a country, a city or a specialty server, pause, and change NordVPN's settings without a terminal. It drives the official `nordvpn` client, so nothing else stands between you and the VPN.
 
-- See where you're connected on a live world map.
-- Open the panel and press `Enter` to connect. Keep favorite and recent places close at hand.
-- Search every country and city, even if you type on the wrong keyboard layout.
-- Choose specialty servers like Double VPN, pause the connection, or change Kill Switch and other NordVPN settings.
-- Use the panel in any of Omarchy's 50 languages, including right-to-left layouts. It also opens beside a vertical bar.
+- **Live map**: a dotted world map marks the server you use, with uptime, traffic and server load under it.
+- **Enter to connect**: open the panel and press `Enter`. Favorites and recent places wait on the first tab.
+- **Search that forgives**: every country, city and specialty server, by name, ISO code or translated name, even typed on the wrong keyboard layout.
+- **Keyboard first**: arrows or `h` `j` `k` `l`, tabs on `1`–`4`, `c` to connect, `d` to disconnect. The mouse works too.
+- **50 languages**: every Omarchy language, right-to-left ones included. The panel also opens beside a vertical bar.
+- **A shield in the bar**: it shows the VPN state and warns when Kill Switch blocks the internet. Right click turns the VPN on or off.
 
-**Requirements** — A NordVPN account with a subscription, Omarchy with plugin support, and the NordVPN client 6.x. Install the client with `omarchy install service nordvpn`.
+## NordVPN features
+
+Every feature of the NordVPN Linux client 6.1.1, and whether the panel has it: ✅ yes · 🟡 partly · ⬜ not yet, with the issue that tracks it.
+
+<table>
+<tr><th align="left">Feature</th><th>Status</th><th align="left">Notes</th></tr>
+<tr><td colspan="3"><b>Connecting</b></td></tr>
+<tr><td>Connect to the recommended server</td><td align="center">✅</td><td></td></tr>
+<tr><td>Connect to a country</td><td align="center">✅</td><td></td></tr>
+<tr><td>Connect to a city</td><td align="center">✅</td><td></td></tr>
+<tr><td>Connect to a server group</td><td align="center">✅</td><td></td></tr>
+<tr><td>Disconnect</td><td align="center">✅</td><td></td></tr>
+<tr><td>Browse countries</td><td align="center">✅</td><td></td></tr>
+<tr><td>Browse cities</td><td align="center">✅</td><td></td></tr>
+<tr><td>Browse server groups</td><td align="center">✅</td><td></td></tr>
+<tr><td>View connection status</td><td align="center">🟡</td><td>Leaves out the server hostname and the post-quantum mark</td></tr>
+<tr><td>Connect to a specific server</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/57">#57</a></td></tr>
+<tr><td>Connect to a group in a chosen country</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/62">#62</a></td></tr>
+<tr><td colspan="3"><b>Pause and resume</b></td></tr>
+<tr><td>Pause for 5 minutes to 1 hour</td><td align="center">✅</td><td></td></tr>
+<tr><td>Resume before the pause ends</td><td align="center">✅</td><td></td></tr>
+<tr><td>Pause for 24 hours</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/21">#21</a></td></tr>
+<tr><td colspan="3"><b>Account</b></td></tr>
+<tr><td>Sign in</td><td align="center">✅</td><td></td></tr>
+<tr><td>Sign out</td><td align="center">✅</td><td></td></tr>
+<tr><td>View account details</td><td align="center">🟡</td><td>Leaves out the email address · <a href="https://github.com/imurashka/omarchy-nordvpn/issues/90">#90</a></td></tr>
+<tr><td>Sign in with a token or link, or revoke a token</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/88">#88</a></td></tr>
+<tr><td>Create an account</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/88">#88</a></td></tr>
+<tr><td colspan="3"><b>Settings</b></td></tr>
+<tr><td>Connect at startup</td><td align="center">✅</td><td></td></tr>
+<tr><td>NordVPN notifications</td><td align="center">✅</td><td></td></tr>
+<tr><td>NordVPN tray icon</td><td align="center">✅</td><td></td></tr>
+<tr><td>VPN protocol</td><td align="center">✅</td><td></td></tr>
+<tr><td>View current settings</td><td align="center">🟡</td><td>Shows the settings the panel can change</td></tr>
+<tr><td>Analytics</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
+<tr><td>Restore default settings</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/89">#89</a></td></tr>
+<tr><td colspan="3"><b>Network and security</b></td></tr>
+<tr><td>Threat Protection</td><td align="center">✅</td><td></td></tr>
+<tr><td>Kill Switch</td><td align="center">✅</td><td></td></tr>
+<tr><td>Find devices on the local network</td><td align="center">✅</td><td></td></tr>
+<tr><td>Post-quantum encryption</td><td align="center">✅</td><td></td></tr>
+<tr><td>Use custom DNS</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
+<tr><td>Firewall</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
+<tr><td>Firewall mark</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
+<tr><td>Traffic routing</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
+<tr><td>Ignore ARP requests</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
+<tr><td>Encrypted Client Hello</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/19">#19</a></td></tr>
+<tr><td>Allowlist ports and subnets</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/58">#58</a></td></tr>
+<tr><td colspan="3"><b>Meshnet and file sharing</b></td></tr>
+<tr><td>Turn Meshnet on or off</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/59">#59</a></td></tr>
+<tr><td>Manage Meshnet devices and permissions</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/59">#59</a></td></tr>
+<tr><td>Manage Meshnet invitations</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/59">#59</a></td></tr>
+<tr><td>Share files</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/59">#59</a></td></tr>
+<tr><td colspan="3"><b>Extras</b></td></tr>
+<tr><td>Rate the last connection</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/60">#60</a></td></tr>
+<tr><td>Collect diagnostics</td><td align="center">⬜</td><td><a href="https://github.com/imurashka/omarchy-nordvpn/issues/61">#61</a></td></tr>
+</table>
+
+<details>
+<summary><b>More screenshots</b>: every state, and four of the 50 languages</summary>
+<br>
+
+![Four NordVPN panels: Quick connect when off, Cancel while connecting, Resume now while paused, and the sign-in card when signed out][states]
+
+![NordVPN panels in German, Russian, Japanese and Arabic, the Arabic one laid out from right to left][languages]
+
+</details>
 
 ## Install
 
-1. **Install the NordVPN client.** Omarchy sets up the client, starts its service, and adds you to the `nordvpn` group. Reboot or sign out and back in when prompted.
+You need a NordVPN subscription, Omarchy with plugin support, and the NordVPN client 6.x.
+
+1. **Install the NordVPN client.** Omarchy sets it up, starts its service and adds you to the `nordvpn` group. Reboot or sign out and back in when it asks.
 
    ```sh
    omarchy install service nordvpn
    ```
 
-2. **Add the plugin.** Confirm the URL and choose where it goes on the bar. The default is just right of the clock.
+2. **Add the plugin.** Confirm the URL and pick its place on the bar; the default is right of the clock.
 
    ```sh
    omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
    ```
 
-3. **Sign in.** Select **Sign in to NordVPN** in the panel or run `nordvpn login` in a terminal. If the panel shows **Set up NordVPN**, it can run step 1 for you.
+3. **Sign in.** Select **Sign in to NordVPN** in the panel, or run `nordvpn login`. If the panel shows **Set up NordVPN**, it runs step 1 for you.
 
-You can move the widget with `omarchy bar move imurashka.nordvpn --section right`. To hide NordVPN's own tray icon, use **Settings → Tray icon** or run `nordvpn set tray off`.
+Move the widget with `omarchy bar move imurashka.nordvpn --section right`. Hide NordVPN's own tray icon in **Settings → Tray icon**. Update with `omarchy plugin update imurashka.nordvpn`, remove with `omarchy plugin remove imurashka.nordvpn`.
 
-Update with `omarchy plugin update imurashka.nordvpn`. Remove with `omarchy plugin remove imurashka.nordvpn`.
-
-## What it looks like
-
-![Four NordVPN panels showing Quick connect when off, Cancel while connecting, Resume now while paused, and the sign-in card when signed out](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/states.png)
-
-<sub>Off, connecting, paused, and signed out.</sub>
-
-- **In the bar**, the shield shows your VPN state and warns if Kill Switch blocks internet access or the NordVPN service is unavailable. Left click opens the panel, right click turns the VPN on or off, and middle click refreshes.
-- **Off or connecting**, choose **Quick connect** to use the server NordVPN picks, or **Cancel** while it connects.
-- **Connected**, choose **Reconnect**, **Pause** for 5 minutes to 1 hour, or **Disconnect**. While paused, choose **Resume now** or **Disconnect**.
-- **Signed out**, select **Sign in to NordVPN** to start the browser sign-in.
-
-![NordVPN panels in German, Russian, Japanese, and Arabic, with the Arabic panel laid out from right to left](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/languages.png)
-
-<sub>German, Russian, Japanese, and Arabic.</sub>
-
-## Tested
-
-![Numbers card showing unit and integration test counts, code coverage, and the share of NordVPN features the plugin supports](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/stats.png)
-
-<sub>Results from the latest test run on `main`.</sub>
-
-On `main`, unit tests check the plugin's logic, and integration tests click and type in the panel offscreen with a stand-in for NordVPN 6.1.1. See which cases they cover in the [test guide](tests/README.md).
-
-## NordVPN features
-
-NordVPN Linux CLI 6.1.1 support in the plugin · **✅ Yes 20** · **🟡 Partly 3** · **⬜ Not yet 20**
-
-| Area | Yes | Partly | Not yet |
-|---|---:|---:|---:|
-| Connecting | 8 | 1 | 2 |
-| Pause and resume | 2 | 0 | 1 |
-| Account | 2 | 1 | 2 |
-| Settings | 4 | 1 | 2 |
-| Network and security | 4 | 0 | 7 |
-| Meshnet and file sharing | 0 | 0 | 4 |
-| Extras | 0 | 0 | 2 |
-| **Total** | **20** | **3** | **20** |
-
-Each partly supported feature counts as half on the numbers card.
-
-### Connecting
-
-| Feature | Status | Details |
-|---|---|---|
-| Connect to the recommended server | ✅ Yes | `nordvpn connect` |
-| Connect to a country | ✅ Yes | `nordvpn connect <country>` |
-| Connect to a city | ✅ Yes | `nordvpn connect <country> <city>` |
-| Connect to a server group | ✅ Yes | `nordvpn connect <group>` |
-| Disconnect | ✅ Yes | `nordvpn disconnect` |
-| Browse countries | ✅ Yes | `nordvpn countries` |
-| Browse cities | ✅ Yes | `nordvpn cities` |
-| Browse server groups | ✅ Yes | `nordvpn groups` |
-| View connection status | 🟡 Partly | `nordvpn status`. The panel leaves out the server hostname and whether the connection uses post-quantum encryption. |
-| Connect to a specific server | ⬜ Not yet | `nordvpn connect <server>` · [#57](https://github.com/imurashka/omarchy-nordvpn/issues/57) |
-| Connect to a group in a chosen country | ⬜ Not yet | `nordvpn connect --group <group> <country>` · [#62](https://github.com/imurashka/omarchy-nordvpn/issues/62) |
-
-### Pause and resume
-
-| Feature | Status | Details |
-|---|---|---|
-| Pause for 5 minutes to 1 hour | ✅ Yes | `nordvpn pause` with `5m`, `15m`, `30m`, or `1h` |
-| Resume before the pause ends | ✅ Yes | `nordvpn connect` |
-| Pause for 24 hours | ⬜ Not yet | `nordvpn pause 24h` · [#21](https://github.com/imurashka/omarchy-nordvpn/issues/21) |
-
-### Account
-
-| Feature | Status | Details |
-|---|---|---|
-| Sign in | ✅ Yes | `nordvpn login` |
-| Sign out | ✅ Yes | `nordvpn logout` |
-| View account details | 🟡 Partly | `nordvpn account`. The panel leaves out your email address. [#90](https://github.com/imurashka/omarchy-nordvpn/issues/90) |
-| Sign in with a token or link, or revoke a token | ⬜ Not yet | `nordvpn login --token`, `nordvpn login --callback`, `nordvpn logout --revoke-token` · [CLI review #88](https://github.com/imurashka/omarchy-nordvpn/issues/88) |
-| Create an account | ⬜ Not yet | `nordvpn register` · [CLI review #88](https://github.com/imurashka/omarchy-nordvpn/issues/88) |
-
-### Settings
-
-| Feature | Status | Details |
-|---|---|---|
-| Connect at startup | ✅ Yes | `nordvpn set autoconnect` |
-| NordVPN notifications | ✅ Yes | `nordvpn set notify` |
-| NordVPN tray icon | ✅ Yes | `nordvpn set tray` |
-| VPN protocol | ✅ Yes | `nordvpn set protocol` |
-| View current settings | 🟡 Partly | `nordvpn settings`. The panel shows the settings you can change there. |
-| Analytics | ⬜ Not yet | `nordvpn set analytics` · [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Restore default settings | ⬜ Not yet | `nordvpn set defaults` · [#89](https://github.com/imurashka/omarchy-nordvpn/issues/89) |
-
-### Network and security
-
-| Feature | Status | Details |
-|---|---|---|
-| Threat Protection | ✅ Yes | `nordvpn set protection` |
-| Kill Switch | ✅ Yes | `nordvpn set killswitch` |
-| Find devices on the local network | ✅ Yes | `nordvpn set lan-discovery` |
-| Post-quantum encryption | ✅ Yes | `nordvpn set post-quantum` |
-| Use custom DNS | ⬜ Not yet | `nordvpn set dns` · [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Firewall | ⬜ Not yet | `nordvpn set firewall` · [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Firewall mark | ⬜ Not yet | `nordvpn set fwmark` · [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Traffic routing | ⬜ Not yet | `nordvpn set routing` · [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Ignore ARP requests | ⬜ Not yet | `nordvpn set arp-ignore` · [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Encrypted Client Hello | ⬜ Not yet | `nordvpn set ech` · [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Allowlist ports and subnets | ⬜ Not yet | `nordvpn allowlist` · [#58](https://github.com/imurashka/omarchy-nordvpn/issues/58) |
-
-### Meshnet and file sharing
-
-| Feature | Status | Details |
-|---|---|---|
-| Turn Meshnet on or off | ⬜ Not yet | `nordvpn set meshnet` · [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |
-| Manage Meshnet devices and permissions | ⬜ Not yet | `nordvpn meshnet peer` · [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |
-| Manage Meshnet invitations | ⬜ Not yet | `nordvpn meshnet invite` · [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |
-| Share files | ⬜ Not yet | `nordvpn fileshare` · [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |
-
-### Extras
-
-| Feature | Status | Details |
-|---|---|---|
-| Rate the last connection | ⬜ Not yet | `nordvpn rate` · [#60](https://github.com/imurashka/omarchy-nordvpn/issues/60) |
-| Collect diagnostics | ⬜ Not yet | `nordvpn diagnostics` · [#61](https://github.com/imurashka/omarchy-nordvpn/issues/61) |
-
-## More help
-
-Read the [panel and search guide](docs/features.md) or go to the [shell commands for scripts](docs/features.md#shell-commands-ipc).
+## Keyboard
 
 <details>
-<summary>Keyboard shortcuts</summary>
+<summary>Every key of the panel</summary>
+<br>
 
 | Where | Keys |
 |---|---|
 | Search field | Type to **search**. Move with `↑` and `↓`. Pressing `↑` from the first row leaves the field. `Enter` acts when the cursor shows.<br>**Open a country's cities** with `→` at the end of the query. Use `←` to close them on the open country or its cities. The arrows move the caret elsewhere.<br>**Save favorites** with `Ctrl+S` and remove them with `Delete` when the field is empty.<br>**Exit** with `Esc` to close the pause lengths, clear the search, then close the panel. |
 | Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then the panel.<br>**Connect** with `c`, disconnect with `d`, and refresh with `r`. |
 
+In the bar: left click opens the panel, right click turns the VPN on or off, middle click refreshes. Scripts can drive the panel through [shell commands](docs/features.md#shell-commands-ipc).
+
 </details>
 
 ## Network and privacy
 
-The plugin uses the official NordVPN client for the VPN connection. The plugin's only direct network requests go to `api.nordvpn.com` over HTTPS. It fetches the country and city list once a day and checks the current server's load while the panel is open. Your favorites and recent places stay on your machine in `~/.config/omarchy/shell.json`. See [how it works](docs/how-it-works.md).
+The VPN connection is the official NordVPN client's. The plugin itself talks only to `api.nordvpn.com` over HTTPS: the country and city list once a day, and the current server's load while the panel is open. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`. [How it works](docs/how-it-works.md)
+
+## Contributing
+
+Bugs and ideas go to [Issues](https://github.com/imurashka/omarchy-nordvpn/issues). A pull request goes to `main` from its own branch and passes `node tools/check.mjs` and `node --test tests/`. [How it works](docs/how-it-works.md) says which file holds what, and the [test guide](tests/README.md) says how a change is checked.
 
 ## License
 
-[MIT License](LICENSE).
+[MIT](LICENSE). An unofficial plugin; NordVPN is a trademark of Nord Security.
+
+[hero]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png
+[stats]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/stats.png
+[states]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/states.png
+[languages]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/languages.png

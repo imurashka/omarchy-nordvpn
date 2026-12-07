@@ -64,9 +64,9 @@ DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c 'tools/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
-The integration workflow uses [tools/ci/badges.mjs](../tools/ci/badges.mjs) to write the badges and the numbers card. [tools/ci/pictures.sh](../tools/ci/pictures.sh) uses `tools/look-panel.sh` to draw Favorites, Double VPN in Specialty, and Settings in `hero.png`. It lines up the bottoms in `states.png` and `languages.png` with a crop and a soft fade, and saves the card as `stats.png`. The workflow puts these files on the `badges` branch for the README and shields.io.
+The integration workflow uses [tools/ci/badges.mjs](../tools/ci/badges.mjs) to write the badges and the numbers card. [tools/ci/pictures.sh](../tools/ci/pictures.sh) uses `tools/look-panel.sh` to draw Favorites, Double VPN in Specialty, and Settings in `hero.png`. It lines up the bottoms in `states.png` and `languages.png` with a crop and a soft fade, and frames the card like a panel in `stats.png`, as wide as the hero's row of panels, so both images show at the same width. The workflow puts these files on the `badges` branch for the README and shields.io.
 
-The card shows test counts, code coverage, and NordVPN feature support as a percentage with a bar. It uses a dash when a test result is missing. In the feature tables, a ✅ row counts as one, a 🟡 row counts as half, and a ⬜ row counts as zero. The area overview stays out of that count.
+The card shows test counts, code coverage, NordVPN feature support as a percentage with a bar, and the number of languages in `texts/`. It uses a dash when a test result is missing. In the feature table, a ✅ row counts as one, a 🟡 row counts as half, and a ⬜ row counts as zero.
 
 | Badge | Counted as |
 |---|---|
