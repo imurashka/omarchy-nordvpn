@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Ui
 
 // The list of the Favorites and Locations tabs, and of a search.
 ColumnLayout {
