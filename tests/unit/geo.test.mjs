@@ -10,8 +10,19 @@ test("places and home from the time zone", () => {
   assert.equal(Geo.placeOf(withCoords, "Germany", "").city, "Frankfurt")
   assert.equal(Geo.placeOf(withCoords, "Germany", "Berlin").lat, 52.5)
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Europe/Warsaw", withCoords).code, "PL")
-  assert.equal(Geo.homeFromZone("../usr/share/zoneinfo/Poland", withCoords).city, "Warsaw")
+  const argentina = [{ code: "AR", name: "Argentina", cities: [{ name: "Buenos Aires", lat: -34.6, lon: -58.4 }] }]
+  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/right/America/Argentina/Buenos_Aires", argentina).city, "Buenos Aires")
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Etc/UTC", withCoords), null)
+})
+
+test("while paused the map keeps the last server's city", () => {
+  const paused = vpn("Status: Paused\nPause time left: 04:32\n", {
+    catalog: withCoords,
+    lastConnected: vpn("Status: Connected\nCountry: Germany\nCity: Berlin\n").status
+  })
+  assert.equal(Geo.mapMode(paused), "paused")
+  assert.deepEqual(Geo.serverPlace(paused, null),
+    { city: "Berlin", country: "Germany", code: "DE", lat: 52.5, lon: 13.4 })
 })
 
 test("the server: where the status says, else where the connect goes", () => {
@@ -35,5 +46,7 @@ test("points and the arc", () => {
   assert.ok(Geo.arcAt(a, b, 0.5, 10).y >= 50 - 4.5 / 2)
   assert.equal(Geo.hasArc(a, b, 5), true)
   assert.equal(Geo.hasArc(a, { x: 4, y: 50 }, 5), false)
+  assert.equal(Geo.hasArc(a, { x: 6, y: 54 }, 5), false)
+  assert.equal(Geo.hasArc(a, { x: 6, y: 55 }, 5), true)
   assert.equal(Geo.hasArc(null, b, 5), false)
 })

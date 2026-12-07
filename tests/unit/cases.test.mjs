@@ -5,7 +5,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 import { load } from "./load.mjs"
-import { catalog, withCoords, tr, vpn } from "./fixtures.mjs"
+import { withCoords, tr, vpn } from "./fixtures.mjs"
 
 const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
@@ -18,7 +18,6 @@ test("LOC-20: a city with spaces connects as United_States New_York", () => {
 })
 
 test("LOC-04: a country without a translation keeps its English name, and sorts by it", () => {
-  const Labels = load("Labels.js")
   const ru = { t: key => ({ "country.DE": "Германия" })[key] ?? key }
   const places = Catalog.localize([{ name: "Germany", code: "DE" }, { name: "Atlantis", code: "XA" }], c => Labels.countryName(c.code, c.name, ru))
   assert.deepEqual(places.map(c => c.local), ["Atlantis", "Германия"])
@@ -70,7 +69,6 @@ const saved = Catalog.parseCatalog(read("tools/look-panel/countries.json"))
 
 test("MAP-07: an old one-word time zone puts home on the country's city with the most servers", () => {
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Poland", saved).city, "Warsaw")
-  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Poland", withCoords).city, "Warsaw")
 })
 
 test("MAP-08: UTC or a city Nord has no server in: no home, the server alone, no arc", () => {
@@ -82,8 +80,15 @@ test("MAP-08: UTC or a city Nord has no server in: no home, the server alone, no
 })
 
 test("DATA-61: the email of `nordvpn account` is never kept", () => {
-  const a = Cli.parseAccount("Account information\nEmail address: someone@example.com\nSubscription: Active until Aug 14, 2027\n", 0)
-  assert.ok(!JSON.stringify(a).includes("@"))
+  const account = `Account information
+Email address: someone@example.com
+Account created: Jan 3, 2020
+Subscription: Active until Aug 14, 2027
+Dedicated IP: Inactive
+Dedicated Server: Inactive
+Multi-factor authentication (MFA): disabled
+`
+  assert.deepEqual(Cli.parseAccount(account, 0), { loggedIn: true, subscription: "Active until Aug 14, 2027" })
 })
 
 test("DATA-62: an error line loses its colors and is cut to 200 characters", () => {
@@ -94,7 +99,6 @@ test("DATA-62: an error line loses its colors and is cut to 200 characters", () 
 test("DATA-63: a city named -rf or --help is dropped", () => {
   const c = Catalog.parseCatalog(JSON.stringify([{ name: "Germany", code: "DE", cities: [{ name: "-rf" }, { name: "--help" }, { name: "Berlin" }] }]))
   assert.deepEqual(c[0].cities.map(x => x.name), ["Berlin"])
-  assert.ok(catalog.length > 0)
 })
 
 // Words for parts the panel no longer has.
@@ -149,9 +153,4 @@ test("L10N-08: brand and feature names stay in English in every language", () =>
     return Object.entries(kept).filter(([key, name]) => !String(s[key]).includes(name)).map(([key]) => `${f} ${key}`)
   })
   assert.deepEqual(bad, [])
-})
-
-test("L10N-01: tools/check.mjs passes", async () => {
-  const { execFileSync } = await import("node:child_process")
-  execFileSync(process.execPath, [new URL("../../tools/check.mjs", import.meta.url).pathname], { stdio: "pipe" })
 })

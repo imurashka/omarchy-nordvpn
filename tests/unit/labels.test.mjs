@@ -2,7 +2,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load } from "./load.mjs"
-import { connectedText, tr, vpn } from "./fixtures.mjs"
+import { connectedText, markup, tr, vpn } from "./fixtures.mjs"
 
 const Labels = load("Labels.js")
 const Cli = load("Cli.js")
@@ -13,6 +13,7 @@ test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill("%1 via %2", ["50%2 off", "Paris"]), "50%2 off via Paris")
   assert.equal(Labels.fill("%1%", [24]), "24%")
   assert.equal(Labels.fill("%1 and %3", ["a"]), "a and %3")
+  assert.equal(Labels.fill(`<b>%1</b> · ${markup}`, [markup]), `<b>${markup}</b> · ${markup}`)
 })
 
 test("key hints isolate each pair and keep the line's reading direction", () => {
@@ -20,6 +21,7 @@ test("key hints isolate each pair and keep the line's reading direction", () => 
   const arabic = { t: key => key === "keys.settings" ? "\u200F\u2066↑↓\u2069 تنقّل · \u2066Enter\u2069 تبديل · \u2066←→\u2069 البروتوكول" : "" }
   assert.equal(Labels.keyHints("settings", english), "\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068←→ protocol\u2069")
   assert.equal(Labels.keyHints("settings", arabic), "\u200F\u2068\u2066↑↓\u2069 تنقّل\u2069 · \u2068\u2066Enter\u2069 تبديل\u2069 · \u2068\u2066←→\u2069 البروتوكول\u2069")
+  assert.equal(Labels.keyHints("settings", { t: () => markup }), `\u2068${markup}\u2069`)
 })
 
 test("clock: in the user's digits", () => {
@@ -34,6 +36,7 @@ test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn("", { problem: "daemon", loggedIn: false }), tr), "state.daemonDown")
   assert.equal(Labels.stateText(vpn("", { problem: "access", blocked: true }), tr), "state.noAccess")
   assert.equal(Labels.stateText(vpn("", { loggedIn: false }), tr), "state.signedOut")
+  assert.equal(Labels.stateText(vpn("Status: Connecting\n"), tr), "state.connecting")
   assert.equal(Labels.stateText(vpn("Status: Paused\nPause time left: 04:59\n"), tr), "state.pausedLeft|4:59")
   assert.equal(Labels.stateText(vpn("Status: Paused\n"), tr), "state.paused")
   assert.equal(Labels.stateText(vpn(connectedText), tr), "state.connected")
@@ -65,12 +68,14 @@ test("the buttons under the map, for each state", () => {
   assert.deepEqual(Labels.mainActions(vpn(connectedText), false), ["reconnect", "pause", "disconnect"])
   assert.deepEqual(Labels.mainActions(vpn(connectedText), true), ["5m", "15m", "30m", "1h"])
   assert.deepEqual(Labels.mainActions(vpn("Status: Paused\n"), true), ["resume", "disconnect"])
-  assert.deepEqual(Labels.mainAction("quick", tr), { text: "main.quick", icon: Labels.MAIN_ICONS.quick, primary: true })
+  assert.deepEqual(Labels.mainAction("quick", tr), { text: "main.quick", icon: "\u{F140B}", primary: true })
+  assert.deepEqual(Labels.mainAction("resume", tr), { text: "main.resume", icon: "\u{F040A}", primary: true })
   assert.deepEqual(Labels.mainAction("disconnect", tr).primary, false)
   assert.deepEqual(Labels.mainAction("15m", tr), { text: "pause.15m", icon: "", primary: false })
   assert.equal(Labels.mainCaption(vpn(connectedText), false, tr), "main.ip|185.130.184.20")
   assert.equal(Labels.mainCaption(vpn(connectedText), true, tr), "main.pauseHow")
   assert.equal(Labels.mainCaption(vpn(""), false, tr), "main.offHelp")
+  assert.equal(Labels.mainCaption(vpn("", { blocked: true }), false, tr), "")
 })
 
 test("the numbers: the same four columns in every state", () => {
@@ -123,4 +128,36 @@ test("countries in the UI language where a string exists", () => {
   assert.equal(Labels.countryName("", "Germany", ru), "Germany")
   assert.equal(Labels.targetLabel({ kind: "city", code: "DE", name: "Germany", city: "Berlin" }, ru), "cityInCountry|Berlin|Германия")
   assert.equal(Labels.heroLine(vpn(connectedText), null, ru).text, "cityInCountry|Frankfurt|Германия · \u2066#1234\u2069")
+})
+
+test("the header and tooltip keep markup in errors and place names", () => {
+  const city = { kind: "city", code: "", name: markup, city: "<img src=x>" }
+  const going = vpn("Status: Connecting\n")
+  assert.equal(Labels.targetLabel(city, tr), `cityInCountry|<img src=x>|${markup}`)
+  assert.equal(Labels.heroLine(going, city, tr).text, `hero.connectingTo|cityInCountry|<img src=x>|${markup}`)
+  assert.equal(Labels.heroLine(vpn(connectedText, { lastError: markup }), null, tr).text, markup)
+
+  const on = vpn(`Status: Connected\nServer: Germany #1234\nCountry: ${markup}\nCity: <img src=x>\n`)
+  assert.equal(Labels.heroLine(on, null, tr).text, `cityInCountry|<img src=x>|${markup} · \u2066#1234\u2069`)
+  assert.equal(Labels.tooltip(on, tr), `tooltip.connected|cityInCountry|<img src=x>|${markup}`)
+  assert.equal(Labels.tooltip(vpn(`Status: Connected\nServer: ${markup}\n`), tr), `tooltip.connected|${markup}`)
+
+  const grouped = vpn(connectedText + `Group: ${markup}\n`)
+  assert.equal(Labels.heroLine(grouped, null, tr).via, `\u{F0582} ${markup} ›`)
+  assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|${markup} › cityInCountry|Frankfurt|Germany`)
+})
+
+test("the caption, traffic and auto-connect text keep markup", () => {
+  const on = vpn(`Status: Connected\nIP: ${markup}\nTransfer: <b>x</b> received, <img src=x> sent\n`)
+  assert.equal(Labels.mainCaption(on, false, tr), `main.ip|${markup}`)
+  assert.deepEqual(Labels.stats(on, tr).slice(1, 3).map(s => s.value), ["<b>x</b>", "<img src=x>"])
+
+  const city = { kind: "city", code: "", name: markup, city: "<img src=x>" }
+  const settings = Cli.parseSettings(`Protocol: NordLynx\nAuto-connect: enabled\nAuto-connect country: ${markup}\nAuto-connect city: <img src=x>\n`)
+  assert.equal(Labels.autoConnectText(settings, city, tr), `setting.autoconnect.to|cityInCountry|<img src=x>|${markup}`)
+  const group = Cli.parseSettings(`Protocol: NordLynx\nAuto-connect: enabled\nAuto-connect group: ${markup}\n`)
+  assert.equal(Labels.autoConnectText(group, city, tr), `setting.autoconnect.to|${markup}`)
+  assert.equal(Labels.autoConnectText(Cli.parseSettings("Auto-connect: enabled\n"), null, tr, city),
+    `setting.autoconnect.to|cityInCountry|<img src=x>|${markup}`)
+  assert.equal(Labels.autoConnectText(Cli.parseSettings(""), city, tr), `setting.autoconnect.off|cityInCountry|<img src=x>|${markup}`)
 })

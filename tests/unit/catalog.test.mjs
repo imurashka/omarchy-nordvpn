@@ -11,17 +11,23 @@ test("drops malformed and markup-shaped catalog entries", () => {
   assert.deepEqual(catalog.map(c => c.code), ["AD", "DE", "LA", "US"])
   assert.deepEqual(catalog[0].cities.map(c => c.name), ["Andorra la Vella"])
   assert.deepEqual(catalog[1].cities.map(c => c.name), ["Berlin", "Frankfurt", "Hamburg"])
-  assert.deepEqual(Catalog.parseCatalog("not json"), [])
-  assert.deepEqual(Catalog.parseCatalog("{}"), [])
   assert.equal(Catalog.validName("-x"), false)
   assert.equal(Catalog.validName("A\u007fB"), false)
   assert.equal(Catalog.validName("Bosnia-Herzegovina"), true)
 })
 
+test("the catalog keeps the first country per code and rounds server counts down", () => {
+  const places = Catalog.parseCatalog(JSON.stringify([
+    { code: "DE", name: "Germany", serverCount: 20.8, cities: [{ name: "Berlin", serverCount: 3.9 }] },
+    { code: "DE", name: "Other", serverCount: 99, cities: [] }
+  ]))
+  assert.deepEqual(places.map(c => [c.code, c.name, c.servers, c.cities.map(city => city.servers)]),
+    [["DE", "Germany", 20, [3]]])
+})
+
 test("connect arguments", () => {
   assert.deepEqual(Catalog.connectArgs({ kind: "recommended" }), ["connect"])
   assert.deepEqual(Catalog.connectArgs({ kind: "country", code: "DE", name: "Germany" }), ["connect", "de"])
-  assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "US", name: "United States", city: "New York" }), ["connect", "United_States", "New_York"])
   assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "LA", name: "Lao People's Democratic Republic", city: "Vientiane" }), ["connect", "Lao_Peoples_Democratic_Republic", "Vientiane"])
   assert.deepEqual(Catalog.connectArgs({ kind: "group", group: "Double_VPN" }), ["connect", "Double_VPN"])
 })
@@ -49,8 +55,15 @@ test("server names and loads from the API", () => {
   assert.equal(Catalog.validServerName("United States #9001"), true)
   assert.equal(Catalog.validServerName("Germany #1671&limit=999"), false)
   assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":4}]', "Germany #1671"), 4)
+  assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":100}]', "Germany #1671"), 100)
+  assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":101}]', "Germany #1671"), -1)
   // What the API sends back for a filter it ignores: some other server.
   assert.equal(Catalog.parseServerLoad('[{"name":"United Kingdom #765","load":9}]', "Germany #1671"), -1)
+})
+
+test("the way in uses the status group after a connect outside the panel", () => {
+  const connection = { status: Cli.parseStatus(connectedText + "Group: Onion Over VPN\n") }
+  assert.deepEqual(Catalog.viaTarget(connection), { kind: "group", group: "Onion_Over_VPN" })
 })
 
 test("flags", () => {

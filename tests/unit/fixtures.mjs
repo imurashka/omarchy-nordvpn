@@ -18,6 +18,8 @@ Transfer: 1.25 MiB received, 312.40 KiB sent
 Uptime: 1 hour 5 minutes 3 seconds
 `
 
+export const markup = '<b>x</b> <img src=x> &lt; ${x}'
+
 export const catalog = Catalog.parseCatalog(JSON.stringify([
   { name: "Germany", code: "DE", serverCount: 600, cities: [
     { name: "Frankfurt", serverCount: 300 }, { name: "Berlin", serverCount: 200 }, { name: "Hamburg", serverCount: 100 }] },
