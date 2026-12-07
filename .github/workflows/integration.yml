@@ -25,9 +25,15 @@ jobs:
       - uses: actions/checkout@v7
       - name: Omarchy's shell, quickshell and QtTest
         run: tools/ci/arch-setup.sh
+      - name: Lint
+        run: tools/ci/lint.sh
       - name: Unit tests and JS coverage
+        if: ${{ !cancelled() }}
+        shell: bash
         run: node --test --experimental-test-coverage --test-coverage-include='plugin/*.js' --test-reporter=tap tests/ | tee unit.tap
       - name: Integration cases
+        if: ${{ !cancelled() }}
+        shell: bash
         run: tests/integration/run.sh 2>&1 | tee integration.txt
       - name: Badges
         if: ${{ !cancelled() }}
