@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper، برای شبکه‌هایی که VPN را مسدود می‌کنند",
 
   "account.title": "حساب",
-  "account.subscription": "اشتراک: %1",
+  "account.subscription": "طرح: %1",
   "account.unknown": "اشتراک نامشخص",
   "account.signOut": "خروج",
   "account.signOutConfirm": "از NordVPN روی این رایانه خارج می‌شوید؟",

@@ -21,7 +21,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | SET | [settings.js](integration/settings.js) | The Settings tab: switches, protocol, account |
 | DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
-| L10N | [language.js](integration/language.js) | Languages, plural forms, digits, right-to-left |
+| L10N | [language.js](integration/language.js) | Languages, plural forms, digits, right-to-left, layout and text fit |
 
 An entry in a case file is one of:
 
@@ -41,9 +41,11 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 
 Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh); `not-installed` is the option `installed: false`.
 
+The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs in five connection states. It also checks the pause lengths and the last Settings rows with a long plan description.
+
 ## The sandbox
 
-`tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, and the server catalog [tools/look-panel/countries.json](../tools/look-panel/countries.json), a saved answer of the NordVPN API; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in six sandboxes at once (`CASES_JOBS`); a full run takes under two minutes.
+`tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, and the server catalog [tools/look-panel/countries.json](../tools/look-panel/countries.json), a saved answer of the NordVPN API; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in six sandboxes at once (`CASES_JOBS`). A full run with all 50 languages takes about two and a half minutes on the maintainer's machine.
 
 ## CI and the badges
 

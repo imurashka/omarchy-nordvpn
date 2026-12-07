@@ -77,7 +77,7 @@
   "setting.lan-discovery": "LAN felderítés",
   "setting.lan-discovery.help": "Az otthoni eszközök elérése",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Csalás, adathalászat és a legtöbb reklám blokkolása",
+  "setting.protection.help": "Csalás, adathalászat és a legtöbb reklám ellen",
   "setting.post-quantum": "Posztkvantum titkosítás",
   "setting.post-quantum.help": "Csak NordLynx, dedikált IP és Meshnet nélkül",
   "setting.notify": "Értesítések",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, ha a hálózat tiltja a VPN-t",
 
   "account.title": "Fiók",
-  "account.subscription": "Előfizetés: %1",
+  "account.subscription": "Csomag: %1",
   "account.unknown": "Ismeretlen előfizetés",
   "account.signOut": "Kijelentkezés",
   "account.signOutConfirm": "Kijelentkezel a NordVPN-ből ezen a gépen?",

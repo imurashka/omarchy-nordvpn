@@ -174,21 +174,21 @@ var cases = [
   // Account
   { id: "SET-40", state: "off", title: "Account row: the subscription, Sign out, no email", run: function(t) {
     open(t); show(t, 8)
-    t.check(t.shows("Subscription: Active until Aug 14, 2027") && t.button("Sign out"), "account row")
+    t.check(t.shows("Plan: Active until Aug 14, 2027") && t.button("Sign out"), "account row")
     t.check(!t.texts().some(function(s) { return s.indexOf("@") !== -1 }), "an email shows")
   } },
   { id: "SET-41", state: "off", vars: ["SUBSCRIPTION="], title: "No subscription line", run: function(t) {
     open(t); t.check(t.shows("Subscription unknown"), "text")
   } },
   { id: "SET-42", state: "off", vars: ["SUBSCRIPTION=Inactive"], title: "An expired subscription", run: function(t) {
-    open(t); show(t, 8); t.check(t.shows("Subscription: Inactive"), "text " + t.vpn.subscription)
+    open(t); show(t, 8); t.check(t.shows("Plan: Inactive"), "text " + t.vpn.subscription)
   } },
   { id: "SET-43", state: "off", title: "Sign out asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, 8); t.click(t.button("Sign out"))
     t.check(t.panel.confirmingSignOut && C.notCalled(t, "terminal"), "no dialog, or it ran")
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
-    open(t); t.check(t.shows("Subscription: Active %1 until %2"), "text " + t.vpn.subscription)
+    open(t); t.check(t.shows("Plan: Active %1 until %2"), "text " + t.vpn.subscription)
   } },
   { id: "SET-45", state: "off", title: "Settings uses the same slots and text inset as Locations", run: function(t) {
     C.setView(t, "locations")

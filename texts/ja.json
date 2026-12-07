@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper。VPN をブロックするネットワーク向け",
 
   "account.title": "アカウント",
-  "account.subscription": "サブスクリプション: %1",
+  "account.subscription": "プラン：%1",
   "account.unknown": "サブスクリプション不明",
   "account.signOut": "サインアウト",
   "account.signOutConfirm": "このコンピューターで NordVPN からサインアウトしますか？",

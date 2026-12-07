@@ -42,7 +42,7 @@
   "header.places": "Lönd og borgir",
   "tab.favorites": "Eftirlæti",
 
-  "tab.locations": "Staðsetningar",
+  "tab.locations": "Staðir",
   "tab.specialty": "Sérþjónar",
   "tab.settings": "Stillingar",
 
@@ -81,7 +81,7 @@
   "setting.post-quantum": "Skammtaþolin dulkóðun",
   "setting.post-quantum.help": "Bara NordLynx, án sértækrar IP-tölu og Meshnet",
   "setting.notify": "Tilkynningar",
-  "setting.notify.help": "Eigin skilaboð NordVPN við tengingu og aftengingu",
+  "setting.notify.help": "Skilaboð NordVPN við tengingu og aftengingu",
   "setting.tray": "Bakkatákn",
   "setting.tray.help": "Tákn NordVPN í bakkanum, við hlið þessa",
   "setting.protocol": "Samskiptaregla",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, fyrir net sem loka á VPN",
 
   "account.title": "Reikningur",
-  "account.subscription": "Áskrift: %1",
+  "account.subscription": "Pakki: %1",
   "account.unknown": "Áskrift óþekkt",
   "account.signOut": "Skrá út",
   "account.signOutConfirm": "Skrá út af NordVPN á þessari tölvu?",

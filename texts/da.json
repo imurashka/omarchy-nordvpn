@@ -43,8 +43,8 @@
   "tab.favorites": "Favoritter",
 
   "tab.locations": "Steder",
-  "tab.specialty": "Specialservere",
-  "tab.settings": "Indstillinger",
+  "tab.specialty": "Særlige",
+  "tab.settings": "Opsætning",
 
   "search.placeholder": "Søg steder og servere",
   "search.none": "Intet sted eller server med det navn",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, til netværk der blokerer VPN",
 
   "account.title": "Konto",
-  "account.subscription": "Abonnement: %1",
+  "account.subscription": "Plan: %1",
   "account.unknown": "Ukendt abonnement",
   "account.signOut": "Log ud",
   "account.signOutConfirm": "Log ud af NordVPN på denne computer?",

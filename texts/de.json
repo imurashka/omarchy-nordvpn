@@ -44,7 +44,7 @@
 
   "tab.locations": "Standorte",
   "tab.specialty": "Spezial",
-  "tab.settings": "Einstellungen",
+  "tab.settings": "Optionen",
 
   "search.placeholder": "Orte und Server suchen",
   "search.none": "Kein Ort und kein Server mit diesem Namen",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, für Netze, die VPNs sperren",
 
   "account.title": "Konto",
-  "account.subscription": "Abo: %1",
+  "account.subscription": "Tarif: %1",
   "account.unknown": "Abo unbekannt",
   "account.signOut": "Abmelden",
   "account.signOutConfirm": "Auf diesem Computer von NordVPN abmelden?",

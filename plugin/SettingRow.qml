@@ -84,9 +84,6 @@ CursorSurface {
           color: panel.dim
           font.family: panel.fontFamily
           font.pixelSize: Style.font.caption
-          // Keep long translated descriptions and subscriptions on one line.
-          fontSizeMode: Text.HorizontalFit
-          minimumPixelSize: Math.max(1, Style.font.caption - Style.space(2))
           clip: true
         }
       }

@@ -272,7 +272,7 @@ ShellRoot {
   function runAll() {
     var language = env("CASES_LANGUAGE", "en")
     var only = env("CASES_ONLY", "").split(/[ ,]+/).filter(function(s) { return s !== "" })
-    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Language.cases)
+    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Language.cases, Language.layoutCase(language))
     var list = all.filter(function(c) {
       // A bar case is done by hand (run.sh --bar lists them).
       if (!c.run) return false

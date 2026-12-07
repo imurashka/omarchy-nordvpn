@@ -44,7 +44,7 @@
 
   "tab.locations": "Ubicaciones",
   "tab.specialty": "Especiales",
-  "tab.settings": "Configuración",
+  "tab.settings": "Ajustes",
 
   "search.placeholder": "Buscar lugares y servidores",
   "search.none": "No hay lugar ni servidor con ese nombre",
@@ -77,7 +77,7 @@
   "setting.lan-discovery": "Detección de LAN",
   "setting.lan-discovery.help": "Accede a tus dispositivos en casa",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Bloquea estafas, phishing y la mayoría de anuncios",
+  "setting.protection.help": "Frena estafas, phishing y la mayoría de anuncios",
   "setting.post-quantum": "Cifrado poscuántico",
   "setting.post-quantum.help": "Solo NordLynx, salvo con IP dedicada o Meshnet",
   "setting.notify": "Notificaciones",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, para redes que bloquean VPN",
 
   "account.title": "Cuenta",
-  "account.subscription": "Suscripción: %1",
+  "account.subscription": "Plan: %1",
   "account.unknown": "Suscripción desconocida",
   "account.signOut": "Cerrar sesión",
   "account.signOutConfirm": "¿Cerrar sesión de NordVPN en esta computadora?",

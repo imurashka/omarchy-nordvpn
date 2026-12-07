@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, võrkudele, mis blokeerivad VPN-e",
 
   "account.title": "Konto",
-  "account.subscription": "Tellimus: %1",
+  "account.subscription": "Pakett: %1",
   "account.unknown": "Tellimus teadmata",
   "account.signOut": "Logi välja",
   "account.signOutConfirm": "Kas logida selles arvutis NordVPN-ist välja?",

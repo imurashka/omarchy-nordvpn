@@ -79,7 +79,7 @@
   "setting.protection": "Threat Protection",
   "setting.protection.help": "Blokiraj prevare, ribarjenje in večino oglasov",
   "setting.post-quantum": "Postkvantno šifriranje",
-  "setting.post-quantum.help": "Samo NordLynx; ne deluje z namenskim IP in Meshnet",
+  "setting.post-quantum.help": "Samo NordLynx; brez namenskega IP in Meshnet",
   "setting.notify": "Obvestila",
   "setting.notify.help": "Sporočila NordVPN ob povezavi in prekinitvi",
   "setting.tray": "Ikona v pladnju",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, za omrežja, ki blokirajo VPN",
 
   "account.title": "Račun",
-  "account.subscription": "Naročnina: %1",
+  "account.subscription": "Paket: %1",
   "account.unknown": "Naročnina neznana",
   "account.signOut": "Odjava",
   "account.signOutConfirm": "Odjaviti se iz NordVPN na tem računalniku?",

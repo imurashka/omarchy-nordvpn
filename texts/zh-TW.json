@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper，用於封鎖 VPN 的網路",
 
   "account.title": "帳號",
-  "account.subscription": "訂閱：%1",
+  "account.subscription": "方案：%1",
   "account.unknown": "訂閱狀態不明",
   "account.signOut": "登出",
   "account.signOutConfirm": "要在這台電腦上登出 NordVPN 嗎？",

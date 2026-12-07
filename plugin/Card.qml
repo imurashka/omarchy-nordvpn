@@ -63,7 +63,6 @@ BorderSurface {
         font.family: panel.fontFamily
         font.pixelSize: Style.font.body
         font.bold: true
-        elide: Text.ElideRight
       }
       Text {
         Layout.fillWidth: true

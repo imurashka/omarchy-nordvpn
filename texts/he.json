@@ -43,7 +43,7 @@
   "tab.favorites": "מועדפים",
 
   "tab.locations": "מיקומים",
-  "tab.specialty": "שרתים מיוחדים",
+  "tab.specialty": "מיוחדים",
   "tab.settings": "הגדרות",
 
   "search.placeholder": "חיפוש מקומות ושרתים",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, לרשתות שחוסמות VPN",
 
   "account.title": "חשבון",
-  "account.subscription": "מנוי: %1",
+  "account.subscription": "מסלול: %1",
   "account.unknown": "המנוי אינו ידוע",
   "account.signOut": "התנתקות מהחשבון",
   "account.signOutConfirm": "להתנתק מ-NordVPN במחשב הזה?",

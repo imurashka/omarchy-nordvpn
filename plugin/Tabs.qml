@@ -52,6 +52,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: tab.modelData.label
+            objectName: "tabLabel"
             color: panel.foreground
             font.family: panel.fontFamily
             font.pixelSize: Style.font.bodySmall

@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, VPN을 차단하는 네트워크용",
 
   "account.title": "계정",
-  "account.subscription": "구독: %1",
+  "account.subscription": "요금제: %1",
   "account.unknown": "구독 정보 알 수 없음",
   "account.signOut": "로그아웃",
   "account.signOutConfirm": "이 컴퓨터에서 NordVPN에서 로그아웃할까요?",

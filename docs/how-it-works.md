@@ -46,12 +46,12 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **`Fastest server` is a place like any other**: a way in where NordVPN picks the country. Connected through it (Quick connect, the row, or Reconnect after them), the head reads `Fastest server › 🇵🇱 Warsaw, Poland · #318`, the tooltip `NordVPN: Fastest server › Warsaw, Poland`, its row is current and a click on it disconnects; Poland's row is not current, so a click there pins the connection to Poland. A group the client names no `Group` line for reads the same way (`Onion Over VPN › …`); Double VPN keeps its two flags. The panel remembers the way in of its own connect while the server stays the one that connect landed on; once the server changes without the panel (a connect from a terminal), it shows the place `nordvpn status` names. Reconnect through it asks NordVPN again, so it may land in another country.
 - **The Favorites tab starts with `Fastest server`**, as Locations does, so it is one key away on the tab the panel opens on, and the tab is never empty.
 - **The tab area** has six 40 px rows and five 4 px gaps, for 260 logical px. The gap between blocks is 6 logical px.
-- **Panel height** in English is 715 logical px, or 894 px at 1.25 scale. It was 718 logical px, or 898 px at 1.25 scale.
-- **Arabic, Persian and Urdu** have 42 px rows and a 272 px tab area. In Arabic and Urdu the panel went from 740 to 750 logical px (925 to 938 px at 1.25). In Persian it went from 745 to 755 logical px (931 to 944 px at 1.25).
+- **Panel height** is 715 logical px with English font metrics, or 894 px at 1.25 scale.
+- **Taller fonts** give Bengali, Hindi and Uzbek 717 px, Hebrew 719 px, Chinese (both), Japanese and Korean 722 px, Thai 726 px, Arabic and Urdu 750 px, and Persian 755 px.
 - The panel may grow by at most about one button's height over 718 px. On a small screen (MacBook size), that is all the room below it. More room comes from re-layout.
 - **List headers** take one row slot with their text at the bottom. The first Specialty group lines up with Fastest server on Favorites and Locations. The panel head names the protocol.
 - **Settings** starts with six whole rows. Each row uses the same height, gap, glyph column and cursor fill as Locations. Protocol and Account each use one slot when the text and controls fit side by side, or two slots when the controls need their own line.
-- **One line** for row titles and descriptions, list headers and key hints. Shorten the words to fit, as with Dedicated IP and LAN discovery. Settings descriptions can use a slightly smaller font when they need more room.
+- **One line** for list headers, row titles and descriptions, tab labels, button labels, stat labels and key hints. Shorten translations to fit at the normal font size. The head can shorten a long server or place name with an ellipsis.
 - **Key hints** use arrows and the same key names on each tab, with dots between the hints. Each key and its label are isolated as a pair so they stay together in right-to-left languages. Each tab shows keys that work there. The chevron shows that a country can open.
 
 ## Files

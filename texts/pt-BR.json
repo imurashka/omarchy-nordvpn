@@ -44,7 +44,7 @@
 
   "tab.locations": "Locais",
   "tab.specialty": "Especiais",
-  "tab.settings": "Configurações",
+  "tab.settings": "Ajustes",
 
   "search.placeholder": "Buscar locais e servidores",
   "search.none": "Nenhum local ou servidor com esse nome",
@@ -73,11 +73,11 @@
   "setting.autoconnect": "Conexão automática",
   "setting.autoconnect.to": "Ao iniciar, a %1",
   "setting.autoconnect.fastest": "Ao iniciar, ao servidor mais rápido",
-  "setting.autoconnect.off": "Desligado · ao ligar, escolhe %1",
+  "setting.autoconnect.off": "Desligado · ao ligar, usa %1",
   "setting.lan-discovery": "Descoberta na LAN",
   "setting.lan-discovery.help": "Acesse dispositivos de casa",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Bloqueia golpes, phishing e a maioria dos anúncios",
+  "setting.protection.help": "Barra golpes, phishing e a maioria dos anúncios",
   "setting.post-quantum": "Criptografia pós-quântica",
   "setting.post-quantum.help": "Só NordLynx; desligada com IP dedicado e Meshnet",
   "setting.notify": "Notificações",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, para redes que bloqueiam VPNs",
 
   "account.title": "Conta",
-  "account.subscription": "Assinatura: %1",
+  "account.subscription": "Plano: %1",
   "account.unknown": "Assinatura desconhecida",
   "account.signOut": "Sair",
   "account.signOutConfirm": "Sair da NordVPN neste computador?",

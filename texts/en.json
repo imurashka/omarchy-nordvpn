@@ -93,7 +93,7 @@
   "protocol.whisper": "NordWhisper, for networks that block VPNs",
 
   "account.title": "Account",
-  "account.subscription": "Subscription: %1",
+  "account.subscription": "Plan: %1",
   "account.unknown": "Subscription unknown",
   "account.signOut": "Sign out",
   "account.signOutConfirm": "Sign out of NordVPN on this computer?",

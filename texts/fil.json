@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, para sa mga network na nagba-block ng VPN",
 
   "account.title": "Account",
-  "account.subscription": "Subscription: %1",
+  "account.subscription": "Plano: %1",
   "account.unknown": "Hindi alam ang subscription",
   "account.signOut": "Mag-sign out",
   "account.signOutConfirm": "Mag-sign out sa NordVPN sa computer na ito?",

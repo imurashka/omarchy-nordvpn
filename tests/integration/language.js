@@ -7,78 +7,105 @@
 var STATES = [["connected", {}], ["double", {}], ["off", {}], ["connecting", {}], ["paused", {}], ["blocked", {}], ["signed-out", {}], ["daemon-down", {}], ["no-access", {}], ["off", { installed: false }]]
 var VIEWS = ["favorites", "locations", "specialty", "settings"]
 var LAYOUT_STATES = ["connected", "off", "paused", "double", "connecting"]
-var ONE_LINE = ["rowTitle", "rowDescription", "rowHeader", "settingDescription", "keyHints"]
+var HEIGHT_BLOCKS = ["HeroBar", "MapCard", "MainAction", "StatsCard", "SearchBox", "Tabs"]
 
-function inEachLayout(t, check) {
-  LAYOUT_STATES.forEach(function(state, index) {
-    if (index > 0) t.start(state)
-    VIEWS.forEach(function(view) {
-      C.setView(t, view)
-      check(state + "/" + view, view)
-    })
+function heights(t) {
+  var sizes = {}
+  HEIGHT_BLOCKS.forEach(function(name) {
+    sizes[name] = t.find(function(item) { return String(item).startsWith(name) }).height
   })
-}
-
-function panelHeight(t) {
-  return t.find(function(i) { return i.objectName === "lookPanelCard" }).height
-}
-
-function oneHeight(t) {
-  var blocks = ["HeroBar", "MapCard", "MainAction", "StatsCard"]
-  function heights() {
-    return [panelHeight(t)].concat(blocks.map(function(name) {
-      return t.find(function(item) { return String(item).startsWith(name) }).height
-    }))
-  }
-  var expected = heights()
-  t.check(expected.every(function(height) { return height > 0 }), "panel and block heights")
-  inEachLayout(t, function(label) { t.eq(heights(), expected, label + ": panel and block heights") })
+  sizes.list = t.panel.metrics.tabHeight
+  sizes.hints = t.find(function(item) { return item.objectName === "keyHints" }).height
+  sizes.panel = t.find(function(item) { return item.objectName === "lookPanelCard" }).height
+  return sizes
 }
 
 function visibleText(item) {
-  if (item.lineCount === undefined || !item.text || !item.visible || item.width <= 0 || item.height <= 0) return false
+  if (item.lineCount === undefined || !item.text || !item.visible) return false
   for (var parent = item; parent; parent = parent.parent) {
     if (parent.opacity === 0) return false
     if (parent === item || !parent.clip) continue
     var p = item.mapToItem(parent, 0, 0)
-    if (p.y >= parent.height || p.y + item.height <= 0 || p.x >= parent.width || p.x + item.width <= 0) return false
+    if (p.y >= parent.height || p.y + Math.max(1, item.height) <= 0 || p.x >= parent.width || p.x + Math.max(1, item.width) <= 0) return false
   }
   return true
 }
 
-function textFits(t) {
+function textProblems(t) {
   var bad = []
-  inEachLayout(t, function(label) {
-    var texts = t.findAll(visibleText)
-    t.check(texts.some(function(i) { return i.objectName === "keyHints" }), label + ": no hints")
-    texts.forEach(function(i) {
-      var oneLine = ONE_LINE.indexOf(i.objectName) !== -1
-      if (i.truncated || (oneLine && (i.lineCount !== 1 || i.contentWidth > i.width + 0.01 || i.contentHeight > i.height + 0.01)))
-        bad.push(label + ": " + i.text + " (" + i.lineCount + " lines, " + i.contentWidth + " of " + i.width + " px)")
-    })
+  var texts = t.findAll(visibleText)
+  t.check(texts.some(function(i) { return i.objectName === "keyHints" }), "L10N-14: no key hints")
+  texts.forEach(function(i) {
+    // Buttons from the shell kit can shrink before setting truncated.
+    // Key hints and row labels can overflow with truncated still false.
+    var width = Math.max(i.implicitWidth, i.contentWidth)
+    var room = i.width
+    if (i.objectName === "tabLabel") {
+      // The label has its natural width. The tab must also fit its icon and gap.
+      room = Math.min(room, i.parent.parent.width - (i.parent.width - i.width))
+    }
+    if (i.truncated || i.lineCount !== 1 || width > room + 0.01 || i.contentHeight > i.height + 0.01)
+      bad.push(i.objectName + " " + JSON.stringify(i.text) + " (" + i.lineCount + " lines, " + width + " of " + room + " px, height " + i.contentHeight + " of " + i.height + ")")
   })
-  t.eq(bad, [], "text that does not fit")
+  return bad
 }
 
-function firstViewFits(t) {
-  inEachLayout(t, function(label, view) {
-    var p = t.panel
-    var list = view === "settings" ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
-    var count = view === "settings" ? p.settingIds.length : list.count
-    var slots = p.metrics.slots
-    t.eq(list.height, p.metrics.tabHeight, label + ": list height")
-    var lastBottom = 0
-    for (var n = 0; n < count; n++) {
-      var item = view === "settings" ? list.rowAt(n) : list.itemAtIndex(n)
-      if (!item) break
-      var y = item.mapToItem(list, 0, 0).y
-      if (y >= list.height - 0.01) break
-      t.check(y >= -0.01 && y + item.height <= list.height + 0.01, label + ": item " + n + " is cut")
-      lastBottom = y + item.height
+function firstViewFits(t, view, label) {
+  var p = t.panel
+  var list = view === "settings" ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
+  var count = view === "settings" ? p.settingIds.length : list.count
+  var slots = p.metrics.slots
+  t.eq(list.height, p.metrics.tabHeight, label + ": list height")
+  var lastBottom = 0
+  for (var n = 0; n < count; n++) {
+    var item = view === "settings" ? list.rowAt(n) : list.itemAtIndex(n)
+    if (!item) break
+    var y = item.mapToItem(list, 0, 0).y
+    if (y >= list.height - 0.01) break
+    t.check(y >= -0.01 && y + item.height <= list.height + 0.01, label + ": item " + n + " is cut")
+    lastBottom = y + item.height
+  }
+  t.check(n === Math.min(count, slots), label + ": " + n + " whole items")
+  if (count >= slots) t.check(Math.abs(lastBottom - list.height) < 0.01, label + ": last item does not reach the bottom")
+}
+
+function layoutCase(language) {
+  return { id: "L10N-13-" + language, language: language, state: "connected",
+    vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon"],
+    title: "One panel height, text fits and first rows are whole on every tab and in every connection state",
+    run: function(t) {
+      var expected = heights(t)
+      t.log(language + " heights " + JSON.stringify(expected))
+      t.check(Object.keys(expected).every(function(name) { return expected[name] > 0 }), "L10N-13: panel and block heights")
+      var bad = {}
+      function checkText(label) {
+        textProblems(t).forEach(function(problem) {
+          if (!(problem in bad)) bad[problem] = label
+        })
+      }
+      LAYOUT_STATES.forEach(function(state, index) {
+        if (index > 0) t.start(state)
+        VIEWS.forEach(function(view) {
+          C.setView(t, view)
+          var label = state + "/" + view
+          t.eq(heights(t), expected, "L10N-13 " + label)
+          checkText(label)
+          firstViewFits(t, view, "L10N-15 " + label)
+        })
+        if (state === "connected") {
+          var list = t.panel.settingsFlick
+          list.contentY = list.contentHeight - list.height
+          t.wait(40)
+          checkText("connected/settings scrolled")
+          t.panel.pauseOpen = true
+          t.wait(40)
+          t.eq(heights(t), expected, "L10N-13 pause lengths")
+          checkText("pause lengths")
+        }
+      })
+      t.eq(Object.keys(bad).map(function(problem) { return bad[problem] + ": " + problem }), [], "L10N-14: text that does not fit")
     }
-    t.check(n === Math.min(count, slots), label + ": " + n + " whole items")
-    if (count >= slots) t.check(Math.abs(lastBottom - list.height) < 0.01, label + ": last item does not reach the bottom")
-  })
+  }
 }
 
 // Every state, every tab: no string key shows in place of a text.
@@ -155,15 +182,4 @@ var cases = [
   { id: "L10N-09-zh", language: "zh-CN", state: "off", title: "zh-CN hints fit one line", run: hintsFit },
   { id: "L10N-09-ko", language: "ko", state: "off", title: "ko hints fit one line", run: hintsFit },
   { id: "L10N-09-ja", language: "ja", state: "off", title: "ja hints fit one line", run: hintsFit },
-  { id: "L10N-13", state: "connected", title: "English: one panel height on every tab and in every state", run: oneHeight },
-  { id: "L10N-13-ar", language: "ar", state: "connected", title: "Arabic: one panel height on every tab and in every state", run: oneHeight },
-  { id: "L10N-13-fa", language: "fa", state: "connected", title: "Persian: one panel height on every tab and in every state", run: oneHeight },
-  { id: "L10N-13-ur", language: "ur", state: "connected", title: "Urdu: one panel height on every tab and in every state", run: oneHeight },
-  { id: "L10N-14", state: "connected", title: "English: visible text fits and labels stay on one line", run: textFits },
-  { id: "L10N-14-de", language: "de", state: "connected", title: "German: visible text fits and labels stay on one line", run: textFits },
-  { id: "L10N-14-fr", language: "fr", state: "connected", title: "French: visible text fits and labels stay on one line", run: textFits },
-  { id: "L10N-14-lt", language: "lt", state: "connected", title: "Lithuanian: visible text fits and labels stay on one line", run: textFits },
-  { id: "L10N-14-ar", language: "ar", state: "connected", title: "Arabic: visible text fits and labels stay on one line", run: textFits },
-  { id: "L10N-15", state: "connected", title: "English: the first view of each tab has whole items", run: firstViewFits },
-  { id: "L10N-15-ar", language: "ar", state: "connected", title: "Arabic: the first view of each tab has whole items", run: firstViewFits },
 ]

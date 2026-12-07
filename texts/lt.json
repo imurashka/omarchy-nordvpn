@@ -81,7 +81,7 @@
   "setting.post-quantum": "Postkvantinis šifravimas",
   "setting.post-quantum.help": "Tik NordLynx; neveikia su atskiru IP ir Meshnet",
   "setting.notify": "Pranešimai",
-  "setting.notify.help": "Paties NordVPN pranešimai prisijungus ir atsijungus",
+  "setting.notify.help": "NordVPN pranešimai prisijungus ir atsijungus",
   "setting.tray": "Piktograma dėkle",
   "setting.tray.help": "NordVPN piktograma dėkle, šalia šios",
   "setting.protocol": "Protokolas",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, tinklams, kurie blokuoja VPN",
 
   "account.title": "Paskyra",
-  "account.subscription": "Prenumerata: %1",
+  "account.subscription": "Planas: %1",
   "account.unknown": "Prenumerata nežinoma",
   "account.signOut": "Atsijungti",
   "account.signOutConfirm": "Atsijungti nuo NordVPN šiame kompiuteryje?",

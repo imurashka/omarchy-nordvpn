@@ -25,6 +25,11 @@ fi
 
 only="$*"
 jobs=${CASES_JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
+languages=$(node "$repo/tests/integration/cases.mjs" languages "$@") || exit 1
+if [[ -z $languages ]]; then
+  echo "No scripted cases match: $only" >&2
+  exit 1
+fi
 
 top=$(mktemp -d)
 trap 'rm -rf "$top"' EXIT
@@ -58,6 +63,7 @@ shard() {
     after=$(grep -oE 'CASE_START \S+' "$work/log" | tail -1 | cut -d' ' -f2)
     if [[ -z $after ]]; then
       { echo "The run in '$language' did not start:"; grep -E "ERROR|WARN" "$work/log" | tail -20; } >>"$work/notes"
+      echo "Sandbox '$language' shard $index fail: quickshell did not start" >>"$results"
       break
     fi
     echo "$after fail: quickshell crashed or hung ($(grep -E 'ERROR' "$work/log" | tail -1 | sed -E 's/^ *ERROR: //'))" >>"$results"
@@ -65,15 +71,16 @@ shard() {
 }
 
 # English carries most cases, so it is split; each other language is one shard.
-languages=$(grep -ohE 'language: "[a-zA-Z-]+"' "$repo"/tests/integration/*.js | cut -d'"' -f2 | sort -u)
 running=0
-for i in $(seq 0 $((jobs - 1))); do
-  # A background job of a script starts with SIGINT ignored, and its children
-  # inherit that: quickshell gets it back (env --default-signal in shard), so
-  # the fake can take the SIGINT with which the panel cancels a connect.
-  shard en "$i" "$jobs" &
-  running=$((running + 1))
-done
+# A background job of a script starts with SIGINT ignored, and its children
+# inherit that: quickshell gets it back (env --default-signal in shard), so
+# the fake can take the SIGINT with which the panel cancels a connect.
+if grep -qx en <<<"$languages"; then
+  for i in $(seq 0 $((jobs - 1))); do
+    shard en "$i" "$jobs" &
+    running=$((running + 1))
+  done
+fi
 for language in $languages; do
   [[ $language == en ]] && continue
   if (( running >= jobs )); then wait -n; running=$((running - 1)); fi

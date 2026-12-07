@@ -79,7 +79,7 @@
   "setting.protection": "Threat Protection",
   "setting.protection.help": "Bloķē krāpšanu, pikšķerēšanu un vairumu reklāmu",
   "setting.post-quantum": "Postkvantu šifrēšana",
-  "setting.post-quantum.help": "Tikai NordLynx; izslēgta ar veltīto IP un Meshnet",
+  "setting.post-quantum.help": "Tikai NordLynx; bez veltītā IP un Meshnet",
   "setting.notify": "Paziņojumi",
   "setting.notify.help": "NordVPN ziņas par savienošanu un atvienošanu",
   "setting.tray": "Ikona teknē",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, tīkliem, kas bloķē VPN",
 
   "account.title": "Konts",
-  "account.subscription": "Abonements: %1",
+  "account.subscription": "Plāns: %1",
   "account.unknown": "Abonements nav zināms",
   "account.signOut": "Izrakstīties",
   "account.signOutConfirm": "Izrakstīties no NordVPN šajā datorā?",
