@@ -2,85 +2,142 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load } from "./load.mjs"
-import { connectedText } from "./fixtures.mjs"
+import { connectedText, markup } from "./fixtures.mjs"
 
 const Cli = load("Cli.js")
 
 test("parses a connected status", () => {
-  const s = Cli.parseStatus(connectedText)
-  assert.equal(s.state, "connected")
-  assert.equal(s.country, "Germany")
-  assert.equal(s.city, "Frankfurt")
-  assert.equal(s.received, "1.25 MiB")
-  assert.equal(s.sent, "312.40 KiB")
-  assert.equal(s.uptime, 3903)
-  assert.equal(s.pauseLeft, -1)
+  assert.deepEqual(Cli.parseStatus(connectedText), {
+    known: true, state: "connected", server: "Germany #1234", ip: "185.130.184.20",
+    country: "Germany", city: "Frankfurt", group: "", received: "1.25 MiB", sent: "312.40 KiB",
+    uptime: 3903, pauseLeft: -1
+  })
+  const double = Cli.parseStatus(`Status: Connected
+Server: United Kingdom - Netherlands #10
+Hostname: uk-nl10.nordvpn.com
+IP: 109.70.150.97
+Country: Netherlands
+City: Amsterdam
+Group: Double VPN
+Protocol: NordLynx
+Post-quantum VPN: Disabled
+Transfer: 1.81 GiB received, 3.26 GiB sent
+Uptime: 12 minutes 3 seconds
+`)
+  assert.equal(double.group, "Double VPN")
+  assert.equal(double.server, "United Kingdom - Netherlands #10")
 })
 
-test("parses disconnected and paused status", () => {
-  assert.equal(Cli.parseStatus("Status: Disconnected\n").state, "disconnected")
-  const p = Cli.parseStatus("Status: Paused\nPause time left: 04:59\n")
-  assert.equal(p.state, "paused")
-  assert.equal(p.pauseLeft, 299)
-  assert.equal(Cli.parseStatus("").known, false)
+test("parses connecting, paused and disconnected status", () => {
+  for (const [out, state, pauseLeft] of [
+    ["Status: Connecting\n", "connecting", -1],
+    ["Status: Paused\nPause time left: 04:32\n", "paused", 272],
+    ["Status: Paused\nPause time left: 01:02:03\n", "paused", 3723],
+    ["Status: Disconnected\n", "disconnected", -1]
+  ]) {
+    assert.deepEqual(Cli.parseStatus(out), {
+      known: true, state, pauseLeft, uptime: -1, server: "", ip: "", country: "", city: "",
+      group: "", received: "", sent: ""
+    })
+  }
 })
 
 test("tells why `nordvpn status` failed", () => {
   const red = s => `\u001b[31m${s}\u001b[0m\n`
-  assert.equal(Cli.statusProblem(red("We couldn't reach System Daemon.")), "daemon")
-  assert.equal(Cli.statusProblem(red("Couldn't find /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app.")
-    + red("The NordVPN background service isn't running.")), "daemon")
-  // The CLI goes on with the command that starts the service; left out, so the Marketplace baseline sees no service management.
-  assert.equal(Cli.statusProblem(red("The NordVPN background service isn't running.")), "daemon")
-  assert.equal(Cli.statusProblem(red("Permission denied. Please grant necessary permissions before using the application by executing the following commands:")), "access")
-  assert.equal(Cli.statusProblem("Couldn't access /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app."), "access")
+  for (const [out, problem] of [
+    ["We couldn't reach System Daemon.\n", "daemon"],
+    ["Permission denied. Please grant necessary permissions to access NordVPN.\n", "access"],
+    [red("Couldn't find /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app."), "daemon"],
+    [red("The NordVPN background service isn't running."), "daemon"],
+    ["Couldn't access /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app.", "access"],
+    ["You're not logged in.\n", ""],
+    ["", ""]
+  ]) {
+    assert.equal(Cli.statusProblem(out), problem, out)
+    assert.equal(Cli.parseStatus(out).known, false, out)
+  }
   assert.equal(Cli.statusProblem("Status: Disconnected\n"), "")
-  assert.equal(Cli.statusProblem(""), "")
 })
 
 test("parses settings as nordvpn 6.1.1 prints them", () => {
   const s = Cli.parseSettings(`Protocol: NordLynx
 Firewall: enabled
+Firewall Mark: 0xe1f1
+Routing: enabled
+Analytics: disabled
 Kill Switch: disabled
 Real-time protection: enabled
 Notify: enabled
-Tray: enabled
+Tray: disabled
 Auto-connect: enabled
-Auto-connect country: Germany
+IPv6: disabled
+Meshnet: disabled
+DNS: disabled
 LAN Discovery: disabled
-Post-quantum VPN: disabled
+Virtual Location: enabled
+Post-quantum VPN: enabled
+Allowlisted ports:
 `)
-  assert.equal(s.protocol, "nordlynx")
-  assert.equal(s.killSwitch, false)
-  assert.equal(s.protection, true)
-  assert.equal(s.autoConnect, true)
-  assert.equal(s.autoConnectCountry, "Germany")
+  assert.deepEqual(s, {
+    known: true, protocol: "nordlynx", killSwitch: false, protection: true, autoConnect: true,
+    autoConnectCountry: "", autoConnectCity: "", autoConnectGroup: "", lanDiscovery: false,
+    postQuantum: true, notify: true, tray: false
+  })
   assert.equal(Cli.optionOn(s, "protection"), true)
   assert.equal(Cli.optionOn(s, "killswitch"), false)
   assert.equal(Cli.optionOn(s, "constructor"), false)
   assert.equal(Cli.protocolValue("OpenVPN TCP"), "openvpn_tcp")
   assert.equal(Cli.protocolValue("OpenVPN UDP"), "openvpn_udp")
   assert.equal(Cli.protocolValue("NordWhisper"), "nordwhisper")
+  assert.equal(Cli.parseSettings("We couldn't reach System Daemon.\n").known, false)
 })
 
-test("account: logged out, logged in, and never the email", () => {
-  assert.equal(Cli.parseAccount("You're not logged in.\n", 1).loggedIn, false)
-  const a = Cli.parseAccount("Account information\nEmail address: someone@example.com\nSubscription: Active until Aug 14, 2027\n", 0)
-  assert.equal(a.loggedIn, true)
-  assert.equal(a.subscription, "Active until Aug 14, 2027")
-  assert.equal(JSON.stringify(a).includes("@"), false)
+test("settings keep older protection and auto-connect target lines", () => {
+  const s = Cli.parseSettings(`Protocol: OpenVPN TCP
+Threat Protection Lite: enabled
+Auto-connect: enabled
+Auto-connect country: United States
+Auto-connect city: New York
+Auto-connect group: Standard_VPN_Servers
+`)
+  assert.deepEqual([s.protocol, s.protection, s.autoConnectCountry, s.autoConnectCity, s.autoConnectGroup],
+    ["openvpn_tcp", true, "United States", "New York", "Standard_VPN_Servers"])
 })
 
-test("lists and cleaning", () => {
+test("account: signed out, unknown, and signed in without a subscription line", () => {
+  assert.deepEqual(Cli.parseAccount("You're not logged in.\n", 1), { loggedIn: false, subscription: "" })
+  assert.deepEqual(Cli.parseAccount("We couldn't reach System Daemon.\n", 1), { loggedIn: null, subscription: "" })
+  assert.deepEqual(Cli.parseAccount("", 0), { loggedIn: null, subscription: "" })
+  assert.deepEqual(Cli.parseAccount("Account information\nEmail address: someone@example.com\n", 0),
+    { loggedIn: true, subscription: "" })
+  assert.deepEqual(Cli.parseAccount("Account information\nVPN Service: Active\n", 0),
+    { loggedIn: true, subscription: "Active" })
+})
+
+test("parses lists of countries, cities and groups", () => {
+  assert.deepEqual(Cli.parseList("Germany\nLao_Peoples_Democratic_Republic\nNetherlands\nPoland\nSweden\nUnited_Kingdom\nUnited_States\n"),
+    ["Germany", "Lao_Peoples_Democratic_Republic", "Netherlands", "Poland", "Sweden", "United_Kingdom", "United_States"])
+  assert.deepEqual(Cli.parseList("Chicago\nNew_York\nSeattle\n"), ["Chicago", "New_York", "Seattle"])
+  assert.deepEqual(Cli.parseList("Dedicated_IP\nDouble_VPN\nOnion_Over_VPN\nStandard_VPN_Servers\nDedicated_Server\n"),
+    ["Dedicated_IP", "Double_VPN", "Onion_Over_VPN", "Standard_VPN_Servers", "Dedicated_Server"])
+  assert.deepEqual(Cli.parseList("Obfuscated\nStandard_VPN_Servers\nDedicated_Server\n"),
+    ["Obfuscated", "Standard_VPN_Servers", "Dedicated_Server"])
+  assert.deepEqual(Cli.parseList("Something went wrong.\n"), [])
+  assert.deepEqual(Cli.parseList("Double_VPN,\tDouble_VPN\r\n" + markup), ["Double_VPN"])
+})
+
+test("clean removes terminal codes and control characters", () => {
   assert.equal(Cli.clean("\u001b[33mWarning\u001b[0m\u0007 text"), "Warning  text")
-  assert.deepEqual(Cli.parseList("Dedicated_IP\nDouble_VPN\n<script>\nP2P\n"), ["Dedicated_IP", "Double_VPN", "P2P"])
 })
 
 test("polls every second while open, faster while busy, else as set", () => {
   assert.equal(Cli.pollInterval(true, true, 60), 1000)
+  assert.equal(Cli.pollInterval(true, false, 60), 1000)
   assert.equal(Cli.pollInterval(false, true, 60), 1500)
   assert.equal(Cli.pollInterval(false, false, 60), 60000)
+  assert.equal(Cli.pollInterval(false, false, "30"), 30000)
   assert.equal(Cli.pollInterval(false, false, undefined), 10000)
+  assert.equal(Cli.pollInterval(false, false, null), 10000)
   assert.equal(Cli.pollInterval(false, false, "abc"), 10000)
   assert.equal(Cli.pollInterval(false, false, 1), 3000)
   assert.equal(Cli.pollInterval(false, false, 99999), 600000)
@@ -98,13 +155,53 @@ test("only known values reach `nordvpn set` and `pause`", () => {
 })
 
 test("a finished action: its error, what to read again", () => {
-  const failed = Cli.actionResult(["connect", "de"], 1, "", "\u001b[31mWhoops! Connection failed.\u001b[0m\n")
-  assert.equal(failed.error, "Whoops! Connection failed.")
-  assert.equal(failed.rereadSettings, false)
+  const failed = Cli.actionResult(["connect", "de"], 1, "The specified server does not exist.\n",
+    "\n \n\u001b[31mThe specified server is not available at the moment or does not support your connection settings.\u001b[0m\nMore detail.\n")
+  assert.deepEqual(failed, {
+    error: "The specified server is not available at the moment or does not support your connection settings.",
+    rereadSettings: false, rereadGroups: false
+  })
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
   assert.deepEqual(set, { error: "", rereadSettings: true, rereadGroups: true })
   assert.equal(Cli.actionResult(["set", "tray", "on"], 0, "ok", "").rereadGroups, false)
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
   assert.equal(lan.error, "")
+})
+
+test("action errors use the CLI's first nonempty line from stdout if stderr is empty", () => {
+  for (const [args, error, rereadSettings] of [
+    [["connect"], "You're not logged in.", false],
+    [["connect", "de"], "The specified server does not exist.", false],
+    [["pause", "5m"], "You are not connected to the VPN.", false],
+    [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN TCP. Switch to NordLynx to use this encryption.", true]
+  ]) {
+    assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
+      { error, rereadSettings, rereadGroups: false })
+  }
+})
+
+test("status, settings, subscription and error text keep markup as plain strings", () => {
+  const status = Cli.parseStatus(`Status: Connected
+Server: ${markup}
+IP: ${markup}
+Country: ${markup}
+City: ${markup}
+Group: ${markup}
+Transfer: <b>x</b> received, <img src=x> sent
+`)
+  assert.deepEqual([status.server, status.ip, status.country, status.city, status.group],
+    [markup, markup, markup, markup, markup])
+  assert.deepEqual([status.received, status.sent], ["<b>x</b>", "<img src=x>"])
+  const settings = Cli.parseSettings(`Protocol: NordLynx
+Auto-connect country: ${markup}
+Auto-connect city: ${markup}
+Auto-connect group: ${markup}
+`)
+  assert.deepEqual([settings.autoConnectCountry, settings.autoConnectCity, settings.autoConnectGroup],
+    [markup, markup, markup])
+  assert.deepEqual(Cli.parseAccount(`Account information\nSubscription: ${markup}\n`, 0),
+    { loggedIn: true, subscription: markup })
+  assert.equal(Cli.firstLine(`\n\u001b[31m${markup}\u001b[0m\n`), markup)
+  assert.equal(Cli.actionResult(["connect"], 1, `${markup}\n`, "").error, markup)
 })

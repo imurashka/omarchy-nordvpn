@@ -2,7 +2,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load } from "./load.mjs"
-import { catalog, connectedText, tr, vpn } from "./fixtures.mjs"
+import { catalog, connectedText, markup, tr, vpn } from "./fixtures.mjs"
 
 const Rows = load("Rows.js")
 const Catalog = load("Catalog.js")
@@ -48,6 +48,13 @@ test("a search: specialty servers first, each part under a header", () => {
   assert.deepEqual(Rows.searchRows(catalog, "p2p", [], "", [], groups).map(r => r.key || r.label), ["specialty", "g:P2P"])
 })
 
+test("a country found by search can expand even when it is the only match", () => {
+  const rows = Rows.locationRows(catalog, "germany", ["t:DE:Berlin"], "DE")
+  assert.deepEqual(rows.map(row => row.key), ["c:DE", "t:DE:Berlin", "t:DE:Frankfurt", "t:DE:Hamburg"])
+  assert.deepEqual(rows.slice(1).map(row => [row.nested, row.favorite]),
+    [[true, true], [true, false], [true, false]])
+})
+
 test("favorites keep their order and skip what left the catalog", () => {
   const rows = Rows.favoriteRows(catalog, ["t:DE:Berlin", "c:ZZ", "g:Double_VPN", "c:US"])
   assert.deepEqual(rows.map(t => t.title), ["Berlin", "Double VPN", "United States"])
@@ -58,17 +65,25 @@ test("without the API, a favorite finds its country by name, not the first one",
   assert.deepEqual(Rows.favoriteRows(names, ["n:Germany"]).map(t => t.title), ["Germany"])
 })
 
-test("stepping over headers", () => {
-  const rows = Rows.locationRows(catalog, "", [], "")
-  assert.equal(Rows.firstSelectable(rows), 0)
-  assert.equal(rows[Rows.stepIndex(rows, 0, 1)].type, "country")
-  assert.equal(Rows.stepIndex(rows, 0, -1), 0)
+test("first, last and next selectable rows skip headers at both ends", () => {
+  const header = { type: "header" }
+  const rows = [header, { type: "city" }, header, header, { type: "country" }, header]
+  assert.equal(Rows.firstSelectable(rows), 1)
+  assert.equal(Rows.stepIndex(rows, 1, -1), 1)
+  assert.equal(Rows.stepIndex(rows, 1, 1), 4)
+  assert.equal(Rows.stepIndex(rows, 4, -1), 1)
+  assert.equal(Rows.stepIndex(rows, 4, 1), 4)
+  assert.equal(Rows.lastSelectable(rows), 4)
+  assert.equal(Rows.firstSelectable([header]), -1)
+  assert.equal(Rows.lastSelectable([]), -1)
 })
 
 test("favorites toggle and recents stay short", () => {
   assert.deepEqual(Rows.toggleKey(["c:DE"], "c:US"), ["c:DE", "c:US"])
   assert.deepEqual(Rows.toggleKey(["c:DE", "c:US"], "c:DE"), ["c:US"])
   assert.deepEqual(Rows.pushRecent(["a", "b", "c"], "b", 3), ["b", "a", "c"])
+  assert.deepEqual(Rows.pushRecent(["a", "b", "c"], "d", 3), ["d", "a", "b"])
+  assert.deepEqual(Rows.pushRecent(["a", "b", "c", "d", "e", "f"], "g"), ["g", "a", "b", "c", "d", "e"])
   assert.deepEqual(Rows.pushRecent(["a", "b"], "r", 3), ["a", "b"])
   const fifty = Array.from({ length: 50 }, (_, i) => "c:" + i)
   assert.deepEqual(Rows.toggleKey(fifty, "c:new"), fifty.slice(1).concat(["c:new"]))
@@ -85,6 +100,13 @@ test("the current row: the pending one while connecting, else the status", () =>
   assert.equal(Rows.isCurrent(us, vpn(connectedText)), false)
   assert.equal(Rows.isCurrent(germany, vpn("", { connecting: true, pendingKey: "c:DE" })), true)
   assert.equal(Rows.isCurrent({ type: "header" }, vpn(connectedText)), false)
+})
+
+test("after a connect to the fastest server, its row stays current", () => {
+  const rows = Rows.locationRows(catalog, "", [], "")
+  const on = vpn(connectedText, { wayInKey: "r" })
+  assert.equal(Rows.isCurrent(rows.find(row => row.key === "r"), on), true)
+  assert.equal(Rows.isCurrent(rows.find(row => row.key === "c:DE"), on), false)
 })
 
 test("a row's glyph, title and subtitle", () => {
@@ -114,4 +136,22 @@ test("rows show the local name and fall back to the query retyped on another lay
   const layouts = [["g", "e", "r"], ["п", "у", "к"]]
   assert.equal(Rows.locationRows(local, "пук", [], "", null).length, 0)
   assert.equal(Rows.locationRows(local, "пук", [], "", layouts)[0].target.code, "DE")
+})
+
+test("row titles and subtitles keep markup", () => {
+  const places = [{ code: "US", name: "United States", local: markup, servers: 4,
+    cities: [{ name: "<img src=x>", servers: 4 }] }]
+  const [country] = Rows.locationRows(places, "United", [], "")
+  assert.equal(Rows.title(country, tr), markup)
+  const [city] = Rows.locationRows(places, "<img src=x>", [], "")
+  assert.equal(Rows.title(city, tr), "<img src=x>")
+  assert.equal(Rows.subtitle(city, tr), `${markup} · servers#4|4`)
+  const group = Rows.groupRow(markup, [])
+  assert.equal(Rows.title(group, tr), markup)
+  const translated = { ...tr, tn: () => markup, t: () => markup }
+  const [quick, header] = Rows.locationRows(places, "", [], "")
+  assert.equal(Rows.title(quick, translated), markup)
+  assert.equal(Rows.subtitle(quick, translated), markup)
+  assert.equal(Rows.title(header, translated), markup)
+  assert.equal(Rows.subtitle(country, translated), markup)
 })

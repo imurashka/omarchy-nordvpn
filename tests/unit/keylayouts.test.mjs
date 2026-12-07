@@ -22,3 +22,21 @@ test("leaves what no single layout types, and bad reader output", () => {
   assert.deepEqual(KeyLayouts.retypings("ger", "junk"), [])
   assert.deepEqual(KeyLayouts.retypings("  ", usRu), [])
 })
+
+test("a character outside the basic Unicode range uses one key", () => {
+  assert.deepEqual(KeyLayouts.retypings("😀у", [["g", "e"], ["😀", "у"]]), ["ge"])
+})
+
+test("a character on two keys uses the first key", () => {
+  assert.deepEqual(KeyLayouts.retypings("aa", [["a", "a"], ["x", "y"]]), ["xx"])
+})
+
+test("a missing key on the other layout keeps the original character", () => {
+  assert.deepEqual(KeyLayouts.retypings("ger", [["g", "e", "r"], ["п", "", "к"]]), ["пeк"])
+})
+
+test("retyped queries are unique and follow the layout order", () => {
+  assert.deepEqual(KeyLayouts.retypings("ab", [
+    ["a", "b"], ["x", "y"], ["x", "z"], ["x", "y"], ["a", "b"]
+  ]), ["xy", "xz"])
+})
