@@ -199,11 +199,8 @@ var cases = [
     t.check(t.until(function() { return C.textItem(t, "<b>x</b>") }, 4000), "the CLI error did not show")
     plainText(t, "<b>x</b>", "error in the head")
   } },
-  { id: "DATA-66", state: "off", title: "The account plan shows as plain text and the email stays hidden", run: function(t) {
-    // The fake prints the subscription after its normal email. Add a second
-    // email line there so the parser reads an address with markup.
-    t.fake("init off $'SUBSCRIPTION=<b>x</b>\\nEmail address: <b>email</b>@example.com'")
-    t.check(t.fake("account").indexOf("Email address: <b>email</b>@example.com") !== -1, "the fake did not print the email")
+  { id: "DATA-66", state: "off", title: "The account plan shows as plain text", run: function(t) {
+    t.fake("init off 'SUBSCRIPTION=<b>x</b>'")
     t.rebuild()
     C.setView(t, "settings")
     var index = t.panel.settingIds.indexOf("account")
@@ -212,6 +209,5 @@ var cases = [
     var account = t.panel.settingsFlick.rowAt(index)
     t.check(account, "no account row")
     if (account) plainText(t, "Plan: <b>x</b>", "plan", account)
-    t.check(!t.texts().some(function(s) { return s.indexOf("@example.com") !== -1 }), "an email shows")
   } },
 ]

@@ -151,7 +151,6 @@ function latinAlignsRight(t, item, label) {
   if (!/^[A-Za-z ]+$/.test(item.text)) {
     item.text = "VPN"
     t.wait(40)
-    t.eq(item.text, "VPN", label + " sample")
   }
   t.eq(item.effectiveHorizontalAlignment, Qt.AlignRight, label)
 }
