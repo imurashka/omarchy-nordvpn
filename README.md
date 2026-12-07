@@ -142,7 +142,7 @@ Bugs and ideas go to [Issues](https://github.com/imurashka/omarchy-nordvpn/issue
 
 [MIT](LICENSE). An unofficial plugin; NordVPN is a trademark of Nord Security.
 
-[hero]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png
-[stats]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/stats.png
-[states]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/states.png
-[languages]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/languages.png
+[hero]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/hero.png
+[stats]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/stats.png
+[states]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/states.png
+[languages]: https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/languages.png
