@@ -6,52 +6,80 @@
 //
 // How each number is counted is in tests/README.md, "CI and the badges".
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { pathToFileURL } from "node:url"
 import { statsCard } from "./stats-card.mjs"
 
-const [unitFile, integrationFile, out] = process.argv.slice(2)
-const unit = readFileSync(unitFile, "utf8")
-const integration = readFileSync(integrationFile, "utf8")
 const repoFile = name => readFileSync(new URL(`../../${name}`, import.meta.url), "utf8")
-
 const color = share => share >= 0.95 ? "brightgreen" : share >= 0.9 ? "green" : share >= 0.75 ? "yellow" : "red"
-const badge = (name, label, message, c) => writeFileSync(`${out}/${name}.json`,
-  JSON.stringify({ schemaVersion: 1, label, message, color: c }) + "\n")
-mkdirSync(out, { recursive: true })
-
-badge("version", "version", JSON.parse(repoFile("manifest.json")).version, "blue")
-
-const tap = name => Number((unit.match(new RegExp(`^# ${name} (\\d+)$`, "m")) || [])[1] || 0)
-const unitPass = tap("pass"), unitAll = tap("tests")
 // "75 passing" when all pass, "3 of 75 failing" otherwise.
 const tests = (pass, all) => pass === all && all > 0 ? [`${all} passing`, "brightgreen"] : [`${all - pass} of ${all} failing`, "red"]
-badge("unit", "unit", ...tests(unitPass, unitAll))
 
-const counts = integration.match(/^passed (\d+), failed (\d+)/m)
-const [pass, fail] = counts ? [Number(counts[1]), Number(counts[2])] : [0, 1]
-badge("integration", "integration", ...(counts ? tests(pass, pass + fail) : ["did not run", "red"]))
+function writeBadges(unitFile, integrationFile, out) {
+  const unit = readFileSync(unitFile, "utf8")
+  const integration = readFileSync(integrationFile, "utf8")
+  const badge = (name, label, message, c) => writeFileSync(`${out}/${name}.json`,
+    JSON.stringify({ schemaVersion: 1, label, message, color: c }) + "\n")
+  mkdirSync(out, { recursive: true })
 
-const lines = Number((unit.match(/^# all files\s*\|\s*([\d.]+)/m) || [])[1] || 0)
-badge("coverage", "coverage", `${Math.round(lines)}%`, color(lines / 100))
+  badge("version", "version", JSON.parse(repoFile("manifest.json")).version, "blue")
 
-const cells = [
-  { label: "unit tests", value: unitAll },
-  { label: "integration tests", value: counts ? pass + fail : "-" },
-  { label: "code coverage", value: `${Math.round(lines)}%`, bar: lines / 100 }
-]
-const features = nordvpnFeatures(repoFile("README.md"))
-if (features) {
-  cells.push({ label: "nordvpn features", value: `${Math.round(100 * features.done / features.all)}%`, bar: features.done / features.all })
-  console.log(`NordVPN features in the plugin: ${features.done}/${features.all}`)
+  const tap = name => {
+    const match = unit.match(new RegExp(`^# ${name} (\\d+)$`, "m"))
+    return match ? Number(match[1]) : null
+  }
+  const unitPass = tap("pass"), unitAll = tap("tests")
+  badge("unit", "unit", ...tests(unitPass ?? 0, unitAll ?? 0))
+
+  const counts = integration.match(/^passed (\d+), failed (\d+)/m)
+  const [pass, fail] = counts ? [Number(counts[1]), Number(counts[2])] : [0, 1]
+  badge("integration", "integration", ...(counts ? tests(pass, pass + fail) : ["did not run", "red"]))
+
+  const coverage = unit.match(/^# all files\s*\|\s*(\d+(?:\.\d+)?)\s*\|/m)
+  const lines = coverage ? Number(coverage[1]) : null
+  const coverageText = `${Math.round(lines ?? 0)}%`
+  badge("coverage", "coverage", coverageText, color((lines ?? 0) / 100))
+
+  const { yes, partly, notYet } = nordvpnFeatures(repoFile("README.md"))
+  const all = yes + partly + notYet
+  const support = all ? (yes + partly / 2) / all : null
+
+  const cells = [
+    { label: "unit tests", value: unitAll ?? "—", ok: unitAll > 0 && unitPass === unitAll },
+    { label: "integration tests", value: counts ? pass + fail : "—", ok: pass > 0 && fail === 0 },
+    { label: "code coverage", value: lines === null ? "—" : coverageText, bar: lines === null ? undefined : lines / 100, ok: lines >= 90 },
+    { label: "nordvpn features", value: support === null ? "—" : `${Math.round(support * 100)}%`, bar: support ?? undefined }
+  ]
+  if (all) console.log(`NordVPN features in the plugin: ${yes} yes, ${partly} partly, ${notYet} not yet`)
+  writeFileSync(`${out}/stats.svg`, statsCard(cells))
 }
-writeFileSync(`${out}/stats.svg`, statsCard(cells))
 
-// The rows of the table under "## NordVPN features" in the README, if it has
-// one: a row counts 1 when its last cell is ✓, a half when it starts with "partial".
-function nordvpnFeatures(readme) {
-  const section = readme.split(/^## /m).find(s => s.startsWith("NordVPN features"))
-  if (!section) return null
-  const rows = section.split("\n").filter(l => l.startsWith("|") && !/^\|\s*(Feature|-)/.test(l))
-  const last = l => l.split("|").slice(1, -1).map(c => c.trim()).at(-1)
-  const score = l => last(l) === "✓" ? 1 : last(l).startsWith("partial") ? 0.5 : 0
-  return rows.length ? { all: rows.length, done: rows.reduce((n, l) => n + score(l), 0) } : null
+// Count rows with a status mark in the feature tables, not the area overview.
+export function nordvpnFeatures(readme) {
+  const [, ...sections] = readme.split(/^##[ \t]+/m)
+  const section = sections.find(s => /^NordVPN features[ \t]*(?:\r?\n|$)/.test(s))
+  const counts = { yes: 0, partly: 0, notYet: 0 }
+  if (!section) return counts
+
+  let inFeatureTable = false
+  for (const rawLine of section.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line.startsWith("|")) {
+      inFeatureTable = false
+      continue
+    }
+    const [, name, status = ""] = line.split("|").map(cell => cell.trim())
+    if (name === "Area" || (name === "Feature" && status === "Status")) {
+      inFeatureTable = name === "Feature"
+      continue
+    }
+    if (!inFeatureTable) continue
+    if (status.startsWith("✅")) counts.yes++
+    else if (status.startsWith("🟡")) counts.partly++
+    else if (status.startsWith("⬜")) counts.notYet++
+  }
+  return counts
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  writeBadges(...process.argv.slice(2))
 }

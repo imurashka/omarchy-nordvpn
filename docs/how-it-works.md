@@ -1,6 +1,6 @@
 # How it works
 
-For contributors: where the panel's data comes from, how it stays safe, and which file holds what. What the panel does for the user is in the [README](../README.md).
+This guide covers where the panel gets its data, how it handles that data, and where to find the code. See the [panel guide](features.md) for what users can see and do.
 
 ## Where the data comes from
 
@@ -62,6 +62,8 @@ Logic lives in plain JS libraries (`.pragma library`) with no QML in them, so `n
 
 Each block of the panel is a QML file of its own. It gets the `Panel` as `required property var panel` and reads everything through it (`panel.vpn`, `panel.strings`, `panel.metrics`, `panel.rows`); it never reaches outside by an unqualified name. A file name must not match a type in `QtQuick.Controls` or `qs.Ui`: an imported type wins over a file in the folder, so `TabBar.qml` would be ignored.
 
+The plugin gives Omarchy's `KeyboardPanel` the bar and its NordVPN button. On a left or right bar, Omarchy uses them to open the panel beside the bar. The `BAR-29` case checks this in the real bar. [Test guide](../tests/README.md)
+
 | File | What it holds |
 |---|---|
 | `plugin/Panel.qml` | The bar icon, the page's order, the keys, and the wiring: it applies what `Cursor.js` returns, scrolls and focuses |
@@ -94,9 +96,12 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `tools/fake-nordvpn.sh` | The `nordvpn` the sandbox puts on the PATH: what nordvpn-linux 6.1.1 prints, with its state kept between calls in a folder (`FAKE_NORDVPN_DIR`), so connect, cancel (SIGINT), pause, disconnect and `set` work as the client does them; `init <state>` starts one (connected, double, off, connecting, paused, signed-out, daemon-down, no-access, blocked), and every call is logged |
 | `tools/look-panel/sandbox.sh` | The sandbox both tools run in: the shell's modules with the `KeyboardPanel` stub, the fake as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, the server catalog `tools/look-panel/countries.json` (a saved API answer, so every machine shows the same places), and a PATH with no real `nordvpn` on it |
 | `tests/integration/` | The regression cases of the whole panel, one file per area ([tests/README.md](../tests/README.md)); `run.sh` runs the scripted ones, each with the panel built afresh and the fake in its state, QtTest pressing keys and clicking, and `run.sh --bar` lists those done by hand in the real bar; `cases.mjs` reads the case files in node |
-| `tools/ci/` | `arch-setup.sh` prepares the `archlinux` container the integration workflow runs the cases in; `badges.mjs` writes the README's badges and `stats-card.mjs` its card of numbers; `pictures.sh` renders the README's panels and the card to PNG ([tests/README.md](../tests/README.md#ci-and-the-badges)) |
+| `tools/ci/` | `arch-setup.sh` prepares the `archlinux` container for the integration workflow. `badges.mjs` writes the badges and uses `stats-card.mjs` to draw the numbers card. `pictures.sh` makes the README images for tabs, states, and languages, and saves the card as a PNG ([tests/README.md](../tests/README.md#ci-and-the-badges)) |
+| `tools/make-preview.sh`, `tools/panel-strip.sh` | `make-preview.sh` draws the Marketplace image at `preview.png`. Both the preview and the README use `panel-strip.sh` to place the panels on a dark backdrop |
 
 The output formats `Cli.js` parses are those of nordvpn-linux 6.1.1 (`cli/cli_status.go`, `cli/cli_settings.go`, `cli/cli_account.go`).
+
+When the plugin adds support for a NordVPN feature, update its row and the counts in the overview and summary in the same PR. [NordVPN features](../README.md#nordvpn-features)
 
 ## When NordVPN cannot work
 
