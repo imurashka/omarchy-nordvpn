@@ -81,7 +81,7 @@
   "setting.post-quantum": "Постквантовое шифрование",
   "setting.post-quantum.help": "Только NordLynx, без выделенного IP и Meshnet",
   "setting.notify": "Уведомления",
-  "setting.notify.help": "Сообщения самого NordVPN о подключении и отключении",
+  "setting.notify.help": "Сообщения NordVPN о подключении и отключении",
   "setting.tray": "Значок в трее",
   "setting.tray.help": "Значок NordVPN в трее, рядом с этим",
   "setting.protocol": "Протокол",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, для сетей, где режут VPN",
 
   "account.title": "Аккаунт",
-  "account.subscription": "Подписка: %1",
+  "account.subscription": "Тариф: %1",
   "account.unknown": "Подписка неизвестна",
   "account.signOut": "Выйти",
   "account.signOutConfirm": "Выйти из NordVPN на этом компьютере?",

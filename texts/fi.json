@@ -43,7 +43,7 @@
   "tab.favorites": "Suosikit",
 
   "tab.locations": "Sijainnit",
-  "tab.specialty": "Erikoispalvelimet",
+  "tab.specialty": "Erikoistilat",
   "tab.settings": "Asetukset",
 
   "search.placeholder": "Hae paikkoja ja palvelimia",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, verkkoihin, jotka estävät VPN:t",
 
   "account.title": "Tili",
-  "account.subscription": "Tilaus: %1",
+  "account.subscription": "Paketti: %1",
   "account.unknown": "Tilaus tuntematon",
   "account.signOut": "Kirjaudu ulos",
   "account.signOutConfirm": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella?",

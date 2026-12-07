@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, dla sieci, które blokują VPN",
 
   "account.title": "Konto",
-  "account.subscription": "Subskrypcja: %1",
+  "account.subscription": "Plan: %1",
   "account.unknown": "Subskrypcja nieznana",
   "account.signOut": "Wyloguj się",
   "account.signOutConfirm": "Wylogować się z NordVPN na tym komputerze?",

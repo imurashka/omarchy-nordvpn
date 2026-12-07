@@ -79,7 +79,7 @@
   "setting.protection": "Threat Protection",
   "setting.protection.help": "Блокувати шахрайські сайти й більшість реклами",
   "setting.post-quantum": "Постквантове шифрування",
-  "setting.post-quantum.help": "Лише NordLynx; не працює з виділеним IP і Meshnet",
+  "setting.post-quantum.help": "Лише NordLynx; без виділеного IP і Meshnet",
   "setting.notify": "Сповіщення",
   "setting.notify.help": "Сповіщення NordVPN про підключення і відключення",
   "setting.tray": "Значок у треї",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, для мереж, що блокують VPN",
 
   "account.title": "Обліковий запис",
-  "account.subscription": "Підписка: %1",
+  "account.subscription": "Тариф: %1",
   "account.unknown": "Підписка невідома",
   "account.signOut": "Вийти",
   "account.signOutConfirm": "Вийти з NordVPN на цьому комп’ютері?",

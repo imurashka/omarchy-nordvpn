@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, उन नेटवर्क के लिए जो VPN रोकते हैं",
 
   "account.title": "खाता",
-  "account.subscription": "सदस्यता: %1",
+  "account.subscription": "प्लान: %1",
   "account.unknown": "सदस्यता अज्ञात",
   "account.signOut": "साइन आउट करें",
   "account.signOutConfirm": "इस कंप्यूटर पर NordVPN से साइन आउट करें?",

@@ -46,7 +46,6 @@ ColumnLayout {
     font.family: panel.fontFamily
     font.pixelSize: Style.font.caption
     font.letterSpacing: 1
-    elide: Text.ElideRight
   }
 
   RowLayout {

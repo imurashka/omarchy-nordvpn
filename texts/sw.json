@@ -77,7 +77,7 @@
   "setting.lan-discovery": "Ugunduzi wa LAN",
   "setting.lan-discovery.help": "Fikia vifaa vya nyumbani",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Zuia tovuti za ulaghai na hadaa na matangazo mengi",
+  "setting.protection.help": "Zuia tovuti za ulaghai, hadaa na matangazo mengi",
   "setting.post-quantum": "Usimbaji fiche wa baada ya kwanta",
   "setting.post-quantum.help": "NordLynx pekee; huzimwa kwa IP maalum na Meshnet",
   "setting.notify": "Arifa",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, kwa mitandao inayozuia VPN",
 
   "account.title": "Akaunti",
-  "account.subscription": "Usajili: %1",
+  "account.subscription": "Mpango: %1",
   "account.unknown": "Usajili haujulikani",
   "account.signOut": "Toka",
   "account.signOutConfirm": "Toka kwenye NordVPN kwenye kompyuta hii?",

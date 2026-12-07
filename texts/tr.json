@@ -81,7 +81,7 @@
   "setting.post-quantum": "Kuantum sonrası şifreleme",
   "setting.post-quantum.help": "Yalnızca NordLynx; özel IP ve Meshnet ile kapalı",
   "setting.notify": "Bildirimler",
-  "setting.notify.help": "Bağlanınca ve bağlantı kesilince NordVPN bildirimi",
+  "setting.notify.help": "Bağlanınca ve kesilince NordVPN bildirimi",
   "setting.tray": "Tepsi simgesi",
   "setting.tray.help": "Tepside, bunun yanında NordVPN simgesi",
   "setting.protocol": "Protokol",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, VPN'leri engelleyen ağlar için",
 
   "account.title": "Hesap",
-  "account.subscription": "Abonelik: %1",
+  "account.subscription": "Plan: %1",
   "account.unknown": "Abonelik bilinmiyor",
   "account.signOut": "Oturumu kapat",
   "account.signOutConfirm": "Bu bilgisayarda NordVPN oturumu kapatılsın mı?",

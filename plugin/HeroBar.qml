@@ -112,7 +112,7 @@ RowLayout {
         // An error is read whole; a place stays on one line.
         wrapMode: panel.vpn.lastError !== "" ? Text.WordWrap : Text.NoWrap
         maximumLineCount: 3
-        elide: Text.ElideRight
+        elide: panel.vpn.connected || panel.vpn.connecting || panel.vpn.lastError !== "" ? Text.ElideRight : Text.ElideNone
       }
     }
   }

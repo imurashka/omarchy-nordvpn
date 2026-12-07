@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper، للشبكات التي تحظر الـ VPN",
 
   "account.title": "الحساب",
-  "account.subscription": "الاشتراك: %1",
+  "account.subscription": "الخطة: %1",
   "account.unknown": "الاشتراك غير معروف",
   "account.signOut": "تسجيل الخروج",
   "account.signOutConfirm": "تسجيل الخروج من NordVPN على هذا الحاسوب؟",

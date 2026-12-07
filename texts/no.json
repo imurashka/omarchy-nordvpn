@@ -44,7 +44,7 @@
 
   "tab.locations": "Steder",
   "tab.specialty": "Spesial",
-  "tab.settings": "Innstillinger",
+  "tab.settings": "Oppsett",
 
   "search.placeholder": "Søk etter steder og servere",
   "search.none": "Ingen steder eller servere med det navnet",
@@ -77,7 +77,7 @@
   "setting.lan-discovery": "LAN-oppdagelse",
   "setting.lan-discovery.help": "Nå enheter på hjemmenettet",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Blokker svindel, nettfiske og det meste av reklame",
+  "setting.protection.help": "Stopp svindel, nettfiske og det meste av reklame",
   "setting.post-quantum": "Post-kvantekryptering",
   "setting.post-quantum.help": "Bare NordLynx; av for dedikert IP og Meshnet",
   "setting.notify": "Varsler",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, for nettverk som blokkerer VPN",
 
   "account.title": "Konto",
-  "account.subscription": "Abonnement: %1",
+  "account.subscription": "Pakke: %1",
   "account.unknown": "Ukjent abonnement",
   "account.signOut": "Logg ut",
   "account.signOutConfirm": "Logge ut av NordVPN på denne datamaskinen?",

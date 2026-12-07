@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, যেসব নেটওয়ার্ক VPN আটকায় তাদের জন্য",
 
   "account.title": "অ্যাকাউন্ট",
-  "account.subscription": "সাবস্ক্রিপশন: %1",
+  "account.subscription": "প্ল্যান: %1",
   "account.unknown": "সাবস্ক্রিপশন অজানা",
   "account.signOut": "সাইন-আউট",
   "account.signOutConfirm": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন?",

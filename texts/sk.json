@@ -79,7 +79,7 @@
   "setting.protection": "Threat Protection",
   "setting.protection.help": "Blokovať podvody, phishing a väčšinu reklám",
   "setting.post-quantum": "Postkvantové šifrovanie",
-  "setting.post-quantum.help": "Len NordLynx; nefunguje s vyhradenou IP a Meshnet",
+  "setting.post-quantum.help": "Len NordLynx; bez vyhradenej IP a Meshnet",
   "setting.notify": "Upozornenia",
   "setting.notify.help": "Vlastné správy NordVPN pri pripojení a odpojení",
   "setting.tray": "Ikona v systémovej lište",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper, pre siete, ktoré blokujú VPN",
 
   "account.title": "Účet",
-  "account.subscription": "Predplatné: %1",
+  "account.subscription": "Tarifa: %1",
   "account.unknown": "Predplatné neznáme",
   "account.signOut": "Odhlásiť sa",
   "account.signOutConfirm": "Odhlásiť sa z NordVPN na tomto počítači?",

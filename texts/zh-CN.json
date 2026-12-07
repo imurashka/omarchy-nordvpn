@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper，用于屏蔽 VPN 的网络",
 
   "account.title": "账户",
-  "account.subscription": "订阅：%1",
+  "account.subscription": "套餐：%1",
   "account.unknown": "订阅状态未知",
   "account.signOut": "退出登录",
   "account.signOutConfirm": "要在此电脑上退出 NordVPN 吗？",

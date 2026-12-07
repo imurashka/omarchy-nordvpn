@@ -23,7 +23,7 @@
   "main.pauseHow": "Qancha vaqtga pauza?",
 
   "stat.uptime": "Vaqt",
-  "stat.down": "Yuklab olindi",
+  "stat.down": "Qabul",
   "stat.up": "Yuklandi",
   "stat.load": "Yuklama",
   "stat.loadValue": "%1%",
@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper: VPN bloklangan tarmoqlar uchun",
 
   "account.title": "Hisob",
-  "account.subscription": "Obuna: %1",
+  "account.subscription": "Tarif: %1",
   "account.unknown": "Obuna nomaʼlum",
   "account.signOut": "Chiqish",
   "account.signOutConfirm": "Ushbu kompyuterda NordVPN dan chiqilsinmi?",

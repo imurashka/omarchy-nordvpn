@@ -91,7 +91,7 @@
   "protocol.whisper": "NordWhisper สำหรับเครือข่ายที่บล็อก VPN",
 
   "account.title": "บัญชี",
-  "account.subscription": "การสมัครสมาชิก: %1",
+  "account.subscription": "แพ็กเกจ: %1",
   "account.unknown": "ไม่ทราบการสมัครสมาชิก",
   "account.signOut": "ออกจากระบบ",
   "account.signOutConfirm": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม?",
