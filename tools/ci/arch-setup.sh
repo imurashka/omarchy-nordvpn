@@ -30,7 +30,7 @@ rm -rf "$GNUPGHOME"
 unset GNUPGHOME
 
 pacman -S --noconfirm --needed omarchy-keyring quickshell qt6-declarative jq nodejs \
-  ttf-jetbrains-mono-nerd-basic noto-fonts python imagemagick librsvg >/dev/null
+  ttf-jetbrains-mono-nerd-basic noto-fonts noto-fonts-emoji python imagemagick librsvg >/dev/null
 
 # The files of omarchy (the shell) and omarchy-settings (its defaults and
 # i18n) only: their dependencies pull in the desktop and plymouth.
