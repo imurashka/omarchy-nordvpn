@@ -11,6 +11,8 @@ Basic.ScrollBar {
   LayoutMirroring.enabled: false
   policy: list.contentHeight > list.height ? Basic.ScrollBar.AlwaysOn : Basic.ScrollBar.AlwaysOff
   padding: 0
+  // Extend the mouse target into the row padding, keeping the thumb on the right.
+  leftPadding: Style.space(9)
   background: null
   minimumSize: height > 0 ? Math.min(1, Style.space(12) / height) : 0
 

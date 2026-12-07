@@ -6,6 +6,7 @@ import QtQuick.Layouts
 // padding-inline: gutter, so its clip sits off the content's edge (see
 // metrics.gutter). Inside it, content is contentWidth wide.
 Flickable {
+  id: scrollBox
   required property var panel
   Layout.leftMargin: -panel.metrics.gutter
   Layout.rightMargin: -panel.metrics.gutter
@@ -16,5 +17,9 @@ Flickable {
   boundsBehavior: Flickable.StopAtBounds
   interactive: contentHeight > height
   clip: true
-  ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+  ScrollBar.vertical: ScrollBar {
+    // The page scrolls on the left so the tabs can use the right edge.
+    LayoutMirroring.enabled: true
+    policy: scrollBox.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+  }
 }
