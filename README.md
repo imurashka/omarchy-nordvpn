@@ -6,7 +6,7 @@
 [![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fcoverage.json)](#tested)
 [![license](https://img.shields.io/github/license/imurashka/omarchy-nordvpn)](LICENSE)
 
-![The panel on the Specialty tab through Double VPN, connected to Warsaw, and in Arabic](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png)
+![The panel through Double VPN on the Specialty tab in German, connected to Warsaw in English, and the Locations tab in French](https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png)
 
 <sub>Rendered offscreen by CI from the latest `main`, with a stand-in for `nordvpn`.</sub>
 
