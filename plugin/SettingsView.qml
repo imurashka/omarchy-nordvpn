@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 import "Labels.js" as Labels
@@ -8,7 +10,11 @@ import "Cli.js" as Cli
 // and the account, in the order of the panel's settingIds.
 ScrollBox {
   id: settingsBox
+  Layout.leftMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? panel.metrics.listScrollReach : 0)
+  Layout.rightMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? 0 : panel.metrics.listScrollReach)
+  rightMargin: leftMargin + panel.metrics.listScrollGutter
   contentHeight: settingsColumn.implicitHeight
+  Controls.ScrollBar.vertical: ListScrollBar { list: settingsBox; panel: settingsBox.panel }
 
   readonly property var toggleGlyphs: ({
     killswitch: "󰦜",

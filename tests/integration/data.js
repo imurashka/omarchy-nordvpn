@@ -20,6 +20,136 @@ function plainText(t, text, label, owner) {
   if (item) t.eq(item.textFormat, 0, label + ": text format (0 is plain)")
 }
 
+function verticalBar(t, list) {
+  return t.find(function(item) { return item.parent === list && item.minimumSize !== undefined && item.policy !== undefined })
+}
+
+function contentRight(item, list) {
+  var right = item.mapToItem(list, item.width, 0).x
+  for (var i = 0; i < item.children.length; i++) {
+    var child = item.children[i]
+    if (child.visible) right = Math.max(right, contentRight(child, list))
+  }
+  return right
+}
+
+function checkListGutters(t, checkRow) {
+  var p = t.panel
+  var rowWidth = p.searchField.width - (p.metrics.listScrollGutter - p.metrics.listScrollReach)
+  var views = ["favorites", "locations", "specialty", "settings", "search"]
+  views.forEach(function(view) {
+    C.setView(t, view === "search" ? "locations" : view)
+    if (checkRow && (view === "favorites" || view === "locations") && p.expandedCode !== "GB") {
+      p.toggleExpand("GB")
+      t.wait(40)
+    }
+    if (view === "search") t.type("a")
+    var settings = view === "settings"
+    var list = settings ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
+    var cursor = settings ? "settingIndex" : (view === "specialty" ? "groupIndex" : "locIndex")
+    var bar = verticalBar(t, list)
+    t.check(bar && list.contentHeight > list.height, view + ": fixture must overflow and have a scrollbar")
+    if (!bar) return
+    t.check(!bar.active && bar.visible && bar.contentItem.visible && bar.contentItem.opacity > 0
+      && bar.contentItem.width > 0 && bar.contentItem.height > 0 && bar.contentItem.color.a > 0, view + ": no thumb at rest")
+
+    p.cursorActive = true
+    p.area = "content"
+    var count = settings ? p.settingIds.length : list.count
+    for (var index = 0; index < count; index++) {
+      var row = settings ? list.rowAt(index) : list.itemAtIndex(index)
+      if (!settings && !row) {
+        list.positionViewAtIndex(index, 1)
+        list.forceLayout()
+        row = list.itemAtIndex(index)
+      }
+      var label = view + " row " + index
+      t.check(row, label + ": missing")
+      if (!row) continue
+      p[cursor] = index
+      if (!row.isHeader) t.check(row.hasCursor, label + ": cursor box missing")
+      var left = row.mapToItem(list, 0, 0).x
+      var right = row.mapToItem(list, row.width, 0).x
+      var rightInset = list.width - p.metrics.listScrollGutter - right
+      t.eq(row.width, rowWidth, label + ": width")
+      t.check(Math.abs(row.mapToItem(p.searchField, 0, 0).x) < 0.01, label + ": row does not line up with the search field")
+      t.check(left > 0 && Math.abs(left - rightInset) < 0.01, label + ": cursor insets " + left + " and " + rightInset)
+      t.check(bar.x > right && bar.x >= contentRight(row, list), label + ": scrollbar covers the cursor or row content")
+      if (checkRow) checkRow(row, view, index, label)
+    }
+  })
+}
+
+function inkEdge(t, text, row, right) {
+  var ink = t.textInk(text)
+  return text.mapToItem(row, ink.x + (right ? ink.width : 0), 0).x
+}
+
+function rowPart(t, row, name) {
+  return t.find(function(item) {
+    if (item.objectName !== name || !item.visible) return false
+    for (var parent = item.parent; parent; parent = parent.parent) if (parent === row) return true
+    return false
+  })
+}
+
+function checkRowPadding(t, rtl) {
+  var seen = {}
+  var starX
+  var inset = t.panel.metrics.listRowInset
+  checkListGutters(t, function(row, view, index, label) {
+    var title = rowPart(t, row, row.isHeader ? "rowHeader" : "rowTitle")
+    var lead = !row.isHeader && rowPart(t, row, "rowGlyph")
+    var control = rowPart(t, row, "settingControl")
+    var slot = rowPart(t, row, "rowChevronSlot")
+    var last = slot || (control ? control.item : title)
+    t.check(title && (row.isHeader || lead) && last, label + ": missing visible elements")
+    if (!title || !(row.isHeader || lead) || !last) return
+
+    if (view !== "settings" && !row.isHeader) {
+      t.check(slot && slot.width > 0, label + ": missing chevron slot")
+      if (slot) {
+        var hasCities = row.row.type === "country" && row.row.expandable === true
+        t.eq([slot.enabled, slot.iconText !== ""], [hasCities, hasCities], label + ": chevron in slot")
+        if (row.row.type !== "quick") {
+          var star = rowPart(t, row, "rowStar")
+          t.check(star, label + ": missing star")
+          if (star) {
+            var x = star.mapToItem(t.panel, 0, 0).x
+            if (starX === undefined) starX = x
+            t.eq(x, starX, label + ": star column")
+            var gap = rtl ? star.x - slot.x - slot.width : slot.x - star.x - star.width
+            t.eq(gap, t.panel.metrics.row, label + ": gap between star and chevron slot")
+          }
+        }
+      }
+    }
+
+    var firstX = lead ? inkEdge(t, lead, row, rtl) : title.mapToItem(row, rtl ? title.width : 0, 0).x
+    var lastX = last.mapToItem(row, rtl ? 0 : last.width, 0).x
+    var left = rtl ? lastX : firstX
+    var right = row.width - (rtl ? firstX : lastX)
+    t.check(Math.abs(left - right) <= 1 && Math.abs(left - inset) <= 1 && Math.abs(right - inset) <= 1,
+      label + ": inner padding " + left + " and " + right + " px, expected " + inset)
+    var kind = view === "settings" ? t.panel.settingIds[index]
+      : (row.row.nested ? "nested" : (row.row.expandable ? "chevron" : row.row.type))
+    seen[view + "/" + kind] = true
+  })
+  var expected = {
+    favorites: ["quick", "country", "chevron", "city", "nested", "header", "group"],
+    locations: ["quick", "country", "chevron", "nested", "header"],
+    specialty: ["group"],
+    settings: t.panel.settingIds,
+    search: ["header", "group", "country", "chevron", "city"]
+  }
+  Object.keys(expected).forEach(function(view) {
+    expected[view].forEach(function(kind) { t.check(seen[view + "/" + kind], view + ": no " + kind + " row was checked") })
+  })
+}
+
+// The usual Specialty list fits. Add groups so this case can check its thumb.
+var MANY_GROUPS = ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Obfuscated P2P"]
+
 var cases = [
   // Polling
   { id: "DATA-01", state: "off", closed: true, settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "Closed: status every refreshIntervalSec", run: function(t) {
@@ -177,6 +307,30 @@ var cases = [
     var b = C.called(t, "nordvpn connect") && t.calls().indexOf("nordvpn connect") !== -1
     t.eq([a, b], [true, true], "c, Resume")
   } },
+
+  // Panel layout
+  { id: "DATA-67", state: "off", vars: MANY_GROUPS, title: "Each tab and search: a visible scrollbar beside the rows and symmetric cursor insets", run: checkListGutters },
+  { id: "DATA-68", state: "off", vars: MANY_GROUPS, language: "ar", title: "Arabic: the scrollbar stays to the right of the rows and cursor", run: checkListGutters },
+  { id: "DATA-69", state: "off", title: "Lists that fit hide the scrollbar and keep the same row width", run: function(t) {
+    C.setView(t, "locations")
+    var list = t.panel.locationList
+    var width = list.itemAtIndex(0).width
+    t.type("a")
+    var bar = verticalBar(t, list)
+    t.check(bar && bar.visible && list.contentHeight > list.height, "long search: no scrollbar")
+    t.key(Qt.Key_A, Qt.ControlModifier)
+    t.type("double")
+    t.check(list.contentHeight <= list.height && !bar.visible, "short search: scrollbar shown")
+    t.eq(list.itemAtIndex(1).width, width, "short search: row width")
+    t.key(Qt.Key_Escape)
+    C.setView(t, "specialty")
+    list = t.panel.specialtyFlick
+    bar = verticalBar(t, list)
+    t.check(bar && list.contentHeight <= list.height && !bar.visible, "Specialty: scrollbar shown")
+    t.eq(list.itemAtIndex(0).width, width, "Specialty: row width")
+  } },
+  { id: "DATA-70", state: "off", vars: MANY_GROUPS, title: "Every list row has equal inner padding and cursor insets", run: function(t) { checkRowPadding(t, false) } },
+  { id: "DATA-71", state: "off", vars: MANY_GROUPS, language: "ar", title: "Arabic: every list row mirrors its inner padding and keeps equal cursor insets", run: function(t) { checkRowPadding(t, true) } },
 
   // Shown text
   { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>country</b>", "CITY=<b>city</b>", "IP=<b>ip</b>", "GROUP=<b>group</b>"], title: "The place, group and IP from status show as plain text", run: function(t) {

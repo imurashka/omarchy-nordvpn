@@ -470,7 +470,10 @@ Panel {
     readonly property int row: Style.spacing.sm          // between the rows of a list
     readonly property int line: Style.spacing.labelGap   // between the lines of one item
     readonly property int inset: Style.spacing.rowPaddingX // from a row's or card's edge to its content
-    readonly property int nest: Style.space(22)          // how far a country's cities sit in from it
+    readonly property int listRowInset: Style.space(14)   // from the cursor edge to the first glyph and last slot or control
+    readonly property int listGlyphSlot: Style.space(24)   // room for a flag
+    readonly property int settingGlyphSlot: listGlyphSlot + row - group
+    readonly property int nest: Style.space(22)            // how far a city's text sits in from its country's
     readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowSample.naturalHeight))
     readonly property int slots: 6
     readonly property int tabHeight: slots * rowHeight + (slots - 1) * row
@@ -479,6 +482,10 @@ Panel {
     // eats the outer pixel of a bordered row; drop this when the kit's
     // scroll boxes leave room for the border themselves.
     readonly property int gutter: Style.space(2)
+    readonly property int scrollThumb: Style.space(3)
+    readonly property int listScrollGutter: scrollThumb + Style.space(2)
+    // Use the popup padding first so the rows keep their full width.
+    readonly property int listScrollReach: Math.min(listScrollGutter, Math.max(0, panel.padding - gutter))
   }
 
   // Use real translated text so the row also fits taller fallback fonts.
@@ -592,8 +599,11 @@ Panel {
         panel: root
         id: pageScroll
         anchors.fill: parent
-        anchors.leftMargin: -metrics.gutter
-        anchors.rightMargin: -metrics.gutter
+        // Leave room for the tabs' scrollbar in the panel padding.
+        anchors.leftMargin: -pageScroll.leftMargin
+        anchors.rightMargin: -pageScroll.rightMargin
+        leftMargin: metrics.gutter + metrics.listScrollReach
+        rightMargin: leftMargin
         contentHeight: page.implicitHeight
 
         ColumnLayout {

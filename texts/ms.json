@@ -64,7 +64,7 @@
   "group.Dedicated_IP": "Alamat IP khas untuk anda",
   "group.Dedicated_Server": "Pelayan untuk anda seorang, dengan NordLynx",
   "group.Double_VPN": "Melalui dua pelayan di dua negara",
-  "group.Onion_Over_VPN": "VPN, kemudian rangkaian Tor, untuk laman .onion",
+  "group.Onion_Over_VPN": "VPN, kemudian Tor, untuk laman .onion",
   "group.Obfuscated": "Sorok VPN pada rangkaian yang menyekatnya",
   "group.Standard_VPN_Servers": "Pelayan biasa, paling pantas untuk setiap hari",
 

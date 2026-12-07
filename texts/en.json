@@ -66,7 +66,7 @@
   "group.Dedicated_IP": "An IP address only you use",
   "group.Dedicated_Server": "A server only you use, on NordLynx",
   "group.Double_VPN": "Through two servers in two countries",
-  "group.Onion_Over_VPN": "The VPN, then the Tor network, for .onion sites",
+  "group.Onion_Over_VPN": "VPN, then Tor, for .onion sites",
   "group.Obfuscated": "Hide the VPN itself, on networks that block VPNs",
   "group.Standard_VPN_Servers": "Ordinary servers, the fastest for every day",
 

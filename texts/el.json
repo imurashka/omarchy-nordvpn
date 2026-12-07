@@ -64,7 +64,7 @@
   "group.Dedicated_IP": "Δική σας διεύθυνση IP",
   "group.Dedicated_Server": "Ένας server μόνο για σένα, με NordLynx",
   "group.Double_VPN": "Μέσω δύο διακομιστών σε δύο χώρες",
-  "group.Onion_Over_VPN": "Το VPN και μετά το δίκτυο Tor, για sites .onion",
+  "group.Onion_Over_VPN": "VPN και μετά Tor για σελίδες .onion",
   "group.Obfuscated": "Κρύβει το VPN σε δίκτυα που μπλοκάρουν VPN",
   "group.Standard_VPN_Servers": "Οι πιο γρήγοροι διακομιστές για κάθε μέρα",
 
