@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Commons as Commons
+import "../logic/Coffee.js" as Coffee
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
 // it, small and grey; under it a small flag and where you are, the state,
@@ -185,44 +186,60 @@ RowLayout {
     }
   }
 
-  // No update waiting: an animated dot cup (CoffeeCup) with "Support" under
-  // it, centred on the head and no taller than it; both open the author's
-  // Buy Me a Coffee page.
+  // No update waiting: a square box with an animated dot cup (CoffeeCup) and
+  // "Support" under it; it opens the author's Buy Me a Coffee page. The word
+  // stays English, so the box is the same square in every language. The box
+  // is as far from the panel's top and right edges and from the map as the
+  // page's blocks are from each other (`section`), so it reaches out of the
+  // head's row into the panel padding; its slot in the row keeps the head's
+  // height.
   Item {
     objectName: "support"
     visible: panel.vpn.updateVersion === ""
-    Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+    readonly property real gap: panel.metrics.section
+    readonly property real size: panel.cardPadding + headText.implicitHeight - gap
+    Layout.alignment: Qt.AlignTop | Qt.AlignRight
     Layout.preferredHeight: headText.implicitHeight
-    Layout.preferredWidth: Math.max(supportCup.width, supportText.implicitWidth)
-    Column {
-      anchors.centerIn: parent
-      spacing: 0
-      CoffeeCup {
-        id: supportCup
-        objectName: "coffeeCup"
-        anchors.horizontalCenter: parent.horizontalCenter
-        height: headText.implicitHeight - supportText.implicitHeight
-        width: height
-        color: panel.foreground
-        playing: panel.opened
+    Layout.preferredWidth: size - (panel.cardPadding - gap)
+    Rectangle {
+      id: support
+      x: 0
+      y: parent.gap - panel.cardPadding
+      width: parent.size
+      height: parent.size
+      radius: Style.cornerRadius
+      color: "transparent"
+      border.width: 1
+      border.color: Qt.rgba(panel.foreground.r, panel.foreground.g, panel.foreground.b, supportMouse.containsMouse ? 0.45 : 0.18)
+      Column {
+        anchors.centerIn: parent
+        spacing: supportCup.height / Coffee.SIZE * 2
+        CoffeeCup {
+          id: supportCup
+          objectName: "coffeeCup"
+          anchors.horizontalCenter: parent.horizontalCenter
+          height: Math.round(support.height * 0.5)
+          width: height
+          color: panel.foreground
+          playing: panel.opened
+        }
+        Text {
+          objectName: "supportText"
+          anchors.horizontalCenter: parent.horizontalCenter
+          textFormat: Text.PlainText
+          text: "Support"
+          color: supportMouse.containsMouse ? panel.foreground : panel.dim
+          font.family: panel.fontFamily
+          font.pixelSize: Style.font.caption
+        }
       }
-      Text {
-        id: supportText
-        objectName: "supportText"
-        anchors.horizontalCenter: parent.horizontalCenter
-        textFormat: Text.PlainText
-        text: panel.tr.t("support")
-        color: supportMouse.containsMouse ? panel.foreground : panel.dim
-        font.family: panel.fontFamily
-        font.pixelSize: Style.font.caption
+      MouseArea {
+        id: supportMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: panel.vpn.openPage(panel.vpn.supportUrl)
       }
-    }
-    MouseArea {
-      id: supportMouse
-      anchors.fill: parent
-      hoverEnabled: true
-      cursorShape: Qt.PointingHandCursor
-      onClicked: panel.vpn.openPage(panel.vpn.supportUrl)
     }
   }
 }

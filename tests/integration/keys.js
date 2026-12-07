@@ -149,7 +149,7 @@ var cases = [
   { id: "KEY-28", state: "connected", title: "↑ on the buttons stays; the page at its top", run: function(t) {
     t.key(K.up)
     t.eq(cur(t), "main:0", "cursor")
-    t.eq(Math.round(t.panel.panelFlick.contentY), 0, "page scroll")
+    t.eq(Math.round(t.panel.panelFlick.contentY), -t.panel.panelFlick.topMargin, "page scroll")
   } },
   { id: "KEY-29", state: "connected", title: "The cursor on Disconnect when the state turns off", run: function(t) {
     t.key(K.right); t.key(K.right)
@@ -693,12 +693,12 @@ var cases = [
     card.availableCardHeight = 400
     var page = t.panel.panelFlick
     t.check(t.until(function() { return page.height > 0 && page.contentHeight > page.height + 100 }, 2000), "the page fits: " + page.height + " of " + page.contentHeight)
-    t.eq(Math.round(page.contentY), 0, "page at the top")
+    t.eq(Math.round(page.contentY), -page.topMargin, "page at the top")
     C.cursorTo(t, "Poland")
     t.check(t.until(function() { return page.contentY > 100 }, 2000), "the page did not scroll to the list: " + page.contentY)
     for (var i = 0; i < 6 && t.panel.area !== "main"; i++) t.key(K.up)
     t.eq(cur(t), "main:0", "cursor")
-    t.check(t.until(function() { return page.contentY < 1 }, 2000), "the page did not scroll to the buttons: " + page.contentY)
+    t.check(t.until(function() { return page.contentY < 1 - page.topMargin }, 2000), "the page did not scroll to the buttons: " + page.contentY)
   } },
 
   // Right-to-left

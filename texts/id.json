@@ -102,7 +102,6 @@
   "setup.notInstalled": "Klien belum terinstal. Membuka terminal yang menginstalnya dan meminta kata sandi Anda",
   "setup.daemonDown": "Layanan nordvpnd tidak berjalan. Membuka terminal yang menjalankannya dan meminta kata sandi Anda",
   "setup.noAccess": "Anda tidak boleh memakai layanan nordvpnd. Membuka terminal yang menambahkan Anda ke grup nordvpn; lalu mulai ulang",
-  "support": "Dukung",
   "update.action": "Perbarui",
   "update.notes": "Yang baru di %1",
   "update.toastTitle": "Plugin NordVPN %1 sudah rilis",

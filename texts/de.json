@@ -102,7 +102,6 @@
   "setup.notInstalled": "Der Client ist nicht installiert. Öffnet ein Terminal, das ihn installiert und nach deinem Passwort fragt",
   "setup.daemonDown": "Der Dienst nordvpnd läuft nicht. Öffnet ein Terminal, das ihn startet und nach deinem Passwort fragt",
   "setup.noAccess": "Du darfst den Dienst nordvpnd nicht nutzen. Öffnet ein Terminal, das dich zur Gruppe nordvpn hinzufügt; dann neu starten",
-  "support": "Unterstützen",
   "update.action": "Aktualisieren",
   "update.notes": "Neu in %1",
   "update.toastTitle": "NordVPN-Plugin %1 ist da",

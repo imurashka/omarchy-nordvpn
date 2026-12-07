@@ -102,7 +102,6 @@
   "setup.notInstalled": "Chưa cài đặt ứng dụng. Mở terminal để cài đặt và hỏi mật khẩu của bạn",
   "setup.daemonDown": "Dịch vụ nordvpnd không chạy. Mở terminal để khởi động và hỏi mật khẩu của bạn",
   "setup.noAccess": "Bạn không có quyền dùng dịch vụ nordvpnd. Mở terminal để thêm bạn vào nhóm nordvpn; sau đó khởi động lại",
-  "support": "Ủng hộ",
   "update.action": "Cập nhật",
   "update.notes": "Có gì mới trong %1",
   "update.toastTitle": "Đã có plugin NordVPN %1",

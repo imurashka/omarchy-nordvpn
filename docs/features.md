@@ -23,7 +23,7 @@ In **Settings**, you can change Kill Switch, auto-connect, LAN discovery, Threat
 
 ## Buy me a coffee and updates
 
-Right of the head, an animated dot cup (a different one every minute) with **Support** under it opens the author's Buy Me a Coffee page. When a new version is out, the Update button takes its place.
+Right of the head, a square box with an animated dot cup (a different one every minute) and **Support** under it opens the author's Buy Me a Coffee page. The word stays in English in every language, so the box is the same square everywhere. When a new version is out, the Update button takes its place.
 
 
 The plugin checks for a new release every six hours and when the network comes back. When one is out, the shield in the bar gets a dot, the tooltip names the version, and Omarchy shows one notification for that version. The panel's head shows an **Update** button with a **What's new in …** link under it, which opens the release notes in the browser. **Update**, in the panel or in the notification, runs `omarchy plugin update imurashka.nordvpn` in a floating terminal: it shows the changes, asks before it installs them, and reloads the plugin.

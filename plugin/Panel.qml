@@ -27,6 +27,8 @@ Panel {
   property alias strings: translations
   property alias vpn: service
   property alias metrics: layoutMetrics
+  // The card's padding, for blocks that reach into it (the Support box).
+  readonly property int cardPadding: panel.padding
 
   // The translator the JS modules take (see Labels.js). Each call reads
   // `strings` inside the binding that makes it, so a language switch
@@ -326,9 +328,9 @@ Panel {
 
   function scrollAreaIntoView() {
     if (!panelFlick) return
-    var target = area === "main" ? 0 : (area === "content" ? panelFlick.contentHeight : -1)
-    if (target < 0) return
-    Qt.callLater(function() { if (panelFlick) panelFlick.contentY = Math.max(0, Math.min(target, panelFlick.contentHeight - panelFlick.height)) })
+    var target = area === "main" ? -panelFlick.topMargin : (area === "content" ? panelFlick.contentHeight : null)
+    if (target === null) return
+    Qt.callLater(function() { if (panelFlick) panelFlick.contentY = Math.max(-panelFlick.topMargin, Math.min(target, panelFlick.contentHeight - panelFlick.height)) })
   }
 
   function scrollToCursor() {
@@ -370,7 +372,7 @@ Panel {
       area = areas.length > 0 ? areas[0] : "main"
       mainIndex = 0
       vpn.refreshDetails()
-      if (panelFlick) panelFlick.contentY = 0
+      if (panelFlick) panelFlick.contentY = -panelFlick.topMargin
       if (locationList) locationList.positionViewAtBeginning()
       Qt.callLater(function() {
         if (listView && ready) focusSearch()
@@ -622,7 +624,11 @@ Panel {
         anchors.leftMargin: -pageScroll.leftMargin
         anchors.rightMargin: -pageScroll.rightMargin
         leftMargin: metrics.gutter + metrics.listScrollReach
-        rightMargin: leftMargin
+        // At least as wide as the Support box reaches into the padding.
+        rightMargin: Math.max(leftMargin, root.cardPadding - metrics.section)
+        // Room above for the Support box, which reaches into the panel padding.
+        anchors.topMargin: -pageScroll.topMargin
+        topMargin: root.cardPadding - metrics.section
         contentHeight: page.implicitHeight
 
         ColumnLayout {

@@ -102,7 +102,6 @@
   "setup.notInstalled": "العميل غير مثبّت. يفتح طرفية تثبّته وتطلب كلمة مرورك",
   "setup.daemonDown": "خدمة nordvpnd لا تعمل. يفتح طرفية تشغّلها وتطلب كلمة مرورك",
   "setup.noAccess": "لا يحق لك استخدام خدمة nordvpnd. يفتح طرفية تضيفك إلى مجموعة nordvpn؛ ثم أعد تشغيل الحاسوب",
-  "support": "ادعم",
   "update.action": "تحديث",
   "update.notes": "ما الجديد في %1",
   "update.toastTitle": "صدر الإصدار %1 من إضافة NordVPN",

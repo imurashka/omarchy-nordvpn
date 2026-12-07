@@ -102,7 +102,6 @@
   "setup.notInstalled": "Klient není nainstalován. Otevře se terminál, který ho nainstaluje a zeptá se na heslo",
   "setup.daemonDown": "Služba nordvpnd neběží. Otevře se terminál, který ji spustí a zeptá se na heslo",
   "setup.noAccess": "Ke službě nordvpnd nemáte přístup. Otevře se terminál, který vás přidá do skupiny nordvpn; pak restartujte",
-  "support": "Podpořit",
   "update.action": "Aktualizovat",
   "update.notes": "Novinky v %1",
   "update.toastTitle": "Vyšel doplněk NordVPN %1",

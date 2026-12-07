@@ -102,7 +102,6 @@
   "setup.notInstalled": "Klient nie jest zainstalowany. Otworzy się terminal, który go zainstaluje i zapyta o hasło",
   "setup.daemonDown": "Usługa nordvpnd nie działa. Otworzy się terminal, który ją uruchomi i zapyta o hasło",
   "setup.noAccess": "Nie masz dostępu do usługi nordvpnd. Otworzy się terminal, który doda cię do grupy nordvpn; potem uruchom ponownie komputer",
-  "support": "Wesprzyj",
   "update.action": "Aktualizuj",
   "update.notes": "Co nowego w %1",
   "update.toastTitle": "Wyszła wtyczka NordVPN %1",
