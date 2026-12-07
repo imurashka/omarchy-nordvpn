@@ -102,6 +102,7 @@
   "setup.notInstalled": "İstemci kurulu değil. Onu kuran ve parolanızı soran bir terminal açılır",
   "setup.daemonDown": "nordvpnd hizmeti çalışmıyor. Onu başlatan ve parolanızı soran bir terminal açılır",
   "setup.noAccess": "nordvpnd hizmetini kullanma izniniz yok. Sizi nordvpn grubuna ekleyen bir terminal açılır; sonra yeniden başlatın",
+  "support": "Destekle",
   "update.action": "Güncelle",
   "update.notes": "%1 sürümündeki yenilikler",
   "update.toastTitle": "NordVPN eklentisi %1 çıktı",

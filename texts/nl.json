@@ -102,6 +102,7 @@
   "setup.notInstalled": "De client is niet geïnstalleerd. Opent een terminal die hem installeert en om je wachtwoord vraagt",
   "setup.daemonDown": "De service nordvpnd draait niet. Opent een terminal die hem start en om je wachtwoord vraagt",
   "setup.noAccess": "Je mag de service nordvpnd niet gebruiken. Opent een terminal die je aan de groep nordvpn toevoegt; start daarna opnieuw op",
+  "support": "Steunen",
   "update.action": "Bijwerken",
   "update.notes": "Nieuw in %1",
   "update.toastTitle": "NordVPN-plug-in %1 is uit",

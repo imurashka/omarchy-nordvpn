@@ -60,6 +60,7 @@ Item {
   property double catalogFetchedAt: 0
 
   // The plugin's own updates: the latest GitHub release against manifest.json.
+  readonly property string supportUrl: "https://buymeacoffee.com/imurashka"
   readonly property string releasesUrl: "https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"
   readonly property string pluginVersion: {
     try { return JSON.parse(manifestFile.text).version || "" } catch (e) { return "" }

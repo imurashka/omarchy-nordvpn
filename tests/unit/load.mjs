@@ -14,7 +14,7 @@ export function load(file) {
   const url = new URL(`../../plugin/${file}`, import.meta.url)
   const source = readFileSync(url, "utf8")
     .replace(/^\.pragma library[ \t]*$/m, "")
-    .replace(/^\.import "(\w+\.js)" as (\w+)[ \t]*$/gm, (_, dep, name) => { deps[name] = load(dep); return "" })
+    .replace(/^\.import "([\w/]+\.js)" as (\w+)[ \t]*$/gm, (_, dep, name) => { deps[name] = load(dep); return "" })
   const names = [...source.matchAll(/^(?:function|var) (\w+)/gm)].map(m => m[1])
   const code = `(function (${Object.keys(deps).join(", ")}) {${source}\nreturn { ${names.join(", ")} }\n})`
   loaded[file] = runInThisContext(code, { filename: url.href })(...Object.values(deps))

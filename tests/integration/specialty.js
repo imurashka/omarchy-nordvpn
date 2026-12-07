@@ -149,7 +149,7 @@ var cases = [
     t.check(C.called(t, "nordvpn connect Double_VPN"), "calls " + t.calls())
     t.check(t.until(function() { return C.hero(t).indexOf("Connecting to Double VPN…") !== -1 }, 2000), "head while connecting " + C.hero(t))
     C.state(t, "connected")
-    t.check(C.hero(t).indexOf("🇬🇧 › 🇳🇱 Amsterdam, Netherlands · " + C.LTR("#10")) !== -1, "head " + C.hero(t))
+    t.check(C.hero(t).indexOf("🇬🇧 › 🇳🇱 Amsterdam · " + C.LTR("#10")) !== -1, "head " + C.hero(t))
   } },
   { id: "SPC-26", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN"], recent: [] }, title: "Double VPN favorite on NordWhisper: the client's error in the head", run: function(t) {
     C.clickRow(t, "Double VPN")
@@ -167,7 +167,7 @@ var cases = [
     open(t); t.clearCalls(); t.click(C.groupItem(t, "Onion Over VPN"))
     t.check(C.called(t, "nordvpn connect Onion_Over_VPN"), "calls " + t.calls())
     C.state(t, "connected")
-    t.check(C.hero(t).indexOf("Zurich, Switzerland") !== -1, "head " + C.hero(t))
+    t.check(C.hero(t).indexOf("🇨🇭 Zurich · ") !== -1, "head " + C.hero(t))
     t.check(t.until(function() { return C.groupItem(t, "Onion Over VPN").isCurrent }, 2000), "not current")
     t.click(C.groupItem(t, "Onion Over VPN"))
     t.check(C.state(t, "disconnected"), "not disconnected")

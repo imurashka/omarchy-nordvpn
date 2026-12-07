@@ -130,13 +130,14 @@ function heroLine(vpn, pendingTarget, tr) {
   if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
-    var text = placeName(vpn, tr)
-    var number = s.server.replace(/^.*?(#\d+)$/, "$1")
-    // Isolated left to right, so a right-to-left language keeps "#282", not "282#".
-    if (number !== s.server) text += " · \u2066" + number + "\u2069"
     var flag = c ? Catalog.flag(c.code) : ""
     var hops = s.server.split(" - ")
     var entry = hops.length > 1 ? Catalog.findCountryByName(vpn.catalog, hops[0]) : null
+    // The flag names the country, so only the city follows it (the tooltip keeps the country).
+    var text = flag !== "" && s.city !== "" ? s.city : placeName(vpn, tr)
+    var number = s.server.replace(/^.*?(#\d+)$/, "$1")
+    // Isolated left to right, so a right-to-left language keeps "#282", not "282#".
+    if (number !== s.server) text += " · \u2066" + number + "\u2069"
     // The way in first: "Fastest server ›", or a group's, before where it landed.
     var via = Catalog.viaTarget(vpn)
     return { via: via ? targetFlag(via, vpn.catalog) + " " + targetLabel(via, tr) + " ›" : "", lead: entry && flag !== "" ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }

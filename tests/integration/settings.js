@@ -162,7 +162,7 @@ var cases = [
     t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
     t.until(function() { return t.vpn.vpnSettings.protocol === "openvpn_tcp" }, 3000)
-    t.eq([t.vpn.connectionState, C.hero(t)], ["connected", "🇵🇱 Warsaw, Poland · " + C.LTR("#282")], "state, head")
+    t.eq([t.vpn.connectionState, C.hero(t)], ["connected", "🇵🇱 Warsaw · " + C.LTR("#282")], "state, head")
     t.clearCalls(); t.click(t.button("Reconnect"))
     t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
     t.check(C.state(t, "connected"), "not connected again")

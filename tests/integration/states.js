@@ -50,19 +50,19 @@ var cases = [
     t.eq(protocolText(t) ? protocolText(t).text : "", "NORDLYNX", "protocol")
     var head = g ? g.parent : null
     t.check(head && C.textItem(t, "🇵🇱", head), "no Poland flag in the head")
-    t.check(head && C.textItem(t, "Warsaw, Poland · " + C.LTR("#282"), head), "no connected place in the head")
+    t.check(head && C.textItem(t, "Warsaw · " + C.LTR("#282"), head), "no connected place in the head")
   } },
   { id: "ST-22", state: "off", title: "Connected through Fastest server: the way in, then the place", run: function(t) {
     quickConnect(t)
     C.state(t, "connected")
-    t.eq(C.hero(t), C.QUICK + " Fastest server › 🇵🇱 Warsaw, Poland · " + C.LTR("#318"), "line")
+    t.eq(C.hero(t), C.QUICK + " Fastest server › 🇵🇱 Warsaw · " + C.LTR("#318"), "line")
   } },
   { id: "ST-23", state: "off", title: "Connected through Onion Over VPN: the group, then the place", run: function(t) {
     C.setView(t, "specialty")
     t.click(C.groupItem(t, "Onion Over VPN"))
     C.state(t, "connected")
     var h = C.hero(t)
-    t.check(h.indexOf("Onion Over VPN › ") !== -1 && h.indexOf("Zurich, Switzerland") !== -1, "line " + h)
+    t.check(h.indexOf("Onion Over VPN › ") !== -1 && h.indexOf("🇨🇭 Zurich · ") !== -1, "line " + h)
   } },
   { id: "ST-24", state: "off", title: "Fastest server stays the way in after the client reconnects to the same server", run: function(t) {
     quickConnect(t)
@@ -75,7 +75,7 @@ var cases = [
     t.check(C.hero(t).indexOf("Fastest server › ") !== -1, "line " + C.hero(t))
   } },
   { id: "ST-02", state: "double", title: "Double VPN: entry flag, exit flag, exit place", run: function(t) {
-    t.eq(C.hero(t), "🇬🇧 › 🇳🇱 Amsterdam, Netherlands · " + C.LTR("#10"), "line")
+    t.eq(C.hero(t), "🇬🇧 › 🇳🇱 Amsterdam · " + C.LTR("#10"), "line")
   } },
   { id: "ST-03", state: "off", title: "Off: open shield at 60%, Not protected, no flag", run: function(t) {
     var g = glyph(t)
@@ -462,7 +462,7 @@ var cases = [
     t.clearCalls()
     t.setVar("PROBLEM=")
     t.check(t.until(function() { return t.vpn.connected && t.vpn.problem === "" }, 1500), "not back")
-    t.eq(C.hero(t), "🇵🇱 Warsaw, Poland · " + C.LTR("#282"), "line")
+    t.eq(C.hero(t), "🇵🇱 Warsaw · " + C.LTR("#282"), "line")
     t.check(C.called(t, "nordvpn settings") && C.called(t, "nordvpn groups") && C.called(t, "nordvpn account"), "not read again: " + JSON.stringify(t.calls()))
   } },
 ]

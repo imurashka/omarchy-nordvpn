@@ -102,6 +102,7 @@
   "setup.notInstalled": "הלקוח אינו מותקן. נפתח מסוף שמתקין אותו ומבקש את הסיסמה שלכם",
   "setup.daemonDown": "השירות nordvpnd אינו פועל. נפתח מסוף שמפעיל אותו ומבקש את הסיסמה שלכם",
   "setup.noAccess": "אין לכם הרשאה לשירות nordvpnd. נפתח מסוף שמוסיף אתכם לקבוצה nordvpn; אחר כך הפעילו מחדש את המחשב",
+  "support": "תמכו",
   "update.action": "עדכון",
   "update.notes": "מה חדש ב-%1",
   "update.toastTitle": "יצא תוסף NordVPN %1",

@@ -102,6 +102,7 @@
   "setup.notInstalled": "Klien tidak dipasang. Membuka terminal yang memasangnya dan meminta kata laluan anda",
   "setup.daemonDown": "Perkhidmatan nordvpnd tidak berjalan. Membuka terminal yang memulakannya dan meminta kata laluan anda",
   "setup.noAccess": "Anda tidak boleh menggunakan perkhidmatan nordvpnd. Membuka terminal yang menambah anda ke kumpulan nordvpn; kemudian mulakan semula",
+  "support": "Sokong",
   "update.action": "Kemas Kini",
   "update.notes": "Apa yang baharu dalam %1",
   "update.toastTitle": "Pemalam NordVPN %1 sudah keluar",
