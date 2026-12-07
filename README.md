@@ -1,6 +1,6 @@
 # NordVPN for Omarchy
 
-<a href="manifest.json"><img align="right" alt="version" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json"></a> **[Install](#install-update-uninstall)** · **[Features](#nordvpn-features)** · **[Guide](docs/features.md)** · **[Contributing](#contributing)**
+<a href="manifest.json"><img align="right" alt="version" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json"></a> **[Install](#install-update-uninstall)** · **[Features](#nordvpn-features)** · **[Guide](docs/features.md)** · **[Contributing](#contributing)** · **[Buy me a coffee](https://buymeacoffee.com/imurashka)**
 
 <p align="right"><img alt="Three NordVPN panels: off with Quick connect in English, Double VPN with Pause and Disconnect in German, and the pause lengths over Settings in French; under them the test numbers: unit tests, integration tests, code coverage, the share of NordVPN features the plugin supports, and languages" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png" width="100%"><br><sub>Numbers from the latest CI run on <code>main</code> · <a href="tests/README.md">how it is tested</a></sub></p>
 
