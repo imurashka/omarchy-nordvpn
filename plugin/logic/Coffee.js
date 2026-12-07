@@ -11,7 +11,6 @@
 .import "../animations/Cup10.js" as Cup10
 .import "../animations/Cup11.js" as Cup11
 .import "../animations/Cup12.js" as Cup12
-.import "../animations/Cup13.js" as Cup13
 
 // The animated cups beside Buy me a coffee, one file each (animations/CupNN.js): dot
 // frames of SIZE x SIZE, `#` full, `+` half, `-` faint, `.` none. Which cup
@@ -19,7 +18,7 @@
 // between frames.
 
 var SIZE = 14
-var CUPS = [Cup01.cup, Cup02.cup, Cup03.cup, Cup04.cup, Cup05.cup, Cup06.cup, Cup07.cup, Cup08.cup, Cup09.cup, Cup10.cup, Cup11.cup, Cup12.cup, Cup13.cup]
+var CUPS = [Cup01.cup, Cup02.cup, Cup03.cup, Cup04.cup, Cup05.cup, Cup06.cup, Cup07.cup, Cup08.cup, Cup09.cup, Cup10.cup, Cup11.cup, Cup12.cup]
 
 // The cup of the current minute and its frame at `ms` (milliseconds since the epoch).
 function pick(ms) {

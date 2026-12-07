@@ -105,7 +105,6 @@
   "setup.daemonDown": "The nordvpnd service is not running. Opens a terminal that starts it and asks for your password",
   "setup.noAccess": "You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot",
 
-  "support": "Support",
   "update.action": "Update",
   "update.notes": "What's new in %1",
   "update.toastTitle": "NordVPN plugin %1 is out",

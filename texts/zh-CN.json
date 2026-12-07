@@ -102,7 +102,6 @@
   "setup.notInstalled": "客户端未安装。将打开终端进行安装，并要求输入密码",
   "setup.daemonDown": "nordvpnd 服务未运行。将打开终端启动它，并要求输入密码",
   "setup.noAccess": "你无权使用 nordvpnd 服务。将打开终端把你加入 nordvpn 组，然后请重启",
-  "support": "赞助",
   "update.action": "更新",
   "update.notes": "%1 更新内容",
   "update.toastTitle": "NordVPN 插件 %1 已发布",

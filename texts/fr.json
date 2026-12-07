@@ -102,7 +102,6 @@
   "setup.notInstalled": "Le client n'est pas installé. Ouvre un terminal qui l'installe et demande votre mot de passe",
   "setup.daemonDown": "Le service nordvpnd est arrêté. Ouvre un terminal qui le démarre et demande votre mot de passe",
   "setup.noAccess": "Vous n'avez pas accès au service nordvpnd. Ouvre un terminal qui vous ajoute au groupe nordvpn ; puis redémarrez",
-  "support": "Soutenir",
   "update.action": "Mettre à jour",
   "update.notes": "Nouveautés de la %1",
   "update.toastTitle": "Le plugin NordVPN %1 est disponible",

@@ -102,7 +102,6 @@
   "setup.notInstalled": "A kliens nincs telepítve. Megnyílik egy terminál, amely telepíti, és kéri a jelszavadat",
   "setup.daemonDown": "A nordvpnd szolgáltatás nem fut. Megnyílik egy terminál, amely elindítja, és kéri a jelszavadat",
   "setup.noAccess": "Nincs jogod a nordvpnd szolgáltatáshoz. Megnyílik egy terminál, amely hozzáad a nordvpn csoporthoz; utána indítsd újra a gépet",
-  "support": "Támogasd",
   "update.action": "Frissítés",
   "update.notes": "A %1 újdonságai",
   "update.toastTitle": "Megjelent a NordVPN bővítmény %1",

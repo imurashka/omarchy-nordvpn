@@ -102,7 +102,6 @@
   "setup.notInstalled": "Klient pole installitud. Avab terminali, mis selle installib ja küsib parooli",
   "setup.daemonDown": "Teenus nordvpnd ei tööta. Avab terminali, mis selle käivitab ja küsib parooli",
   "setup.noAccess": "Sul pole õigust teenust nordvpnd kasutada. Avab terminali, mis lisab sind gruppi nordvpn; seejärel taaskäivita",
-  "support": "Toeta",
   "update.action": "Uuenda",
   "update.notes": "Uut versioonis %1",
   "update.toastTitle": "NordVPN-i plugin %1 on väljas",

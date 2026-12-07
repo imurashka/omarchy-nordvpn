@@ -102,7 +102,6 @@
   "setup.notInstalled": "Klijent nije instaliran. Otvara terminal koji ga instalira i traži vašu lozinku",
   "setup.daemonDown": "Servis nordvpnd nije pokrenut. Otvara terminal koji ga pokreće i traži vašu lozinku",
   "setup.noAccess": "Nemate pristup servisu nordvpnd. Otvara terminal koji vas dodaje u grupu nordvpn; zatim ponovno pokrenite računalo",
-  "support": "Podržite",
   "update.action": "Ažuriraj",
   "update.notes": "Novo u %1",
   "update.toastTitle": "Izašao je dodatak NordVPN %1",

@@ -102,7 +102,6 @@
   "setup.notInstalled": "Programu haijasakinishwa. Hufungua terminal inayoisakinisha na kuomba nenosiri lako",
   "setup.daemonDown": "Huduma ya nordvpnd haiendeshwi. Hufungua terminal inayoianzisha na kuomba nenosiri lako",
   "setup.noAccess": "Huna ruhusa ya kutumia huduma ya nordvpnd. Hufungua terminal inayokuongeza kwenye kikundi cha nordvpn; kisha washa upya kompyuta",
-  "support": "Changia",
   "update.action": "Sasisha",
   "update.notes": "Mapya katika %1",
   "update.toastTitle": "Programu-jalizi ya NordVPN %1 imetoka",
