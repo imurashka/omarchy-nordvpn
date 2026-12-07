@@ -24,6 +24,17 @@ You need a NordVPN subscription, Omarchy with plugin support, and the NordVPN cl
 
 3. **Sign in.** Select **Sign in to NordVPN** in the panel, or run `nordvpn login`. If the panel shows **Set up NordVPN**, it runs step 1 for you.
 
+The plugin is also on the [Omarchy Plugin Marketplace](https://plugins.omarchy.org/plugin.html?id=imurashka.nordvpn), which gives the same command as step 2.
+
+## Update or uninstall
+
+```sh
+omarchy plugin update imurashka.nordvpn   # get the latest version
+omarchy plugin remove imurashka.nordvpn   # take the plugin off the bar and delete it
+```
+
+Removing the plugin leaves the NordVPN client and its settings as they are.
+
 ## NordVPN features
 
 Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. A tick means the panel has it and PARTLY means it has part of it. A grey row is not done yet and shows the issue that tracks it. The [full list](docs/nordvpn-features.md) adds notes and links.
