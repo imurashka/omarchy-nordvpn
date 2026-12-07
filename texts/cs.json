@@ -81,7 +81,7 @@
   "setting.post-quantum": "Postkvantové šifrování",
   "setting.post-quantum.help": "Jen NordLynx; bez vyhrazené IP a Meshnet",
   "setting.notify": "Oznámení",
-  "setting.notify.help": "Vlastní zprávy NordVPN při připojení a odpojení",
+  "setting.notify.help": "Oznámení NordVPN při připojení a odpojení",
   "setting.tray": "Ikona v liště",
   "setting.tray.help": "Ikona NordVPN v liště, vedle této",
   "setting.protocol": "Protokol",

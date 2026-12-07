@@ -81,7 +81,7 @@
   "setting.post-quantum": "Xifratge postquàntic",
   "setting.post-quantum.help": "Només NordLynx, tret d'IP dedicada i Meshnet",
   "setting.notify": "Notificacions",
-  "setting.notify.help": "Avisos de NordVPN en connectar i desconnectar",
+  "setting.notify.help": "Avisos NordVPN en connectar i desconnectar",
   "setting.tray": "Icona a la safata",
   "setting.tray.help": "Icona de NordVPN a la safata, al costat",
   "setting.protocol": "Protocol",

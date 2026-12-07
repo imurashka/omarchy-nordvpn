@@ -69,7 +69,7 @@
   "group.Standard_VPN_Servers": "Átlagos szerverek, a leggyorsabbak mindennapra",
 
   "setting.killswitch": "Kill Switch",
-  "setting.killswitch.help": "Letiltja az internetet, amikor a VPN nem működik",
+  "setting.killswitch.help": "Letiltja a netet, ha a VPN nem működik",
   "setting.autoconnect": "Automatikus csatlakozás",
   "setting.autoconnect.to": "Indításkor ide: %1",
   "setting.autoconnect.fastest": "Indításkor a leggyorsabb szerverre",
@@ -81,7 +81,7 @@
   "setting.post-quantum": "Posztkvantum titkosítás",
   "setting.post-quantum.help": "Csak NordLynx, dedikált IP és Meshnet nélkül",
   "setting.notify": "Értesítések",
-  "setting.notify.help": "NordVPN-üzenetek a kapcsolat elején és végén",
+  "setting.notify.help": "NordVPN-jelzés a kapcsolat elején és végén",
   "setting.tray": "Tálcaikon",
   "setting.tray.help": "A NordVPN ikonja a tálcán, emellett",
   "setting.protocol": "Protokoll",

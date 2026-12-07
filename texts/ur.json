@@ -81,7 +81,7 @@
   "setting.post-quantum": "پوسٹ کوانٹم انکرپشن",
   "setting.post-quantum.help": "صرف NordLynx؛ مخصوص IP اور Meshnet کے لیے بند",
   "setting.notify": "اطلاعات",
-  "setting.notify.help": "جڑنے اور منقطع ہونے پر NordVPN کے اپنے پیغامات",
+  "setting.notify.help": "جڑنے اور منقطع ہونے پر NordVPN کی اطلاعات",
   "setting.tray": "ٹرے آئیکن",
   "setting.tray.help": "ٹرے میں NordVPN کا آئیکن، اس کے ساتھ",
   "setting.protocol": "پروٹوکول",

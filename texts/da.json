@@ -81,7 +81,7 @@
   "setting.post-quantum": "Post-kvante-kryptering",
   "setting.post-quantum.help": "Kun NordLynx; fra ved dedikeret IP og Meshnet",
   "setting.notify": "Notifikationer",
-  "setting.notify.help": "NordVPN's egne beskeder ved forbind og afbryd",
+  "setting.notify.help": "NordVPN-beskeder ved til- og frakobling",
   "setting.tray": "Bakkeikon",
   "setting.tray.help": "NordVPN's ikon i bakken, ved siden af dette",
   "setting.protocol": "Protokol",

@@ -81,7 +81,7 @@
   "setting.post-quantum": "Criptiú iarchandamach",
   "setting.post-quantum.help": "NordLynx amháin; gan IP tiomnaithe ná Meshnet",
   "setting.notify": "Fógraí",
-  "setting.notify.help": "Fógraí NordVPN ar cheangal agus ar dhícheangal",
+  "setting.notify.help": "Foláirimh NordVPN ar nascadh is ar dhínascadh",
   "setting.tray": "Íocón tráidire",
   "setting.tray.help": "Íocón NordVPN sa tráidire, taobh leis seo",
   "setting.protocol": "Prótacal",

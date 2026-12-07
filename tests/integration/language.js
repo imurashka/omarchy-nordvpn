@@ -108,6 +108,35 @@ function layoutCase(language) {
   }
 }
 
+function settingsFitCase(language) {
+  return { id: "L10N-17-" + language, language: language, state: "connected",
+    title: "Each Settings switch has a gap beside its full title and description",
+    run: function(t) {
+      C.setView(t, "settings")
+      var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
+      var bad = []
+      t.panel.toggleIds.forEach(function(id, index) {
+        var row = t.panel.settingsFlick.rowAt(index)
+        var toggle = t.find(function(i) { return i.trackWidth > 0 && i.parent && i.parent.parent === row })
+        if (!row || !toggle) { bad.push(id + ": no row or switch"); return }
+        var switchLeft = toggle.mapToItem(row, 0, 0).x
+        ;[row.title, row.description].forEach(function(value) {
+          var label = C.textItem(t, value, row)
+          if (!label) { bad.push(id + ": no text " + value); return }
+          var left = label.mapToItem(row, 0, 0).x
+          var gap = rtl ? left - (switchLeft + toggle.width) : switchLeft - (left + label.width)
+          var needed = Math.max(label.implicitWidth, label.contentWidth)
+          if (gap < t.panel.metrics.group - 0.01 || needed > label.width + 0.01 || label.truncated || label.lineCount !== 1)
+            bad.push(id + ": " + JSON.stringify(value) + " (" + needed + " of " + label.width + " px, switch gap " + gap + " px)")
+        })
+      })
+      t.eq(bad, [], "Settings text that reaches a switch or does not fit")
+    }
+  }
+}
+
+function languageCases(language) { return [layoutCase(language), settingsFitCase(language)] }
+
 // Every state, every tab: no string key shows in place of a text.
 function noKeys(t) {
   var bad = []

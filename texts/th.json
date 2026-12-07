@@ -81,7 +81,7 @@
   "setting.post-quantum": "การเข้ารหัสหลังควอนตัม",
   "setting.post-quantum.help": "เฉพาะ NordLynx ปิดสำหรับ IP เฉพาะและ Meshnet",
   "setting.notify": "การแจ้งเตือน",
-  "setting.notify.help": "ข้อความของ NordVPN เมื่อเชื่อมต่อและตัดการเชื่อมต่อ",
+  "setting.notify.help": "แจ้งเตือนจาก NordVPN เมื่อเชื่อมต่อหรือตัดการเชื่อมต่อ",
   "setting.tray": "ไอคอนถาด",
   "setting.tray.help": "ไอคอน NordVPN ในถาด ข้างไอคอนนี้",
   "setting.protocol": "โปรโตคอล",

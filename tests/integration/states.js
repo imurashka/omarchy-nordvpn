@@ -19,6 +19,16 @@ function home(t, zone) {
 }
 function cities(places) { return (places || []).map(function(p) { return p ? p.city : null }) }
 var AMSTERDAM = ["COUNTRY=Netherlands", "CITY=Amsterdam", "SERVER=Netherlands #900", "HOST=nl900.nordvpn.com"]
+function checkMapLabel(t, m, city, point, radius, side) {
+  var label = C.textItem(t, city, m)
+  t.check(label && point, city + ": no label or marker")
+  if (!label || !point) return
+  var at = label.mapToItem(m, 0, 0)
+  var right = at.x + label.width
+  var gap = side === "right" ? at.x - (point.x + radius) : point.x - radius - right
+  t.check(gap >= 2, city + ": label and marker gap " + gap + " px on the " + side)
+  t.check(at.x >= 0 && right <= m.width && at.y >= 0 && at.y + label.height <= m.height, city + ": label leaves the map")
+}
 function terminalRan(t, line) { return t.until(function() { return t.calls().indexOf("terminal " + line) !== -1 }, 3000) }
 function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
 // The buttons under the map fit their labels uncut, and fill the row.
@@ -211,6 +221,28 @@ var cases = [
     var card = t.find(function(i) { return String(i).indexOf("MapCard") === 0 })
     t.check(card && !card.visible, "map card shows")
   } },
+  { id: "MAP-12", state: "connected", vars: AMSTERDAM, title: "City labels leave room for the server and home rings", run: function(t) {
+    var m = map(t)
+    // Include the outer edge of the pulse at its largest size.
+    checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "right")
+
+    t.start("off")
+    home(t, "Europe/Warsaw")
+    m = map(t)
+    checkMapLabel(t, m, "WARSAW", m.homePoint, Math.max(2.2, m.step * 0.5) + m.step * 0.9 + 0.5, "right")
+  } },
+  { id: "MAP-13", state: "connected", language: "ar",
+    vars: ["COUNTRY=India", "CITY=Mumbai", "SERVER=India #100", "HOST=in100.nordvpn.com"],
+    title: "In Arabic, a map label goes on the right when it fits and on the left at the edge",
+    run: function(t) {
+      var m = map(t)
+      checkMapLabel(t, m, "MUMBAI", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "right")
+
+      t.start("connected", { vars: ["COUNTRY=New Zealand", "CITY=Auckland", "SERVER=New Zealand #100", "HOST=nz100.nordvpn.com"] })
+      m = map(t)
+      checkMapLabel(t, m, "AUCKLAND", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "left")
+    }
+  },
 
   // The caption and the buttons under the map
   { id: "ST-30", state: "off", title: "Off: Your IP is visible, Quick connect filled", run: function(t) {

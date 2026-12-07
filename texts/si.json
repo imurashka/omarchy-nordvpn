@@ -81,7 +81,7 @@
   "setting.post-quantum": "පශ්චාත්-ක්වොන්ටම් සංකේතනය",
   "setting.post-quantum.help": "NordLynx පමණි; කැපවූ IP සහ Meshnet සඳහා අක්‍රියයි",
   "setting.notify": "දැනුම්දීම්",
-  "setting.notify.help": "සම්බන්ධ සහ විසන්ධි වීමේදී NordVPN හි පණිවිඩ",
+  "setting.notify.help": "සම්බන්ධ හෝ විසන්ධි වූ විට NordVPN දැනුම්දීම්",
   "setting.tray": "තැටි අයිකනය",
   "setting.tray.help": "තැටියේ NordVPN අයිකනය, මෙය අසලින්",
   "setting.protocol": "ප්‍රොටෝකෝලය",

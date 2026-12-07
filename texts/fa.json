@@ -81,7 +81,7 @@
   "setting.post-quantum": "رمزنگاری پساکوانتومی",
   "setting.post-quantum.help": "فقط NordLynx؛ برای IP اختصاصی و Meshnet خاموش است",
   "setting.notify": "اعلان‌ها",
-  "setting.notify.help": "پیام‌های خود NordVPN هنگام اتصال و قطع اتصال",
+  "setting.notify.help": "هشدارهای NordVPN هنگام وصل و قطع شدن",
   "setting.tray": "آیکون سینی",
   "setting.tray.help": "آیکون NordVPN در سینی، کنار همین آیکون",
   "setting.protocol": "پروتکل",

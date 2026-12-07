@@ -81,7 +81,7 @@
   "setting.post-quantum": "后量子加密",
   "setting.post-quantum.help": "仅限 NordLynx；专用 IP 和 Meshnet 下不可用",
   "setting.notify": "通知",
-  "setting.notify.help": "NordVPN 自身的连接和断开消息",
+  "setting.notify.help": "连接和断开时的 NordVPN 通知",
   "setting.tray": "托盘图标",
   "setting.tray.help": "NordVPN 在托盘中的图标，位于此图标旁",
   "setting.protocol": "协议",

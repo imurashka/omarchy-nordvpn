@@ -23,7 +23,7 @@ var cases = [
     open(t)
     var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach devices on your home network",
       "Threat Protection": "Block scam and phishing sites and most ads", "Post-quantum encryption": "NordLynx only; off for dedicated IP and Meshnet",
-      "Notifications": "NordVPN's own messages on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one" }
+      "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one" }
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
     t.eq(bad, [], "lines")
   } },

@@ -81,7 +81,7 @@
   "setting.post-quantum": "Criptare post-cuantică",
   "setting.post-quantum.help": "Doar NordLynx; fără IP dedicat și Meshnet",
   "setting.notify": "Notificări",
-  "setting.notify.help": "Mesajele NordVPN la conectare și deconectare",
+  "setting.notify.help": "Alerte NordVPN la conectare și deconectare",
   "setting.tray": "Pictogramă în bara de sistem",
   "setting.tray.help": "Pictograma NordVPN în bara de sistem, alături",
   "setting.protocol": "Protocol",

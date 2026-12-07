@@ -20,7 +20,7 @@ CursorSurface {
     && (Math.max(titleText.implicitWidth, descriptionText.implicitWidth) + controlSpace
       > width - panel.metrics.inset - panel.metrics.row - lead.Layout.preferredWidth - row.spacing
       || control.implicitHeight > panel.metrics.rowHeight)
-  readonly property real controlSpace: control.implicitWidth + panel.metrics.row
+  readonly property real controlSpace: control.width + panel.metrics.group
 
   foreground: panel.foreground
   implicitHeight: stacked ? 2 * panel.metrics.rowHeight + panel.metrics.row : panel.metrics.rowHeight
@@ -34,7 +34,10 @@ CursorSurface {
   }
 
   Item {
-    width: parent.width
+    anchors.left: parent.left
+    anchors.right: setting.stacked ? parent.right : control.left
+    anchors.leftMargin: panel.metrics.inset
+    anchors.rightMargin: setting.stacked ? panel.metrics.row : panel.metrics.group
     height: panel.metrics.rowHeight
 
     RowLayout {
@@ -42,8 +45,6 @@ CursorSurface {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      anchors.leftMargin: panel.metrics.inset
-      anchors.rightMargin: panel.metrics.row + (setting.stacked ? 0 : setting.controlSpace)
       spacing: Style.spacing.xl
 
       Text {

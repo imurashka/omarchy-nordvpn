@@ -81,7 +81,7 @@
   "setting.post-quantum": "Post-quantum encryption",
   "setting.post-quantum.help": "NordLynx lang; hindi sa dedicated IP o Meshnet",
   "setting.notify": "Mga notification",
-  "setting.notify.help": "Abiso ng NordVPN sa pagkonekta at pagdiskonekta",
+  "setting.notify.help": "Abiso ng NordVPN sa pagkonekta o pagdiskonekta",
   "setting.tray": "Icon sa tray",
   "setting.tray.help": "Ang icon ng NordVPN sa tray, katabi nito",
   "setting.protocol": "Protocol",

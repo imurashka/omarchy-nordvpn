@@ -81,7 +81,7 @@
   "setting.post-quantum": "耐量子暗号",
   "setting.post-quantum.help": "NordLynx のみ。専用 IP と Meshnet では無効",
   "setting.notify": "通知",
-  "setting.notify.help": "接続・切断時の NordVPN 自身の通知",
+  "setting.notify.help": "接続・切断時の NordVPN の通知",
   "setting.tray": "トレイアイコン",
   "setting.tray.help": "このアイコンの隣に NordVPN のトレイアイコンを表示",
   "setting.protocol": "プロトコル",

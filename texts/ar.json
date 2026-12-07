@@ -81,7 +81,7 @@
   "setting.post-quantum": "تشفير ما بعد الكم",
   "setting.post-quantum.help": "مع NordLynx فقط؛ لا يعمل مع IP مخصص وMeshnet",
   "setting.notify": "الإشعارات",
-  "setting.notify.help": "رسائل NordVPN نفسه عند الاتصال وقطعه",
+  "setting.notify.help": "تنبيهات NordVPN عند الاتصال وقطعه",
   "setting.tray": "أيقونة في الدرج",
   "setting.tray.help": "أيقونة NordVPN في الدرج، بجانب هذه",
   "setting.protocol": "البروتوكول",

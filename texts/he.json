@@ -81,7 +81,7 @@
   "setting.post-quantum": "הצפנה פוסט-קוונטית",
   "setting.post-quantum.help": "NordLynx בלבד; כבויה עם IP ייעודי ו-Meshnet",
   "setting.notify": "התראות",
-  "setting.notify.help": "ההודעות של NordVPN עצמו בהתחברות ובהתנתקות",
+  "setting.notify.help": "התראות NordVPN בחיבור ובניתוק",
   "setting.tray": "סמל במגש",
   "setting.tray.help": "הסמל של NordVPN במגש, לצד הסמל הזה",
   "setting.protocol": "פרוטוקול",

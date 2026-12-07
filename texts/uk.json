@@ -81,7 +81,7 @@
   "setting.post-quantum": "Постквантове шифрування",
   "setting.post-quantum.help": "Лише NordLynx; без виділеного IP і Meshnet",
   "setting.notify": "Сповіщення",
-  "setting.notify.help": "Сповіщення NordVPN про підключення і відключення",
+  "setting.notify.help": "Сповіщення NordVPN при з'єднанні й роз'єднанні",
   "setting.tray": "Значок у треї",
   "setting.tray.help": "Значок NordVPN у треї, поруч із цим",
   "setting.protocol": "Протокол",
