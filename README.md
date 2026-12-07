@@ -8,14 +8,13 @@ A NordVPN panel in the Omarchy bar: connect, pick a country, a city or a special
 
 ## Install, update, uninstall
 
-**Install.** You need a NordVPN subscription and Omarchy with plugin support. The plugin is also on the [Omarchy Plugin Marketplace](https://plugins.omarchy.org/plugin.html?id=imurashka.nordvpn).
+**Install.** You need a NordVPN subscription and Omarchy with plugin support.
 
 ```sh
-omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable  # the plugin; pick its place on the bar
-omarchy install service nordvpn  # the NordVPN client, if you do not have it; reboot when it asks
+omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
 ```
 
-Then select **Sign in to NordVPN** in the panel.
+Then select **Sign in to NordVPN** in the panel. Without the NordVPN client, the panel shows **Set up NordVPN**, which installs it.
 
 **Update.** Omarchy does not update plugins on its own, also not when Omarchy updates:
 
