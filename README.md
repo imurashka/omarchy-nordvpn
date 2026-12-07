@@ -24,8 +24,6 @@ You need a NordVPN subscription, Omarchy with plugin support, and the NordVPN cl
 
 3. **Sign in.** Select **Sign in to NordVPN** in the panel, or run `nordvpn login`. If the panel shows **Set up NordVPN**, it runs step 1 for you.
 
-Move the widget with `omarchy bar move imurashka.nordvpn --section right`. Hide NordVPN's own tray icon in **Settings → Tray icon**. Update with `omarchy plugin update imurashka.nordvpn`, remove with `omarchy plugin remove imurashka.nordvpn`.
-
 ## What it does
 
 - **Live map**: a dotted world map marks the server you use, with uptime, traffic and server load under it.
