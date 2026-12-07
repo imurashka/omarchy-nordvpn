@@ -1,0 +1,30 @@
+name: release
+
+# A push to main that raises "version" in manifest.json tags that commit
+# v<version> and makes a GitHub release with notes from the merged PRs.
+# The same version again does nothing; a lower one fails the run.
+on:
+  push:
+    branches: [main]
+    paths: [manifest.json]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag and release a raised version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/ci/release.sh

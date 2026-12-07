@@ -17,3 +17,15 @@ The PR title is the commit subject; the body follows the `/pr` skill's template.
 ## Merging
 
 The session that opens a PR merges it, with no review asked: `gh pr merge <n> --squash --match-head-commit <sha>` once the check `test` is green, `<sha>` being the full 40-character id of the PR's last commit, so a push that lands later is not merged unseen. Wait for CI with `gh pr checks <n> --watch --interval 20`. `main` takes a merge only with `test` green, admins included, so `--admin` is never used. GitHub deletes the merged branch on its side. An open PR at the end of a session is unfinished work. The ticket of the PR is closed in the same session, with a comment that links the PR; a PR body does not use `Closes #<n>`.
+
+## Releases
+
+A release is a PR that raises `version` in `manifest.json` (`X.Y.Z`, semantic versioning). When it lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.
+
+Users do not wait for a release: `omarchy plugin add` and `omarchy plugin update` take the HEAD of `main`, so every merge reaches them. A release marks the commit the Marketplace lists.
+
+## The Marketplace listing
+
+The plugin is listed on https://plugins.omarchy.org (repo `omacom/omarchy-plugin-marketplace`) with category `System` and tags `vpn`, `security`, `bar`. A listing is bound to one commit; a later commit on `main` shows as "Update unverified" until it is promoted. After a release, the maintainer files the [Plugin verification form](https://github.com/omacom/omarchy-plugin-marketplace/issues/new?template=verify-plugin.yml), "Verify and publish a newer upstream commit", with the id `imurashka.nordvpn`, the repo URL and the full SHA of the release commit, and a Marketplace maintainer approves it. Nothing is written to `omacom/omarchy-plugin-marketplace` without the maintainer's word.
+
+The Marketplace's checks read the whole repo. Its static QML check reads every `.qml` file: use `Commons.Color`, never a bare `Color`. Its security scan reads everything outside `.github/`, `docs/` and `tests/`, the README included: an installer, a package manager, `sudo` or `systemctl` there makes the listing need a review.
