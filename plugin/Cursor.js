@@ -157,12 +157,18 @@ function searchStep(cursor, page, dy) {
   return c
 }
 
-// After the page changes under the cursor: an area that went away, a row
-// that is now a header or gone, a button that went away.
-function fit(cursor, page) {
+// Fit the cursor to the new page. A new set of VPN buttons starts at the
+// first button.
+function fit(cursor, page, resetMain) {
   var c = copy(cursor)
   if (page.areas.indexOf(c.area) < 0) c.area = page.areas.length > 0 ? page.areas[page.areas.length - 1] : "content"
-  if (c.locIndex >= page.rows.length || !Rows.isSelectable(page.rows[c.locIndex])) c.locIndex = Math.max(0, Rows.firstSelectable(page.rows))
-  if (c.mainIndex >= page.main.length) c.mainIndex = Math.max(0, page.main.length - 1)
+  if (!Rows.isSelectable(page.rows[c.locIndex])) {
+    if (c.view === "favorites" && page.areas.indexOf("tabs") !== -1) {
+      // The removed place can leave the Recent header or the end of the list.
+      var next = Rows.stepIndex(page.rows, c.locIndex, 1)
+      c.locIndex = Math.max(0, next === c.locIndex ? Rows.lastSelectable(page.rows) : next)
+    } else c.locIndex = Math.max(0, Rows.firstSelectable(page.rows))
+  }
+  c.mainIndex = resetMain ? 0 : clampIndex(c.mainIndex, page.main.length)
   return c
 }

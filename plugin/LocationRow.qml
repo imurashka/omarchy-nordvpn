@@ -27,6 +27,15 @@ CursorSurface {
   foreground: panel.foreground
   implicitHeight: panel.metrics.rowHeight
 
+  Rectangle {
+    objectName: "currentFillUnderCursor"
+    anchors.fill: parent
+    z: -1
+    visible: locRow.current && locRow.hasCursor
+    radius: locRow.radius
+    color: locRow.currentFill
+  }
+
   PanelSectionHeader {
     id: headerText
     objectName: "rowHeader"
