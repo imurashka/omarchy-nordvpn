@@ -2,7 +2,7 @@
 
 **[Install](#install)** · **[Features](#nordvpn-features)** · **[Keyboard](#keyboard)** · **[Guide](docs/features.md)** · **[Contributing](#contributing)**
 
-<p align="right"><img alt="Three NordVPN panels (Favorites connected to Warsaw, Double VPN on Specialty, Settings) above the test numbers: unit tests, integration tests, code coverage, the share of NordVPN features the plugin supports, and languages" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/hero.png" width="100%"><br><sub>Numbers from the latest CI run on <code>main</code> · <a href="tests/README.md">how it is tested</a></sub></p>
+<p align="right"><img alt="Three NordVPN panels (Favorites connected to Warsaw, Double VPN on Specialty, Settings) above the test numbers: unit tests, integration tests, code coverage, the share of NordVPN features the plugin supports, and languages" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/hero.png?v=2" width="100%"><br><sub>Numbers from the latest CI run on <code>main</code> · <a href="tests/README.md">how it is tested</a></sub></p>
 
 A NordVPN panel in the Omarchy bar: connect, pick a country, a city or a specialty server, pause, and change NordVPN's settings without a terminal. It drives the official `nordvpn` client, so nothing else stands between you and the VPN.
 
@@ -39,9 +39,9 @@ Move the widget with `omarchy bar move imurashka.nordvpn --section right`. Hide 
 <summary><b>More screenshots</b>: every state, and four of the 50 languages</summary>
 <br>
 
-<img alt="Four NordVPN panels: Quick connect when off, Cancel while connecting, Resume now while paused, and the sign-in card when signed out" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/states.png" width="100%">
+<img alt="Four NordVPN panels: Quick connect when off, Cancel while connecting, Resume now while paused, and the sign-in card when signed out" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/states.png?v=2" width="100%">
 
-<img alt="NordVPN panels in German, Russian, Japanese and Arabic, the Arabic one laid out from right to left" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/languages.png" width="100%">
+<img alt="NordVPN panels in German, Russian, Japanese and Arabic, the Arabic one laid out from right to left" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/languages.png?v=2" width="100%">
 
 </details>
 
@@ -49,7 +49,7 @@ Move the widget with `omarchy bar move imurashka.nordvpn --section right`. Hide 
 
 Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. A tick is in, a frame is in part, a grey row is not yet, with the issue that tracks it. The [full list](docs/nordvpn-features.md) adds notes and links.
 
-<a href="docs/nordvpn-features.md"><img alt="NordVPN features by area, each with its command and whether the panel supports it" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/features.png" width="100%"></a>
+<a href="docs/nordvpn-features.md"><img alt="NordVPN features by area, each with its command and whether the panel supports it" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/features.png?v=2" width="100%"></a>
 
 ## Keyboard
 

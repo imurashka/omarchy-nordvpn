@@ -3,7 +3,7 @@
 // one row per feature with its command, and the status at the right. Two SVG
 // columns; pictures.sh frames them like panels side by side.
 
-const W = 604, PAD = 14, GAP = 12, HEAD = 50, ROW = 56, INSET = 18
+const W = 604, PAD = 14, GAP = 12, HEAD = 54, ROW = 64, INSET = 18
 const BG = "#101315", CARD = "#171a1c", LINE = "#24282a", LABEL = "#adb3b6", VALUE = "#e2e4e5"
 const DIM = "#6f7679", FAINT = "#4d5457", TRACK = "#33383b", ACCENT = "#4caf7d"
 const FONT = "JetBrainsMono Nerd Font, JetBrains Mono, monospace"
@@ -57,18 +57,18 @@ function drawArea(area, y) {
   const share = (yes + partly / 2) / area.rows.length
   const out = [
     `<rect x="${x}" y="${y}" width="${w}" height="${areaHeight(area)}" rx="6" fill="${CARD}"/>`,
-    `<text x="${x + INSET}" y="${y + 27}" font-size="13" letter-spacing="1.1" fill="${LABEL}">${esc(area.name.toUpperCase())}</text>`,
-    `<text x="${right}" y="${y + 27}" font-size="14" fill="${VALUE}" text-anchor="end">${yes} <tspan fill="${DIM}">/ ${area.rows.length}</tspan></text>`,
-    `<rect x="${x + INSET}" y="${y + 38}" width="${w - 2 * INSET}" height="3" rx="1.5" fill="${TRACK}"/>`,
-    `<rect x="${x + INSET}" y="${y + 38}" width="${((w - 2 * INSET) * share).toFixed(1)}" height="3" rx="1.5" fill="${ACCENT}"/>`
+    `<text x="${x + INSET}" y="${y + 29}" font-size="14" letter-spacing="1.1" fill="${LABEL}">${esc(area.name.toUpperCase())}</text>`,
+    `<text x="${right}" y="${y + 29}" font-size="15" fill="${VALUE}" text-anchor="end">${yes} <tspan fill="${DIM}">/ ${area.rows.length}</tspan></text>`,
+    `<rect x="${x + INSET}" y="${y + 41}" width="${w - 2 * INSET}" height="3" rx="1.5" fill="${TRACK}"/>`,
+    `<rect x="${x + INSET}" y="${y + 41}" width="${((w - 2 * INSET) * share).toFixed(1)}" height="3" rx="1.5" fill="${ACCENT}"/>`
   ]
   area.rows.forEach((row, i) => {
     const top = y + HEAD + i * ROW
     const off = row.status === "notYet"
     if (i > 0) out.push(`<path d="M${x + INSET} ${top}H${right}" stroke="${LINE}"/>`)
     out.push(
-      `<text x="${x + INSET}" y="${top + 24}" font-size="18" fill="${off ? DIM : VALUE}">${esc(row.name)}</text>`,
-      `<text x="${x + INSET}" y="${top + 44}" font-size="13" fill="${off ? FAINT : DIM}">${esc(row.command)}</text>`)
+      `<text x="${x + INSET}" y="${top + 28}" font-size="21" fill="${off ? DIM : VALUE}">${esc(row.name)}</text>`,
+      `<text x="${x + INSET}" y="${top + 50}" font-size="15" fill="${off ? FAINT : DIM}">${esc(row.command)}</text>`)
     const mid = top + ROW / 2
     if (row.status === "yes") {
       out.push(`<path d="M${right - 16} ${mid}l5 5l10-11" fill="none" stroke="${ACCENT}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`)
@@ -76,7 +76,7 @@ function drawArea(area, y) {
       out.push(`<rect x="${right - 66}" y="${mid - 11}" width="66" height="22" rx="4" fill="none" stroke="${LABEL}" stroke-opacity="0.5"/>`,
         `<text x="${right - 33}" y="${mid + 4}" font-size="11" letter-spacing="1" fill="${LABEL}" text-anchor="middle">PARTLY</text>`)
     } else {
-      out.push(`<text x="${right}" y="${mid + 5}" font-size="14" fill="${DIM}" text-anchor="end">${esc(row.issue || "—")}</text>`)
+      out.push(`<text x="${right}" y="${mid + 5}" font-size="15" fill="${DIM}" text-anchor="end">${esc(row.issue || "—")}</text>`)
     }
   })
   return out.join("")
