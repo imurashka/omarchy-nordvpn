@@ -70,8 +70,15 @@ function ipc(t, name) {
   return null
 }
 
-// The cards of the Specialty tab, as their titles.
+// The rows of the Specialty tab, as their titles.
 function groupTitles(t) { return t.panel.groupRows.map(function(g) { return g.title }) }
+
+function groupItem(t, title) {
+  var list = t.panel.specialtyFlick
+  var index = groupTitles(t).indexOf(title) + 1
+  if (index === 0) return null
+  return list.itemAtIndex(index)
+}
 
 // Two colors within a rounding step of each other.
 function sameColor(a, b) {

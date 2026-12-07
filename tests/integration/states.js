@@ -47,7 +47,7 @@ var cases = [
   } },
   { id: "ST-23", state: "off", title: "Connected through Onion Over VPN: the group, then the place", run: function(t) {
     C.setView(t, "specialty")
-    t.click(t.card("Onion Over VPN"))
+    t.click(C.groupItem(t, "Onion Over VPN"))
     C.state(t, "connected")
     var h = C.hero(t)
     t.check(h.indexOf("Onion Over VPN › ") !== -1 && h.indexOf("Zurich, Switzerland") !== -1, "line " + h)
@@ -360,7 +360,7 @@ var cases = [
   // Setup and sign-in
   { id: "ST-70", state: "off", installed: false, title: "Not installed: the setup card alone", run: function(t) {
     t.check(t.card("Set up NordVPN") && t.shows("The client is not installed. Opens a terminal that installs it and asks for your password"), "card")
-    t.check(!t.panel.searchField.visible && !t.shows("Favorites") && !t.shows("j/k move") && !t.shows("Enter connect"), "search, tabs or hints show")
+    t.check(!t.panel.searchField.visible && !t.shows("Favorites") && !t.find(function(i) { return i.objectName === "keyHints" && i.visible }), "search, tabs or hints show")
   } },
   { id: "ST-71", state: "daemon-down", title: "Daemon down: the setup card", run: function(t) {
     t.check(t.shows("The nordvpnd service is not running. Opens a terminal that starts it and asks for your password"), "card")

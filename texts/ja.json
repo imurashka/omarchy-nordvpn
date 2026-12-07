@@ -40,6 +40,7 @@
   "favorites.empty": "場所にスターを付けるか接続すると、ここに表示されます",
   "header.specialty": "特殊サーバー",
   "header.places": "国と都市",
+  "header.groups": "%1 のサーバーグループ",
   "tab.favorites": "お気に入り",
 
   "tab.locations": "ロケーション",
@@ -61,8 +62,7 @@
   "favorite.add": "お気に入りに追加",
   "favorite.remove": "お気に入りから削除",
 
-  "specialty.help": "目的別のサーバーです。表示されるものはプロトコルによって変わります。",
-  "group.Dedicated_IP": "専用のアドレス。共有アドレスをブロックするサイト向け",
+  "group.Dedicated_IP": "自分専用の IP アドレス",
   "group.Dedicated_Server": "あなた専用のサーバー（NordLynx）",
   "group.Double_VPN": "2 か国の 2 台のサーバーを経由",
   "group.Onion_Over_VPN": "VPN の後に Tor ネットワーク。.onion サイト向け",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "起動時に最速のサーバーへ接続",
   "setting.autoconnect.off": "オフ · オンにすると %1 を選択",
   "setting.lan-discovery": "LAN 検出",
-  "setting.lan-discovery.help": "接続中も自宅のプリンター、テレビ、PC にアクセス",
+  "setting.lan-discovery.help": "家庭内の機器にアクセス",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "詐欺・フィッシングサイトとほとんどの広告をブロック",
   "setting.post-quantum": "耐量子暗号",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り · Delete 削除",
 
   "keys.locations": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",
-  "keys.specialty": "j/k 移動 · Enter 接続 · f お気に入り · / 検索 · 1-4 タブ",
-  "keys.settings": "j/k 移動 · Enter 切り替え · h/l プロトコル · / 検索 · 1-4 タブ",
+  "keys.specialty": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",
+  "keys.settings": "↑↓ 移動 · Enter 切り替え · ←→ プロトコル",
 
   "country.AD": "アンドラ",
   "country.AE": "アラブ首長国連邦",

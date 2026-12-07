@@ -40,6 +40,7 @@
   "favorites.empty": "Означите место звездицом или се повежите с њим и појавиће се овде",
   "header.specialty": "Посебни сервери",
   "header.places": "Земље и градови",
+  "header.groups": "Групе сервера за %1",
   "tab.favorites": "Омиљене",
 
   "tab.locations": "Локације",
@@ -61,8 +62,7 @@
   "favorite.add": "Додај у омиљене",
   "favorite.remove": "Уклони из омиљених",
 
-  "specialty.help": "Сервери за посебну намену. Који се приказују зависи од протокола.",
-  "group.Dedicated_IP": "Ваша сопствена адреса, за сајтове који блокирају дељене",
+  "group.Dedicated_IP": "Сопствена IP адреса",
   "group.Dedicated_Server": "Сервер само за вас, уз NordLynx",
   "group.Double_VPN": "Преко два сервера у две земље",
   "group.Onion_Over_VPN": "VPN, па мрежа Tor, за .onion сајтове",
@@ -76,11 +76,11 @@
   "setting.autoconnect.fastest": "При покретању: најбржи сервер",
   "setting.autoconnect.off": "Искључено · укључивањем се бира %1",
   "setting.lan-discovery": "Локална мрежа",
-  "setting.lan-discovery.help": "Штампачи, ТВ и рачунари код куће доступни су и уз VPN",
+  "setting.lan-discovery.help": "Приступ кућним уређајима",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "Блокирај преварне и фишинг сајтове и већину реклама",
   "setting.post-quantum": "Пост-квантна енкрипција",
-  "setting.post-quantum.help": "Само NordLynx; не ради са наменском IP адресом и Meshnet",
+  "setting.post-quantum.help": "Само NordLynx, без наменске IP адресе и Meshnet-а",
   "setting.notify": "Обавештења",
   "setting.notify.help": "Поруке самог NordVPN-а при повезивању и прекиду",
   "setting.tray": "Иконица у фиоци",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ избор · Enter повежи · Ctrl+S звездица · Delete уклони",
 
   "keys.locations": "↑↓ избор · Enter повежи · Ctrl+S звездица",
-  "keys.specialty": "j/k избор · Enter повежи · f звездица · / претрага · 1-4 картице",
-  "keys.settings": "j/k избор · Enter промени · h/l протокол · / претрага · 1-4 картице",
+  "keys.specialty": "↑↓ избор · Enter повежи · Ctrl+S звездица",
+  "keys.settings": "↑↓ избор · Enter промени · ←→ протокол",
 
   "country.AD": "Андора",
   "country.AE": "УАЕ",

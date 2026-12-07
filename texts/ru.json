@@ -40,6 +40,7 @@
   "favorites.empty": "Отметьте место звёздочкой или подключитесь к нему, и оно появится здесь",
   "header.specialty": "Спецсерверы",
   "header.places": "Страны и города",
+  "header.groups": "Группы серверов в %1",
   "tab.favorites": "Избранное",
 
   "tab.locations": "Локации",
@@ -61,8 +62,7 @@
   "favorite.add": "В избранное",
   "favorite.remove": "Убрать из избранного",
 
-  "specialty.help": "Серверы под задачу. Набор зависит от протокола.",
-  "group.Dedicated_IP": "Свой адрес для сайтов, которые блокируют общие",
+  "group.Dedicated_IP": "Ваш собственный IP-адрес",
   "group.Dedicated_Server": "Выделенный сервер для одного аккаунта, на NordLynx",
   "group.Double_VPN": "Через два сервера в двух странах",
   "group.Onion_Over_VPN": "VPN, а за ним сеть Tor: для сайтов .onion",
@@ -76,11 +76,11 @@
   "setting.autoconnect.fastest": "При запуске: самый быстрый сервер",
   "setting.autoconnect.off": "Выключено · при включении: %1",
   "setting.lan-discovery": "Локальная сеть",
-  "setting.lan-discovery.help": "Принтер, телевизор и компьютеры дома доступны под VPN",
+  "setting.lan-discovery.help": "Доступ к устройствам дома",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Блокировать мошеннические сайты и большую часть рекламы",
+  "setting.protection.help": "Блокирует обман, фишинг и большую часть рекламы",
   "setting.post-quantum": "Постквантовое шифрование",
-  "setting.post-quantum.help": "Только NordLynx; не работает с выделенным IP и Meshnet",
+  "setting.post-quantum.help": "Только NordLynx, без выделенного IP и Meshnet",
   "setting.notify": "Уведомления",
   "setting.notify.help": "Сообщения самого NordVPN о подключении и отключении",
   "setting.tray": "Значок в трее",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ выбор · Enter подключить · Ctrl+S звезда · Delete убрать",
 
   "keys.locations": "↑↓ выбор · Enter подключить · Ctrl+S звезда",
-  "keys.specialty": "j/k выбор · Enter подключить · f в избранное · / поиск · 1-4 вкладки",
-  "keys.settings": "j/k выбор · Enter переключить · h/l протокол · / поиск · 1-4 вкладки",
+  "keys.specialty": "↑↓ выбор · Enter подключить · Ctrl+S звезда",
+  "keys.settings": "↑↓ выбор · Enter переключить · ←→ протокол",
 
   "country.AD": "Андорра",
   "country.AE": "ОАЭ",

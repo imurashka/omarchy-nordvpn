@@ -40,6 +40,7 @@
   "favorites.empty": "किसी जगह को स्टार करें या उससे कनेक्ट करें, वह यहाँ दिखेगी",
   "header.specialty": "विशेष सर्वर",
   "header.places": "देश और शहर",
+  "header.groups": "%1 के सर्वर समूह",
   "tab.favorites": "पसंदीदा",
 
   "tab.locations": "लोकेशन",
@@ -61,8 +62,7 @@
   "favorite.add": "पसंदीदा में जोड़ें",
   "favorite.remove": "पसंदीदा से हटाएँ",
 
-  "specialty.help": "खास काम के सर्वर। कौन-से दिखेंगे, यह प्रोटोकॉल पर निर्भर है।",
-  "group.Dedicated_IP": "आपका अपना पता, उन साइटों के लिए जो साझा पते रोकती हैं",
+  "group.Dedicated_IP": "आपका अपना IP पता",
   "group.Dedicated_Server": "सिर्फ़ आपके लिए एक सर्वर, NordLynx पर",
   "group.Double_VPN": "दो देशों के दो सर्वरों से होकर",
   "group.Onion_Over_VPN": "पहले VPN, फिर Tor नेटवर्क, .onion साइटों के लिए",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "शुरू होने पर, सबसे तेज़ सर्वर से",
   "setting.autoconnect.off": "बंद · चालू करने पर %1 चुना जाएगा",
   "setting.lan-discovery": "LAN खोज",
-  "setting.lan-discovery.help": "कनेक्ट रहते हुए घर के प्रिंटर, टीवी और कंप्यूटर तक पहुँचें",
+  "setting.lan-discovery.help": "घर के डिवाइस इस्तेमाल करें",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "धोखाधड़ी और फ़िशिंग साइटें और ज़्यादातर विज्ञापन रोकें",
   "setting.post-quantum": "पोस्ट-क्वांटम एन्क्रिप्शन",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार · Delete हटाएँ",
 
   "keys.locations": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार",
-  "keys.specialty": "j/k चुनें · Enter कनेक्ट · f स्टार · / खोजें · 1-4 टैब",
-  "keys.settings": "j/k चुनें · Enter बदलें · h/l प्रोटोकॉल · / खोजें · 1-4 टैब",
+  "keys.specialty": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार",
+  "keys.settings": "↑↓ चुनें · Enter बदलें · ←→ प्रोटोकॉल",
 
   "country.AD": "अंडोरा",
   "country.AE": "संयुक्त अरब अमीरात",

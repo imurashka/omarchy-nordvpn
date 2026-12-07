@@ -40,6 +40,7 @@
   "favorites.empty": "کسی جگہ کو ستارہ دیں یا اس سے جڑیں، وہ یہاں نظر آئے گی",
   "header.specialty": "خصوصی سرورز",
   "header.places": "ممالک اور شہر",
+  "header.groups": "%1 کے سرور گروپ",
   "tab.favorites": "پسندیدہ",
 
   "tab.locations": "مقامات",
@@ -61,8 +62,7 @@
   "favorite.add": "پسندیدہ میں شامل کریں",
   "favorite.remove": "پسندیدہ سے ہٹائیں",
 
-  "specialty.help": "خاص مقصد کے سرورز۔ کون سے دکھیں، یہ پروٹوکول پر منحصر ہے۔",
-  "group.Dedicated_IP": "آپ کا اپنا پتہ، ان سائٹس کے لیے جو مشترکہ پتے روکتی ہیں",
+  "group.Dedicated_IP": "آپ کا اپنا IP پتہ",
   "group.Dedicated_Server": "صرف آپ کے لیے سرور، NordLynx کے ساتھ",
   "group.Double_VPN": "دو ممالک کے دو سرورز کے ذریعے",
   "group.Onion_Over_VPN": "پہلے VPN، پھر Tor نیٹ ورک، .onion سائٹس کے لیے",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "آغاز پر، تیز ترین سرور سے",
   "setting.autoconnect.off": "بند · آن کرنے پر %1 چنا جائے گا",
   "setting.lan-discovery": "LAN دریافت",
-  "setting.lan-discovery.help": "کنکشن کے دوران گھر کے پرنٹر، ٹی وی اور کمپیوٹر تک رسائی",
+  "setting.lan-discovery.help": "گھر کے آلات تک رسائی",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "فراڈ اور فشنگ سائٹس اور زیادہ تر اشتہارات روکیں",
   "setting.post-quantum": "پوسٹ کوانٹم انکرپشن",
@@ -103,11 +103,11 @@
   "setup.notInstalled": "کلائنٹ انسٹال نہیں۔ ٹرمینل کھلے گا جو اسے انسٹال کرے گا اور آپ کا پاس ورڈ پوچھے گا",
   "setup.daemonDown": "nordvpnd سروس نہیں چل رہی۔ ٹرمینل کھلے گا جو اسے شروع کرے گا اور آپ کا پاس ورڈ پوچھے گا",
   "setup.noAccess": "آپ کو nordvpnd سروس کی اجازت نہیں۔ ٹرمینل کھلے گا جو آپ کو nordvpn گروپ میں شامل کرے گا؛ پھر ری بوٹ کریں",
-  "keys.favorites": "↑↓ منتقل · Enter جڑیں · Ctrl+S ستارہ · Delete ہٹائیں",
+  "keys.favorites": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ ستارہ · ⁦Delete⁩ ہٹائیں",
 
-  "keys.locations": "↑↓ منتقل · Enter جڑیں · Ctrl+S ستارہ",
-  "keys.specialty": "j/k منتقل · Enter جڑیں · f ستارہ · / تلاش · 1-4 ٹیبز",
-  "keys.settings": "j/k منتقل · Enter آن/بند · h/l پروٹوکول · / تلاش · 1-4 ٹیبز",
+  "keys.locations": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ ستارہ",
+  "keys.specialty": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ ستارہ",
+  "keys.settings": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ آن/بند · ⁦←→⁩ پروٹوکول",
 
   "country.AD": "انڈورا",
   "country.AE": "متحدہ عرب امارات",

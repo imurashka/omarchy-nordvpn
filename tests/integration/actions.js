@@ -108,7 +108,7 @@ var cases = [
   } },
   { id: "ACT-14", state: "off", title: "Reconnect keeps Onion Over VPN", run: function(t) {
     C.setView(t, "specialty")
-    t.click(t.card("Onion Over VPN"))
+    t.click(C.groupItem(t, "Onion Over VPN"))
     C.state(t, "connected")
     t.clearCalls()
     press(t, "Reconnect")

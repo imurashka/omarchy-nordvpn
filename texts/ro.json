@@ -40,6 +40,7 @@
   "favorites.empty": "Marchează un loc cu stea sau conectează-te la el și apare aici",
   "header.specialty": "Servere speciale",
   "header.places": "Țări și orașe",
+  "header.groups": "Grupuri de servere pe %1",
   "tab.favorites": "Favorite",
 
   "tab.locations": "Locații",
@@ -61,13 +62,12 @@
   "favorite.add": "Adaugă la favorite",
   "favorite.remove": "Elimină din favorite",
 
-  "specialty.help": "Servere pentru un anumit scop. Lista depinde de protocol.",
-  "group.Dedicated_IP": "Adresa ta proprie, pentru site-uri care le blochează pe cele comune",
+  "group.Dedicated_IP": "O adresă IP doar a ta",
   "group.Dedicated_Server": "Un server doar pentru tine, cu NordLynx",
   "group.Double_VPN": "Prin două servere din două țări",
   "group.Onion_Over_VPN": "VPN-ul, apoi rețeaua Tor, pentru site-uri .onion",
-  "group.Obfuscated": "Ascund chiar VPN-ul, în rețele care blochează VPN-uri",
-  "group.Standard_VPN_Servers": "Servere obișnuite, cele mai rapide pentru fiecare zi",
+  "group.Obfuscated": "Ascunde VPN-ul în rețelele care îl blochează",
+  "group.Standard_VPN_Servers": "Cele mai rapide servere pentru uz zilnic",
 
   "setting.killswitch": "Kill Switch",
   "setting.killswitch.help": "Blochează internetul când VPN-ul cade",
@@ -76,9 +76,9 @@
   "setting.autoconnect.fastest": "La pornire, la cel mai rapid server",
   "setting.autoconnect.off": "Oprit · pornit, ar alege %1",
   "setting.lan-discovery": "Descoperire LAN",
-  "setting.lan-discovery.help": "Imprimante, televizoare și calculatoare de acasă accesibile cu VPN-ul pornit",
+  "setting.lan-discovery.help": "Accesează dispozitivele de acasă",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Blochează site-urile de fraudă și phishing și majoritatea reclamelor",
+  "setting.protection.help": "Oprește fraude, phishing și majoritatea reclamelor",
   "setting.post-quantum": "Criptare post-cuantică",
   "setting.post-quantum.help": "Doar NordLynx; oprită pentru IP dedicat și Meshnet",
   "setting.notify": "Notificări",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ mută · Enter conectează · Ctrl+S favorit · Delete elimină",
 
   "keys.locations": "↑↓ mută · Enter conectează · Ctrl+S favorit",
-  "keys.specialty": "j/k mută · Enter conectează · f favorit · / caută · 1-4 file",
-  "keys.settings": "j/k mută · Enter comută · h/l protocol · / caută · 1-4 file",
+  "keys.specialty": "↑↓ mută · Enter conectează · Ctrl+S favorit",
+  "keys.settings": "↑↓ mută · Enter comută · ←→ protocol",
 
   "country.AD": "Andorra",
   "country.AE": "Emiratele Arabe Unite",

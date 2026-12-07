@@ -57,7 +57,7 @@ Update with `omarchy plugin update imurashka.nordvpn`; remove with `omarchy plug
 - **Search:** above the tabs, and it takes the keyboard when the panel opens on a list. A query hides the tabs and finds specialty servers (Double VPN, Onion Over VPN…) and places: countries (by name in your language or in English, or by ISO code, `UK` included) and cities, exact matches first, then the start of a name, then the start of a word, then anywhere; accents do not matter. A query typed on the wrong keyboard layout (`пук` on `us,ru`) finds what the same keys type on your other layouts.
 - **Favorites:** the fastest server, your favorites, then the places you connected to last; a country opens its cities as in Locations. The panel opens here when there is one; `Delete` (or `x`) unstars a favorite or drops a recent place.
 - **Locations:** the fastest server, then every country with its server and city counts, a country's cities a click away. Country names follow the shell's language; cities stay in English.
-- **Specialty:** the server groups `nordvpn groups` lists (Double VPN, Onion Over VPN, Dedicated IP; Obfuscated on NordWhisper: which ones depends on the protocol), a card each with what the group is for. A click connects through the group, or disconnects when it is the connection. They are cards, not switches: one connection is up at a time.
+- **Specialty:** the server groups for the current protocol, such as Double VPN, Onion Over VPN and Dedicated IP. Each row says what the group is for. Click a group to connect through it, or click the current group to disconnect.
 - **Settings:** Kill Switch, auto-connect (to the last place used), LAN discovery, Threat Protection, post-quantum encryption, Nord's notifications and tray icon, the protocol, the subscription and sign-out (it asks first, with Cancel selected).
 
 Signed out, the panel offers one card that runs `nordvpn login` in a floating terminal and checks the account every 3 seconds for 2 minutes.
@@ -119,7 +119,7 @@ A new feature marks its row in the same PR.
 | Where | Keys |
 |---|---|
 | Search field | type to search, `↑` `↓` move (`↑` from the first row leaves the field), `Enter` press what the cursor is on (nothing when no cursor shows), `Ctrl+S` star, `Delete` (field empty) remove from Favorites, `→` open a country's cities with the caret at the end of the query, `←` close them on an open country or its cities (elsewhere both move the caret), `Esc` close the pause lengths, clear, then close |
-| Elsewhere | `j` `k` or arrows move, `h` `l` close and open a country's cities, walk the buttons or pick the protocol, `Enter` activate, `f` star, `x` or `Delete` remove from Favorites (unstar a favorite, drop a recent place), `/` search, `1` `2` `3` `4` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close the pause lengths, then the panel, `Tab` the next panel on the bar |
+| Elsewhere | `↑` `↓` or `k` `j` move, `←` `→` or `h` `l` close and open a country's cities, walk the buttons or pick the protocol, `Enter` activate, `f` or `Ctrl+S` star a group in Specialty, `x` or `Delete` remove from Favorites (unstar a favorite, drop a recent place), `/` search, `1` `2` `3` `4` tabs, `c` connect, `d` disconnect, `r` refresh, `Esc` close the pause lengths, then the panel, `Tab` the next panel on the bar |
 
 ## IPC
 

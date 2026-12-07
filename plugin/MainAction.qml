@@ -23,10 +23,24 @@ ColumnLayout {
   // A button, never shown: the height of every row.
   Button { id: probe; visible: false; text: "Ag"; iconText: "\u{F040A}"; bordered: true; fontFamily: panel.fontFamily; fontSize: Style.font.bodySmall }
 
+  // The caption keeps one line even when there is no IP address to show.
   Text {
+    id: captionSample
+    visible: false
+    textFormat: Text.PlainText
+    font: caption.font
+    text: ["offHelp", "connectingHelp", "pausedHelp", "pauseHow"].map(function(key) {
+      return panel.tr.t("main." + key)
+    }).join(" ") + " " + panel.tr.t("main.ip", "2001:db8::1")
+  }
+
+  Text {
+    id: caption
     Layout.fillWidth: true
+    Layout.preferredHeight: captionSample.implicitHeight
     textFormat: Text.PlainText
     horizontalAlignment: Text.AlignLeft
+    verticalAlignment: Text.AlignVCenter
     text: panel.mainCaption
     color: panel.label
     font.family: panel.fontFamily

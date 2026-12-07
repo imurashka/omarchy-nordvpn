@@ -40,6 +40,7 @@
   "favorites.empty": "Stjörnumerktu stað, eða tengstu honum, og hann birtist hér",
   "header.specialty": "Sérþjónar",
   "header.places": "Lönd og borgir",
+  "header.groups": "Þjónahópar á %1",
   "tab.favorites": "Eftirlæti",
 
   "tab.locations": "Staðsetningar",
@@ -61,8 +62,7 @@
   "favorite.add": "Bæta við eftirlæti",
   "favorite.remove": "Fjarlægja úr eftirlæti",
 
-  "specialty.help": "Þjónar í ákveðnum tilgangi. Hverjir birtast fer eftir samskiptareglunni.",
-  "group.Dedicated_IP": "Þitt eigið vistfang, fyrir síður sem loka á sameiginleg",
+  "group.Dedicated_IP": "Þitt eigið IP-vistfang",
   "group.Dedicated_Server": "Þjónn bara fyrir þig, með NordLynx",
   "group.Double_VPN": "Í gegnum tvo þjóna í tveimur löndum",
   "group.Onion_Over_VPN": "VPN og síðan Tor-netið, fyrir .onion-síður",
@@ -76,11 +76,11 @@
   "setting.autoconnect.fastest": "Við ræsingu, við hraðasta þjóninn",
   "setting.autoconnect.off": "Slökkt · ef kveikt er velst %1",
   "setting.lan-discovery": "LAN-uppgötvun",
-  "setting.lan-discovery.help": "Náðu í prentara, sjónvörp og tölvur heima á meðan tengt er",
+  "setting.lan-discovery.help": "Aðgangur að tækjum heima",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Loka á svika- og vefveiðasíður og flestar auglýsingar",
+  "setting.protection.help": "Loka á svik, vefveiðar og flestar auglýsingar",
   "setting.post-quantum": "Skammtaþolin dulkóðun",
-  "setting.post-quantum.help": "Aðeins NordLynx; slökkt fyrir sérstakt IP og Meshnet",
+  "setting.post-quantum.help": "Bara NordLynx, án sértækrar IP-tölu og Meshnet",
   "setting.notify": "Tilkynningar",
   "setting.notify.help": "Eigin skilaboð NordVPN við tengingu og aftengingu",
   "setting.tray": "Bakkatákn",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ færa · Enter tengja · Ctrl+S stjarna · Delete fjarlægja",
 
   "keys.locations": "↑↓ færa · Enter tengja · Ctrl+S stjarna",
-  "keys.specialty": "j/k færa · Enter tengja · f stjarna · / leita · 1-4 flipar",
-  "keys.settings": "j/k færa · Enter víxla · h/l samskiptaregla · / leita · 1-4 flipar",
+  "keys.specialty": "↑↓ færa · Enter tengja · Ctrl+S stjarna",
+  "keys.settings": "↑↓ færa · Enter víxla · ←→ samskiptaregla",
 
   "country.AD": "Andorra",
   "country.AE": "Sameinuðu arabísku furstadæmin",

@@ -40,6 +40,7 @@
   "favorites.empty": "Označ místo hvězdičkou nebo se k němu připoj a objeví se tady",
   "header.specialty": "Speciální servery",
   "header.places": "Země a města",
+  "header.groups": "Skupiny serverů pro %1",
   "tab.favorites": "Oblíbené",
 
   "tab.locations": "Lokality",
@@ -61,8 +62,7 @@
   "favorite.add": "Přidat do oblíbených",
   "favorite.remove": "Odebrat z oblíbených",
 
-  "specialty.help": "Servery pro určitý účel. Které se zobrazí, závisí na protokolu.",
-  "group.Dedicated_IP": "Vlastní adresa pro weby, které blokují sdílené",
+  "group.Dedicated_IP": "Vlastní IP adresa",
   "group.Dedicated_Server": "Server jen pro tebe, přes NordLynx",
   "group.Double_VPN": "Přes dva servery ve dvou zemích",
   "group.Onion_Over_VPN": "VPN a pak síť Tor, pro weby .onion",
@@ -76,9 +76,9 @@
   "setting.autoconnect.fastest": "Při spuštění k nejrychlejšímu serveru",
   "setting.autoconnect.off": "Vypnuto · po zapnutí: %1",
   "setting.lan-discovery": "Místní síť",
-  "setting.lan-discovery.help": "Tiskárny, televize a počítače doma dostupné i při připojení",
+  "setting.lan-discovery.help": "Přístup k domácím zařízením",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Blokovat podvodné a phishingové weby a většinu reklam",
+  "setting.protection.help": "Blokovat podvody, phishing a většinu reklam",
   "setting.post-quantum": "Postkvantové šifrování",
   "setting.post-quantum.help": "Jen NordLynx; nefunguje s vyhrazenou IP a Meshnet",
   "setting.notify": "Oznámení",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ pohyb · Enter připojit · Ctrl+S hvězdička · Delete odebrat",
 
   "keys.locations": "↑↓ pohyb · Enter připojit · Ctrl+S hvězdička",
-  "keys.specialty": "j/k pohyb · Enter připojit · f hvězdička · / hledat · 1-4 karty",
-  "keys.settings": "j/k pohyb · Enter přepnout · h/l protokol · / hledat · 1-4 karty",
+  "keys.specialty": "↑↓ pohyb · Enter připojit · Ctrl+S hvězdička",
+  "keys.settings": "↑↓ pohyb · Enter přepnout · ←→ protokol",
 
   "country.AD": "Andorra",
   "country.AE": "SAE",

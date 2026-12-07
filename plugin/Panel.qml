@@ -139,7 +139,7 @@ Panel {
 
   function toggleFavorite(key) {
     if (!key || key === "r") return
-    keepListScroll()
+    keepListScroll(listView ? locationList : specialtyFlick)
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
 
@@ -219,11 +219,12 @@ Panel {
 
   // A new array of rows (a country opened or closed, a star) resets the list to
   // its top. Call this before such a change: it puts the list back where it was.
-  function keepListScroll() {
-    if (!locationList) return
-    var y = locationList.contentY
+  function keepListScroll(list) {
+    list = list || locationList
+    if (!list) return
+    var y = list.contentY - list.originY
     Qt.callLater(function() {
-      if (locationList) locationList.contentY = Math.max(0, Math.min(y, locationList.contentHeight - locationList.height))
+      if (list) list.contentY = list.originY + Math.max(0, Math.min(y, list.contentHeight - list.height))
     })
   }
 
@@ -328,11 +329,14 @@ Panel {
     if (listView && locationList && locIndex >= 0 && locIndex < rows.length)
       Qt.callLater(function() { if (locationList) locationList.positionViewAtIndex(locIndex, ListView.Contain) })
     else if (view === "settings") scrollCardIntoView(settingsFlick, settingIndex)
-    else if (view === "specialty") scrollCardIntoView(specialtyFlick, groupIndex)
+    else if (view === "specialty" && groupIndex < groupRows.length)
+      Qt.callLater(function() {
+        // The header is the first row. groupIndex only counts groups.
+        if (specialtyFlick) specialtyFlick.positionViewAtIndex(groupIndex + 1, ListView.Contain)
+      })
   }
 
-  // Scrolls a list of cards (Settings, Specialty) just enough to show the
-  // card at the keyboard cursor.
+  // Scrolls Settings just enough to show the card at the keyboard cursor.
   function scrollCardIntoView(list, index) {
     Qt.callLater(function() {
       var item = list ? list.rowAt(index) : null
@@ -454,18 +458,28 @@ Panel {
   // spacing scale, so a theme that changes it changes this panel too.
   QtObject {
     id: layoutMetrics
-    readonly property int section: Style.spacing.lg      // between the page's blocks
+    readonly property int section: Style.spacing.md      // between the page's blocks
     readonly property int group: Style.spacing.lg        // between the items of a block: buttons, stat columns
     readonly property int row: Style.spacing.sm          // between the rows of a list
     readonly property int line: Style.spacing.labelGap   // between the lines of one item
     readonly property int inset: Style.spacing.rowPaddingX // from a row's or card's edge to its content
     readonly property int nest: Style.space(22)          // how far a country's cities sit in from it
-    readonly property int tabHeight: Style.space(250)    // the body of every tab; its list scrolls inside
+    readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowSample.naturalHeight))
+    readonly property int slots: 6
+    readonly property int tabHeight: slots * rowHeight + (slots - 1) * row
     // How far a scroll box's clip sits outside its content.
     // shortcut: at a fractional scale (1.25) a clip on the content's own edge
     // eats the outer pixel of a bordered row; drop this when the kit's
     // scroll boxes leave room for the border themselves.
     readonly property int gutter: Style.space(2)
+  }
+
+  // Use real translated text so the row also fits taller fallback fonts.
+  LocationRow {
+    id: rowSample
+    panel: root
+    visible: false
+    row: ({ type: "quick" })
   }
 
   // The panel. Every block is a file of its own (or a component at the end
@@ -501,7 +515,7 @@ Panel {
       readonly property Item searchField: searchBox
       readonly property Item locationList: locationsView.list
       readonly property Item settingsFlick: settingsView
-      readonly property Item specialtyFlick: specialtyView.list
+      readonly property Item specialtyFlick: specialtyView
       readonly property Item panelFlick: pageScroll
       readonly property var pointer: pointerWatch
       implicitHeight: page.implicitHeight
@@ -511,6 +525,12 @@ Panel {
       // On top, so it sees a pointer move before the item under it does
       // (root.pointAt); it takes no clicks and hides no hover.
       HoverHandler { id: pointerWatch; onPointChanged: root.pointerMoved() }
+
+      Shortcut {
+        sequence: "Ctrl+S"
+        enabled: root.opened && keyCatcher.activeFocus && !keyCatcher.blocked && root.view === "specialty"
+        onActivated: root.favoriteCursor()
+      }
 
       ConfirmDialog {
         anchors.fill: parent
@@ -614,7 +634,20 @@ Panel {
           SpecialtyView { panel: root; id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.searching && root.view === "specialty" }
           SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.searching && root.view === "settings" }
 
-          KeyHints { Layout.fillWidth: true; visible: root.ready }
+          KeyHints {
+            id: keyHints
+            Layout.fillWidth: true
+            Layout.preferredHeight: hintSample.implicitHeight
+            visible: root.ready
+          }
+          Text {
+            id: hintSample
+            visible: false
+            textFormat: Text.PlainText
+            font: keyHints.font
+            text: ["favorites", "locations", "specialty", "settings"]
+              .map(function(view) { return Labels.keyHints(view, root.tr) }).join(" ")
+          }
         }
       }
 
@@ -635,12 +668,14 @@ Panel {
 
   // The keys of the tab on show, under everything.
   component KeyHints: Text {
+    objectName: "keyHints"
     textFormat: Text.PlainText
     text: Labels.keyHints(root.searching ? "locations" : root.view, root.tr)
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption
     horizontalAlignment: Text.AlignHCenter
-    wrapMode: Text.WordWrap
+    verticalAlignment: Text.AlignVCenter
+    clip: true
   }
 }

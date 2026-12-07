@@ -114,7 +114,7 @@ var cases = [
     t.check(recent.indexOf("Fastest server") === -1, "listed")
   } },
   { id: "FAV-21", state: "off", settings: { favorites: [], recent: [] }, title: "A group connected through Specialty shows under Recent", run: function(t) {
-    C.setView(t, "specialty"); t.click(t.card("Onion Over VPN")); C.state(t, "connected"); t.wait(200)
+    C.setView(t, "specialty"); t.click(C.groupItem(t, "Onion Over VPN")); C.state(t, "connected"); t.wait(200)
     C.setView(t, "favorites")
     var r = row(t, "Onion Over VPN")
     t.check(r && r.icon === "\u{F05F9}" && C.rowIndex(t, "Onion Over VPN") > C.rowIndex(t, "# recent"), "rows " + JSON.stringify(C.rowTitles(t)))

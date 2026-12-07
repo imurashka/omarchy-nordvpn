@@ -172,8 +172,8 @@ var cases = [
     for (var i = 0; i < 2; i++) { t.key(K.right); t.wait(100); seen.push(cur(t)) }
     t.eq(seen, ["tabs:locations", "tabs:specialty"], "cursor")
     // A real move of the pointer still takes the cursor.
-    t.hover(t.card("Double VPN"))
-    t.eq(cur(t), "content:1", "the pointer moved onto Double VPN, the second card")
+    t.hover(C.groupItem(t, "Double VPN"))
+    t.eq(cur(t), "content:1", "the pointer moved onto Double VPN, the second group")
   } },
   { id: "KEY-41", state: "connected", title: "← walks back to Favorites", run: function(t) {
     toView(t, "settings"); toTabs(t)
@@ -552,7 +552,7 @@ var cases = [
     t.hover(t.button("Pause")); out.push(cur(t))
     t.key(K.right); out.push(cur(t))
     toView(t, "specialty")
-    t.hover(t.card("Double VPN")); out.push(cur(t))
+    t.hover(C.groupItem(t, "Double VPN")); out.push(cur(t))
     t.key(Qt.Key_J); out.push(cur(t))
     t.eq(out, ["content:Netherlands", "content:Double VPN", "tabs:favorites", "main:1", "main:2", "content:1", "content:2"], "cursor")
   } },
@@ -564,7 +564,7 @@ var cases = [
     t.check(C.called(t, "nordvpn connect de"), "row: " + t.calls())
     C.state(t, "connected")
     toView(t, "specialty")
-    t.clearCalls(); t.click(t.card("Double VPN"))
+    t.clearCalls(); t.click(C.groupItem(t, "Double VPN"))
     t.check(C.called(t, "nordvpn connect Double_VPN"), "card: " + t.calls())
   } },
   { id: "KEY-142", state: "connected", title: "A click on a tab shows it", run: function(t) {
@@ -647,11 +647,21 @@ var cases = [
   } },
   { id: "KEY-162", state: "connected", title: "Specialty hints", run: function(t) {
     toView(t, "specialty")
-    t.check(t.shows("j/k move · Enter connect · f star · / search · 1-4 tabs"), "hints")
+    t.check(t.shows("↑↓ move · Enter connect · Ctrl+S star"), "hints")
   } },
   { id: "KEY-163", state: "connected", title: "Settings hints", run: function(t) {
     toView(t, "settings")
-    t.check(t.shows("j/k move · Enter toggle · h/l protocol · / search · 1-4 tabs"), "hints")
+    t.check(t.shows("↑↓ move · Enter toggle · ←→ protocol"), "hints")
+  } },
+  { id: "KEY-166", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group"], settings: { favorites: [], recent: [] }, title: "Arrows skip the Specialty header and scroll to the last group, Ctrl+S stars it", run: function(t) {
+    toView(t, "specialty"); t.panel.pointAt("tabs", {})
+    for (var n = 0; n < t.panel.groupRows.length; n++) t.key(K.down)
+    var list = t.panel.specialtyFlick
+    var last = C.groupItem(t, "Extra Group")
+    t.check(last && last.hasCursor && last.mapToItem(list, 0, 0).y + last.height <= list.height, "last group is cut or has no cursor")
+    t.key(Qt.Key_S, Qt.ControlModifier)
+    t.eq(t.settings.favorites, ["g:Extra_Group"], "favorites")
+    t.check(t.until(function() { return C.groupItem(t, "Extra Group") && C.groupItem(t, "Extra Group").hasCursor }, 1000), "cursor moved")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

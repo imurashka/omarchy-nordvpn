@@ -4,36 +4,43 @@ import qs.Commons
 import qs.Ui
 import "Rows.js" as Rows
 
-// One row of the Locations list: a header, the recommended server, a
-// country or a city. The header's text starts
-// where the rows' glyphs do.
+// One list row: a header, server group, recommended server, country or city.
+// The header's text starts where the other rows' glyphs do.
 CursorSurface {
   required property var panel
   id: locRow
   property var row: null
   property int rowIndex: 0
+  property bool specialty: false
   readonly property bool isHeader: row && row.type === "header"
   readonly property bool isCurrent: panel.rowIsCurrent(row)
   readonly property bool rowHot: hasCursor
   readonly property string leadText: Rows.lead(row)
   readonly property bool leadIsFlag: Rows.leadIsFlag(row)
-  readonly property string subtitle: Rows.subtitle(row, panel.tr)
+  readonly property string subtitle: row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : Rows.subtitle(row, panel.tr)
+  readonly property real naturalHeight: rowContent.implicitHeight + 2 * Style.spacing.hairline
 
-  hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
+  hasCursor: !isHeader && panel.hot("content") && (specialty
+    ? !panel.listView && panel.view === "specialty" && panel.groupIndex === rowIndex - 1
+    : panel.listView && panel.locIndex === rowIndex)
   current: !isHeader && isCurrent
   foreground: panel.foreground
-  implicitHeight: isHeader ? headerText.implicitHeight + 3 * panel.metrics.row : Math.max(Style.space(40), rowContent.implicitHeight + 3 * panel.metrics.row)
+  implicitHeight: panel.metrics.rowHeight
 
   PanelSectionHeader {
     id: headerText
+    objectName: "rowHeader"
     visible: locRow.isHeader
     anchors.left: parent.left
+    anchors.right: parent.right
     anchors.bottom: parent.bottom
     anchors.leftMargin: panel.metrics.inset
+    anchors.rightMargin: panel.metrics.inset
     anchors.bottomMargin: Style.spacing.xxs
     text: locRow.isHeader ? Rows.title(locRow.row, panel.tr) : ""
     foreground: panel.foreground
     fontFamily: panel.fontFamily
+    clip: true
   }
 
   MouseArea {
@@ -42,7 +49,7 @@ CursorSurface {
     enabled: !locRow.isHeader
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    onEntered: panel.pointAt("content", { locIndex: locRow.rowIndex })
+    onEntered: panel.pointAt("content", locRow.specialty ? { groupIndex: locRow.rowIndex - 1 } : { locIndex: locRow.rowIndex })
     onClicked: panel.chooseRow(locRow.row)
   }
 
@@ -74,6 +81,7 @@ CursorSurface {
       Layout.fillWidth: true
       spacing: Style.spacing.hairline
       Text {
+        objectName: "rowTitle"
         Layout.fillWidth: true
         textFormat: Text.PlainText
         horizontalAlignment: Text.AlignLeft
@@ -82,9 +90,10 @@ CursorSurface {
         font.family: panel.fontFamily
         font.pixelSize: Style.font.body
         font.bold: locRow.isCurrent
-        elide: Text.ElideRight
+        clip: true
       }
       Text {
+        objectName: "rowDescription"
         Layout.fillWidth: true
         visible: text !== ""
         textFormat: Text.PlainText
@@ -93,7 +102,7 @@ CursorSurface {
         color: panel.dim
         font.family: panel.fontFamily
         font.pixelSize: Style.font.caption
-        elide: Text.ElideRight
+        clip: true
       }
     }
 

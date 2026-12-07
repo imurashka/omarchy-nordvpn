@@ -40,6 +40,7 @@
   "favorites.empty": "Stjernemarkér et sted, eller forbind til det, så vises det her",
   "header.specialty": "Specialservere",
   "header.places": "Lande og byer",
+  "header.groups": "Servergrupper på %1",
   "tab.favorites": "Favoritter",
 
   "tab.locations": "Steder",
@@ -61,8 +62,7 @@
   "favorite.add": "Føj til favoritter",
   "favorite.remove": "Fjern fra favoritter",
 
-  "specialty.help": "Servere til et formål. Hvilke der vises, afhænger af protokollen.",
-  "group.Dedicated_IP": "Din egen adresse til sider, der blokerer delte",
+  "group.Dedicated_IP": "Din egen IP-adresse",
   "group.Dedicated_Server": "En server kun til dig, med NordLynx",
   "group.Double_VPN": "Gennem to servere i to lande",
   "group.Onion_Over_VPN": "VPN og derefter Tor-netværket, til .onion-sider",
@@ -76,9 +76,9 @@
   "setting.autoconnect.fastest": "Ved opstart, til den hurtigste server",
   "setting.autoconnect.off": "Fra · slås den til, vælges %1",
   "setting.lan-discovery": "LAN-registrering",
-  "setting.lan-discovery.help": "Nå printere, tv'er og computere derhjemme, mens du er forbundet",
+  "setting.lan-discovery.help": "Adgang til enheder derhjemme",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Bloker svindel- og phishingsider og de fleste annoncer",
+  "setting.protection.help": "Bloker svindel, phishing og de fleste annoncer",
   "setting.post-quantum": "Post-kvante-kryptering",
   "setting.post-quantum.help": "Kun NordLynx; fra ved dedikeret IP og Meshnet",
   "setting.notify": "Notifikationer",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ flyt · Enter forbind · Ctrl+S stjerne · Delete fjern",
 
   "keys.locations": "↑↓ flyt · Enter forbind · Ctrl+S stjerne",
-  "keys.specialty": "j/k flyt · Enter forbind · f stjerne · / søg · 1-4 faner",
-  "keys.settings": "j/k flyt · Enter skift · h/l protokol · / søg · 1-4 faner",
+  "keys.specialty": "↑↓ flyt · Enter forbind · Ctrl+S stjerne",
+  "keys.settings": "↑↓ flyt · Enter skift · ←→ protokol",
 
   "country.AD": "Andorra",
   "country.AE": "De Forenede Arabiske Emirater",

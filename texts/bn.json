@@ -40,6 +40,7 @@
   "favorites.empty": "কোনো জায়গায় তারা দিন বা সেখানে সংযোগ করুন, তা এখানে দেখাবে",
   "header.specialty": "বিশেষ সার্ভার",
   "header.places": "দেশ ও শহর",
+  "header.groups": "%1-এর সার্ভার গ্রুপ",
   "tab.favorites": "প্রিয়",
 
   "tab.locations": "লোকেশন",
@@ -61,8 +62,7 @@
   "favorite.add": "প্রিয়তে যোগ করুন",
   "favorite.remove": "প্রিয় থেকে সরান",
 
-  "specialty.help": "বিশেষ কাজের সার্ভার। কোনগুলো দেখাবে তা প্রোটোকলের ওপর নির্ভর করে।",
-  "group.Dedicated_IP": "আপনার নিজস্ব ঠিকানা, যেসব সাইট শেয়ার করা ঠিকানা আটকায় তাদের জন্য",
+  "group.Dedicated_IP": "আপনার নিজস্ব IP ঠিকানা",
   "group.Dedicated_Server": "শুধু আপনার জন্য একটি সার্ভার, NordLynx-এ",
   "group.Double_VPN": "দুই দেশের দুটি সার্ভারের মধ্য দিয়ে",
   "group.Onion_Over_VPN": "প্রথমে VPN, তারপর Tor নেটওয়ার্ক, .onion সাইটের জন্য",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "চালু হলে, দ্রুততম সার্ভারে",
   "setting.autoconnect.off": "বন্ধ · চালু করলে %1 বেছে নেবে",
   "setting.lan-discovery": "LAN খোঁজা",
-  "setting.lan-discovery.help": "সংযুক্ত থাকা অবস্থায় বাড়ির প্রিন্টার, টিভি ও কম্পিউটারে পৌঁছান",
+  "setting.lan-discovery.help": "বাড়ির ডিভাইসে পৌঁছান",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "প্রতারণা ও ফিশিং সাইট এবং বেশিরভাগ বিজ্ঞাপন আটকান",
   "setting.post-quantum": "পোস্ট-কোয়ান্টাম এনক্রিপশন",
@@ -103,11 +103,11 @@
   "setup.notInstalled": "ক্লায়েন্ট ইনস্টল করা নেই। একটি টার্মিনাল খোলে, যা এটি ইনস্টল করে ও আপনার পাসওয়ার্ড চায়",
   "setup.daemonDown": "nordvpnd সার্ভিস চলছে না। একটি টার্মিনাল খোলে, যা এটি চালু করে ও আপনার পাসওয়ার্ড চায়",
   "setup.noAccess": "nordvpnd সার্ভিস ব্যবহারের অনুমতি আপনার নেই। একটি টার্মিনাল খোলে, যা আপনাকে nordvpn গ্রুপে যোগ করে; তারপর রিবুট করুন",
-  "keys.favorites": "↑↓ সরান · Enter সংযোগ · Ctrl+S তারকা · Delete মুছুন",
+  "keys.favorites": "↑↓ চলুন · Enter সংযোগ · Ctrl+S তারকা · Delete মুছুন",
 
-  "keys.locations": "↑↓ সরান · Enter সংযোগ · Ctrl+S তারকা",
-  "keys.specialty": "j/k সরান · Enter সংযোগ · f তারকা · / খুঁজুন · 1-4 ট্যাব",
-  "keys.settings": "j/k সরান · Enter চালু/বন্ধ · h/l প্রোটোকল · / খুঁজুন · 1-4 ট্যাব",
+  "keys.locations": "↑↓ চলুন · Enter সংযোগ · Ctrl+S তারকা",
+  "keys.specialty": "↑↓ চলুন · Enter সংযোগ · Ctrl+S তারকা",
+  "keys.settings": "↑↓ চলুন · Enter চালু/বন্ধ · ←→ প্রোটোকল",
 
   "country.AD": "অ্যান্ডোরা",
   "country.AE": "সংযুক্ত আরব আমিরাত",

@@ -40,6 +40,7 @@
   "favorites.empty": "给地点加星标或连接到它，它就会显示在这里",
   "header.specialty": "专用服务器",
   "header.places": "国家/地区和城市",
+  "header.groups": "%1 的服务器组",
   "tab.favorites": "收藏",
 
   "tab.locations": "位置",
@@ -61,8 +62,7 @@
   "favorite.add": "添加到收藏",
   "favorite.remove": "从收藏中移除",
 
-  "specialty.help": "用于特定用途的服务器。显示哪些取决于协议。",
-  "group.Dedicated_IP": "你专属的地址，用于屏蔽共享地址的网站",
+  "group.Dedicated_IP": "您独享的 IP 地址",
   "group.Dedicated_Server": "你专属的服务器（NordLynx）",
   "group.Double_VPN": "经过两个国家的两台服务器",
   "group.Onion_Over_VPN": "先经 VPN，再经 Tor 网络，用于 .onion 网站",
@@ -76,7 +76,7 @@
   "setting.autoconnect.fastest": "启动时连接到最快的服务器",
   "setting.autoconnect.off": "已关闭 · 开启后将选择 %1",
   "setting.lan-discovery": "LAN 发现",
-  "setting.lan-discovery.help": "连接时仍可访问家中的打印机、电视和电脑",
+  "setting.lan-discovery.help": "访问家中的设备",
   "setting.protection": "Threat Protection",
   "setting.protection.help": "屏蔽诈骗和钓鱼网站以及大部分广告",
   "setting.post-quantum": "后量子加密",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏 · Delete 移除",
 
   "keys.locations": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏",
-  "keys.specialty": "j/k 移动 · Enter 连接 · f 收藏 · / 搜索 · 1-4 标签页",
-  "keys.settings": "j/k 移动 · Enter 切换 · h/l 协议 · / 搜索 · 1-4 标签页",
+  "keys.specialty": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏",
+  "keys.settings": "↑↓ 移动 · Enter 切换 · ←→ 协议",
 
   "country.AD": "安道尔",
   "country.AE": "阿联酋",

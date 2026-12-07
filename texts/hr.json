@@ -40,6 +40,7 @@
   "favorites.empty": "Označi mjesto zvjezdicom ili se poveži s njim i pojavit će se ovdje",
   "header.specialty": "Posebni poslužitelji",
   "header.places": "Zemlje i gradovi",
+  "header.groups": "Grupe poslužitelja za %1",
   "tab.favorites": "Favoriti",
 
   "tab.locations": "Lokacije",
@@ -61,8 +62,7 @@
   "favorite.add": "Dodaj u favorite",
   "favorite.remove": "Ukloni iz favorita",
 
-  "specialty.help": "Poslužitelji za određenu namjenu. Ponuda ovisi o protokolu.",
-  "group.Dedicated_IP": "Vlastita adresa, za stranice koje blokiraju dijeljene",
+  "group.Dedicated_IP": "Vlastita IP adresa",
   "group.Dedicated_Server": "Poslužitelj samo za tebe, uz NordLynx",
   "group.Double_VPN": "Kroz dva poslužitelja u dvije zemlje",
   "group.Onion_Over_VPN": "VPN, zatim mreža Tor, za stranice .onion",
@@ -76,11 +76,11 @@
   "setting.autoconnect.fastest": "Pri pokretanju: najbrži poslužitelj",
   "setting.autoconnect.off": "Isključeno · uključivanjem: %1",
   "setting.lan-discovery": "Otkrivanje LAN-a",
-  "setting.lan-discovery.help": "Pisači, TV i računala kod kuće dostupni su uz VPN",
+  "setting.lan-discovery.help": "Pristup uređajima kod kuće",
   "setting.protection": "Threat Protection",
-  "setting.protection.help": "Blokiraj prijevarne i phishing stranice te većinu oglasa",
+  "setting.protection.help": "Blokiraj prevare, phishing i većinu oglasa",
   "setting.post-quantum": "Postkvantno šifriranje",
-  "setting.post-quantum.help": "Samo NordLynx; ne radi s namjenskim IP-om i Meshnetom",
+  "setting.post-quantum.help": "Samo NordLynx, bez namjenskog IP-a i Meshneta",
   "setting.notify": "Obavijesti",
   "setting.notify.help": "Poruke samog NordVPN-a pri povezivanju i odspajanju",
   "setting.tray": "Ikona u traci",
@@ -106,8 +106,8 @@
   "keys.favorites": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica · Delete ukloni",
 
   "keys.locations": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica",
-  "keys.specialty": "j/k pomak · Enter poveži · f zvjezdica · / traži · 1-4 kartice",
-  "keys.settings": "j/k pomak · Enter prebaci · h/l protokol · / traži · 1-4 kartice",
+  "keys.specialty": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica",
+  "keys.settings": "↑↓ pomak · Enter prebaci · ←→ protokol",
 
   "country.AD": "Andora",
   "country.AE": "UAE",

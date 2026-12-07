@@ -25,7 +25,7 @@ Every command runs as an argument list, never through a shell with a value in it
 
 Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/issues/46) from renders made with `tools/look-panel.sh`, and after a first use in the bar (PRs 49-51):
 
-- **One layout in every state.** The blocks never come and go with the connection; only their words, glyphs, buttons and values change, so the panel keeps one height. The numbers show `—` while there is no connection.
+- **One layout in every state.** The head, button caption, stats and key hints each have their own line heights. The numbers show `—` while there is no connection. Setup and sign-in use a shorter panel.
 - **The head** says "NordVPN" with the protocol beside it, small and grey, and under it where you are with a small flag and the server number. It has no "Protected": a place there says it.
 - **No power switch.** The buttons under the map are what you press most: Quick connect; Cancel; Reconnect, Pause and Disconnect; Resume now and Disconnect. The cursor starts on the first one when the panel opens, and Enter presses it; the keyboard stays in the search field, so typing searches at once. The main one of the state (Quick connect, Resume now) is in the kit's selected fill. NordVPN's own Windows app has Pause and Disconnect side by side too.
 - **Pause** turns its row into one frame of lengths, 5m, 15m, 30m, 1h, the one picked last lit (5m at first). Turned down: one button as wide as the four chips, a button as wide as its text, a text link, chips with a label, a ✕ beside the lengths, a list that drops over the numbers, a split button, and one press with the length in Settings.
@@ -34,7 +34,7 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **Favorites is a tab**, the first, and the panel opens on it when there is a favorite or a recent place. It is a list like Locations: favorites, then the recent places under a header. Two rows of tiles above the tabs, with or without headings, and one card for both were turned down: they read as one more grid of buttons.
 - **The tabs** are flat, the one on show underlined in the accent.
 - **The map stays.** Taking it out was weighed: it adds little but its look, and the maintainer keeps it for that.
-- **An error shows in the head**: the first line of a failed connect, pause, set or disconnect takes the line under "NordVPN", in the urgent color, until the next action or until the panel closes. A setting that changed shows no text: the switch already shows it, and a line that comes and goes moves the panel.
+- **An error shows in the head** in the urgent color until the next action or until the panel closes. A long error can wrap to three lines. A successful setting change shows on its switch.
 - **The head's line** shows Double VPN as two flags, entry then exit (`🇬🇧 › 🇳🇱 Amsterdam, Netherlands · #10`); the server number is isolated left to right, so right-to-left languages show `#282`.
 - **Reconnect** goes to the last place while it is still the connection (the fastest server stays the fastest server); after a connect from a terminal, to the place `nordvpn status` names (`Catalog.reconnectTarget`).
 - **Resume now** goes back the way the paused connection was made (the fastest server, a group, a place), or, after a connect from a terminal, to the place it was in; the map keeps that place, the arc dashed, since `nordvpn status` names none while paused (`Panel.resumeTarget`, `Service.lastConnected`).
@@ -45,8 +45,14 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **Sign out asks with `Cancel` selected**, unlike the shell's other confirm dialogs: `Enter` on Account, then `Enter` again, must never sign out and drop the VPN.
 - **`Fastest server` is a place like any other**: a way in where NordVPN picks the country. Connected through it (Quick connect, the row, or Reconnect after them), the head reads `Fastest server › 🇵🇱 Warsaw, Poland · #318`, the tooltip `NordVPN: Fastest server › Warsaw, Poland`, its row is current and a click on it disconnects; Poland's row is not current, so a click there pins the connection to Poland. A group the client names no `Group` line for reads the same way (`Onion Over VPN › …`); Double VPN keeps its two flags. The panel remembers the way in of its own connect while the server stays the one that connect landed on; once the server changes without the panel (a connect from a terminal), it shows the place `nordvpn status` names. Reconnect through it asks NordVPN again, so it may land in another country.
 - **The Favorites tab starts with `Fastest server`**, as Locations does, so it is one key away on the tab the panel opens on, and the tab is never empty.
-- **Key hints** leave out `←→ cities`: the chevron on a country says it opens. The keys still work.
-- **Arabic, Persian and Urdu** make the panel a little taller: their font's lines are taller. That is fine.
+- **The tab area** has six 40 px rows and five 4 px gaps, for 260 logical px. The gap between blocks is 6 logical px.
+- **Panel height** in English is 715 logical px, or 894 px at 1.25 scale. It was 718 logical px, or 898 px at 1.25 scale.
+- **Arabic, Persian and Urdu** have 42 px rows and a 272 px tab area. In Arabic and Urdu the panel went from 740 to 750 logical px (925 to 938 px at 1.25). In Persian it went from 745 to 755 logical px (931 to 944 px at 1.25).
+- The panel may grow by at most about one button's height over 718 px. On a small screen (MacBook size), that is all the room below it. More room comes from re-layout.
+- **List headers** take one row slot with their text at the bottom. The Specialty tab uses the same rows as Locations, with the current protocol named in its first row.
+- **Settings** fits five equal cards in the same area, 48.8 px each, or 51.2 px in Arabic, Persian and Urdu. Protocol and Account use two slots when the controls need their own line.
+- **One line** for row titles and descriptions, list headers, Settings descriptions and key hints. Shorten the words to fit, as with Dedicated IP and LAN discovery.
+- **Key hints** use arrows and the same key names on each tab, with dots between the hints. Each tab shows keys that work there. The chevron shows that a country can open.
 
 ## Files
 
@@ -65,15 +71,15 @@ Each block of the panel is a QML file of its own. It gets the `Panel` as `requir
 | `plugin/Pulse.qml` | The connecting pulse every glyph of the connection uses |
 | `plugin/Tabs.qml` | Favorites, Locations, Specialty, Settings, sharing the row: flat, the one on show underlined in the accent |
 | `plugin/SearchBox.qml` | One search over every tab, above the tabs; a query hides the tabs (`Rows.searchRows`) |
-| `plugin/LocationsView.qml`, `LocationRow.qml` | The list of the Favorites and Locations tabs and of a search |
-| `plugin/SpecialtyView.qml`, `SettingsView.qml`, `Card.qml` | The Specialty and Settings tabs, one card per row |
+| `plugin/LocationsView.qml`, `LocationRow.qml` | The Favorites and Locations lists and search results. LocationRow also draws the Specialty rows |
+| `plugin/SpecialtyView.qml`, `SettingsView.qml`, `Card.qml` | The list of server groups and the Settings cards. Card also draws the setup and sign-in cards |
 | `plugin/ScrollBox.qml`, `ScrollList.qml` | A box and a list that scroll, with their clip off the content's edge |
 | `plugin/Service.qml` | The processes, polling and watchdogs. Cancel, and a new connect while one runs, send SIGINT to the running `nordvpn connect`: in 6.1.1 `nordvpn disconnect` does not cancel a connect, it waits for it and then drops the tunnel |
 | `plugin/WorldMap.qml` | The map: a dot layer repainted on change, an overlay repainted per frame while the panel is open |
 | `plugin/Cli.js` | What `nordvpn` prints, parsed; the arguments of every change, checked; the poll interval; what a finished action means |
 | `plugin/Catalog.js` | The server catalog, validated and named in the UI language; targets, their keys and connect arguments; search (English or local name, ISO code, the `UK` alias); server load |
 | `plugin/KeyLayouts.js`, `layout_keys.py` | A query typed on the wrong keyboard layout, retyped on the others; the search tries that only when the query as typed finds nothing. Copied from Omarchy's menu ([omacom/omarchy#21289](https://github.com/omacom/omarchy/pull/21289)): when Omarchy ships it as a shared helper, the plugin moves to it |
-| `plugin/Rows.js` | The rows of the Favorites tab, the Locations list and a search, and the Specialty cards; favorites and recents |
+| `plugin/Rows.js` | The rows of the Favorites, Locations and Specialty tabs and of a search. It also tracks favorites and recent places |
 | `plugin/Cursor.js` | The keyboard cursor: which areas the page has (the buttons under the map, the tabs, the content), what each key does to the cursor, what Enter, F and Delete act on |
 | `plugin/Labels.js` | What the bar icon and the panel say: the state, the line under the title (where you are, the state, or the last error), the buttons under the map and their caption, the numbers, the option lists, a country's name in the UI language |
 | `plugin/Geo.js` | The map's places, home from the time zone, the arc |
