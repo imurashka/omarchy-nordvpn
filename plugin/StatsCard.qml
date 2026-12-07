@@ -1,6 +1,5 @@
 import QtQuick
 import qs.Commons
-import qs.Ui
 
 // The numbers on a card of their own under the map's card, a rule between
 // the columns. On the map's card, under the place, the numbers' columns

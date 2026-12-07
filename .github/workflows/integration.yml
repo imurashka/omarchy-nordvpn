@@ -24,9 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Omarchy's shell, quickshell and QtTest
-        run: tools/ci/arch-setup.sh
+        run: .github/ci/arch-setup.sh
       - name: Lint
-        run: tools/ci/lint.sh
+        run: .github/ci/lint.sh
       - name: Unit tests and JS coverage
         if: ${{ !cancelled() }}
         shell: bash
@@ -37,10 +37,10 @@ jobs:
         run: tests/integration/run.sh 2>&1 | tee integration.txt
       - name: Badges
         if: ${{ !cancelled() }}
-        run: touch unit.tap integration.txt && node tools/ci/badges.mjs unit.tap integration.txt badges
+        run: touch unit.tap integration.txt && node .github/ci/badges.mjs unit.tap integration.txt badges
       - name: The README's pictures
         if: ${{ !cancelled() }}
-        run: tools/ci/pictures.sh badges
+        run: .github/ci/pictures.sh badges
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

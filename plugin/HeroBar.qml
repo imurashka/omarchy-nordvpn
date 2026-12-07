@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Ui
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
 // it, small and grey; under it a small flag and where you are, the state,

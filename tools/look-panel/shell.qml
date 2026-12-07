@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import qs.Commons
+import qs.Commons as Commons
 
 // tools/look-panel.sh runs this in a quickshell of its own, offscreen: it
 // builds the panel (LOOK_PANEL_URL) with the widget settings
@@ -29,8 +29,8 @@ ShellRoot {
   FloatingWindow {
     implicitWidth: 800
     implicitHeight: 1600
-    color: Color.background
-    Item { id: host; width: 400; height: Style.bar.sizeHorizontal }
+    color: Commons.Color.background
+    Item { id: host; width: 400; height: Commons.Style.bar.sizeHorizontal }
   }
 
   Timer {

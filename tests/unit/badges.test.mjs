@@ -5,8 +5,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { featureColumns, featureCounts, parseFeatures, splitColumns } from "../../tools/ci/features-card.mjs"
-import { shareColor } from "../../tools/ci/stats-card.mjs"
+import { featureColumns, featureCounts, parseFeatures, splitColumns } from "../../.github/ci/features-card.mjs"
+import { shareColor } from "../../.github/ci/stats-card.mjs"
 
 test("NordVPN features read the areas and the status column of their tables", () => {
   const md = `# NordVPN features
@@ -62,7 +62,7 @@ test("the stats card shows feature support even when the test reports are empty"
   writeFileSync(unit, "")
   writeFileSync(integration, "")
 
-  const script = fileURLToPath(new URL("../../tools/ci/badges.mjs", import.meta.url))
+  const script = fileURLToPath(new URL("../../.github/ci/badges.mjs", import.meta.url))
   execFileSync(process.execPath, [script, unit, integration, dir])
   const svg = readFileSync(join(dir, "stats.svg"), "utf8")
   const cells = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(match => match[1])
