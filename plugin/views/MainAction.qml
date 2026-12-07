@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "Labels.js" as Labels
+import "../logic/Labels.js" as Labels
 
 // The buttons under the map, across the whole width: a caption, then the
 // buttons of the state (Labels.mainActions), one row high in every state.

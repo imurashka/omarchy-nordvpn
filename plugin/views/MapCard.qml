@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import "Geo.js" as Geo
+import "../logic/Geo.js" as Geo
 
 // The map and, under it, the buttons of the state, on the fill of the rest
 // of the shell's cards.

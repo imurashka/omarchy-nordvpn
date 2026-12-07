@@ -1,17 +1,17 @@
 .pragma library
-.import "animations/Cup01.js" as Cup01
-.import "animations/Cup02.js" as Cup02
-.import "animations/Cup03.js" as Cup03
-.import "animations/Cup04.js" as Cup04
-.import "animations/Cup05.js" as Cup05
-.import "animations/Cup06.js" as Cup06
-.import "animations/Cup07.js" as Cup07
-.import "animations/Cup08.js" as Cup08
-.import "animations/Cup09.js" as Cup09
-.import "animations/Cup10.js" as Cup10
-.import "animations/Cup11.js" as Cup11
-.import "animations/Cup12.js" as Cup12
-.import "animations/Cup13.js" as Cup13
+.import "../animations/Cup01.js" as Cup01
+.import "../animations/Cup02.js" as Cup02
+.import "../animations/Cup03.js" as Cup03
+.import "../animations/Cup04.js" as Cup04
+.import "../animations/Cup05.js" as Cup05
+.import "../animations/Cup06.js" as Cup06
+.import "../animations/Cup07.js" as Cup07
+.import "../animations/Cup08.js" as Cup08
+.import "../animations/Cup09.js" as Cup09
+.import "../animations/Cup10.js" as Cup10
+.import "../animations/Cup11.js" as Cup11
+.import "../animations/Cup12.js" as Cup12
+.import "../animations/Cup13.js" as Cup13
 
 // The animated cups beside Buy me a coffee, one file each (animations/CupNN.js): dot
 // frames of SIZE x SIZE, `#` full, `+` half, `-` faint, `.` none. Which cup

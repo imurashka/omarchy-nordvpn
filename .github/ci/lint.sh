@@ -13,7 +13,7 @@ ln -s "$repo/plugin" "$work/plugin"
 cp "$omarchy/shell/.qmllint.ini" "$work/"
 cd "$work"
 
-files=(plugin/*.qml)
+files=(plugin/*.qml plugin/views/*.qml)
 lint_status=0
 # Any warning in the report fails, and so does a report that misses a file.
 /usr/lib/qt6/bin/qmllint -I "$work" -I /usr/lib/qt6/qml --max-warnings -1 \

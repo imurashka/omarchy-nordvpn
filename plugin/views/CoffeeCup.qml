@@ -1,5 +1,5 @@
 import QtQuick
-import "Coffee.js" as Coffee
+import "../logic/Coffee.js" as Coffee
 
 // A cup drawn in round dots, like the map. The clock picks the cup (one per
 // minute, Coffee.pick) and its frame, so the timer only asks for a repaint.

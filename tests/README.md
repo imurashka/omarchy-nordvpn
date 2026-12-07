@@ -4,7 +4,7 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `plugin/*.js` modules, the badge parser, and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on `main` |
+| [unit/](unit/) | The `plugin/logic/*.js` modules, the badge parser, and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on `main` |
 | [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, which CI runs on every push to `main`, and `tests/integration/run.sh --bar` for the list done by hand |
 
 ## A regression case
@@ -29,7 +29,7 @@ An entry in a case file is one of:
 - **A script**: `id`, `title` (what it checks), the fake's `state` and the options `start()` in [integration/shell.qml](integration/shell.qml) takes (settings, fake variables, catalog, language, closed), and `run(t)`, the steps and checks. `t` presses keys (`t.key`, `t.type`), clicks (`t.click(t.button("Pause"))`), reads the panel (`t.panel`, `t.vpn`, `t.texts()`), the `nordvpn` calls the fake logged (`t.calls()`) and the saved widget settings (`t.settings`), and checks (`t.check`, `t.eq`). [integration/common.js](integration/common.js) has the steps cases share.
 - **In the real bar**: `id`, `p` (priority: 1 the panel is broken without it, run before every release; 2 a feature works wrong; 3 a detail of wording or look), `bar` (the state to start from, then the steps), `expected` (every part of it is checked) and `why` (why the cloud cannot run it). Only what needs the real machine: the layer-shell window and its keyboard focus, the other windows of the real bar, the real tunnel, a reboot. A case that changes the connection is run by the maintainer or with them at the machine. One ID can have a script and a bar entry: the script checks the panel's side, the bar entry the real bar's.
 
-A case that only checks what a `plugin/*.js` module returns is a test in [unit/cases.test.mjs](unit/cases.test.mjs), not a script: node runs it faster, and on every PR. A case that a script cannot check is a bar entry or is not kept; there is no case that is skipped.
+A case that only checks what a `plugin/logic/*.js` module returns is a test in [unit/cases.test.mjs](unit/cases.test.mjs), not a script: node runs it faster, and on every PR. A case that a script cannot check is a bar entry or is not kept; there is no case that is skipped.
 
 The cases left for the real bar (`tests/integration/run.sh --bar` prints them with their steps):
 
@@ -74,7 +74,7 @@ The card shows test counts, code coverage, NordVPN feature support as a percenta
 | version | the `version` of `manifest.json` |
 | unit | the tests of `node --test tests/`: how many, green when all pass, else how many fail |
 | integration | the cases of `run.sh`: how many, green when all pass, else how many fail |
-| coverage | the line coverage of `plugin/*.js` by the unit tests (`--experimental-test-coverage`, the `all files` row of the TAP report). `tests/unit/load.mjs` runs each module in node under its own file URL, so the lines are counted in the real file. QML is not measured (the integration cases run it, with no coverage tool), and `WorldMask.js`, a generated table with no logic, is not loaded by any test, so it is not in the number |
+| coverage | the line coverage of `plugin/logic/*.js` by the unit tests (`--experimental-test-coverage`, the `all files` row of the TAP report). `tests/unit/load.mjs` runs each module in node under its own file URL, so the lines are counted in the real file. QML is not measured (the integration cases run it, with no coverage tool), and `WorldMask.js`, a generated table with no logic, is not loaded by any test, so it is not in the number |
 
 ## A run
 
@@ -84,7 +84,7 @@ CI records every run on `main` in its log. A run of the bar cases by hand is rec
 
 Decided in the review of the tests (issue 11); a mutation check (break one line of a module or of the panel, see which case fails) found the weak cases, which were strengthened, merged or dropped.
 
-- **Unit tests** cover every `plugin/*.js` module: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
+- **Unit tests** cover every `plugin/logic/*.js` module: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
 - **Markup-shaped input** (`<b>x</b>`, `<img src=x>`) is a case in every place where a server, place, error or account text reaches a `Text` item: the place, group, IP, error and plan (DATA-60, DATA-65, DATA-66), and the bar tooltip (DATA-64); the other strings are checked as plain strings in the unit tests.
 - **Right-to-left alignment** of the `Text` items that set `horizontalAlignment: Text.AlignLeft` is L10N-16 (Arabic).
 - **Not tested, on purpose**: a stale translation (an English string changes and the 49 other files do not). Nothing can tell a stale text from a good one, and the placeholders, keys and plural forms are checked. The English change is reviewed in its PR. The words the Marketplace security baseline flags are not checked either, because a check that names them would be scanned itself.

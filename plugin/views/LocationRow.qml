@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "Rows.js" as Rows
+import "../logic/Rows.js" as Rows
 
 // One list row: a header, server group, recommended server, country or city.
 // The header's text starts where the other rows' glyphs do.

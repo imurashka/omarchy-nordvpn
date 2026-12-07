@@ -1,8 +1,8 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
-import "Geo.js" as Geo
-import "WorldMask.js" as Mask
+import "../logic/Geo.js" as Geo
+import "../logic/WorldMask.js" as Mask
 
 // The dotted world map at the top of the panel: land as a grid of dots,
 // home, the server, and the arc between them.
