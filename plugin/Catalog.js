@@ -265,13 +265,12 @@ function parseServerLoad(text, name) {
   return -1
 }
 
-// Where Reconnect goes: the last place connected to while the connection is
-// still there (the fastest server stays the fastest server, which may pick
-// another country); else the place `nordvpn status` names, as after a
-// connect from a terminal. Null without a connection.
+// The fallback for Reconnect and Resume when the panel has no way in.
+// Keep the last target if the status matches it, or use the place the
+// status names. Null without a connection.
 function reconnectTarget(last, status, catalog) {
   if (!status || status.state !== "connected") return null
-  if (last && (last.kind === "recommended" || targetMatchesStatus(last, status))) return last
+  if (targetMatchesStatus(last, status)) return last
   var c = findCountryByName(catalog, status.country)
   if (!c) return { kind: "recommended" }
   return status.city !== "" ? { kind: "city", code: c.code, name: c.name, city: status.city } : { kind: "country", code: c.code, name: c.name }

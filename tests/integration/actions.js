@@ -117,6 +117,14 @@ var cases = [
     press(t, "Reconnect")
     t.check(C.called(t, "nordvpn connect Poland Warsaw"), "calls " + t.calls())
   } },
+  { id: "ACT-45", state: "connected", vars: ["AUTOCONNECT=enabled", "CITY="], settings: { lastTarget: "r" }, title: "Reconnect after auto-connect uses the status country", run: function(t) {
+    t.clearCalls()
+    press(t, "Reconnect")
+    t.check(t.until(function() { return t.calls().indexOf("nordvpn connect pl") !== -1 }), "calls " + t.calls())
+    t.check(t.until(function() { return t.vpn.connected && t.vpn.status.city === "Warsaw" }, 5000), "head " + C.hero(t))
+    t.check(C.hero(t).indexOf("Warsaw, Poland") !== -1, "head " + C.hero(t))
+    t.eq(t.panel.heroLine.via, "", "head prefix")
+  } },
 
   // Pause and Resume
   { id: "ACT-20", state: "connected", title: "Pause opens the lengths; nothing runs", run: function(t) {
@@ -227,6 +235,15 @@ var cases = [
     t.clearCalls()
     press(t, "Resume now")
     t.check(C.called(t, "nordvpn connect Sweden Stockholm") || C.called(t, "nordvpn connect se", 300), "calls " + t.calls())
+  } },
+  { id: "ACT-46", state: "connected", settings: { lastTarget: "r" }, title: "Resume uses the paused city after a connect outside the panel", run: function(t) {
+    press(t, "Pause")
+    lengths(t, "5m")
+    t.check(C.state(t, "paused"), "not paused")
+    t.clearCalls()
+    press(t, "Resume now")
+    t.check(C.called(t, "nordvpn connect Poland Warsaw"), "calls " + t.calls())
+    t.check(C.state(t, "connected"), "not resumed")
   } },
   { id: "ACT-31", state: "paused", title: "Disconnect while paused", run: function(t) {
     t.clearCalls()

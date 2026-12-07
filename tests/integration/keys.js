@@ -24,6 +24,14 @@ function rowButton(t, title, icon) {
   return r ? t.find(function(i) { return i.iconText === icon && i.parent && i.parent.parent === r }) : null
 }
 
+function checkCurrentCursor(t, row, where) {
+  t.check(row && row.current && row.hasCursor && row.visible, where + ": no current row under the cursor")
+  if (!row) return
+  var fill = t.find(function(i) { return i.parent === row && i.objectName === "currentFillUnderCursor" })
+  t.check(fill && fill.visible && fill.opacity > 0 && C.sameColor(fill.color, row.currentFill), where + ": current fill is missing")
+  t.check(row.borderTop > 0 && Qt.color(row.borderSpec.color).a > 0, where + ": cursor outline is missing")
+}
+
 var cases = [
   // Opening and closing
   { id: "KEY-01", state: "connected", title: "Open: Favorites, cursor on Reconnect, focus in the search field", run: function(t) {
@@ -156,6 +164,32 @@ var cases = [
     t.panel.pointAt("main", { mainIndex: 0 })
     t.clearCalls(); t.key(K.space)
     t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
+  } },
+  { id: "KEY-171", state: "connected", settings: { pauseLast: "15m" }, title: "After pausing from the keyboard, Enter presses Resume now", run: function(t) {
+    t.clearCalls()
+    t.key(K.right); t.key(K.enter); t.key(K.left); t.key(K.enter)
+    t.check(C.called(t, "nordvpn pause 5m"), "calls " + t.calls())
+    t.check(C.state(t, "paused"), "not paused")
+    t.eq([cur(t), C.mainTexts(t)], ["main:0", ["Resume now", "Disconnect"]], "paused cursor and buttons")
+    t.clearCalls()
+    t.key(K.enter)
+    t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
+    t.check(C.state(t, "connected"), "not resumed")
+    t.check(t.calls().indexOf("nordvpn disconnect") === -1, "disconnected")
+    t.eq([cur(t), t.panel.mainActions[0]], ["main:0", "reconnect"], "resumed cursor and button")
+  } },
+  { id: "KEY-172", state: "connected", settings: { pauseLast: "1h" }, title: "Pause opens on the last length and Esc returns to Pause", run: function(t) {
+    t.key(K.right); t.key(K.enter)
+    t.eq([cur(t), t.panel.mainActions[3]], ["main:3", "1h"], "saved length")
+    t.key(K.left); t.key(K.left); t.key(K.left); t.key(K.esc)
+    t.eq([cur(t), t.panel.mainActions[1]], ["main:1", "pause"], "closed lengths")
+  } },
+  { id: "KEY-173", state: "paused", title: "When a pause ends, the cursor moves from Disconnect to Reconnect", run: function(t) {
+    t.key(K.right)
+    t.eq(cur(t), "main:1", "paused cursor")
+    t.setVar("PAUSE_END=" + Math.floor(Date.now() / 1000))
+    t.check(C.state(t, "connected"), "still paused")
+    t.eq([cur(t), t.panel.mainActions[0]], ["main:0", "reconnect"], "connected cursor and button")
   } },
 
   // The tabs
@@ -336,6 +370,42 @@ var cases = [
     C.cursorTo(t, "Germany"); t.key(K.del); t.wait(300)
     t.check(t.panel.cursorActive && (t.panel.area !== "content" || t.panel.rows[t.panel.locIndex]), "cursor nowhere: " + cur(t))
     t.check(t.texts().some(function(s) { return /star|connect/i.test(s) && s.length > 20 }), "no line on how to fill the tab")
+  } },
+  { id: "KEY-167", state: "connected", title: "The current place keeps its fill and shows the cursor on Favorites, Locations and in search", run: function(t) {
+    C.cursorTo(t, "Poland")
+    checkCurrentCursor(t, t.row("Poland"), "Favorites")
+    toView(t, "locations")
+    C.cursorTo(t, "Poland")
+    checkCurrentCursor(t, t.row("Poland"), "Locations")
+    t.type("poland")
+    checkCurrentCursor(t, t.row("Poland"), "Search")
+  } },
+  { id: "KEY-168", state: "double", title: "The current group keeps its fill and shows the cursor on Specialty", run: function(t) {
+    toView(t, "specialty"); toTabs(t); t.key(K.down); t.key(K.down)
+    checkCurrentCursor(t, C.groupItem(t, "Double VPN"), "Specialty")
+  } },
+  { id: "KEY-169", state: "connected", settings: { favorites: ["c:PL", "c:GB", "t:US:New York"], recent: [] }, title: "Delete keeps the cursor on the next favorite, or the previous one at the end", run: function(t) {
+    C.cursorTo(t, "United Kingdom")
+    var index = t.panel.locIndex
+    t.key(K.del)
+    t.eq([cur(t), t.panel.locIndex], ["content:New York", index], "middle favorite")
+    t.key(K.del)
+    t.eq([cur(t), t.panel.locIndex], ["content:Poland", index - 1], "last favorite")
+    t.eq(t.settings.favorites, ["c:PL"], "favorites")
+  } },
+  { id: "KEY-170", state: "connected", settings: { favorites: ["c:PL", "c:GB", "t:US:New York"], recent: ["c:AU", "c:DE", "c:SE"] }, title: "Delete skips the Recent header and keeps the cursor near removed recent places", run: function(t) {
+    C.cursorTo(t, "New York")
+    var index = t.panel.locIndex
+    t.key(K.del)
+    t.eq([cur(t), t.panel.locIndex], ["content:Australia", index + 1], "favorite before the Recent header")
+    t.key(K.del)
+    t.eq([cur(t), t.panel.locIndex], ["content:Germany", index + 1], "first recent")
+    C.cursorTo(t, "Sweden")
+    t.key(K.del)
+    t.eq([cur(t), t.panel.locIndex], ["content:Germany", index + 1], "last recent")
+    t.key(K.del)
+    t.eq([cur(t), t.panel.locIndex], ["content:United Kingdom", index - 1], "only recent")
+    t.eq(t.settings.recent, [], "recents")
   } },
   { id: "KEY-80", state: "connected", title: "/ focuses the search field", run: function(t) {
     toView(t, "settings"); t.wait(100)

@@ -118,7 +118,9 @@ Panel {
 
   // One layout in every state: only the words, glyphs and values change.
   readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { via: "", lead: "", text: Labels.stateText(vpn, tr) }
-  readonly property var mainActions: Labels.mainActions(vpn, pauseOpen)
+  readonly property var stateActions: Labels.mainActions(vpn, false)
+  readonly property string firstStateAction: stateActions[0]
+  readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
   readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr)
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
@@ -171,20 +173,22 @@ Panel {
       pauseOpen = false
       saveSettings({ pauseLast: id })
       vpn.pause(id)
-    } else if (id === "pause") {
-      pauseOpen = true
-      mainIndex = Math.max(0, Cli.PAUSES.indexOf(pauseLast))
-    } else if (id === "quick") vpn.connectTo({ kind: "recommended" })
-    else if (id === "reconnect") vpn.connectTo(Catalog.reconnectTarget(root.lastTarget, vpn.status, vpn.catalog))
+    } else if (id === "pause") pauseOpen = true
+    else if (id === "quick") vpn.connectTo({ kind: "recommended" })
+    else if (id === "reconnect") vpn.connectTo(Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.status, vpn.catalog))
     else if (id === "resume") vpn.connectTo(root.resumeTarget)
     // A connect from a terminal cannot be cancelled; disconnect drops it once it is up.
     else if (id === "cancel") { if (!vpn.cancel()) vpn.disconnect() }
     else vpn.disconnect()
   }
-  // The lengths close when the connection changes under them.
-  onMainActionsChanged: {
-    if (pauseOpen && !vpn.connected) pauseOpen = false
-    fitCursor()
+  onPauseOpenChanged: {
+    if (pauseOpen) mainIndex = Math.max(0, Cli.PAUSES.indexOf(pauseLast))
+    else if (firstStateAction === "reconnect") mainIndex = stateActions.indexOf("pause")
+  }
+  // Each set of VPN buttons starts with a different action.
+  onFirstStateActionChanged: {
+    pauseOpen = false
+    fitCursor(true)
   }
 
   function activateSetting(id) {
@@ -314,7 +318,9 @@ Panel {
   // x or Delete on a place of the Favorites tab.
   function removeCursor() {
     var r = Cursor.removal(cursorState(), cursorPage())
-    if (r) removePlace(r.list, r.key)
+    if (!r) return
+    keyMoved()
+    removePlace(r.list, r.key)
   }
 
   function scrollAreaIntoView() {
@@ -392,12 +398,14 @@ Panel {
   }
   // After the page changes under the cursor. While the panel is being built,
   // one of these lists can change before the others have a value.
-  function fitCursor() {
+  function fitCursor(resetMain) {
     if (!areas || !rows || !mainActions) return
-    var c = Cursor.fit(cursorState(), cursorPage())
+    var c = Cursor.fit(cursorState(), cursorPage(), resetMain)
+    var moved = locIndex !== c.locIndex
     area = c.area
     locIndex = c.locIndex
     mainIndex = c.mainIndex
+    if (moved && hot("content") && view === "favorites" && !searching) scrollToCursor()
   }
   onRowsChanged: fitCursor()
   onAreasChanged: fitCursor()

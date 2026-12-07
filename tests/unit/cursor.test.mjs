@@ -215,3 +215,23 @@ test("fit: the cursor leaves areas, headers and buttons that went away", () => {
   const c = Cursor.fit({ ...start, area: "tabs", locIndex: header, mainIndex: 3 }, p)
   assert.deepEqual([c.area, c.locIndex, c.mainIndex], ["content", 0, 0])
 })
+
+test("fit: the cursor stays close to a place removed from Favorites", () => {
+  const c = { ...start, active: true, view: "favorites" }
+  const recents = ["t:US:Seattle", "g:P2P"]
+  const after = (index, fav, recent) =>
+    Cursor.fit({ ...c, locIndex: index }, page({ rows: Rows.favoritesTab(catalog, fav, recent) })).locIndex
+
+  assert.equal(after(2, ["c:DE", "t:DE:Berlin"], []), 2)
+  assert.equal(after(3, favorites.slice(0, 2), []), 2)
+  assert.equal(after(3, favorites.slice(0, 2), recents), 4)
+  assert.equal(after(6, favorites, recents.slice(0, 1)), 5)
+  assert.equal(after(5, favorites, []), 3)
+})
+
+test("fit: Enter presses Resume now when Pause gives way to the paused buttons", () => {
+  const c = { ...start, active: true, area: "main", mainIndex: 1 }
+  const paused = page({ main: ["resume", "disconnect"] })
+  const fitted = Cursor.fit(c, paused, true)
+  assert.deepEqual(Cursor.activate(fitted, paused), { action: "main", id: "resume" })
+})

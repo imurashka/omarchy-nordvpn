@@ -2,7 +2,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load } from "./load.mjs"
-import { catalog, connectedText } from "./fixtures.mjs"
+import { catalog, connectedText, withCoords } from "./fixtures.mjs"
 
 const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
@@ -90,9 +90,13 @@ test("reconnect: the last place while it is the connection, else what the status
   const berlin = { kind: "city", code: "DE", name: "Germany", city: "Berlin" }
   const frankfurt = { kind: "city", code: "DE", name: "Germany", city: "Frankfurt" }
   assert.deepEqual(Catalog.reconnectTarget(frankfurt, status, catalog), frankfurt)
-  // The fastest server stays the fastest server.
-  assert.deepEqual(Catalog.reconnectTarget({ kind: "recommended" }, status, catalog), { kind: "recommended" })
   // Connected from a terminal somewhere else: the status's city.
   assert.deepEqual(Catalog.reconnectTarget(berlin, status, catalog), frankfurt)
   assert.equal(Catalog.reconnectTarget(berlin, Cli.parseStatus(""), catalog), null)
+})
+
+test("reconnect uses the status country when the saved target is Fastest server", () => {
+  const last = Catalog.targetFromKey("r", withCoords)
+  const status = Cli.parseStatus("Status: Connected\nCountry: Poland\n")
+  assert.deepEqual(Catalog.reconnectTarget(last, status, withCoords), { kind: "country", code: "PL", name: "Poland" })
 })
