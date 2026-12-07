@@ -30,7 +30,7 @@ jobs:
       - name: Unit tests and JS coverage
         if: ${{ !cancelled() }}
         shell: bash
-        run: node --test --experimental-test-coverage --test-coverage-include='plugin/*.js' --test-reporter=tap tests/ | tee unit.tap
+        run: node --test --experimental-test-coverage --test-coverage-include='plugin/logic/*.js' --test-reporter=tap tests/ | tee unit.tap
       - name: Integration cases
         if: ${{ !cancelled() }}
         shell: bash

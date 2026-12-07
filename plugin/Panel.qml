@@ -3,11 +3,12 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
-import "Catalog.js" as Catalog
-import "Cli.js" as Cli
-import "Cursor.js" as Cursor
-import "Labels.js" as Labels
-import "Rows.js" as Rows
+import "views"
+import "logic/Catalog.js" as Catalog
+import "logic/Cli.js" as Cli
+import "logic/Cursor.js" as Cursor
+import "logic/Labels.js" as Labels
+import "logic/Rows.js" as Rows
 
 // NordVPN in the Omarchy bar: an icon that shows the connection, and a
 // keyboard-driven panel with a live world map, the buttons of the state,

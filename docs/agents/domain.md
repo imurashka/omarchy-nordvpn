@@ -21,7 +21,8 @@ If a file is not there, go on without it. The `/domain-modeling` skill creates `
 │   └── agents/
 └── plugin/
     ├── Panel.qml
-    └── Cli.js, Catalog.js, ...
+    ├── views/
+    └── logic/Cli.js, Catalog.js, ...
 ```
 
 ## Use the glossary's vocabulary

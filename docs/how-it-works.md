@@ -12,7 +12,7 @@ This guide covers where the panel gets its data, how it handles that data, and w
 | Server load | `https://api.nordvpn.com/v1/servers?filters[servers.name]=<server>` | only while the panel is open: when it opens, when the server changes, and every minute. The API ignores a `hostname` filter and answers with some other server, so the query goes by the name `nordvpn status` prints (`Germany #1671`), and only an answer about that server counts |
 | A newer version of the plugin | `https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest`, against `version` in `manifest.json` (`Release.js`) | every six hours and when the network comes back, as Omarchy's own update icon does; a failed check keeps the last answer. A newer release shows a dot on the shield, an Update button and a "What's new" link in the head, and one Omarchy notification per version (the version told is kept in `~/.cache/imurashka.nordvpn/notified-version`). Update runs `omarchy-plugin-update imurashka.nordvpn` in a floating terminal |
 | Home | `readlink /etc/localtime` | once |
-| Keyboard layouts | `plugin/layout_keys.py`: `python3` over libxkbcommon, the layouts from `hyprctl getoption input:kb_layout` | the first time a search finds nothing while the panel is open; kept until it closes |
+| Keyboard layouts | `plugin/logic/layout_keys.py`: `python3` over libxkbcommon, the layouts from `hyprctl getoption input:kb_layout` | the first time a search finds nothing while the panel is open; kept until it closes |
 
 The CLI names a country with underscores and drops apostrophes (`Lao_Peoples_Democratic_Republic`), and lowercases what it is given, so the API's names work as connect arguments after `tagName()`.
 
@@ -64,7 +64,7 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 
 `omarchy plugin add` clones the whole repo; the shell loads only the manifest's entry point, `plugin/Panel.qml`, and what it imports. Everything outside `plugin/` and `texts/` is for development and never runs on a user's machine. `manifest.json`, `README.md` and `LICENSE` stay at the root, where Omarchy and the Marketplace look for them. The panel's strings sit at the root too, in `texts/` (what Omarchy's plugins call `i18n/`), so translators find them without opening the plugin's code; `Panel.qml` reads them as `Qt.resolvedUrl("../texts")`. A running shell loses the strings when this folder is moved or renamed under it, and shows the keys until `omarchy-restart-shell`. No Omarchy rule fixes the folder's name or place: its tools do not check them, and plugins.omarchy.org does not mention it; only the `omarchy-make-plugin` skill and the built-in plugins keep an `i18n/` beside the QML.
 
-Logic lives in plain JS libraries (`.pragma library`) with no QML in them, so `node --test` runs them; the QML files lay out, bind, run processes and draw. A JS module that needs another imports it with `.import "Catalog.js" as Catalog`, the way Omarchy's notifications plugin does. Text goes through a translator the panel passes in (`tr` in `Panel.qml`, described at the top of `Labels.js`), so the modules never call `strings.t` themselves. All files sit flat in `plugin/`, as in Omarchy's own plugins.
+Logic lives in plain JS libraries (`.pragma library`) with no QML in them, so `node --test` runs them; the QML files lay out, bind, run processes and draw. A JS module that needs another imports it with `.import "Catalog.js" as Catalog`, the way Omarchy's notifications plugin does. Text goes through a translator the panel passes in (`tr` in `Panel.qml`, described at the top of `Labels.js`), so the modules never call `strings.t` themselves. `plugin/` holds the entry point `Panel.qml` and the process adapter `Service.qml` at its top, the QML blocks in `views/` (`Panel.qml` imports the folder with `import "views"`), the JS modules in `logic/`, and the cups in `animations/`. An import path is relative to the file that has it: a view imports `"../logic/Geo.js"`, `Coffee.js` imports `"../animations/Cup01.js"`.
 
 Each block of the panel is a QML file of its own. It gets the `Panel` as `required property var panel` and reads everything through it (`panel.vpn`, `panel.strings`, `panel.metrics`, `panel.rows`); it never reaches outside by an unqualified name. A file name must not match a type in `QtQuick.Controls` or `qs.Ui`: an imported type wins over a file in the folder, so `TabBar.qml` would be ignored.
 
@@ -73,29 +73,29 @@ The plugin gives Omarchy's `KeyboardPanel` the bar and its NordVPN button. On a 
 | File | What it holds |
 |---|---|
 | `plugin/Panel.qml` | The bar icon, the page's order, the keys, and the wiring: it applies what `Cursor.js` returns, scrolls and focuses |
-| `plugin/HeroBar.qml` | The head: the state's glyph, "NordVPN" and the protocol; where you are (`Labels.heroLine`), the state, or the last error. It has no power switch: `MainAction` connects, pauses and disconnects |
-| `plugin/MapCard.qml`, `MainAction.qml` | The map, and under it the buttons of the state (`Labels.mainActions`) with a caption: Quick connect; Cancel; Pause and Disconnect; Resume now and Disconnect. Pause turns the row into one frame of lengths, the one picked last lit |
-| `plugin/StatsCard.qml`, `StatGrid.qml` | The numbers on a card of their own, a rule between the columns |
-| `plugin/Pulse.qml` | The connecting pulse every glyph of the connection uses |
-| `plugin/Tabs.qml` | Favorites, Locations, Specialty, Settings, sharing the row: flat, the one on show underlined in the accent |
-| `plugin/SearchBox.qml` | One search over every tab, above the tabs; a query hides the tabs (`Rows.searchRows`) |
-| `plugin/LocationsView.qml`, `LocationRow.qml` | The Favorites and Locations lists and search results. LocationRow also draws the Specialty rows |
-| `plugin/ListRowGlyph.qml` | The leading glyph or flag, aligned to the row inset in both directions |
-| `plugin/SpecialtyView.qml`, `SettingsView.qml`, `SettingRow.qml` | The list of server groups and the Settings rows |
-| `plugin/Card.qml` | The setup and sign-in cards |
-| `plugin/ScrollBox.qml`, `ScrollList.qml`, `ListScrollBar.qml` | A box and a list that scroll, with their clip off the content's edge, and the interactive Qt Quick Controls scrollbar shared by the tabs and search |
+| `plugin/views/HeroBar.qml` | The head: the state's glyph, "NordVPN" and the protocol; where you are (`Labels.heroLine`), the state, or the last error. It has no power switch: `MainAction` connects, pauses and disconnects |
+| `plugin/views/MapCard.qml`, `MainAction.qml` | The map, and under it the buttons of the state (`Labels.mainActions`) with a caption: Quick connect; Cancel; Pause and Disconnect; Resume now and Disconnect. Pause turns the row into one frame of lengths, the one picked last lit |
+| `plugin/views/StatsCard.qml`, `StatGrid.qml` | The numbers on a card of their own, a rule between the columns |
+| `plugin/views/Pulse.qml` | The connecting pulse every glyph of the connection uses |
+| `plugin/views/Tabs.qml` | Favorites, Locations, Specialty, Settings, sharing the row: flat, the one on show underlined in the accent |
+| `plugin/views/SearchBox.qml` | One search over every tab, above the tabs; a query hides the tabs (`Rows.searchRows`) |
+| `plugin/views/LocationsView.qml`, `LocationRow.qml` | The Favorites and Locations lists and search results. LocationRow also draws the Specialty rows |
+| `plugin/views/ListRowGlyph.qml` | The leading glyph or flag, aligned to the row inset in both directions |
+| `plugin/views/SpecialtyView.qml`, `SettingsView.qml`, `SettingRow.qml` | The list of server groups and the Settings rows |
+| `plugin/views/Card.qml` | The setup and sign-in cards |
+| `plugin/views/ScrollBox.qml`, `ScrollList.qml`, `ListScrollBar.qml` | A box and a list that scroll, with their clip off the content's edge, and the interactive Qt Quick Controls scrollbar shared by the tabs and search |
 | `plugin/Service.qml` | The processes, polling and watchdogs. Cancel, and a new connect while one runs, send SIGINT to the running `nordvpn connect`: in 6.1.1 `nordvpn disconnect` does not cancel a connect, it waits for it and then drops the tunnel |
-| `plugin/WorldMap.qml` | The map: a dot layer repainted on change, an overlay repainted per frame while the panel is open |
-| `plugin/Cli.js` | What `nordvpn` prints, parsed; the arguments of every change, checked; the poll interval; what a finished action means |
-| `plugin/Catalog.js` | The server catalog, validated and named in the UI language; targets, their keys and connect arguments; search (English or local name, ISO code, the `UK` alias); server load |
-| `plugin/KeyLayouts.js`, `layout_keys.py` | A query typed on the wrong keyboard layout, retyped on the others; the search tries that only when the query as typed finds nothing. Copied from Omarchy's menu ([omacom/omarchy#21289](https://github.com/omacom/omarchy/pull/21289)): when Omarchy ships it as a shared helper, the plugin moves to it |
-| `plugin/Rows.js` | The rows of the Favorites, Locations and Specialty tabs and of a search. It also tracks favorites and recent places |
-| `plugin/Cursor.js` | The keyboard cursor: which areas the page has (the buttons under the map, the tabs, the content), what each key does to the cursor, what Enter, F and Delete act on |
-| `plugin/Labels.js` | What the bar icon and the panel say: the state, the line under the title (where you are, the state, or the last error), the buttons under the map and their caption, the numbers, the option lists, a country's name in the UI language |
-| `plugin/Geo.js` | The map's places, home from the time zone, the arc |
-| `plugin/Release.js` | The latest GitHub release, read and checked, and whether it is newer than the plugin |
-| `plugin/Coffee.js`, `plugin/animations/`, `plugin/CoffeeCup.qml` | The dot cup over Support at the right of the head: one file of frames per cup in `animations/` (14×14 dots), `Coffee.pick` takes the cup of the current minute and its frame from the clock, `CoffeeCup` draws it in round dots like the map, only while the panel is open |
-| `plugin/WorldMask.js` | Land on a 1.5° grid, generated by `tools/make-world-mask.mjs` from the coastlines of Omarchy's Elsewhen globe |
+| `plugin/views/WorldMap.qml` | The map: a dot layer repainted on change, an overlay repainted per frame while the panel is open |
+| `plugin/logic/Cli.js` | What `nordvpn` prints, parsed; the arguments of every change, checked; the poll interval; what a finished action means |
+| `plugin/logic/Catalog.js` | The server catalog, validated and named in the UI language; targets, their keys and connect arguments; search (English or local name, ISO code, the `UK` alias); server load |
+| `plugin/logic/KeyLayouts.js`, `layout_keys.py` (run by `Service.qml`) | A query typed on the wrong keyboard layout, retyped on the others; the search tries that only when the query as typed finds nothing. Copied from Omarchy's menu ([omacom/omarchy#21289](https://github.com/omacom/omarchy/pull/21289)): when Omarchy ships it as a shared helper, the plugin moves to it |
+| `plugin/logic/Rows.js` | The rows of the Favorites, Locations and Specialty tabs and of a search. It also tracks favorites and recent places |
+| `plugin/logic/Cursor.js` | The keyboard cursor: which areas the page has (the buttons under the map, the tabs, the content), what each key does to the cursor, what Enter, F and Delete act on |
+| `plugin/logic/Labels.js` | What the bar icon and the panel say: the state, the line under the title (where you are, the state, or the last error), the buttons under the map and their caption, the numbers, the option lists, a country's name in the UI language |
+| `plugin/logic/Geo.js` | The map's places, home from the time zone, the arc |
+| `plugin/logic/Release.js` | The latest GitHub release, read and checked, and whether it is newer than the plugin |
+| `plugin/logic/Coffee.js`, `plugin/animations/`, `plugin/views/CoffeeCup.qml` | The dot cup over Support at the right of the head: one file of frames per cup in `animations/` (14×14 dots), `Coffee.pick` takes the cup of the current minute and its frame from the clock, `CoffeeCup` draws it in round dots like the map, only while the panel is open |
+| `plugin/logic/WorldMask.js` | Land on a 1.5° grid, generated by `tools/make-world-mask.mjs` from the coastlines of Omarchy's Elsewhen globe |
 | `texts/` | The panel's strings, one file for each of Omarchy's 50 languages. `en` is the source and `ru` was written by hand; the others are machine translations, made with Omarchy's own strings for the language (`$OMARCHY_PATH/default/i18n/<code>/shell.json`) as the guide to tone and terms. A new or changed English string goes into every file in the same change. Brand names, NordVPN feature names (Kill Switch, Threat Protection), units and keys stay in English. `country.<CODE>` names a country in the language's usual short form; a country without one shows the English name from the catalog. Cities stay in English |
 | `tests/unit/*.test.mjs` | One test file per JS module, and `cases.test.mjs`, the regression cases that need no panel: `node --test tests/` |
 | `tests/unit/load.mjs` | Loads a module in node as QML does, `.import` lines included |

@@ -1,5 +1,5 @@
 .pragma library
-.import "plugin/Rows.js" as Rows
+.import "plugin/logic/Rows.js" as Rows
 
 // What every case file shares: the default settings, the glyphs, and the
 // steps cases repeat.

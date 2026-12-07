@@ -3,8 +3,8 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "Labels.js" as Labels
-import "Cli.js" as Cli
+import "../logic/Labels.js" as Labels
+import "../logic/Cli.js" as Cli
 
 // The Settings tab: the client's switches, the protocol
 // and the account, in the order of the panel's settingIds.

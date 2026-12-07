@@ -3,9 +3,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import qs.Commons
-import "Catalog.js" as Catalog
-import "Cli.js" as Cli
-import "Release.js" as Release
+import "logic/Catalog.js" as Catalog
+import "logic/Cli.js" as Cli
+import "logic/Release.js" as Release
 
 // Everything the panel knows about NordVPN, read from the nordvpn CLI, plus
 // the server catalog from Nord's public API. Every command runs as an argv
@@ -296,7 +296,7 @@ Item {
 
   Process {
     id: layoutProcess
-    command: ["python3", String(Qt.resolvedUrl("layout_keys.py")).replace(/^file:\/\//, "")]
+    command: ["python3", String(Qt.resolvedUrl("logic/layout_keys.py")).replace(/^file:\/\//, "")]
     stdout: StdioCollector { onStreamFinished: root._layoutOut = text }
     onExited: function(exitCode) {
       var rows = []
