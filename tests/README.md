@@ -4,7 +4,7 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `plugin/*.js` modules in node, one test file per module, and [unit/cases.test.mjs](unit/cases.test.mjs): the regression cases that need no panel, by ID | `node --test tests/`. CI runs it on every PR and on `main` |
+| [unit/](unit/) | The `plugin/*.js` modules, the badge parser, and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on `main` |
 | [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, which CI runs on every push to `main`, and `tests/integration/run.sh --bar` for the list done by hand |
 
 ## A regression case
@@ -56,7 +56,9 @@ The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks pa
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c 'tools/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
-The integration workflow writes the README's badges and its card of numbers with [tools/ci/badges.mjs](../tools/ci/badges.mjs), and its pictures with [tools/ci/pictures.sh](../tools/ci/pictures.sh) (three panels rendered by `tools/look-panel.sh`, and the card as a PNG), to the branch `badges`; the README and shields.io read them from there. The card shows the unit tests, the integration tests, the code coverage, and the share of the rows of the README's "NordVPN features" table the plugin does (a `partial` row counts half). The badges:
+The integration workflow uses [tools/ci/badges.mjs](../tools/ci/badges.mjs) to write the badges and the numbers card. [tools/ci/pictures.sh](../tools/ci/pictures.sh) uses `tools/look-panel.sh` to draw Favorites, Double VPN in Specialty, and Settings in `hero.png`. It lines up the bottoms in `states.png` and `languages.png` with a crop and a soft fade, and saves the card as `stats.png`. The workflow puts these files on the `badges` branch for the README and shields.io.
+
+The card shows test counts, code coverage, and NordVPN feature support as a percentage with a bar. It uses a dash when a test result is missing. In the feature tables, a ✅ row counts as one, a 🟡 row counts as half, and a ⬜ row counts as zero. The area overview stays out of that count.
 
 | Badge | Counted as |
 |---|---|

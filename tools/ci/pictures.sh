@@ -1,29 +1,44 @@
 #!/bin/bash
-# The README's pictures, drawn from the code by the integration workflow:
-#   hero.png    three panels side by side (German, English, French), rendered
-#               offscreen by tools/look-panel.sh
-#   stats.png   the card of test numbers (stats.svg from tools/ci/badges.mjs)
-#
-#   tools/ci/pictures.sh <dir with stats.svg>
-# Needs ImageMagick and rsvg-convert (tools/ci/arch-setup.sh installs them).
+# Draw the README pictures. Pass the folder that holds stats.svg.
+# Needs ImageMagick and rsvg-convert.
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-out=$1
+out=${1:?Pass the folder that holds stats.svg.}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
+source "$repo/tools/panel-strip.sh"
 export SANDBOX_SCALE=2
-"$repo/tools/look-panel.sh" --state double --set view=specialty --language de --out "$tmp/1.png" >/dev/null
-"$repo/tools/look-panel.sh" --state connected --out "$tmp/2.png" >/dev/null
-"$repo/tools/look-panel.sh" --state connected --set view=locations --language fr --out "$tmp/3.png" >/dev/null
-de_height=$(magick identify -format %h "$tmp/1.png")
-en_height=$(magick identify -format %h "$tmp/2.png")
-fr_height=$(magick identify -format %h "$tmp/3.png")
-if [[ $de_height != "$en_height" || $fr_height != "$en_height" ]]; then
-  echo "The hero panels must have the same height (German: ${de_height}px, English: ${en_height}px, French: ${fr_height}px)." >&2
+
+capture() {
+  "$repo/tools/look-panel.sh" --out "$tmp/$1.png" --state "$2" --language "$3" --set "view=$4"
+}
+
+capture favorites connected en favorites
+capture specialty double en specialty
+capture settings connected en settings
+hero=("$tmp/favorites.png" "$tmp/specialty.png" "$tmp/settings.png")
+mapfile -t heights < <(magick identify -format '%h\n' "${hero[@]}")
+if [[ ${heights[0]} != "${heights[1]}" || ${heights[0]} != "${heights[2]}" ]]; then
+  echo "The hero panels must have the same height (Favorites, Specialty, Settings: ${heights[*]} px)." >&2
   exit 1
 fi
-magick -background none -gravity north "$tmp/1.png" -size 40x1 xc:none "$tmp/2.png" -size 40x1 xc:none "$tmp/3.png" +append +repage "$out/hero.png"
+panel_strip "$out/hero.png" 2600x1504 784 48 "${hero[@]}"
+
+states=()
+for state in off connecting paused signed-out; do
+  capture "$state" "$state" en favorites
+  states+=("$tmp/$state.png")
+done
+# End at the bottom of the sign-in card so the state buttons stand out.
+panel_strip "$out/states.png" 2600x520 568 40 --fade-bottom 40 "${states[@]}"
+
+languages=()
+for code in de ru ja ar; do
+  capture "$code" connected "$code" favorites
+  languages+=("$tmp/$code.png")
+done
+panel_strip "$out/languages.png" 2600x1092 568 40 --fade-bottom 40 "${languages[@]}"
 
 rsvg-convert -z 2 "$out/stats.svg" -o "$out/stats.png"
