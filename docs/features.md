@@ -1,0 +1,37 @@
+# Using the NordVPN panel
+
+## Connection and map
+
+The panel shows the VPN protocol, city, country, and server number. Double VPN shows the flags of both countries. While connected, you can see your IP address, uptime, traffic in both directions, and server load.
+
+The route on the map grows toward the server while NordVPN connects. A dot marks the server and rings mark your favorites. The panel uses your system time zone to find your home city in NordVPN's city list. If it finds no match, the map shows the server alone.
+
+When you open the panel, `Enter` presses the first action. Depending on the state, it can connect, cancel, reconnect, or resume. When you pause, you can choose 5, 15, or 30 minutes, or 1 hour. The panel highlights the length you used last.
+
+## Search and saved places
+
+- **Search** finds countries by their local or English name, or by country code, including `UK`. It also finds cities and specialty servers. Exact matches come first, followed by matches at the start of the name, at the start of a word, and anywhere else. Accents are optional. If nothing matches what you typed, search tries the same keys on your other keyboard layouts.
+- **Favorites** opens first when you have a favorite or a recent place. It shows the fastest server, your favorites, and then your recent places. Use `Delete` with an empty search field or `x` outside the field to unstar a favorite or remove a recent place.
+- **Locations** lists the fastest server and every country, with its server and city counts. Open a country to see its cities. Country names follow the shell language. City names stay in English.
+- **Specialty** lists the server groups for your VPN protocol and explains what each group does. Examples include Double VPN, Onion Over VPN, and Dedicated IP. Select a group to connect, or select the active group to disconnect.
+
+## Settings and sign-in
+
+In **Settings**, you can change Kill Switch, auto-connect, LAN discovery, Threat Protection, post-quantum encryption, NordVPN notifications, the tray icon, and the VPN protocol. When you turn on auto-connect, it saves the last place you used. You can also view your subscription and sign out. The sign-out prompt selects **Cancel** first.
+
+**Sign in to NordVPN** runs `nordvpn login` in a floating terminal and checks your account every 3 seconds for up to 2 minutes. If the client is missing, its service is down, or your account cannot use the service, choose **Set up NordVPN**. It runs the Omarchy installer in a terminal and skips steps that are already done.
+
+## Shell commands (IPC)
+
+```sh
+omarchy-shell imurashka.nordvpn toggle
+omarchy-shell imurashka.nordvpn connect c:DE        # "" for the last place used
+omarchy-shell imurashka.nordvpn connect t:US:New\ York
+omarchy-shell imurashka.nordvpn connect g:Double_VPN
+omarchy-shell imurashka.nordvpn disconnect
+omarchy-shell imurashka.nordvpn toggleVpn
+omarchy-shell imurashka.nordvpn openView settings   # favorites, locations, specialty, settings
+omarchy-shell imurashka.nordvpn status              # disconnected, connecting, connected, paused
+```
+
+Use `r` for the fastest server, `c:<ISO code>` for a country, `t:<ISO code>:<city>` for a city, or `g:<group>` for a server group.
