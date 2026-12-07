@@ -128,9 +128,9 @@ test("BAR-42: README and GLOSSARY name no part the panel no longer has", () => {
   assert.doesNotMatch(read("GLOSSARY.md"), gone)
 })
 
-test("KEY-164: every key a hint names is in the README's key table, in the row of its tab", () => {
+test("KEY-164: every key a hint names is in the guide's key table, in the row of its tab", () => {
   const en = JSON.parse(read("texts/en.json"))
-  const table = Object.fromEntries([...read("README.md").matchAll(/^\| (Search field|Elsewhere) \| (.*) \|$/gm)]
+  const table = Object.fromEntries([...read("docs/features.md").matchAll(/^\| (Search field|Elsewhere) \| (.*) \|$/gm)]
     .map(m => [m[1], [...m[2].matchAll(/`([^`]+)`/g)].map(k => k[1])]))
   // The search field takes the keys on Favorites and Locations; the panel itself on the others.
   const rowOf = { favorites: "Search field", locations: "Search field", specialty: "Elsewhere", settings: "Elsewhere" }
@@ -140,7 +140,7 @@ test("KEY-164: every key a hint names is in the README's key table, in the row o
       return k === "↑↓" || k === "←→" ? [...k] : [k]
     })
     assert.ok(keys.length > 2, view)
-    assert.deepEqual(keys.filter(k => !table[row].includes(k)), [], `${view}: keys missing from the README's row "${row}"`)
+    assert.deepEqual(keys.filter(k => !table[row].includes(k)), [], `${view}: keys missing from the guide's row "${row}"`)
   }
 })
 

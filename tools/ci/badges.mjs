@@ -1,12 +1,15 @@
-// Writes the README's badges as shields.io endpoint JSON files and the card
-// of numbers (stats.svg, tools/ci/stats-card.mjs), from what the integration
+// Writes the README's badges as shields.io endpoint JSON files, the card of
+// numbers (stats.svg, tools/ci/stats-card.mjs) and the two columns of the
+// features picture (features-1.svg, features-2.svg, tools/ci/features-card.mjs),
+// from docs/nordvpn-features.md and what the integration
 // workflow (.github/workflows/integration.yml) saved:
 //
 //   node tools/ci/badges.mjs <unit TAP output> <run.sh output> <out dir>
 //
 // How each number is counted is in tests/README.md, "CI and the badges".
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
+import { featureColumns, featureCounts, parseFeatures } from "./features-card.mjs"
 import { statsCard } from "./stats-card.mjs"
 
 const repoFile = name => readFileSync(new URL(`../../${name}`, import.meta.url), "utf8")
@@ -39,7 +42,8 @@ function writeBadges(unitFile, integrationFile, out) {
   const coverageText = `${Math.round(lines ?? 0)}%`
   badge("coverage", "coverage", coverageText, color((lines ?? 0) / 100))
 
-  const { yes, partly, notYet } = nordvpnFeatures(repoFile("README.md"))
+  const areas = parseFeatures(repoFile("docs/nordvpn-features.md"))
+  const { yes, partly, notYet } = featureCounts(areas)
   const all = yes + partly + notYet
   const support = all ? (yes + partly / 2) / all : null
 
@@ -47,38 +51,14 @@ function writeBadges(unitFile, integrationFile, out) {
     { label: "unit tests", value: unitAll ?? "—", ok: unitAll > 0 && unitPass === unitAll },
     { label: "integration tests", value: counts ? pass + fail : "—", ok: pass > 0 && fail === 0 },
     { label: "code coverage", value: lines === null ? "—" : coverageText, bar: lines === null ? undefined : lines / 100, ok: lines >= 90 },
-    { label: "nordvpn features", value: support === null ? "—" : `${Math.round(support * 100)}%`, bar: support ?? undefined }
+    { label: "nordvpn features", value: support === null ? "—" : `${Math.round(support * 100)}%`, bar: support ?? undefined },
+    { label: "languages", value: readdirSync(new URL("../../texts/", import.meta.url)).filter(f => f.endsWith(".json")).length, ok: true }
   ]
   if (all) console.log(`NordVPN features in the plugin: ${yes} yes, ${partly} partly, ${notYet} not yet`)
   writeFileSync(`${out}/stats.svg`, statsCard(cells))
+  featureColumns(areas).forEach((svg, i) => writeFileSync(`${out}/features-${i + 1}.svg`, svg))
 }
 
-// Count rows with a status mark in the feature tables, not the area overview.
-export function nordvpnFeatures(readme) {
-  const [, ...sections] = readme.split(/^##[ \t]+/m)
-  const section = sections.find(s => /^NordVPN features[ \t]*(?:\r?\n|$)/.test(s))
-  const counts = { yes: 0, partly: 0, notYet: 0 }
-  if (!section) return counts
-
-  let inFeatureTable = false
-  for (const rawLine of section.split(/\r?\n/)) {
-    const line = rawLine.trim()
-    if (!line.startsWith("|")) {
-      inFeatureTable = false
-      continue
-    }
-    const [, name, status = ""] = line.split("|").map(cell => cell.trim())
-    if (name === "Area" || (name === "Feature" && status === "Status")) {
-      inFeatureTable = name === "Feature"
-      continue
-    }
-    if (!inFeatureTable) continue
-    if (status.startsWith("✅")) counts.yes++
-    else if (status.startsWith("🟡")) counts.partly++
-    else if (status.startsWith("⬜")) counts.notYet++
-  }
-  return counts
-}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   writeBadges(...process.argv.slice(2))
