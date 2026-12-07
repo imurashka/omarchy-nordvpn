@@ -124,7 +124,7 @@ Panel {
   readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr)
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
-  readonly property string tooltip: Labels.tooltip(vpn, tr)
+  readonly property string tooltip: Labels.tooltip(vpn, tr) + (vpn.updateVersion !== "" ? "\n" + tr.t("update.toastTitle", vpn.updateVersion) : "")
 
   function arrayOf(value) { return value instanceof Array ? value : [] }
 
@@ -418,6 +418,10 @@ Panel {
       if (!ok || key === "") return
       root.saveSettings({ lastTarget: key, recent: Rows.pushRecent(root.recents, key, 6) })
     }
+    onUpdateFound: function(version) {
+      service.notifyUpdate(version, root.tr.t("update.toastTitle", version),
+        root.tr.t("update.toastBody", service.pluginVersion), root.tr.t("update.action"))
+    }
   }
 
   ShellIpc {
@@ -458,6 +462,20 @@ Panel {
       else if (buttonCode === Qt.MiddleButton) vpn.refreshDetails()
       else root.toggle()
     }
+  }
+
+  // A dot in the accent color on the shield while a newer release waits.
+  Rectangle {
+    objectName: "updateDot"
+    visible: vpn.updateVersion !== ""
+    width: Math.round(button.height * 0.26)
+    height: width
+    radius: width / 2
+    color: root.accent
+    border.width: 1.5
+    border.color: Commons.Color.bar.background
+    x: Math.round(button.width / 2 + button.height * 0.12)
+    y: Math.round(button.height * 0.16)
   }
 
   // Layout tokens: every gap and inset of the panel, like the custom

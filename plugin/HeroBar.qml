@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
 // it, small and grey; under it a small flag and where you are, the state,
@@ -24,6 +25,7 @@ RowLayout {
   }
 
   ColumnLayout {
+    id: headText
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignVCenter
     spacing: Style.space(2)
@@ -112,6 +114,73 @@ RowLayout {
         wrapMode: panel.vpn.lastError !== "" ? Text.WordWrap : Text.NoWrap
         maximumLineCount: 3
         elide: panel.vpn.connected || panel.vpn.connecting || panel.vpn.lastError !== "" ? Text.ElideRight : Text.ElideNone
+      }
+    }
+  }
+
+  // A newer release: a filled Update button at the top right, and a link to
+  // its release notes under it.
+  ColumnLayout {
+    visible: panel.vpn.updateVersion !== ""
+    Layout.alignment: Qt.AlignTop | Qt.AlignRight
+    // Never taller than the head: a script with tall lines (ar) draws the link into the gap below.
+    Layout.maximumHeight: headText.implicitHeight
+    spacing: 0
+
+    Rectangle {
+      objectName: "updateButton"
+      Layout.alignment: Qt.AlignRight
+      implicitWidth: updateRow.implicitWidth + Style.spacing.lg * 2
+      implicitHeight: updateRow.implicitHeight + Style.spacing.xs * 2
+      radius: height / 2
+      color: updateMouse.containsMouse ? Qt.lighter(panel.foreground, 1.15) : panel.foreground
+      Row {
+        id: updateRow
+        anchors.centerIn: parent
+        spacing: Style.spacing.sm
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          textFormat: Text.PlainText
+          text: "\u{F01DA}"
+          color: Commons.Color.background
+          font.family: panel.fontFamily
+          font.pixelSize: Style.font.body
+        }
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          textFormat: Text.PlainText
+          text: panel.tr.t("update.action")
+          color: Commons.Color.background
+          font.family: panel.fontFamily
+          font.pixelSize: Style.font.bodySmall
+          font.bold: true
+        }
+      }
+      MouseArea {
+        id: updateMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: panel.vpn.update()
+      }
+    }
+
+    Text {
+      objectName: "releaseNotes"
+      Layout.alignment: Qt.AlignRight
+      visible: panel.vpn.updateUrl !== ""
+      textFormat: Text.PlainText
+      text: panel.tr.t("update.notes", panel.vpn.updateVersion)
+      color: notesMouse.containsMouse ? panel.foreground : panel.dim
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.caption
+      font.underline: true
+      MouseArea {
+        id: notesMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: panel.vpn.openPage(panel.vpn.updateUrl)
       }
     }
   }

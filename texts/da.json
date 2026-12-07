@@ -102,6 +102,10 @@
   "setup.notInstalled": "Klienten er ikke installeret. Åbner en terminal, der installerer den og beder om din adgangskode",
   "setup.daemonDown": "Tjenesten nordvpnd kører ikke. Åbner en terminal, der starter den og beder om din adgangskode",
   "setup.noAccess": "Du har ikke adgang til tjenesten nordvpnd. Åbner en terminal, der føjer dig til gruppen nordvpn; genstart derefter",
+  "update.action": "Opdater",
+  "update.notes": "Nyt i %1",
+  "update.toastTitle": "NordVPN-plugin %1 er ude",
+  "update.toastBody": "Du har %1. Opdateringen viser sine ændringer, før den installerer dem",
   "keys.favorites": "↑↓ flyt · Enter forbind · Ctrl+S stjerne · Delete fjern",
 
   "keys.locations": "↑↓ flyt · Enter forbind · Ctrl+S stjerne",

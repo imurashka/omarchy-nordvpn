@@ -21,6 +21,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | SET | [settings.js](integration/settings.js) | The Settings tab: switches, protocol, account |
 | DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
+| UPD | [update.js](integration/update.js) | A newer release of the plugin: the Update button, the What's new link, the dot, the notification |
 | L10N | [language.js](integration/language.js) | Languages, plural forms, digits, right-to-left, layout and text fit |
 
 An entry in a case file is one of:

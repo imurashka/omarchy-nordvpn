@@ -102,6 +102,10 @@
   "setup.notInstalled": "用戶端未安裝。將開啟終端機進行安裝，並要求輸入密碼",
   "setup.daemonDown": "nordvpnd 服務未執行。將開啟終端機啟動服務，並要求輸入密碼",
   "setup.noAccess": "你無權使用 nordvpnd 服務。將開啟終端機把你加入 nordvpn 群組，之後請重新開機",
+  "update.action": "更新",
+  "update.notes": "%1 更新內容",
+  "update.toastTitle": "NordVPN 外掛程式 %1 已推出",
+  "update.toastBody": "你目前是 %1。更新會在安裝前顯示其變更",
   "keys.favorites": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號 · Delete 移除",
 
   "keys.locations": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號",

@@ -102,6 +102,10 @@
   "setup.notInstalled": "Klients nav instalēts. Atver termināli, kas to instalē un prasa tavu paroli",
   "setup.daemonDown": "Pakalpojums nordvpnd nedarbojas. Atver termināli, kas to palaiž un prasa tavu paroli",
   "setup.noAccess": "Tev nav piekļuves pakalpojumam nordvpnd. Atver termināli, kas tevi pievieno grupai nordvpn; pēc tam pārstartē datoru",
+  "update.action": "Atjaunināt",
+  "update.notes": "Jaunumi versijā %1",
+  "update.toastTitle": "Iznācis NordVPN spraudnis %1",
+  "update.toastBody": "Tev ir %1. Atjauninājums pirms instalēšanas parāda savas izmaiņas",
   "keys.favorites": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne · Delete noņemt",
 
   "keys.locations": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne",

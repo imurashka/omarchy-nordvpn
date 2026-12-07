@@ -36,6 +36,9 @@ sandbox() {
   printf '#!/bin/bash\nexec bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
   # The terminal the setup and sign-in cards open: logged, never opened.
   printf '#!/bin/bash\necho "terminal $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
+  # Omarchy's notifications and the browser: logged, never shown.
+  printf '#!/bin/bash\necho "notify $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-notification-send"
+  printf '#!/bin/bash\necho "open $*" >>%q\n' "$work/fake/calls" >"$work/bin/xdg-open"
   # curl: the catalog from the copy below, the load of the server asked for
   # ($work/fake/load holds it, or "fail"), and every call logged.
   cat >"$work/bin/curl" <<EOF
@@ -52,6 +55,11 @@ if [[ \$url == *servers/countries* ]]; then
   # curl-partial: the download breaks off halfway (curl's exit 18).
   [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$work/catalog.json" >"\$out"; exit 18; }
   cp "$work/catalog.json" "\$out"
+elif [[ \$url == *api.github.com* ]]; then
+  # The plugin's latest release: \$work/fake/release holds its version; none is a 404.
+  [[ -f "$work/fake/release" ]] || exit 22
+  v=\$(cat "$work/fake/release")
+  printf '{"tag_name":"v%s","html_url":"https://github.com/imurashka/omarchy-nordvpn/releases/tag/v%s","draft":false,"prerelease":false}\n' "\$v" "\$v"
 elif [[ \$url == *filters* ]]; then
   name=\$(sed -E 's/.*servers\.name\]=([^&]*).*/\1/' <<<"\$url" | sed 's/%20/ /g; s/%23/#/g')
   [[ \$load == other ]] && name="Somewhere #1"

@@ -14,6 +14,7 @@ import "settings.js" as Settings
 import "data.js" as Data
 import "bar.js" as Bar
 import "language.js" as Language
+import "update.js" as Update
 
 // tests/integration/run.sh runs this in the sandbox (tools/look-panel/sandbox.sh):
 // for each scripted case of tests/integration/*.js in the language CASES_LANGUAGE whose ID
@@ -233,11 +234,14 @@ ShellRoot {
   //   opts.load       the server load the API answers, "fail" or "other"
   //   opts.layouts    the keyboard layouts, "us,ru"
   //   opts.closed     true: build it, but leave it closed
+  //   opts.release    the version of the plugin's latest GitHub release (none: a 404)
+  //   opts.keepNotified  true: keep the version the last panel told the desktop about
   function start(preset, opts) {
     t.fake("init " + preset + " " + (opts.vars || []).map(function(v) { return JSON.stringify(v) }).join(" "))
     var catalog = opts.catalog || "api"
     var bin = JSON.stringify(work + "/bin/nordvpn")
-    t.sh("cd \"$FAKE_NORDVPN_DIR\" && rm -f curl-delay curl-partial no-catalog && echo " + JSON.stringify(String(opts.load === undefined ? 42 : opts.load)) + " >load && echo "
+    t.sh("cd \"$FAKE_NORDVPN_DIR\" && rm -f curl-delay curl-partial no-catalog release " + (opts.keepNotified ? "" : JSON.stringify(cachePath.replace(/[^/]*$/, "notified-version")))
+      + (opts.release ? " && echo " + JSON.stringify(opts.release) + " >release" : "") + " && echo " + JSON.stringify(String(opts.load === undefined ? 42 : opts.load)) + " >load && echo "
       + JSON.stringify(opts.layouts || "us") + " >layouts; "
       + (opts.installed === false ? "mv -f " + bin + " " + bin + ".off; " : "[ -f " + bin + ".off ] && mv -f " + bin + ".off " + bin + "; ")
       + (catalog === "api" ? "cp " + JSON.stringify(work + "/catalog.json") + " " + JSON.stringify(cachePath) : "rm -f " + JSON.stringify(cachePath))
@@ -282,7 +286,7 @@ ShellRoot {
   function runAll() {
     var language = env("CASES_LANGUAGE", "en")
     var only = env("CASES_ONLY", "").split(/[ ,]+/).filter(function(s) { return s !== "" })
-    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Language.cases, Language.languageCases(language))
+    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Update.cases, Language.cases, Language.languageCases(language))
     var list = all.filter(function(c) {
       // A bar case is done by hand (run.sh --bar lists them).
       if (!c.run) return false

@@ -1,9 +1,11 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Networking
 import qs.Commons
 import "Catalog.js" as Catalog
 import "Cli.js" as Cli
+import "Release.js" as Release
 
 // Everything the panel knows about NordVPN, read from the nordvpn CLI, plus
 // the server catalog from Nord's public API. Every command runs as an argv
@@ -56,6 +58,18 @@ Item {
   readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/imurashka.nordvpn"
   readonly property string cachePath: cacheDir + "/countries.json"
   property double catalogFetchedAt: 0
+
+  // The plugin's own updates: the latest GitHub release against manifest.json.
+  readonly property string releasesUrl: "https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"
+  readonly property string pluginVersion: {
+    try { return JSON.parse(manifestFile.text).version || "" } catch (e) { return "" }
+  }
+  property var latestRelease: null
+  readonly property string updateVersion: latestRelease && Release.isNewer(latestRelease.version, pluginVersion) ? latestRelease.version : ""
+  readonly property string updateUrl: updateVersion !== "" ? latestRelease.url : ""
+  // A newer release was found; the panel tells the desktop once per version (notifyUpdate).
+  signal updateFound(string version)
+  onUpdateVersionChanged: if (updateVersion !== "") updateFound(updateVersion)
 
   property string _statusOut: ""
   property string _settingsOut: ""
@@ -343,6 +357,58 @@ Item {
       settingsProcess.running = true
       if (root.catalog.length === 0) countriesProcess.running = true
     }
+  }
+
+  WatchedFile {
+    id: manifestFile
+    path: decodeURIComponent(Qt.resolvedUrl("../manifest.json").toString().replace(/^file:\/\//, ""))
+  }
+
+  // Asks GitHub every six hours, as Omarchy's own update icon does, and when
+  // the network comes back. HTTPS only, 10 seconds, 200 KB at most.
+  Timer {
+    interval: 21600000
+    running: true
+    repeat: true
+    triggeredOnStart: true
+    onTriggered: root.checkRelease()
+  }
+  readonly property bool online: Networking.connectivity === NetworkConnectivity.Full
+  onOnlineChanged: if (online) root.checkRelease()
+
+  Process {
+    id: releaseProcess
+    property string out: ""
+    command: ["curl", "-sfL", "--proto", "=https", "--max-time", "10", "--max-filesize", "200000",
+      "-H", "Accept: application/vnd.github+json", root.releasesUrl]
+    stdout: StdioCollector { onStreamFinished: releaseProcess.out = text }
+    onExited: function(exitCode) {
+      // A failed check keeps what the last good one found.
+      if (exitCode === 0) {
+        var release = Release.parseLatest(releaseProcess.out)
+        if (release) root.latestRelease = release
+      }
+    }
+  }
+
+  // Sends Omarchy's notification for a new version once: the version told is
+  // kept in the cache, so a restart or the next check does not repeat it.
+  function notifyUpdate(version, title, body, action) {
+    Quickshell.execDetached(["sh", "-c",
+      "[ \"$(cat \"$2\" 2>/dev/null)\" = \"$3\" ] && exit 0; mkdir -p \"$1\" && printf %s \"$3\" >\"$2\" && " +
+      "exec omarchy-notification-send --app-name NordVPN \"$4\" \"$5\" --action \"$6\" omarchy-launch-floating-terminal-with-presentation omarchy-plugin-update imurashka.nordvpn",
+      "sh", root.cacheDir, root.cacheDir + "/notified-version", version, title, body, action])
+  }
+
+  function checkRelease() { if (!releaseProcess.running) releaseProcess.running = true }
+
+  // A web page in the default browser.
+  function openPage(url) { if (url !== "") Quickshell.execDetached(["xdg-open", url]) }
+
+  // `omarchy plugin update` in a terminal: it shows the changes, asks, and
+  // reloads the plugin.
+  function update() {
+    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "omarchy-plugin-update", "imurashka.nordvpn"])
   }
 
   WatchedFile {

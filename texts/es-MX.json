@@ -102,6 +102,10 @@
   "setup.notInstalled": "El cliente no está instalado. Abre una terminal que lo instala y te pide la contraseña",
   "setup.daemonDown": "El servicio nordvpnd no está activo. Abre una terminal que lo inicia y te pide la contraseña",
   "setup.noAccess": "No tienes permiso para usar el servicio nordvpnd. Abre una terminal que te agrega al grupo nordvpn; luego reinicia",
+  "update.action": "Actualizar",
+  "update.notes": "Novedades de la %1",
+  "update.toastTitle": "Ya salió el plugin de NordVPN %1",
+  "update.toastBody": "Tienes la %1. La actualización muestra sus cambios antes de instalarlos",
   "keys.favorites": "↑↓ mover · Enter conectar · Ctrl+S favorito · Delete quitar",
 
   "keys.locations": "↑↓ mover · Enter conectar · Ctrl+S favorito",

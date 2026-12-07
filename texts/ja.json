@@ -102,6 +102,10 @@
   "setup.notInstalled": "クライアントが未インストールです。ターミナルが開いてインストールし、パスワードを尋ねます",
   "setup.daemonDown": "nordvpnd サービスが停止中です。ターミナルが開いて起動し、パスワードを尋ねます",
   "setup.noAccess": "nordvpnd サービスを使う権限がありません。ターミナルが開いて nordvpn グループに追加します。その後再起動してください",
+  "update.action": "更新",
+  "update.notes": "%1 の新機能",
+  "update.toastTitle": "NordVPN プラグイン %1 が公開されました",
+  "update.toastBody": "現在は %1 です。更新はインストール前に変更内容を表示します",
   "keys.favorites": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り · Delete 削除",
 
   "keys.locations": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",

@@ -102,6 +102,10 @@
   "setup.notInstalled": "Asiakasohjelmaa ei ole asennettu. Avaa päätteen, joka asentaa sen ja kysyy salasanaasi",
   "setup.daemonDown": "Palvelu nordvpnd ei ole käynnissä. Avaa päätteen, joka käynnistää sen ja kysyy salasanaasi",
   "setup.noAccess": "Sinulla ei ole oikeutta palveluun nordvpnd. Avaa päätteen, joka lisää sinut ryhmään nordvpn; käynnistä sitten kone uudelleen",
+  "update.action": "Päivitä",
+  "update.notes": "Uutta versiossa %1",
+  "update.toastTitle": "NordVPN-laajennus %1 on julkaistu",
+  "update.toastBody": "Sinulla on %1. Päivitys näyttää muutoksensa ennen asennusta",
   "keys.favorites": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti · Delete poista",
 
   "keys.locations": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti",

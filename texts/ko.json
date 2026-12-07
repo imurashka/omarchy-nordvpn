@@ -102,6 +102,10 @@
   "setup.notInstalled": "클라이언트가 설치되지 않았습니다. 터미널이 열려 설치하고 비밀번호를 묻습니다",
   "setup.daemonDown": "nordvpnd 서비스가 실행되지 않았습니다. 터미널이 열려 서비스를 시작하고 비밀번호를 묻습니다",
   "setup.noAccess": "nordvpnd 서비스를 사용할 권한이 없습니다. 터미널이 열려 nordvpn 그룹에 추가합니다. 그 후 재부팅하세요",
+  "update.action": "업데이트",
+  "update.notes": "%1의 새로운 기능",
+  "update.toastTitle": "NordVPN 플러그인 %1 출시",
+  "update.toastBody": "현재 %1 버전입니다. 업데이트는 설치 전에 변경 사항을 보여 줍니다",
   "keys.favorites": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기 · Delete 제거",
 
   "keys.locations": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",

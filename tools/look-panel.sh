@@ -6,7 +6,7 @@
 # never touched. Saves a PNG and prints the QML errors and warnings of the
 # plugin, as `omarchy agent look plugin` does for the bar icon.
 #
-#   tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON]
+#   tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON] [--release <version>]
 #
 #   --state     connected (default), double (Double VPN), off, connecting,
 #               paused, signed-out, daemon-down, no-access or blocked
@@ -16,6 +16,8 @@
 #               JSON or else a string: --set view=settings
 #   --settings  the widget's entry in shell.json, for the favorites and
 #               recent places: '{"favorites":["c:PL"],"recent":["c:DE"]}'
+#   --release   the version of the plugin's latest GitHub release, for the
+#               Update button: --release 9.0.0
 #
 # The layer-shell window is the one thing an offscreen render cannot make,
 # so qs.Ui's KeyboardPanel is swapped for tools/look-panel/KeyboardPanel.qml,
@@ -26,7 +28,7 @@ set -uo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
-usage="Usage: tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON]"
+usage="Usage: tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON] [--release <version>]"
 states="connected double off connecting paused signed-out daemon-down no-access blocked"
 
 state=connected
@@ -40,6 +42,7 @@ while (( $# )); do
     --language) language=${2:?--language needs a code}; shift 2 ;;
     --out) out=${2:?--out needs a file}; shift 2 ;;
     --settings) settings=${2:?--settings needs JSON}; shift 2 ;;
+    --release) release=${2:?--release needs a version}; shift 2 ;;
     --set)
       if [[ ${2:-} != [A-Za-z_]*=* ]]; then
         echo "--set takes property=value, like --set view=settings" >&2
@@ -72,6 +75,7 @@ trap 'rm -rf "$work"' EXIT
 source "$repo/tools/look-panel/sandbox.sh"
 sandbox "$work" "$repo/tools/look-panel/shell.qml"
 bash "$repo/tools/fake-nordvpn.sh" init "$state"
+[[ -n ${release:-} ]] && echo "$release" >"$work/fake/release"
 
 # The language: Commons.I18n takes the file OMARCHY_LANGUAGE_FILE names over
 # ~/.config/omarchy/language, so the user's choice is never touched.

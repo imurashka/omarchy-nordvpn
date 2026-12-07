@@ -102,6 +102,10 @@
   "setup.notInstalled": "הלקוח אינו מותקן. נפתח מסוף שמתקין אותו ומבקש את הסיסמה שלכם",
   "setup.daemonDown": "השירות nordvpnd אינו פועל. נפתח מסוף שמפעיל אותו ומבקש את הסיסמה שלכם",
   "setup.noAccess": "אין לכם הרשאה לשירות nordvpnd. נפתח מסוף שמוסיף אתכם לקבוצה nordvpn; אחר כך הפעילו מחדש את המחשב",
+  "update.action": "עדכון",
+  "update.notes": "מה חדש ב-%1",
+  "update.toastTitle": "יצא תוסף NordVPN %1",
+  "update.toastBody": "מותקנת אצלכם %1. העדכון מציג את השינויים שלו לפני שהוא מתקין אותם",
   "keys.favorites": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב · ⁦Delete⁩ הסרה",
 
   "keys.locations": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב",

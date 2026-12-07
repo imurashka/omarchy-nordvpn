@@ -102,6 +102,10 @@
   "setup.notInstalled": "Odjemalec ni nameščen. Odpre terminal, ki ga namesti in vpraša za geslo",
   "setup.daemonDown": "Storitev nordvpnd ne teče. Odpre terminal, ki jo zažene in vpraša za geslo",
   "setup.noAccess": "Nimate dostopa do storitve nordvpnd. Odpre terminal, ki vas doda v skupino nordvpn; nato znova zaženite računalnik",
+  "update.action": "Posodobi",
+  "update.notes": "Novosti v %1",
+  "update.toastTitle": "Izšel je vtičnik NordVPN %1",
+  "update.toastBody": "Imate %1. Posodobitev pred namestitvijo pokaže svoje spremembe",
   "keys.favorites": "↑↓ premik · Enter poveži · Ctrl+S zvezdica · Delete odstrani",
 
   "keys.locations": "↑↓ premik · Enter poveži · Ctrl+S zvezdica",
