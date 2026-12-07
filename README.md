@@ -2,7 +2,7 @@
 
 <a href="manifest.json"><img align="right" alt="version" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json"></a> **[Install](#install)** · **[Features](#nordvpn-features)** · **[Guide](docs/features.md)** · **[Contributing](#contributing)**
 
-<p align="right"><img alt="Three NordVPN panels: off with Quick connect in English, Double VPN with Pause and Disconnect in German, and the pause lengths over Settings in French; under them the test numbers: unit tests, integration tests, code coverage, the share of NordVPN features the plugin supports, and languages" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/hero-r5.png" width="100%"><br><sub>Numbers from the latest CI run on <code>main</code> · <a href="tests/README.md">how it is tested</a></sub></p>
+<p align="right"><img alt="Three NordVPN panels: off with Quick connect in English, Double VPN with Pause and Disconnect in German, and the pause lengths over Settings in French; under them the test numbers: unit tests, integration tests, code coverage, the share of NordVPN features the plugin supports, and languages" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/hero.png" width="100%"><br><sub>Numbers from the latest CI run on <code>main</code> · <a href="tests/README.md">how it is tested</a></sub></p>
 
 A NordVPN panel in the Omarchy bar: connect, pick a country, a city or a specialty server, pause, and change NordVPN's settings without a terminal. Search finds a place even when you type on the wrong keyboard layout, and the shield in the bar warns when Kill Switch blocks the internet. The panel runs the official `nordvpn` client and adds no service of its own.
 
@@ -28,7 +28,7 @@ You need a NordVPN subscription, Omarchy with plugin support, and the NordVPN cl
 
 Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. A tick means the panel has it and PARTLY means it has part of it. A grey row is not done yet and shows the issue that tracks it. The [full list](docs/nordvpn-features.md) adds notes and links.
 
-<a href="docs/nordvpn-features.md"><img alt="NordVPN features by area, each with its command and whether the panel supports it" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/features-r5.png" width="100%"></a>
+<a href="docs/nordvpn-features.md"><img alt="NordVPN features by area, each with its command and whether the panel supports it" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/features.png" width="100%"></a>
 
 ## Network and privacy
 
