@@ -64,9 +64,9 @@
   "group.Dedicated_IP": "Una adreça IP només per a tu",
   "group.Dedicated_Server": "Un servidor només per a tu, amb NordLynx",
   "group.Double_VPN": "A través de dos servidors en dos països",
-  "group.Onion_Over_VPN": "La VPN i després la xarxa Tor, per a llocs .onion",
+  "group.Onion_Over_VPN": "VPN i després Tor per a llocs .onion",
   "group.Obfuscated": "Amaga la VPN en xarxes que bloquegen VPN",
-  "group.Standard_VPN_Servers": "Servidors normals, els més ràpids per al dia a dia",
+  "group.Standard_VPN_Servers": "Els servidors més ràpids per al dia a dia",
 
   "setting.killswitch": "Kill Switch",
   "setting.killswitch.help": "Bloqueja internet sempre que la VPN caigui",

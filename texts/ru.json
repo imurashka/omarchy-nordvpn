@@ -62,7 +62,7 @@
   "favorite.remove": "Убрать из избранного",
 
   "group.Dedicated_IP": "Ваш собственный IP-адрес",
-  "group.Dedicated_Server": "Выделенный сервер для одного аккаунта, на NordLynx",
+  "group.Dedicated_Server": "Сервер для одного аккаунта на NordLynx",
   "group.Double_VPN": "Через два сервера в двух странах",
   "group.Onion_Over_VPN": "VPN, а за ним сеть Tor: для сайтов .onion",
   "group.Obfuscated": "Скрывают сам VPN в сетях, где его блокируют",

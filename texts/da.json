@@ -64,7 +64,7 @@
   "group.Dedicated_IP": "Din egen IP-adresse",
   "group.Dedicated_Server": "En server kun til dig, med NordLynx",
   "group.Double_VPN": "Gennem to servere i to lande",
-  "group.Onion_Over_VPN": "VPN og derefter Tor-netværket, til .onion-sider",
+  "group.Onion_Over_VPN": "VPN og så Tor til .onion-sider",
   "group.Obfuscated": "Skjul selve VPN'en på netværk, der blokerer VPN",
   "group.Standard_VPN_Servers": "Almindelige servere, de hurtigste til hverdag",
 

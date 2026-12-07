@@ -43,9 +43,10 @@ CursorSurface {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    anchors.leftMargin: panel.metrics.inset
-    anchors.rightMargin: panel.metrics.inset
+    anchors.leftMargin: panel.metrics.listRowInset
+    anchors.rightMargin: panel.metrics.listRowInset
     anchors.bottomMargin: Style.spacing.xxs
+    horizontalAlignment: Text.AlignLeft
     text: locRow.isHeader ? Rows.title(locRow.row, panel.tr) : ""
     foreground: panel.foreground
     fontFamily: panel.fontFamily
@@ -68,26 +69,23 @@ CursorSurface {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
-    anchors.leftMargin: panel.metrics.inset + (locRow.row && locRow.row.nested ? panel.metrics.nest : 0)
-    anchors.rightMargin: panel.metrics.row
-    spacing: Style.spacing.xl
+    anchors.leftMargin: panel.metrics.listRowInset
+    anchors.rightMargin: panel.metrics.listRowInset
+    spacing: panel.metrics.row
 
-    Text {
+    ListRowGlyph {
       id: lead
-      Layout.preferredWidth: Style.space(28)
-      Layout.alignment: Qt.AlignVCenter
-      horizontalAlignment: Text.AlignHCenter
-      textFormat: Text.PlainText
+      panel: locRow.panel
       text: locRow.leadText
       color: locRow.isCurrent ? panel.accent : panel.dim
-      font.family: panel.fontFamily
       // Flags are pictures and need the room; glyphs stay on the type scale.
-      font.pixelSize: locRow.leadIsFlag ? Math.round(Style.font.display * 0.9) : Style.font.heading
-      Pulse { target: lead; pulsing: locRow.isCurrent && panel.vpn.connecting }
+      pixelSize: locRow.leadIsFlag ? Math.round(Style.font.display * 0.9) : Style.font.heading
+      Pulse { target: lead.glyphItem; pulsing: locRow.isCurrent && panel.vpn.connecting }
     }
 
     ColumnLayout {
       Layout.fillWidth: true
+      Layout.leftMargin: locRow.row && locRow.row.nested ? panel.metrics.nest : 0
       spacing: Style.spacing.hairline
       Text {
         objectName: "rowTitle"
@@ -116,12 +114,13 @@ CursorSurface {
     }
 
     PanelActionButton {
+      objectName: "rowStar"
+      Layout.alignment: Qt.AlignVCenter
       // A starred row keeps its star; the others show it on hover.
       visible: locRow.row && locRow.row.type !== "quick"
       opacity: locRow.row && (locRow.row.favorite || locRow.rowHot) ? 1.0 : 0.0
       enabled: opacity > 0
       Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
-      Layout.alignment: Qt.AlignVCenter
       iconText: locRow.row && locRow.row.favorite ? "\u{F04CE}" : "\u{F04D2}"
       tooltipText: locRow.row && locRow.row.favorite ? panel.strings.t("favorite.remove") : panel.strings.t("favorite.add")
       foreground: locRow.row && locRow.row.favorite ? panel.accent : panel.foreground
@@ -129,22 +128,16 @@ CursorSurface {
       onClicked: panel.toggleFavorite(locRow.row.key)
     }
 
+    // Keep this slot even when empty, so every star uses the same column.
     PanelActionButton {
-      id: chevron
-      visible: locRow.row && locRow.row.type === "country" && locRow.row.expandable === true
+      objectName: "rowChevronSlot"
       Layout.alignment: Qt.AlignVCenter
-      iconText: locRow.row && locRow.row.expanded ? "\u{F0140}" : (I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}")
-      tooltipText: locRow.row && locRow.row.expanded ? panel.strings.t("cities.hide") : panel.strings.t("cities.show")
+      enabled: locRow.row && locRow.row.type === "country" && locRow.row.expandable === true
+      iconText: !enabled ? "" : (locRow.row.expanded ? "\u{F0140}" : (I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"))
+      tooltipText: enabled ? panel.strings.t(locRow.row.expanded ? "cities.hide" : "cities.show") : ""
       foreground: panel.foreground
       fontFamily: panel.fontFamily
       onClicked: panel.toggleExpand(locRow.row.target.code)
-    }
-
-    // Holds the chevron's place, so the stars of all rows stand in one column.
-    // The Specialty list has no chevrons and needs the room for its texts.
-    Item {
-      visible: !chevron.visible && !locRow.specialty && locRow.row && locRow.row.type !== "quick"
-      Layout.preferredWidth: chevron.implicitWidth
     }
   }
 }

@@ -64,7 +64,7 @@
   "group.Dedicated_IP": "O adresă IP doar a ta",
   "group.Dedicated_Server": "Un server doar pentru tine, cu NordLynx",
   "group.Double_VPN": "Prin două servere din două țări",
-  "group.Onion_Over_VPN": "VPN-ul, apoi rețeaua Tor, pentru site-uri .onion",
+  "group.Onion_Over_VPN": "VPN, apoi Tor, pentru site-uri .onion",
   "group.Obfuscated": "Ascunde VPN-ul în rețelele care îl blochează",
   "group.Standard_VPN_Servers": "Cele mai rapide servere pentru uz zilnic",
 

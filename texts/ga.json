@@ -64,7 +64,7 @@
   "group.Dedicated_IP": "Do sheoladh IP féin",
   "group.Dedicated_Server": "Freastalaí duit féin amháin, le NordLynx",
   "group.Double_VPN": "Trí dhá fhreastalaí i dhá thír",
-  "group.Onion_Over_VPN": "An VPN, ansin líonra Tor, do shuíomhanna .onion",
+  "group.Onion_Over_VPN": "VPN, ansin Tor, do shuíomhanna .onion",
   "group.Obfuscated": "Folaigh an VPN ar líonraí a bhacann é",
   "group.Standard_VPN_Servers": "Na freastalaithe is tapúla don ghnáthlá",
 

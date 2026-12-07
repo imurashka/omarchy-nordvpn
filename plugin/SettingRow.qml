@@ -18,7 +18,7 @@ CursorSurface {
 
   readonly property bool stacked: !clickable
     && (Math.max(titleText.implicitWidth, descriptionText.implicitWidth) + controlSpace
-      > width - panel.metrics.inset - panel.metrics.row - lead.Layout.preferredWidth - row.spacing
+      > width - 2 * panel.metrics.listRowInset - lead.Layout.preferredWidth - row.spacing
       || control.implicitHeight > panel.metrics.rowHeight)
   readonly property real controlSpace: control.width + panel.metrics.group
 
@@ -36,8 +36,8 @@ CursorSurface {
   Item {
     anchors.left: parent.left
     anchors.right: setting.stacked ? parent.right : control.left
-    anchors.leftMargin: panel.metrics.inset
-    anchors.rightMargin: setting.stacked ? panel.metrics.row : panel.metrics.group
+    anchors.leftMargin: panel.metrics.listRowInset
+    anchors.rightMargin: setting.stacked ? panel.metrics.listRowInset : panel.metrics.group
     height: panel.metrics.rowHeight
 
     RowLayout {
@@ -45,18 +45,15 @@ CursorSurface {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      spacing: Style.spacing.xl
+      spacing: panel.metrics.group
 
-      Text {
+      ListRowGlyph {
         id: lead
-        Layout.preferredWidth: Style.space(28)
-        Layout.alignment: Qt.AlignVCenter
-        horizontalAlignment: Text.AlignHCenter
-        textFormat: Text.PlainText
+        panel: setting.panel
+        columnWidth: panel.metrics.settingGlyphSlot
         text: setting.glyph
         color: panel.dim
-        font.family: panel.fontFamily
-        font.pixelSize: Style.font.heading
+        pixelSize: Style.font.heading
       }
 
       ColumnLayout {
@@ -93,8 +90,9 @@ CursorSurface {
 
   Loader {
     id: control
+    objectName: "settingControl"
     anchors.right: parent.right
-    anchors.rightMargin: panel.metrics.row
+    anchors.rightMargin: panel.metrics.listRowInset
     anchors.verticalCenter: parent.verticalCenter
     anchors.verticalCenterOffset: setting.stacked ? (panel.metrics.rowHeight + panel.metrics.row) / 2 : 0
     sourceComponent: setting.trailing

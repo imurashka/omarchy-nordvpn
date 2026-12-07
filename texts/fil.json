@@ -66,7 +66,7 @@
   "group.Double_VPN": "Dumadaan sa dalawang server sa dalawang bansa",
   "group.Onion_Over_VPN": "VPN, saka Tor, para sa mga .onion site",
   "group.Obfuscated": "Itinatago ang VPN sa network na nagba-block nito",
-  "group.Standard_VPN_Servers": "Karaniwang server, pinakamabilis para sa araw-araw",
+  "group.Standard_VPN_Servers": "Pinakamabilis para sa araw-araw",
 
   "setting.killswitch": "Kill Switch",
   "setting.killswitch.help": "I-block ang internet tuwing down ang VPN",

@@ -64,7 +64,7 @@
   "group.Dedicated_IP": "உங்களுக்கான தனி IP முகவரி",
   "group.Dedicated_Server": "உங்களுக்கு மட்டுமான சர்வர், NordLynx உடன்",
   "group.Double_VPN": "இரு நாடுகளில் உள்ள இரு சேவையகங்கள் வழியாக",
-  "group.Onion_Over_VPN": "VPN, பின்னர் Tor வலையமைப்பு, .onion தளங்களுக்கு",
+  "group.Onion_Over_VPN": "VPN, பின் Tor, .onion தளங்களுக்கு",
   "group.Obfuscated": "VPN தடை உள்ள வலையமைப்பில் VPN ஐ மறைக்கும்",
   "group.Standard_VPN_Servers": "அன்றாடப் பயன்பாட்டுக்கு வேகமான சேவையகங்கள்",
 

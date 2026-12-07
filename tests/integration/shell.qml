@@ -82,6 +82,8 @@ ShellRoot {
     stdout: StdioCollector { onStreamFinished: { shProcess.out = text; shProcess.done = true } }
   }
 
+  TextMetrics { id: textMetrics }
+
   // --- what a case gets as `t` -------------------------------------------
 
   readonly property var t: ({
@@ -157,6 +159,11 @@ ShellRoot {
     shows: function(text) { return root.texts(root.widget).some(function(s) { return s.indexOf(text) !== -1 }) },
     find: function(fn) { return root.findItem(root.widget, fn) },
     findAll: function(fn) { var out = []; root.collect(root.widget, fn, out); return out },
+    textInk: function(item) {
+      textMetrics.font = item.font
+      textMetrics.text = item.text
+      return textMetrics.tightBoundingRect
+    },
     // A row of the list whose title is `title`.
     row: function(title) {
       return root.findItem(root.widget, function(i) { return i.row !== undefined && i.rowIndex !== undefined && i.row && i.row.title === title || (i.row && i.row.type === "quick" && title === "Fastest server" && i.rowIndex !== undefined) })
