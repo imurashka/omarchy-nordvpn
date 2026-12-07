@@ -637,31 +637,34 @@ var cases = [
 
   // Key hints
   { id: "KEY-160", state: "connected", title: "Favorites hints", run: function(t) {
-    t.check(t.shows("↑↓ move · Enter connect · Ctrl+S star · Delete remove"), "hints")
+    t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069 · \u2068Delete remove\u2069"), "hints")
   } },
   { id: "KEY-161", state: "connected", title: "Locations and search hints", run: function(t) {
     toView(t, "locations")
-    var a = t.shows("↑↓ move · Enter connect · Ctrl+S star")
+    var hints = "\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"
+    var a = t.shows(hints)
     t.type("ger")
-    t.check(a && t.shows("↑↓ move · Enter connect · Ctrl+S star") && !t.shows("Delete remove"), "hints")
+    t.check(a && t.shows(hints) && !t.shows("Delete remove"), "hints")
   } },
   { id: "KEY-162", state: "connected", title: "Specialty hints", run: function(t) {
     toView(t, "specialty")
-    t.check(t.shows("↑↓ move · Enter connect · Ctrl+S star"), "hints")
+    t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"), "hints")
   } },
   { id: "KEY-163", state: "connected", title: "Settings hints", run: function(t) {
     toView(t, "settings")
-    t.check(t.shows("↑↓ move · Enter toggle · ←→ protocol"), "hints")
+    t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068←→ protocol\u2069"), "hints")
   } },
-  { id: "KEY-166", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group"], settings: { favorites: [], recent: [] }, title: "Arrows skip the Specialty header and scroll to the last group, Ctrl+S stars it", run: function(t) {
+  { id: "KEY-166", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group Last_Group"], settings: { favorites: [], recent: [] }, title: "Arrows start on the first group and scroll to the last group, Ctrl+S stars it", run: function(t) {
     toView(t, "specialty"); t.panel.pointAt("tabs", {})
-    for (var n = 0; n < t.panel.groupRows.length; n++) t.key(K.down)
+    t.key(K.down)
+    t.check(C.groupItem(t, "Dedicated IP").hasCursor, "first group has no cursor")
+    for (var n = 1; n < t.panel.groupRows.length; n++) t.key(K.down)
     var list = t.panel.specialtyFlick
-    var last = C.groupItem(t, "Extra Group")
+    var last = C.groupItem(t, "Last Group")
     t.check(last && last.hasCursor && last.mapToItem(list, 0, 0).y + last.height <= list.height, "last group is cut or has no cursor")
     t.key(Qt.Key_S, Qt.ControlModifier)
-    t.eq(t.settings.favorites, ["g:Extra_Group"], "favorites")
-    t.check(t.until(function() { return C.groupItem(t, "Extra Group") && C.groupItem(t, "Extra Group").hasCursor }, 1000), "cursor moved")
+    t.eq(t.settings.favorites, ["g:Last_Group"], "favorites")
+    t.check(t.until(function() { return C.groupItem(t, "Last Group") && C.groupItem(t, "Last Group").hasCursor }, 1000), "cursor moved")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

@@ -21,7 +21,7 @@ CursorSurface {
   readonly property real naturalHeight: rowContent.implicitHeight + 2 * Style.spacing.hairline
 
   hasCursor: !isHeader && panel.hot("content") && (specialty
-    ? !panel.listView && panel.view === "specialty" && panel.groupIndex === rowIndex - 1
+    ? !panel.listView && panel.view === "specialty" && panel.groupIndex === rowIndex
     : panel.listView && panel.locIndex === rowIndex)
   current: !isHeader && isCurrent
   foreground: panel.foreground
@@ -49,7 +49,7 @@ CursorSurface {
     enabled: !locRow.isHeader
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    onEntered: panel.pointAt("content", locRow.specialty ? { groupIndex: locRow.rowIndex - 1 } : { locIndex: locRow.rowIndex })
+    onEntered: panel.pointAt("content", locRow.specialty ? { groupIndex: locRow.rowIndex } : { locIndex: locRow.rowIndex })
     onClicked: panel.chooseRow(locRow.row)
   }
 

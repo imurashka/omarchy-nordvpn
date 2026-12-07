@@ -242,7 +242,6 @@ function title(row, tr) {
   if (row.type === "quick") return tr.t("quick.title")
   if (row.type === "header") {
     if (row.label === "countries") return tr.tn("header.countries", row.count, tr.num(row.count))
-    if (row.label === "groups") return tr.t("header.groups", row.protocol)
     return tr.t("header." + row.label)
   }
   return String(row.title || "")

@@ -9,31 +9,40 @@ import "Cli.js" as Cli
 ScrollBox {
   id: settingsBox
   contentHeight: settingsColumn.implicitHeight
-  readonly property int slots: 5
-  readonly property real cardHeight: (panel.metrics.tabHeight - (slots - 1) * settingsColumn.spacing) / slots
+
+  readonly property var toggleGlyphs: ({
+    killswitch: "󰦜",
+    autoconnect: "󱘖",
+    "lan-discovery": "󰌗",
+    protection: "󰳈",
+    "post-quantum": "󰍁",
+    notify: "󰂜",
+    tray: "󱂬"
+  })
 
   function rowAt(index) {
     if (index < panel.toggleIds.length) return toggles.itemAt(index)
-    return panel.settingIds[index] === "protocol" ? protocolCard : (panel.settingIds[index] === "account" ? accountCard : null)
+    return panel.settingIds[index] === "protocol" ? protocolRow : (panel.settingIds[index] === "account" ? accountRow : null)
   }
   function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
 
   Column {
     id: settingsColumn
-    width: parent.width
+    width: settingsBox.contentWidth
     spacing: panel.metrics.row
 
     Repeater {
       id: toggles
       model: panel.toggleIds
-      Card {
+      SettingRow {
         id: toggle
         panel: settingsBox.panel
         required property string modelData
         readonly property bool checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
         width: settingsColumn.width
-        slotHeight: settingsBox.cardHeight
+        glyph: settingsBox.toggleGlyphs[modelData]
+        clickable: true
         title: panel.strings.t("setting." + modelData)
         description: modelData === "autoconnect" ? Labels.autoConnectText(panel.vpn.vpnSettings, panel.lastTarget, panel.tr, panel.autoConnectTarget) : panel.strings.t("setting." + modelData + ".help")
         hasCursor: settingsBox.cursorOn(modelData)
@@ -49,14 +58,12 @@ ScrollBox {
       }
     }
 
-    Card {
+    SettingRow {
       panel: settingsBox.panel
-      id: protocolCard
+      id: protocolRow
       width: settingsColumn.width
-      slotHeight: settingsBox.cardHeight
-      allowStacking: true
+      glyph: "󰓡"
       title: panel.strings.t("setting.protocol")
-      clickable: false
       hasCursor: settingsBox.cursorOn("protocol")
       onHovered: settingsBox.pointAt("protocol")
       trailing: Component {
@@ -67,22 +74,20 @@ ScrollBox {
           foreground: panel.foreground
           fontFamily: panel.fontFamily
           fontSize: Style.font.bodySmall
-          cursorIndex: protocolCard.hasCursor ? panel.protocolIndex : -1
+          cursorIndex: protocolRow.hasCursor ? panel.protocolIndex : -1
           onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); panel.protocolIndex = index } }
           onChanged: function(value) { panel.vpn.setProtocol(value) }
         }
       }
     }
 
-    Card {
+    SettingRow {
       panel: settingsBox.panel
-      id: accountCard
+      id: accountRow
       width: settingsColumn.width
-      slotHeight: settingsBox.cardHeight
-      allowStacking: true
+      glyph: "󰀓"
       title: panel.strings.t("account.title")
       description: panel.vpn.subscription !== "" ? panel.strings.t("account.subscription").arg(panel.vpn.subscription) : panel.strings.t("account.unknown")
-      clickable: false
       hasCursor: settingsBox.cursorOn("account")
       onHovered: settingsBox.pointAt("account")
       trailing: Component {
