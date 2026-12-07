@@ -4,7 +4,7 @@
 
 <p align="right"><img alt="Three NordVPN panels: off with Quick connect in English, Double VPN with Pause and Disconnect in German, and the pause lengths over Settings in French; under them the test numbers: unit tests, integration tests, code coverage, the share of NordVPN features the plugin supports, and languages" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/hero-r5.png" width="100%"><br><sub>Numbers from the latest CI run on <code>main</code> · <a href="tests/README.md">how it is tested</a></sub></p>
 
-A NordVPN panel in the Omarchy bar: connect, pick a country, a city or a specialty server, pause, and change NordVPN's settings without a terminal. Search finds a place even when you type on the wrong keyboard layout, and the shield in the bar warns when Kill Switch blocks the internet. The panel drives the official `nordvpn` client, so nothing else stands between you and the VPN.
+A NordVPN panel in the Omarchy bar: connect, pick a country, a city or a specialty server, pause, and change NordVPN's settings without a terminal. Search finds a place even when you type on the wrong keyboard layout, and the shield in the bar warns when Kill Switch blocks the internet. The panel runs the official `nordvpn` client and adds no service of its own.
 
 ## Install
 
@@ -26,13 +26,13 @@ You need a NordVPN subscription, Omarchy with plugin support, and the NordVPN cl
 
 ## NordVPN features
 
-Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. A tick is in, a frame is in part, a grey row is not yet, with the issue that tracks it. The [full list](docs/nordvpn-features.md) adds notes and links.
+Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. A tick means the panel has it and PARTLY means it has part of it. A grey row is not done yet and shows the issue that tracks it. The [full list](docs/nordvpn-features.md) adds notes and links.
 
 <a href="docs/nordvpn-features.md"><img alt="NordVPN features by area, each with its command and whether the panel supports it" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/preview/readme-assets/features-r5.png" width="100%"></a>
 
 ## Network and privacy
 
-The VPN connection is the official NordVPN client's. The plugin itself talks only to `api.nordvpn.com` over HTTPS: the country and city list once a day, and the current server's load while the panel is open. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`. [How it works](docs/how-it-works.md)
+The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` over HTTPS: it fetches the country and city list once a day, and the current server's load while the panel is open. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`. [How it works](docs/how-it-works.md)
 
 ## Contributing
 
