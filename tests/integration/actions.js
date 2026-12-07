@@ -16,7 +16,7 @@ var cases = [
     t.eq(C.hero(t), C.QUICK + " Connecting to Fastest server…", "head while connecting")
     t.eq(C.mainTexts(t), ["Cancel"], "button while connecting")
     C.state(t, "connected")
-    t.check(C.hero(t).indexOf("Warsaw, Poland") !== -1, "head after: " + C.hero(t))
+    t.check(C.hero(t).indexOf("🇵🇱 Warsaw · ") !== -1, "head after: " + C.hero(t))
   } },
   { id: "ACT-02", state: "off", title: "Quick connect is the last place, not a recent one", run: function(t) {
     press(t, "Quick connect")
@@ -74,7 +74,7 @@ var cases = [
     t.until(function() { return t.vpn.connecting }, 1500)
     t.eq(C.hero(t), "🇩🇪 Connecting to Germany…", "head")
     C.state(t, "connected")
-    t.check(C.hero(t).indexOf("Germany") !== -1, "head after " + C.hero(t))
+    t.check(C.hero(t).indexOf("🇩🇪 Frankfurt · ") !== -1, "head after " + C.hero(t))
   } },
   { id: "ACT-11", state: "off", title: "Reconnect to New York", run: function(t) {
     C.clickRow(t, "New York")
@@ -122,7 +122,7 @@ var cases = [
     press(t, "Reconnect")
     t.check(t.until(function() { return t.calls().indexOf("nordvpn connect pl") !== -1 }), "calls " + t.calls())
     t.check(t.until(function() { return t.vpn.connected && t.vpn.status.city === "Warsaw" }, 5000), "head " + C.hero(t))
-    t.check(C.hero(t).indexOf("Warsaw, Poland") !== -1, "head " + C.hero(t))
+    t.check(C.hero(t).indexOf("🇵🇱 Warsaw · ") !== -1, "head " + C.hero(t))
     t.eq(t.panel.heroLine.via, "", "head prefix")
   } },
 
@@ -215,7 +215,7 @@ var cases = [
     C.state(t, "paused")
     t.setVar("PAUSE_END=" + Math.floor(Date.now() / 1000))
     t.check(t.until(function() { return t.vpn.connected }, 3000), "not back")
-    t.check(C.hero(t).indexOf("Warsaw, Poland · " + C.LTR("#282")) !== -1, "head " + C.hero(t))
+    t.check(C.hero(t).indexOf("Warsaw · " + C.LTR("#282")) !== -1, "head " + C.hero(t))
   } },
   { id: "ACT-29", state: "off", title: "Resume now goes back to the place paused", run: function(t) {
     C.clickRow(t, "Germany")
@@ -274,7 +274,7 @@ var cases = [
     C.clickRow(t, "Germany")
     t.check(C.called(t, "nordvpn connect de"), "calls " + t.calls())
     // The panel is connected before the switch too, so wait for Germany, not for the state.
-    t.check(t.until(function() { return t.vpn.connectionState === "connected" && C.hero(t).indexOf("Germany") !== -1 }, 6000), "head " + C.hero(t))
+    t.check(t.until(function() { return t.vpn.connectionState === "connected" && C.hero(t).indexOf("🇩🇪 ") !== -1 }, 6000), "head " + C.hero(t))
     t.check(t.until(function() { return t.settings.recent[0] === "c:DE" }, 2000), "first recent " + t.settings.recent[0])
   } },
   { id: "ACT-41", state: "off", vars: ["CONNECT_SECONDS=3"], settings: { favorites: [], recent: [] }, title: "A click on Sweden while Germany connects", run: function(t) {

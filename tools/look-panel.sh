@@ -6,7 +6,7 @@
 # never touched. Saves a PNG and prints the QML errors and warnings of the
 # plugin, as `omarchy agent look plugin` does for the bar icon.
 #
-#   tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON] [--release <version>]
+#   tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON] [--release <version>] [--var NAME=value]...
 #
 #   --state     connected (default), double (Double VPN), off, connecting,
 #               paused, signed-out, daemon-down, no-access or blocked
@@ -18,6 +18,8 @@
 #               recent places: '{"favorites":["c:PL"],"recent":["c:DE"]}'
 #   --release   the version of the plugin's latest GitHub release, for the
 #               Update button: --release 9.0.0
+#   --var       a variable of the fake nordvpn (tools/fake-nordvpn.sh), for a
+#               place or group of your own: --var CITY="Port of Spain"
 #
 # The layer-shell window is the one thing an offscreen render cannot make,
 # so qs.Ui's KeyboardPanel is swapped for tools/look-panel/KeyboardPanel.qml,
@@ -28,12 +30,13 @@ set -uo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
-usage="Usage: tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON] [--release <version>]"
+usage="Usage: tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON] [--release <version>] [--var NAME=value]..."
 states="connected double off connecting paused signed-out daemon-down no-access blocked"
 
 state=connected
 language=""
 out=""
+vars=()
 sets="{}"
 settings='{"favorites":["c:PL","c:GB","t:US:New York"],"recent":["c:PL","c:NL","g:Double_VPN","c:DE","c:SE","t:JP:Tokyo"]}'
 while (( $# )); do
@@ -43,6 +46,7 @@ while (( $# )); do
     --out) out=${2:?--out needs a file}; shift 2 ;;
     --settings) settings=${2:?--settings needs JSON}; shift 2 ;;
     --release) release=${2:?--release needs a version}; shift 2 ;;
+    --var) vars+=("${2:?--var needs NAME=value}"); shift 2 ;;
     --set)
       if [[ ${2:-} != [A-Za-z_]*=* ]]; then
         echo "--set takes property=value, like --set view=settings" >&2
@@ -74,7 +78,7 @@ trap 'rm -rf "$work"' EXIT
 # shellcheck source=tools/look-panel/sandbox.sh
 source "$repo/tools/look-panel/sandbox.sh"
 sandbox "$work" "$repo/tools/look-panel/shell.qml"
-bash "$repo/tools/fake-nordvpn.sh" init "$state"
+bash "$repo/tools/fake-nordvpn.sh" init "$state" "${vars[@]}"
 [[ -n ${release:-} ]] && echo "$release" >"$work/fake/release"
 
 # The language: Commons.I18n takes the file OMARCHY_LANGUAGE_FILE names over

@@ -102,6 +102,7 @@
   "setup.notInstalled": "Klienten er ikke installert. Åpner en terminal som installerer den og ber om passordet ditt",
   "setup.daemonDown": "Tjenesten nordvpnd kjører ikke. Åpner en terminal som starter den og ber om passordet ditt",
   "setup.noAccess": "Du har ikke tilgang til tjenesten nordvpnd. Åpner en terminal som legger deg til i gruppen nordvpn; start så maskinen på nytt",
+  "support": "Støtt",
   "update.action": "Oppdater",
   "update.notes": "Nytt i %1",
   "update.toastTitle": "NordVPN-tillegget %1 er ute",

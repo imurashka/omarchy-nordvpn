@@ -102,6 +102,7 @@
   "setup.notInstalled": "Clientul nu este instalat. Deschide un terminal care îl instalează și îți cere parola",
   "setup.daemonDown": "Serviciul nordvpnd nu rulează. Deschide un terminal care îl pornește și îți cere parola",
   "setup.noAccess": "Nu ai acces la serviciul nordvpnd. Deschide un terminal care te adaugă în grupul nordvpn; apoi repornește",
+  "support": "Susține",
   "update.action": "Actualizează",
   "update.notes": "Noutăți în %1",
   "update.toastTitle": "A apărut pluginul NordVPN %1",

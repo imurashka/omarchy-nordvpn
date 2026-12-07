@@ -102,6 +102,7 @@
   "setup.notInstalled": "Klientas neįdiegtas. Atidaromas terminalas, kuris jį įdiegs ir paprašys slaptažodžio",
   "setup.daemonDown": "Paslauga nordvpnd neveikia. Atidaromas terminalas, kuris ją paleis ir paprašys slaptažodžio",
   "setup.noAccess": "Neturite teisių į paslaugą nordvpnd. Atidaromas terminalas, kuris įtrauks jus į grupę nordvpn; tada paleiskite kompiuterį iš naujo",
+  "support": "Paremti",
   "update.action": "Atnaujinti",
   "update.notes": "Kas naujo %1 versijoje",
   "update.toastTitle": "Išleistas NordVPN papildinys %1",

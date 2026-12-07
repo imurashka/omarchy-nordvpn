@@ -46,16 +46,16 @@ test("the state, in the order that matters", () => {
 
 test("the line under the title: an error, where you are, the target on the way, or the state", () => {
   assert.deepEqual(Labels.heroLine(vpn(connectedText, { lastError: "Whoops! Connection failed." }), null, tr), { via: "", lead: "", text: "Whoops! Connection failed." })
-  assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { via: "", lead: "\u{1F1E9}\u{1F1EA}", text: "cityInCountry|Frankfurt|Germany · \u2066#1234\u2069" })
+  assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { via: "", lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069" })
   const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
   assert.deepEqual(going, { via: "", lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States" })
   assert.deepEqual(Labels.heroLine(vpn("Status: Paused\nPause time left: 04:59\n"), null, tr), { via: "", lead: "", text: "state.pausedLeft|4:59" })
   assert.deepEqual(Labels.heroLine(vpn(""), null, tr), { via: "", lead: "", text: "state.disconnected" })
 })
 
-test("Double VPN: both flags, the exit's place", () => {
+test("Double VPN: both flags, then only the exit city", () => {
   const double = connectedText.replace("Server: Germany #1234", "Server: United States - Germany #10")
-  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "\u{1F1FA}\u{1F1F8} › \u{1F1E9}\u{1F1EA}", text: "cityInCountry|Frankfurt|Germany · \u2066#10\u2069" })
+  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "\u{1F1FA}\u{1F1F8} › \u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069" })
   const fastest = Labels.heroLine(vpn(connectedText, { wayInKey: "r" }), null, tr)
   assert.equal(fastest.via, "\u{F140B} quick.title ›")
   assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|quick.title › cityInCountry|Frankfurt|Germany")
@@ -127,7 +127,7 @@ test("countries in the UI language where a string exists", () => {
   assert.equal(Labels.countryName("US", "United States", ru), "United States")
   assert.equal(Labels.countryName("", "Germany", ru), "Germany")
   assert.equal(Labels.targetLabel({ kind: "city", code: "DE", name: "Germany", city: "Berlin" }, ru), "cityInCountry|Berlin|Германия")
-  assert.equal(Labels.heroLine(vpn(connectedText), null, ru).text, "cityInCountry|Frankfurt|Германия · \u2066#1234\u2069")
+  assert.equal(Labels.placeName(vpn(connectedText), ru), "cityInCountry|Frankfurt|Германия")
 })
 
 test("the header and tooltip keep markup in errors and place names", () => {

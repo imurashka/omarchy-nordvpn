@@ -102,6 +102,7 @@
   "setup.notInstalled": "Níl an cliant suiteáilte. Osclaíonn sé críochfort a shuiteálann é agus a iarrann do phasfhocal",
   "setup.daemonDown": "Níl an tseirbhís nordvpnd ag rith. Osclaíonn sé críochfort a thosaíonn í agus a iarrann do phasfhocal",
   "setup.noAccess": "Níl cead agat an tseirbhís nordvpnd a úsáid. Osclaíonn sé críochfort a chuireann sa ghrúpa nordvpn thú; ansin atosaigh",
+  "support": "Tacaigh",
   "update.action": "Nuashonraigh",
   "update.notes": "Cad atá nua i %1",
   "update.toastTitle": "Tá breiseán NordVPN %1 ar fáil",

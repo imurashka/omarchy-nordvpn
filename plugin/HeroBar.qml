@@ -184,4 +184,45 @@ RowLayout {
       }
     }
   }
+
+  // No update waiting: an animated dot cup (CoffeeCup) with "Support" under
+  // it, centred on the head and no taller than it; both open the author's
+  // Buy Me a Coffee page.
+  Item {
+    objectName: "support"
+    visible: panel.vpn.updateVersion === ""
+    Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
+    Layout.preferredHeight: headText.implicitHeight
+    Layout.preferredWidth: Math.max(supportCup.width, supportText.implicitWidth)
+    Column {
+      anchors.centerIn: parent
+      spacing: 0
+      CoffeeCup {
+        id: supportCup
+        objectName: "coffeeCup"
+        anchors.horizontalCenter: parent.horizontalCenter
+        height: headText.implicitHeight - supportText.implicitHeight
+        width: height
+        color: panel.foreground
+        playing: panel.opened
+      }
+      Text {
+        id: supportText
+        objectName: "supportText"
+        anchors.horizontalCenter: parent.horizontalCenter
+        textFormat: Text.PlainText
+        text: panel.tr.t("support")
+        color: supportMouse.containsMouse ? panel.foreground : panel.dim
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.caption
+      }
+    }
+    MouseArea {
+      id: supportMouse
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: panel.vpn.openPage(panel.vpn.supportUrl)
+    }
+  }
 }

@@ -48,7 +48,7 @@ shard() {
   sandbox "$work" "$repo/tests/integration/shell.qml"
   cp "$repo"/tests/integration/*.js "$work/config/"
   # The plugin's own modules, for the cases that ask what a row says.
-  mkdir -p "$work/config/plugin" && cp "$repo"/plugin/*.js "$work/config/plugin/"
+  mkdir -p "$work/config/plugin" && cp "$repo"/plugin/*.js "$work/config/plugin/" && cp -r "$repo"/plugin/animations "$work/config/plugin/"
   echo "$language" >"$work/language"
   local after="" results="$work/results"
   : >"$results"

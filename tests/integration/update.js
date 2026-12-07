@@ -74,3 +74,20 @@ var cases = [
     t.eq(named(t, "releaseNotes").text, "Что нового в 1.0.1", "link")
   } }
 ]
+
+cases.push(
+  { id: "UPD-09", state: "connected", title: "No update: the cup and Support; both open the page; an update takes their place", run: function(t) {
+    t.wait(800)
+    t.check(shown(t, "coffeeCup") && shown(t, "supportText") && named(t, "supportText").text === "Support", "no cup or Support")
+    t.clearCalls()
+    t.click(named(t, "supportText"))
+    t.check(C.called(t, "open https://buymeacoffee.com/imurashka"), "Support " + t.calls())
+    t.clearCalls()
+    t.click(named(t, "coffeeCup"))
+    t.check(C.called(t, "open https://buymeacoffee.com/imurashka"), "cup " + t.calls())
+    t.sh("echo 1.0.1 >\"$FAKE_NORDVPN_DIR/release\"")
+    t.vpn.checkRelease()
+    t.check(found(t), "no update found")
+    t.eq([shown(t, "support"), shown(t, "updateButton")], [false, true], "support, update")
+  } }
+)
