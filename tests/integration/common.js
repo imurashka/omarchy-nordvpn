@@ -12,6 +12,16 @@ var LTR = function(s) { return "⁦" + s + "⁩" }
 // The head's line, lead and text together.
 function hero(t) { var h = t.panel.heroLine; return (h.via ? h.via + " " : "") + (h.lead ? h.lead + " " : "") + h.text }
 
+// Finds a shown QML Text, inside an item when one is given.
+function textItem(t, text, owner) {
+  return t.find(function(i) {
+    if (!i.visible || i.opacity <= 0 || i.width <= 0 || i.lineCount === undefined || i.text !== text) return false
+    if (!owner) return true
+    for (var parent = i.parent; parent; parent = parent.parent) if (parent === owner) return true
+    return false
+  })
+}
+
 // Waits until a `nordvpn` call starting with `line` is logged.
 function called(t, line, ms) {
   return t.until(function() { return t.calls().some(function(c) { return c === line || c.indexOf(line + " ") === 0 }) }, ms || 3000)

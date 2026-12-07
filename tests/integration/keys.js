@@ -122,9 +122,12 @@ var cases = [
     t.check(C.called(t, "nordvpn pause 15m"), "calls " + t.calls())
   } },
   { id: "KEY-25", state: "connected", title: "Esc closes the lengths; the panel stays", run: function(t) {
-    t.key(K.right); t.key(K.enter); t.key(K.esc)
+    t.clearCalls(); t.key(K.right); t.key(K.enter)
+    t.check(t.panel.pauseOpen, "lengths did not open")
+    t.key(K.esc)
     t.eq(t.panel.mainActions, ["reconnect", "pause", "disconnect"], "buttons")
     t.check(t.panel.opened && t.panel.area === "main", "panel or cursor")
+    t.check(C.notCalled(t, "nordvpn pause"), "pause ran")
   } },
   { id: "KEY-26", state: "connected", title: "↓ from the lengths goes to the tabs; they stay open", run: function(t) {
     t.key(K.right); t.key(K.enter); t.key(K.down)
@@ -196,6 +199,7 @@ var cases = [
     toTabs(t); t.clearCalls(); t.key(K.enter)
     t.check(C.notCalled(t, "nordvpn connect") && C.notCalled(t, "nordvpn disconnect", 10), "calls " + t.calls())
     t.eq(cur(t), "tabs:favorites", "cursor")
+    t.eq(C.mainTexts(t), ["Reconnect", "Pause", "Disconnect"], "buttons")
   } },
   { id: "KEY-45", state: "connected", title: "From Specialty to Locations: the focus goes to the search field", run: function(t) {
     toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.wait(100)
@@ -244,9 +248,20 @@ var cases = [
     t.check(Math.abs(t.panel.locationList.contentY - y) < 2, "list jumped")
   } },
   { id: "KEY-65", state: "connected", title: "↓ to Germany's first city", run: function(t) {
-    toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right); t.key(K.down)
-    var r = t.panel.rows[t.panel.locIndex]
-    t.check(r.type === "city" && r.nested && r.target.code === "DE", "row " + JSON.stringify(r.title))
+    function firstCity(label) {
+      t.key(K.down)
+      t.eq(cur(t), "content:Berlin", label)
+      var berlin = t.row("Berlin")
+      t.check(berlin && berlin.row.nested && berlin.rowHot, label + ": Berlin is not highlighted")
+    }
+    toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right)
+    t.check(searchFocused(t), "no focus in the search field")
+    firstCity("with search focus")
+    t.key(K.up)
+    t.eq(cur(t), "content:Germany", "back on Germany")
+    t.panel.keyCatcher.forceActiveFocus()
+    t.check(t.panel.keyCatcher.activeFocus, "no focus in the panel")
+    firstCity("with panel focus")
   } },
   { id: "KEY-66", state: "connected", title: "← on a city closes and goes to the country", run: function(t) {
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right); t.key(K.down); t.key(K.left)

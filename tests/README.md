@@ -52,7 +52,7 @@ The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks pa
 | Workflow | When | What |
 |---|---|---|
 | [tests.yml](../.github/workflows/tests.yml), check `test` | every PR, required for a merge | `node tools/check.mjs` and `node --test tests/` |
-| [integration.yml](../.github/workflows/integration.yml) | every push to `main`; a push during a run cancels it and starts again | the unit tests with coverage and `tests/integration/run.sh`, in an `archlinux` container set up by [tools/ci/arch-setup.sh](../tools/ci/arch-setup.sh); then the badges |
+| [integration.yml](../.github/workflows/integration.yml) | every push to `main`; a push during a run cancels it and starts again | in an `archlinux` container set up by [tools/ci/arch-setup.sh](../tools/ci/arch-setup.sh): [tools/ci/lint.sh](../tools/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), the unit tests with coverage, `tests/integration/run.sh`; then the badges. Each step runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c 'tools/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
@@ -65,8 +65,18 @@ The card shows test counts, code coverage, and NordVPN feature support as a perc
 | version | the `version` of `manifest.json` |
 | unit | the tests of `node --test tests/`: how many, green when all pass, else how many fail |
 | integration | the cases of `run.sh`: how many, green when all pass, else how many fail |
-| coverage | the line coverage of `plugin/*.js` by the unit tests (`--experimental-test-coverage`); QML is not measured |
+| coverage | the line coverage of `plugin/*.js` by the unit tests (`--experimental-test-coverage`, the `all files` row of the TAP report). `tests/unit/load.mjs` runs each module in node under its own file URL, so the lines are counted in the real file. QML is not measured (the integration cases run it, with no coverage tool), and `WorldMask.js`, a generated table with no logic, is not loaded by any test, so it is not in the number |
 
 ## A run
 
 CI records every run on `main` in its log. A run of the bar cases by hand is recorded as a comment on the ticket or release issue it serves: the commit, then one line per case that did not pass (`KEY-01 fail: ...`). Each failure becomes a fix, with its case passing, or an issue.
+
+## What is tested, and what is not
+
+Decided in the review of the tests (issue 11); a mutation check (break one line of a module or of the panel, see which case fails) found the weak cases, which were strengthened, merged or dropped.
+
+- **Unit tests** cover every `plugin/*.js` module: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
+- **Markup-shaped input** (`<b>x</b>`, `<img src=x>`) is a case in every place where a server, place, error or account text reaches a `Text` item (DATA-60, DATA-64 to DATA-66).
+- **Right-to-left alignment** of the `Text` items that set `horizontalAlignment: Text.AlignLeft` is L10N-16 (Arabic).
+- **Not tested, on purpose**: a stale translation (an English string changes and the 49 other files do not). Nothing can tell a stale text from a good one, and the placeholders, keys and plural forms are checked. The English change is reviewed in its PR. The words the Marketplace security baseline flags are not checked either, because a check that names them would be scanned itself.
+- **Lint**: `tools/ci/lint.sh` allows three unused `import qs.Ui` lines (HeroBar, LocationsView, StatsCard) by their place; any other lint finding fails.
