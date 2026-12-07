@@ -186,13 +186,11 @@ RowLayout {
     }
   }
 
-  // No update waiting: a square box with an animated dot cup (CoffeeCup) and
-  // "Support" under it; it opens the author's Buy Me a Coffee page. The word
-  // stays English, so the box is the same square in every language. The box
-  // is as far from the panel's top and right edges and from the map as the
-  // page's blocks are from each other (`section`), so it reaches out of the
-  // head's row into the panel padding; its slot in the row keeps the head's
-  // height.
+  // No update waiting: an animated dot cup (CoffeeCup) with "Support" under
+  // it, no frame; it opens the author's Buy Me a Coffee page. The word
+  // stays English, so the block is the same in every language. It reaches
+  // up into the panel padding (its slot in the row keeps the head's height)
+  // and stands a little in from the map's right edge.
   Item {
     objectName: "support"
     visible: panel.vpn.updateVersion === ""
@@ -200,17 +198,15 @@ RowLayout {
     readonly property real size: panel.cardPadding + headText.implicitHeight - gap
     Layout.alignment: Qt.AlignTop | Qt.AlignRight
     Layout.preferredHeight: headText.implicitHeight
-    Layout.preferredWidth: size - (panel.cardPadding - gap)
+    Layout.preferredWidth: size
+    Layout.rightMargin: Style.spacing.sm
     Rectangle {
       id: support
       x: 0
       y: parent.gap - panel.cardPadding
       width: parent.size
       height: parent.size
-      radius: Style.cornerRadius
       color: "transparent"
-      border.width: 1
-      border.color: Qt.rgba(panel.foreground.r, panel.foreground.g, panel.foreground.b, supportMouse.containsMouse ? 0.45 : 0.18)
       Column {
         anchors.centerIn: parent
         spacing: supportCup.height / Coffee.SIZE * 2
