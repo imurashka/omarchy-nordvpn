@@ -43,6 +43,8 @@ Unless a case says otherwise, it starts with the panel just opened, English, Nor
 
 The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs in five connection states. It also checks the pause lengths and the last Settings rows with a long plan description.
 
+The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
+
 ## The sandbox
 
 `tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, and the server catalog [tools/look-panel/countries.json](../tools/look-panel/countries.json), a saved answer of the NordVPN API; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in six sandboxes at once (`CASES_JOBS`). A full run with all 50 languages takes about two and a half minutes on the maintainer's machine.

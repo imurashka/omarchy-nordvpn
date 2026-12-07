@@ -81,7 +81,7 @@
   "setting.post-quantum": "Postkvantno šifriranje",
   "setting.post-quantum.help": "Samo NordLynx, bez namjenskog IP-a i Meshneta",
   "setting.notify": "Obavijesti",
-  "setting.notify.help": "Poruke NordVPN-a pri spajanju i odspajanju",
+  "setting.notify.help": "Obavijesti NordVPN-a pri spajanju i odspajanju",
   "setting.tray": "Ikona u traci",
   "setting.tray.help": "Ikona NordVPN-a u programskoj traci, uz ovu",
   "setting.protocol": "Protokol",

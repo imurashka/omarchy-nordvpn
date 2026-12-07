@@ -81,7 +81,7 @@
   "setting.post-quantum": "Skammtaþolin dulkóðun",
   "setting.post-quantum.help": "Bara NordLynx, án sértækrar IP-tölu og Meshnet",
   "setting.notify": "Tilkynningar",
-  "setting.notify.help": "Skilaboð NordVPN við tengingu og aftengingu",
+  "setting.notify.help": "Tilkynningar NordVPN við tengingu og aftengingu",
   "setting.tray": "Bakkatákn",
   "setting.tray.help": "Tákn NordVPN í bakkanum, við hlið þessa",
   "setting.protocol": "Samskiptaregla",

@@ -13,10 +13,10 @@ export function integrationCases(languages = []) {
   const all = []
   for (const f of readdirSync(dir).filter(f => f.endsWith(".js") && f !== "common.js").sort()) {
     const src = readFileSync(new URL(f, dir), "utf8").replace(/^\.(pragma|import).*$/gm, "")
-    const readCases = new Function("Qt", "C", src + "\nreturn { cases, layoutCase: typeof layoutCase === 'function' ? layoutCase : null }")
-    const { cases, layoutCase } = readCases(Qt, {})
+    const readCases = new Function("Qt", "C", src + "\nreturn { cases, languageCases: typeof languageCases === 'function' ? languageCases : null }")
+    const { cases, languageCases } = readCases(Qt, {})
     all.push(...cases.filter(Boolean))
-    if (layoutCase) all.push(...languages.map(layoutCase))
+    if (languageCases) all.push(...languages.flatMap(languageCases))
   }
   return all
 }

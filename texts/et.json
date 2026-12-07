@@ -81,7 +81,7 @@
   "setting.post-quantum": "Kvantkindel krüpteerimine",
   "setting.post-quantum.help": "Ainult NordLynx; ei tööta oma IP ja Meshnetiga",
   "setting.notify": "Teavitused",
-  "setting.notify.help": "NordVPN-i teated ühendamisel ja lahutamisel",
+  "setting.notify.help": "NordVPN-i teated ühenduse alguses ja lõpus",
   "setting.tray": "Salve ikoon",
   "setting.tray.help": "NordVPN-i ikoon salves, selle kõrval",
   "setting.protocol": "Protokoll",

@@ -83,7 +83,7 @@
   "setting.post-quantum": "Post-quantum encryption",
   "setting.post-quantum.help": "NordLynx only; off for dedicated IP and Meshnet",
   "setting.notify": "Notifications",
-  "setting.notify.help": "NordVPN's own messages on connect and disconnect",
+  "setting.notify.help": "NordVPN alerts on connect and disconnect",
   "setting.tray": "Tray icon",
   "setting.tray.help": "NordVPN's icon in the tray, beside this one",
   "setting.protocol": "Protocol",

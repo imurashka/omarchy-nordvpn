@@ -81,7 +81,7 @@
   "setting.post-quantum": "Пост-квантна енкрипција",
   "setting.post-quantum.help": "Само NordLynx, без наменског IP-а и Meshnet-а",
   "setting.notify": "Обавештења",
-  "setting.notify.help": "Поруке самог NordVPN-а при повезивању и прекиду",
+  "setting.notify.help": "Обавештења NordVPN-а о повезивању и прекиду",
   "setting.tray": "Иконица у фиоци",
   "setting.tray.help": "Иконица NordVPN-а у фиоци, поред ове",
   "setting.protocol": "Протокол",

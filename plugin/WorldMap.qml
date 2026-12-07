@@ -31,6 +31,10 @@ Item {
   readonly property real north: 74
   readonly property real south: -56
   readonly property real step: Math.max(4, Style.space(5))
+  readonly property real homeDotRadius: Math.max(2.2, step * 0.5)
+  readonly property real homePulseReach: step * 0.9
+  readonly property real serverDotRadius: Math.max(2.8, step * 0.65)
+  readonly property real serverPulseReach: step * 2.6
   property real phase: 0
 
   // Geography does not mirror for right-to-left languages.
@@ -159,12 +163,12 @@ Item {
       if (root.homePoint) {
         pt = root.homePoint
         ctx.beginPath()
-        ctx.arc(pt.x, pt.y, Math.max(2.2, s * 0.5), 0, Math.PI * 2)
+        ctx.arc(pt.x, pt.y, root.homeDotRadius, 0, Math.PI * 2)
         ctx.fillStyle = root.mode === "off" ? root.foreground : Util.alpha(root.foreground, 0.8)
         ctx.fill()
         if (root.mode === "off") {
           ctx.beginPath()
-          ctx.arc(pt.x, pt.y, Math.max(2.2, s * 0.5) + s * 0.9 * (0.6 + 0.4 * Math.sin(p * Math.PI * 2)), 0, Math.PI * 2)
+          ctx.arc(pt.x, pt.y, root.homeDotRadius + root.homePulseReach * (0.6 + 0.4 * Math.sin(p * Math.PI * 2)), 0, Math.PI * 2)
           ctx.lineWidth = 1
           ctx.strokeStyle = Util.alpha(root.foreground, 0.4)
           ctx.stroke()
@@ -174,10 +178,10 @@ Item {
       // The server: a dot, and a ring that pulses outward while connected.
       if (root.serverShown) {
         pt = root.serverPoint
-        var dot = Math.max(2.8, s * 0.65)
+        var dot = root.serverDotRadius
         if (root.mode === "on") {
           ctx.beginPath()
-          ctx.arc(pt.x, pt.y, dot + s * 2.6 * p, 0, Math.PI * 2)
+          ctx.arc(pt.x, pt.y, dot + root.serverPulseReach * p, 0, Math.PI * 2)
           ctx.lineWidth = 1.4
           ctx.strokeStyle = Util.alpha(root.accent, 0.8 * (1 - p))
           ctx.stroke()
@@ -193,31 +197,43 @@ Item {
     }
   }
 
-  // The server's city beside its dot, kept inside the map.
-  Text {
-    id: serverLabel
-    visible: root.serverPoint !== null && root.mode !== "off" && root.server && String(root.server.city || "") !== ""
+  // Keep the whole pulse clear, with the label on the same side as it grows.
+  component CityLabel: Text {
+    required property var point
+    required property real markerRadius
+    property bool shown: true
+
+    readonly property real offset: markerRadius + Style.space(3)
+    readonly property real leftRoom: point ? point.x - offset - 2 : 0
+    readonly property real rightRoom: point ? root.width - point.x - offset - 2 : 0
+    readonly property bool onRight: implicitWidth <= rightRoom || (implicitWidth > leftRoom && rightRoom > leftRoom)
+
+    visible: shown && point !== null && text !== "" && width > 0 && height <= root.height
     textFormat: Text.PlainText
-    text: root.server ? String(root.server.city || "").toUpperCase() : ""
-    color: root.accent
+    wrapMode: Text.Wrap
+    width: Math.min(implicitWidth, Math.max(0, onRight ? rightRoom : leftRoom))
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption
     font.letterSpacing: 1
-    font.bold: true
-    readonly property bool leftSide: root.serverPoint !== null && root.serverPoint.x > root.width * 0.62
-    x: root.serverPoint ? Math.max(2, Math.min(root.width - width - 2, leftSide ? root.serverPoint.x - width - root.step * 1.4 : root.serverPoint.x + root.step * 1.4)) : 0
-    y: root.serverPoint ? Math.max(0, Math.min(root.height - height, root.serverPoint.y - height / 2)) : 0
+    x: point ? (onRight ? point.x + offset : point.x - offset - width) : 0
+    y: point ? Math.max(0, Math.min(root.height - height, point.y - height / 2)) : 0
   }
 
-  Text {
-    visible: root.homePoint !== null && root.home && (!serverLabel.visible || Math.abs(y - serverLabel.y) > height || Math.abs(x - serverLabel.x) > serverLabel.width + width)
-    textFormat: Text.PlainText
+  CityLabel {
+    id: serverLabel
+    point: root.serverPoint
+    markerRadius: root.serverDotRadius + root.serverPulseReach + 0.75
+    shown: root.serverShown
+    text: root.server ? String(root.server.city || "").toUpperCase() : ""
+    color: root.accent
+    font.bold: true
+  }
+
+  CityLabel {
+    point: root.homePoint
+    markerRadius: root.homeDotRadius + root.homePulseReach + 0.5
+    shown: !serverLabel.visible || Math.abs(y - serverLabel.y) > height || Math.abs(x - serverLabel.x) > serverLabel.width + width
     text: root.home ? String(root.home.city || "").toUpperCase() : ""
     color: Qt.darker(root.foreground, 1.4)
-    font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
-    font.letterSpacing: 1
-    x: root.homePoint ? Math.max(2, Math.min(root.width - width - 2, root.homePoint.x - width / 2)) : 0
-    y: root.homePoint ? Math.min(root.height - height, root.homePoint.y + root.step * 1.2) : 0
   }
 }

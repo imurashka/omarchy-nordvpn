@@ -81,7 +81,7 @@
   "setting.post-quantum": "양자 내성 암호화",
   "setting.post-quantum.help": "NordLynx 전용, 전용 IP와 Meshnet에서는 꺼짐",
   "setting.notify": "알림",
-  "setting.notify.help": "연결 및 연결 해제 시 NordVPN 자체 메시지",
+  "setting.notify.help": "연결·해제 시 NordVPN 알림",
   "setting.tray": "트레이 아이콘",
   "setting.tray.help": "이 아이콘 옆, 트레이의 NordVPN 아이콘",
   "setting.protocol": "프로토콜",

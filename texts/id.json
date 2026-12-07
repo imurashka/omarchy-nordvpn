@@ -81,7 +81,7 @@
   "setting.post-quantum": "Enkripsi pasca-kuantum",
   "setting.post-quantum.help": "NordLynx saja, tanpa IP khusus atau Meshnet",
   "setting.notify": "Notifikasi",
-  "setting.notify.help": "Pesan NordVPN saat tersambung dan terputus",
+  "setting.notify.help": "Notifikasi NordVPN saat tersambung atau putus",
   "setting.tray": "Ikon baki",
   "setting.tray.help": "Ikon NordVPN di baki, di samping ikon ini",
   "setting.protocol": "Protokol",

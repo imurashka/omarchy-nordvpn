@@ -81,7 +81,7 @@
   "setting.post-quantum": "Postkvantinis šifravimas",
   "setting.post-quantum.help": "Tik NordLynx; neveikia su atskiru IP ir Meshnet",
   "setting.notify": "Pranešimai",
-  "setting.notify.help": "NordVPN pranešimai prisijungus ir atsijungus",
+  "setting.notify.help": "NordVPN įspėjimai prisijungus ir atsijungus",
   "setting.tray": "Piktograma dėkle",
   "setting.tray.help": "NordVPN piktograma dėkle, šalia šios",
   "setting.protocol": "Protokolas",

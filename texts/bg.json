@@ -81,7 +81,7 @@
   "setting.post-quantum": "Постквантово криптиране",
   "setting.post-quantum.help": "Само NordLynx; без собствен IP и Meshnet",
   "setting.notify": "Известия",
-  "setting.notify.help": "Съобщения на NordVPN при връзка и прекъсване",
+  "setting.notify.help": "Известия от NordVPN при свързване и прекъсване",
   "setting.tray": "Икона в трея",
   "setting.tray.help": "Иконата на NordVPN в трея, до тази",
   "setting.protocol": "Протокол",

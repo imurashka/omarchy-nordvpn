@@ -81,7 +81,7 @@
   "setting.post-quantum": "Post-quantumversleuteling",
   "setting.post-quantum.help": "Alleen NordLynx; geen dedicated IP of Meshnet",
   "setting.notify": "Meldingen",
-  "setting.notify.help": "Meldingen van NordVPN bij verbinden en verbreken",
+  "setting.notify.help": "NordVPN-meldingen bij verbinden en verbreken",
   "setting.tray": "Systeemvakpictogram",
   "setting.tray.help": "NordVPN-pictogram in het systeemvak naast dit",
   "setting.protocol": "Protocol",

@@ -33,7 +33,7 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **One search above the tabs** finds places and specialty servers; settings are not searched (there are nine, all on one tab).
 - **Favorites is a tab**, the first, and the panel opens on it when there is a favorite or a recent place. It is a list like Locations: favorites, then the recent places under a header. Two rows of tiles above the tabs, with or without headings, and one card for both were turned down: they read as one more grid of buttons.
 - **The tabs** are flat, the one on show underlined in the accent.
-- **The map stays.** Taking it out was weighed: it adds little but its look, and the maintainer keeps it for that.
+- **The map stays.** Taking it out was weighed: it adds little but its look, and the maintainer keeps it for that. Each city label sits to the right of its marker, with room for the ring around the dot. It goes to the left if it would pass the right edge. The map keeps its direction in right-to-left languages.
 - **An error shows in the head** in the urgent color until the next action or until the panel closes. A long error can wrap to three lines. A successful setting change shows on its switch.
 - **The head's line** shows Double VPN as two flags, entry then exit (`🇬🇧 › 🇳🇱 Amsterdam, Netherlands · #10`); the server number is isolated left to right, so right-to-left languages show `#282`.
 - **Reconnect** goes to the last place while it is still the connection (the fastest server stays the fastest server); after a connect from a terminal, to the place `nordvpn status` names (`Catalog.reconnectTarget`).
@@ -50,7 +50,7 @@ Picked by the maintainer in [#46](https://github.com/imurashka/omarchy-nordvpn/i
 - **Taller fonts** give Bengali, Hindi and Uzbek 717 px, Hebrew 719 px, Chinese (both), Japanese and Korean 722 px, Thai 726 px, Arabic and Urdu 750 px, and Persian 755 px.
 - The panel may grow by at most about one button's height over 718 px. On a small screen (MacBook size), that is all the room below it. More room comes from re-layout.
 - **List headers** take one row slot with their text at the bottom. The first Specialty group lines up with Fastest server on Favorites and Locations. The panel head names the protocol.
-- **Settings** starts with six whole rows. Each row uses the same height, gap, glyph column and cursor fill as Locations. Protocol and Account each use one slot when the text and controls fit side by side, or two slots when the controls need their own line.
+- **Settings** starts with six whole rows. Each row uses the same height, gap, glyph column and cursor fill as Locations. Switch rows leave an 8 px gap between the text and switch at the default spacing. Protocol and Account each use one slot when the text and controls fit side by side, or two slots when the controls need their own line.
 - **One line** for list headers, row titles and descriptions, tab labels, button labels, stat labels and key hints. Shorten translations to fit at the normal font size. The head can shorten a long server or place name with an ellipsis.
 - **Key hints** use arrows and the same key names on each tab, with dots between the hints. Each key and its label are isolated as a pair so they stay together in right-to-left languages. Each tab shows keys that work there. The chevron shows that a country can open.
 

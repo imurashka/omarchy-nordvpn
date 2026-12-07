@@ -81,7 +81,7 @@
   "setting.post-quantum": "Szyfrowanie postkwantowe",
   "setting.post-quantum.help": "Tylko NordLynx, bez dedykowanego IP i Meshnet",
   "setting.notify": "Powiadomienia",
-  "setting.notify.help": "Komunikaty NordVPN o połączeniu i rozłączeniu",
+  "setting.notify.help": "Alerty NordVPN o połączeniu i rozłączeniu",
   "setting.tray": "Ikona w zasobniku",
   "setting.tray.help": "Ikona NordVPN w zasobniku, obok tej",
   "setting.protocol": "Protokół",

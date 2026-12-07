@@ -81,7 +81,7 @@
   "setting.post-quantum": "পোস্ট-কোয়ান্টাম এনক্রিপশন",
   "setting.post-quantum.help": "শুধু NordLynx; ডেডিকেটেড IP ও Meshnet-এ বন্ধ",
   "setting.notify": "বিজ্ঞপ্তি",
-  "setting.notify.help": "সংযোগ ও বিচ্ছিন্ন হলে NordVPN-এর নিজস্ব বার্তা",
+  "setting.notify.help": "সংযোগ ও বিচ্ছেদে NordVPN-এর বিজ্ঞপ্তি",
   "setting.tray": "ট্রে আইকন",
   "setting.tray.help": "ট্রেতে NordVPN-এর আইকন, এটির পাশে",
   "setting.protocol": "প্রোটোকল",
