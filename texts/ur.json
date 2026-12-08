@@ -96,7 +96,8 @@
   "account.subscription": "پلان: %1",
   "account.unknown": "سبسکرپشن نامعلوم",
   "account.signOut": "سائن آؤٹ",
-  "account.signOutConfirm": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟",
+  "account.signOutConfirm": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ VPN منقطع ہو جائے گا",
+  "account.tokenValid": "سائن آؤٹ ہو گیا۔ آپ کا رسائی ٹوکن تب تک کام کرے گا جب تک آپ اسے Nord Account میں منسوخ نہ کریں",
 
   "signin.title": "NordVPN میں سائن ان کریں",
   "signin.help": "براؤزر میں سائن ان کا صفحہ کھلتا ہے۔ پوچھنے پر NordVPN کھولنے کی اجازت دیں",

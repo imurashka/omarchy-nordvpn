@@ -96,7 +96,8 @@
   "account.subscription": "מסלול: %1",
   "account.unknown": "המנוי אינו ידוע",
   "account.signOut": "התנתקות מהחשבון",
-  "account.signOutConfirm": "להתנתק מ-NordVPN במחשב הזה?",
+  "account.signOutConfirm": "להתנתק מ-NordVPN במחשב הזה? ה-VPN יתנתק",
+  "account.tokenValid": "התנתקתם. אסימון הגישה שלכם עובד עד שתבטלו אותו ב-Nord Account",
 
   "signin.title": "התחברות ל-NordVPN",
   "signin.help": "פותח את דף ההתחברות בדפדפן. אשרו לו לפתוח את NordVPN כשהוא שואל",

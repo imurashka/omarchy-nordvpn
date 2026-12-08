@@ -96,7 +96,8 @@
   "account.subscription": "Plan: %1",
   "account.unknown": "Subskrypcja nieznana",
   "account.signOut": "Wyloguj się",
-  "account.signOutConfirm": "Wylogować się z NordVPN na tym komputerze?",
+  "account.signOutConfirm": "Wylogować się z NordVPN na tym komputerze? VPN się rozłączy",
+  "account.tokenValid": "Wylogowano. Twój token dostępu działa, dopóki nie unieważnisz go w Nord Account",
 
   "signin.title": "Zaloguj się do NordVPN",
   "signin.help": "Otwiera stronę logowania w przeglądarce. Gdy zapyta, zezwól jej na otwarcie NordVPN",

@@ -96,7 +96,8 @@
   "account.subscription": "План: %1",
   "account.unknown": "Неизвестен абонамент",
   "account.signOut": "Излез",
-  "account.signOutConfirm": "Излез от NordVPN на този компютър?",
+  "account.signOutConfirm": "Излез от NordVPN на този компютър? VPN връзката прекъсва",
+  "account.tokenValid": "Излезе. Токенът ти за достъп работи, докато не го отмениш в Nord Account",
 
   "signin.title": "Влез в NordVPN",
   "signin.help": "Отваря страницата за вход в браузъра. Разреши му да отвори NordVPN, когато попита",

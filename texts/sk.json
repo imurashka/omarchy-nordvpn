@@ -96,7 +96,8 @@
   "account.subscription": "Tarifa: %1",
   "account.unknown": "Predplatné neznáme",
   "account.signOut": "Odhlásiť sa",
-  "account.signOutConfirm": "Odhlásiť sa z NordVPN na tomto počítači?",
+  "account.signOutConfirm": "Odhlásiť sa z NordVPN na tomto počítači? VPN sa odpojí",
+  "account.tokenValid": "Odhlásené. Váš prístupový token funguje, kým ho nezrušíte v Nord Account",
 
   "signin.title": "Prihlásiť sa do NordVPN",
   "signin.help": "Otvorí prihlasovaciu stránku v prehliadači. Keď sa opýta, povoľte otvorenie NordVPN",

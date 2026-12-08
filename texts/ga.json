@@ -96,7 +96,8 @@
   "account.subscription": "Plean: %1",
   "account.unknown": "Síntiús anaithnid",
   "account.signOut": "Sínigh amach",
-  "account.signOutConfirm": "Sínigh amach as NordVPN ar an ríomhaire seo?",
+  "account.signOutConfirm": "Sínigh amach as NordVPN ar an ríomhaire seo? Dícheanglófar an VPN",
+  "account.tokenValid": "Sínithe amach. Oibríonn do chomhartha rochtana go dtí go gcúlghairfidh tú é in Nord Account",
 
   "signin.title": "Sínigh isteach i NordVPN",
   "signin.help": "Osclaíonn sé an leathanach sínithe isteach i do bhrabhsálaí. Lig dó NordVPN a oscailt nuair a fhiafraíonn sé",

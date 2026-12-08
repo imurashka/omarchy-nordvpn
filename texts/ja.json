@@ -96,7 +96,8 @@
   "account.subscription": "プラン：%1",
   "account.unknown": "サブスクリプション不明",
   "account.signOut": "サインアウト",
-  "account.signOutConfirm": "このコンピューターで NordVPN からサインアウトしますか？",
+  "account.signOutConfirm": "このコンピューターで NordVPN からサインアウトしますか？VPN は切断されます",
+  "account.tokenValid": "サインアウトしました。アクセストークンは Nord Account で取り消すまで有効です",
 
   "signin.title": "NordVPN にサインイン",
   "signin.help": "ブラウザでサインインページを開きます。確認が表示されたら、NordVPN を開くことを許可してください",

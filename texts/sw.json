@@ -96,7 +96,8 @@
   "account.subscription": "Mpango: %1",
   "account.unknown": "Usajili haujulikani",
   "account.signOut": "Toka",
-  "account.signOutConfirm": "Toka kwenye NordVPN kwenye kompyuta hii?",
+  "account.signOutConfirm": "Toka kwenye NordVPN kwenye kompyuta hii? VPN itakatika",
+  "account.tokenValid": "Umetoka. Tokeni yako ya ufikiaji inafanya kazi hadi uibatilishe kwenye Nord Account",
 
   "signin.title": "Ingia kwenye NordVPN",
   "signin.help": "Hufungua ukurasa wa kuingia kwenye kivinjari. Kiruhusu kufungua NordVPN kitakapouliza",

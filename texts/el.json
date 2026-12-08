@@ -96,7 +96,8 @@
   "account.subscription": "Πλάνο: %1",
   "account.unknown": "Άγνωστη συνδρομή",
   "account.signOut": "Αποσύνδεση",
-  "account.signOutConfirm": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή;",
+  "account.signOutConfirm": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή; Το VPN αποσυνδέεται",
+  "account.tokenValid": "Αποσυνδέθηκες. Το διακριτικό πρόσβασής σου ισχύει μέχρι να το ανακαλέσεις στο Nord Account",
 
   "signin.title": "Σύνδεση στο NordVPN",
   "signin.help": "Ανοίγει τη σελίδα σύνδεσης στον browser. Επίτρεψέ του να ανοίξει το NordVPN όταν ρωτήσει",

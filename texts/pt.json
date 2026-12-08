@@ -96,7 +96,8 @@
   "account.subscription": "Plano: %1",
   "account.unknown": "Subscrição desconhecida",
   "account.signOut": "Terminar sessão",
-  "account.signOutConfirm": "Terminar sessão da NordVPN neste computador?",
+  "account.signOutConfirm": "Terminar sessão da NordVPN neste computador? A VPN desliga-se",
+  "account.tokenValid": "Sessão terminada. O teu token de acesso funciona até o revogares na Nord Account",
 
   "signin.title": "Iniciar sessão na NordVPN",
   "signin.help": "Abre a página de início de sessão no browser. Permite que abra a NordVPN quando perguntar",

@@ -96,7 +96,8 @@
   "account.subscription": "요금제: %1",
   "account.unknown": "구독 정보 알 수 없음",
   "account.signOut": "로그아웃",
-  "account.signOutConfirm": "이 컴퓨터에서 NordVPN에서 로그아웃할까요?",
+  "account.signOutConfirm": "이 컴퓨터에서 NordVPN에서 로그아웃할까요? VPN 연결이 끊어집니다",
+  "account.tokenValid": "로그아웃했습니다. 액세스 토큰은 Nord Account에서 취소할 때까지 계속 유효합니다",
 
   "signin.title": "NordVPN에 로그인",
   "signin.help": "브라우저에서 로그인 페이지를 엽니다. NordVPN을 열겠냐고 물으면 허용해 주세요",

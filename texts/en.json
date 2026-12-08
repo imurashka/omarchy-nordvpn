@@ -98,7 +98,8 @@
   "account.subscription": "Plan: %1",
   "account.unknown": "Subscription unknown",
   "account.signOut": "Sign out",
-  "account.signOutConfirm": "Sign out of NordVPN on this computer?",
+  "account.signOutConfirm": "Sign out of NordVPN on this computer? The VPN disconnects",
+  "account.tokenValid": "Signed out. Your access token still works until you revoke it in Nord Account",
 
   "signin.title": "Sign in to NordVPN",
   "signin.help": "Opens the sign-in page in your browser. Allow it to open NordVPN when it asks",

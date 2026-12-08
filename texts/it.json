@@ -96,7 +96,8 @@
   "account.subscription": "Piano: %1",
   "account.unknown": "Abbonamento sconosciuto",
   "account.signOut": "Esci",
-  "account.signOutConfirm": "Uscire da NordVPN su questo computer?",
+  "account.signOutConfirm": "Uscire da NordVPN su questo computer? La VPN si disconnette",
+  "account.tokenValid": "Disconnesso. Il tuo token di accesso funziona finché non lo revochi in Nord Account",
 
   "signin.title": "Accedi a NordVPN",
   "signin.help": "Apre la pagina di accesso nel browser. Consenti l'apertura di NordVPN quando te lo chiede",

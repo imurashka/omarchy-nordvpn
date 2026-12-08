@@ -96,7 +96,8 @@
   "account.subscription": "Pakket: %1",
   "account.unknown": "Abonnement onbekend",
   "account.signOut": "Afmelden",
-  "account.signOutConfirm": "Afmelden bij NordVPN op deze computer?",
+  "account.signOutConfirm": "Afmelden bij NordVPN op deze computer? De VPN wordt verbroken",
+  "account.tokenValid": "Afgemeld. Je toegangstoken werkt tot je het intrekt in Nord Account",
 
   "signin.title": "Aanmelden bij NordVPN",
   "signin.help": "Opent de aanmeldpagina in je browser. Sta toe dat NordVPN wordt geopend als erom wordt gevraagd",

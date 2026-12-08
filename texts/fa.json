@@ -96,7 +96,8 @@
   "account.subscription": "طرح: %1",
   "account.unknown": "اشتراک نامشخص",
   "account.signOut": "خروج",
-  "account.signOutConfirm": "از NordVPN روی این رایانه خارج می‌شوید؟",
+  "account.signOutConfirm": "از NordVPN روی این رایانه خارج می‌شوید؟ اتصال VPN قطع می‌شود",
+  "account.tokenValid": "خارج شدید. توکن دسترسی شما تا وقتی آن را در Nord Account باطل نکنید کار می‌کند",
 
   "signin.title": "ورود به NordVPN",
   "signin.help": "صفحهٔ ورود را در مرورگر باز می‌کند. وقتی پرسید، اجازه دهید NordVPN را باز کند",

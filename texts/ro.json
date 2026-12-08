@@ -96,7 +96,8 @@
   "account.subscription": "Plan: %1",
   "account.unknown": "Abonament necunoscut",
   "account.signOut": "Deconectează-te",
-  "account.signOutConfirm": "Te deconectezi de la NordVPN pe acest calculator?",
+  "account.signOutConfirm": "Te deconectezi de la NordVPN pe acest calculator? VPN-ul se deconectează",
+  "account.tokenValid": "Te-ai deconectat. Tokenul tău de acces funcționează până îl revoci în Nord Account",
 
   "signin.title": "Conectează-te la NordVPN",
   "signin.help": "Deschide pagina de autentificare în browser. Permite-i să deschidă NordVPN când te întreabă",

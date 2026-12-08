@@ -96,7 +96,8 @@
   "account.subscription": "প্ল্যান: %1",
   "account.unknown": "সাবস্ক্রিপশন অজানা",
   "account.signOut": "সাইন-আউট",
-  "account.signOutConfirm": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন?",
+  "account.signOutConfirm": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন? VPN সংযোগ বিচ্ছিন্ন হবে",
+  "account.tokenValid": "সাইন-আউট হয়েছে। Nord Account-এ বাতিল না করা পর্যন্ত আপনার অ্যাক্সেস টোকেন কাজ করবে",
 
   "signin.title": "NordVPN-এ সাইন-ইন করুন",
   "signin.help": "ব্রাউজারে সাইন-ইন পেজ খোলে। জিজ্ঞেস করলে NordVPN খোলার অনুমতি দিন",

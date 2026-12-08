@@ -96,7 +96,8 @@
   "account.subscription": "Planas: %1",
   "account.unknown": "Prenumerata nežinoma",
   "account.signOut": "Atsijungti",
-  "account.signOutConfirm": "Atsijungti nuo NordVPN šiame kompiuteryje?",
+  "account.signOutConfirm": "Atsijungti nuo NordVPN šiame kompiuteryje? VPN atsijungia",
+  "account.tokenValid": "Atsijungei. Tavo prieigos raktas veikia, kol jo neatšauksi Nord Account",
 
   "signin.title": "Prisijungti prie NordVPN",
   "signin.help": "Atidaro prisijungimo puslapį naršyklėje. Kai naršyklė paklaus, leisk atidaryti NordVPN",

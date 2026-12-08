@@ -607,33 +607,36 @@ var cases = [
   // The sign-out dialog
   { id: "KEY-130", state: "connected", title: "The dialog: question, two buttons, keys held", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
-    t.check(t.shows("Sign out of NordVPN on this computer?") && t.shows("Cancel") && t.shows("Sign out"), "texts")
+    t.check(t.shows("Sign out of NordVPN on this computer? The VPN disconnects") && t.shows("Cancel") && t.shows("Sign out"), "texts")
     t.key(Qt.Key_J); t.key(Qt.Key_1)
     t.eq([t.panel.view, cur(t)], ["settings", "content:account"], "the panel took a key")
   } },
   { id: "KEY-131", state: "connected", title: "Esc closes the dialog only", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.esc)
     t.check(!t.panel.confirmingSignOut && t.panel.opened, "dialog or panel")
-    t.check(C.notCalled(t, "terminal"), "ran")
+    t.check(C.notCalled(t, "nordvpn logout"), "ran")
   } },
   { id: "KEY-132", state: "connected", title: "Arrow to Cancel, Enter: nothing runs", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
     if (dialog.selectedIndex !== 0) t.key(K.left)
     t.clearCalls(); t.key(K.enter)
-    t.check(!t.panel.confirmingSignOut && C.notCalled(t, "terminal"), "signed out or still open")
+    t.check(!t.panel.confirmingSignOut && C.notCalled(t, "nordvpn logout"), "signed out or still open")
   } },
-  { id: "KEY-133", state: "connected", title: "Sign out, Enter: nordvpn logout in a terminal, then the sign-in card", run: function(t) {
+  { id: "KEY-133", state: "connected", title: "Sign out, Enter: nordvpn logout in the background, then the sign-in with the keyboard in the paste field", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
     t.key(K.right)
     t.eq(dialog.selectedIndex, 1, "Sign out not selected")
     t.clearCalls(); t.key(K.enter)
-    t.check(C.called(t, "terminal nordvpn logout"), "calls " + t.calls())
+    t.check(C.called(t, "nordvpn logout"), "calls " + t.calls())
     t.check(!t.panel.confirmingSignOut, "dialog still open")
-    // What the terminal would do; the panel checks the account every 3 s.
-    t.fake("logout")
-    t.check(t.until(function() { return t.card("Sign in to NordVPN") !== null }, 3500), "no sign-in card: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.check(t.until(function() { return t.panel.screen === "signin" && t.card("Sign in to NordVPN") !== null }, 3000), "no sign-in card: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.check(t.until(function() { return t.panel.pasteField && t.panel.pasteField.activeFocus }, 1000), "the keyboard is not in the paste field")
+    t.check(t.panel.opened && !t.vpn.waitingForBrowser, "the panel closed, or it waits for a browser")
+    t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 2000), "the VPN stayed up: " + t.vpn.connectionState)
+    t.eq(t.vpn.lastError, "", "error")
+    t.check(C.notCalled(t, "terminal"), "a terminal opened: " + t.calls())
   } },
   { id: "KEY-134", state: "connected", title: "The dialog does not survive the panel", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
@@ -642,7 +645,7 @@ var cases = [
   } },
   { id: "KEY-135", state: "connected", title: "Enter at once on the dialog cancels", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
-    t.check(C.notCalled(t, "terminal"), "signed out")
+    t.check(C.notCalled(t, "nordvpn logout"), "signed out")
   } },
 
   // The mouse

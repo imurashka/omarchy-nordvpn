@@ -96,7 +96,8 @@
   "account.subscription": "Plāns: %1",
   "account.unknown": "Abonements nav zināms",
   "account.signOut": "Izrakstīties",
-  "account.signOutConfirm": "Izrakstīties no NordVPN šajā datorā?",
+  "account.signOutConfirm": "Izrakstīties no NordVPN šajā datorā? VPN savienojums tiek pārtraukts",
+  "account.tokenValid": "Tu izrakstījies. Tava piekļuves pilnvara darbojas, līdz tu to atsauc Nord Account",
 
   "signin.title": "Pierakstīties NordVPN",
   "signin.help": "Atver pierakstīšanās lapu pārlūkā. Kad pārlūks vaicās, atļauj atvērt NordVPN",

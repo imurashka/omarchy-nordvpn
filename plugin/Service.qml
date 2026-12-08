@@ -30,7 +30,7 @@ Item {
   property bool catalogFromApi: false
   property bool catalogLoading: false
 
-  // The action running right now ("connect", "disconnect", "pause", "set"),
+  // The action running right now ("connect", "disconnect", "pause", "set", "logout"),
   // and for a connect, the key of its target.
   property string action: ""
   property string pendingKey: ""
@@ -45,6 +45,9 @@ Item {
   property var lastConnected: null
   // The first line of the last failed action; the panel's head shows it.
   property string lastError: ""
+  // The last sign-out left the access token valid: the sign-in says so
+  // until the panel closes or a sign-in starts.
+  property bool tokenNote: false
 
   readonly property string connectionState: status.state
   readonly property bool connected: connectionState === "connected"
@@ -214,6 +217,7 @@ Item {
   function _startSignin(args) {
     if (signinProcess.running || !vpnSettings.known || vpnSettings.consent === "undefined") return
     lastError = ""
+    tokenNote = false
     _signinOut = ""
     _signinLines = 0
     _consentAsked = false
@@ -251,10 +255,10 @@ Item {
     } else lastError = r.error
   }
 
+  // Sign out in the background: no question, no terminal; the client drops
+  // the VPN (docs/nordvpn-cli.md). finishAction reads the account again.
   function logout() {
-    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "nordvpn", "logout"])
-    loginWatch.ticks = 0
-    loginWatch.restart()
+    run("logout", ["logout"])
   }
 
   // Omarchy's own installer, in a terminal where the user types their
@@ -289,6 +293,8 @@ Item {
     }
     if (result.rereadSettings) settingsProcess.running = true
     if (result.rereadGroups) groupsProcess.running = true
+    if (result.rereadAccount) accountProcess.running = true
+    if (kind === "logout") tokenNote = result.tokenStillValid
     refresh()
     if (_disconnectAfter) {
       _disconnectAfter = false
@@ -503,8 +509,8 @@ Item {
     }
   }
 
-  // After the sign-in page opens (or the logout starts in a terminal), check
-  // the account every 3 s for 10 minutes: time for a password and MFA.
+  // After the sign-in page opens, check the account every 3 s for 10
+  // minutes: time for a password and MFA.
   // While signed out the answer takes about 0.02 s.
   readonly property bool waitingForBrowser: loginWatch.running
   Timer {

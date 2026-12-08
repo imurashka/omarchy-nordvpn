@@ -107,6 +107,9 @@ const rows = [
   ["logout signed out", "signed-out", [], [], ["logout"], "", "You're not logged in.\n", 1],
   ["logout disconnects", "connected", [], [["logout"]], ["status"], "", "Status: Disconnected\n", 0],
   ["logout keeps consent", "off", ["CONSENT=enabled"], [["logout"]], ["settings"], "", /^User Consent: enabled$/m, 0],
+  ["logout with LOGOUT_FAIL", "connected", ["LOGOUT_FAIL=It failed."], [], ["logout"], "", "It failed.\n", 1],
+  ["logout with LOGOUT_FAIL stays signed in", "connected", ["LOGOUT_FAIL=It failed."], [["logout"]], ["account"], "", /^Account information$/m, 0],
+  ["logout with LOGOUT_FAIL signed out", "signed-out", ["LOGOUT_FAIL=It failed."], [], ["logout"], "", "You're not logged in.\n", 1],
 
   ["account signed out", "consent", [], [], ["account"], "", "You're not logged in.\n", 1],
   ["account signed in", "off", [], [], ["account"], "", `Account information
