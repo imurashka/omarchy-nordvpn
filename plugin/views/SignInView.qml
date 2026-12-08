@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
+import "../logic/Cli.js" as Cli
 import "../logic/Labels.js" as Labels
 
 // Signed out, with NordVPN's analytics consent given: the ways to sign in,
@@ -14,12 +15,19 @@ import "../logic/Labels.js" as Labels
 //   [glyph] Sign in to NordVPN        the browser card
 //   Kill Switch is on, so ...         only with Kill Switch on
 //   Turn off Kill Switch
+//   [●●●●●●●●●●●●] [Sign in]          a Continue link or an access token
+//   Access token                      the shape of the text, or "Signing in…"
 //   the error of the last try, if any
+//   Get an access token               Nord Account's token page
 //   Create an account                 `nordvpn register`, handled as the card
 ColumnLayout {
   id: signin
   required property var panel
+  readonly property Item pasteField: field
   spacing: panel.metrics.row
+  // Signed in from outside (the portal's terminal) while it had text: the
+  // text must not wait in a hidden field.
+  onVisibleChanged: if (!visible) field.text = ""
 
   readonly property bool hot: panel.hot("signin")
   function hasCursor(id) { return hot && panel.signinItems[panel.signinIndex] === id }
@@ -57,6 +65,74 @@ ColumnLayout {
     onClicked: panel.vpn.setOption("killswitch", false)
   }
 
+  // A Continue link (the browser's, when NordVPN did not open from it) or
+  // an access token, masked. It has the keyboard on this screen, so Ctrl+V
+  // works at once; the keys it does not need for its text work as in the
+  // search field. Sign in is for the mouse: Enter does what the cursor
+  // shows, and the cursor is on this row while the field has text.
+  RowLayout {
+    Layout.fillWidth: true
+    spacing: Style.spacing.md
+
+    TextField {
+      id: field
+      Layout.fillWidth: true
+      foreground: signin.panel.foreground
+      password: true
+      // The kit's own spacing of the dots reads font.pixelSize inside the
+      // font it sets, which Qt reports as a binding loop.
+      font.letterSpacing: text.length > 0 ? Math.round(Style.font.body * 0.25) : 0
+      inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+      placeholderText: signin.panel.strings.t(signin.panel.vpn.waitingForBrowser ? "signin.pasteLink" : "signin.pasteToken")
+      onTextChanged: signin.panel.pasteChanged(text !== "")
+      onHoveredChanged: if (hovered) signin.point("paste")
+      Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+          signin.panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
+          event.accepted = true
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+          signin.panel.activateCursor()
+          event.accepted = true
+        } else if (event.key === Qt.Key_Escape) {
+          if (text !== "") text = ""
+          else signin.panel.close()
+          event.accepted = true
+        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+          signin.panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
+          event.accepted = true
+        }
+      }
+    }
+    Button {
+      objectName: "signinSubmit"
+      visible: field.text !== ""
+      Layout.fillHeight: true
+      text: signin.panel.strings.t("signin.submit")
+      bordered: true
+      foreground: signin.panel.foreground
+      fontFamily: signin.panel.fontFamily
+      fontSize: Style.font.bodySmall
+      hasCursor: signin.hasCursor("paste")
+      onHovered: function(on) { if (on) signin.point("paste") }
+      onClicked: signin.panel.submitPaste()
+    }
+  }
+
+  // What the field holds, by its shape and never its text; else the
+  // sign-in that runs; else, while the browser is out, how to get the link.
+  PlainText {
+    objectName: "signinCaption"
+    readonly property var pasted: field.text !== "" ? Cli.signinArgs(field.text) : null
+    Layout.fillWidth: true
+    visible: text !== ""
+    text: pasted ? panel.strings.t(pasted.error ? pasted.error : (pasted.shape === "link" ? "signin.link" : "signin.token"))
+      : panel.vpn.signingIn ? panel.strings.t("signin.working")
+      : (panel.vpn.waitingForBrowser && panel.vpn.lastError === "" ? panel.strings.t("signin.linkHelp") : "")
+    color: panel.label
+    font.pixelSize: Style.font.caption
+    wrapMode: Text.WordWrap
+  }
+
   // The last try failed: a `signin.*` key or the client's words, never markup.
   PlainText {
     objectName: "signinError"
@@ -68,6 +144,14 @@ ColumnLayout {
     wrapMode: Text.WordWrap
     maximumLineCount: 3
     elide: Text.ElideRight
+  }
+
+  TextButton {
+    text: panel.strings.t("signin.tokens")
+    iconText: "\u{F0306}"
+    hasCursor: signin.hasCursor("tokens")
+    onHovered: function(on) { if (on) signin.point("tokens") }
+    onClicked: panel.openTokens()
   }
 
   TextButton {

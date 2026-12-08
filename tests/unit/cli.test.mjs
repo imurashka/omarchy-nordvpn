@@ -261,3 +261,65 @@ test("signinResult: consent asked, already signed in, a page to open, or an erro
   assert.deepEqual(Cli.signinResult(1, `${markup}\n`, false), { error: markup })
   assert.deepEqual(Cli.signinResult(143, "", false), { error: "nordvpn exited with 143" })
 })
+
+// A 6.1.1 access token (the fake's default) and the browser's Continue link, base64 with = as %3D.
+const token = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+const link = "nordvpn://login?action=login&exchange_token=YWJjZGVmZ2hpams%2Bbg%3D%3D&status=done"
+
+test("signinArgs: a Continue link, the success page's address or an access token, each as its own argument", () => {
+  assert.deepEqual(Cli.signinArgs(link), { shape: "link", args: ["login", "--callback", link] })
+  assert.deepEqual(Cli.signinArgs(`  ${link}\n`), { shape: "link", args: ["login", "--callback", link] })
+  assert.deepEqual(Cli.signinArgs("nordvpn://login?action=signup&exchange_token=0a1b2c&status=done").shape, "link")
+  assert.deepEqual(Cli.signinArgs(token), { shape: "token", args: ["login", "--token", token] })
+  assert.deepEqual(Cli.signinArgs(` ${token} `).args, ["login", "--token", token])
+  assert.equal(Cli.signinArgs("A".repeat(32)).shape, "token")
+  assert.equal(Cli.signinArgs("a".repeat(256)).shape, "token")
+  // The success page: its token goes into the Continue link the page offers, URL-encoded.
+  assert.deepEqual(Cli.signinArgs("https://nordaccount.com/product/nordvpn/login/success?exchange_token=YWJjZGVmZ2hpams+bg==&redirect_upon_open=1&return=1"),
+    { shape: "link", args: ["login", "--callback", link] })
+  assert.deepEqual(Cli.signinArgs("https://my.nordaccount.com/x?a=1&exchange_token=YWJjZGVmZ2hpams%2Bbg%3D%3D").args, ["login", "--callback", link])
+  assert.equal(Cli.signinArgs("https://nordaccount.com/product/nordvpn/login/success?exchange_token=0a1b&return=1").args[2],
+    "nordvpn://login?action=login&exchange_token=0a1b&status=done")
+})
+
+test("signinArgs: anything else runs nothing", () => {
+  for (const bad of [
+    "", "   ", "hello world", "-x", "--token", "--callback=nordvpn://x?exchange_token=1",
+    "a".repeat(31), "a".repeat(257), token.slice(0, 63) + "-", `${token} ${token}`,
+    "nordvpn://login?action=login&status=done",                        // no exchange token
+    "nordvpn://login?exchange_token=",                                 // an empty one
+    "nordvpn://login?exchange_token=a b",                              // a space
+    "nordvpn://login?exchange_token=a\u0000b", "nordvpn://login?exchange_token=é",
+    "nordvpn://login?exchange_token=" + "a".repeat(2020),              // over 2048 characters
+    "http://nordaccount.com/success?exchange_token=abc",               // not https
+    "https://nordaccount.com.example.com/success?exchange_token=abc",  // another host
+    "https://evil.com@nordaccount.com/success?exchange_token=abc",
+    "https://nordvpn.com/success?exchange_token=abc",
+    "https://nordaccount.com/success?exchange_token=%E0%A4%A",         // broken escape
+    "file:///etc/passwd?exchange_token=abc", "javascript:alert(1)//?exchange_token=abc"
+  ]) assert.deepEqual(Cli.signinArgs(bad), { error: "signin.notSecret" }, JSON.stringify(bad))
+  assert.deepEqual(Cli.signinArgs(undefined), { error: "signin.notSecret" })
+})
+
+test("signinResult: a pasted link or token signs in at rc 0; the client's refusals have the panel's words; the secret never shows", () => {
+  const welcome = "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'.\n"
+  assert.deepEqual(Cli.signinResult(0, welcome, false, link), { signedIn: true })
+  assert.deepEqual(Cli.signinResult(0, welcome, false, token), { signedIn: true })
+  // Without a secret, rc 0 needs the page to open.
+  assert.deepEqual(Cli.signinResult(0, welcome, false, ""), { error: "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'." })
+  assert.deepEqual(Cli.signinResult(1, "You're already logged in.\n", false, token), { signedIn: true })
+  assert.deepEqual(Cli.signinResult(15, "We value your privacy.\n", true, link), { consent: true })
+  assert.deepEqual(Cli.signinResult(1, "[Code 905159] Invalid exchange token: Bad Request.\n", false, link), { error: "signin.badLink" })
+  assert.deepEqual(Cli.signinResult(1, "The exchange token is missing. Please try logging in again. If the issue persists, contact our customer support.\n", false, link), { error: "signin.badLink" })
+  for (const refused of [
+    "We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support.",
+    "Username or password is not correct. Please try again.",
+    "We couldn’t log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command."
+  ]) assert.deepEqual(Cli.signinResult(1, refused + "\n", false, token), { error: "signin.badToken" }, refused)
+  assert.deepEqual(Cli.signinResult(1, "You’re offline.\n", false, token), { error: "signin.offline" })
+  assert.deepEqual(Cli.signinResult(1, "Something went wrong.\n", false, token), { error: "Something went wrong." })
+  assert.deepEqual(Cli.signinResult(1, `Bad value ${token}\n`, false, token), { error: "nordvpn exited with 1" })
+  assert.deepEqual(Cli.signinResult(1, `Bad link ${link}\n`, false, link), { error: "nordvpn exited with 1" })
+  // A page printed for a pasted sign-in is never opened.
+  assert.deepEqual(Cli.signinResult(1, `Continue in the browser: ${attempt}\n`, false, token), { error: `Continue in the browser: ${attempt}` })
+})

@@ -282,3 +282,23 @@ test("fit: Enter presses Resume now when Pause gives way to the paused buttons",
   const fitted = Cursor.fit(c, paused, true)
   assert.deepEqual(Cursor.activate(fitted, paused), { action: "main", id: "resume" })
 })
+
+test("sign-in: the cursor follows the paste field's text, so Enter signs in while it has text and presses the card once it is empty", () => {
+  const p = page({ areas: ["signin"], signin: ["login", "paste", "tokens", "register"] })
+  const c = { ...start, active: true, area: "signin", signinIndex: 0 }
+  const typed = Cursor.followPaste(c, p, true)
+  assert.equal(typed.signinIndex, 1)
+  assert.deepEqual(Cursor.activate(typed, p), { action: "paste" })
+  // Before any key or hover moved it, text still brings the cursor.
+  assert.equal(Cursor.followPaste({ ...c, active: false }, p, true).active, true)
+  assert.equal(Cursor.followPaste(typed, p, true).signinIndex, 1)
+  assert.deepEqual(Cursor.activate(Cursor.followPaste(typed, p, false), p), { action: "login" })
+  // Moved off the field by a key, emptying it leaves the cursor there.
+  const onTokens = keys(typed, p, [0, 1])
+  assert.deepEqual(Cursor.activate(onTokens, p), { action: "tokens" })
+  assert.equal(Cursor.followPaste(onTokens, p, false).signinIndex, 2)
+  // With Kill Switch on, the field is one further down.
+  assert.equal(Cursor.followPaste(c, page({ areas: ["signin"], signin: ["login", "killSwitchOff", "paste", "tokens", "register"] }), true).signinIndex, 2)
+  // Not on the sign-in screen: nothing moves.
+  assert.deepEqual(Cursor.followPaste({ ...start, active: true, area: "main" }, p, true), { ...start, active: true, area: "main" })
+})

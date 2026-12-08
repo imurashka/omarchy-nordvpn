@@ -61,6 +61,8 @@ Item {
 
   // Nord's privacy policy, linked from the consent step.
   readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
+  // Where Nord Account makes access tokens, linked from the sign-in.
+  readonly property string tokensUrl: "https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
 
   // The plugin's own updates: the latest GitHub release against manifest.json.
   readonly property string supportUrl: "https://buymeacoffee.com/imurashka"
@@ -196,13 +198,27 @@ Item {
   // the browser's nordvpn:// link brings back. Never while the consent is
   // not given (or not known yet): every `login` asks it first.
   function signInBrowser(register) {
+    _startSignin([register ? "register" : "login"])
+  }
+
+  // A pasted Continue link or access token, checked before anything runs
+  // (Cli.signinArgs). It reaches the client only as an argument: without a
+  // terminal the client takes no token on stdin (docs/nordvpn-cli.md). It is
+  // kept nowhere else, and never shown or logged.
+  function signInWith(text) {
+    var r = Cli.signinArgs(text)
+    if (r.error) lastError = r.error
+    else _startSignin(r.args)
+  }
+
+  function _startSignin(args) {
     if (signinProcess.running || !vpnSettings.known || vpnSettings.consent === "undefined") return
     lastError = ""
     _signinOut = ""
     _signinLines = 0
     _consentAsked = false
     _signinTimedOut = false
-    signinProcess.command = ["nordvpn", register ? "register" : "login"]
+    signinProcess.command = ["nordvpn"].concat(args)
     signinProcess.running = true
     signinWatchdog.restart()
   }
@@ -219,9 +235,9 @@ Item {
     if ((_consentAsked || _signinLines > 100) && signinProcess.running) signinProcess.running = false
   }
 
-  function finishSignin(exitCode) {
+  function finishSignin(exitCode, secret) {
     signinWatchdog.stop()
-    var r = _signinTimedOut ? { error: "signin.timeout" } : Cli.signinResult(exitCode, _signinOut, _consentAsked)
+    var r = _signinTimedOut ? { error: "signin.timeout" } : Cli.signinResult(exitCode, _signinOut, _consentAsked, secret)
     _signinOut = ""
     if (r.consent) settingsProcess.running = true
     else if (r.signedIn) {
@@ -504,7 +520,7 @@ Item {
     }
   }
 
-  // `nordvpn login` and `register`, run in the background. stdin stays open
+  // `nordvpn login` (all its forms) and `register`, run in the background. stdin stays open
   // and is never written: a consent question then waits instead of
   // repeating itself millions of times a second, as it does at EOF
   // (checked live, docs/nordvpn-cli.md). Not part of `busy`.
@@ -519,8 +535,10 @@ Item {
     stdout: SplitParser { onRead: function(line) { root._signinLine(line) } }
     stderr: SplitParser { onRead: function(line) { root._signinLine(line) } }
     onExited: function(exitCode) {
+      // The pasted link or token, the 4th word of `nordvpn login --callback|--token <it>`.
+      var secret = command.length > 3 ? String(command[3]) : ""
       command = []
-      root.finishSignin(exitCode)
+      root.finishSignin(exitCode, secret)
     }
   }
 
