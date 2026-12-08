@@ -583,7 +583,10 @@ var cases = [
   } },
   { id: "SIGN-46", state: "signed-out", title: "Hovering the empty paste field leaves the cursor; with text in it, the hover puts the cursor on Sign in", run: function(t) {
     t.check(signinShown(t), "no sign-in card")
+    // Offscreen, a Controls field takes no hover unless asked (it follows the platform's hover hint).
+    field(t).hoverEnabled = true
     t.hover(field(t))
+    t.check(field(t).hovered, "the field takes no hover")
     t.eq(t.panel.signinItems[t.panel.signinIndex], "login", "cursor over the empty field")
     paste(t, TOKEN)
     t.hover(t.card("Sign in to NordVPN"))
