@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN-Hinweise beim Verbinden und Trennen",
   "setting.tray": "Tray-Symbol",
   "setting.tray.help": "Das NordVPN-Symbol im Tray, neben diesem",
+  "setting.analytics": "Leistungsdaten der App",
+  "setting.analytics.help": "Mit NordVPN teilen, um die App zu verbessern",
   "setting.protocol": "Protokoll",
   "protocol.nordlynx": "NordLynx: WireGuard, am schnellsten",
   "protocol.udp": "OpenVPN über UDP",

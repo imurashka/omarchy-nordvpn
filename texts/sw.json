@@ -84,6 +84,8 @@
   "setting.notify.help": "Arifa za NordVPN unapounganisha au kukata",
   "setting.tray": "Aikoni ya trei",
   "setting.tray.help": "Aikoni ya NordVPN kwenye trei, kando ya hii",
+  "setting.analytics": "Data ya utendaji wa programu",
+  "setting.analytics.help": "Shiriki na NordVPN ili kuboresha programu",
   "setting.protocol": "Itifaki",
   "protocol.nordlynx": "NordLynx: WireGuard, yenye kasi zaidi",
   "protocol.udp": "OpenVPN kupitia UDP",

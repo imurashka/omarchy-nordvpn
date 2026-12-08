@@ -84,6 +84,8 @@
   "setting.notify.help": "Alerte NordVPN la conectare și deconectare",
   "setting.tray": "Pictogramă în bara de sistem",
   "setting.tray.help": "Pictograma NordVPN în bara de sistem, alături",
+  "setting.analytics": "Date de performanță",
+  "setting.analytics.help": "Trimite-le la NordVPN pentru îmbunătățiri",
   "setting.protocol": "Protocol",
   "protocol.nordlynx": "NordLynx: WireGuard, cel mai rapid",
   "protocol.udp": "OpenVPN prin UDP",

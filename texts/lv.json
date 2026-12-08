@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN ziņo, kad pieslēdzas vai atslēdzas",
   "setting.tray": "Ikona teknē",
   "setting.tray.help": "NordVPN ikona teknē, blakus šai",
+  "setting.analytics": "Lietotnes veiktspējas dati",
+  "setting.analytics.help": "Kopīgot ar NordVPN lietotnes uzlabošanai",
   "setting.protocol": "Protokols",
   "protocol.nordlynx": "NordLynx: WireGuard, ātrākais",
   "protocol.udp": "OpenVPN caur UDP",

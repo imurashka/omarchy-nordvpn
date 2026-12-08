@@ -84,6 +84,8 @@
   "setting.notify.help": "இணைப்பு, துண்டிப்பு நேரத்தில் NordVPN அறிவிப்பு",
   "setting.tray": "தட்டு ஐகான்",
   "setting.tray.help": "தட்டில் NordVPN ஐகான், இதன் அருகில்",
+  "setting.analytics": "ஆப் செயல்திறன் தரவு",
+  "setting.analytics.help": "ஆப்பை மேம்படுத்த NordVPN உடன் பகிர்",
   "setting.protocol": "நெறிமுறை",
   "protocol.nordlynx": "NordLynx: WireGuard, மிக வேகமானது",
   "protocol.udp": "UDP வழியாக OpenVPN",

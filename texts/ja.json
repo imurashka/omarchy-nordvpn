@@ -84,6 +84,8 @@
   "setting.notify.help": "接続・切断時の NordVPN の通知",
   "setting.tray": "トレイアイコン",
   "setting.tray.help": "このアイコンの隣に NordVPN のトレイアイコンを表示",
+  "setting.analytics": "アプリのパフォーマンスデータ",
+  "setting.analytics.help": "アプリ改善のため NordVPN と共有",
   "setting.protocol": "プロトコル",
   "protocol.nordlynx": "NordLynx: WireGuard、最速",
   "protocol.udp": "OpenVPN（UDP）",

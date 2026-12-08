@@ -84,6 +84,8 @@
   "setting.notify.help": "Oznámení NordVPN při připojení a odpojení",
   "setting.tray": "Ikona v liště",
   "setting.tray.help": "Ikona NordVPN v liště, vedle této",
+  "setting.analytics": "Data o výkonu aplikace",
+  "setting.analytics.help": "Sdílet je s NordVPN pro lepší aplikaci",
   "setting.protocol": "Protokol",
   "protocol.nordlynx": "NordLynx: WireGuard, nejrychlejší",
   "protocol.udp": "OpenVPN přes UDP",

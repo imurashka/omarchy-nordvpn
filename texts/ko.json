@@ -84,6 +84,8 @@
   "setting.notify.help": "연결·해제 시 NordVPN 알림",
   "setting.tray": "트레이 아이콘",
   "setting.tray.help": "이 아이콘 옆, 트레이의 NordVPN 아이콘",
+  "setting.analytics": "앱 성능 데이터",
+  "setting.analytics.help": "앱 개선을 위해 NordVPN과 공유",
   "setting.protocol": "프로토콜",
   "protocol.nordlynx": "NordLynx: WireGuard, 가장 빠름",
   "protocol.udp": "UDP 기반 OpenVPN",

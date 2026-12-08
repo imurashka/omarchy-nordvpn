@@ -84,6 +84,8 @@
   "setting.notify.help": "Bağlanınca ve kesilince NordVPN uyarıları",
   "setting.tray": "Tepsi simgesi",
   "setting.tray.help": "Tepside, bunun yanında NordVPN simgesi",
+  "setting.analytics": "Uygulama performans verisi",
+  "setting.analytics.help": "NordVPN ile paylaş, uygulama gelişsin",
   "setting.protocol": "Protokol",
   "protocol.nordlynx": "NordLynx: WireGuard, en hızlısı",
   "protocol.udp": "UDP üzerinden OpenVPN",

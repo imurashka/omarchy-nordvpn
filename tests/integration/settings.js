@@ -1,29 +1,31 @@
 .pragma library
 .import "common.js" as C
 
-// The Settings tab: seven switches, the protocol and the account, in that
+// The Settings tab: eight switches, the protocol and the account, in that
 // order. A switch runs `nordvpn set <name> on|off` and shows what
 // `nordvpn settings` reads back, not what was clicked.
 
 function open(t) { C.setView(t, "settings") }
 function toggle(t, label) { return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
 function show(t, index) { t.panel.scrollSettingIntoView(index); t.wait(150) }
+function at(t, id) { return t.panel.settingIds.indexOf(id) }
 function click(t, label) { show(t, LABELS.indexOf(label)); t.click(toggle(t, label)) }
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
-var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection", "Post-quantum encryption", "Notifications", "Tray icon"]
+var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
 
 var cases = [
   { id: "SET-01", state: "off", title: "The switches in order, then Protocol and Account, each as the client has it", run: function(t) {
     open(t)
     var order = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     t.eq(order, LABELS.concat(["Protocol", "Account"]), "order")
-    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, false, false, false], "values")
+    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, false, false, false, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
     open(t)
     var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach devices on your home network",
       "Threat Protection": "Block scam and phishing sites and most ads", "Post-quantum encryption": "NordLynx only; off for dedicated IP and Meshnet",
-      "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one" }
+      "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one",
+      "App performance data": "Share it with NordVPN to improve the app" }
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
     t.eq(bad, [], "lines")
   } },
@@ -68,6 +70,17 @@ var cases = [
     t.check(t.until(function() { return t.vpn.action === "" && !toggle(t, "LAN discovery").checked }, 3000), "LAN switch did not follow")
     t.eq(t.vpn.lastError, "", "a failure shows")
   } },
+  { id: "SET-07", state: "off", vars: ["CONSENT=enabled"], title: "App performance data shows the consent; a click runs set analytics off, then on", run: function(t) {
+    open(t)
+    t.check(toggle(t, "App performance data").checked, "consent enabled, switch off")
+    t.clearCalls(); click(t, "App performance data")
+    t.check(C.called(t, "nordvpn set analytics off"), "calls " + t.calls())
+    t.check(t.until(function() { return t.vpn.action === "" && !toggle(t, "App performance data").checked }, 3000), "switch did not follow")
+    t.eq([t.vpn.vpnSettings.consent, t.vpn.lastError], ["disabled", ""], "consent, error")
+    t.clearCalls(); click(t, "App performance data")
+    t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
+    t.check(t.until(function() { return toggle(t, "App performance data").checked }, 3000), "switch did not follow")
+  } },
   { id: "SET-08", state: "connected", title: "Threat Protection on while connected", run: function(t) {
     open(t); t.clearCalls(); click(t, "Threat Protection")
     t.check(C.called(t, "nordvpn set protection on"), "calls " + t.calls())
@@ -105,6 +118,15 @@ var cases = [
   { id: "SET-13", state: "off", vars: ["SET_SECONDS=1"], title: "Two switches fast: one command", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch"); click(t, "Notifications"); t.wait(800)
     t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn set ") === 0 }), ["nordvpn set killswitch on"], "sets")
+  } },
+  { id: "SET-14", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set analytics: urgent line, switch as the client has it", run: function(t) {
+    open(t); t.clearCalls(); click(t, "App performance data")
+    t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
+    t.until(function() { return t.vpn.lastError !== "" }, 3000)
+    var line = t.find(function(i) { return i.text === "Something went wrong." && i.visible })
+    t.check(line && C.sameColor(line.color, t.panel.urgent), "no urgent line")
+    t.wait(800)
+    t.eq(toggle(t, "App performance data").checked, false, "switch")
   } },
 
   // Auto-connect
@@ -150,7 +172,7 @@ var cases = [
     t.eq(group ? group.value : "", "nordlynx", "selected")
   } },
   { id: "SET-31", state: "off", title: "Click TCP", run: function(t) {
-    open(t); t.clearCalls(); show(t, 7)
+    open(t); t.clearCalls(); show(t, at(t, "protocol"))
     t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
     t.until(function() { return t.vpn.vpnSettings.protocol === "openvpn_tcp" }, 3000)
@@ -158,7 +180,7 @@ var cases = [
     t.check(t.shows("TCP") && t.find(function(i) { return i.options !== undefined && i.value === "openvpn_tcp" }), "selected or title")
   } },
   { id: "SET-32", state: "connected", title: "Connected, switch the protocol: the head stays, Reconnect applies it", run: function(t) {
-    open(t); t.clearCalls(); show(t, 7)
+    open(t); t.clearCalls(); show(t, at(t, "protocol"))
     t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
     t.until(function() { return t.vpn.vpnSettings.protocol === "openvpn_tcp" }, 3000)
@@ -168,7 +190,7 @@ var cases = [
     t.check(C.state(t, "connected"), "not connected again")
   } },
   { id: "SET-33", state: "off", title: "Click the protocol in use", run: function(t) {
-    open(t); show(t, 7)
+    open(t); show(t, at(t, "protocol"))
     t.click(t.find(function(i) { return i.text === "NordLynx" && i.visible && i.width > 0 && i.lineCount !== undefined }))
     t.wait(800)
     t.eq([t.vpn.lastError, t.vpn.vpnSettings.protocol], ["", "nordlynx"], "error, protocol")
@@ -176,7 +198,7 @@ var cases = [
 
   // Account
   { id: "SET-40", state: "off", title: "Account row: the subscription, Sign out, no email", run: function(t) {
-    open(t); show(t, 8)
+    open(t); show(t, at(t, "account"))
     t.check(t.shows("Plan: Active until Aug 14, 2027") && t.button("Sign out"), "account row")
     t.check(!t.texts().some(function(s) { return s.indexOf("@") !== -1 }), "an email shows")
   } },
@@ -184,10 +206,10 @@ var cases = [
     open(t); t.check(t.shows("Subscription unknown"), "text")
   } },
   { id: "SET-42", state: "off", vars: ["SUBSCRIPTION=Inactive"], title: "An expired subscription", run: function(t) {
-    open(t); show(t, 8); t.check(t.shows("Plan: Inactive"), "text " + t.vpn.subscription)
+    open(t); show(t, at(t, "account")); t.check(t.shows("Plan: Inactive"), "text " + t.vpn.subscription)
   } },
   { id: "SET-43", state: "off", title: "Sign out asks first", run: function(t) {
-    open(t); t.clearCalls(); show(t, 8); t.click(t.button("Sign out"))
+    open(t); t.clearCalls(); show(t, at(t, "account")); t.click(t.button("Sign out"))
     t.check(t.panel.confirmingSignOut && C.notCalled(t, "terminal"), "no dialog, or it ran")
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
@@ -209,7 +231,7 @@ var cases = [
     var firstTitle = t.find(function(i) { return i.objectName === "rowTitle" && i.text === "Kill Switch" && i.visible })
     t.eq(firstTitle.mapToItem(null, 0, 0).x, titleX, "title inset")
     show(t, t.panel.settingIds.length - 1)
-    for (var index = 7; index <= 8; index++) {
+    for (var index = at(t, "protocol"); index <= at(t, "account"); index++) {
       var row = list.rowAt(index)
       var y = row.mapToItem(list, 0, 0).y
       t.check(y >= -0.01 && y + row.height <= list.height + 0.01, row.title + " is cut")

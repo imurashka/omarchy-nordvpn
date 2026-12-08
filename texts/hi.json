@@ -84,6 +84,8 @@
   "setting.notify.help": "जुड़ने और कटने पर NordVPN की सूचनाएँ",
   "setting.tray": "ट्रे आइकन",
   "setting.tray.help": "ट्रे में NordVPN का आइकन, इसके बगल में",
+  "setting.analytics": "ऐप परफ़ॉर्मेंस डेटा",
+  "setting.analytics.help": "ऐप बेहतर बनाने के लिए NordVPN से साझा करें",
   "setting.protocol": "प्रोटोकॉल",
   "protocol.nordlynx": "NordLynx: WireGuard, सबसे तेज़",
   "protocol.udp": "UDP पर OpenVPN",

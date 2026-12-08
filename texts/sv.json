@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN-aviseringar när VPN slås på eller av",
   "setting.tray": "Systemfältsikon",
   "setting.tray.help": "NordVPN:s ikon i systemfältet, bredvid den här",
+  "setting.analytics": "Appens prestandadata",
+  "setting.analytics.help": "Dela med NordVPN för att förbättra appen",
   "setting.protocol": "Protokoll",
   "protocol.nordlynx": "NordLynx: WireGuard, snabbast",
   "protocol.udp": "OpenVPN över UDP",

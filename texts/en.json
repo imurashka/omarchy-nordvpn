@@ -86,6 +86,8 @@
   "setting.notify.help": "NordVPN alerts on connect and disconnect",
   "setting.tray": "Tray icon",
   "setting.tray.help": "NordVPN's icon in the tray, beside this one",
+  "setting.analytics": "App performance data",
+  "setting.analytics.help": "Share it with NordVPN to improve the app",
   "setting.protocol": "Protocol",
   "protocol.nordlynx": "NordLynx: WireGuard, the fastest",
   "protocol.udp": "OpenVPN over UDP",

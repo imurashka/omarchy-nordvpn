@@ -23,7 +23,8 @@ ScrollBox {
     protection: "󰳈",
     "post-quantum": "󰍁",
     notify: "󰂜",
-    tray: "󱂬"
+    tray: "󱂬",
+    analytics: "\u{F0128}"
   })
 
   function rowAt(index) {

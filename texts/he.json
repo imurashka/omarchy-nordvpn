@@ -84,6 +84,8 @@
   "setting.notify.help": "התראות NordVPN בחיבור ובניתוק",
   "setting.tray": "סמל במגש",
   "setting.tray.help": "הסמל של NordVPN במגש, לצד הסמל הזה",
+  "setting.analytics": "נתוני ביצועים של האפליקציה",
+  "setting.analytics.help": "שיתוף עם NordVPN כדי לשפר את האפליקציה",
   "setting.protocol": "פרוטוקול",
   "protocol.nordlynx": "NordLynx: WireGuard, המהיר ביותר",
   "protocol.udp": "OpenVPN על UDP",

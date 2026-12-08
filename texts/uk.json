@@ -84,6 +84,8 @@
   "setting.notify.help": "Сповіщення NordVPN при з'єднанні й роз'єднанні",
   "setting.tray": "Значок у треї",
   "setting.tray.help": "Значок NordVPN у треї, поруч із цим",
+  "setting.analytics": "Дані про роботу застосунку",
+  "setting.analytics.help": "Ділитися з NordVPN, щоб покращити застосунок",
   "setting.protocol": "Протокол",
   "protocol.nordlynx": "NordLynx: WireGuard, найшвидший",
   "protocol.udp": "OpenVPN через UDP",

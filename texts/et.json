@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN-i teated ühenduse alguses ja lõpus",
   "setting.tray": "Salve ikoon",
   "setting.tray.help": "NordVPN-i ikoon salves, selle kõrval",
+  "setting.analytics": "Rakenduse jõudlusandmed",
+  "setting.analytics.help": "Jaga NordVPN-iga, et rakendust parandada",
   "setting.protocol": "Protokoll",
   "protocol.nordlynx": "NordLynx: WireGuard, kiireim",
   "protocol.udp": "OpenVPN üle UDP",

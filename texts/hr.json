@@ -84,6 +84,8 @@
   "setting.notify.help": "Obavijesti NordVPN-a pri spajanju i odspajanju",
   "setting.tray": "Ikona u traci",
   "setting.tray.help": "Ikona NordVPN-a u programskoj traci, uz ovu",
+  "setting.analytics": "Podaci o radu aplikacije",
+  "setting.analytics.help": "Dijeli ih s NordVPN-om za bolju aplikaciju",
   "setting.protocol": "Protokol",
   "protocol.nordlynx": "NordLynx: WireGuard, najbrži",
   "protocol.udp": "OpenVPN preko UDP-a",

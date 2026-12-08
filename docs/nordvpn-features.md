@@ -54,7 +54,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | NordVPN tray icon | `nordvpn set tray` | Yes | Settings tab |
 | VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper |
 | View current settings | `nordvpn settings` | Partly | Shows the settings the panel can change |
-| Analytics | `nordvpn set analytics` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Analytics | `nordvpn set analytics` | Yes | Settings tab, "App performance data" |
 | Restore default settings | `nordvpn set defaults` | Not yet | [#89](https://github.com/imurashka/omarchy-nordvpn/issues/89) |
 
 ## Network and security

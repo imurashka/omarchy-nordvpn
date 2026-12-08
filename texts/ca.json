@@ -84,6 +84,8 @@
   "setting.notify.help": "Avisos NordVPN en connectar i desconnectar",
   "setting.tray": "Icona a la safata",
   "setting.tray.help": "Icona de NordVPN a la safata, al costat",
+  "setting.analytics": "Dades de rendiment",
+  "setting.analytics.help": "Envia-les a NordVPN per millorar l'app",
   "setting.protocol": "Protocol",
   "protocol.nordlynx": "NordLynx: WireGuard, el més ràpid",
   "protocol.udp": "OpenVPN per UDP",

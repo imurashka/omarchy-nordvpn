@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN įspėjimai prisijungus ir atsijungus",
   "setting.tray": "Piktograma dėkle",
   "setting.tray.help": "NordVPN piktograma dėkle, šalia šios",
+  "setting.analytics": "Programos veikimo duomenys",
+  "setting.analytics.help": "Dalytis su NordVPN, kad programa gerėtų",
   "setting.protocol": "Protokolas",
   "protocol.nordlynx": "NordLynx: WireGuard, greičiausias",
   "protocol.udp": "OpenVPN per UDP",

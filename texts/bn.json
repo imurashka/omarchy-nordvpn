@@ -84,6 +84,8 @@
   "setting.notify.help": "সংযোগ ও বিচ্ছেদে NordVPN-এর বিজ্ঞপ্তি",
   "setting.tray": "ট্রে আইকন",
   "setting.tray.help": "ট্রেতে NordVPN-এর আইকন, এটির পাশে",
+  "setting.analytics": "অ্যাপের পারফরম্যান্স ডেটা",
+  "setting.analytics.help": "অ্যাপ উন্নত করতে NordVPN-এর সাথে শেয়ার করুন",
   "setting.protocol": "প্রোটোকল",
   "protocol.nordlynx": "NordLynx: WireGuard, দ্রুততম",
   "protocol.udp": "UDP-তে OpenVPN",

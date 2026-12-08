@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN-meldingen bij verbinden en verbreken",
   "setting.tray": "Systeemvakpictogram",
   "setting.tray.help": "NordVPN-pictogram in het systeemvak naast dit",
+  "setting.analytics": "Prestatiegegevens van de app",
+  "setting.analytics.help": "Deel ze met NordVPN om de app te verbeteren",
   "setting.protocol": "Protocol",
   "protocol.nordlynx": "NordLynx: WireGuard, de snelste",
   "protocol.udp": "OpenVPN via UDP",

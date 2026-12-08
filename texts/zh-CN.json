@@ -84,6 +84,8 @@
   "setting.notify.help": "连接和断开时的 NordVPN 通知",
   "setting.tray": "托盘图标",
   "setting.tray.help": "NordVPN 在托盘中的图标，位于此图标旁",
+  "setting.analytics": "应用性能数据",
+  "setting.analytics.help": "与 NordVPN 共享以改进应用",
   "setting.protocol": "协议",
   "protocol.nordlynx": "NordLynx：WireGuard，最快",
   "protocol.udp": "基于 UDP 的 OpenVPN",

@@ -116,7 +116,10 @@ function parseSettings(text) {
     protection: isEnabled(kv["Real-time protection"] || kv["Threat Protection Lite"]),
     postQuantum: isEnabled(kv["Post-quantum VPN"]),
     notify: isEnabled(kv["Notify"]),
-    tray: isEnabled(kv["Tray"])
+    tray: isEnabled(kv["Tray"]),
+    analytics: isEnabled(kv["User Consent"]),
+    // "enabled", "disabled", "undefined" (not asked yet), or "" from a client without the line.
+    consent: kv["User Consent"] || ""
   }
 }
 
@@ -183,7 +186,8 @@ var OPTIONS = {
   "protection": "protection",
   "post-quantum": "postQuantum",
   "notify": "notify",
-  "tray": "tray"
+  "tray": "tray",
+  "analytics": "analytics"
 }
 var PROTOCOLS = ["nordlynx", "openvpn_udp", "openvpn_tcp", "nordwhisper"]
 var PAUSES = ["5m", "15m", "30m", "1h"]

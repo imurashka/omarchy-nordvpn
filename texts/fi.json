@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN ilmoittaa, kun yhteys alkaa tai päättyy",
   "setting.tray": "Ilmaisinalueen kuvake",
   "setting.tray.help": "NordVPN-kuvake ilmaisinalueella tämän vieressä",
+  "setting.analytics": "Sovelluksen suorituskykytiedot",
+  "setting.analytics.help": "Jaa NordVPN:lle sovelluksen parantamiseksi",
   "setting.protocol": "Protokolla",
   "protocol.nordlynx": "NordLynx: WireGuard, nopein",
   "protocol.udp": "OpenVPN UDP:n yli",
