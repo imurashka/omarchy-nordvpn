@@ -4,7 +4,7 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `plugin/logic/*.js` modules, the badge parser, and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on `main` |
+| [unit/](unit/) | The `plugin/logic/*.js` modules, the badge parser, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on `main` |
 | [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, which CI runs on every push to `main`, and `tests/integration/run.sh --bar` for the list done by hand |
 
 ## A regression case
@@ -40,7 +40,7 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | SET-26 | auto-connect needs a reboot and the real daemon connecting at startup |
 | BAR-29 | where the panel opens beside a vertical bar is laid out by the real bar's windows on a real monitor |
 
-Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh); `not-installed` is the option `installed: false`.
+Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) (`consent` is signed out with the analytics consent not given, so a `login` asks the question first); `not-installed` is the option `installed: false`. A case plays the browser with `t.fake("browser-continue")`, which prints the Continue link of the last `login` or `register`.
 
 The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs in five connection states. It also checks the pause lengths and the last Settings rows with a long plan description.
 

@@ -64,19 +64,17 @@ test("parses settings as nordvpn 6.1.1 prints them", () => {
 Firewall: enabled
 Firewall Mark: 0xe1f1
 Routing: enabled
-Analytics: disabled
+User Consent: disabled
 Kill Switch: disabled
 Real-time protection: enabled
 Notify: enabled
 Tray: disabled
 Auto-connect: enabled
-IPv6: disabled
 Meshnet: disabled
 DNS: disabled
 LAN Discovery: disabled
-Virtual Location: enabled
 Post-quantum VPN: enabled
-Allowlisted ports:
+ARP Ignore: enabled
 `)
   assert.deepEqual(s, {
     known: true, protocol: "nordlynx", killSwitch: false, protection: true, autoConnect: true,

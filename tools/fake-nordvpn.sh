@@ -2,16 +2,24 @@
 # A stand-in for `nordvpn` that prints what nordvpn-linux 6.1.1 prints and
 # keeps its state between calls, so the sandbox (tools/look-panel.sh,
 # tests/integration/run.sh) can connect, pause and change settings without the
-# real client. The texts and exit codes are those of research #55.
+# real client. The texts, exit codes and where the fake differs are in
+# docs/nordvpn-cli.md.
 #
 #   fake-nordvpn.sh init <preset> [VAR=value...]   start a state
 #   fake-nordvpn.sh <nordvpn arguments...>          what `nordvpn` does
+#   fake-nordvpn.sh browser-continue [--page]      what the browser gives back
+#     after the last `login` or `register`: a new exchange token, printed in
+#     the Continue link (nordvpn://login?...), or with --page in the address
+#     of Nord Account's success page. Not logged as a call, like init.
 #
 # The state lives in $FAKE_NORDVPN_DIR/state, a file of shell variables;
 # every call is added to $FAKE_NORDVPN_DIR/calls, one line each.
 # Presets: connected (Warsaw, Poland #282), double (Double VPN, United
 # Kingdom to Netherlands #10), off, connecting, paused, signed-out,
-# daemon-down, no-access, blocked (off with Kill Switch on).
+# daemon-down, no-access, blocked (off with Kill Switch on), consent (signed
+# out with analytics consent undefined: a fresh install, or the "light
+# logout" after a NordVPN update; the fake has no regions, so it never grants
+# consent by itself as the daemon does in the US, Canada, Japan and Australia).
 # Variables a case may set after the preset:
 #   CONNECT_SECONDS  how long a connect takes (default 0.2 s)
 #   CONNECT_FAIL     the error a connect prints, exit 1
@@ -24,6 +32,14 @@
 #   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
 #   STATUS_HANG      1: `status` hangs
 #   SET_SECONDS      how long a `set` takes (default at once)
+#   CONSENT          enabled, disabled (default) or undefined. Undefined: every
+#                    `login` and `register` first asks the consent question and
+#                    reads one character from stdin. It waits on an open stdin;
+#                    at EOF it loops as the real client does, but stops after
+#                    2000 lines with exit 124 (the real loop never ends)
+#   VALID_TOKENS     the access tokens `login --token` takes, space separated
+#   LOGIN_BY         browser (default) or token: how the user signed in, for
+#                    what `logout` prints
 
 # A SIGINT before a connect starts cancels nothing and changes nothing.
 trap 'exit 0' INT
@@ -35,6 +51,8 @@ defaults() {
   LAST_SERVER="" LAST_HOST="" LAST_COUNTRY="" LAST_CITY="" LAST_GROUP="" CONNECTED_AT=0
   PROTOCOL=nordlynx KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=disabled NOTIFY=disabled TRAY=disabled
   LOGIN=yes PROBLEM="" SUBSCRIPTION="Active until Aug 14, 2027"
+  CONSENT=disabled LOGIN_BY=browser ATTEMPT="" ATTEMPT_ACTION="" EXCHANGE_TOKENS=""
+  VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS=""
 }
 
@@ -43,6 +61,7 @@ save() {
   {
     for v in STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT \
       PROTOCOL KILLSWITCH AUTOCONNECT LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM SUBSCRIPTION \
+      CONSENT LOGIN_BY ATTEMPT ATTEMPT_ACTION EXCHANGE_TOKENS VALID_TOKENS \
       CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS; do
       printf '%s=%q\n' "$v" "${!v}"
     done
@@ -154,8 +173,8 @@ protocol_name() {
 set_switch() {
   local var=$1 label=$2 value=$3 want
   case ${value,,} in
-    on|enabled|true|1) want=enabled ;;
-    off|disabled|false|0) want=disabled ;;
+    on|enabled|enable|true|1) want=enabled ;;
+    off|disabled|disable|false|0) want=disabled ;;
     *) echo "Invalid value."; exit 1 ;;
   esac
   if [[ ${!var} == "$want" ]]; then
@@ -170,6 +189,109 @@ set_switch() {
   save
   echo "$label has been successfully set to '$want'."
 }
+
+# The consent question `login` and `register` ask first while consent is
+# undefined. The answer is the first character of stdin.
+ask_consent() {
+  [[ $CONSENT == undefined ]] || return 0
+  cat <<'TEXT'
+We value your privacy.
+
+That's why we want to be transparent about what data you agree to give us. We only collect the bare minimum of information required to offer a smooth and stable VPN experience.
+
+By pressing "y" (yes), you allow us to collect and use limited app performance data. This helps us keep our features relevant to your needs and fix issues faster, as explained in our Privacy Policy.
+https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=settings_account-privacy_policy&nm=app&ns=nordvpn-linux-cli&nc=settings-privacy_policy
+
+Press "n" (no) to send only the essential data our app needs to work.
+
+Your browsing activities remain private, regardless of your choice.
+
+TEXT
+  local tries answer want
+  for ((tries = 0; tries < 2000; tries++)); do
+    printf 'Do you allow us to collect and use limited app performance data? (y/n)'
+    answer=""
+    read -r -n1 answer
+    case $answer in
+      y|Y) want=enabled ;;
+      n|N) want=disabled ;;
+      *) echo "Invalid response. Please answer with yes/no."; continue ;;
+    esac
+    # The state may have changed while the question waited.
+    load
+    CONSENT=$want
+    save
+    echo "Analytics has been successfully set to '$CONSENT'."
+    return 0
+  done
+  exit 124
+}
+
+welcome() {
+  echo "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'."
+  echo
+  echo "NOTE: By default, all users who are members of the 'nordvpn' group have permission to control the NordVPN application."
+  echo "To limit access exclusively to the root user, remove all users from the 'nordvpn' group."
+}
+
+# `login --callback <link>`: an exchange token from browser-continue signs in
+# once.
+login_callback() {
+  local link=$1 token=""
+  [[ -z $link ]] && { echo "Expected a url."; exit 1; }
+  [[ $link != nordvpn://* ]] && { echo "Expected a url with nordvpn scheme."; exit 1; }
+  [[ $link =~ [?\&]exchange_token=([^&]*) ]] && token=${BASH_REMATCH[1]}
+  if [[ -z $token ]]; then
+    echo "The exchange token is missing. Please try logging in again. If the issue persists, contact our customer support."
+    exit 1
+  fi
+  if [[ " $EXCHANGE_TOKENS " != *" $token "* ]]; then
+    echo "[Code 905159] Invalid exchange token: Bad Request."
+    exit 1
+  fi
+  EXCHANGE_TOKENS=" $EXCHANGE_TOKENS "
+  EXCHANGE_TOKENS=${EXCHANGE_TOKENS/ $token / }
+  LOGIN=yes LOGIN_BY=browser
+  save
+  welcome
+}
+
+# `login --token <token>`: spaces around the token are trimmed.
+login_token() {
+  if [[ -z $1 ]]; then
+    echo "We couldn't prompt for a login token, because the command is not running in a terminal. For non-interactive mode, provide the token as an argument using the 'nordvpn login --token <TOKEN>' command."
+    exit 1
+  fi
+  local token=$1
+  token=${token#"${token%%[![:space:]]*}"}
+  token=${token%"${token##*[![:space:]]}"}
+  [[ -z $token ]] && { echo "Token parameter value is missing."; exit 1; }
+  if [[ $token == *[[:space:]]* || " $VALID_TOKENS " != *" $token "* ]]; then
+    echo "We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support."
+    exit 1
+  fi
+  LOGIN=yes LOGIN_BY=token
+  save
+  welcome
+}
+
+if [[ $1 == browser-continue ]]; then
+  load
+  if [[ -z $ATTEMPT ]]; then
+    echo "fake-nordvpn: no login or register ran, so there is no attempt to continue" >&2
+    exit 1
+  fi
+  token=$(</proc/sys/kernel/random/uuid)
+  token=${token//-/}
+  EXCHANGE_TOKENS="$EXCHANGE_TOKENS $token"
+  save
+  if [[ $2 == --page ]]; then
+    echo "https://nordaccount.com/product/nordvpn/login/success?exchange_token=$token&redirect_upon_open=1&return=1"
+  else
+    echo "nordvpn://login?action=$ATTEMPT_ACTION&exchange_token=$token&status=done"
+  fi
+  exit 0
+fi
 
 if [[ $1 == init ]]; then
   mkdir -p "$dir"
@@ -191,6 +313,7 @@ if [[ $1 == init ]]; then
     connecting) STATUS=connecting ;;
     paused) STATUS=paused PAUSE_END=$(($(date +%s) + 272)) LAST_SERVER="Poland #282" LAST_HOST=pl282.nordvpn.com LAST_COUNTRY=Poland LAST_CITY=Warsaw ;;
     signed-out) LOGIN=no ;;
+    consent) LOGIN=no CONSENT=undefined ;;
     daemon-down) PROBLEM=daemon ;;
     no-access) PROBLEM=access ;;
     blocked) KILLSWITCH=enabled ;;
@@ -272,6 +395,11 @@ case "$1" in
       protection|threatprotectionlite|tplite) set_switch PROTECTION "Real-time protection" "$3" ;;
       notify) set_switch NOTIFY "Notifications" "$3" ;;
       tray) set_switch TRAY "Tray" "$3" ;;
+      analytics)
+        case ${3,,} in
+          on|enabled|enable|true|1|off|disabled|disable|false|0) set_switch CONSENT "Analytics" "$3" ;;
+          *) echo "The command you entered is not valid. Run 'nordvpn set analytics --help' to view available options."; exit 1 ;;
+        esac ;;
       post-quantum|pq)
         if [[ $PROTOCOL != nordlynx ]]; then
           echo "Post-quantum encryption is not compatible with $(protocol_name). Switch to NordLynx to use this encryption."
@@ -305,19 +433,17 @@ case "$1" in
     echo "Firewall: enabled"
     echo "Firewall Mark: 0xe1f1"
     echo "Routing: enabled"
-    echo "Analytics: disabled"
+    echo "User Consent: $CONSENT"
     echo "Kill Switch: $KILLSWITCH"
     echo "Real-time protection: $PROTECTION"
     echo "Notify: $NOTIFY"
     echo "Tray: $TRAY"
     echo "Auto-connect: $AUTOCONNECT"
-    echo "IPv6: disabled"
     echo "Meshnet: disabled"
     echo "DNS: disabled"
     echo "LAN Discovery: $LAN"
-    echo "Virtual Location: enabled"
     [[ $PROTOCOL == nordlynx ]] && echo "Post-quantum VPN: $PQ"
-    echo "Allowlisted ports:" ;;
+    echo "ARP Ignore: enabled" ;;
   groups)
     [[ -n $GROUPS_FAIL ]] && { echo "Something went wrong."; exit 1; }
     [[ -n $GROUP_LIST ]] && { printf "%s\n" $GROUP_LIST; exit 0; }
@@ -334,19 +460,37 @@ case "$1" in
     [[ -n $SUBSCRIPTION ]] && echo "Subscription: $SUBSCRIPTION"
     echo "Dedicated IP: Inactive"
     echo "Dedicated Server: Inactive"
-    echo "Multi-factor authentication (MFA): disabled" ;;
+    echo "Multi-factor authentication (MFA): Turned on"
+    echo
+    echo "Terms of Service - https://my.nordaccount.com/legal/terms-of-service/?utm_medium=app&utm_source=nordvpn-linux-cli"
+    echo "Auto-renewal terms - https://my.nordaccount.com/legal/terms-of-service/subscription/?utm_medium=app&utm_source=nordvpn-linux-cli"
+    echo "Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli" ;;
   countries)
     [[ -n $COUNTRIES_FAIL ]] && { echo "Something went wrong."; exit 1; }
     printf '%s\n' Germany Lao_Peoples_Democratic_Republic Netherlands Poland Sweden United_Kingdom United_States ;;
   logout)
-    LOGIN=no STATUS=disconnected
+    if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
+    LOGIN=no STATUS=disconnected PAUSE_END=0
     forget
     save
-    echo "You're logged out." ;;
-  login)
-    LOGIN=yes
+    if [[ $LOGIN_BY == token ]]; then
+      echo "You are logged out. Your access token is still valid and can be used to log in again."
+      echo "To revoke it: log in with the same token, then run \`nordvpn logout --revoke-token\`"
+      echo "Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
+    else
+      echo "You're logged out."
+    fi ;;
+  login|register)
+    # Consent comes before every other check, then the sign-in.
+    ask_consent
+    if [[ $LOGIN == yes ]]; then echo "You're already logged in."; exit 1; fi
+    if [[ $1 == login && $2 == --callback ]]; then login_callback "$3"; exit 0; fi
+    if [[ $1 == login && $2 == --token ]]; then login_token "$3"; exit 0; fi
+    ATTEMPT=$(</proc/sys/kernel/random/uuid)
+    ATTEMPT_ACTION=login
+    [[ $1 == register ]] && ATTEMPT_ACTION=signup
     save
-    echo "Welcome to NordVPN!" ;;
+    echo "Continue in the browser: https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=$ATTEMPT" ;;
   *)
     echo "fake-nordvpn: 'nordvpn $*' is not faked."
     exit 1 ;;
