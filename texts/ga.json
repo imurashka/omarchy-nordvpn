@@ -84,6 +84,8 @@
   "setting.notify.help": "Foláirimh NordVPN ar nascadh is ar dhínascadh",
   "setting.tray": "Íocón tráidire",
   "setting.tray.help": "Íocón NordVPN sa tráidire, taobh leis seo",
+  "setting.analytics": "Sonraí feidhmíochta",
+  "setting.analytics.help": "Roinn iad le NordVPN chun an aip a fheabhsú",
   "setting.protocol": "Prótacal",
   "protocol.nordlynx": "NordLynx: WireGuard, an ceann is tapúla",
   "protocol.udp": "OpenVPN thar UDP",

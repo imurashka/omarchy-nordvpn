@@ -84,6 +84,8 @@
   "setting.notify.help": "Thông báo NordVPN khi kết nối hoặc ngắt",
   "setting.tray": "Biểu tượng khay",
   "setting.tray.help": "Biểu tượng NordVPN trong khay, ở cạnh",
+  "setting.analytics": "Dữ liệu hiệu suất ứng dụng",
+  "setting.analytics.help": "Chia sẻ với NordVPN để cải thiện ứng dụng",
   "setting.protocol": "Giao thức",
   "protocol.nordlynx": "NordLynx: WireGuard, nhanh nhất",
   "protocol.udp": "OpenVPN qua UDP",

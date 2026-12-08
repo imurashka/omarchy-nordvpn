@@ -84,6 +84,8 @@
   "setting.notify.help": "Abiso ng NordVPN sa pagkonekta o pagdiskonekta",
   "setting.tray": "Icon sa tray",
   "setting.tray.help": "Ang icon ng NordVPN sa tray, katabi nito",
+  "setting.analytics": "Data ng performance ng app",
+  "setting.analytics.help": "Ibahagi sa NordVPN para gumanda ang app",
   "setting.protocol": "Protocol",
   "protocol.nordlynx": "NordLynx: WireGuard, ang pinakamabilis",
   "protocol.udp": "OpenVPN sa UDP",

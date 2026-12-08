@@ -79,7 +79,7 @@ ARP Ignore: enabled
   assert.deepEqual(s, {
     known: true, protocol: "nordlynx", killSwitch: false, protection: true, autoConnect: true,
     autoConnectCountry: "", autoConnectCity: "", autoConnectGroup: "", lanDiscovery: false,
-    postQuantum: true, notify: true, tray: false
+    postQuantum: true, notify: true, tray: false, analytics: false, consent: "disabled"
   })
   assert.equal(Cli.optionOn(s, "protection"), true)
   assert.equal(Cli.optionOn(s, "killswitch"), false)
@@ -88,6 +88,18 @@ ARP Ignore: enabled
   assert.equal(Cli.protocolValue("OpenVPN UDP"), "openvpn_udp")
   assert.equal(Cli.protocolValue("NordWhisper"), "nordwhisper")
   assert.equal(Cli.parseSettings("We couldn't reach System Daemon.\n").known, false)
+})
+
+test("settings: the consent line gives the Analytics switch and the raw consent", () => {
+  for (const [line, analytics, consent] of [
+    ["User Consent: enabled", true, "enabled"],
+    ["User Consent: disabled", false, "disabled"],
+    ["User Consent: undefined", false, "undefined"],
+    ["", false, ""]
+  ]) {
+    const s = Cli.parseSettings(`Protocol: NordLynx\n${line}\n`)
+    assert.deepEqual([s.analytics, s.consent, Cli.optionOn(s, "analytics")], [analytics, consent, analytics], line)
+  }
 })
 
 test("settings keep older protection and auto-connect target lines", () => {
@@ -144,6 +156,8 @@ test("polls every second while open, faster while busy, else as set", () => {
 test("only known values reach `nordvpn set` and `pause`", () => {
   assert.deepEqual(Cli.optionArgs("killswitch", true), ["set", "killswitch", "on"])
   assert.deepEqual(Cli.optionArgs("tray", false), ["set", "tray", "off"])
+  assert.deepEqual(Cli.optionArgs("analytics", true), ["set", "analytics", "on"])
+  assert.deepEqual(Cli.optionArgs("analytics", false), ["set", "analytics", "off"])
   assert.equal(Cli.optionArgs("firewall", true), null)
   assert.equal(Cli.optionArgs("constructor", true), null)
   assert.deepEqual(Cli.protocolArgs("nordwhisper"), ["set", "protocol", "nordwhisper"])

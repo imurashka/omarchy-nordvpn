@@ -84,6 +84,8 @@
   "setting.notify.help": "جڑنے اور منقطع ہونے پر NordVPN کی اطلاعات",
   "setting.tray": "ٹرے آئیکن",
   "setting.tray.help": "ٹرے میں NordVPN کا آئیکن، اس کے ساتھ",
+  "setting.analytics": "ایپ کی کارکردگی کا ڈیٹا",
+  "setting.analytics.help": "ایپ بہتر بنانے کے لیے NordVPN سے شیئر کریں",
   "setting.protocol": "پروٹوکول",
   "protocol.nordlynx": "NordLynx: WireGuard، تیز ترین",
   "protocol.udp": "UDP پر OpenVPN",

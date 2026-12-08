@@ -84,6 +84,8 @@
   "setting.notify.help": "แจ้งเตือนจาก NordVPN เมื่อเชื่อมต่อหรือตัดการเชื่อมต่อ",
   "setting.tray": "ไอคอนถาด",
   "setting.tray.help": "ไอคอน NordVPN ในถาด ข้างไอคอนนี้",
+  "setting.analytics": "ข้อมูลประสิทธิภาพแอป",
+  "setting.analytics.help": "แชร์กับ NordVPN เพื่อปรับปรุงแอป",
   "setting.protocol": "โปรโตคอล",
   "protocol.nordlynx": "NordLynx: WireGuard เร็วที่สุด",
   "protocol.udp": "OpenVPN ผ่าน UDP",

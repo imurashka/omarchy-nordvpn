@@ -84,6 +84,8 @@
   "setting.notify.help": "Ulanish va uzilishda NordVPN bildirishnomalari",
   "setting.tray": "Trey belgisi",
   "setting.tray.help": "Treyda, shu belgi yonida NordVPN belgisi",
+  "setting.analytics": "Ilova ishlashi maʼlumotlari",
+  "setting.analytics.help": "Ilovani yaxshilash uchun NordVPN'ga yuborish",
   "setting.protocol": "Protokol",
   "protocol.nordlynx": "NordLynx: WireGuard, eng tezi",
   "protocol.udp": "UDP orqali OpenVPN",

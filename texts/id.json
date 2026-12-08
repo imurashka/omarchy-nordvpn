@@ -84,6 +84,8 @@
   "setting.notify.help": "Notifikasi NordVPN saat tersambung atau putus",
   "setting.tray": "Ikon baki",
   "setting.tray.help": "Ikon NordVPN di baki, di samping ikon ini",
+  "setting.analytics": "Data performa aplikasi",
+  "setting.analytics.help": "Bagikan ke NordVPN untuk memperbaiki aplikasi",
   "setting.protocol": "Protokol",
   "protocol.nordlynx": "NordLynx: WireGuard, tercepat",
   "protocol.udp": "OpenVPN melalui UDP",

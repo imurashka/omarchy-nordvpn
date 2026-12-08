@@ -84,6 +84,8 @@
   "setting.notify.help": "連線與中斷時的 NordVPN 通知",
   "setting.tray": "系統匣圖示",
   "setting.tray.help": "系統匣中的 NordVPN 圖示，位於此圖示旁",
+  "setting.analytics": "應用程式效能資料",
+  "setting.analytics.help": "與 NordVPN 分享以改善應用程式",
   "setting.protocol": "通訊協定",
   "protocol.nordlynx": "NordLynx：WireGuard，最快",
   "protocol.udp": "OpenVPN over UDP",

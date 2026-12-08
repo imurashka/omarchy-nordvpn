@@ -528,27 +528,27 @@ var cases = [
     t.check(t.until(function() { return t.vpn.vpnSettings.killSwitch }, 3000), "switch did not follow")
   } },
   { id: "KEY-115", state: "connected", title: "h, l walk the protocols from the one in use", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 6 }); t.key(Qt.Key_J)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(Qt.Key_J)
     var a = t.panel.protocolIndex
     t.clearCalls(); t.key(Qt.Key_L); var b = t.panel.protocolIndex; t.key(Qt.Key_H)
     t.eq([a, b, t.panel.protocolIndex], [0, 1, 0], "protocol cursor")
     t.check(C.notCalled(t, "nordvpn set"), "ran")
   } },
   { id: "KEY-116", state: "connected", title: "Enter on TCP sets it", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 6 }); t.key(Qt.Key_J); t.key(Qt.Key_L); t.key(Qt.Key_L)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(Qt.Key_J); t.key(Qt.Key_L); t.key(Qt.Key_L)
     t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
   } },
   { id: "KEY-117", state: "connected", title: "The protocol cursor starts on the one in use again", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 6 }); t.key(Qt.Key_J); t.key(Qt.Key_L); t.key(Qt.Key_K); t.key(Qt.Key_J)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(Qt.Key_J); t.key(Qt.Key_L); t.key(Qt.Key_K); t.key(Qt.Key_J)
     t.eq(t.panel.protocolIndex, 0, "protocol cursor")
   } },
   { id: "KEY-118", state: "connected", title: "Enter on Account opens the sign-out dialog", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     t.check(t.panel.confirmingSignOut, "no dialog")
   } },
   { id: "KEY-119", state: "connected", title: "j on Account stays", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(Qt.Key_J)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(Qt.Key_J)
     t.eq(cur(t), "content:account", "cursor")
   } },
   { id: "KEY-120", state: "connected", title: "f, x, Delete on Settings do nothing", run: function(t) {
@@ -586,28 +586,43 @@ var cases = [
     toView(t, "settings"); t.wait(100); t.key(Qt.Key_Slash); t.wait(100); t.type("ger")
     t.eq(t.panel.query, "ger", "query")
   } },
+  { id: "KEY-127", state: "daemon-down", title: "Setup and signed-out screens: c, d, 1-4 do nothing; r reads again", run: function(t) {
+    var bad = []
+    ;["daemon-down", "no-access", "signed-out"].forEach(function(s) {
+      t.start(s, {})
+      t.wait(200); t.clearCalls()
+      var view = t.panel.view
+      ;[Qt.Key_C, Qt.Key_D, Qt.Key_1, Qt.Key_2, Qt.Key_3, Qt.Key_4].forEach(function(k) { t.key(k) })
+      t.wait(400)
+      var ran = t.calls().filter(function(c) { return /^nordvpn (connect|disconnect)/.test(c) })
+      if (ran.length > 0 || t.panel.view !== view) bad.push(s + ": " + ran.concat([t.panel.view]).join(", "))
+      t.key(Qt.Key_R)
+      if (!C.called(t, "nordvpn settings") || !C.called(t, "nordvpn account")) bad.push(s + ": r read nothing")
+    })
+    t.eq(bad, [], "screens")
+  } },
 
   // The sign-out dialog
   { id: "KEY-130", state: "connected", title: "The dialog: question, two buttons, keys held", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     t.check(t.shows("Sign out of NordVPN on this computer?") && t.shows("Cancel") && t.shows("Sign out"), "texts")
     t.key(Qt.Key_J); t.key(Qt.Key_1)
     t.eq([t.panel.view, cur(t)], ["settings", "content:account"], "the panel took a key")
   } },
   { id: "KEY-131", state: "connected", title: "Esc closes the dialog only", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter); t.clearCalls(); t.key(K.esc)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.esc)
     t.check(!t.panel.confirmingSignOut && t.panel.opened, "dialog or panel")
     t.check(C.notCalled(t, "terminal"), "ran")
   } },
   { id: "KEY-132", state: "connected", title: "Arrow to Cancel, Enter: nothing runs", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
     if (dialog.selectedIndex !== 0) t.key(K.left)
     t.clearCalls(); t.key(K.enter)
     t.check(!t.panel.confirmingSignOut && C.notCalled(t, "terminal"), "signed out or still open")
   } },
   { id: "KEY-133", state: "connected", title: "Sign out, Enter: nordvpn logout in a terminal, then the sign-in card", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
     t.key(K.right)
     t.eq(dialog.selectedIndex, 1, "Sign out not selected")
@@ -619,12 +634,12 @@ var cases = [
     t.check(t.until(function() { return t.card("Sign in to NordVPN") !== null }, 3500), "no sign-in card: " + JSON.stringify(t.texts().slice(0, 8)))
   } },
   { id: "KEY-134", state: "connected", title: "The dialog does not survive the panel", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
     t.check(!t.panel.confirmingSignOut, "dialog")
   } },
   { id: "KEY-135", state: "connected", title: "Enter at once on the dialog cancels", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 8 }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
     t.check(C.notCalled(t, "terminal"), "signed out")
   } },
 

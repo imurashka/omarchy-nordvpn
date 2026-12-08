@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN-jelzés a kapcsolat elején és végén",
   "setting.tray": "Tálcaikon",
   "setting.tray.help": "A NordVPN ikonja a tálcán, emellett",
+  "setting.analytics": "Alkalmazás-teljesítményadatok",
+  "setting.analytics.help": "Megosztás a NordVPN-nel az app javításáért",
   "setting.protocol": "Protokoll",
   "protocol.nordlynx": "NordLynx: WireGuard, a leggyorsabb",
   "protocol.udp": "OpenVPN UDP-n",

@@ -603,6 +603,8 @@ Panel {
       onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
+        // Setup and sign-in screens: only r; c there would run connect.
+        if (!root.ready && t !== "r" && t !== "R") return
         if (t === "/") root.focusSearch()
         else if (t === "f" || t === "F") root.favoriteCursor()
         else if (t === "1") root.setView("favorites")

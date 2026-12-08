@@ -84,6 +84,8 @@
   "setting.notify.help": "සම්බන්ධ හෝ විසන්ධි වූ විට NordVPN දැනුම්දීම්",
   "setting.tray": "තැටි අයිකනය",
   "setting.tray.help": "තැටියේ NordVPN අයිකනය, මෙය අසලින්",
+  "setting.analytics": "යෙදුම් කාර්ය සාධන දත්ත",
+  "setting.analytics.help": "යෙදුම දියුණු කිරීමට NordVPN සමඟ බෙදාගන්න",
   "setting.protocol": "ප්‍රොටෝකෝලය",
   "protocol.nordlynx": "NordLynx: WireGuard, වේගවත්ම",
   "protocol.udp": "UDP හරහා OpenVPN",

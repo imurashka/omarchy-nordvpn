@@ -84,6 +84,8 @@
   "setting.notify.help": "تنبيهات NordVPN عند الاتصال وقطعه",
   "setting.tray": "أيقونة في الدرج",
   "setting.tray.help": "أيقونة NordVPN في الدرج، بجانب هذه",
+  "setting.analytics": "بيانات أداء التطبيق",
+  "setting.analytics.help": "شاركها مع NordVPN لتحسين التطبيق",
   "setting.protocol": "البروتوكول",
   "protocol.nordlynx": "NordLynx: WireGuard، الأسرع",
   "protocol.udp": "OpenVPN عبر UDP",

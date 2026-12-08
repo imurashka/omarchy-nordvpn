@@ -84,6 +84,8 @@
   "setting.notify.help": "Tilkynningar NordVPN við tengingu og aftengingu",
   "setting.tray": "Bakkatákn",
   "setting.tray.help": "Tákn NordVPN í bakkanum, við hlið þessa",
+  "setting.analytics": "Afkastagögn forritsins",
+  "setting.analytics.help": "Deila með NordVPN til að bæta forritið",
   "setting.protocol": "Samskiptaregla",
   "protocol.nordlynx": "NordLynx: WireGuard, hraðast",
   "protocol.udp": "OpenVPN yfir UDP",

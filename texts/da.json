@@ -84,6 +84,8 @@
   "setting.notify.help": "NordVPN-beskeder ved til- og frakobling",
   "setting.tray": "Bakkeikon",
   "setting.tray.help": "NordVPN's ikon i bakken, ved siden af dette",
+  "setting.analytics": "Appens ydelsesdata",
+  "setting.analytics.help": "Del dem med NordVPN for at forbedre appen",
   "setting.protocol": "Protokol",
   "protocol.nordlynx": "NordLynx: WireGuard, den hurtigste",
   "protocol.udp": "OpenVPN over UDP",
