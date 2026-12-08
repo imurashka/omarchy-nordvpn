@@ -221,6 +221,13 @@ function setupHelp(vpn, tr) {
   return ""
 }
 
+// An error of the consent step or the sign-in (Service.lastError): a key
+// of this panel's texts ("signin.timeout") in the user's language, else
+// the client's own words as they are.
+function errorText(error, tr) {
+  return /^(consent|signin)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
+}
+
 function keyHints(view, tr) {
   var text = tr.t("keys." + view)
   // Keep the catalog's right-to-left mark outside the pairs, so it

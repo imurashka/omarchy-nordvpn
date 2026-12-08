@@ -14,7 +14,8 @@
 #   --language  an Omarchy language code (ar, de, pt-BR...) for this render
 #               only; the default is the language the shell uses now
 #   --set       gives a property of the panel a value once it is open, as
-#               JSON or else a string: --set view=settings
+#               JSON or else a string: --set view=settings; a dotted name
+#               reaches into the panel: --set vpn.lastError="Some error"
 #   --settings  the widget's entry in shell.json, for the favorites and
 #               recent places: '{"favorites":["c:PL"],"recent":["c:DE"]}'
 #   --release   the version of the plugin's latest GitHub release, for the

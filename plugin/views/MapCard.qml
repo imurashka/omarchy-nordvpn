@@ -9,6 +9,8 @@ Rectangle {
   id: mapCard
   required property var panel
   implicitHeight: body.implicitHeight + 2 * panel.metrics.group
+  // What the buttons add to the card, also while they are hidden.
+  readonly property real actionsHeight: actions.implicitHeight + panel.metrics.group
   radius: Style.cornerRadius
   color: Style.normalFillFor(panel.foreground, panel.accent)
 
@@ -30,6 +32,6 @@ Rectangle {
       mode: Geo.mapMode(panel.vpn)
       live: panel.opened
     }
-    MainAction { panel: mapCard.panel; Layout.fillWidth: true; visible: panel.ready }
+    MainAction { panel: mapCard.panel; id: actions; Layout.fillWidth: true; visible: panel.ready }
   }
 }

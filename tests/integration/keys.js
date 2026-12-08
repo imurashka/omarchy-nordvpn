@@ -586,9 +586,9 @@ var cases = [
     toView(t, "settings"); t.wait(100); t.key(Qt.Key_Slash); t.wait(100); t.type("ger")
     t.eq(t.panel.query, "ger", "query")
   } },
-  { id: "KEY-127", state: "daemon-down", title: "Setup and signed-out screens: c, d, 1-4 do nothing; r reads again", run: function(t) {
+  { id: "KEY-127", state: "daemon-down", title: "Setup, consent and signed-out screens: c, d, 1-4 do nothing; r reads again", run: function(t) {
     var bad = []
-    ;["daemon-down", "no-access", "signed-out"].forEach(function(s) {
+    ;["daemon-down", "no-access", "signed-out", "consent"].forEach(function(s) {
       t.start(s, {})
       t.wait(200); t.clearCalls()
       var view = t.panel.view
