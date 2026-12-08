@@ -7,27 +7,24 @@ import "../logic/Cursor.js" as Cursor
 
 // Signed out with NordVPN's analytics consent not given (a fresh install, or
 // signed out by a NordVPN update): NordVPN's question, asked here before
-// any sign-in, so the client never asks it in a hidden process. The panel
-// keeps the height of the normal one (minimumHeight); the buttons sit at
-// the bottom. Don't allow comes first and has the cursor at the start, so
-// an Enter out of habit never opts in; neither button is filled. The two
-// paragraphs are Nord's own split from its app's Customize view, which this
-// step leaves out: its only control is the same on and off.
+// any sign-in, so the client never asks it in a hidden process. The step is
+// as tall as its text, like the sign-in screen. Don't allow comes first and
+// has the cursor at the start, so an Enter out of habit never opts in;
+// neither button is filled. The rows are Nord's own texts: the browsing line
+// of its consent question, and the split of its app's Customize view, which
+// this step leaves out: its only control is the same on and off.
 //
 //   Do you allow NordVPN to collect and use ... data?
 //   [glyph] Browsing activity      private whatever the answer
 //   [glyph] Essential data         always sent ...
 //   [glyph] App performance data   what it is for ...
-//   [glyph] Your answer            can be changed in Settings
-//
 //   Privacy Policy
 //   the error of the last answer, if any
 //   [ Don't allow ] [ Allow ]
 Rectangle {
   id: consent
   required property var panel
-  property real minimumHeight: 0
-  implicitHeight: Math.max(minimumHeight, body.implicitHeight + 2 * panel.metrics.group)
+  implicitHeight: body.implicitHeight + 2 * panel.metrics.group
   radius: Style.cornerRadius
   color: Style.normalFillFor(panel.foreground, panel.accent)
 
@@ -53,12 +50,8 @@ Rectangle {
     Paragraph { glyph: "\u{F0209}"; heading: panel.strings.t("consent.privateTitle"); detail: panel.strings.t("consent.private") }
     Paragraph { glyph: "\u{F033E}"; heading: panel.strings.t("consent.essentialTitle"); detail: panel.strings.t("consent.essential") }
     Paragraph { glyph: "\u{F0128}"; heading: panel.strings.t("setting.analytics"); detail: panel.strings.t("consent.performance") }
-    Paragraph { glyph: "\u{F0493}"; heading: panel.strings.t("consent.laterTitle"); detail: panel.strings.t("consent.later") }
 
-    // The link and the buttons at the bottom, where the key hints sit on the
-    // normal panel; Up from the buttons goes to the link.
-    Item { Layout.fillHeight: true }
-
+    // Up from the buttons goes to the link.
     Button {
       objectName: "consentPolicy"
       Layout.alignment: Qt.AlignLeft
