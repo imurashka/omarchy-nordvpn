@@ -115,13 +115,14 @@ Panel {
   readonly property var areas: Cursor.areas(vpn, searching)
   // The screen on show: setup, consent, signin, or main (the normal panel).
   readonly property string screen: areas.length > 0 ? areas[0] : "main"
-  // The sign-in screen's items, top to bottom (Cursor.js): the browser
-  // card, Turn off Kill Switch while it is on, the paste field, Get an
-  // access token. When Kill Switch changes, the cursor
-  // goes back to the card; every settings read makes a new list, and that
-  // must not move it.
+  // The sign-in screen's items, top to bottom (Cursor.js): Turn off Kill
+  // Switch while it is on, else the browser card (Kill Switch leaves the
+  // browser no internet, so the card is off then), the paste field, Get an
+  // access token. When Kill Switch changes, the cursor goes back to the
+  // first item; every settings read makes a new list, and that must not
+  // move it.
   readonly property bool signinKillSwitch: vpn.vpnSettings.killSwitch
-  readonly property var signinItems: ["login"].concat(signinKillSwitch ? ["killSwitchOff"] : [], ["paste", "tokens"])
+  readonly property var signinItems: [signinKillSwitch ? "killSwitchOff" : "login", "paste", "tokens"]
   onSigninKillSwitchChanged: signinIndex = 0
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
@@ -292,7 +293,8 @@ Panel {
   function cursorPage() {
     return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), main: mainActions, list: listView,
       rows: rows, groups: groupRows, settingIds: settingIds,
-      protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol), signin: signinItems }
+      protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol), signin: signinItems,
+      pasteText: !!pasteField && pasteField.text !== "" }
   }
 
   // Takes a cursor from Cursor.js, then scrolls to it.
@@ -323,7 +325,7 @@ Panel {
     if (!a) return
     if (a.action === "setup") vpn.setup()
     else if (a.action === "login") vpn.signInBrowser()
-    else if (a.action === "killSwitchOff") vpn.setOption("killswitch", false)
+    else if (a.action === "killSwitchOff") vpn.killSwitchOffForSignIn()
     else if (a.action === "paste") submitPaste()
     else if (a.action === "tokens") openTokens()
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
@@ -643,7 +645,9 @@ Panel {
         anchors.fill: parent
         z: 20
         opened: root.confirmingSignOut
-        message: root.strings.t("account.signOutConfirm")
+        // Kill Switch stays on after the sign-out, and signed out the VPN
+        // cannot come up: the computer is offline until the next sign-in.
+        message: root.strings.t(vpn.vpnSettings.killSwitch ? "account.signOutConfirmKillSwitch" : "account.signOutConfirm")
         confirmText: root.strings.t("account.signOut")
         foreground: root.foreground
         fontFamily: root.fontFamily

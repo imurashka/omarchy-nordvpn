@@ -12,9 +12,10 @@ import "../logic/Labels.js" as Labels
 // nordvpn:// handler of NordVPN to sign the client in. The items, top to
 // bottom, are `panel.signinItems` (what Enter does on each).
 //
-//   [glyph] Sign in to NordVPN        the browser card
 //   Kill Switch is on, so ...         only with Kill Switch on
 //   Turn off Kill Switch
+//   Kill Switch turns back on ...     after the panel turned it off
+//   [glyph] Sign in to NordVPN        the browser card, off with Kill Switch on
 //   [●●●●●●●●●●●●] [Sign in]          an access token
 //   not a token, or "Signing in…"
 //   the error of the last try, if any
@@ -33,23 +34,13 @@ ColumnLayout {
   function hasCursor(id) { return hot && panel.signinItems[panel.signinIndex] === id }
   function point(id) { panel.pointAt("signin", { signinIndex: panel.signinItems.indexOf(id) }) }
 
-  Card {
-    panel: signin.panel
-    Layout.fillWidth: true
-    glyph: "\u{F0009}"
-    title: panel.strings.t("signin.title")
-    description: panel.strings.t(panel.vpn.waitingForBrowser ? "signin.waiting" : "signin.help")
-    pulsing: panel.vpn.waitingForBrowser
-    hasCursor: signin.hasCursor("login")
-    onHovered: signin.point("login")
-    onClicked: panel.vpn.signInBrowser()
-  }
-
   // Kill Switch blocks the browser while the VPN is down, and signed out
-  // the VPN cannot come up; the panel has no Settings tab here.
+  // the VPN cannot come up; the panel has no Settings tab here. The token
+  // still works: the daemon's own calls to Nord pass Kill Switch
+  // (docs/nordvpn-cli.md). Turned off here, it comes back on after the
+  // sign-in (Service.killSwitchBack).
   PlainText {
     Layout.fillWidth: true
-    Layout.topMargin: panel.metrics.row
     visible: panel.vpn.vpnSettings.killSwitch
     text: panel.strings.t("signin.killSwitch")
     color: panel.label
@@ -62,7 +53,30 @@ ColumnLayout {
     iconText: "\u{F099C}"
     hasCursor: signin.hasCursor("killSwitchOff")
     onHovered: function(on) { if (on) signin.point("killSwitchOff") }
-    onClicked: panel.vpn.setOption("killswitch", false)
+    onClicked: panel.vpn.killSwitchOffForSignIn()
+  }
+  PlainText {
+    objectName: "killSwitchBack"
+    Layout.fillWidth: true
+    visible: panel.vpn.killSwitchBack && !panel.vpn.vpnSettings.killSwitch
+    text: panel.strings.t("signin.killSwitchBack")
+    color: panel.label
+    font.pixelSize: Style.font.caption
+    wrapMode: Text.WordWrap
+  }
+
+  Card {
+    panel: signin.panel
+    Layout.fillWidth: true
+    enabled: !panel.vpn.vpnSettings.killSwitch
+    opacity: enabled ? 1 : 0.55
+    glyph: "\u{F0009}"
+    title: panel.strings.t("signin.title")
+    description: panel.strings.t(panel.vpn.waitingForBrowser ? "signin.waiting" : "signin.help")
+    pulsing: panel.vpn.waitingForBrowser
+    hasCursor: signin.hasCursor("login")
+    onHovered: signin.point("login")
+    onClicked: panel.vpn.signInBrowser()
   }
 
   // An access token, masked. It has the keyboard on this screen, so Ctrl+V

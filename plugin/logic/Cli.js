@@ -265,7 +265,7 @@ function isConsentLine(line) {
 //   anything else               { error: "signin.notSecret" }
 function signinArgs(text) {
   var s = String(text || "").trim()
-  // 6.1.1 tokens are 64 hex characters; the wider rule survives a new format.
+  // 6.1.1 tokens are 64 hex characters; a longer or shorter token of letters and digits passes too.
   if (/^[A-Za-z0-9]{32,256}$/.test(s)) return { args: ["login", "--token", s] }
   return { error: "signin.notSecret" }
 }

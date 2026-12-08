@@ -263,8 +263,8 @@ var cases = [
     t.check(signin, "signed-out: no sign-in view")
     if (signin) latinAlignsRight(t, C.textItem(t, t.panel.strings.t("signin.killSwitch"), signin), "Kill Switch line")
     if (signin) {
-      // The paste field's caption names the shape of a token.
-      t.panel.pasteField.text = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      // The paste field's caption says the text is not a token.
+      t.panel.pasteField.text = "https://example.com"
       latinAlignsRight(t, t.find(function(i) { return i.objectName === "signinCaption" && i.visible }), "paste caption")
       // The note after a sign-out by token.
       t.vpn.tokenNote = true

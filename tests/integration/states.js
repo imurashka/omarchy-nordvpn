@@ -399,6 +399,7 @@ var cases = [
     t.check(t.card("Sign in to NordVPN") && t.shows("Opens the sign-in page in your browser. Allow it to open NordVPN when it asks"), "card")
     t.check(t.panel.pasteField && t.panel.pasteField.visible && t.button("Get an access token") !== null, "no paste field or Get an access token")
     t.check(!t.shows("Kill Switch is on"), "the Kill Switch line shows with Kill Switch off")
+    t.check(!t.button("Create an account") && !t.shows("Continue link"), "a removed way to sign in shows")
     t.check(!t.panel.searchField.visible && !t.shows("Favorites"), "search or tabs show")
   } },
   { id: "ST-74", state: "daemon-down", title: "The setup or sign-in card has the cursor; Enter presses it", run: function(t) {

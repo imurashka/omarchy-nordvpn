@@ -190,20 +190,29 @@ test("setup stays in its only area on every arrow", () => {
 })
 
 test("sign-in: Up and Down walk its items, Left and Right do nothing, Enter does the item's action", () => {
-  const p = page({ areas: ["signin"], signin: ["login", "killSwitchOff", "tokens"] })
+  const p = page({ areas: ["signin"], signin: ["login", "paste", "tokens"], pasteText: true })
   const c = { ...start, active: true, area: "signin", signinIndex: 0 }
   assert.deepEqual(Cursor.activate(c, p), { action: "login" })
   assert.deepEqual(Cursor.move(c, p, 1, 0), c)
   assert.deepEqual(Cursor.move(c, p, -1, 0), c)
   assert.equal(keys(c, p, [0, -1]).signinIndex, 0)
-  assert.deepEqual(Cursor.activate(keys(c, p, [0, 1]), p), { action: "killSwitchOff" })
+  assert.deepEqual(Cursor.activate(keys(c, p, [0, 1]), p), { action: "paste" })
   const last = keys(c, p, [0, 1], [0, 1], [0, 1])
   assert.equal(last.signinIndex, 2)
   assert.equal(last.area, "signin")
   assert.deepEqual(Cursor.activate(last, p), { action: "tokens" })
-  // Kill Switch off: its button is gone, and the index past the end is clamped.
-  assert.deepEqual(Cursor.activate(last, page({ areas: ["signin"], signin: ["login", "tokens"] })), { action: "tokens" })
+  // Kill Switch on: its button takes the card's place.
+  assert.deepEqual(Cursor.activate(c, page({ areas: ["signin"], signin: ["killSwitchOff", "paste", "tokens"] })), { action: "killSwitchOff" })
   assert.equal(Cursor.activate(c, page({ areas: ["signin"], signin: [] })), null)
+})
+
+test("sign-in: the empty paste field has nothing to press, so Up and Down step over it", () => {
+  const p = page({ areas: ["signin"], signin: ["killSwitchOff", "paste", "tokens"], pasteText: false })
+  const c = { ...start, active: true, area: "signin", signinIndex: 0 }
+  const down = keys(c, p, [0, 1])
+  assert.deepEqual(Cursor.activate(down, p), { action: "tokens" })
+  assert.equal(keys(down, p, [0, 1]).signinIndex, 2)
+  assert.deepEqual(Cursor.activate(keys(down, p, [0, -1]), p), { action: "killSwitchOff" })
 })
 
 test("with tabs hidden, the first row and the buttons are next to each other", () => {
@@ -297,8 +306,8 @@ test("sign-in: the cursor follows the paste field's text, so Enter signs in whil
   const onTokens = keys(typed, p, [0, 1])
   assert.deepEqual(Cursor.activate(onTokens, p), { action: "tokens" })
   assert.equal(Cursor.followPaste(onTokens, p, false).signinIndex, 2)
-  // With Kill Switch on, the field is one further down.
-  assert.equal(Cursor.followPaste(c, page({ areas: ["signin"], signin: ["login", "killSwitchOff", "paste", "tokens"] }), true).signinIndex, 2)
+  // With Kill Switch on, its button is first and the field is still second.
+  assert.equal(Cursor.followPaste(c, page({ areas: ["signin"], signin: ["killSwitchOff", "paste", "tokens"] }), true).signinIndex, 1)
   // Not on the sign-in screen: nothing moves.
   assert.deepEqual(Cursor.followPaste({ ...start, active: true, area: "main" }, p, true), { ...start, active: true, area: "main" })
 })

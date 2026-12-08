@@ -184,7 +184,22 @@ Item {
   }
 
   function setOption(name, enabled) {
-    run("set", Cli.optionArgs(name, enabled))
+    return run("set", Cli.optionArgs(name, enabled))
+  }
+
+  // Signed out, Kill Switch blocks the browser. The sign-in turns it off
+  // only until the sign-in: it comes back on once the account reads signed
+  // in, with the panel open or not. Nord's own app leaves it off.
+  // shortcut: kept in memory, so a shell restart before the sign-in leaves
+  // Kill Switch off; keep it in the widget's settings if users hit that.
+  property bool killSwitchBack: false
+  function killSwitchOffForSignIn() {
+    if (setOption("killswitch", false)) killSwitchBack = true
+  }
+  onLoggedInChanged: {
+    if (loggedIn !== true || !killSwitchBack) return
+    killSwitchBack = false
+    setOption("killswitch", true)
   }
 
   function setAutoConnect(enabled, target) {
