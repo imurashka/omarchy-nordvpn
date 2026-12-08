@@ -7,9 +7,9 @@
 
 var POLICY_URL = "https://my.nordaccount.com/legal/privacy-policy/"
 
-// The consent step is on show, with its buttons.
+// The consent step is on show, with its buttons (in the language of the case).
 function consentShown(t) {
-  return t.until(function() { return t.panel.asksConsent && t.button("Allow") !== null && t.button("Don't allow") !== null }, 3000)
+  return t.until(function() { return t.panel.asksConsent && t.button(t.panel.strings.t("consent.allow")) !== null && t.button(t.panel.strings.t("consent.deny")) !== null }, 3000)
 }
 
 function panelHeight(t) {
