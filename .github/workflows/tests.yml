@@ -2,7 +2,7 @@ name: tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 concurrency:
@@ -14,7 +14,7 @@ permissions:
   pull-requests: read
 
 jobs:
-  # The job always runs, because `main` requires it; a PR that changes only docs passes it without the steps.
+  # The job always runs, because `main` and `develop` require it; a PR that changes only docs passes it without the steps.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
