@@ -96,7 +96,8 @@
   "account.subscription": "الخطة: %1",
   "account.unknown": "الاشتراك غير معروف",
   "account.signOut": "تسجيل الخروج",
-  "account.signOutConfirm": "تسجيل الخروج من NordVPN على هذا الحاسوب؟",
+  "account.signOutConfirm": "تسجيل الخروج من NordVPN على هذا الحاسوب؟ ينقطع اتصال VPN",
+  "account.tokenValid": "تم تسجيل الخروج. يبقى رمز الوصول صالحًا حتى تلغيه في Nord Account",
 
   "signin.title": "تسجيل الدخول إلى NordVPN",
   "signin.help": "يفتح صفحة تسجيل الدخول في المتصفح. اسمح له بفتح NordVPN عندما يطلب ذلك",

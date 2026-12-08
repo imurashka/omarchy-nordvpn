@@ -96,7 +96,8 @@
   "account.subscription": "Tarif: %1",
   "account.unknown": "Abo unbekannt",
   "account.signOut": "Abmelden",
-  "account.signOutConfirm": "Auf diesem Computer von NordVPN abmelden?",
+  "account.signOutConfirm": "Auf diesem Computer von NordVPN abmelden? Das VPN wird getrennt",
+  "account.tokenValid": "Abgemeldet. Dein Zugriffstoken gilt weiter, bis du es in Nord Account widerrufst",
 
   "signin.title": "Bei NordVPN anmelden",
   "signin.help": "Öffnet die Anmeldeseite im Browser. Erlaube dort das Öffnen von NordVPN, wenn du gefragt wirst",

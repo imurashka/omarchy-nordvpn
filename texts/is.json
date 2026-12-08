@@ -96,7 +96,8 @@
   "account.subscription": "Pakki: %1",
   "account.unknown": "Áskrift óþekkt",
   "account.signOut": "Skrá út",
-  "account.signOutConfirm": "Skrá út af NordVPN á þessari tölvu?",
+  "account.signOutConfirm": "Skrá út af NordVPN á þessari tölvu? VPN-tengingin rofnar",
+  "account.tokenValid": "Skráð út. Aðgangslykillinn þinn virkar þar til þú afturkallar hann í Nord Account",
 
   "signin.title": "Skrá inn á NordVPN",
   "signin.help": "Opnar innskráningarsíðuna í vafranum. Leyfðu honum að opna NordVPN þegar hann spyr",

@@ -96,7 +96,8 @@
   "account.subscription": "Tarif: %1",
   "account.unknown": "Obuna nomaʼlum",
   "account.signOut": "Chiqish",
-  "account.signOutConfirm": "Ushbu kompyuterda NordVPN dan chiqilsinmi?",
+  "account.signOutConfirm": "Ushbu kompyuterda NordVPN dan chiqilsinmi? VPN uziladi",
+  "account.tokenValid": "Chiqildi. Kirish tokeningiz Nord Accountʼda bekor qilmaguningizcha ishlaydi",
 
   "signin.title": "NordVPN ga kirish",
   "signin.help": "Brauzerda kirish sahifasini ochadi. So'ralganda NordVPN'ni ochishga ruxsat bering",

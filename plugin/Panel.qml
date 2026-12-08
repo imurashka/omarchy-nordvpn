@@ -426,7 +426,9 @@ Panel {
       confirmingSignOut = false
       pauseOpen = false
       // An error is about an action of this opening; it is stale at the next.
+      // So is the note of a sign-out.
       vpn.lastError = ""
+      vpn.tokenNote = false
     }
   }
 

@@ -96,7 +96,8 @@
   "account.subscription": "Gói: %1",
   "account.unknown": "Không rõ gói đăng ký",
   "account.signOut": "Đăng xuất",
-  "account.signOutConfirm": "Đăng xuất NordVPN trên máy tính này?",
+  "account.signOutConfirm": "Đăng xuất NordVPN trên máy tính này? VPN sẽ ngắt kết nối",
+  "account.tokenValid": "Đã đăng xuất. Mã truy cập của bạn vẫn dùng được cho đến khi bạn thu hồi nó trong Nord Account",
 
   "signin.title": "Đăng nhập NordVPN",
   "signin.help": "Mở trang đăng nhập trong trình duyệt. Khi trình duyệt hỏi, hãy cho phép mở NordVPN",

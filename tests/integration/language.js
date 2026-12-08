@@ -266,6 +266,10 @@ var cases = [
       // The paste field's caption names the shape of a token.
       t.panel.pasteField.text = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       latinAlignsRight(t, t.find(function(i) { return i.objectName === "signinCaption" && i.visible }), "paste caption")
+      // The note after a sign-out by token.
+      t.vpn.tokenNote = true
+      t.wait(40)
+      latinAlignsRight(t, t.find(function(i) { return i.objectName === "tokenNote" && i.visible }), "token note")
     }
 
     t.start("consent")

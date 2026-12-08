@@ -34,6 +34,18 @@ function signinShown(t) {
 
 function signinError(t) { return t.find(function(i) { return i.objectName === "signinError" && i.visible }) }
 
+// The note of a sign-out that left the access token valid.
+function tokenNote(t) { return t.find(function(i) { return i.objectName === "tokenNote" && i.visible }) }
+
+// Sign out as the keys do it: Settings, Account, Enter, then Sign out in the dialog.
+function signOut(t) {
+  C.setView(t, "settings")
+  t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") })
+  t.key(Qt.Key_Return)
+  t.key(Qt.Key_Right)
+  t.key(Qt.Key_Return)
+}
+
 // The browser's Continue link of the last `login` or `register`, taken by the client.
 function continueInBrowser(t) {
   var link = t.fake("browser-continue").trim()
@@ -422,6 +434,62 @@ var cases = [
     t.panel.open()
     t.check(t.until(function() { return field(t) && field(t).activeFocus }, 2000), "no keyboard in the field")
     t.eq(field(t).text, "", "the reopened field")
+  } },
+
+  { id: "SIGN-34", state: "signed-out", title: "Sign out after a token sign-in: the note that the token still works, above Get an access token; gone after a reopen", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    paste(t, TOKEN)
+    t.click(submit(t))
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the token did not sign in")
+    t.check(t.until(function() { return t.panel.searchField.activeFocus }, 1000), "the keyboard is not in the search field")
+    t.clearCalls()
+    signOut(t)
+    t.check(C.called(t, "nordvpn logout"), "no logout: " + t.calls())
+    t.check(t.until(function() { return t.panel.screen === "signin" && tokenNote(t) !== null }, 3000), "no note: " + JSON.stringify(t.texts()))
+    var note = tokenNote(t), tokens = t.button("Get an access token")
+    t.eq(note.text, "Signed out. Your access token still works until you revoke it in Nord Account", "note")
+    t.check(tokens && note.mapToItem(null, 0, 0).y + note.height <= tokens.mapToItem(null, 0, 0).y + 0.01, "the note is not above Get an access token")
+    t.check(C.sameColor(note.color, t.panel.label), "the note is not in the label color")
+    t.check(t.until(function() { return field(t) && field(t).activeFocus }, 1000), "the keyboard is not in the paste field")
+    t.eq(t.panel.signinItems.indexOf("tokenNote"), -1, "the note takes the cursor")
+    t.eq(t.vpn.lastError, "", "error")
+    t.check(C.notCalled(t, "nordvpn logout --revoke-token") && C.notCalled(t, "terminal"), "revoked, or a terminal: " + t.calls())
+    t.panel.close(); t.wait(100); t.panel.open()
+    t.check(t.until(function() { return field(t) && field(t).activeFocus }, 2000), "no keyboard in the field after a reopen")
+    t.check(tokenNote(t) === null, "the note survived the panel")
+  } },
+  { id: "SIGN-35", state: "connected", title: "Sign out after a browser sign-in: the VPN goes down, the sign-in shows with no note and no waiting", run: function(t) {
+    t.clearCalls()
+    signOut(t)
+    t.check(C.called(t, "nordvpn logout"), "no logout: " + t.calls())
+    t.check(signinShown(t), "no sign-in card")
+    t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 2000), "the VPN stayed up")
+    t.wait(300)
+    t.check(tokenNote(t) === null, "a note after a browser sign-in")
+    t.check(!t.vpn.waitingForBrowser && caption(t) === "", "waits for a browser: " + caption(t))
+    t.eq(t.card(t.panel.strings.t("signin.title")).description, t.panel.strings.t("signin.help"), "card text")
+  } },
+  { id: "SIGN-36", state: "connected", vars: ["LOGOUT_FAIL=<b>x</b> Something went wrong."], title: "A failed sign-out: the client's line in the head as plain text, still signed in and connected", run: function(t) {
+    t.clearCalls()
+    signOut(t)
+    t.check(C.called(t, "nordvpn logout"), "no logout: " + t.calls())
+    t.check(t.until(function() { return t.vpn.lastError !== "" && t.vpn.action === "" }, 3000), "no error")
+    t.wait(300)
+    t.eq(t.vpn.lastError, "<b>x</b> Something went wrong.", "error")
+    t.check(t.panel.ready && t.vpn.loggedIn === true && t.panel.screen !== "signin", "signed out")
+    t.eq(t.vpn.connectionState, "connected", "state")
+    var head = t.find(function(i) { return String(i).startsWith("HeroBar_") && i.visible })
+    var line = head && C.textItem(t, "<b>x</b> Something went wrong.", head)
+    t.check(line && line.visible && C.sameColor(line.color, t.panel.urgent), "no urgent line in the head: " + t.panel.heroLine.text)
+    t.check(line && line.textFormat === 0, "not plain text (format 0) in the head")
+  } },
+  { id: "SIGN-37", state: "off", vars: ["LOGIN_BY=token"], title: "The note goes when a sign-in starts", run: function(t) {
+    signOut(t)
+    t.check(t.until(function() { return tokenNote(t) !== null }, 3000), "no note")
+    t.type("0000000000000000000000000000000000000000000000000000000000000000")
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return signinError(t) !== null }, 3000), "the wrong token gave no error")
+    t.check(tokenNote(t) === null, "the note stayed")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

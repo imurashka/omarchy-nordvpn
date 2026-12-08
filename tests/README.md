@@ -21,7 +21,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | SET | [settings.js](integration/settings.js) | The Settings tab: switches, protocol, account |
 | DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
-| SIGN | [signin.js](integration/signin.js) | Signed out: NordVPN's analytics consent step and the sign-in |
+| SIGN | [signin.js](integration/signin.js) | Signed out: NordVPN's analytics consent step, the sign-in and the sign-out |
 | UPD | [update.js](integration/update.js) | A newer release of the plugin: the Update button, the What's new link, the dot, the notification; the cup and Support when there is none |
 | L10N | [language.js](integration/language.js) | Languages, plural forms, digits, right-to-left, layout and text fit |
 

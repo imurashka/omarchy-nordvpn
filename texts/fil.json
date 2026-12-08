@@ -96,7 +96,8 @@
   "account.subscription": "Plano: %1",
   "account.unknown": "Hindi alam ang subscription",
   "account.signOut": "Mag-sign out",
-  "account.signOutConfirm": "Mag-sign out sa NordVPN sa computer na ito?",
+  "account.signOutConfirm": "Mag-sign out sa NordVPN sa computer na ito? Madidiskonekta ang VPN",
+  "account.tokenValid": "Naka-sign out na. Gumagana pa ang iyong access token hanggang bawiin mo ito sa Nord Account",
 
   "signin.title": "Mag-sign in sa NordVPN",
   "signin.help": "Binubuksan ang sign-in page sa iyong browser. Payagan itong buksan ang NordVPN kapag nagtanong",

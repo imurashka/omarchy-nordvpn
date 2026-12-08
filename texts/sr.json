@@ -96,7 +96,8 @@
   "account.subscription": "Пакет: %1",
   "account.unknown": "Претплата непозната",
   "account.signOut": "Одјави се",
-  "account.signOutConfirm": "Одјавити се са NordVPN-а на овом рачунару?",
+  "account.signOutConfirm": "Одјавити се са NordVPN-а на овом рачунару? VPN се прекида",
+  "account.tokenValid": "Одјављени сте. Ваш приступни токен ради док га не опозовете у Nord Account",
 
   "signin.title": "Пријави се на NordVPN",
   "signin.help": "Отвара страницу за пријаву у прегледачу. Дозволите му да отвори NordVPN када пита",

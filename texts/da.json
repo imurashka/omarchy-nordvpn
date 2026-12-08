@@ -96,7 +96,8 @@
   "account.subscription": "Plan: %1",
   "account.unknown": "Ukendt abonnement",
   "account.signOut": "Log ud",
-  "account.signOutConfirm": "Log ud af NordVPN på denne computer?",
+  "account.signOutConfirm": "Log ud af NordVPN på denne computer? VPN'en afbrydes",
+  "account.tokenValid": "Logget ud. Dit adgangstoken virker, indtil du tilbagekalder det i Nord Account",
 
   "signin.title": "Log ind på NordVPN",
   "signin.help": "Åbner login-siden i din browser. Tillad, at den åbner NordVPN, når den spørger",

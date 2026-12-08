@@ -96,7 +96,8 @@
   "account.subscription": "แพ็กเกจ: %1",
   "account.unknown": "ไม่ทราบการสมัครสมาชิก",
   "account.signOut": "ออกจากระบบ",
-  "account.signOutConfirm": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม?",
+  "account.signOutConfirm": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม? VPN จะถูกตัดการเชื่อมต่อ",
+  "account.tokenValid": "ออกจากระบบแล้ว โทเค็นการเข้าถึงของคุณยังใช้ได้จนกว่าจะเพิกถอนใน Nord Account",
 
   "signin.title": "เข้าสู่ระบบ NordVPN",
   "signin.help": "เปิดหน้าลงชื่อเข้าใช้ในเบราว์เซอร์ หากเบราว์เซอร์ถาม ให้อนุญาตให้เปิด NordVPN",

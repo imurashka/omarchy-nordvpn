@@ -96,7 +96,8 @@
   "account.subscription": "Plan: %1",
   "account.unknown": "Abonelik bilinmiyor",
   "account.signOut": "Oturumu kapat",
-  "account.signOutConfirm": "Bu bilgisayarda NordVPN oturumu kapatılsın mı?",
+  "account.signOutConfirm": "Bu bilgisayarda NordVPN oturumu kapatılsın mı? VPN bağlantısı kesilir",
+  "account.tokenValid": "Oturum kapatıldı. Erişim belirteciniz, Nord Account'ta iptal edene kadar çalışır",
 
   "signin.title": "NordVPN'e giriş yap",
   "signin.help": "Oturum açma sayfasını tarayıcıda açar. Sorduğunda NordVPN'i açmasına izin verin",

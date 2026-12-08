@@ -34,7 +34,7 @@ sandbox() {
 
   export FAKE_NORDVPN_DIR="$work/fake"
   printf '#!/bin/bash\nexec bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
-  # The terminal the setup card and sign-out open: logged, never opened.
+  # The terminal the setup card opens: logged, never opened.
   printf '#!/bin/bash\necho "terminal $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
   # Omarchy's notifications and the browser: logged, never shown.
   printf '#!/bin/bash\necho "notify $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-notification-send"

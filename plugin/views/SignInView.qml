@@ -18,6 +18,7 @@ import "../logic/Labels.js" as Labels
 //   [●●●●●●●●●●●●] [Sign in]          a Continue link or an access token
 //   Access token                      the shape of the text, or "Signing in…"
 //   the error of the last try, if any
+//   Signed out. Your access token ... after a sign-out by token
 //   Get an access token               Nord Account's token page
 //   Create an account                 `nordvpn register`, handled as the card
 ColumnLayout {
@@ -144,6 +145,18 @@ ColumnLayout {
     wrapMode: Text.WordWrap
     maximumLineCount: 3
     elide: Text.ElideRight
+  }
+
+  // After a sign-out by token: the token is not revoked (the panel never
+  // revokes it unasked: it may serve other computers).
+  PlainText {
+    objectName: "tokenNote"
+    Layout.fillWidth: true
+    visible: panel.vpn.tokenNote
+    text: panel.strings.t("account.tokenValid")
+    color: panel.label
+    font.pixelSize: Style.font.caption
+    wrapMode: Text.WordWrap
   }
 
   TextButton {

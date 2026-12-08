@@ -96,7 +96,8 @@
   "account.subscription": "Offre : %1",
   "account.unknown": "Abonnement inconnu",
   "account.signOut": "Se déconnecter",
-  "account.signOutConfirm": "Se déconnecter de NordVPN sur cet ordinateur ?",
+  "account.signOutConfirm": "Se déconnecter de NordVPN sur cet ordinateur ? Le VPN se déconnecte",
+  "account.tokenValid": "Déconnecté. Votre jeton d'accès reste valide jusqu'à ce que vous le révoquiez dans Nord Account",
 
   "signin.title": "Se connecter à NordVPN",
   "signin.help": "Ouvre la page de connexion dans votre navigateur. Autorisez-le à ouvrir NordVPN quand il vous le demande",

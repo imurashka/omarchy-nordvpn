@@ -96,7 +96,8 @@
   "account.subscription": "Paketti: %1",
   "account.unknown": "Tilaus tuntematon",
   "account.signOut": "Kirjaudu ulos",
-  "account.signOutConfirm": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella?",
+  "account.signOutConfirm": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella? VPN-yhteys katkeaa",
+  "account.tokenValid": "Kirjauduttu ulos. Käyttötunnuksesi toimii, kunnes perut sen Nord Accountissa",
 
   "signin.title": "Kirjaudu NordVPN:ään",
   "signin.help": "Avaa kirjautumissivun selaimessa. Salli NordVPN:n avaaminen, kun selain kysyy",

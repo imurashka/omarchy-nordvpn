@@ -96,7 +96,8 @@
   "account.subscription": "Тариф: %1",
   "account.unknown": "Підписка невідома",
   "account.signOut": "Вийти",
-  "account.signOutConfirm": "Вийти з NordVPN на цьому комп’ютері?",
+  "account.signOutConfirm": "Вийти з NordVPN на цьому комп’ютері? VPN відключиться",
+  "account.tokenValid": "Ви вийшли. Ваш токен доступу діє, доки ви не відкличете його в Nord Account",
 
   "signin.title": "Увійти в NordVPN",
   "signin.help": "Відкриє сторінку входу в браузері. Коли він запитає, дозвольте відкрити NordVPN",

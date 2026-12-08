@@ -96,7 +96,8 @@
   "account.subscription": "Pelan: %1",
   "account.unknown": "Langganan tidak diketahui",
   "account.signOut": "Log keluar",
-  "account.signOutConfirm": "Log keluar daripada NordVPN pada komputer ini?",
+  "account.signOutConfirm": "Log keluar daripada NordVPN pada komputer ini? VPN akan diputuskan",
+  "account.tokenValid": "Telah log keluar. Token akses anda masih berfungsi sehingga anda membatalkannya dalam Nord Account",
 
   "signin.title": "Log masuk ke NordVPN",
   "signin.help": "Membuka halaman log masuk dalam pelayar anda. Benarkan ia membuka NordVPN apabila diminta",

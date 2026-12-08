@@ -96,7 +96,8 @@
   "account.subscription": "套餐：%1",
   "account.unknown": "订阅状态未知",
   "account.signOut": "退出登录",
-  "account.signOutConfirm": "要在此电脑上退出 NordVPN 吗？",
+  "account.signOutConfirm": "要在此电脑上退出 NordVPN 吗？VPN 将断开",
+  "account.tokenValid": "已退出。在 Nord Account 中撤销之前，你的访问令牌仍然有效",
 
   "signin.title": "登录 NordVPN",
   "signin.help": "在浏览器中打开登录页面。浏览器询问时，请允许它打开 NordVPN",

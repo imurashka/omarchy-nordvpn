@@ -96,7 +96,8 @@
   "account.subscription": "පැකේජය: %1",
   "account.unknown": "දායකත්වය නොදනී",
   "account.signOut": "ඉවත් වන්න",
-  "account.signOutConfirm": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද?",
+  "account.signOutConfirm": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? VPN විසන්ධි වේ",
+  "account.tokenValid": "ඉවත් විය. Nord Account හි ඔබ එය අවලංගු කරන තුරු ඔබගේ ප්‍රවේශ ටෝකනය ක්‍රියා කරයි",
 
   "signin.title": "NordVPN වෙත පුරනය වන්න",
   "signin.help": "බ්‍රවුසරයේ පුරනය වීමේ පිටුව විවෘත කරයි. අසන විට NordVPN විවෘත කිරීමට ඉඩ දෙන්න",

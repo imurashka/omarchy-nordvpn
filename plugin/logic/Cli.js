@@ -211,18 +211,24 @@ function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }
 
-// What a finished `nordvpn connect`, `pause` or `set` means for the panel:
-// the error to show, and whether settings and groups need reading again
-// (the groups follow the protocol).
+// What a finished `nordvpn connect`, `pause`, `set` or `logout` means for
+// the panel: the error to show, whether settings, groups and the account
+// need reading again (the groups follow the protocol), and whether a logout
+// left the access token valid.
 function actionResult(args, exitCode, out, err) {
-  // "LAN discovery is already set to ..." exits 1 in 6.1.1; the setting is
-  // what was asked, so it is no failure.
-  var failed = exitCode !== 0 && !(args[0] === "set" && /is already set to/i.test(stripAnsi(out + " " + err)))
+  var text = stripAnsi(out + " " + err)
   var isSet = args[0] === "set"
+  var isLogout = args[0] === "logout"
+  // "LAN discovery is already set to ..." exits 1 in 6.1.1, and so does
+  // "You're not logged in." on a logout: what was asked is so already.
+  var failed = exitCode !== 0 && !(isSet && /is already set to/i.test(text)) && !(isLogout && /not logged in/i.test(text))
   return {
     error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
     rereadSettings: isSet,
-    rereadGroups: isSet && args[1] === "protocol"
+    rereadGroups: isSet && args[1] === "protocol",
+    rereadAccount: isLogout,
+    // After a token sign-in: "Your access token is still valid ..." (docs/nordvpn-cli.md).
+    tokenStillValid: isLogout && !failed && /still valid/i.test(text)
   }
 }
 

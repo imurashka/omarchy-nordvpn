@@ -96,7 +96,8 @@
   "account.subscription": "Csomag: %1",
   "account.unknown": "Ismeretlen előfizetés",
   "account.signOut": "Kijelentkezés",
-  "account.signOutConfirm": "Kijelentkezel a NordVPN-ből ezen a gépen?",
+  "account.signOutConfirm": "Kijelentkezel a NordVPN-ből ezen a gépen? A VPN-kapcsolat megszakad",
+  "account.tokenValid": "Kijelentkeztél. A hozzáférési tokened addig működik, amíg vissza nem vonod a Nord Accountban",
 
   "signin.title": "Bejelentkezés a NordVPN-be",
   "signin.help": "Megnyitja a bejelentkezési oldalt a böngészőben. Engedd, hogy megnyissa a NordVPN-t, ha rákérdez",

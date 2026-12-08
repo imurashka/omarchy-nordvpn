@@ -210,7 +210,7 @@ var cases = [
   } },
   { id: "SET-43", state: "off", title: "Sign out asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "account")); t.click(t.button("Sign out"))
-    t.check(t.panel.confirmingSignOut && C.notCalled(t, "terminal"), "no dialog, or it ran")
+    t.check(t.panel.confirmingSignOut && C.notCalled(t, "nordvpn logout"), "no dialog, or it ran")
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
     open(t); t.check(t.shows("Plan: Active %1 until %2"), "text " + t.vpn.subscription)

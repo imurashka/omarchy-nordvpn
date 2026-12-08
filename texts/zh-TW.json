@@ -96,7 +96,8 @@
   "account.subscription": "方案：%1",
   "account.unknown": "訂閱狀態不明",
   "account.signOut": "登出",
-  "account.signOutConfirm": "要在這台電腦上登出 NordVPN 嗎？",
+  "account.signOutConfirm": "要在這台電腦上登出 NordVPN 嗎？VPN 將中斷連線",
+  "account.tokenValid": "已登出。在 Nord Account 中撤銷之前，你的存取權杖仍然有效",
 
   "signin.title": "登入 NordVPN",
   "signin.help": "在瀏覽器中開啟登入頁面。瀏覽器詢問時，請允許它開啟 NordVPN",

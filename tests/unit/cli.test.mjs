@@ -171,11 +171,11 @@ test("a finished action: its error, what to read again", () => {
     "\n \n\u001b[31mThe specified server is not available at the moment or does not support your connection settings.\u001b[0m\nMore detail.\n")
   assert.deepEqual(failed, {
     error: "The specified server is not available at the moment or does not support your connection settings.",
-    rereadSettings: false, rereadGroups: false
+    rereadSettings: false, rereadGroups: false, rereadAccount: false, tokenStillValid: false
   })
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
-  assert.deepEqual(set, { error: "", rereadSettings: true, rereadGroups: true })
+  assert.deepEqual(set, { error: "", rereadSettings: true, rereadGroups: true, rereadAccount: false, tokenStillValid: false })
   assert.equal(Cli.actionResult(["set", "tray", "on"], 0, "ok", "").rereadGroups, false)
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
   assert.equal(lan.error, "")
@@ -189,8 +189,28 @@ test("action errors use the CLI's first nonempty line from stdout if stderr is e
     [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN TCP. Switch to NordLynx to use this encryption.", true]
   ]) {
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
-      { error, rereadSettings, rereadGroups: false })
+      { error, rereadSettings, rereadGroups: false, rereadAccount: false, tokenStillValid: false })
   }
+})
+
+// The texts of `nordvpn logout` in docs/nordvpn-cli.md.
+test("a finished logout: no error when signed out already, the account read again, the token note", () => {
+  const result = (exitCode, out, err = "") => {
+    const r = Cli.actionResult(["logout"], exitCode, out, err)
+    return [r.error, r.rereadAccount, r.tokenStillValid]
+  }
+  assert.deepEqual(result(0, "You're logged out.\n"), ["", true, false], "after a browser sign-in")
+  assert.deepEqual(result(0, `You are logged out. Your access token is still valid and can be used to log in again.
+To revoke it: log in with the same token, then run \`nordvpn logout --revoke-token\`
+Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
+`), ["", true, true], "after a token sign-in")
+  assert.deepEqual(result(0, "\u001b[32mYou are logged out. Your access token is still valid and can be used to log in again.\u001b[0m\n"), ["", true, true], "coloured")
+  assert.deepEqual(result(1, "You're not logged in.\n"), ["", true, false], "signed out already")
+  assert.deepEqual(result(1, "", "You’re not logged in.\n"), ["", true, false], "signed out already, on stderr, the other apostrophe")
+  assert.deepEqual(result(1, "Something went wrong.\n"), ["Something went wrong.", true, false], "failed")
+  assert.deepEqual(result(1, "Your access token is still valid, but this failed.\n"), ["Your access token is still valid, but this failed.", true, false], "failed with the words")
+  assert.deepEqual(result(9, ""), ["nordvpn exited with 9", true, false], "failed with no text")
+  assert.equal(Cli.actionResult(["connect"], 1, "You're not logged in.\n", "").error, "You're not logged in.", "only a logout takes it as done")
 })
 
 test("status, settings, subscription and error text keep markup as plain strings", () => {

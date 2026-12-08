@@ -96,7 +96,8 @@
   "account.subscription": "Pla: %1",
   "account.unknown": "Subscripció desconeguda",
   "account.signOut": "Tanca la sessió",
-  "account.signOutConfirm": "Vols tancar la sessió de NordVPN en aquest ordinador?",
+  "account.signOutConfirm": "Vols tancar la sessió de NordVPN en aquest ordinador? La VPN es desconnecta",
+  "account.tokenValid": "Sessió tancada. El teu testimoni d'accés funciona fins que el revoquis a Nord Account",
 
   "signin.title": "Inicia sessió a NordVPN",
   "signin.help": "Obre la pàgina d'inici de sessió al navegador. Permet que obri NordVPN quan ho demani",

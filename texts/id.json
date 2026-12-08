@@ -96,7 +96,8 @@
   "account.subscription": "Paket: %1",
   "account.unknown": "Langganan tidak diketahui",
   "account.signOut": "Keluar",
-  "account.signOutConfirm": "Keluar dari NordVPN di komputer ini?",
+  "account.signOutConfirm": "Keluar dari NordVPN di komputer ini? VPN akan terputus",
+  "account.tokenValid": "Sudah keluar. Token akses Anda tetap berlaku sampai Anda mencabutnya di Nord Account",
 
   "signin.title": "Masuk ke NordVPN",
   "signin.help": "Membuka halaman masuk di peramban Anda. Izinkan untuk membuka NordVPN saat diminta",

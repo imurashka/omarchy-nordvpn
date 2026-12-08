@@ -96,7 +96,8 @@
   "account.subscription": "Pakke: %1",
   "account.unknown": "Ukjent abonnement",
   "account.signOut": "Logg ut",
-  "account.signOutConfirm": "Logge ut av NordVPN på denne datamaskinen?",
+  "account.signOutConfirm": "Logge ut av NordVPN på denne datamaskinen? VPN-en kobles fra",
+  "account.tokenValid": "Logget ut. Tilgangstokenet ditt virker til du tilbakekaller det i Nord Account",
 
   "signin.title": "Logg inn på NordVPN",
   "signin.help": "Åpner påloggingssiden i nettleseren din. Tillat at den åpner NordVPN når den spør",

@@ -96,7 +96,8 @@
   "account.subscription": "Pakett: %1",
   "account.unknown": "Tellimus teadmata",
   "account.signOut": "Logi välja",
-  "account.signOutConfirm": "Kas logida selles arvutis NordVPN-ist välja?",
+  "account.signOutConfirm": "Kas logida selles arvutis NordVPN-ist välja? VPN katkestatakse",
+  "account.tokenValid": "Välja logitud. Sinu juurdepääsuluba töötab, kuni tühistad selle Nord Accountis",
 
   "signin.title": "Logi NordVPN-i sisse",
   "signin.help": "Avab brauseris sisselogimislehe. Luba sel NordVPN avada, kui see küsib",
