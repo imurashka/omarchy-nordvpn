@@ -124,8 +124,6 @@
   "consent.essentialTitle": "Datos esenciales",
   "consent.essential": "NordVPN siempre recibe los datos esenciales que necesita para que la app funcione. También ayudan a hacer cumplir los Términos de servicio de NordVPN, a prevenir fraudes y a mantener seguros sus servicios",
   "consent.performance": "Ayudan a NordVPN a mejorar la app con datos de uso agregados, para que sus funciones se ajusten a tus necesidades y para corregir problemas más rápido",
-  "consent.laterTitle": "Cámbialo después",
-  "consent.later": "Activa o desactiva “Datos de rendimiento” en Ajustes cuando quieras",
   "consent.policy": "Política de privacidad",
   "consent.deny": "No permitir",
   "consent.allow": "Permitir",

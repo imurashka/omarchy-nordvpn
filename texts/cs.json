@@ -124,8 +124,6 @@
   "consent.essentialTitle": "Nezbytná data",
   "consent.essential": "NordVPN vždy dostává základní data, která aplikace potřebuje ke svému fungování. Pomáhají také prosazovat Podmínky služby NordVPN, předcházet podvodům a udržovat jeho služby v bezpečí",
   "consent.performance": "Pomáhají NordVPN zlepšovat aplikaci pomocí souhrnných dat o používání, aby její funkce odpovídaly vašim potřebám a chyby se opravovaly rychleji",
-  "consent.laterTitle": "Změňte to později",
-  "consent.later": "Možnost „Data o výkonu aplikace“ můžete kdykoli zapnout nebo vypnout v Nastavení",
   "consent.policy": "Zásady ochrany soukromí",
   "consent.deny": "Nepovolit",
   "consent.allow": "Povolit",

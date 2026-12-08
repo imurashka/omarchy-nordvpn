@@ -730,13 +730,11 @@ Panel {
           }
 
           // Signed out, NordVPN's analytics consent not given: the question,
-          // as tall as the blocks of the normal panel it stands in for.
+          // as tall as its text, like the sign-in screen after it.
           ConsentView {
             panel: root
             Layout.fillWidth: true
             visible: root.screen === "consent"
-            minimumHeight: mapCard.actionsHeight + statsCard.implicitHeight + searchBox.implicitHeight + tabRow.implicitHeight
-              + metrics.tabHeight + hintSample.implicitHeight + 4 * metrics.section
           }
 
           // Signed out, consent given: sign in or create an account in the

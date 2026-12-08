@@ -124,8 +124,6 @@
   "consent.essentialTitle": "Temel veriler",
   "consent.essential": "NordVPN, uygulamanın çalışması için gereken temel verileri her zaman alır. Bu veriler ayrıca NordVPN'in Hizmet Şartları'nın uygulanmasına, dolandırıcılığın önlenmesine ve hizmetlerinin güvende tutulmasına yardımcı olur",
   "consent.performance": "NordVPN'in toplu kullanım verileriyle uygulamayı geliştirmesine, özelliklerini ihtiyaçlarınıza uygun tutmasına ve sorunları daha hızlı çözmesine yardımcı olur",
-  "consent.laterTitle": "Daha sonra değiştirin",
-  "consent.later": "“Uygulama performans verisi” ayarını Ayarlar'da istediğiniz zaman açıp kapatabilirsiniz",
   "consent.policy": "Gizlilik Politikası",
   "consent.deny": "İzin verme",
   "consent.allow": "İzin ver",

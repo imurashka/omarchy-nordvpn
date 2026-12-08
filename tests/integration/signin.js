@@ -78,8 +78,8 @@ function leaks(t, secret) {
 var cases = [
   { id: "SIGN-01", state: "consent", title: "Consent not given: the step stands in for the sign-in card, cursor on Don't allow, keyboard on the panel", run: function(t) {
     t.check(consentShown(t), "no consent step: " + JSON.stringify(t.texts().slice(0, 8)))
-    t.check(t.shows("Do you allow NordVPN to collect and use limited app performance data?") && t.shows("Essential data") && t.shows("App performance data")
-      && t.shows("Change it later"), "texts: " + JSON.stringify(t.texts()))
+    t.check(t.shows("Do you allow NordVPN to collect and use limited app performance data?") && t.shows("Browsing activity")
+      && t.shows("Essential data") && t.shows("App performance data"), "texts: " + JSON.stringify(t.texts()))
     t.check(t.button("Privacy Policy") !== null, "no Privacy Policy link")
     t.check(!t.card("Sign in to NordVPN"), "the sign-in card shows too")
     t.check(!t.panel.searchField.visible && !t.shows("Favorites"), "search or tabs show")
@@ -101,7 +101,7 @@ var cases = [
     if (t.panel.screen === "consent" || !t.panel.ready || t.button("Don't allow")) bad.push("loggedIn null")
     t.eq(bad, [], "states with a consent step")
   } },
-  { id: "SIGN-03", state: "consent", title: "The consent step is as tall as the normal panel, the buttons at its bottom", run: function(t) {
+  { id: "SIGN-03", state: "consent", title: "The consent step is as tall as its text, shorter than the normal panel, the buttons at its bottom", run: function(t) {
     consentShown(t)
     t.wait(200)
     var consent = panelHeight(t)
@@ -110,7 +110,7 @@ var cases = [
     t.check(view && deny && Math.abs(view.height - (deny.mapToItem(view, 0, 0).y + deny.height) - t.panel.metrics.group) < 1, "the buttons are not at the bottom")
     t.start("off")
     t.wait(200)
-    t.eq(Math.round(consent), Math.round(panelHeight(t)), "consent panel height against off")
+    t.check(consent < panelHeight(t), "consent panel " + consent + " not shorter than off " + panelHeight(t))
   } },
   { id: "SIGN-04", state: "consent", title: "Don't allow: set analytics off, then the sign-in card with the cursor, the keyboard in the paste field", run: function(t) {
     consentShown(t)
@@ -598,7 +598,7 @@ var cases = [
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "SIGN-12", p: 2, bar: "The maintainer only: on a NordVPN client with the consent undefined (a fresh install, see docs/nordvpn-cli.md), open the panel, press `Enter`",
-    expected: "The consent step shows, as tall as the normal panel, with the cursor on `Don't allow`. `Enter` runs `nordvpn set analytics off`; `nordvpn settings` says `User Consent: disabled`; the sign-in card shows and `Enter` on it starts the sign-in",
+    expected: "The consent step shows, as tall as its text, with the cursor on `Don't allow`. `Enter` runs `nordvpn set analytics off`; `nordvpn settings` says `User Consent: disabled`; the sign-in card shows and `Enter` on it starts the sign-in",
     why: "the real client's consent state needs its settings file removed as root; the fake stands in for it in SIGN-01 to SIGN-11" },
   { id: "SIGN-21", p: 1, bar: "Signed out (`nordvpn logout`), consent given, Kill Switch off: open the panel, press `Enter` on `Sign in to NordVPN`, sign in on Nord's page, press Continue and allow the browser to open NordVPN. Then sign out the same way and do it again with `Create an account`, up to Nord's sign-up page",
     expected: "The panel closes and the default browser shows Nord's sign-in page; no terminal opens for the press. After Continue, a small terminal runs `nordvpn click` and says Welcome; note whether it closes by itself. Opened again, the panel is the normal one within 3 s of the Welcome. `Create an account` opens Nord's sign-up page the same way",
