@@ -40,13 +40,15 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | KEY-147 | a click outside the panel is caught by the shell's real `KeyboardPanel` window |
 | SET-26 | auto-connect needs a reboot and the real daemon connecting at startup |
 | SIGN-12 | the real client's consent state needs its settings file removed as root |
+| SIGN-21 | the real browser, the desktop portal's `nordvpn://` handler and a real Nord Account |
+| SIGN-22 | the real firewall of Kill Switch and the real client's sign-in call to Nord |
 | BAR-29 | where the panel opens beside a vertical bar is laid out by the real bar's windows on a real monitor |
 
 Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) (`consent` is signed out with the analytics consent not given, so a `login` asks the question first); `not-installed` is the option `installed: false`. A case plays the browser with `t.fake("browser-continue")`, which prints the Continue link of the last `login` or `register`.
 
 The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs in five connection states. It also checks the pause lengths and the last Settings rows with a long plan description.
 
-The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language.
+The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the sign-in's Turn off Kill Switch and Create an account.
 
 The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 

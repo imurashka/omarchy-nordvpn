@@ -180,15 +180,30 @@ test("the protocol card starts on the protocol in use and stops at both ends", (
   assert.deepEqual(Cursor.activate(c, p), { action: "setting", id: "protocol" })
 })
 
-test("setup and sign-in stay in their only area on every arrow", () => {
-  for (const [area, action] of [["setup", "setup"], ["signin", "login"]]) {
-    const c = { ...start, active: true, area }
-    const p = page({ areas: [area] })
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-      assert.deepEqual(Cursor.move(c, p, dx, dy), c)
-    }
-    assert.deepEqual(Cursor.activate(c, p), { action })
+test("setup stays in its only area on every arrow", () => {
+  const c = { ...start, active: true, area: "setup" }
+  const p = page({ areas: ["setup"] })
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    assert.deepEqual(Cursor.move(c, p, dx, dy), c)
   }
+  assert.deepEqual(Cursor.activate(c, p), { action: "setup" })
+})
+
+test("sign-in: Up and Down walk its items, Left and Right do nothing, Enter does the item's action", () => {
+  const p = page({ areas: ["signin"], signin: ["login", "killSwitchOff", "register"] })
+  const c = { ...start, active: true, area: "signin", signinIndex: 0 }
+  assert.deepEqual(Cursor.activate(c, p), { action: "login" })
+  assert.deepEqual(Cursor.move(c, p, 1, 0), c)
+  assert.deepEqual(Cursor.move(c, p, -1, 0), c)
+  assert.equal(keys(c, p, [0, -1]).signinIndex, 0)
+  assert.deepEqual(Cursor.activate(keys(c, p, [0, 1]), p), { action: "killSwitchOff" })
+  const last = keys(c, p, [0, 1], [0, 1], [0, 1])
+  assert.equal(last.signinIndex, 2)
+  assert.equal(last.area, "signin")
+  assert.deepEqual(Cursor.activate(last, p), { action: "register" })
+  // Kill Switch off: its button is gone, and the index past the end is clamped.
+  assert.deepEqual(Cursor.activate(last, page({ areas: ["signin"], signin: ["login", "register"] })), { action: "register" })
+  assert.equal(Cursor.activate(c, page({ areas: ["signin"], signin: [] })), null)
 })
 
 test("with tabs hidden, the first row and the buttons are next to each other", () => {

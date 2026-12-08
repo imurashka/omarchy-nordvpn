@@ -86,6 +86,7 @@ Then the prompt, with no newline and no space after it: `Do you allow us to coll
 - Each try reads stdin once and looks at the first character only: `y`/`Y` is yes, `n`/`N` is no (`yes`, `no`, `nope` pass). On a pipe, the rest of that read is thrown away.
 - An answer prints the `set analytics` line right after the prompt, as the answer is not echoed: `...(y/n)Analytics has been successfully set to 'disabled'.` Then the command goes on as if consent had been set before; consent stays set even when the sign-in then fails.
 - Anything else prints `Invalid response. Please answer with yes/no.` and the prompt again. **EOF counts as anything else, and the loop never ends**: with stdin `/dev/null` or a closed pipe, the line `Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no.` repeats about 1.25 million times a second, 431-443 MB in 3 s. A program that runs `login` without a terminal must read `User Consent` first and never hand `login` a closed stdin.
+- **An open stdin that never gets data makes it wait**, with no loop, checked live on 2026-12-08 (consent set to undefined in `settings.dat`, then the old file put back, which undid the light logout: the token sign-in came back). Each `login` form and `register`, stdin a pipe kept open and never written: the text and the prompt, 805 bytes, then nothing for 5 s until killed (rc 124 from `timeout`); with stdin `/dev/null`, 144.7 MB in 1 s; with the pipe closed after 3 s, 145.6 MB in the next second. A Quickshell `Process { stdinEnabled: true }` with a `SplitParser` got 6 lines (734 bytes) in 4 s and no more; stopped (`running = false`) at the first line, it exited 15 in 18-20 ms having read 806 bytes, with stdin open or closed (5 runs each). The panel runs `login` and `register` this way and stops at the first line.
 - Piping `y` or `n` in answers it in 0.02 s, without a terminal.
 
 **Region.** At start, with consent undefined, the daemon asks the Nord API for the country. In the US, Canada, Japan and Australia it grants consent at once, and no question is ever asked. Everywhere else (and on an API error, or with Kill Switch on) consent stays undefined. A user who was signed in then gets a **light logout**: the daemon signs them out with no message (`account` says `You're not logged in.`), keeps the other settings, and setting consent afterwards does not sign them back in. This is how a NordVPN update can leave a user signed out and asked for consent.
@@ -186,7 +187,6 @@ Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app
 
 ## Not checked
 
-- Whether `login` with an open stdin that never gets data waits in the question instead of looping. The source reads stdin, which blocks on an open pipe; not run live.
 - Whether a newer `login` makes an older attempt's Continue link fail (one sign-in on an older attempt failed with HTTP 400, not proven).
 - Whether the portal's terminal closes by itself after a successful sign-in.
 - The real text for MFA turned off and for an account with no subscription.

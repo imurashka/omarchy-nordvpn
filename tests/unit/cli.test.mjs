@@ -217,3 +217,47 @@ Auto-connect group: ${markup}
   assert.equal(Cli.firstLine(`\n\u001b[31m${markup}\u001b[0m\n`), markup)
   assert.equal(Cli.actionResult(["connect"], 1, `${markup}\n`, "").error, markup)
 })
+
+const attempt = "https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=8c1d3a2e-5b7f-4f0e-9a51-2d6c4b7e9f10"
+
+test("loginUrl: the page after 'Continue in the browser:', https on Nord's two hosts only", () => {
+  assert.equal(Cli.loginUrl(`Continue in the browser: ${attempt}\n`), attempt)
+  assert.equal(Cli.loginUrl(`\u001b[32mContinue in the browser: ${attempt}\u001b[0m`), attempt)
+  for (const ok of ["https://nordvpn.com/login", "https://nordaccount.com", "https://my.nordaccount.com/x?y=1#z", "https://NordVPN.com/"])
+    assert.equal(Cli.loginUrl(`Continue in the browser: ${ok}`), ok, ok)
+  for (const bad of [
+    "http://api.nordvpn.com/v1/x",                      // not https
+    "https://nordvpn.com.example.com/x",                // another host
+    "https://examplenordvpn.com/x",
+    "https://evil.com@nordvpn.com/x",                    // user info
+    "https://nordvpn.com:8443/x",                        // a port
+    "https://nordvpn.evil/x",
+    "javascript:alert(1)",
+    "https://nordvpn.com/\u0001x",                       // a control character
+    "https://nordvpn.com/é",                             // not ASCII
+    "https://nordvpn.com/" + "a".repeat(1000)            // over 1000 characters
+  ]) assert.equal(Cli.loginUrl(`Continue in the browser: ${bad}`), "", bad)
+  assert.equal(Cli.loginUrl(attempt), "", "no lead text")
+  assert.equal(Cli.loginUrl(""), "")
+})
+
+test("isConsentLine: the first lines of NordVPN's consent question", () => {
+  assert.equal(Cli.isConsentLine("We value your privacy."), true)
+  assert.equal(Cli.isConsentLine("Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no."), true)
+  assert.equal(Cli.isConsentLine(`Continue in the browser: ${attempt}`), false)
+  assert.equal(Cli.isConsentLine(""), false)
+})
+
+test("signinResult: consent asked, already signed in, a page to open, or an error", () => {
+  assert.deepEqual(Cli.signinResult(0, `Continue in the browser: ${attempt}\n`, false), { url: attempt })
+  // The consent flag wins over everything the process printed before it stopped.
+  assert.deepEqual(Cli.signinResult(15, "We value your privacy.\n", true), { consent: true })
+  assert.deepEqual(Cli.signinResult(1, "You're already logged in.\n", false), { signedIn: true })
+  assert.deepEqual(Cli.signinResult(1, "You’re offline.\nWe can’t run this action without an internet connection. Please check it and try again.\n", false), { error: "signin.offline" })
+  assert.deepEqual(Cli.signinResult(1, "You're offline.\n", false), { error: "signin.offline" })
+  // A page on another host is not opened: the client's line is the error.
+  assert.deepEqual(Cli.signinResult(0, "Continue in the browser: https://example.com/x\n", false), { error: "Continue in the browser: https://example.com/x" })
+  assert.deepEqual(Cli.signinResult(1, "\nSomething went wrong.\n", false), { error: "Something went wrong." })
+  assert.deepEqual(Cli.signinResult(1, `${markup}\n`, false), { error: markup })
+  assert.deepEqual(Cli.signinResult(143, "", false), { error: "nordvpn exited with 143" })
+})

@@ -26,6 +26,8 @@
 #   GROUPS_FAIL      1: `groups` exits 1
 #   COUNTRIES_FAIL   1: `countries` exits 1
 #   SET_FAIL         the error every `set` prints, exit 1
+#   LOGIN_FAIL       the error every `login` and `register` print after the
+#                    consent question, exit 1
 #   NO_IP, NO_COUNTRY 1: status leaves out that line
 #   PAUSE_LEFT       seconds of pause left (paused preset)
 #   SUBSCRIPTION     the text after `Subscription:`, or "" for no line
@@ -53,7 +55,7 @@ defaults() {
   LOGIN=yes PROBLEM="" SUBSCRIPTION="Active until Aug 14, 2027"
   CONSENT=disabled LOGIN_BY=browser ATTEMPT="" ATTEMPT_ACTION="" EXCHANGE_TOKENS=""
   VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS=""
+  CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" LOGIN_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS=""
 }
 
 save() {
@@ -62,7 +64,7 @@ save() {
     for v in STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT \
       PROTOCOL KILLSWITCH AUTOCONNECT LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM SUBSCRIPTION \
       CONSENT LOGIN_BY ATTEMPT ATTEMPT_ACTION EXCHANGE_TOKENS VALID_TOKENS \
-      CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS; do
+      CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL LOGIN_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS; do
       printf '%s=%q\n' "$v" "${!v}"
     done
   } >"$state_file.$$" && mv "$state_file.$$" "$state_file"
@@ -483,6 +485,7 @@ case "$1" in
   login|register)
     # Consent comes before every other check, then the sign-in.
     ask_consent
+    [[ -n $LOGIN_FAIL ]] && { echo "$LOGIN_FAIL"; exit 1; }
     if [[ $LOGIN == yes ]]; then echo "You're already logged in."; exit 1; fi
     if [[ $1 == login && $2 == --callback ]]; then login_callback "$3"; exit 0; fi
     if [[ $1 == login && $2 == --token ]]; then login_token "$3"; exit 0; fi

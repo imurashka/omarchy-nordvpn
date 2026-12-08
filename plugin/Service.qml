@@ -190,12 +190,49 @@ Item {
     run("set", Cli.protocolArgs(value))
   }
 
-  // Login and logout ask questions and open a browser, so they run in a
-  // floating terminal instead of under the shell.
-  function login() {
-    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "nordvpn", "login"])
-    loginWatch.ticks = 0
-    loginWatch.restart()
+  // Sign in, or create an account, in the browser: `nordvpn login` (or
+  // `register`) prints a page and exits; the page opens, browserOpened()
+  // tells the panel to make room for it, and loginWatch sees the sign-in
+  // the browser's nordvpn:// link brings back. Never while the consent is
+  // not given (or not known yet): every `login` asks it first.
+  function signInBrowser(register) {
+    if (signinProcess.running || !vpnSettings.known || vpnSettings.consent === "undefined") return
+    lastError = ""
+    _signinOut = ""
+    _signinLines = 0
+    _consentAsked = false
+    _signinTimedOut = false
+    signinProcess.command = ["nordvpn", register ? "register" : "login"]
+    signinProcess.running = true
+    signinWatchdog.restart()
+  }
+
+  signal browserOpened()
+
+  function _signinLine(line) {
+    _signinLines += 1
+    _signinOut += line + "\n"
+    // The consent question was asked after all (it changed behind the
+    // panel's back): stop at its first line, never answer it. And a client
+    // that words it otherwise must not fill the shell's memory.
+    if (Cli.isConsentLine(line)) _consentAsked = true
+    if ((_consentAsked || _signinLines > 100) && signinProcess.running) signinProcess.running = false
+  }
+
+  function finishSignin(exitCode) {
+    signinWatchdog.stop()
+    var r = _signinTimedOut ? { error: "signin.timeout" } : Cli.signinResult(exitCode, _signinOut, _consentAsked)
+    _signinOut = ""
+    if (r.consent) settingsProcess.running = true
+    else if (r.signedIn) {
+      accountProcess.running = true
+      settingsProcess.running = true
+    } else if (r.url) {
+      openPage(r.url)
+      browserOpened()
+      loginWatch.ticks = 0
+      loginWatch.restart()
+    } else lastError = r.error
   }
 
   function logout() {
@@ -450,17 +487,52 @@ Item {
     }
   }
 
-  // After login or logout starts in a terminal, check the account every few
-  // seconds for two minutes.
+  // After the sign-in page opens (or the logout starts in a terminal), check
+  // the account every 3 s for 10 minutes: time for a password and MFA.
+  // While signed out the answer takes about 0.02 s.
+  readonly property bool waitingForBrowser: loginWatch.running
   Timer {
     id: loginWatch
     property int ticks: 0
+    property int limit: 200
     interval: 3000
     repeat: true
     onTriggered: {
       ticks += 1
       if (!accountProcess.running) accountProcess.running = true
-      if (ticks >= 40) stop()
+      if (ticks >= limit) stop()
+    }
+  }
+
+  // `nordvpn login` and `register`, run in the background. stdin stays open
+  // and is never written: a consent question then waits instead of
+  // repeating itself millions of times a second, as it does at EOF
+  // (checked live, docs/nordvpn-cli.md). Not part of `busy`.
+  property string _signinOut: ""
+  property int _signinLines: 0
+  property bool _consentAsked: false
+  property bool _signinTimedOut: false
+  readonly property bool signingIn: signinProcess.running
+  Process {
+    id: signinProcess
+    stdinEnabled: true
+    stdout: SplitParser { onRead: function(line) { root._signinLine(line) } }
+    stderr: SplitParser { onRead: function(line) { root._signinLine(line) } }
+    onExited: function(exitCode) {
+      command = []
+      root.finishSignin(exitCode)
+    }
+  }
+
+  // The slowest real sign-in takes 3.5 s; a case shortens the time.
+  property int signinTimeoutMs: 30000
+  Timer {
+    id: signinWatchdog
+    interval: root.signinTimeoutMs
+    onTriggered: {
+      if (!signinProcess.running) return
+      root._signinTimedOut = true
+      signinProcess.running = false
     }
   }
 

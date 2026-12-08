@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 
-// Setup and sign-in cards grow to fit their text.
+// Setup and sign-in cards grow to fit their text. The glyph pulses while
+// `pulsing` (the sign-in waits for the browser).
 BorderSurface {
   required property var panel
   id: card
@@ -13,6 +14,7 @@ BorderSurface {
   property string title: ""
   property string description: ""
   property bool hasCursor: false
+  property bool pulsing: false
 
   implicitHeight: Math.max(Style.space(54), body.implicitHeight + Style.spacing.huge)
   radius: Style.cornerRadius
@@ -38,6 +40,7 @@ BorderSurface {
     spacing: panel.metrics.inset
 
     Text {
+      id: glyphText
       visible: card.glyph !== ""
       Layout.preferredWidth: Style.space(24)
       Layout.alignment: Qt.AlignVCenter
@@ -47,6 +50,7 @@ BorderSurface {
       color: panel.dim
       font.family: panel.fontFamily
       font.pixelSize: Style.font.heading
+      Pulse { target: glyphText; pulsing: card.pulsing }
     }
 
     ColumnLayout {
