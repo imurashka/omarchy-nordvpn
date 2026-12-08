@@ -124,7 +124,7 @@
   "consent.essentialTitle": "Nauðsynleg gögn",
   "consent.essential": "NordVPN fær alltaf nauðsynleg gögn sem forritið þarf til að virka. Þau hjálpa líka til við að framfylgja þjónustuskilmálum NordVPN, koma í veg fyrir svik og halda þjónustunni öruggri",
   "consent.performance": "Hjálpar NordVPN að bæta forritið með samanteknum notkunargögnum, svo eiginleikar þess henti þínum þörfum og villur lagist hraðar",
-  "consent.body": "NordVPN vistar svarið þitt; þetta spjald safnar sjálft engu",
+  "consent.laterTitle": "Svarið þitt",
   "consent.later": "Þú getur breytt þessu síðar í Stillingum",
   "consent.policy": "Persónuverndarstefna",
   "consent.deny": "Ekki leyfa",

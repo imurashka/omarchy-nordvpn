@@ -124,7 +124,7 @@
   "consent.essentialTitle": "Välttämättömät tiedot",
   "consent.essential": "NordVPN saa aina välttämättömät tiedot, joita sovellus tarvitsee toimiakseen. Ne auttavat myös valvomaan NordVPN:n käyttöehtojen noudattamista, estämään petoksia ja pitämään palvelut turvallisina",
   "consent.performance": "Auttaa NordVPN:ää parantamaan sovellusta koostetuilla käyttötiedoilla, jotta sen ominaisuudet vastaavat tarpeitasi ja ongelmat korjataan nopeammin",
-  "consent.body": "NordVPN tallentaa vastauksesi; tämä paneeli ei itse kerää mitään",
+  "consent.laterTitle": "Vastauksesi",
   "consent.later": "Voit muuttaa sen myöhemmin Asetuksissa",
   "consent.policy": "Tietosuojakäytäntö",
   "consent.deny": "Älä salli",

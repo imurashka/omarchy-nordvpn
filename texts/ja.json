@@ -124,7 +124,7 @@
   "consent.essentialTitle": "必須データ",
   "consent.essential": "NordVPN はアプリの動作に必要な基本データを常に受け取ります。このデータは NordVPN の利用規約の適用、不正の防止、サービスの安全確保にも役立ちます",
   "consent.performance": "集計された利用データで NordVPN がアプリを改善し、機能をニーズに合ったものに保ち、問題をより早く修正するのに役立ちます",
-  "consent.body": "NordVPN が回答を保存します。このパネル自体は何も収集しません",
+  "consent.laterTitle": "あなたの回答",
   "consent.later": "後から設定で変更できます",
   "consent.policy": "プライバシーポリシー",
   "consent.deny": "許可しない",

@@ -279,7 +279,7 @@ var cases = [
     if (consent) {
       latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.title"), consent), "consent title")
       latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.essentialTitle"), consent), "consent heading")
-      latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.body"), consent), "consent text")
+      latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.private"), consent), "consent text")
     }
   } },
 ]

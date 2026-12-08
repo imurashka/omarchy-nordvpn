@@ -124,7 +124,7 @@
   "consent.essentialTitle": "Nødvendige data",
   "consent.essential": "NordVPN får altid de nødvendige data, appen skal bruge for at virke. De hjælper også med at håndhæve NordVPN's servicevilkår, forhindre svindel og holde tjenesterne sikre",
   "consent.performance": "Hjælper NordVPN med at forbedre appen med samlede brugsdata, så funktionerne passer til dine behov og fejl rettes hurtigere",
-  "consent.body": "NordVPN gemmer dit svar; dette panel indsamler selv intet",
+  "consent.laterTitle": "Dit svar",
   "consent.later": "Du kan ændre det senere under Opsætning",
   "consent.policy": "Privatlivspolitik",
   "consent.deny": "Tillad ikke",

@@ -124,7 +124,7 @@
   "consent.essentialTitle": "Dados essenciais",
   "consent.essential": "A NordVPN recebe sempre os dados essenciais de que a aplicação precisa para funcionar. Estes dados também ajudam a fazer cumprir os Termos de Serviço da NordVPN, a prevenir fraudes e a manter os seus serviços seguros",
   "consent.performance": "Ajudam a NordVPN a melhorar a aplicação com dados de utilização agregados, para manter as funções adequadas às tuas necessidades e corrigir problemas mais depressa",
-  "consent.body": "A NordVPN guarda a tua resposta; este painel não recolhe nada",
+  "consent.laterTitle": "A tua resposta",
   "consent.later": "Podes alterar isto mais tarde em Definições",
   "consent.policy": "Política de privacidade",
   "consent.deny": "Não permitir",

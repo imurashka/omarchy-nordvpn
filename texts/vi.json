@@ -124,7 +124,7 @@
   "consent.essentialTitle": "Dữ liệu cần thiết",
   "consent.essential": "NordVPN luôn nhận dữ liệu thiết yếu cần cho ứng dụng hoạt động. Dữ liệu này cũng giúp thực thi Điều khoản dịch vụ của NordVPN, ngăn gian lận và giữ an toàn cho các dịch vụ",
   "consent.performance": "Giúp NordVPN cải thiện ứng dụng bằng dữ liệu sử dụng tổng hợp, để các tính năng phù hợp với nhu cầu của bạn và lỗi được sửa nhanh hơn",
-  "consent.body": "NordVPN lưu câu trả lời của bạn; bảng này không tự thu thập gì",
+  "consent.laterTitle": "Câu trả lời của bạn",
   "consent.later": "Bạn có thể đổi lại sau trong Cài đặt",
   "consent.policy": "Chính sách quyền riêng tư",
   "consent.deny": "Không cho phép",
