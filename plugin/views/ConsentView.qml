@@ -14,12 +14,12 @@ import "../logic/Cursor.js" as Cursor
 // paragraphs are Nord's own split from its app's Customize view, which this
 // step leaves out: its only control is the same on and off.
 //
-//   [glyph] Do you allow NordVPN to collect and use ... data?
-//   Essential data          always sent ...
-//   App performance data    what it is for ...
+//   Do you allow NordVPN to collect and use ... data?
+//   [glyph] Browsing activity      private whatever the answer
+//   [glyph] Essential data         always sent ...
+//   [glyph] App performance data   what it is for ...
 //
-//   browsing stays private; who asks, where the answer is kept
-//   it can be changed in Settings
+//   where the answer is kept; it can be changed in Settings
 //   Privacy Policy
 //   the error of the last answer, if any
 //   [ Don't allow ] [ Allow ]
@@ -39,28 +39,20 @@ Rectangle {
     anchors.margins: panel.metrics.group
     spacing: panel.metrics.section
 
-    RowLayout {
+    PlainText {
+      objectName: "consentTitle"
       Layout.fillWidth: true
-      spacing: panel.metrics.inset
-      PlainText {
-        Layout.alignment: Qt.AlignTop
-        text: "\u{F0128}"
-        color: panel.dim
-        font.pixelSize: Style.font.heading
-      }
-      PlainText {
-        objectName: "consentTitle"
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignVCenter
-        text: panel.strings.t("consent.title")
-        font.pixelSize: Style.font.body
-        font.bold: true
-        wrapMode: Text.WordWrap
-      }
+      Layout.bottomMargin: Style.spacing.lg
+      text: panel.strings.t("consent.title")
+      font.pixelSize: Style.font.body
+      font.bold: true
+      wrapMode: Text.WordWrap
     }
 
-    Paragraph { heading: panel.strings.t("consent.essentialTitle"); detail: panel.strings.t("consent.essential") }
-    Paragraph { heading: panel.strings.t("setting.analytics"); detail: panel.strings.t("consent.performance") }
+    // Rows like the Settings rows: a glyph column, then the text.
+    Paragraph { glyph: "\u{F0209}"; heading: panel.strings.t("consent.privateTitle"); detail: panel.strings.t("consent.private") }
+    Paragraph { glyph: "\u{F033E}"; heading: panel.strings.t("consent.essentialTitle"); detail: panel.strings.t("consent.essential") }
+    Paragraph { glyph: "\u{F0128}"; heading: panel.strings.t("setting.analytics"); detail: panel.strings.t("consent.performance") }
 
     // What the choice means, the link and the buttons at the bottom, where
     // the key hints sit on the normal panel; Up from the buttons goes to the link.
@@ -119,26 +111,42 @@ Rectangle {
     }
   }
 
-  // A caption that wraps, under a bold line when it has a heading.
-  component Paragraph: ColumnLayout {
+  // A caption that wraps, under a bold line when it has a heading, after a
+  // glyph column as wide as a Settings row's when it has a glyph.
+  component Paragraph: RowLayout {
+    id: paragraph
+    property string glyph: ""
     property string heading: ""
     property string detail: ""
     Layout.fillWidth: true
-    spacing: Style.spacing.xs
-    PlainText {
-      Layout.fillWidth: true
-      visible: text !== ""
-      text: parent.heading
-      font.pixelSize: Style.font.bodySmall
-      font.bold: true
-      wrapMode: Text.WordWrap
+    spacing: consent.panel.metrics.group
+    ListRowGlyph {
+      visible: paragraph.glyph !== ""
+      Layout.alignment: Qt.AlignTop
+      panel: consent.panel
+      columnWidth: consent.panel.metrics.settingGlyphSlot
+      text: paragraph.glyph
+      color: consent.panel.dim
+      pixelSize: Style.font.heading
     }
-    PlainText {
+    ColumnLayout {
       Layout.fillWidth: true
-      text: parent.detail
-      color: consent.panel.label
-      font.pixelSize: Style.font.caption
-      wrapMode: Text.WordWrap
+      spacing: Style.spacing.xs
+      PlainText {
+        Layout.fillWidth: true
+        visible: text !== ""
+        text: paragraph.heading
+        font.pixelSize: Style.font.bodySmall
+        font.bold: true
+        wrapMode: Text.WordWrap
+      }
+      PlainText {
+        Layout.fillWidth: true
+        text: paragraph.detail
+        color: consent.panel.label
+        font.pixelSize: Style.font.caption
+        wrapMode: Text.WordWrap
+      }
     }
   }
 
