@@ -389,9 +389,11 @@ var cases = [
     t.type(TOKEN)
     t.panel.close()
     t.wait(100)
-    t.check(field(t).text === "", "closing kept the token")
+    // A closed panel may unload its content: the field is checked as the next open shows it.
+    t.check(!field(t) || field(t).text === "", "closing kept the token")
     t.panel.open()
     t.check(t.until(function() { return field(t).activeFocus }, 2000), "no keyboard in the field")
+    t.check(field(t).text === "", "the reopened field has the token")
     t.type(TOKEN)
     // The portal's terminal signed the client in while the panel had the token.
     t.setVar("LOGIN=yes")
@@ -416,7 +418,10 @@ var cases = [
     t.key(Qt.Key_Return)
     t.check(C.called(t, "open https://my.nordaccount.com/dashboard/nordvpn/access-tokens"), "no token page: " + t.calls())
     t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
-    t.check(field(t).text === "", "closing kept the text")
+    t.check(!field(t) || field(t).text === "", "closing kept the text")
+    t.panel.open()
+    t.check(t.until(function() { return field(t) && field(t).activeFocus }, 2000), "no keyboard in the field")
+    t.eq(field(t).text, "", "the reopened field")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
