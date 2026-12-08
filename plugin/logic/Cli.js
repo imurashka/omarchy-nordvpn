@@ -226,7 +226,8 @@ function actionResult(args, exitCode, out, err) {
     error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
     rereadSettings: isSet,
     rereadGroups: isSet && args[1] === "protocol",
-    rereadAccount: isLogout,
+    // Any command that says "not logged in" was signed out behind the panel's back.
+    rereadAccount: isLogout || /not logged in/i.test(text),
     // After a token sign-in: "Your access token is still valid ..." (docs/nordvpn-cli.md).
     tokenStillValid: isLogout && !failed && /still valid/i.test(text)
   }
@@ -240,8 +241,15 @@ function loginUrl(text) {
   var m = /Continue in the browser:[ \t]*(\S+)/.exec(stripAnsi(text))
   var url = m ? m[1] : ""
   if (url.length > 1000 || /[^\x21-\x7e]/.test(url)) return ""
-  var host = /^https:\/\/([^\/?#:@]+)(?:[\/?#]|$)/i.exec(url)
-  return host && /(^|\.)(nordvpn|nordaccount)\.com$/i.test(host[1]) ? url : ""
+  return /(^|\.)(nordvpn|nordaccount)\.com$/i.test(httpsHost(url)) ? url : ""
+}
+
+// The host of an https address, or "". Letters, digits, dots and hyphens
+// only: a browser reads a backslash as a slash, so "https://evil\.nordvpn.com"
+// would open evil.
+function httpsHost(url) {
+  var m = /^https:\/\/([A-Za-z0-9.-]+)(?:[\/?#]|$)/i.exec(url)
+  return m ? m[1] : ""
 }
 
 // The first line of NordVPN's analytics consent question, which every
@@ -268,8 +276,7 @@ function signinArgs(text) {
   var token = /[?&]exchange_token=([^&#]+)/.exec(s)
   if (!token) return bad
   if (/^nordvpn:\/\//i.test(s)) return { shape: "link", args: ["login", "--callback", s] }
-  var host = /^https:\/\/([^\/?#:@]+)(?:[\/?#]|$)/i.exec(s)
-  if (!host || !/(^|\.)nordaccount\.com$/i.test(host[1])) return bad
+  if (!/(^|\.)nordaccount\.com$/i.test(httpsHost(s))) return bad
   var value
   try { value = encodeURIComponent(decodeURIComponent(token[1])) } catch (e) { return bad }
   return { shape: "link", args: ["login", "--callback", "nordvpn://login?action=login&exchange_token=" + value + "&status=done"] }

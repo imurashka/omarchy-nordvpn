@@ -215,7 +215,14 @@ Item {
   }
 
   function _startSignin(args) {
-    if (signinProcess.running || !vpnSettings.known || vpnSettings.consent === "undefined") return
+    if (signinProcess.running || vpnSettings.consent === "undefined") return
+    // The consent is not known until `settings` answers: ask it again, and
+    // say so, rather than drop the press (or a pasted secret) silently.
+    if (!vpnSettings.known) {
+      lastError = "signin.timeout"
+      if (!settingsProcess.running) settingsProcess.running = true
+      return
+    }
     lastError = ""
     tokenNote = false
     _signinOut = ""
@@ -245,14 +252,27 @@ Item {
     _signinOut = ""
     if (r.consent) settingsProcess.running = true
     else if (r.signedIn) {
-      accountProcess.running = true
+      readAccount()
       settingsProcess.running = true
     } else if (r.url) {
       openPage(r.url)
       browserOpened()
       loginWatch.ticks = 0
       loginWatch.restart()
-    } else lastError = r.error
+    } else {
+      lastError = r.error
+      // A sign-in stopped or refused may still have reached the daemon.
+      readAccount()
+    }
+  }
+
+  // `nordvpn account` again. A read already running may have started
+  // before the change it must see (a sign-out ends in 0.3 s, a signed-in
+  // read takes 1.4 s): one more read follows it.
+  property bool _accountAgain: false
+  function readAccount() {
+    if (accountProcess.running) _accountAgain = true
+    else accountProcess.running = true
   }
 
   // Sign out in the background: no question, no terminal; the client drops
@@ -273,7 +293,7 @@ Item {
   onProblemChanged: {
     if (problem !== "") return
     if (!settingsProcess.running) settingsProcess.running = true
-    if (!accountProcess.running) accountProcess.running = true
+    readAccount()
     if (!groupsProcess.running) groupsProcess.running = true
   }
 
@@ -293,8 +313,9 @@ Item {
     }
     if (result.rereadSettings) settingsProcess.running = true
     if (result.rereadGroups) groupsProcess.running = true
-    if (result.rereadAccount) accountProcess.running = true
-    if (kind === "logout") tokenNote = result.tokenStillValid
+    if (result.rereadAccount) readAccount()
+    // A sign-out that ends after the panel closed: its note would show days later.
+    if (kind === "logout") tokenNote = panelOpen && result.tokenStillValid
     refresh()
     if (_disconnectAfter) {
       _disconnectAfter = false
@@ -548,11 +569,10 @@ Item {
     }
   }
 
-  // The slowest real sign-in takes 3.5 s; a case shortens the time.
-  property int signinTimeoutMs: 30000
+  // The slowest real sign-in takes 3.5 s.
   Timer {
     id: signinWatchdog
-    interval: root.signinTimeoutMs
+    interval: 30000
     onTriggered: {
       if (!signinProcess.running) return
       root._signinTimedOut = true
@@ -594,12 +614,17 @@ Item {
     stderr: StdioCollector { onStreamFinished: if (text !== "") root._accountOut += "\n" + text }
     onExited: function(exitCode) {
       var parsed = Cli.parseAccount(root._accountOut, exitCode)
-      var was = root.loggedIn
       root.loggedIn = parsed.loggedIn
       root.subscription = parsed.subscription
-      if (was !== parsed.loggedIn && parsed.loggedIn !== null && loginWatch.running) {
+      // Only a sign-in ends the wait: a daemon that blips answers null, then
+      // "not logged in", while the browser is still out.
+      if (parsed.loggedIn === true && loginWatch.running) {
         loginWatch.stop()
         settingsProcess.running = true
+      }
+      if (root._accountAgain) {
+        root._accountAgain = false
+        accountProcess.running = true
       }
     }
     onRunningChanged: if (running) root._accountOut = ""

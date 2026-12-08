@@ -56,6 +56,8 @@ test("the state, in the order that matters", () => {
 
 test("the line under the title: an error, where you are, the target on the way, or the state", () => {
   assert.deepEqual(Labels.heroLine(vpn(connectedText, { lastError: "Whoops! Connection failed." }), null, tr), { via: "", lead: "", text: "Whoops! Connection failed." })
+  // A sign-in that ends after the screen changed: its key translated, never the raw key.
+  assert.equal(Labels.heroLine(vpn(connectedText, { lastError: "signin.badLink" }), null, { t: () => "translated" }).text, "translated")
   assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { via: "", lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069" })
   const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
   assert.deepEqual(going, { via: "", lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States" })

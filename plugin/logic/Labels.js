@@ -124,7 +124,7 @@ function placeName(vpn, tr) {
 // Kingdom - Netherlands #10" and the status names the exit; the lead shows
 // both flags then.
 function heroLine(vpn, pendingTarget, tr) {
-  if (vpn.lastError) return { via: "", lead: "", text: vpn.lastError }
+  if (vpn.lastError) return { via: "", lead: "", text: errorText(vpn.lastError, tr) }
   var s = vpn.status
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }

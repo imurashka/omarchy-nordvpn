@@ -69,7 +69,7 @@ RowLayout {
     RowLayout {
       Layout.fillWidth: true
       Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight,
-        panel.vpn.lastError !== "" ? statusText.implicitHeight : 0)
+        panel.heroError ? statusText.implicitHeight : 0)
       spacing: 0
       Text {
         // The way in, before the flag: "Fastest server ›" (Labels.heroLine).
@@ -108,13 +108,13 @@ RowLayout {
         // follows the text, and a Latin name like "Warsaw" stays on the left.
         horizontalAlignment: Text.AlignLeft
         text: panel.heroLine.text
-        color: panel.vpn.lastError !== "" ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
+        color: panel.heroError ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
         // An error is read whole; a place stays on one line.
-        wrapMode: panel.vpn.lastError !== "" ? Text.WordWrap : Text.NoWrap
+        wrapMode: panel.heroError ? Text.WordWrap : Text.NoWrap
         maximumLineCount: 3
-        elide: panel.vpn.connected || panel.vpn.connecting || panel.vpn.lastError !== "" ? Text.ElideRight : Text.ElideNone
+        elide: panel.vpn.connected || panel.vpn.connecting || panel.heroError ? Text.ElideRight : Text.ElideNone
       }
     }
   }

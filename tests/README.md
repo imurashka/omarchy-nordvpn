@@ -4,8 +4,8 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `plugin/logic/*.js` modules, the badge parser, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on `main` |
-| [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, which CI runs on every push to `main`, and `tests/integration/run.sh --bar` for the list done by hand |
+| [unit/](unit/) | The `plugin/logic/*.js` modules, the badge parser, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
+| [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, which CI runs on every push to `main` and `develop` (only `main` writes the badges), and `tests/integration/run.sh --bar` for the list done by hand |
 
 ## A regression case
 
@@ -69,7 +69,7 @@ DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and
 | Workflow | When | What |
 |---|---|---|
 | [tests.yml](../.github/workflows/tests.yml), check `test` | every PR, required for a merge | `node tools/check.mjs` and `node --test tests/` |
-| [integration.yml](../.github/workflows/integration.yml) | every push to `main`; a push during a run cancels it and starts again | in an `archlinux` container set up by [.github/ci/arch-setup.sh](../.github/ci/arch-setup.sh): [.github/ci/lint.sh](../.github/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), the unit tests with coverage, `tests/integration/run.sh`; then the badges. Each step after the setup runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
+| [integration.yml](../.github/workflows/integration.yml) | every push to `main` and `develop`; a push during a run cancels it and starts again | in an `archlinux` container set up by [.github/ci/arch-setup.sh](../.github/ci/arch-setup.sh): [.github/ci/lint.sh](../.github/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), the unit tests with coverage, `tests/integration/run.sh`; then the badges, on `main` only. Each step after the setup runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c '.github/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 

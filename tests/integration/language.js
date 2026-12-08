@@ -143,7 +143,7 @@ function noKeys(t) {
   STATES.forEach(function(s) {
     t.start(s[0], s[1])
     // The step shows once the settings are read.
-    if (s[0] === "consent") t.check(t.until(function() { return t.panel.asksConsent }, 3000), "no consent step")
+    if (s[0] === "consent") t.check(t.until(function() { return t.panel.screen === "consent" }, 3000), "no consent step")
     VIEWS.forEach(function(v) {
       C.setView(t, v)
       t.texts().forEach(function(x) { if (/^[a-z]+(\.[A-Za-z0-9_-]+)+$/.test(x) && bad.indexOf(x) === -1) bad.push(x) })
@@ -273,7 +273,7 @@ var cases = [
     }
 
     t.start("consent")
-    t.check(t.until(function() { return t.panel.asksConsent }, 3000), "no consent step")
+    t.check(t.until(function() { return t.panel.screen === "consent" }, 3000), "no consent step")
     var consent = t.find(function(i) { return String(i).startsWith("ConsentView_") && i.visible })
     t.check(consent, "consent: no step")
     if (consent) {
