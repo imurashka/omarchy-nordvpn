@@ -7,16 +7,19 @@
 // cursor or what to do; the panel applies it, scrolls and focuses.
 //
 // cursor: { active, area, view, mainIndex, locIndex, groupIndex,
-//           settingIndex, protocolIndex, consentIndex, expandedCode }
+//           settingIndex, protocolIndex, consentIndex, signinIndex, expandedCode }
 //   `consentIndex` is on the consent step: 0 Don't allow, 1 Allow (in
 //   reading order), POLICY the Privacy Policy link above them.
+//   `signinIndex` is the item of `page.signin` on the sign-in screen.
 //   `active` is false until a key moves the cursor or the mouse points.
 // page:   { areas, tabs, main, list, rows, groups, settingIds,
-//           protocolCount, currentProtocol }
+//           protocolCount, currentProtocol, signin }
 //   `tabs` lists the tabs' values and `main` the ids of the buttons under
 //   the map (Labels.mainActions); `list` is true while the content is a
 //   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
-//   `currentProtocol` is the index of the protocol in use.
+//   `currentProtocol` is the index of the protocol in use. `signin` lists
+//   the sign-in screen's items top to bottom, by what Enter does on each:
+//   "login", "killSwitchOff", "register".
 
 var POLICY = -1
 
@@ -70,6 +73,10 @@ function move(cursor, page, dx, dy) {
   if (page.areas.indexOf(c.area) < 0) c.area = page.areas.length > 0 ? page.areas[0] : "content"
   if (c.area === "content") return moveInContent(c, page, dx, dy)
   if (c.area === "consent") return moveInConsent(c, dx, dy)
+  if (c.area === "signin") {
+    if (dy !== 0) c.signinIndex = clampIndex(c.signinIndex + dy, (page.signin || []).length)
+    return c
+  }
   if (dy !== 0) return stepArea(c, page, dy)
   if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex + dx, page.main.length)
   else if (c.area === "tabs") c.view = page.tabs[clampIndex(page.tabs.indexOf(c.view) + dx, page.tabs.length)]
@@ -120,7 +127,8 @@ function moveInContent(c, page, dx, dy) {
 }
 
 // Enter: what the item under the cursor does, or null.
-//   { action: "setup" | "login" }
+//   { action: "setup" }
+//   { action: "login" | "killSwitchOff" | "register" }    the sign-in screen
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
 //   { action: "choose", row }       connect to the row, or disconnect from it
@@ -128,7 +136,7 @@ function moveInContent(c, page, dx, dy) {
 function activate(c, page) {
   if (!c.active) return null
   if (c.area === "setup") return { action: "setup" }
-  if (c.area === "signin") return { action: "login" }
+  if (c.area === "signin") return page.signin && page.signin.length > 0 ? { action: page.signin[clampIndex(c.signinIndex, page.signin.length)] } : null
   if (c.area === "consent") return { action: c.consentIndex === POLICY ? "policy" : (c.consentIndex === 1 ? "consentAllow" : "consentDeny") }
   if (c.area === "main") return page.main.length > 0 ? { action: "main", id: page.main[clampIndex(c.mainIndex, page.main.length)] } : null
   if (c.area !== "content") return null

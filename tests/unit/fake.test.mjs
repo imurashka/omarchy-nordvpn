@@ -83,6 +83,8 @@ const rows = [
   ["login signed in", "off", [], [], ["login"], "", ALREADY, 1],
   ["register signed out: the browser URL", "signed-out", [], [], ["register"], "", URL_LINE, 0],
   ["register signed in", "off", [], [], ["register"], "", ALREADY, 1],
+  ["login with LOGIN_FAIL", "signed-out", ["LOGIN_FAIL=You’re offline."], [], ["login"], "", "You’re offline.\n", 1],
+  ["register with LOGIN_FAIL", "signed-out", ["LOGIN_FAIL=It failed."], [], ["register"], "", "It failed.\n", 1],
 
   ["--callback with no link", "signed-out", [], [], ["login", "--callback"], "", "Expected a url.\n", 1],
   ["--callback with an https link", "signed-out", [], [], ["login", "--callback", "https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"], "", "Expected a url with nordvpn scheme.\n", 1],

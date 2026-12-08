@@ -395,20 +395,22 @@ var cases = [
   { id: "ST-72", state: "no-access", title: "No access: the setup card", run: function(t) {
     t.check(t.shows("You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot"), "card")
   } },
-  { id: "ST-73", state: "signed-out", title: "Signed out: the sign-in card alone", run: function(t) {
-    t.check(t.card("Sign in to NordVPN") && t.shows("Opens a terminal that takes you to the browser and back"), "card")
+  { id: "ST-73", state: "signed-out", title: "Signed out: the sign-in card and Create an account alone", run: function(t) {
+    t.check(t.card("Sign in to NordVPN") && t.shows("Opens the sign-in page in your browser. Allow it to open NordVPN when it asks"), "card")
+    t.check(t.button("Create an account") !== null, "no Create an account")
+    t.check(!t.shows("Kill Switch is on"), "the Kill Switch line shows with Kill Switch off")
     t.check(!t.panel.searchField.visible && !t.shows("Favorites"), "search or tabs show")
   } },
   { id: "ST-74", state: "daemon-down", title: "The setup or sign-in card has the cursor; Enter presses it", run: function(t) {
     var bad = []
-    ;[["off", { installed: false }, "setup"], ["daemon-down", {}, "setup"], ["no-access", {}, "setup"], ["signed-out", {}, "signin"]].forEach(function(p) {
+    ;[["off", { installed: false }, "setup", "terminal "], ["daemon-down", {}, "setup", "terminal "], ["no-access", {}, "setup", "terminal "], ["signed-out", {}, "signin", "nordvpn login"]].forEach(function(p) {
       t.start(p[0], p[1])
       t.wait(200)
       t.clearCalls()
       var hot = t.panel.hot(p[2])
       t.key(Qt.Key_Return)
       t.wait(400)
-      var ran = t.calls().some(function(c) { return c.indexOf("terminal ") === 0 })
+      var ran = t.calls().some(function(c) { return c.indexOf(p[3]) === 0 })
       if (!hot || !ran) bad.push(p[0] + (p[1].installed === false ? "/not-installed" : "") + (hot ? "" : " no cursor") + (ran ? "" : " Enter did nothing"))
     })
     t.eq(bad, [], "cards")
@@ -429,27 +431,29 @@ var cases = [
     t.eq(C.hero(t), "No access to the service", "line")
     t.check(t.shows("then reboot"), "the card does not say to reboot")
   } },
-  { id: "ST-77", state: "signed-out", title: "Sign in: the normal blocks within 3 s of the login, without reopening", run: function(t) {
+  { id: "ST-77", state: "signed-out", title: "Sign in: the page opens in the browser; after its Continue link, the reopened panel shows the normal blocks within 3.5 s", run: function(t) {
     t.click(t.card("Sign in to NordVPN"))
-    t.check(terminalRan(t, "nordvpn login"), "no login in a terminal")
-    // The login ends in the browser.
-    t.setVar("LOGIN=yes")
+    t.check(t.until(function() { return t.calls().some(function(c) { return c.indexOf("open https://api.nordvpn.com/") === 0 }) && !t.panel.opened }, 3000), "no page, or the panel stayed open: " + t.calls())
+    t.panel.open()
+    // The browser's Continue link reaches the client (the portal's terminal runs it).
+    t.fake("login --callback " + JSON.stringify(t.fake("browser-continue").trim()))
     t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready && !t.card("Sign in to NordVPN") }, 3500), "still the sign-in card")
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
   } },
-  { id: "ST-78", state: "signed-out", title: "Sign-in terminal closed without a login: the card stays; the account checks stop after 2 minutes", run: function(t) {
+  { id: "ST-78", state: "signed-out", title: "The browser left without a sign-in: the card stays; the account checks stop after 10 minutes", run: function(t) {
     t.click(t.card("Sign in to NordVPN"))
-    t.check(terminalRan(t, "nordvpn login"), "no login in a terminal")
+    t.check(t.until(function() { return !t.panel.opened }, 3000), "the panel stayed open")
+    t.panel.open()
     t.clearCalls()
     t.check(t.until(function() { return count(t, "nordvpn account") >= 1 }, 4000), "the account is not checked")
     t.check(t.card("Sign in to NordVPN"), "the sign-in card went")
-    // The watch checks every 3 s, 40 times: let it reach the last one.
+    // The watch checks every 3 s, `limit` times (200, 10 minutes): let it reach the last one.
     var watch = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.ticks !== undefined && o.interval === 3000 })[0]
-    t.check(watch && watch.running, "no account watch")
+    t.check(watch && watch.running && watch.limit === 200, "no account watch of 10 minutes")
     if (!watch) return
-    watch.ticks = 39
-    t.check(t.until(function() { return !watch.running }, 4000), "still checks after 40 times")
-    // The 40th tick may start a check that a slow machine logs late: let it end first.
+    watch.ticks = watch.limit - 1
+    t.check(t.until(function() { return !watch.running }, 4000), "still checks after the last time")
+    // The last tick may start a check that a slow machine logs late: let it end first.
     var account = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.command && String(o.command) === "nordvpn,account" })[0]
     t.check(account && t.until(function() { return !account.running }, 4000), "the last account check never ends")
     t.clearCalls()

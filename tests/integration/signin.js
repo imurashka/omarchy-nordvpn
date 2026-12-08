@@ -21,6 +21,26 @@ function cursorOn(t, index) { return t.panel.hot("consent") && t.panel.consentIn
 
 function sets(t) { return t.calls().filter(function(c) { return c.indexOf("nordvpn set ") === 0 }) }
 
+// The pages opened in the browser (the sandbox's xdg-open logs "open <url>").
+var LOGIN_PAGE = "https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt="
+function pages(t) { return t.calls().filter(function(c) { return c.indexOf("open " + LOGIN_PAGE) === 0 }) }
+
+function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
+
+// The sign-in screen is on show, with the browser card (in the language of the case).
+function signinShown(t) {
+  return t.until(function() { return t.panel.screen === "signin" && t.card(t.panel.strings.t("signin.title")) !== null }, 3000)
+}
+
+function signinError(t) { return t.find(function(i) { return i.objectName === "signinError" && i.visible }) }
+
+// The browser's Continue link of the last `login` or `register`, taken by the client.
+function continueInBrowser(t) {
+  var link = t.fake("browser-continue").trim()
+  t.fake("login --callback " + JSON.stringify(link))
+  return link
+}
+
 var cases = [
   { id: "SIGN-01", state: "consent", title: "Consent not given: the step stands in for the sign-in card, cursor on Don't allow, keyboard on the panel", run: function(t) {
     t.check(consentShown(t), "no consent step: " + JSON.stringify(t.texts().slice(0, 8)))
@@ -69,7 +89,7 @@ var cases = [
     // The keyboard follows: Enter presses the sign-in card at once.
     t.clearCalls()
     t.key(Qt.Key_Return)
-    t.check(C.called(t, "terminal nordvpn login"), "Enter did not sign in: " + t.calls())
+    t.check(C.called(t, "nordvpn login"), "Enter did not sign in: " + t.calls())
   } },
   { id: "SIGN-05", state: "consent", title: "Allow: set analytics on, then the sign-in card", run: function(t) {
     consentShown(t)
@@ -131,15 +151,18 @@ var cases = [
     t.check(line && line.text === "Setting analytics failed. Please try again." && C.sameColor(line.color, t.panel.urgent), "no urgent line in the step")
     t.check(t.panel.asksConsent && t.button("Allow") !== null, "the step went")
   } },
-  { id: "SIGN-11", state: "consent", title: "The whole way by keys: Enter refuses, Enter signs in, then the normal panel with the cursor on Quick connect and the keyboard in the search", run: function(t) {
+  { id: "SIGN-11", state: "consent", title: "The whole way by keys: Enter refuses, Enter opens the browser, then, reopened, the normal panel with the cursor on Quick connect and the keyboard in the search", run: function(t) {
     consentShown(t)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.hot("signin") }, 3000), "not on the sign-in card")
     t.clearCalls()
     t.key(Qt.Key_Return)
-    t.check(C.called(t, "terminal nordvpn login"), "no login: " + t.calls())
-    // The login ends in the browser.
-    t.setVar("LOGIN=yes")
+    t.check(C.called(t, "nordvpn login"), "no login: " + t.calls())
+    t.check(t.until(function() { return !t.panel.opened }, 3000), "the panel did not make room for the browser")
+    // Opened again while the browser signs in: the screen changes under the open panel.
+    t.panel.open()
+    t.check(t.until(function() { return t.panel.hot("signin") && t.panel.keyCatcher.activeFocus }, 2000), "reopened, not on the sign-in card")
+    continueInBrowser(t)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3500), "still signed out")
     t.check(t.until(function() { return t.panel.searchField.activeFocus }, 1000), "the keyboard is not in the search field")
     t.check(t.panel.hot("main") && t.panel.mainIndex === 0, "cursor not on the first button: " + t.panel.area + " " + t.panel.mainIndex)
@@ -148,29 +171,135 @@ var cases = [
     t.eq(t.panel.query, "ger", "typed text")
   } },
 
+  { id: "SIGN-14", state: "signed-out", title: "Enter on the browser card: nordvpn login in the background, its page in the browser, the panel closes; no terminal; a second press is a second login", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    t.check(t.panel.hot("signin") && t.panel.signinIndex === 0, "cursor not on the card: " + t.panel.area + " " + t.panel.signinIndex)
+    t.clearCalls()
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return pages(t).length === 1 }, 3000), "no sign-in page opened: " + t.calls())
+    t.eq(count(t, "nordvpn login"), 1, "logins")
+    t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
+    t.check(t.vpn.waitingForBrowser && !t.vpn.signingIn, "not waiting for the browser")
+    // The pulse and the waiting words when it opens again.
+    t.panel.open()
+    t.check(t.until(function() { return t.shows("Finish in the browser. Press to open the page again") }, 2000), "no waiting words: " + JSON.stringify(t.texts()))
+    var first = pages(t)[0]
+    t.click(t.card("Sign in to NordVPN"))
+    t.check(t.until(function() { return pages(t).length === 2 }, 3000), "the second press opened no page: " + t.calls())
+    t.eq(count(t, "nordvpn login"), 2, "logins")
+    t.check(pages(t)[1] !== first, "the same attempt again: " + first)
+    t.check(t.calls().every(function(c) { return c.indexOf("terminal ") !== 0 }), "a terminal ran: " + t.calls())
+    t.eq(t.vpn.lastError, "", "error")
+  } },
+  { id: "SIGN-15", state: "signed-out", title: "Create an account by keys: nordvpn register, its page, the panel closes; the browser's sign-up link signs in", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    t.clearCalls()
+    t.key(Qt.Key_Down)
+    t.check(t.panel.signinItems[t.panel.signinIndex] === "register" && t.button("Create an account").hasCursor, "cursor not on Create an account")
+    t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn register"), "no register: " + t.calls())
+    t.check(t.until(function() { return pages(t).length === 1 && !t.panel.opened }, 3000), "no page, or the panel stayed open: " + t.calls())
+    t.eq(count(t, "nordvpn login"), 0, "logins")
+    t.panel.open()
+    var link = continueInBrowser(t)
+    t.check(link.indexOf("action=signup") !== -1, "not a sign-up link: " + link)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3500), "still signed out")
+    t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
+  } },
+  { id: "SIGN-16", state: "signed-out", title: "Consent undefined behind the panel's back: a press shows the consent step at once, the question is never answered and no login is left running", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    // The panel still believes the consent was given; the client asks first.
+    t.setVar("CONSENT=undefined")
+    t.clearCalls()
+    t.click(t.card("Sign in to NordVPN"))
+    t.check(C.called(t, "nordvpn login"), "no login: " + t.calls())
+    t.check(t.until(function() { return t.panel.asksConsent && !t.vpn.signingIn }, 2000), "no consent step, or the login still runs")
+    t.eq(t.vpn.lastError, "", "error")
+    t.eq(pages(t), [], "pages opened")
+    t.check(t.panel.opened, "the panel closed")
+    t.eq(t.vpn.vpnSettings.consent, "undefined", "consent")
+  } },
+  { id: "SIGN-17", state: "signed-out", title: "Signed in elsewhere meanwhile: 'already logged in' counts as signed in, with no error and no page", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    // The portal's terminal signed the client in while the panel showed the card.
+    t.setVar("LOGIN=yes")
+    t.clearCalls()
+    t.click(t.card("Sign in to NordVPN"))
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still signed out")
+    t.eq(t.vpn.lastError, "", "error")
+    t.eq(pages(t), [], "pages opened")
+  } },
+  { id: "SIGN-18", state: "signed-out", vars: ["LOGIN_FAIL=<b>x</b> <img src=x> &lt;"], title: "A failed login: the client's line as plain text, urgent, in the sign-in block; the panel stays open", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    t.clearCalls()
+    t.click(t.card("Sign in to NordVPN"))
+    t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
+    var line = signinError(t)
+    t.eq(line.text, "<b>x</b> <img src=x> &lt;", "error text")
+    t.check(line.textFormat === 0 && C.sameColor(line.color, t.panel.urgent), "not plain (format 0) urgent text")
+    t.check(t.panel.opened && t.panel.screen === "signin", "the panel closed or left the sign-in")
+    t.eq(pages(t), [], "pages opened")
+  } },
+  { id: "SIGN-19", state: "signed-out", vars: ["LOGIN_FAIL=You’re offline."], title: "Offline: the panel's own words, not the client's", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
+    t.eq(signinError(t).text, "No internet connection. Check it and try again", "error text")
+  } },
+  { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: a line says the browser has no internet; its button turns Kill Switch off, then the line goes and the cursor is back on the card", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    t.check(t.shows("Kill Switch is on, so the browser has no internet"), "no Kill Switch line")
+    t.eq(t.panel.signinItems, ["login", "killSwitchOff", "register"], "items")
+    t.clearCalls()
+    t.key(Qt.Key_Down)
+    t.check(t.button("Turn off Kill Switch").hasCursor, "Down did not reach the button")
+    t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn set killswitch off"), "calls " + t.calls())
+    t.check(t.until(function() { return !t.shows("Kill Switch is on") && t.button("Turn off Kill Switch") === null }, 3000), "the line stayed")
+    t.check(t.panel.hot("signin") && t.panel.signinIndex === 0, "cursor not back on the card")
+    t.eq(count(t, "nordvpn login"), 0, "logins")
+  } },
+
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "SIGN-12", p: 2, bar: "The maintainer only: on a NordVPN client with the consent undefined (a fresh install, see docs/nordvpn-cli.md), open the panel, press `Enter`",
     expected: "The consent step shows, as tall as the normal panel, with the cursor on `Don't allow`. `Enter` runs `nordvpn set analytics off`; `nordvpn settings` says `User Consent: disabled`; the sign-in card shows and `Enter` on it starts the sign-in",
-    why: "the real client's consent state needs its settings file removed as root; the fake stands in for it in SIGN-01 to SIGN-11" }
+    why: "the real client's consent state needs its settings file removed as root; the fake stands in for it in SIGN-01 to SIGN-11" },
+  { id: "SIGN-21", p: 1, bar: "Signed out (`nordvpn logout`), consent given, Kill Switch off: open the panel, press `Enter` on `Sign in to NordVPN`, sign in on Nord's page, press Continue and allow the browser to open NordVPN. Then sign out the same way and do it again with `Create an account`, up to Nord's sign-up page",
+    expected: "The panel closes and the default browser shows Nord's sign-in page; no terminal opens for the press. After Continue, a small terminal runs `nordvpn click` and says Welcome; note whether it closes by itself. Opened again, the panel is the normal one within 3 s of the Welcome. `Create an account` opens Nord's sign-up page the same way",
+    why: "the real browser, the desktop portal's nordvpn:// handler and a real Nord Account" },
+  { id: "SIGN-22", p: 2, bar: "Signed out, consent given: `nordvpn set killswitch on`, open the panel, press `Enter` on the card, then `Turn off Kill Switch`, then the card again",
+    expected: "The line `Kill Switch is on, so the browser has no internet` and its button show. With Kill Switch on, note what the press does (the page fails to load in the browser, or the panel shows the client's error). `Turn off Kill Switch` runs `nordvpn set killswitch off`, the line goes, and the next press signs in through the browser",
+    why: "the real firewall of Kill Switch and the real client's sign-in call to Nord; the fake has neither" }
 ]
 
-// Every language: the consent step's link and buttons keep one line.
+// The texts of `keys` fit one line in the buttons that show them.
+function buttonsFit(t, keys) {
+  var bad = []
+  keys.forEach(function(key) {
+    var text = t.panel.strings.t(key)
+    var button = t.button(text)
+    var label = button && C.textItem(t, text, button)
+    if (!label) { bad.push(key + ": no button"); return }
+    var width = Math.max(label.implicitWidth, label.contentWidth)
+    if (label.truncated || label.lineCount !== 1 || width > label.width + 0.01)
+      bad.push(key + " " + JSON.stringify(text) + " (" + label.lineCount + " lines, " + width + " of " + label.width + " px)")
+  })
+  return bad
+}
+
+// Every language: the consent step's and the sign-in's buttons keep one line.
 function languageCases(language) {
   return [{ id: "SIGN-13-" + language, language: language, state: "consent",
     title: "The consent step's link and buttons fit one line",
     run: function(t) {
       t.check(consentShown(t), "no consent step")
-      var bad = []
-      ;["consent.deny", "consent.allow", "consent.policy"].forEach(function(key) {
-        var text = t.panel.strings.t(key)
-        var button = t.button(text)
-        var label = button && C.textItem(t, text, button)
-        if (!label) { bad.push(key + ": no button"); return }
-        var width = Math.max(label.implicitWidth, label.contentWidth)
-        if (label.truncated || label.lineCount !== 1 || width > label.width + 0.01)
-          bad.push(key + " " + JSON.stringify(text) + " (" + label.lineCount + " lines, " + width + " of " + label.width + " px)")
-      })
-      t.eq(bad, [], "text that does not fit")
+      t.eq(buttonsFit(t, ["consent.deny", "consent.allow", "consent.policy"]), [], "text that does not fit")
+    }
+  }, { id: "SIGN-23-" + language, language: language, state: "signed-out", vars: ["KILLSWITCH=enabled"],
+    title: "The sign-in's buttons fit one line",
+    run: function(t) {
+      t.check(signinShown(t), "no sign-in card")
+      t.eq(buttonsFit(t, ["signin.killSwitchOff", "signin.register"]), [], "text that does not fit")
     }
   }]
 }

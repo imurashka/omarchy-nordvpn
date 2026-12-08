@@ -66,6 +66,7 @@ Panel {
   property int settingIndex: 0
   property int protocolIndex: 0
   property int consentIndex: 0
+  property int signinIndex: 0
   property string query: ""
   property string expandedCode: ""
   // The tab the next open shows (the openView call), or "" for the usual one.
@@ -116,6 +117,11 @@ Panel {
   // Signed out with NordVPN's analytics consent not given: the consent step
   // stands in for the sign-in card.
   readonly property bool asksConsent: screen === "consent"
+  // The sign-in screen's items, top to bottom (Cursor.js): the browser
+  // card, Turn off Kill Switch while it is on, Create an account. When they
+  // change, the cursor goes back to the card.
+  readonly property var signinItems: ["login"].concat(vpn.vpnSettings.killSwitch ? ["killSwitchOff"] : [], ["register"])
+  onSigninItemsChanged: signinIndex = 0
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // The target the panel last turned auto-connect on with, or null.
@@ -277,13 +283,13 @@ Panel {
 
   function cursorState() {
     return { active: cursorActive, area: area, view: view, mainIndex: mainIndex, locIndex: locIndex,
-      groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, consentIndex: consentIndex, expandedCode: expandedCode }
+      groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, consentIndex: consentIndex, signinIndex: signinIndex, expandedCode: expandedCode }
   }
 
   function cursorPage() {
     return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), main: mainActions, list: listView,
       rows: rows, groups: groupRows, settingIds: settingIds,
-      protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol) }
+      protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol), signin: signinItems }
   }
 
   // Takes a cursor from Cursor.js, then scrolls to it.
@@ -297,6 +303,7 @@ Panel {
     settingIndex = c.settingIndex
     protocolIndex = c.protocolIndex
     consentIndex = c.consentIndex
+    signinIndex = c.signinIndex
     if (c.expandedCode !== expandedCode) keepListScroll()
     expandedCode = c.expandedCode
     // After expandedCode, so the rows are the new ones.
@@ -312,7 +319,9 @@ Panel {
     var a = Cursor.activate(cursorState(), cursorPage())
     if (!a) return
     if (a.action === "setup") vpn.setup()
-    else if (a.action === "login") vpn.login()
+    else if (a.action === "login") vpn.signInBrowser(false)
+    else if (a.action === "register") vpn.signInBrowser(true)
+    else if (a.action === "killSwitchOff") vpn.setOption("killswitch", false)
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
     else if (a.action === "consentAllow") vpn.setOption("analytics", true)
     else if (a.action === "policy") vpn.openPage(vpn.privacyUrl)
@@ -426,6 +435,7 @@ Panel {
     area = screen
     mainIndex = 0
     consentIndex = 0
+    signinIndex = 0
     Qt.callLater(function() {
       if (listView && ready) focusSearch()
       else if (keyCatcher) keyCatcher.forceActiveFocus()
@@ -441,6 +451,9 @@ Panel {
       if (!ok || key === "") return
       root.saveSettings({ lastTarget: key, recent: Rows.pushRecent(root.recents, key, 6) })
     }
+    // The sign-in page is in the browser now; an open panel would cover it
+    // and take its first click.
+    onBrowserOpened: root.close()
     onUpdateFound: function(version) {
       service.notifyUpdate(version, root.tr.t("update.toastTitle", version),
         root.tr.t("update.toastBody", service.pluginVersion), root.tr.t("update.action"))
@@ -549,7 +562,7 @@ Panel {
   //     StatsCard     the numbers
   //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
   //     ConsentView   signed out, NordVPN's analytics consent not given: its question
-  //     sign-in       a card while signed out
+  //     SignInView    signed out, consent given: sign in or create an account in the browser
   //     SearchBox     one search over places and specialty servers
   //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
   //     the tab       LocationsView (Favorites, Locations, a search), SpecialtyView or SettingsView
@@ -687,18 +700,8 @@ Panel {
               + metrics.tabHeight + hintSample.implicitHeight + 4 * metrics.section
           }
 
-          // Signed out: one card that opens the login in a terminal.
-          Card {
-            panel: root
-            Layout.fillWidth: true
-            visible: root.setupHelp === "" && vpn.loggedIn === false && !root.asksConsent
-            glyph: "\u{F0009}"
-            title: strings.t("signin.title")
-            description: strings.t("signin.help")
-            hasCursor: root.hot("signin")
-            onHovered: root.pointAt("signin")
-            onClicked: vpn.login()
-          }
+          // Signed out, consent given: sign in or create an account in the browser.
+          SignInView { panel: root; Layout.fillWidth: true; visible: root.screen === "signin" }
 
           SearchBox { panel: root; id: searchBox; Layout.fillWidth: true; visible: root.ready }
           Tabs { panel: root; id: tabRow; Layout.fillWidth: true; visible: root.ready && !root.searching }

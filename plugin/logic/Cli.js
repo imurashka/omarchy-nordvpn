@@ -225,3 +225,37 @@ function actionResult(args, exitCode, out, err) {
     rereadGroups: isSet && args[1] === "protocol"
   }
 }
+
+// The page `nordvpn login` and `register` print after "Continue in the
+// browser:", or "" unless it is https on nordvpn.com or nordaccount.com (or
+// a subdomain), printable ASCII with no space, 1000 characters at most: it
+// goes to xdg-open.
+function loginUrl(text) {
+  var m = /Continue in the browser:[ \t]*(\S+)/.exec(stripAnsi(text))
+  var url = m ? m[1] : ""
+  if (url.length > 1000 || /[^\x21-\x7e]/.test(url)) return ""
+  var host = /^https:\/\/([^\/?#:@]+)(?:[\/?#]|$)/i.exec(url)
+  return host && /(^|\.)(nordvpn|nordaccount)\.com$/i.test(host[1]) ? url : ""
+}
+
+// The first line of NordVPN's analytics consent question, which every
+// `login` form and `register` ask first while the consent is undefined.
+function isConsentLine(line) {
+  return /We value your privacy|Do you allow us to collect/i.test(stripAnsi(line))
+}
+
+// What a finished `nordvpn login` or `register` means for the panel:
+//   { consent: true }   it asked the consent question (re-read the settings, no error)
+//   { signedIn: true }  "You're already logged in." (read the account)
+//   { url }             the page to open in the browser
+//   { error }           a `signin.*` key (Labels.errorText) or the client's first line
+function signinResult(exitCode, out, consentAsked) {
+  if (consentAsked) return { consent: true }
+  var s = stripAnsi(out)
+  if (/already logged in/i.test(s)) return { signedIn: true }
+  var url = exitCode === 0 ? loginUrl(s) : ""
+  if (url !== "") return { url: url }
+  // 6.1.1 writes a typographic apostrophe here.
+  if (/you[’']re offline/i.test(s)) return { error: "signin.offline" }
+  return { error: firstLine(s) || "nordvpn exited with " + exitCode }  // i18n: ignore
+}

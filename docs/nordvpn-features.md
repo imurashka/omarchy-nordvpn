@@ -32,11 +32,11 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Sign in | `nordvpn login` | Yes | Browser sign-in from the panel |
+| Sign in | `nordvpn login` | Yes | Browser sign-in from the panel, with no terminal |
 | Sign out | `nordvpn logout` | Yes | Asks first |
 | View account details | `nordvpn account` | Partly | Leaves out the email address · [#90](https://github.com/imurashka/omarchy-nordvpn/issues/90) |
 | Sign in with a token, or revoke it | `nordvpn login --token` | Not yet | [#88](https://github.com/imurashka/omarchy-nordvpn/issues/88) |
-| Create an account | `nordvpn register` | Not yet | [#88](https://github.com/imurashka/omarchy-nordvpn/issues/88) |
+| Create an account | `nordvpn register` | Yes | "Create an account" in the signed-out panel runs `register` and opens the sign-up page |
 
 ## Extras
 
