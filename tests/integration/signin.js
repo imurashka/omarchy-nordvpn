@@ -79,7 +79,7 @@ var cases = [
   { id: "SIGN-01", state: "consent", title: "Consent not given: the step stands in for the sign-in card, cursor on Don't allow, keyboard on the panel", run: function(t) {
     t.check(consentShown(t), "no consent step: " + JSON.stringify(t.texts().slice(0, 8)))
     t.check(t.shows("Do you allow NordVPN to collect and use limited app performance data?") && t.shows("Essential data") && t.shows("App performance data")
-      && t.shows("You can change it later in Settings"), "texts: " + JSON.stringify(t.texts()))
+      && t.shows("Change it later"), "texts: " + JSON.stringify(t.texts()))
     t.check(t.button("Privacy Policy") !== null, "no Privacy Policy link")
     t.check(!t.card("Sign in to NordVPN"), "the sign-in card shows too")
     t.check(!t.panel.searchField.visible && !t.shows("Favorites"), "search or tabs show")
