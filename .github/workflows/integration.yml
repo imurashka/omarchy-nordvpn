@@ -1,16 +1,17 @@
 name: integration
 
-# The integration cases of tests/integration/ and the README's badges and pictures, on
-# every push to main. Not on PRs and not a required check: a run takes a few
-# minutes. A push that lands while a run is going cancels it, so the badges
-# always speak for the latest main.
+# The integration cases of tests/integration/ on every push to main and develop,
+# and the README's badges and pictures from main only. Not on PRs and not a
+# required check: a run takes a few minutes. A push that lands while a run on
+# the same branch is going cancels it, so the badges always speak for the
+# latest main.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 concurrency:
-  group: integration-main
+  group: integration-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -50,7 +51,7 @@ jobs:
   # The badges go to the branch `badges`, which the README reads through shields.io.
   badges:
     needs: integration
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

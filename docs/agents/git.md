@@ -2,6 +2,10 @@
 
 How work leaves a session: the commit, the branch, the PR and the merge.
 
+## `develop` and the locked `main`
+
+`main` is locked (branch protection `lock_branch`, admins included): no PR merges into it and nobody pushes to it. Every PR targets `develop` (`gh pr create --base develop`), which has the rules `main` had: changes only through a PR, the check `test` green, admins included. A push to `develop` runs the integration cases too. The maintainer decides when `develop` goes to `main` and unlocks `main` for it. Where this doc says `main` below, read `develop` until then; releases and the Marketplace stay on `main`.
+
 ## Commits
 
 `<type>: <what changed>`, one line of at most 72 characters, no period, no footers. A commit on a ticket's branch ends its subject with the ticket, ` (#<n>)`, so `/code-review` finds the spec it reviews against. Types: `feat`, `fix`, `chore`, `refactor`, `test`, `docs`. Stage only the files of the change.
