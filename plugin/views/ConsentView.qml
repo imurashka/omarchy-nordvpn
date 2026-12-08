@@ -14,11 +14,12 @@ import "../logic/Cursor.js" as Cursor
 // paragraphs are Nord's own split from its app's Customize view, which this
 // step leaves out: its only control is the same on and off.
 //
-//   [glyph] Allow NordVPN to collect app performance data?
+//   [glyph] Do you allow NordVPN to collect and use ... data?
 //   Essential data          always sent ...
-//   App performance data    your choice ...
-//   who asks, where the answer is kept; it can be changed in Settings
+//   App performance data    what it is for ...
 //
+//   browsing stays private; who asks, where the answer is kept
+//   it can be changed in Settings
 //   Privacy Policy
 //   the error of the last answer, if any
 //   [ Don't allow ] [ Allow ]
@@ -61,12 +62,12 @@ Rectangle {
     Paragraph { heading: panel.strings.t("consent.essentialTitle"); detail: panel.strings.t("consent.essential") }
     Paragraph { heading: panel.strings.t("setting.analytics"); detail: panel.strings.t("consent.performance") }
 
+    // What the choice means, the link and the buttons at the bottom, where
+    // the key hints sit on the normal panel; Up from the buttons goes to the link.
+    Item { Layout.fillHeight: true }
+
     Paragraph { detail: panel.strings.t("consent.body") }
     Paragraph { detail: panel.strings.t("consent.later") }
-
-    // The link and the buttons at the bottom, where the key hints sit on
-    // the normal panel; Up from the buttons goes to the link.
-    Item { Layout.fillHeight: true }
 
     Button {
       objectName: "consentPolicy"
