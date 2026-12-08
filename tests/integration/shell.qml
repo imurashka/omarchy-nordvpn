@@ -15,6 +15,7 @@ import "data.js" as Data
 import "bar.js" as Bar
 import "language.js" as Language
 import "update.js" as Update
+import "signin.js" as Signin
 
 // tests/integration/run.sh runs this in the sandbox (tools/look-panel/sandbox.sh):
 // for each scripted case of tests/integration/*.js in the language CASES_LANGUAGE whose ID
@@ -286,7 +287,7 @@ ShellRoot {
   function runAll() {
     var language = env("CASES_LANGUAGE", "en")
     var only = env("CASES_ONLY", "").split(/[ ,]+/).filter(function(s) { return s !== "" })
-    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Update.cases, Language.cases, Language.languageCases(language))
+    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Update.cases, Signin.cases, Language.cases, Language.languageCases(language), Signin.languageCases(language))
     var list = all.filter(function(c) {
       // A bar case is done by hand (run.sh --bar lists them).
       if (!c.run) return false

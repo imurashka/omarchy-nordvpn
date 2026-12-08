@@ -59,6 +59,9 @@ Item {
   readonly property string cachePath: cacheDir + "/countries.json"
   property double catalogFetchedAt: 0
 
+  // Nord's privacy policy, linked from the consent step.
+  readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
+
   // The plugin's own updates: the latest GitHub release against manifest.json.
   readonly property string supportUrl: "https://buymeacoffee.com/imurashka"
   readonly property string releasesUrl: "https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"

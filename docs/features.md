@@ -19,6 +19,8 @@ When you open the panel, `Enter` presses the first action. Depending on the stat
 
 In **Settings**, you can change Kill Switch, auto-connect, LAN discovery, Threat Protection, post-quantum encryption, NordVPN notifications, the tray icon, whether NordVPN gets app performance data (its analytics consent), and the VPN protocol. When you turn on auto-connect, it saves the last place you used. You can also view your subscription and sign out. The sign-out prompt selects **Cancel** first.
 
+Before the first sign-in, NordVPN asks whether it may collect app performance data. The panel asks this for it, in place of the sign-in card: **Don't allow** or **Allow** runs `nordvpn set analytics off` or `on`, and the sign-in card follows. The cursor starts on **Don't allow**, so an `Enter` out of habit never says yes. `Esc` closes the panel and answers nothing; the next open asks again. **Privacy Policy** opens Nord's page. You can change the answer later in Settings. After some NordVPN updates you may find yourself signed out and asked about app performance data. NordVPN does this, not the panel: answer, then sign in again.
+
 **Sign in to NordVPN** runs `nordvpn login` in a floating terminal and checks your account every 3 seconds for up to 2 minutes. If the client is missing, its service is down, or your account cannot use the service, choose **Set up NordVPN**. It runs the Omarchy installer in a terminal and skips steps that are already done.
 
 ## Buy me a coffee and updates
@@ -33,7 +35,7 @@ The plugin checks for a new release every six hours and when the network comes b
 | Where | Keys |
 |---|---|
 | Search field | Type to **search**. Move with `↑` and `↓`. Pressing `↑` from the first row leaves the field. `Enter` acts when the cursor shows.<br>**Open a country's cities** with `→` at the end of the query. Use `←` to close them on the open country or its cities. The arrows move the caret elsewhere.<br>**Save favorites** with `Ctrl+S` and remove them with `Delete` when the field is empty.<br>**Exit** with `Esc` to close the pause lengths, clear the search, then close the panel. |
-| Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then the panel.<br>**Connect** with `c`, disconnect with `d`, and refresh with `r`. On the setup and sign-in screens only `r` works. |
+| Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then the panel.<br>**Connect** with `c`, disconnect with `d`, and refresh with `r`. On the setup, consent and sign-in screens only `r` works. |
 
 In the bar: left click opens the panel, right click turns the VPN on or off, middle click refreshes.
 

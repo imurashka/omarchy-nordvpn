@@ -57,12 +57,16 @@ ShellRoot {
         // After open: the panel resets its cursor when it opens.
         var sets = JSON.parse(root.env("LOOK_PANEL_SETS", "{}"))
         for (var key in sets) {
-          if (!(key in root.widget)) {
+          // A dotted name reaches into an object of the panel: vpn.lastError.
+          var path = key.split("."), target = root.widget
+          for (var p = 0; p < path.length - 1 && target; p++) target = target[path[p]]
+          var name = path[path.length - 1]
+          if (!target || !(name in target)) {
             console.log("LOOK_ERROR --set " + key + ": the panel has no property " + key)
             Qt.quit()
             return
           }
-          root.widget[key] = sets[key]
+          target[name] = sets[key]
         }
       } else if (root.step === 8) {
         var card = root.findCard(root.widget)

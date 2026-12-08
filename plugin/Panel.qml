@@ -65,6 +65,7 @@ Panel {
   property int groupIndex: 0
   property int settingIndex: 0
   property int protocolIndex: 0
+  property int consentIndex: 0
   property string query: ""
   property string expandedCode: ""
   // The tab the next open shows (the openView call), or "" for the usual one.
@@ -110,6 +111,11 @@ Panel {
   readonly property var pauseOptions: Labels.pauseOptions(tr)
   readonly property var tabOptions: Labels.tabs(tr)
   readonly property var areas: Cursor.areas(vpn, searching)
+  // The screen on show: setup, consent, signin, or main (the normal panel).
+  readonly property string screen: areas.length > 0 ? areas[0] : "main"
+  // Signed out with NordVPN's analytics consent not given: the consent step
+  // stands in for the sign-in card.
+  readonly property bool asksConsent: screen === "consent"
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // The target the panel last turned auto-connect on with, or null.
@@ -271,7 +277,7 @@ Panel {
 
   function cursorState() {
     return { active: cursorActive, area: area, view: view, mainIndex: mainIndex, locIndex: locIndex,
-      groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, expandedCode: expandedCode }
+      groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, consentIndex: consentIndex, expandedCode: expandedCode }
   }
 
   function cursorPage() {
@@ -290,6 +296,7 @@ Panel {
     groupIndex = c.groupIndex
     settingIndex = c.settingIndex
     protocolIndex = c.protocolIndex
+    consentIndex = c.consentIndex
     if (c.expandedCode !== expandedCode) keepListScroll()
     expandedCode = c.expandedCode
     // After expandedCode, so the rows are the new ones.
@@ -306,6 +313,9 @@ Panel {
     if (!a) return
     if (a.action === "setup") vpn.setup()
     else if (a.action === "login") vpn.login()
+    else if (a.action === "consentDeny") vpn.setOption("analytics", false)
+    else if (a.action === "consentAllow") vpn.setOption("analytics", true)
+    else if (a.action === "policy") vpn.openPage(vpn.privacyUrl)
     else if (a.action === "main") runMain(a.id)
     else if (a.action === "choose") chooseRow(a.row)
     else if (a.action === "setting") activateSetting(a.id)
@@ -368,16 +378,10 @@ Panel {
       // or a recent place.
       view = openOn !== "" ? openOn : (hasPlaces ? "favorites" : "locations")
       openOn = ""
-      // The first area: the buttons, or the setup or sign-in card.
-      area = areas.length > 0 ? areas[0] : "main"
-      mainIndex = 0
+      enterScreen()
       vpn.refreshDetails()
       if (panelFlick) panelFlick.contentY = -panelFlick.topMargin
       if (locationList) locationList.positionViewAtBeginning()
-      Qt.callLater(function() {
-        if (listView && ready) focusSearch()
-        else if (keyCatcher) keyCatcher.forceActiveFocus()
-      })
     } else {
       // A query or an open country must not survive the panel: reopening to
       // a filtered list looks like countries are missing.
@@ -412,6 +416,22 @@ Panel {
   }
   onRowsChanged: fitCursor()
   onAreasChanged: fitCursor()
+
+  // At the open, and when the screen changes under an open panel (the
+  // consent answered, a sign-in or sign-out, NordVPN stopped or back): the
+  // cursor on the first area's first item (Don't allow on the consent
+  // step), and the keyboard where that screen takes it. KeyboardPanel
+  // applies focusTarget only at the open.
+  function enterScreen() {
+    area = screen
+    mainIndex = 0
+    consentIndex = 0
+    Qt.callLater(function() {
+      if (listView && ready) focusSearch()
+      else if (keyCatcher) keyCatcher.forceActiveFocus()
+    })
+  }
+  onScreenChanged: if (opened) enterScreen()
 
   Service {
     id: service
@@ -528,6 +548,7 @@ Panel {
   //     MapCard       the map, and MainAction under it: the buttons of the state
   //     StatsCard     the numbers
   //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
+  //     ConsentView   signed out, NordVPN's analytics consent not given: its question
   //     sign-in       a card while signed out
   //     SearchBox     one search over places and specialty servers
   //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
@@ -640,7 +661,7 @@ Panel {
 
           HeroBar { panel: root; Layout.fillWidth: true }
           MapCard { panel: root; id: mapCard; Layout.fillWidth: true; visible: vpn.installed }
-          StatsCard { panel: root; Layout.fillWidth: true; visible: root.ready }
+          StatsCard { panel: root; id: statsCard; Layout.fillWidth: true; visible: root.ready }
 
           // Not installed, daemon down or no access: one card that runs
           // Omarchy's NordVPN installer in a terminal.
@@ -656,11 +677,21 @@ Panel {
             onClicked: vpn.setup()
           }
 
+          // Signed out, NordVPN's analytics consent not given: the question,
+          // as tall as the blocks of the normal panel it stands in for.
+          ConsentView {
+            panel: root
+            Layout.fillWidth: true
+            visible: root.asksConsent
+            minimumHeight: mapCard.actionsHeight + statsCard.implicitHeight + searchBox.implicitHeight + tabRow.implicitHeight
+              + metrics.tabHeight + hintSample.implicitHeight + 4 * metrics.section
+          }
+
           // Signed out: one card that opens the login in a terminal.
           Card {
             panel: root
             Layout.fillWidth: true
-            visible: root.setupHelp === "" && vpn.loggedIn === false
+            visible: root.setupHelp === "" && vpn.loggedIn === false && !root.asksConsent
             glyph: "\u{F0009}"
             title: strings.t("signin.title")
             description: strings.t("signin.help")

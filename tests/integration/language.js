@@ -4,7 +4,7 @@
 // Languages: 50 files in texts/, English the source. tools/check.mjs checks
 // keys, plural forms and placeholders; these check the panel in a language.
 
-var STATES = [["connected", {}], ["double", {}], ["off", {}], ["connecting", {}], ["paused", {}], ["blocked", {}], ["signed-out", {}], ["daemon-down", {}], ["no-access", {}], ["off", { installed: false }]]
+var STATES = [["connected", {}], ["double", {}], ["off", {}], ["connecting", {}], ["paused", {}], ["blocked", {}], ["signed-out", {}], ["consent", {}], ["daemon-down", {}], ["no-access", {}], ["off", { installed: false }]]
 var VIEWS = ["favorites", "locations", "specialty", "settings"]
 var LAYOUT_STATES = ["connected", "off", "paused", "double", "connecting"]
 var HEIGHT_BLOCKS = ["HeroBar", "MapCard", "MainAction", "StatsCard", "SearchBox", "Tabs"]
@@ -142,6 +142,8 @@ function noKeys(t) {
   var bad = []
   STATES.forEach(function(s) {
     t.start(s[0], s[1])
+    // The step shows once the settings are read.
+    if (s[0] === "consent") t.check(t.until(function() { return t.panel.asksConsent }, 3000), "no consent step")
     VIEWS.forEach(function(v) {
       C.setView(t, v)
       t.texts().forEach(function(x) { if (/^[a-z]+(\.[A-Za-z0-9_-]+)+$/.test(x) && bad.indexOf(x) === -1) bad.push(x) })
@@ -225,7 +227,7 @@ var cases = [
   { id: "L10N-09-zh", language: "zh-CN", state: "off", title: "zh-CN hints fit one line", run: hintsFit },
   { id: "L10N-09-ko", language: "ko", state: "off", title: "ko hints fit one line", run: hintsFit },
   { id: "L10N-09-ja", language: "ja", state: "off", title: "ja hints fit one line", run: hintsFit },
-  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows and cards", run: function(t) {
+  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows, cards and the consent step", run: function(t) {
     var head = t.find(function(i) { return String(i).startsWith("HeroBar_") && i.visible })
     var actions = t.find(function(i) { return String(i).startsWith("MainAction_") && i.visible })
     latinAlignsRight(t, head && C.textItem(t, t.panel.heroLine.text, head), "head")
@@ -255,5 +257,15 @@ var cases = [
         latinAlignsRight(t, C.textItem(t, card.description, card), state + " description")
       }
     })
+
+    t.start("consent")
+    t.check(t.until(function() { return t.panel.asksConsent }, 3000), "no consent step")
+    var consent = t.find(function(i) { return String(i).startsWith("ConsentView_") && i.visible })
+    t.check(consent, "consent: no step")
+    if (consent) {
+      latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.title"), consent), "consent title")
+      latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.essentialTitle"), consent), "consent heading")
+      latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.body"), consent), "consent text")
+    }
   } },
 ]

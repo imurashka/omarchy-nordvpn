@@ -43,6 +43,38 @@ test("areas follow what the panel shows; a search hides the tabs", () => {
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, true), ["main", "content"])
 })
 
+test("consent undefined: the consent step, only when signed out and the settings are known", () => {
+  const consent = (over) => ({ installed: true, loggedIn: false, vpnSettings: { known: true, consent: "undefined" }, ...over })
+  assert.deepEqual(Cursor.areas(consent(), false), ["consent"])
+  // Unknown account: the full panel, as before the first answer.
+  assert.deepEqual(Cursor.areas(consent({ loggedIn: null }), false), ["main", "tabs", "content"])
+  assert.deepEqual(Cursor.areas(consent({ loggedIn: true }), false), ["main", "tabs", "content"])
+  assert.deepEqual(Cursor.areas(consent({ problem: "daemon" }), false), ["setup"])
+  assert.deepEqual(Cursor.areas(consent({ vpnSettings: { known: false, consent: "undefined" } }), false), ["signin"])
+  // An older client without the line, and an answer given: the sign-in.
+  for (const value of ["", "enabled", "disabled"])
+    assert.deepEqual(Cursor.areas(consent({ vpnSettings: { known: true, consent: value } }), false), ["signin"])
+})
+
+test("consent step: Left and Right between the buttons, Up to the Privacy Policy, Down back", () => {
+  const p = page({ areas: ["consent"] })
+  const c = { ...start, active: true, area: "consent", consentIndex: 0 }
+  assert.deepEqual(Cursor.activate(c, p), { action: "consentDeny" })
+  assert.equal(keys(c, p, [-1, 0]).consentIndex, 0)
+  const allow = keys(c, p, [1, 0], [1, 0])
+  assert.equal(allow.consentIndex, 1)
+  assert.deepEqual(Cursor.activate(allow, p), { action: "consentAllow" })
+  const policy = keys(allow, p, [0, -1])
+  assert.equal(policy.consentIndex, Cursor.POLICY)
+  assert.deepEqual(Cursor.activate(policy, p), { action: "policy" })
+  assert.equal(keys(policy, p, [0, -1], [1, 0], [-1, 0]).consentIndex, Cursor.POLICY)
+  assert.equal(keys(policy, p, [0, 1]).consentIndex, 0)
+  assert.equal(keys(c, p, [0, 1]).consentIndex, 0)
+  assert.equal(keys(c, p, [0, 1]).area, "consent")
+  // No cursor shown: Enter does nothing.
+  assert.equal(Cursor.activate({ ...c, active: false }, p), null)
+})
+
 test("the first key only shows the cursor, and leaves the input alone", () => {
   const before = { ...start }
   const c = Cursor.move(start, page(), 0, 1)

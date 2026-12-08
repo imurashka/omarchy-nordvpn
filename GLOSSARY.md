@@ -21,7 +21,9 @@ _Avoid_: server list.
 **Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state.
 _Avoid_: hero.
 
-**Area**: one part of the page that the keyboard cursor moves between: setup, sign-in, main (the buttons under the map), tabs, content.
+**Area**: one part of the page that the keyboard cursor moves between: setup, consent, sign-in, main (the buttons under the map), tabs, content.
+
+**Consent**: NordVPN's analytics consent, whether the client may send app performance data (`User Consent` in `nordvpn settings`: `enabled`, `disabled` or `undefined`). While it is `undefined` every `nordvpn login` asks it first, so the signed-out panel asks it itself (the consent step) and answers with `nordvpn set analytics on|off`.
 
 **Cursor**: the keyboard's place on the page: an area, and inside it one item. The mouse moves it too.
 

@@ -2,12 +2,14 @@
 .import "Rows.js" as Rows
 
 // The panel's keyboard cursor. It sits in one area of the page at a time
-// (setup, sign-in, main, tabs, content) and, inside it, on one item. Every
-// function takes the cursor and the page and returns a new cursor or what
-// to do; the panel applies it, scrolls and focuses.
+// (setup, consent, sign-in, main, tabs, content) and, inside it, on one
+// item. Every function takes the cursor and the page and returns a new
+// cursor or what to do; the panel applies it, scrolls and focuses.
 //
 // cursor: { active, area, view, mainIndex, locIndex, groupIndex,
-//           settingIndex, protocolIndex, expandedCode }
+//           settingIndex, protocolIndex, consentIndex, expandedCode }
+//   `consentIndex` is on the consent step: 0 Don't allow, 1 Allow (in
+//   reading order), POLICY the Privacy Policy link above them.
 //   `active` is false until a key moves the cursor or the mouse points.
 // page:   { areas, tabs, main, list, rows, groups, settingIds,
 //           protocolCount, currentProtocol }
@@ -16,9 +18,15 @@
 //   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
 //   `currentProtocol` is the index of the protocol in use.
 
-// The areas of the page, top to bottom. A search hides the tabs.
+var POLICY = -1
+
+// The areas of the page, top to bottom. A search hides the tabs. Signed
+// out, NordVPN's analytics consent is asked before the sign-in, so no
+// `login` asks it in a hidden process (it would print the question again
+// and again).
 function areas(vpn, searching) {
   if (!vpn.installed || vpn.problem) return ["setup"]
+  if (vpn.loggedIn === false && vpn.vpnSettings && vpn.vpnSettings.known && vpn.vpnSettings.consent === "undefined") return ["consent"]
   if (vpn.loggedIn === false) return ["signin"]
   return searching ? ["main", "content"] : ["main", "tabs", "content"]
 }
@@ -61,9 +69,19 @@ function move(cursor, page, dx, dy) {
   }
   if (page.areas.indexOf(c.area) < 0) c.area = page.areas.length > 0 ? page.areas[0] : "content"
   if (c.area === "content") return moveInContent(c, page, dx, dy)
+  if (c.area === "consent") return moveInConsent(c, dx, dy)
   if (dy !== 0) return stepArea(c, page, dy)
   if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex + dx, page.main.length)
   else if (c.area === "tabs") c.view = page.tabs[clampIndex(page.tabs.indexOf(c.view) + dx, page.tabs.length)]
+  return c
+}
+
+// Up goes to the Privacy Policy link, Down back to Don't allow; Left and
+// Right move between the two buttons.
+function moveInConsent(c, dx, dy) {
+  if (dy < 0) c.consentIndex = POLICY
+  else if (dy > 0 && c.consentIndex === POLICY) c.consentIndex = 0
+  else if (dx !== 0 && c.consentIndex !== POLICY) c.consentIndex = clampIndex(c.consentIndex + dx, 2)
   return c
 }
 
@@ -103,6 +121,7 @@ function moveInContent(c, page, dx, dy) {
 
 // Enter: what the item under the cursor does, or null.
 //   { action: "setup" | "login" }
+//   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
 //   { action: "choose", row }       connect to the row, or disconnect from it
 //   { action: "setting", id }       a Settings card
@@ -110,6 +129,7 @@ function activate(c, page) {
   if (!c.active) return null
   if (c.area === "setup") return { action: "setup" }
   if (c.area === "signin") return { action: "login" }
+  if (c.area === "consent") return { action: c.consentIndex === POLICY ? "policy" : (c.consentIndex === 1 ? "consentAllow" : "consentDeny") }
   if (c.area === "main") return page.main.length > 0 ? { action: "main", id: page.main[clampIndex(c.mainIndex, page.main.length)] } : null
   if (c.area !== "content") return null
   if (page.list) return page.rows[c.locIndex] ? { action: "choose", row: page.rows[c.locIndex] } : null

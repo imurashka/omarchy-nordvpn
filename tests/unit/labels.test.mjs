@@ -24,6 +24,16 @@ test("key hints isolate each pair and keep the line's reading direction", () => 
   assert.equal(Labels.keyHints("settings", { t: () => markup }), `\u2068${markup}\u2069`)
 })
 
+test("errorText: a key of the panel is translated, the client's words pass as they are", () => {
+  assert.equal(Labels.errorText("signin.timeout", tr), "signin.timeout")
+  assert.equal(Labels.errorText("consent.title", { t: () => "translated" }), "translated")
+  const client = "Setting analytics failed. Please try again. If the problem persists, contact our customer support."
+  assert.equal(Labels.errorText(client, { t: () => "translated" }), client)
+  assert.equal(Labels.errorText("setting.analytics is not a key here", { t: () => "translated" }), "setting.analytics is not a key here")
+  assert.equal(Labels.errorText(markup, tr), markup)
+  assert.equal(Labels.errorText("", tr), "")
+})
+
 test("clock: in the user's digits", () => {
   assert.equal(Labels.clock(245, tr), "4:05")
   assert.equal(Labels.clock(3723, tr), "1:02:03")
