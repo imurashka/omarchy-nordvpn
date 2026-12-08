@@ -124,7 +124,7 @@
   "consent.essentialTitle": "Vajalikud andmed",
   "consent.essential": "NordVPN saab alati olulised andmed, mida rakendus töötamiseks vajab. Need aitavad ka jõustada NordVPN-i teenusetingimusi, vältida pettusi ja hoida teenuseid turvalisena",
   "consent.performance": "Aitab NordVPN-il koondatud kasutusandmete abil rakendust täiustada, et selle funktsioonid vastaksid sinu vajadustele ja vead saaksid kiiremini parandatud",
-  "consent.body": "NordVPN salvestab sinu vastuse; see paneel ise ei kogu midagi",
+  "consent.laterTitle": "Sinu vastus",
   "consent.later": "Saad seda hiljem muuta Seadetes",
   "consent.policy": "Privaatsuspoliitika",
   "consent.deny": "Ära luba",

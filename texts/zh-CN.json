@@ -124,7 +124,7 @@
   "consent.essentialTitle": "必要数据",
   "consent.essential": "NordVPN 始终会获得应用运行所需的基本数据。这些数据还有助于执行 NordVPN 的服务条款、防止欺诈并保障其服务安全",
   "consent.performance": "帮助 NordVPN 借助汇总的使用数据改进应用，使功能更贴合你的需求，并更快修复问题",
-  "consent.body": "NordVPN 会保存你的回答；此面板本身不收集任何数据",
+  "consent.laterTitle": "你的回答",
   "consent.later": "之后可以在设置中更改",
   "consent.policy": "隐私政策",
   "consent.deny": "不允许",

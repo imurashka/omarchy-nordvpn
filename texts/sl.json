@@ -124,7 +124,7 @@
   "consent.essentialTitle": "Nujni podatki",
   "consent.essential": "NordVPN vedno prejme bistvene podatke, ki jih aplikacija potrebuje za delovanje. Pomagajo tudi pri uveljavljanju Pogojev storitve NordVPN, preprečevanju goljufij in varnosti njegovih storitev",
   "consent.performance": "NordVPN pomagajo izboljševati aplikacijo z združenimi podatki o uporabi, da njene funkcije ustrezajo vašim potrebam in se težave hitreje odpravijo",
-  "consent.body": "NordVPN shrani vaš odgovor; ta plošča sama ne zbira ničesar",
+  "consent.laterTitle": "Vaš odgovor",
   "consent.later": "Pozneje lahko to spremenite v Nastavitvah",
   "consent.policy": "Pravilnik o zasebnosti",
   "consent.deny": "Ne dovoli",

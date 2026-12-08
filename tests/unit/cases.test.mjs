@@ -149,7 +149,7 @@ test("L10N-08: brand and feature names stay in English in every language", () =>
   assert.ok(files.length > 40)
   const kept = { "setting.killswitch": "Kill Switch", "setting.protection": "Threat Protection", "signin.title": "NordVPN", "protocol.nordlynx": "NordLynx",
     // The consent step must say who asks: NordVPN, not this panel.
-    "consent.title": "NordVPN", "consent.body": "NordVPN" }
+    "consent.title": "NordVPN" }
   const bad = files.flatMap(f => {
     const s = JSON.parse(read("texts/" + f))
     return Object.entries(kept).filter(([key, name]) => !String(s[key]).includes(name)).map(([key]) => `${f} ${key}`)

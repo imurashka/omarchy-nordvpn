@@ -18,8 +18,8 @@ import "../logic/Cursor.js" as Cursor
 //   [glyph] Browsing activity      private whatever the answer
 //   [glyph] Essential data         always sent ...
 //   [glyph] App performance data   what it is for ...
+//   [glyph] Your answer            can be changed in Settings
 //
-//   where the answer is kept; it can be changed in Settings
 //   Privacy Policy
 //   the error of the last answer, if any
 //   [ Don't allow ] [ Allow ]
@@ -53,13 +53,11 @@ Rectangle {
     Paragraph { glyph: "\u{F0209}"; heading: panel.strings.t("consent.privateTitle"); detail: panel.strings.t("consent.private") }
     Paragraph { glyph: "\u{F033E}"; heading: panel.strings.t("consent.essentialTitle"); detail: panel.strings.t("consent.essential") }
     Paragraph { glyph: "\u{F0128}"; heading: panel.strings.t("setting.analytics"); detail: panel.strings.t("consent.performance") }
+    Paragraph { glyph: "\u{F0493}"; heading: panel.strings.t("consent.laterTitle"); detail: panel.strings.t("consent.later") }
 
-    // What the choice means, the link and the buttons at the bottom, where
-    // the key hints sit on the normal panel; Up from the buttons goes to the link.
+    // The link and the buttons at the bottom, where the key hints sit on the
+    // normal panel; Up from the buttons goes to the link.
     Item { Layout.fillHeight: true }
-
-    Paragraph { detail: panel.strings.t("consent.body") }
-    Paragraph { detail: panel.strings.t("consent.later") }
 
     Button {
       objectName: "consentPolicy"
