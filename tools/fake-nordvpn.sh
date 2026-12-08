@@ -7,10 +7,10 @@
 #
 #   fake-nordvpn.sh init <preset> [VAR=value...]   start a state
 #   fake-nordvpn.sh <nordvpn arguments...>          what `nordvpn` does
-#   fake-nordvpn.sh browser-continue [--page]      what the browser gives back
-#     after the last `login` or `register`: a new exchange token, printed in
-#     the Continue link (nordvpn://login?...), or with --page in the address
-#     of Nord Account's success page. Not logged as a call, like init.
+#   fake-nordvpn.sh browser-continue                what the browser gives back
+#     after the last `login`: a new exchange token, printed in the Continue
+#     link (nordvpn://login?...) that NordVPN's nordvpn:// handler passes to
+#     `login --callback`. Not logged as a call, like init.
 #
 # The state lives in $FAKE_NORDVPN_DIR/state, a file of shell variables;
 # every call is added to $FAKE_NORDVPN_DIR/calls, one line each.
@@ -26,8 +26,8 @@
 #   GROUPS_FAIL      1: `groups` exits 1
 #   COUNTRIES_FAIL   1: `countries` exits 1
 #   SET_FAIL         the error every `set` prints, exit 1
-#   LOGIN_FAIL       the error every `login` and `register` print after the
-#                    consent question, exit 1
+#   LOGIN_FAIL       the error every `login` prints after the consent
+#                    question, exit 1
 #   LOGOUT_FAIL      the error `logout` prints while signed in, exit 1; the
 #                    user stays signed in
 #   NO_IP, NO_COUNTRY 1: status leaves out that line
@@ -39,7 +39,7 @@
 #   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
 #                    for the state when it started, as a slow read does
 #   CONSENT          enabled, disabled (default) or undefined. Undefined: every
-#                    `login` and `register` first asks the consent question and
+#                    `login` first asks the consent question and
 #                    reads one character from stdin. It waits on an open stdin;
 #                    at EOF it loops as the real client does, but stops after
 #                    2000 lines with exit 124 (the real loop never ends)
@@ -57,7 +57,7 @@ defaults() {
   LAST_SERVER="" LAST_HOST="" LAST_COUNTRY="" LAST_CITY="" LAST_GROUP="" CONNECTED_AT=0
   PROTOCOL=nordlynx KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=disabled NOTIFY=disabled TRAY=disabled
   LOGIN=yes PROBLEM="" SUBSCRIPTION="Active until Aug 14, 2027"
-  CONSENT=disabled LOGIN_BY=browser ATTEMPT="" ATTEMPT_ACTION="" EXCHANGE_TOKENS=""
+  CONSENT=disabled LOGIN_BY=browser ATTEMPT="" EXCHANGE_TOKENS=""
   VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" LOGIN_FAIL="" LOGOUT_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS="" ACCOUNT_SECONDS=""
 }
@@ -67,7 +67,7 @@ save() {
   {
     for v in STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT \
       PROTOCOL KILLSWITCH AUTOCONNECT LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM SUBSCRIPTION \
-      CONSENT LOGIN_BY ATTEMPT ATTEMPT_ACTION EXCHANGE_TOKENS VALID_TOKENS \
+      CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS \
       CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS ACCOUNT_SECONDS; do
       printf '%s=%q\n' "$v" "${!v}"
     done
@@ -196,7 +196,7 @@ set_switch() {
   echo "$label has been successfully set to '$want'."
 }
 
-# The consent question `login` and `register` ask first while consent is
+# The consent question every `login` asks first while consent is
 # undefined. The answer is the first character of stdin.
 ask_consent() {
   [[ $CONSENT == undefined ]] || return 0
@@ -284,18 +284,14 @@ login_token() {
 if [[ $1 == browser-continue ]]; then
   load
   if [[ -z $ATTEMPT ]]; then
-    echo "fake-nordvpn: no login or register ran, so there is no attempt to continue" >&2
+    echo "fake-nordvpn: no login ran, so there is no attempt to continue" >&2
     exit 1
   fi
   token=$(</proc/sys/kernel/random/uuid)
   token=${token//-/}
   EXCHANGE_TOKENS="$EXCHANGE_TOKENS $token"
   save
-  if [[ $2 == --page ]]; then
-    echo "https://nordaccount.com/product/nordvpn/login/success?exchange_token=$token&redirect_upon_open=1&return=1"
-  else
-    echo "nordvpn://login?action=$ATTEMPT_ACTION&exchange_token=$token&status=done"
-  fi
+  echo "nordvpn://login?action=login&exchange_token=$token&status=done"
   exit 0
 fi
 
@@ -488,16 +484,14 @@ case "$1" in
     else
       echo "You're logged out."
     fi ;;
-  login|register)
+  login)
     # Consent comes before every other check, then the sign-in.
     ask_consent
     [[ -n $LOGIN_FAIL ]] && { echo "$LOGIN_FAIL"; exit 1; }
     if [[ $LOGIN == yes ]]; then echo "You're already logged in."; exit 1; fi
-    if [[ $1 == login && $2 == --callback ]]; then login_callback "$3"; exit 0; fi
-    if [[ $1 == login && $2 == --token ]]; then login_token "$3"; exit 0; fi
+    if [[ $2 == --callback ]]; then login_callback "$3"; exit 0; fi
+    if [[ $2 == --token ]]; then login_token "$3"; exit 0; fi
     ATTEMPT=$(</proc/sys/kernel/random/uuid)
-    ATTEMPT_ACTION=login
-    [[ $1 == register ]] && ATTEMPT_ACTION=signup
     save
     echo "Continue in the browser: https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=$ATTEMPT" ;;
   *)

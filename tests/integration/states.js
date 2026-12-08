@@ -395,9 +395,9 @@ var cases = [
   { id: "ST-72", state: "no-access", title: "No access: the setup card", run: function(t) {
     t.check(t.shows("You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot"), "card")
   } },
-  { id: "ST-73", state: "signed-out", title: "Signed out: the sign-in card and Create an account alone", run: function(t) {
+  { id: "ST-73", state: "signed-out", title: "Signed out: the sign-in card, the paste field and Get an access token alone", run: function(t) {
     t.check(t.card("Sign in to NordVPN") && t.shows("Opens the sign-in page in your browser. Allow it to open NordVPN when it asks"), "card")
-    t.check(t.button("Create an account") !== null, "no Create an account")
+    t.check(t.panel.pasteField && t.panel.pasteField.visible && t.button("Get an access token") !== null, "no paste field or Get an access token")
     t.check(!t.shows("Kill Switch is on"), "the Kill Switch line shows with Kill Switch off")
     t.check(!t.panel.searchField.visible && !t.shows("Favorites"), "search or tabs show")
   } },
@@ -435,7 +435,7 @@ var cases = [
     t.click(t.card("Sign in to NordVPN"))
     t.check(t.until(function() { return t.calls().some(function(c) { return c.indexOf("open https://api.nordvpn.com/") === 0 }) && !t.panel.opened }, 3000), "no page, or the panel stayed open: " + t.calls())
     t.panel.open()
-    // The browser's Continue link reaches the client (the portal's terminal runs it).
+    // NordVPN's nordvpn:// handler passes the browser's Continue link to the client.
     t.fake("login --callback " + JSON.stringify(t.fake("browser-continue").trim()))
     t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready && !t.card("Sign in to NordVPN") }, 3500), "still the sign-in card")
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")

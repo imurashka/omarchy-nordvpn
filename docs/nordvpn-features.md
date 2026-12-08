@@ -32,11 +32,11 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Sign in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the sign-in back), or with a pasted Continue link (`login --callback`) or access token |
+| Sign in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the sign-in back), or with a pasted access token |
 | Sign out | `nordvpn logout` | Yes | Asks first, then runs in the background with no terminal; it disconnects the VPN |
 | View account details | `nordvpn account` | Partly | Leaves out the email address · [#90](https://github.com/imurashka/omarchy-nordvpn/issues/90) |
 | Sign in with a token, or revoke it | `nordvpn login --token` | Partly | The signed-out panel takes a pasted access token; a token is revoked in Nord Account: after a sign-out by token, the panel says that it still works |
-| Create an account | `nordvpn register` | Yes | "Create an account" in the signed-out panel runs `register` and opens the sign-up page |
+| Create an account | `nordvpn register` | Yes | **Sign in to NordVPN** opens Nord's sign-in page, where new users also create an account; the panel does not run `register` |
 
 ## Extras
 

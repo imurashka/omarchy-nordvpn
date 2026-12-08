@@ -19,7 +19,7 @@
 //   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
 //   `currentProtocol` is the index of the protocol in use. `signin` lists
 //   the sign-in screen's items top to bottom, by what Enter does on each:
-//   "login", "killSwitchOff", "paste" (the paste field), "tokens", "register".
+//   "login", "killSwitchOff", "paste" (the paste field), "tokens".
 
 var POLICY = -1
 
@@ -128,7 +128,7 @@ function moveInContent(c, page, dx, dy) {
 
 // Enter: what the item under the cursor does, or null.
 //   { action: "setup" }
-//   { action: "login" | "killSwitchOff" | "paste" | "tokens" | "register" }   the sign-in screen
+//   { action: "login" | "killSwitchOff" | "paste" | "tokens" }   the sign-in screen
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
 //   { action: "choose", row }       connect to the row, or disconnect from it

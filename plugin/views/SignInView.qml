@@ -9,18 +9,17 @@ import "../logic/Labels.js" as Labels
 // none of them in a terminal. The card runs `nordvpn login` in the
 // background and opens the page it prints in the browser; the panel closes
 // to make room for it, and the card pulses while the panel waits for the
-// browser's nordvpn:// link to sign the client in. The items, top to
+// nordvpn:// handler of NordVPN to sign the client in. The items, top to
 // bottom, are `panel.signinItems` (what Enter does on each).
 //
 //   [glyph] Sign in to NordVPN        the browser card
 //   Kill Switch is on, so ...         only with Kill Switch on
 //   Turn off Kill Switch
-//   [●●●●●●●●●●●●] [Sign in]          a Continue link or an access token
-//   Access token                      the shape of the text, or "Signing in…"
+//   [●●●●●●●●●●●●] [Sign in]          an access token
+//   not a token, or "Signing in…"
 //   the error of the last try, if any
 //   Signed out. Your access token ... after a sign-out by token
 //   Get an access token               Nord Account's token page
-//   Create an account                 `nordvpn register`, handled as the card
 ColumnLayout {
   id: signin
   required property var panel
@@ -43,7 +42,7 @@ ColumnLayout {
     pulsing: panel.vpn.waitingForBrowser
     hasCursor: signin.hasCursor("login")
     onHovered: signin.point("login")
-    onClicked: panel.vpn.signInBrowser(false)
+    onClicked: panel.vpn.signInBrowser()
   }
 
   // Kill Switch blocks the browser while the VPN is down, and signed out
@@ -66,8 +65,7 @@ ColumnLayout {
     onClicked: panel.vpn.setOption("killswitch", false)
   }
 
-  // A Continue link (the browser's, when NordVPN did not open from it) or
-  // an access token, masked. It has the keyboard on this screen, so Ctrl+V
+  // An access token, masked. It has the keyboard on this screen, so Ctrl+V
   // works at once; the keys it does not need for its text work as in the
   // search field. Sign in is for the mouse: Enter does what the cursor
   // shows, and the cursor is on this row while the field has text.
@@ -84,7 +82,7 @@ ColumnLayout {
       // font it sets, which Qt reports as a binding loop.
       font.letterSpacing: text.length > 0 ? Math.round(Style.font.body * 0.25) : 0
       inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-      placeholderText: signin.panel.strings.t(signin.panel.vpn.waitingForBrowser ? "signin.pasteLink" : "signin.pasteToken")
+      placeholderText: signin.panel.strings.t("signin.pasteToken")
       onTextChanged: signin.panel.pasteChanged(text !== "")
       // Empty, the row has nothing to press: Sign in shows only with text.
       onHoveredChanged: if (hovered && text !== "") signin.point("paste")
@@ -120,16 +118,14 @@ ColumnLayout {
     }
   }
 
-  // What the field holds, by its shape and never its text; else the
-  // sign-in that runs; else, while the browser is out, how to get the link.
+  // A text that is not a token; else the sign-in that runs.
   PlainText {
     objectName: "signinCaption"
     readonly property var pasted: field.text !== "" ? Cli.signinArgs(field.text) : null
     Layout.fillWidth: true
     visible: text !== ""
-    text: pasted ? panel.strings.t(pasted.error ? pasted.error : (pasted.shape === "link" ? "signin.link" : "signin.token"))
-      : panel.vpn.signingIn ? panel.strings.t("signin.working")
-      : (panel.vpn.waitingForBrowser && panel.vpn.lastError === "" ? panel.strings.t("signin.linkHelp") : "")
+    text: pasted && pasted.error ? panel.strings.t(pasted.error)
+      : panel.vpn.signingIn ? panel.strings.t("signin.working") : ""
     color: panel.label
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
@@ -166,14 +162,6 @@ ColumnLayout {
     hasCursor: signin.hasCursor("tokens")
     onHovered: function(on) { if (on) signin.point("tokens") }
     onClicked: panel.openTokens()
-  }
-
-  TextButton {
-    text: panel.strings.t("signin.register")
-    iconText: "\u{F0014}"
-    hasCursor: signin.hasCursor("register")
-    onHovered: function(on) { if (on) signin.point("register") }
-    onClicked: panel.vpn.signInBrowser(true)
   }
 
   component TextButton: Button {

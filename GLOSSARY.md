@@ -25,7 +25,7 @@ _Avoid_: hero.
 
 **Consent**: NordVPN's analytics consent, whether the client may send app performance data (`User Consent` in `nordvpn settings`: `enabled`, `disabled` or `undefined`). While it is `undefined` every `nordvpn login` asks it first, so the signed-out panel asks it itself (the consent step) and answers with `nordvpn set analytics on|off`.
 
-**Continue link**: the `nordvpn://login?...&exchange_token=...` link behind the **Continue** button of Nord's success page after a sign-in in the browser. The browser hands it to NordVPN; when that fails, the user pastes it into the sign-in's field (`nordvpn login --callback`). An exchange token works once.
+**Continue link**: the `nordvpn://login?...&exchange_token=...` link behind the **Continue** button of Nord's success page after a sign-in in the browser. The browser hands it to NordVPN's own `nordvpn://` handler, which signs the client in (`nordvpn click`, as `nordvpn login --callback` does). An exchange token works once.
 
 **Access token**: a long-lived secret made on Nord Account's token page that signs the client in with no browser and no MFA (`nordvpn login --token`). It stays valid after a sign-out until it expires or is revoked in Nord Account.
 
