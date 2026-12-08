@@ -32,11 +32,11 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Sign in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the sign-in back), or with a pasted Continue link (`login --callback`) or access token |
+| Sign in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the sign-in back) |
 | Sign out | `nordvpn logout` | Yes | Asks first, then runs in the background with no terminal; it disconnects the VPN |
 | View account details | `nordvpn account` | Partly | Leaves out the email address · [#90](https://github.com/imurashka/omarchy-nordvpn/issues/90) |
 | Sign in with a token, or revoke it | `nordvpn login --token` | Partly | The signed-out panel takes a pasted access token; a token is revoked in Nord Account: after a sign-out by token, the panel says that it still works |
-| Create an account | `nordvpn register` | Yes | "Create an account" in the signed-out panel runs `register` and opens the sign-up page |
+| Create an account | `nordvpn register` | Not yet | [#151](https://github.com/imurashka/omarchy-nordvpn/issues/151) |
 
 ## Extras
 
@@ -62,7 +62,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Feature | Command | Status | Notes |
 |---|---|---|---|
 | Threat Protection | `nordvpn set protection` | Yes | Settings tab |
-| Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet |
+| Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet; signed out, the sign-in turns it off until you sign in |
 | Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings tab |
 | Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings tab |
 | Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |

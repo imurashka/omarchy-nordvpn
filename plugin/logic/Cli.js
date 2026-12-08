@@ -233,8 +233,8 @@ function actionResult(args, exitCode, out, err) {
   }
 }
 
-// The page `nordvpn login` and `register` print after "Continue in the
-// browser:", or "" unless it is https on nordvpn.com or nordaccount.com (or
+// The page `nordvpn login` prints after "Continue in the browser:", or ""
+// unless it is https on nordvpn.com or nordaccount.com (or
 // a subdomain), printable ASCII with no space, 1000 characters at most: it
 // goes to xdg-open.
 function loginUrl(text) {
@@ -253,48 +253,35 @@ function httpsHost(url) {
 }
 
 // The first line of NordVPN's analytics consent question, which every
-// `login` form and `register` ask first while the consent is undefined.
+// `login` form asks first while the consent is undefined.
 function isConsentLine(line) {
   return /We value your privacy|Do you allow us to collect/i.test(stripAnsi(line))
 }
 
-// What the paste field holds, checked before anything runs: the `nordvpn`
-// arguments and the shape the caption names, or the key of what is wrong.
-// Each value is an argument of its own, so a leading - is never a flag.
-//   nordvpn://...exchange_token=...       { shape: "link", args: ["login", "--callback", <link>] }
-//   https://nordaccount.com/...exchange_token=...   the browser's success page:
-//                                         the same, as the Continue link it offers
-//   32-256 letters and digits             { shape: "token", args: ["login", "--token", <token>] }
-//   anything else                         { error: "signin.notSecret" }
-// A link is at most 2048 characters, all of them characters a URL is made of.
+// The paste field's access token, checked before anything runs: the
+// `nordvpn` arguments, or the key of what is wrong. The token is an
+// argument of its own, so a leading - is never a flag.
+//   32-256 letters and digits   { args: ["login", "--token", <token>] }
+//   anything else               { error: "signin.notSecret" }
 function signinArgs(text) {
   var s = String(text || "").trim()
-  var bad = { error: "signin.notSecret" }
-  // 6.1.1 tokens are 64 hex characters; the wider rule survives a new format.
-  if (/^[A-Za-z0-9]{32,256}$/.test(s)) return { shape: "token", args: ["login", "--token", s] }
-  if (s.length > 2048 || !/^[A-Za-z0-9._~:\/?#\[\]@!$&'()*+,;=%-]+$/.test(s)) return bad
-  var token = /[?&]exchange_token=([^&#]+)/.exec(s)
-  if (!token) return bad
-  if (/^nordvpn:\/\//i.test(s)) return { shape: "link", args: ["login", "--callback", s] }
-  if (!/(^|\.)nordaccount\.com$/i.test(httpsHost(s))) return bad
-  var value
-  try { value = encodeURIComponent(decodeURIComponent(token[1])) } catch (e) { return bad }
-  return { shape: "link", args: ["login", "--callback", "nordvpn://login?action=login&exchange_token=" + value + "&status=done"] }
+  // 6.1.1 tokens are 64 hex characters; a longer or shorter token of letters and digits passes too.
+  if (/^[A-Za-z0-9]{32,256}$/.test(s)) return { args: ["login", "--token", s] }
+  return { error: "signin.notSecret" }
 }
 
-// What a finished `nordvpn login`, `register` or pasted sign-in means for the panel:
+// What a finished `nordvpn login` or `login --token` means for the panel:
 //   { consent: true }   it asked the consent question (re-read the settings, no error)
 //   { signedIn: true }  signed in, or "You're already logged in." (read the account)
 //   { url }             the page to open in the browser
 //   { error }           a `signin.*` key (Labels.errorText) or the client's first line
-// `secret` is the pasted link or token, "" for `login` and `register`.
+// `secret` is the pasted token, "" for `login`.
 function signinResult(exitCode, out, consentAsked, secret) {
   if (consentAsked) return { consent: true }
   var s = stripAnsi(out)
   if (/already logged in/i.test(s)) return { signedIn: true }
   if (secret) {
     if (exitCode === 0) return { signedIn: true }
-    if (/exchange token/i.test(s)) return { error: "signin.badLink" }
     if (/access token is not valid|username or password is not correct|couldn[’']t log you in/i.test(s)) return { error: "signin.badToken" }
   } else {
     var url = exitCode === 0 ? loginUrl(s) : ""

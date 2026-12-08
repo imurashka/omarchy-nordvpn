@@ -81,10 +81,7 @@ const rows = [
 
   ["login signed out: the browser URL", "signed-out", [], [], ["login"], "", URL_LINE, 0],
   ["login signed in", "off", [], [], ["login"], "", ALREADY, 1],
-  ["register signed out: the browser URL", "signed-out", [], [], ["register"], "", URL_LINE, 0],
-  ["register signed in", "off", [], [], ["register"], "", ALREADY, 1],
   ["login with LOGIN_FAIL", "signed-out", ["LOGIN_FAIL=You’re offline."], [], ["login"], "", "You’re offline.\n", 1],
-  ["register with LOGIN_FAIL", "signed-out", ["LOGIN_FAIL=It failed."], [], ["register"], "", "It failed.\n", 1],
 
   ["--callback with no link", "signed-out", [], [], ["login", "--callback"], "", "Expected a url.\n", 1],
   ["--callback with an https link", "signed-out", [], [], ["login", "--callback", "https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"], "", "Expected a url with nordvpn scheme.\n", 1],
@@ -127,7 +124,7 @@ Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app
   ["connect in the consent preset", "consent", [], [], ["connect"], "", "You're not logged in.\n", 1],
 
   ["the question, answered n: login goes on", "consent", [], [], ["login"], "n\n", afterAnswer("disabled", URL_LINE), 0],
-  ["the question, answered Y: register goes on", "consent", [], [], ["register"], "Y", afterAnswer("enabled", URL_LINE), 0],
+  ["the question, answered Y: login goes on", "consent", [], [], ["login"], "Y", afterAnswer("enabled", URL_LINE), 0],
   ["the question, answered no: the first letter counts", "consent", [], [], ["login", "--token", TOKEN], "no\n", CONSENT_TEXT + PROMPT + "Analytics has been successfully set to 'disabled'.\n" + WELCOME, 0],
   ["the question, then a wrong token", "consent", [], [], ["login", "--token", "abc"], "n\n", CONSENT_TEXT + PROMPT + "Analytics has been successfully set to 'disabled'.\n" + BAD_TOKEN, 1],
   ["no question when consent is set", "off", ["LOGIN=no"], [], ["login"], "", URL_LINE, 0]
@@ -174,7 +171,7 @@ ARP Ignore: enabled
 })
 
 test("fake: the question loops at EOF, capped at 2000 lines, exit 124, before any other check", t => {
-  for (const args of [["login"], ["login", "--token"], ["login", "--token", TOKEN], ["login", "--callback", "x"], ["register"]]) {
+  for (const args of [["login"], ["login", "--token"], ["login", "--token", TOKEN], ["login", "--callback", "x"]]) {
     const f = fresh(t, "consent")
     const start = Date.now()
     const r = f.run(args)
@@ -210,7 +207,7 @@ test("fake: browser-continue gives a Continue link that signs in once", t => {
   const none = f.run(["browser-continue"])
   assert.equal(none.status, 1)
   assert.equal(none.stdout, "")
-  assert.match(none.stderr, /no login or register ran/)
+  assert.match(none.stderr, /no login ran/)
 
   f.run(["login"])
   const link = f.run(["browser-continue"])
@@ -226,16 +223,4 @@ test("fake: browser-continue gives a Continue link that signs in once", t => {
 
   const calls = readFileSync(join(f.dir, "calls"), "utf8")
   assert.doesNotMatch(calls, /browser-continue/)
-})
-
-test("fake: a register attempt continues with action=signup; --page gives the success page", t => {
-  const f = fresh(t, "signed-out")
-  f.run(["register"])
-  const link = f.run(["browser-continue"]).stdout.trim()
-  assert.match(link, /^nordvpn:\/\/login\?action=signup&exchange_token=[0-9a-f]{32}&status=done$/)
-  const page = f.run(["browser-continue", "--page"]).stdout.trim()
-  const m = page.match(/^https:\/\/nordaccount\.com\/product\/nordvpn\/login\/success\?exchange_token=([0-9a-f]{32})&redirect_upon_open=1&return=1$/)
-  assert.ok(m, page)
-  // The panel turns the page address into a Continue link.
-  expect(f.run(["login", "--callback", `nordvpn://login?action=login&exchange_token=${m[1]}&status=done`]), WELCOME, 0, "page token")
 })

@@ -49,9 +49,9 @@ test("the features picture splits the areas, in order, into two columns of about
   assert.equal(svgs[0].match(/height="(\d+)"/)[1], svgs[1].match(/height="(\d+)"/)[1])
 })
 
-test("docs/nordvpn-features.md counts 22 yes, 4 partly, and 17 not yet", () => {
+test("docs/nordvpn-features.md counts 21 yes, 4 partly, and 18 not yet", () => {
   const md = readFileSync(new URL("../../docs/nordvpn-features.md", import.meta.url), "utf8")
-  assert.deepEqual(featureCounts(parseFeatures(md)), { yes: 22, partly: 4, notYet: 17 })
+  assert.deepEqual(featureCounts(parseFeatures(md)), { yes: 21, partly: 4, notYet: 18 })
 })
 
 test("the stats card shows feature support even when the test reports are empty", t => {
@@ -66,8 +66,8 @@ test("the stats card shows feature support even when the test reports are empty"
   execFileSync(process.execPath, [script, unit, integration, dir])
   const svg = readFileSync(join(dir, "stats.svg"), "utf8")
   const cells = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(match => match[1])
-  assert.deepEqual(cells, ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", "56%", "LANGUAGES", "50"])
-  assert.match(svg, /width="53\.6" height="3"/)
+  assert.deepEqual(cells, ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", "53%", "LANGUAGES", "50"])
+  assert.match(svg, /width="51\.3" height="3"/)
 })
 
 test("a bar's color goes from red through yellow to green by its share", () => {

@@ -1,6 +1,6 @@
 # What the NordVPN CLI does
 
-What NordVPN CLI 6.1.1 (`nordvpn-bin`) prints for the commands of sign-in, sign-out and analytics consent: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes, and the times a timeout depends on. Recorded on 2026-12-08 against the real client and Nord Account (MFA on), and read in the source at tag `6.1.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) (`cli/`, `daemon/`, `config/`). Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` and `register` open (see [the consent question](#the-consent-question)). The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
+What NordVPN CLI 6.1.1 (`nordvpn-bin`) prints for the commands of sign-in, sign-out and analytics consent: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes, and the times a timeout depends on. Recorded on 2026-12-08 against the real client and Nord Account (MFA on), and read in the source at tag `6.1.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) (`cli/`, `daemon/`, `config/`). Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` open (see [the consent question](#the-consent-question)). The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
 
 ## Rules for every command
 
@@ -86,7 +86,7 @@ Then the prompt, with no newline and no space after it: `Do you allow us to coll
 - Each try reads stdin once and looks at the first character only: `y`/`Y` is yes, `n`/`N` is no (`yes`, `no`, `nope` pass). On a pipe, the rest of that read is thrown away.
 - An answer prints the `set analytics` line right after the prompt, as the answer is not echoed: `...(y/n)Analytics has been successfully set to 'disabled'.` Then the command goes on as if consent had been set before; consent stays set even when the sign-in then fails.
 - Anything else prints `Invalid response. Please answer with yes/no.` and the prompt again. **EOF counts as anything else, and the loop never ends**: with stdin `/dev/null` or a closed pipe, the line `Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no.` repeats about 1.25 million times a second, 431-443 MB in 3 s. A program that runs `login` without a terminal must read `User Consent` first and never hand `login` a closed stdin.
-- **An open stdin that never gets data makes it wait**, with no loop, checked live on 2026-12-08 (consent set to undefined in `settings.dat`, then the old file put back, which undid the light logout: the token sign-in came back). Each `login` form and `register`, stdin a pipe kept open and never written: the text and the prompt, 805 bytes, then nothing for 5 s until killed (rc 124 from `timeout`); with stdin `/dev/null`, 144.7 MB in 1 s; with the pipe closed after 3 s, 145.6 MB in the next second. A Quickshell `Process { stdinEnabled: true }` with a `SplitParser` got 6 lines (734 bytes) in 4 s and no more; stopped (`running = false`) at the first line, it exited 15 in 18-20 ms having read 806 bytes, with stdin open or closed (5 runs each). The panel runs `login` and `register` this way and stops at the first line.
+- **An open stdin that never gets data makes it wait**, with no loop, checked live on 2026-12-08 (consent set to undefined in `settings.dat`, then the old file put back, which undid the light logout: the token sign-in came back). Each `login` form and `register`, stdin a pipe kept open and never written: the text and the prompt, 805 bytes, then nothing for 5 s until killed (rc 124 from `timeout`); with stdin `/dev/null`, 144.7 MB in 1 s; with the pipe closed after 3 s, 145.6 MB in the next second. A Quickshell `Process { stdinEnabled: true }` with a `SplitParser` got 6 lines (734 bytes) in 4 s and no more; stopped (`running = false`) at the first line, it exited 15 in 18-20 ms having read 806 bytes, with stdin open or closed (5 runs each). The panel runs `login` and `login --token` this way and stops at the first line.
 - Piping `y` or `n` in answers it in 0.02 s, without a terminal.
 
 **Region.** At start, with consent undefined, the daemon asks the Nord API for the country. In the US, Canada, Japan and Australia it grants consent at once, and no question is ever asked. Everywhere else (and on an API error, or with Kill Switch on) consent stays undefined. A user who was signed in then gets a **light logout**: the daemon signs them out with no message (`account` says `You're not logged in.`), keeps the other settings, and setting consent afterwards does not sign them back in. This is how a NordVPN update can leave a user signed out and asked for consent.
@@ -173,6 +173,16 @@ Auto-renewal terms - https://my.nordaccount.com/legal/terms-of-service/subscript
 Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli
 ```
 
+## Kill Switch while signed out
+
+Read in the source ([NordSecurity/nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) at `126afab`, 2026-11-26), not seen live:
+
+- Kill Switch is a firewall rule set, on whenever `Kill Switch: enabled`, signed in or not (`networker/networker.go`, `setKillSwitch`). With no tunnel up, it drops all traffic except loopback, the allowlist and LAN discovery. Signed out, the VPN cannot come up, so the computer has no internet, and the browser cannot load Nord's sign-in page.
+- The daemon's own traffic passes: its HTTP client marks every socket with the firewall mark (`Firewall Mark: 0xe1f1` in `settings`; `cmd/daemon/transports.go`, `network/fwmark.go`), and the rules accept that mark (`daemon/firewall/nft/nft.go`). So `login --token` (the daemon checks the token with Nord's API, `daemon/rpc_login.go`) and the `nordvpn://` link should still work with Kill Switch on; only the browser is blocked.
+- `logout` leaves Kill Switch as it is: it drops the VPN and Meshnet only (`daemon/access/access_logout.go`).
+- `set killswitch` needs `Firewall: enabled`; otherwise the daemon refuses it (`daemon/rpc_set_killswitch.go`).
+- Nord's own Linux app (`gui/lib/widgets/login_form.dart`) turns off Log in and Create account while Kill Switch is on and shows a "Turn off Kill Switch" checkbox: "Kill Switch is blocking the login. Turn it off for now to continue." It does not turn Kill Switch on again after the sign-in.
+
 ## The `nordvpn://` link from the browser
 
 `/usr/share/applications/nordvpn.desktop` handles `x-scheme-handler/nordvpn` with `Exec=nordvpn click %u` and `Terminal=true`. The browser opens the Continue link through the desktop portal, which honours `Terminal=true`: a small terminal runs `nordvpn click <link>`. For `nordvpn://login` that does what `login --callback` does, then prints `Press 'Enter' to close this window.` and waits: up to 10 s on success (read in the source, not seen live), with no limit on an error (seen live: still open after 13 s). `xdg-open` ignores `Terminal=true`. `nordvpn://consent` runs `login` with the consent question.
@@ -181,9 +191,9 @@ Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app
 
 - The problem texts are short paraphrases (`We couldn't reach System Daemon.`, `Permission denied. Please grant necessary permissions to access NordVPN.`), so `tools/` holds no command that asks for root; the panel's parser matches both forms.
 - The consent loop stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
-- An exchange token comes from `fake-nordvpn.sh browser-continue [--page]` (random hex, not base64) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`.
+- An exchange token comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`.
 - Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 2.3 s), and so is `account` (1.1-1.4 s signed in) unless `ACCOUNT_SECONDS` is set. The account is created on `Jan 3, 2020`.
-- No regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), no `click`, no `--revoke-token` (plain logout), no `set analytics` without a value, no argument-count error, no `--callback`/`--token` precedence, no offline or server texts.
+- No regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), no `click`, no `register` (the panel does not run it), no `--revoke-token` (plain logout), no `set analytics` without a value, no argument-count error, no `--callback`/`--token` precedence, no offline or server texts. Kill Switch is only a setting: it blocks nothing.
 
 ## Not checked
 
@@ -191,4 +201,4 @@ Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app
 - Whether the portal's terminal really closes by itself 10 s after a successful sign-in, as the source says.
 - The real text for MFA turned off and for an account with no subscription.
 - The region auto-grant live, and Kill Switch on at daemon start with consent undefined.
-- Whether `login --token` passes while Kill Switch blocks the browser.
+- Live, whether `login --token` passes while Kill Switch blocks the browser (the source says it does: see Kill Switch while signed out).

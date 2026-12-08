@@ -13,13 +13,15 @@
 //   `signinIndex` is the item of `page.signin` on the sign-in screen.
 //   `active` is false until a key moves the cursor or the mouse points.
 // page:   { areas, tabs, main, list, rows, groups, settingIds,
-//           protocolCount, currentProtocol, signin }
+//           protocolCount, currentProtocol, signin, pasteText }
 //   `tabs` lists the tabs' values and `main` the ids of the buttons under
 //   the map (Labels.mainActions); `list` is true while the content is a
 //   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
 //   `currentProtocol` is the index of the protocol in use. `signin` lists
 //   the sign-in screen's items top to bottom, by what Enter does on each:
-//   "login", "killSwitchOff", "paste" (the paste field), "tokens", "register".
+//   "login", "killSwitchOff", "paste" (the paste field), "tokens".
+//   `pasteText` is true while the paste field has text: empty, its row has
+//   nothing to press, and the cursor steps over it.
 
 var POLICY = -1
 
@@ -74,7 +76,11 @@ function move(cursor, page, dx, dy) {
   if (c.area === "content") return moveInContent(c, page, dx, dy)
   if (c.area === "consent") return moveInConsent(c, dx, dy)
   if (c.area === "signin") {
-    if (dy !== 0) c.signinIndex = clampIndex(c.signinIndex + dy, (page.signin || []).length)
+    if (dy === 0) return c
+    var items = page.signin || []
+    var next = clampIndex(c.signinIndex + dy, items.length)
+    if (items[next] === "paste" && !page.pasteText) next = clampIndex(next + dy, items.length)
+    if (items[next] !== "paste" || page.pasteText) c.signinIndex = next
     return c
   }
   if (dy !== 0) return stepArea(c, page, dy)
@@ -128,7 +134,7 @@ function moveInContent(c, page, dx, dy) {
 
 // Enter: what the item under the cursor does, or null.
 //   { action: "setup" }
-//   { action: "login" | "killSwitchOff" | "paste" | "tokens" | "register" }   the sign-in screen
+//   { action: "login" | "killSwitchOff" | "paste" | "tokens" }   the sign-in screen
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
 //   { action: "choose", row }       connect to the row, or disconnect from it

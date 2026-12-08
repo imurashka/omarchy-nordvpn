@@ -184,7 +184,22 @@ Item {
   }
 
   function setOption(name, enabled) {
-    run("set", Cli.optionArgs(name, enabled))
+    return run("set", Cli.optionArgs(name, enabled))
+  }
+
+  // Signed out, Kill Switch blocks the browser. The sign-in turns it off
+  // only until the sign-in: it comes back on once the account reads signed
+  // in, with the panel open or not. Nord's own app leaves it off.
+  // shortcut: kept in memory, so a shell restart before the sign-in leaves
+  // Kill Switch off; keep it in the widget's settings if users hit that.
+  property bool killSwitchBack: false
+  function killSwitchOffForSignIn() {
+    if (setOption("killswitch", false)) killSwitchBack = true
+  }
+  onLoggedInChanged: {
+    if (loggedIn !== true || !killSwitchBack) return
+    killSwitchBack = false
+    setOption("killswitch", true)
   }
 
   function setAutoConnect(enabled, target) {
@@ -195,16 +210,16 @@ Item {
     run("set", Cli.protocolArgs(value))
   }
 
-  // Sign in, or create an account, in the browser: `nordvpn login` (or
-  // `register`) prints a page and exits; the page opens, browserOpened()
-  // tells the panel to make room for it, and loginWatch sees the sign-in
-  // the browser's nordvpn:// link brings back. Never while the consent is
-  // not given (or not known yet): every `login` asks it first.
-  function signInBrowser(register) {
-    _startSignin([register ? "register" : "login"])
+  // Sign in in the browser: `nordvpn login` prints a page and exits; the
+  // page opens, browserOpened() tells the panel to make room for it, and
+  // loginWatch sees the sign-in NordVPN's nordvpn:// handler finishes.
+  // Never while the consent is not given (or not known yet): every `login`
+  // asks it first.
+  function signInBrowser() {
+    _startSignin(["login"])
   }
 
-  // A pasted Continue link or access token, checked before anything runs
+  // A pasted access token, checked before anything runs
   // (Cli.signinArgs). It reaches the client only as an argument: without a
   // terminal the client takes no token on stdin (docs/nordvpn-cli.md). It is
   // kept nowhere else, and never shown or logged.
@@ -547,8 +562,8 @@ Item {
     }
   }
 
-  // `nordvpn login` (all its forms) and `register`, run in the background. stdin stays open
-  // and is never written: a consent question then waits instead of
+  // `nordvpn login` and `login --token`, run in the background. stdin stays
+  // open and is never written: a consent question then waits instead of
   // repeating itself millions of times a second, as it does at EOF
   // (checked live, docs/nordvpn-cli.md). Not part of `busy`.
   property string _signinOut: ""
@@ -562,7 +577,7 @@ Item {
     stdout: SplitParser { onRead: function(line) { root._signinLine(line) } }
     stderr: SplitParser { onRead: function(line) { root._signinLine(line) } }
     onExited: function(exitCode) {
-      // The pasted link or token, the 4th word of `nordvpn login --callback|--token <it>`.
+      // The pasted token, the 4th word of `nordvpn login --token <it>`.
       var secret = command.length > 3 ? String(command[3]) : ""
       command = []
       root.finishSignin(exitCode, secret)
