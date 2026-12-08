@@ -1,6 +1,6 @@
 # What the NordVPN CLI does
 
-What NordVPN CLI 6.1.1 (`nordvpn-bin`) prints for the commands of sign-in, sign-out and analytics consent: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes, and the times a timeout depends on. Recorded on 2026-12-08 against the real client and Nord Account (MFA on), and read in the source at tag `6.1.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) (`cli/`, `daemon/`, `config/`). Each command ran as the panel runs it: no terminal, stdin `/dev/null`. The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
+What NordVPN CLI 6.1.1 (`nordvpn-bin`) prints for the commands of sign-in, sign-out and analytics consent: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes, and the times a timeout depends on. Recorded on 2026-12-08 against the real client and Nord Account (MFA on), and read in the source at tag `6.1.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) (`cli/`, `daemon/`, `config/`). Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` and `register` open (see [the consent question](#the-consent-question)). The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
 
 ## Rules for every command
 
@@ -175,20 +175,20 @@ Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app
 
 ## The `nordvpn://` link from the browser
 
-`/usr/share/applications/nordvpn.desktop` handles `x-scheme-handler/nordvpn` with `Exec=nordvpn click %u` and `Terminal=true`. The browser opens the Continue link through the desktop portal, which honours `Terminal=true`: a small terminal runs `nordvpn click <link>`. For `nordvpn://login` that does what `login --callback` does, then prints `Press 'Enter' to close this window.` and waits up to 10 s on success, with no limit on an error. `xdg-open` ignores `Terminal=true`. `nordvpn://consent` runs `login` with the consent question.
+`/usr/share/applications/nordvpn.desktop` handles `x-scheme-handler/nordvpn` with `Exec=nordvpn click %u` and `Terminal=true`. The browser opens the Continue link through the desktop portal, which honours `Terminal=true`: a small terminal runs `nordvpn click <link>`. For `nordvpn://login` that does what `login --callback` does, then prints `Press 'Enter' to close this window.` and waits: up to 10 s on success (read in the source, not seen live), with no limit on an error (seen live: still open after 13 s). `xdg-open` ignores `Terminal=true`. `nordvpn://consent` runs `login` with the consent question.
 
 ## The fake's deviations
 
 - The problem texts are short paraphrases (`We couldn't reach System Daemon.`, `Permission denied. Please grant necessary permissions to access NordVPN.`), so `tools/` holds no command that asks for root; the panel's parser matches both forms.
 - The consent loop stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - An exchange token comes from `fake-nordvpn.sh browser-continue [--page]` (random hex, not base64) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`.
-- Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 2.3 s). The account is created on `Jan 3, 2020`.
+- Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 2.3 s), and so is `account` (1.1-1.4 s signed in) unless `ACCOUNT_SECONDS` is set. The account is created on `Jan 3, 2020`.
 - No regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), no `click`, no `--revoke-token` (plain logout), no `set analytics` without a value, no argument-count error, no `--callback`/`--token` precedence, no offline or server texts.
 
 ## Not checked
 
 - Whether a newer `login` makes an older attempt's Continue link fail (one sign-in on an older attempt failed with HTTP 400, not proven).
-- Whether the portal's terminal closes by itself after a successful sign-in.
+- Whether the portal's terminal really closes by itself 10 s after a successful sign-in, as the source says.
 - The real text for MFA turned off and for an account with no subscription.
 - The region auto-grant live, and Kill Switch on at daemon start with consent undefined.
 - Whether `login --token` passes while Kill Switch blocks the browser.

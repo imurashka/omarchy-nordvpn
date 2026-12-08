@@ -86,7 +86,8 @@ ColumnLayout {
       inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
       placeholderText: signin.panel.strings.t(signin.panel.vpn.waitingForBrowser ? "signin.pasteLink" : "signin.pasteToken")
       onTextChanged: signin.panel.pasteChanged(text !== "")
-      onHoveredChanged: if (hovered) signin.point("paste")
+      // Empty, the row has nothing to press: Sign in shows only with text.
+      onHoveredChanged: if (hovered && text !== "") signin.point("paste")
       Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
           signin.panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)

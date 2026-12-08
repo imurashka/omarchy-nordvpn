@@ -115,15 +115,14 @@ Panel {
   readonly property var areas: Cursor.areas(vpn, searching)
   // The screen on show: setup, consent, signin, or main (the normal panel).
   readonly property string screen: areas.length > 0 ? areas[0] : "main"
-  // Signed out with NordVPN's analytics consent not given: the consent step
-  // stands in for the sign-in card.
-  readonly property bool asksConsent: screen === "consent"
   // The sign-in screen's items, top to bottom (Cursor.js): the browser
   // card, Turn off Kill Switch while it is on, the paste field, Get an
-  // access token, Create an account. When they change, the cursor goes back
-  // to the card.
-  readonly property var signinItems: ["login"].concat(vpn.vpnSettings.killSwitch ? ["killSwitchOff"] : [], ["paste", "tokens", "register"])
-  onSigninItemsChanged: signinIndex = 0
+  // access token, Create an account. When Kill Switch changes, the cursor
+  // goes back to the card; every settings read makes a new list, and that
+  // must not move it.
+  readonly property bool signinKillSwitch: vpn.vpnSettings.killSwitch
+  readonly property var signinItems: ["login"].concat(signinKillSwitch ? ["killSwitchOff"] : [], ["paste", "tokens", "register"])
+  onSigninKillSwitchChanged: signinIndex = 0
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // The target the panel last turned auto-connect on with, or null.
@@ -135,6 +134,8 @@ Panel {
 
   // One layout in every state: only the words, glyphs and values change.
   readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { via: "", lead: "", text: Labels.stateText(vpn, tr) }
+  // The head shows an error on the normal panel only; the other screens show theirs in place.
+  readonly property bool heroError: ready && vpn.lastError !== ""
   readonly property var stateActions: Labels.mainActions(vpn, false)
   readonly property string firstStateAction: stateActions[0]
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
@@ -472,7 +473,11 @@ Panel {
       else if (keyCatcher) keyCatcher.forceActiveFocus()
     })
   }
-  onScreenChanged: if (opened) enterScreen()
+  // An error belongs to the screen it was made on.
+  onScreenChanged: if (opened) {
+    vpn.lastError = ""
+    enterScreen()
+  }
 
   Service {
     id: service
@@ -729,7 +734,7 @@ Panel {
           ConsentView {
             panel: root
             Layout.fillWidth: true
-            visible: root.asksConsent
+            visible: root.screen === "consent"
             minimumHeight: mapCard.actionsHeight + statsCard.implicitHeight + searchBox.implicitHeight + tabRow.implicitHeight
               + metrics.tabHeight + hintSample.implicitHeight + 4 * metrics.section
           }

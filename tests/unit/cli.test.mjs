@@ -181,15 +181,15 @@ test("a finished action: its error, what to read again", () => {
   assert.equal(lan.error, "")
 })
 
-test("action errors use the CLI's first nonempty line from stdout if stderr is empty", () => {
-  for (const [args, error, rereadSettings] of [
-    [["connect"], "You're not logged in.", false],
-    [["connect", "de"], "The specified server does not exist.", false],
-    [["pause", "5m"], "You are not connected to the VPN.", false],
-    [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN TCP. Switch to NordLynx to use this encryption.", true]
+test("action errors use the CLI's first nonempty line from stdout if stderr is empty; \"not logged in\" reads the account again", () => {
+  for (const [args, error, rereadSettings, rereadAccount] of [
+    [["connect"], "You're not logged in.", false, true],
+    [["connect", "de"], "The specified server does not exist.", false, false],
+    [["pause", "5m"], "You are not connected to the VPN.", false, false],
+    [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN TCP. Switch to NordLynx to use this encryption.", true, false]
   ]) {
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
-      { error, rereadSettings, rereadGroups: false, rereadAccount: false, tokenStillValid: false })
+      { error, rereadSettings, rereadGroups: false, rereadAccount, tokenStillValid: false })
   }
 })
 
@@ -255,7 +255,8 @@ test("loginUrl: the page after 'Continue in the browser:', https on Nord's two h
     "javascript:alert(1)",
     "https://nordvpn.com/\u0001x",                       // a control character
     "https://nordvpn.com/é",                             // not ASCII
-    "https://nordvpn.com/" + "a".repeat(1000)            // over 1000 characters
+    "https://nordvpn.com/" + "a".repeat(1000),           // over 1000 characters
+    "https://evil.example\\.nordvpn.com/x",             // a browser reads a backslash as a slash
   ]) assert.equal(Cli.loginUrl(`Continue in the browser: ${bad}`), "", bad)
   assert.equal(Cli.loginUrl(attempt), "", "no lead text")
   assert.equal(Cli.loginUrl(""), "")

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 import "../logic/Labels.js" as Labels
+import "../logic/Cursor.js" as Cursor
 
 // Signed out with NordVPN's analytics consent not given (a fresh install, or
 // signed out by a NordVPN update): NordVPN's question, asked here before
@@ -75,8 +76,8 @@ Rectangle {
       foreground: panel.foreground
       fontFamily: panel.fontFamily
       fontSize: Style.font.bodySmall
-      hasCursor: consent.hot && panel.consentIndex === -1
-      onHovered: function(on) { if (on) panel.pointAt("consent", { consentIndex: -1 }) }
+      hasCursor: consent.hot && panel.consentIndex === Cursor.POLICY
+      onHovered: function(on) { if (on) panel.pointAt("consent", { consentIndex: Cursor.POLICY }) }
       onClicked: panel.vpn.openPage(panel.vpn.privacyUrl)
     }
 

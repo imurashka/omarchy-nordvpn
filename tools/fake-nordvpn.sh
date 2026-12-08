@@ -36,6 +36,8 @@
 #   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
 #   STATUS_HANG      1: `status` hangs
 #   SET_SECONDS      how long a `set` takes (default at once)
+#   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
+#                    for the state when it started, as a slow read does
 #   CONSENT          enabled, disabled (default) or undefined. Undefined: every
 #                    `login` and `register` first asks the consent question and
 #                    reads one character from stdin. It waits on an open stdin;
@@ -57,7 +59,7 @@ defaults() {
   LOGIN=yes PROBLEM="" SUBSCRIPTION="Active until Aug 14, 2027"
   CONSENT=disabled LOGIN_BY=browser ATTEMPT="" ATTEMPT_ACTION="" EXCHANGE_TOKENS=""
   VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" LOGIN_FAIL="" LOGOUT_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS=""
+  CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" LOGIN_FAIL="" LOGOUT_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS="" ACCOUNT_SECONDS=""
 }
 
 save() {
@@ -66,7 +68,7 @@ save() {
     for v in STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT \
       PROTOCOL KILLSWITCH AUTOCONNECT LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM SUBSCRIPTION \
       CONSENT LOGIN_BY ATTEMPT ATTEMPT_ACTION EXCHANGE_TOKENS VALID_TOKENS \
-      CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS; do
+      CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS ACCOUNT_SECONDS; do
       printf '%s=%q\n' "$v" "${!v}"
     done
   } >"$state_file.$$" && mv "$state_file.$$" "$state_file"
@@ -457,6 +459,7 @@ case "$1" in
       printf '%s\n' Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server
     fi ;;
   account)
+    [[ -n $ACCOUNT_SECONDS ]] && sleep "$ACCOUNT_SECONDS"
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
     echo "Account information"
     echo "Email address: someone@example.com"
