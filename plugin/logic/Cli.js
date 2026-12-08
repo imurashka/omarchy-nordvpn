@@ -244,18 +244,53 @@ function isConsentLine(line) {
   return /We value your privacy|Do you allow us to collect/i.test(stripAnsi(line))
 }
 
-// What a finished `nordvpn login` or `register` means for the panel:
+// What the paste field holds, checked before anything runs: the `nordvpn`
+// arguments and the shape the caption names, or the key of what is wrong.
+// Each value is an argument of its own, so a leading - is never a flag.
+//   nordvpn://...exchange_token=...       { shape: "link", args: ["login", "--callback", <link>] }
+//   https://nordaccount.com/...exchange_token=...   the browser's success page:
+//                                         the same, as the Continue link it offers
+//   32-256 letters and digits             { shape: "token", args: ["login", "--token", <token>] }
+//   anything else                         { error: "signin.notSecret" }
+// A link is at most 2048 characters, all of them characters a URL is made of.
+function signinArgs(text) {
+  var s = String(text || "").trim()
+  var bad = { error: "signin.notSecret" }
+  // 6.1.1 tokens are 64 hex characters; the wider rule survives a new format.
+  if (/^[A-Za-z0-9]{32,256}$/.test(s)) return { shape: "token", args: ["login", "--token", s] }
+  if (s.length > 2048 || !/^[A-Za-z0-9._~:\/?#\[\]@!$&'()*+,;=%-]+$/.test(s)) return bad
+  var token = /[?&]exchange_token=([^&#]+)/.exec(s)
+  if (!token) return bad
+  if (/^nordvpn:\/\//i.test(s)) return { shape: "link", args: ["login", "--callback", s] }
+  var host = /^https:\/\/([^\/?#:@]+)(?:[\/?#]|$)/i.exec(s)
+  if (!host || !/(^|\.)nordaccount\.com$/i.test(host[1])) return bad
+  var value
+  try { value = encodeURIComponent(decodeURIComponent(token[1])) } catch (e) { return bad }
+  return { shape: "link", args: ["login", "--callback", "nordvpn://login?action=login&exchange_token=" + value + "&status=done"] }
+}
+
+// What a finished `nordvpn login`, `register` or pasted sign-in means for the panel:
 //   { consent: true }   it asked the consent question (re-read the settings, no error)
-//   { signedIn: true }  "You're already logged in." (read the account)
+//   { signedIn: true }  signed in, or "You're already logged in." (read the account)
 //   { url }             the page to open in the browser
 //   { error }           a `signin.*` key (Labels.errorText) or the client's first line
-function signinResult(exitCode, out, consentAsked) {
+// `secret` is the pasted link or token, "" for `login` and `register`.
+function signinResult(exitCode, out, consentAsked, secret) {
   if (consentAsked) return { consent: true }
   var s = stripAnsi(out)
   if (/already logged in/i.test(s)) return { signedIn: true }
-  var url = exitCode === 0 ? loginUrl(s) : ""
-  if (url !== "") return { url: url }
+  if (secret) {
+    if (exitCode === 0) return { signedIn: true }
+    if (/exchange token/i.test(s)) return { error: "signin.badLink" }
+    if (/access token is not valid|username or password is not correct|couldn[’']t log you in/i.test(s)) return { error: "signin.badToken" }
+  } else {
+    var url = exitCode === 0 ? loginUrl(s) : ""
+    if (url !== "") return { url: url }
+  }
   // 6.1.1 writes a typographic apostrophe here.
   if (/you[’']re offline/i.test(s)) return { error: "signin.offline" }
-  return { error: firstLine(s) || "nordvpn exited with " + exitCode }  // i18n: ignore
+  var line = firstLine(s)
+  // The client never repeats what was pasted; if one did, it must not show.
+  if (secret && line.indexOf(secret) !== -1) line = ""
+  return { error: line || "nordvpn exited with " + exitCode }  // i18n: ignore
 }

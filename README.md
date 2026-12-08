@@ -14,7 +14,7 @@ A NordVPN panel in the Omarchy bar: connect, pick a country, a city or a special
 omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
 ```
 
-Then select **Sign in to NordVPN** in the panel: it opens the sign-in page in your browser, with no terminal. **Create an account** opens the sign-up page. Without the NordVPN client, the panel shows **Set up NordVPN**, which installs it.
+Then select **Sign in to NordVPN** in the panel: it opens the sign-in page in your browser, with no terminal. **Create an account** opens the sign-up page, and the field under the card takes a Continue link or an access token you paste. Without the NordVPN client, the panel shows **Set up NordVPN**, which installs it.
 
 **Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. Update runs this command, which shows the changes before it installs them:
 

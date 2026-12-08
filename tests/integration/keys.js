@@ -586,7 +586,7 @@ var cases = [
     toView(t, "settings"); t.wait(100); t.key(Qt.Key_Slash); t.wait(100); t.type("ger")
     t.eq(t.panel.query, "ger", "query")
   } },
-  { id: "KEY-127", state: "daemon-down", title: "Setup, consent and signed-out screens: c, d, 1-4 do nothing; r reads again", run: function(t) {
+  { id: "KEY-127", state: "daemon-down", title: "Setup, consent and signed-out screens: c, d, 1-4 do nothing; r reads again, or is typed into the sign-in's paste field", run: function(t) {
     var bad = []
     ;["daemon-down", "no-access", "signed-out", "consent"].forEach(function(s) {
       t.start(s, {})
@@ -597,7 +597,9 @@ var cases = [
       var ran = t.calls().filter(function(c) { return /^nordvpn (connect|disconnect)/.test(c) })
       if (ran.length > 0 || t.panel.view !== view) bad.push(s + ": " + ran.concat([t.panel.view]).join(", "))
       t.key(Qt.Key_R)
-      if (!C.called(t, "nordvpn settings") || !C.called(t, "nordvpn account")) bad.push(s + ": r read nothing")
+      // Signed out, the keyboard is in the paste field: every letter is text.
+      if (s === "signed-out") { if (t.panel.pasteField.text !== "cd1234r") bad.push(s + ": not typed into the field") }
+      else if (!C.called(t, "nordvpn settings") || !C.called(t, "nordvpn account")) bad.push(s + ": r read nothing")
     })
     t.eq(bad, [], "screens")
   } },

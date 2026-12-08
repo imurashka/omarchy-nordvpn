@@ -19,7 +19,7 @@
 //   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
 //   `currentProtocol` is the index of the protocol in use. `signin` lists
 //   the sign-in screen's items top to bottom, by what Enter does on each:
-//   "login", "killSwitchOff", "register".
+//   "login", "killSwitchOff", "paste" (the paste field), "tokens", "register".
 
 var POLICY = -1
 
@@ -128,7 +128,7 @@ function moveInContent(c, page, dx, dy) {
 
 // Enter: what the item under the cursor does, or null.
 //   { action: "setup" }
-//   { action: "login" | "killSwitchOff" | "register" }    the sign-in screen
+//   { action: "login" | "killSwitchOff" | "paste" | "tokens" | "register" }   the sign-in screen
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
 //   { action: "choose", row }       connect to the row, or disconnect from it
@@ -182,6 +182,20 @@ function searchStep(cursor, page, dy) {
   } else {
     c.locIndex = Rows.stepIndex(page.rows, c.locIndex, dy)
   }
+  return c
+}
+
+// The sign-in's paste field got text (hasText) or was emptied. The cursor
+// follows the text, so Enter does what the cursor shows: on the field's row
+// while it has text (Enter signs in), back on the card when it is emptied.
+function followPaste(cursor, page, hasText) {
+  var c = copy(cursor)
+  var at = (page.signin || []).indexOf("paste")
+  if (c.area !== "signin" || at < 0) return c
+  if (hasText) {
+    c.active = true
+    c.signinIndex = at
+  } else if (c.signinIndex === at) c.signinIndex = 0
   return c
 }
 

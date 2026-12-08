@@ -41,6 +41,7 @@ Panel {
 
   readonly property Item keyCatcher: panel.loadedContent
   readonly property Item searchField: panel.loadedContent ? panel.loadedContent.searchField : null
+  readonly property Item pasteField: panel.loadedContent ? panel.loadedContent.pasteField : null
   readonly property Item locationList: panel.loadedContent ? panel.loadedContent.locationList : null
   readonly property Item settingsFlick: panel.loadedContent ? panel.loadedContent.settingsFlick : null
   readonly property Item specialtyFlick: panel.loadedContent ? panel.loadedContent.specialtyFlick : null
@@ -118,9 +119,10 @@ Panel {
   // stands in for the sign-in card.
   readonly property bool asksConsent: screen === "consent"
   // The sign-in screen's items, top to bottom (Cursor.js): the browser
-  // card, Turn off Kill Switch while it is on, Create an account. When they
-  // change, the cursor goes back to the card.
-  readonly property var signinItems: ["login"].concat(vpn.vpnSettings.killSwitch ? ["killSwitchOff"] : [], ["register"])
+  // card, Turn off Kill Switch while it is on, the paste field, Get an
+  // access token, Create an account. When they change, the cursor goes back
+  // to the card.
+  readonly property var signinItems: ["login"].concat(vpn.vpnSettings.killSwitch ? ["killSwitchOff"] : [], ["paste", "tokens", "register"])
   onSigninItemsChanged: signinIndex = 0
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
@@ -322,12 +324,36 @@ Panel {
     else if (a.action === "login") vpn.signInBrowser(false)
     else if (a.action === "register") vpn.signInBrowser(true)
     else if (a.action === "killSwitchOff") vpn.setOption("killswitch", false)
+    else if (a.action === "paste") submitPaste()
+    else if (a.action === "tokens") openTokens()
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
     else if (a.action === "consentAllow") vpn.setOption("analytics", true)
     else if (a.action === "policy") vpn.openPage(vpn.privacyUrl)
     else if (a.action === "main") runMain(a.id)
     else if (a.action === "choose") chooseRow(a.row)
     else if (a.action === "setting") activateSetting(a.id)
+  }
+
+  // The paste field's link or token goes to the client and leaves the
+  // field at once; an empty field does nothing, and one sign-in at a time.
+  function submitPaste() {
+    if (!pasteField || pasteField.text === "" || vpn.signingIn) return
+    var text = pasteField.text
+    pasteField.text = ""
+    vpn.signInWith(text)
+  }
+
+  // Nord Account's token page needs the browser, as the sign-in page does.
+  function openTokens() {
+    vpn.openPage(vpn.tokensUrl)
+    close()
+  }
+
+  // The paste field got text, or lost it: the cursor follows (Cursor.followPaste).
+  function pasteChanged(hasText) {
+    var c = Cursor.followPaste(cursorState(), cursorPage(), hasText)
+    cursorActive = c.active
+    signinIndex = c.signinIndex
   }
 
   function favoriteCursor() { toggleFavorite(Cursor.favoriteKey(cursorState(), cursorPage())) }
@@ -395,6 +421,7 @@ Panel {
       // A query or an open country must not survive the panel: reopening to
       // a filtered list looks like countries are missing.
       if (searchField) searchField.text = ""
+      if (pasteField) pasteField.text = ""
       expandedCode = ""
       confirmingSignOut = false
       pauseOpen = false
@@ -429,8 +456,9 @@ Panel {
   // At the open, and when the screen changes under an open panel (the
   // consent answered, a sign-in or sign-out, NordVPN stopped or back): the
   // cursor on the first area's first item (Don't allow on the consent
-  // step), and the keyboard where that screen takes it. KeyboardPanel
-  // applies focusTarget only at the open.
+  // step), and the keyboard where that screen takes it: the search field,
+  // the sign-in's paste field (Ctrl+V works at once), or the panel.
+  // KeyboardPanel applies focusTarget only at the open.
   function enterScreen() {
     area = screen
     mainIndex = 0
@@ -438,6 +466,7 @@ Panel {
     signinIndex = 0
     Qt.callLater(function() {
       if (listView && ready) focusSearch()
+      else if (screen === "signin" && pasteField && pasteField.visible) pasteField.forceActiveFocus()
       else if (keyCatcher) keyCatcher.forceActiveFocus()
     })
   }
@@ -562,7 +591,7 @@ Panel {
   //     StatsCard     the numbers
   //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
   //     ConsentView   signed out, NordVPN's analytics consent not given: its question
-  //     SignInView    signed out, consent given: sign in or create an account in the browser
+  //     SignInView    signed out, consent given: sign in or create an account in the browser, or paste a link or token
   //     SearchBox     one search over places and specialty servers
   //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
   //     the tab       LocationsView (Favorites, Locations, a search), SpecialtyView or SettingsView
@@ -574,14 +603,17 @@ Panel {
     bar: root.bar
     open: root.opened
     // KeyboardPanel focuses this after every open, after our own code, so it
-    // must be the search field whenever a list is on show.
-    focusTarget: root.listView && root.ready && root.searchField ? root.searchField : panel.loadedContent
+    // must be the search field whenever a list is on show, and the paste
+    // field on the sign-in.
+    focusTarget: root.listView && root.ready && root.searchField ? root.searchField
+      : (root.screen === "signin" && root.pasteField ? root.pasteField : panel.loadedContent)
     contentWidth: panel.fittedContentWidth(Style.space(420))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 
     content: PanelKeyCatcher {
       id: keyCatcher
       readonly property Item searchField: searchBox
+      readonly property Item pasteField: signinView.pasteField
       readonly property Item locationList: locationsView.list
       readonly property Item settingsFlick: settingsView
       readonly property Item specialtyFlick: specialtyView
@@ -700,8 +732,9 @@ Panel {
               + metrics.tabHeight + hintSample.implicitHeight + 4 * metrics.section
           }
 
-          // Signed out, consent given: sign in or create an account in the browser.
-          SignInView { panel: root; Layout.fillWidth: true; visible: root.screen === "signin" }
+          // Signed out, consent given: sign in or create an account in the
+          // browser, or paste a Continue link or an access token.
+          SignInView { panel: root; id: signinView; Layout.fillWidth: true; visible: root.screen === "signin" }
 
           SearchBox { panel: root; id: searchBox; Layout.fillWidth: true; visible: root.ready }
           Tabs { panel: root; id: tabRow; Layout.fillWidth: true; visible: root.ready && !root.searching }
