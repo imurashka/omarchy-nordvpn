@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch ও সাইন-ইন থাকবে",
   "defaults.restore": "ফেরান",
   "defaults.confirm": "NordVPN-এর ডিফল্ট সেটিংস ফেরাবেন? VPN বিচ্ছিন্ন হবে। Kill Switch ও আপনার সাইন-ইন যেমন আছে থাকবে",
+  "defaults.confirmKillSwitch": "NordVPN-এর ডিফল্ট সেটিংস ফেরাবেন? VPN বিচ্ছিন্ন হবে। Kill Switch চালু থাকবে, তাই আবার সংযোগ না করা পর্যন্ত ইন্টারনেট থাকবে না। আপনার সাইন-ইন যেমন আছে থাকবে",
 
   "account.title": "অ্যাকাউন্ট",
   "account.subscription": "প্ল্যান: %1",

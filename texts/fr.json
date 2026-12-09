@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch et connexion restent",
   "defaults.restore": "Restaurer",
   "defaults.confirm": "Restaurer les réglages par défaut de NordVPN ? Le VPN se déconnecte. Kill Switch et ta connexion restent tels quels",
+  "defaults.confirmKillSwitch": "Restaurer les réglages par défaut de NordVPN ? Le VPN se déconnecte. Kill Switch reste activé, donc pas d'internet jusqu'à ta prochaine connexion au VPN. Ta connexion au compte reste telle quelle",
 
   "account.title": "Compte",
   "account.subscription": "Offre : %1",

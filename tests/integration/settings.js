@@ -287,6 +287,10 @@ var cases = [
     t.check(C.called(t, "nordvpn set defaults"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Notifications").checked }, 3000), "Notifications did not follow")
   } },
+  { id: "SET-52", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: the restore prompt says there is no internet until the next connect", run: function(t) {
+    open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
+    t.check(t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again. Your sign-in stays as it is"), "texts: " + JSON.stringify(t.texts().slice(0, 8)))
+  } },
   { id: "SET-51", state: "off", title: "The restore dialog does not survive the panel", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)

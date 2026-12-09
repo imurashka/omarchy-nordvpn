@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch и вход не меняются",
   "defaults.restore": "Сбросить",
   "defaults.confirm": "Вернуть настройки NordVPN по умолчанию? VPN отключится. Kill Switch и вход в аккаунт не меняются",
+  "defaults.confirmKillSwitch": "Вернуть настройки NordVPN по умолчанию? VPN отключится. Kill Switch останется включённым, и интернета не будет, пока ты снова не подключишься. Вход в аккаунт не меняется",
 
   "account.title": "Аккаунт",
   "account.subscription": "Тариф: %1",

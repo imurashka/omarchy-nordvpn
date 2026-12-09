@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch, உள்நுழைவு மாறாது",
   "defaults.restore": "மீட்டமை",
   "defaults.confirm": "NordVPN இயல்புநிலை அமைப்புகளை மீட்டமைக்கவா? VPN துண்டிக்கப்படும். Kill Switch, உங்கள் உள்நுழைவு அப்படியே இருக்கும்",
+  "defaults.confirmKillSwitch": "NordVPN இயல்புநிலை அமைப்புகளை மீட்டமைக்கவா? VPN துண்டிக்கப்படும். Kill Switch இயக்கத்திலேயே இருக்கும், அதனால் மீண்டும் இணைக்கும் வரை இணையம் இருக்காது. உங்கள் உள்நுழைவு அப்படியே இருக்கும்",
 
   "account.title": "கணக்கு",
   "account.subscription": "திட்டம்: %1",

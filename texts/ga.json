@@ -96,6 +96,7 @@
   "defaults.help": "Fanann Kill Switch agus síniú isteach",
   "defaults.restore": "Athchóirigh",
   "defaults.confirm": "Athchóirigh socruithe réamhshocraithe NordVPN? Dícheanglófar an VPN. Fanann Kill Switch agus do shíniú isteach mar atá",
+  "defaults.confirmKillSwitch": "Athchóirigh socruithe réamhshocraithe NordVPN? Dícheanglófar an VPN. Fanann Kill Switch ar siúl, mar sin ní bheidh idirlíon ann go gceanglóidh tú arís. Fanann do shíniú isteach mar atá",
 
   "account.title": "Cuntas",
   "account.subscription": "Plean: %1",

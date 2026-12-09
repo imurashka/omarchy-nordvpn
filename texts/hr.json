@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch i prijava ostaju",
   "defaults.restore": "Vrati",
   "defaults.confirm": "Vratiti zadane postavke NordVPN-a? VPN se prekida. Kill Switch i tvoja prijava ostaju kakvi jesu",
+  "defaults.confirmKillSwitch": "Vratiti zadane postavke NordVPN-a? VPN se prekida. Kill Switch ostaje uključen, pa nema interneta dok se ponovno ne povežeš. Tvoja prijava ostaje kakva jest",
 
   "account.title": "Račun",
   "account.subscription": "Paket: %1",

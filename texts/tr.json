@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch ve oturum kalır",
   "defaults.restore": "Geri yükle",
   "defaults.confirm": "NordVPN'in varsayılan ayarları geri yüklensin mi? VPN bağlantısı kesilir. Kill Switch ve oturumun olduğu gibi kalır",
+  "defaults.confirmKillSwitch": "NordVPN'in varsayılan ayarları geri yüklensin mi? VPN bağlantısı kesilir. Kill Switch açık kalır, bu yüzden yeniden bağlanana kadar internet olmaz. Oturumun olduğu gibi kalır",
 
   "account.title": "Hesap",
   "account.subscription": "Plan: %1",

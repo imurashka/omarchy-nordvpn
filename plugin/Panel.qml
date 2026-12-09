@@ -648,10 +648,10 @@ Panel {
         anchors.fill: parent
         z: 20
         opened: root.confirmingSignOut || root.confirmingDefaults
-        // Kill Switch stays on after the sign-out, and signed out the VPN
-        // cannot come up: the computer is offline until the next sign-in.
-        message: root.strings.t(root.confirmingDefaults ? "defaults.confirm"
-          : (vpn.vpnSettings.killSwitch ? "account.signOutConfirmKillSwitch" : "account.signOutConfirm"))
+        // Kill Switch stays on after both, and both drop the VPN: the computer
+        // is offline until the next connect, or after a sign-out the next sign-in.
+        message: root.strings.t((root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm")
+          + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
         confirmText: root.strings.t(root.confirmingDefaults ? "defaults.restore" : "account.signOut")
         foreground: root.foreground
         fontFamily: root.fontFamily

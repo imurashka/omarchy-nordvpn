@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch και σύνδεση μένουν",
   "defaults.restore": "Επαναφορά",
   "defaults.confirm": "Επαναφορά των προεπιλεγμένων ρυθμίσεων του NordVPN; Το VPN αποσυνδέεται. Το Kill Switch και η σύνδεσή σου μένουν ως έχουν",
+  "defaults.confirmKillSwitch": "Επαναφορά των προεπιλεγμένων ρυθμίσεων του NordVPN; Το VPN αποσυνδέεται. Το Kill Switch μένει ενεργό, οπότε δεν θα υπάρχει internet μέχρι να συνδεθείς ξανά. Η σύνδεσή σου στον λογαριασμό μένει ως έχει",
 
   "account.title": "Λογαριασμός",
   "account.subscription": "Πλάνο: %1",

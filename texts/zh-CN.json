@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch 和登录保持不变",
   "defaults.restore": "恢复",
   "defaults.confirm": "恢复 NordVPN 的默认设置？VPN 会断开。Kill Switch 和登录状态保持不变",
+  "defaults.confirmKillSwitch": "恢复 NordVPN 的默认设置？VPN 会断开。Kill Switch 保持开启，重新连接前将无法上网。登录状态保持不变",
 
   "account.title": "账户",
   "account.subscription": "套餐：%1",

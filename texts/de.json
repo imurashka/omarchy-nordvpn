@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch und Anmeldung bleiben",
   "defaults.restore": "Zurücksetzen",
   "defaults.confirm": "NordVPN auf die Standardeinstellungen zurücksetzen? Das VPN wird getrennt. Kill Switch und deine Anmeldung bleiben, wie sie sind",
+  "defaults.confirmKillSwitch": "NordVPN auf die Standardeinstellungen zurücksetzen? Das VPN wird getrennt. Kill Switch bleibt an, also gibt es bis zur nächsten Verbindung kein Internet. Deine Anmeldung bleibt, wie sie ist",
 
   "account.title": "Konto",
   "account.subscription": "Tarif: %1",

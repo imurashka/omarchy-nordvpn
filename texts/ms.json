@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch dan log masuk kekal",
   "defaults.restore": "Pulihkan",
   "defaults.confirm": "Pulihkan tetapan lalai NordVPN? VPN akan terputus. Kill Switch dan log masuk anda kekal seperti sedia ada",
+  "defaults.confirmKillSwitch": "Pulihkan tetapan lalai NordVPN? VPN akan terputus. Kill Switch kekal hidup, jadi tiada internet sehingga anda bersambung semula. Log masuk anda kekal seperti sedia ada",
 
   "account.title": "Akaun",
   "account.subscription": "Pelan: %1",

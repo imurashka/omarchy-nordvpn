@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch و ورود می‌مانند",
   "defaults.restore": "بازگردانی",
   "defaults.confirm": "تنظیمات پیش‌فرض NordVPN بازگردانده شود؟ VPN قطع می‌شود. Kill Switch و ورود شما همان‌طور می‌مانند",
+  "defaults.confirmKillSwitch": "تنظیمات پیش‌فرض NordVPN بازگردانده شود؟ VPN قطع می‌شود. Kill Switch روشن می‌ماند، پس تا اتصال دوباره اینترنت ندارید. ورود شما همان‌طور می‌ماند",
 
   "account.title": "حساب",
   "account.subscription": "طرح: %1",

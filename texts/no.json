@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch og pålogging blir",
   "defaults.restore": "Gjenopprett",
   "defaults.confirm": "Gjenopprette NordVPNs standardinnstillinger? VPN-en kobles fra. Kill Switch og påloggingen din forblir som de er",
+  "defaults.confirmKillSwitch": "Gjenopprette NordVPNs standardinnstillinger? VPN-en kobles fra. Kill Switch forblir på, så det er ikke internett før du kobler til igjen. Påloggingen din forblir som den er",
 
   "account.title": "Konto",
   "account.subscription": "Pakke: %1",

@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch og login bliver",
   "defaults.restore": "Gendan",
   "defaults.confirm": "Gendan NordVPN's standardindstillinger? VPN'en afbrydes. Kill Switch og dit login forbliver som de er",
+  "defaults.confirmKillSwitch": "Gendan NordVPN's standardindstillinger? VPN'en afbrydes. Kill Switch forbliver tændt, så der er intet internet, før du forbinder igen. Dit login forbliver som det er",
 
   "account.title": "Konto",
   "account.subscription": "Plan: %1",

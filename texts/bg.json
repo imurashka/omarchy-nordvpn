@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch и входът остават",
   "defaults.restore": "Възстанови",
   "defaults.confirm": "Да се възстановят настройките по подразбиране на NordVPN? VPN се прекъсва. Kill Switch и входът ти остават както са",
+  "defaults.confirmKillSwitch": "Да се възстановят настройките по подразбиране на NordVPN? VPN се прекъсва. Kill Switch остава включен, така че няма интернет, докато не се свържеш отново. Входът ти остава",
 
   "account.title": "Профил",
   "account.subscription": "План: %1",

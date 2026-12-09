@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch i logowanie zostają",
   "defaults.restore": "Przywróć",
   "defaults.confirm": "Przywrócić domyślne ustawienia NordVPN? VPN się rozłączy. Kill Switch i logowanie zostają bez zmian",
+  "defaults.confirmKillSwitch": "Przywrócić domyślne ustawienia NordVPN? VPN się rozłączy. Kill Switch zostaje włączony, więc do ponownego połączenia nie będzie internetu. Logowanie zostaje bez zmian",
 
   "account.title": "Konto",
   "account.subscription": "Plan: %1",

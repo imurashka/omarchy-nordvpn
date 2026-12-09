@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch và đăng nhập giữ nguyên",
   "defaults.restore": "Khôi phục",
   "defaults.confirm": "Khôi phục cài đặt mặc định của NordVPN? VPN sẽ ngắt kết nối. Kill Switch và việc đăng nhập giữ nguyên",
+  "defaults.confirmKillSwitch": "Khôi phục cài đặt mặc định của NordVPN? VPN sẽ ngắt kết nối. Kill Switch vẫn bật, nên sẽ không có internet cho đến khi bạn kết nối lại. Việc đăng nhập giữ nguyên",
 
   "account.title": "Tài khoản",
   "account.subscription": "Gói: %1",

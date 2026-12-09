@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch en aanmelding blijven",
   "defaults.restore": "Herstellen",
   "defaults.confirm": "NordVPN's standaardinstellingen herstellen? De VPN wordt verbroken. Kill Switch en je aanmelding blijven zoals ze zijn",
+  "defaults.confirmKillSwitch": "NordVPN's standaardinstellingen herstellen? De VPN wordt verbroken. Kill Switch blijft aan, dus er is geen internet tot je weer verbindt. Je aanmelding blijft zoals ze is",
 
   "account.title": "Account",
   "account.subscription": "Pakket: %1",

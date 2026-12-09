@@ -127,8 +127,6 @@ Post-quantum VPN: disabled
 ARP Ignore: enabled
 `, 0],
   ["set defaults keeps the sign-in", "off", [], [["set", "defaults"]], ["account"], "", /^Account information$/m, 0],
-  ["set defaults --off-killswitch", "off", ["KILLSWITCH=enabled"], [["set", "defaults", "--off-killswitch"]], ["settings"], "", /^Kill Switch: disabled$/m, 0],
-  ["set defaults --logout", "off", [], [["set", "defaults", "--logout"]], ["account"], "", "You're not logged in.\n", 1],
   ["set defaults with SET_FAIL", "off", ["SET_FAIL=It failed."], [], ["set", "defaults"], "", "It failed.\n", 1],
   ["logout with LOGOUT_FAIL signed out", "signed-out", ["LOGOUT_FAIL=It failed."], [], ["logout"], "", "You're not logged in.\n", 1],
 

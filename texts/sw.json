@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch na kuingia vinabaki",
   "defaults.restore": "Rejesha",
   "defaults.confirm": "Rejesha mipangilio ya msingi ya NordVPN? VPN itakatika. Kill Switch na kuingia kwako vinabaki kama vilivyo",
+  "defaults.confirmKillSwitch": "Rejesha mipangilio ya msingi ya NordVPN? VPN itakatika. Kill Switch inabaki imewashwa, kwa hivyo hakutakuwa na intaneti hadi uunganishe tena. Kuingia kwako kunabaki kama kulivyo",
 
   "account.title": "Akaunti",
   "account.subscription": "Mpango: %1",

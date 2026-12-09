@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch とサインインはそのまま",
   "defaults.restore": "復元",
   "defaults.confirm": "NordVPN の設定をデフォルトに戻しますか？VPN は切断されます。Kill Switch とサインインはそのままです",
+  "defaults.confirmKillSwitch": "NordVPN の設定をデフォルトに戻しますか？VPN は切断されます。Kill Switch はオンのままなので、再接続するまでインターネットは使えません。サインインはそのままです",
 
   "account.title": "アカウント",
   "account.subscription": "プラン：%1",

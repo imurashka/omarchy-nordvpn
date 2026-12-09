@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch e sessão ficam",
   "defaults.restore": "Repor",
   "defaults.confirm": "Repor as definições predefinidas do NordVPN? A VPN desliga-se. O Kill Switch e a tua sessão ficam como estão",
+  "defaults.confirmKillSwitch": "Repor as definições predefinidas do NordVPN? A VPN desliga-se. O Kill Switch fica ligado, por isso não há internet até voltares a ligar. A tua sessão fica como está",
 
   "account.title": "Conta",
   "account.subscription": "Plano: %1",

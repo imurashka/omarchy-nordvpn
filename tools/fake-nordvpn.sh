@@ -430,12 +430,10 @@ case "$1" in
         [[ $STATUS == connected ]] && echo "You're connected to the VPN. Please reconnect to apply the setting." ;;
       defaults)
         # Drops the VPN; Kill Switch, the sign-in and the consent stay
-        # unless asked (docs/nordvpn-cli.md).
+        # (docs/nordvpn-cli.md).
         STATUS=disconnected PAUSE_END=0
         forget
         PROTOCOL=nordlynx AUTOCONNECT=disabled LAN=disabled PROTECTION=disabled PQ=disabled NOTIFY=enabled TRAY=enabled
-        [[ " ${*:3} " == *" --off-killswitch "* ]] && KILLSWITCH=disabled
-        [[ " ${*:3} " == *" --logout "* ]] && LOGIN=no
         save
         echo "Settings were successfully restored to defaults." ;;
       *) echo "Invalid setting."; exit 1 ;;

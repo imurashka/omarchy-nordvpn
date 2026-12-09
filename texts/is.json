@@ -96,6 +96,7 @@
   "defaults.help": "Kill Switch og innskráning haldast",
   "defaults.restore": "Endurheimta",
   "defaults.confirm": "Endurheimta sjálfgefnar stillingar NordVPN? VPN aftengist. Kill Switch og innskráningin þín haldast óbreytt",
+  "defaults.confirmKillSwitch": "Endurheimta sjálfgefnar stillingar NordVPN? VPN aftengist. Kill Switch helst á, svo ekkert internet er fyrr en þú tengist aftur. Innskráningin þín helst óbreytt",
 
   "account.title": "Reikningur",
   "account.subscription": "Pakki: %1",
