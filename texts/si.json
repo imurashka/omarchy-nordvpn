@@ -92,6 +92,12 @@
   "protocol.tcp": "TCP හරහා OpenVPN, UDP අවහිර කරන ජාල සඳහා",
   "protocol.whisper": "NordWhisper, VPN අවහිර කරන ජාල සඳහා",
 
+  "defaults.title": "පෙරනිමි සැකසුම්",
+  "defaults.help": "Kill Switch සහ පිවිසුම පවතී",
+  "defaults.restore": "ප්‍රතිසාධනය",
+  "defaults.confirm": "NordVPN හි පෙරනිමි සැකසුම් ප්‍රතිසාධනය කරන්නද? VPN විසන්ධි වේ. Kill Switch සහ ඔබේ පිවිසුම එලෙසම පවතී",
+  "defaults.confirmKillSwitch": "NordVPN හි පෙරනිමි සැකසුම් ප්‍රතිසාධනය කරන්නද? VPN විසන්ධි වේ. Kill Switch ක්‍රියාත්මකව පවතින නිසා නැවත සම්බන්ධ වන තුරු අන්තර්ජාලය නැත. ඔබේ පිවිසුම එලෙසම පවතී",
+
   "account.title": "ගිණුම",
   "account.subscription": "පැකේජය: %1",
   "account.unknown": "දායකත්වය නොදනී",

@@ -92,6 +92,12 @@
   "protocol.tcp": "TCP 기반 OpenVPN, UDP를 차단하는 네트워크용",
   "protocol.whisper": "NordWhisper, VPN을 차단하는 네트워크용",
 
+  "defaults.title": "기본 설정",
+  "defaults.help": "Kill Switch와 로그인은 유지",
+  "defaults.restore": "복원",
+  "defaults.confirm": "NordVPN 설정을 기본값으로 복원할까요? VPN 연결이 끊깁니다. Kill Switch와 로그인은 그대로 유지돼요",
+  "defaults.confirmKillSwitch": "NordVPN 설정을 기본값으로 복원할까요? VPN 연결이 끊깁니다. Kill Switch가 켜진 채로 남아 다시 연결할 때까지 인터넷을 쓸 수 없어요. 로그인은 그대로 유지돼요",
+
   "account.title": "계정",
   "account.subscription": "요금제: %1",
   "account.unknown": "구독 정보 알 수 없음",

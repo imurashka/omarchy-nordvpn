@@ -92,6 +92,12 @@
   "protocol.tcp": "TCP پر OpenVPN، ان نیٹ ورکس کے لیے جو UDP روکتے ہیں",
   "protocol.whisper": "NordWhisper، ان نیٹ ورکس کے لیے جو VPN روکتے ہیں",
 
+  "defaults.title": "ڈیفالٹ سیٹنگز",
+  "defaults.help": "Kill Switch اور سائن اِن برقرار",
+  "defaults.restore": "بحال کریں",
+  "defaults.confirm": "NordVPN کی ڈیفالٹ سیٹنگز بحال کریں؟ VPN منقطع ہو جائے گا۔ Kill Switch اور آپ کا سائن اِن جیسے ہیں ویسے رہیں گے",
+  "defaults.confirmKillSwitch": "NordVPN کی ڈیفالٹ سیٹنگز بحال کریں؟ VPN منقطع ہو جائے گا۔ Kill Switch آن رہے گا، اس لیے دوبارہ کنیکٹ کرنے تک انٹرنیٹ نہیں ہوگا۔ آپ کا سائن اِن جیسا ہے ویسا رہے گا",
+
   "account.title": "اکاؤنٹ",
   "account.subscription": "پلان: %1",
   "account.unknown": "سبسکرپشن نامعلوم",

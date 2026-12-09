@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN через TCP, для мереж, де закрито UDP",
   "protocol.whisper": "NordWhisper, для мереж, що блокують VPN",
 
+  "defaults.title": "Типові налаштування",
+  "defaults.help": "Kill Switch і вхід не змінюються",
+  "defaults.restore": "Скинути",
+  "defaults.confirm": "Повернути типові налаштування NordVPN? VPN відключиться. Kill Switch і вхід в акаунт не змінюються",
+  "defaults.confirmKillSwitch": "Повернути типові налаштування NordVPN? VPN відключиться. Kill Switch залишиться ввімкненим, тож інтернету не буде, доки ти знову не підключишся. Вхід в акаунт не змінюється",
+
   "account.title": "Обліковий запис",
   "account.subscription": "Тариф: %1",
   "account.unknown": "Підписка невідома",

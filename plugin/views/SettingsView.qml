@@ -6,7 +6,7 @@ import qs.Ui
 import "../logic/Labels.js" as Labels
 import "../logic/Cli.js" as Cli
 
-// The Settings tab: the client's switches, the protocol
+// The Settings tab: the client's switches, the protocol, Restore defaults
 // and the account, in the order of the panel's settingIds.
 ScrollBox {
   id: settingsBox
@@ -29,7 +29,7 @@ ScrollBox {
 
   function rowAt(index) {
     if (index < panel.toggleIds.length) return toggles.itemAt(index)
-    return panel.settingIds[index] === "protocol" ? protocolRow : (panel.settingIds[index] === "account" ? accountRow : null)
+    return ({ protocol: protocolRow, defaults: defaultsRow, account: accountRow })[panel.settingIds[index]] || null
   }
   function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
@@ -84,6 +84,27 @@ ScrollBox {
           cursorIndex: protocolRow.hasCursor ? panel.protocolIndex : -1
           onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); panel.protocolIndex = index } }
           onChanged: function(value) { panel.vpn.setProtocol(value) }
+        }
+      }
+    }
+
+    SettingRow {
+      panel: settingsBox.panel
+      id: defaultsRow
+      width: settingsColumn.width
+      glyph: "\u{F099B}"
+      title: panel.strings.t("defaults.title")
+      description: panel.strings.t("defaults.help")
+      hasCursor: settingsBox.cursorOn("defaults")
+      onHovered: settingsBox.pointAt("defaults")
+      trailing: Component {
+        Button {
+          text: panel.strings.t("defaults.restore")
+          foreground: panel.foreground
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.bodySmall
+          bordered: true
+          onClicked: panel.activateSetting("defaults")
         }
       }
     }

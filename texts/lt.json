@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN per TCP, tinklams, kurie blokuoja UDP",
   "protocol.whisper": "NordWhisper, tinklams, kurie blokuoja VPN",
 
+  "defaults.title": "Numatytieji nustatymai",
+  "defaults.help": "Kill Switch ir prisijungimas lieka",
+  "defaults.restore": "Atkurti",
+  "defaults.confirm": "Atkurti numatytuosius NordVPN nustatymus? VPN atsijungs. Kill Switch ir tavo prisijungimas lieka kaip yra",
+  "defaults.confirmKillSwitch": "Atkurti numatytuosius NordVPN nustatymus? VPN atsijungs. Kill Switch lieka įjungtas, todėl interneto nebus, kol vėl prisijungsi prie VPN. Tavo prisijungimas lieka kaip yra",
+
   "account.title": "Paskyra",
   "account.subscription": "Planas: %1",
   "account.unknown": "Prenumerata nežinoma",

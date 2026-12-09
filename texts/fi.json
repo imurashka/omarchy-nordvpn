@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN TCP:n yli, verkkoihin, jotka estävät UDP:n",
   "protocol.whisper": "NordWhisper, verkkoihin, jotka estävät VPN:t",
 
+  "defaults.title": "Oletusasetukset",
+  "defaults.help": "Kill Switch ja kirjautuminen pysyvät",
+  "defaults.restore": "Palauta",
+  "defaults.confirm": "Palautetaanko NordVPN:n oletusasetukset? VPN katkeaa. Kill Switch ja kirjautumisesi pysyvät ennallaan",
+  "defaults.confirmKillSwitch": "Palautetaanko NordVPN:n oletusasetukset? VPN katkeaa. Kill Switch pysyy päällä, joten internetiä ei ole ennen kuin yhdistät uudelleen. Kirjautumisesi pysyy ennallaan",
+
   "account.title": "Tili",
   "account.subscription": "Paketti: %1",
   "account.unknown": "Tilaus tuntematon",

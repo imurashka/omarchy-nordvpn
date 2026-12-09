@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN TCP-n, ha a hálózat tiltja az UDP-t",
   "protocol.whisper": "NordWhisper, ha a hálózat tiltja a VPN-t",
 
+  "defaults.title": "Alapértelmezett beállítások",
+  "defaults.help": "Kill Switch és belépés marad",
+  "defaults.restore": "Visszaállítás",
+  "defaults.confirm": "Visszaállítod a NordVPN alapértelmezett beállításait? A VPN bontja a kapcsolatot. A Kill Switch és a bejelentkezésed marad",
+  "defaults.confirmKillSwitch": "Visszaállítod a NordVPN alapértelmezett beállításait? A VPN bontja a kapcsolatot. A Kill Switch bekapcsolva marad, így nem lesz internet, amíg újra nem csatlakozol. A bejelentkezésed marad",
+
   "account.title": "Fiók",
   "account.subscription": "Csomag: %1",
   "account.unknown": "Ismeretlen előfizetés",

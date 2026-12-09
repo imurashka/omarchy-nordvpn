@@ -1,8 +1,8 @@
 .pragma library
 .import "common.js" as C
 
-// The Settings tab: eight switches, the protocol and the account, in that
-// order. A switch runs `nordvpn set <name> on|off` and shows what
+// The Settings tab: eight switches, the protocol, Restore defaults and the
+// account, in that order. A switch runs `nordvpn set <name> on|off` and shows what
 // `nordvpn settings` reads back, not what was clicked.
 
 function open(t) { C.setView(t, "settings") }
@@ -14,10 +14,10 @@ function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.descripti
 var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
 
 var cases = [
-  { id: "SET-01", state: "off", title: "The switches in order, then Protocol and Account, each as the client has it", run: function(t) {
+  { id: "SET-01", state: "off", title: "The switches in order, then Protocol, Default settings and Account, each as the client has it", run: function(t) {
     open(t)
     var order = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
-    t.eq(order, LABELS.concat(["Protocol", "Account"]), "order")
+    t.eq(order, LABELS.concat(["Protocol", "Default settings", "Account"]), "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, false, false, false, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
@@ -252,6 +252,56 @@ var cases = [
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "subscription does not fit")
     t.click(t.button("Sign out"))
     t.check(t.panel.confirmingSignOut, "no dialog")
+  } },
+
+  // Restore defaults
+  { id: "SET-47", state: "off", title: "Restore defaults row: its line and Restore, which asks first", run: function(t) {
+    open(t); t.clearCalls(); show(t, at(t, "defaults"))
+    t.check(t.shows("Default settings") && t.shows("Kill Switch and sign-in stay"), "row texts")
+    t.click(t.button("Restore"))
+    t.check(t.panel.confirmingDefaults && t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch and your sign-in stay as they are"), "no dialog")
+    var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
+    t.eq([dialog.selectedIndex, dialog.confirmText], [0, "Restore"], "Cancel selected, the confirm button")
+    t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
+  } },
+  { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=enabled"],
+    title: "Restore by keys: Enter at once cancels; → and Enter run set defaults, the switches show the defaults, Kill Switch stays", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") }); t.clearCalls()
+    t.key(Qt.Key_Return); t.key(Qt.Key_Return)
+    t.check(!t.panel.confirmingDefaults && C.notCalled(t, "nordvpn set defaults"), "Enter at once ran it, or the dialog stayed")
+    t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn set defaults") && t.calls().indexOf("nordvpn set defaults") !== -1, "not the plain command: " + t.calls())
+    t.check(!t.panel.confirmingDefaults, "dialog still open")
+    t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordlynx" && !toggle(t, "LAN discovery").checked }, 3000), "switches did not follow")
+    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [true, false, false, false, false, true, true, false], "values")
+    t.check(C.state(t, "disconnected"), "the VPN stayed up: " + t.vpn.connectionState)
+    t.eq(t.vpn.lastError, "", "error")
+  } },
+  { id: "SET-49", state: "off", vars: ["NOTIFY=disabled"], title: "Restore by mouse: the dialog's Restore runs it; its Cancel and Esc do not", run: function(t) {
+    open(t); show(t, at(t, "defaults")); t.clearCalls()
+    function dialogButton(label) { return t.find(function(i) { return i.modelData === label && i.destructive !== undefined && i.visible }) }
+    t.click(t.button("Restore")); t.click(dialogButton("Cancel"))
+    t.click(t.button("Restore")); t.key(Qt.Key_Escape)
+    t.check(!t.panel.confirmingDefaults && t.panel.opened && C.notCalled(t, "nordvpn set defaults"), "dialog, panel, or it ran")
+    t.click(t.button("Restore")); t.click(dialogButton("Restore"))
+    t.check(C.called(t, "nordvpn set defaults"), "calls " + t.calls())
+    t.check(t.until(function() { return toggle(t, "Notifications").checked }, 3000), "Notifications did not follow")
+  } },
+  { id: "SET-52", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: the restore prompt says there is no internet until the next connect", run: function(t) {
+    open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
+    t.check(t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again. Your sign-in stays as it is"), "texts: " + JSON.stringify(t.texts().slice(0, 8)))
+  } },
+  { id: "SET-51", state: "off", title: "The restore dialog does not survive the panel", run: function(t) {
+    open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
+    t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
+    t.check(!t.panel.confirmingDefaults, "dialog")
+  } },
+  { id: "SET-50", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed restore shows the client's error, urgent", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
+    t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
+    t.until(function() { return t.vpn.lastError !== "" }, 3000)
+    var line = t.find(function(i) { return i.text === "Something went wrong." && i.visible })
+    t.check(line && C.sameColor(line.color, t.panel.urgent), "no urgent line")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

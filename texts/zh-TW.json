@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN over TCP，用於封鎖 UDP 的網路",
   "protocol.whisper": "NordWhisper，用於封鎖 VPN 的網路",
 
+  "defaults.title": "預設設定",
+  "defaults.help": "Kill Switch 和登入維持不變",
+  "defaults.restore": "還原",
+  "defaults.confirm": "還原 NordVPN 的預設設定？VPN 會中斷。Kill Switch 和登入狀態維持不變",
+  "defaults.confirmKillSwitch": "還原 NordVPN 的預設設定？VPN 會中斷。Kill Switch 維持開啟，重新連線前將無法上網。登入狀態維持不變",
+
   "account.title": "帳號",
   "account.subscription": "方案：%1",
   "account.unknown": "訂閱狀態不明",

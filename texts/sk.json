@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN cez TCP, pre siete, ktoré blokujú UDP",
   "protocol.whisper": "NordWhisper, pre siete, ktoré blokujú VPN",
 
+  "defaults.title": "Predvolené nastavenia",
+  "defaults.help": "Kill Switch a prihlásenie zostanú",
+  "defaults.restore": "Obnoviť",
+  "defaults.confirm": "Obnoviť predvolené nastavenia NordVPN? VPN sa odpojí. Kill Switch a prihlásenie zostanú, ako sú",
+  "defaults.confirmKillSwitch": "Obnoviť predvolené nastavenia NordVPN? VPN sa odpojí. Kill Switch zostane zapnutý, takže do ďalšieho pripojenia nebude internet. Prihlásenie zostane, ako je",
+
   "account.title": "Účet",
   "account.subscription": "Tarifa: %1",
   "account.unknown": "Predplatné neznáme",

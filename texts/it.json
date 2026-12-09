@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN su TCP, per le reti che bloccano UDP",
   "protocol.whisper": "NordWhisper, per le reti che bloccano le VPN",
 
+  "defaults.title": "Impostazioni predefinite",
+  "defaults.help": "Kill Switch e accesso restano",
+  "defaults.restore": "Ripristina",
+  "defaults.confirm": "Ripristinare le impostazioni predefinite di NordVPN? La VPN si disconnette. Kill Switch e il tuo accesso restano come sono",
+  "defaults.confirmKillSwitch": "Ripristinare le impostazioni predefinite di NordVPN? La VPN si disconnette. Kill Switch resta attivo, quindi niente internet finché non ti riconnetti. Il tuo accesso resta com'è",
+
   "account.title": "Account",
   "account.subscription": "Piano: %1",
   "account.unknown": "Abbonamento sconosciuto",

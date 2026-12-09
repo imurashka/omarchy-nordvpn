@@ -92,6 +92,12 @@
   "protocol.tcp": "TCP orqali OpenVPN: UDP bloklangan tarmoqlar uchun",
   "protocol.whisper": "NordWhisper: VPN bloklangan tarmoqlar uchun",
 
+  "defaults.title": "Standart sozlamalar",
+  "defaults.help": "Kill Switch va kirish o‘zgarmaydi",
+  "defaults.restore": "Tiklash",
+  "defaults.confirm": "NordVPN standart sozlamalari tiklansinmi? VPN uziladi. Kill Switch va kirishingiz o‘zgarmaydi",
+  "defaults.confirmKillSwitch": "NordVPN standart sozlamalari tiklansinmi? VPN uziladi. Kill Switch yoniq qoladi, shuning uchun qayta ulanmaguningizcha internet bo‘lmaydi. Kirishingiz o‘zgarmaydi",
+
   "account.title": "Hisob",
   "account.subscription": "Tarif: %1",
   "account.unknown": "Obuna nomaʼlum",

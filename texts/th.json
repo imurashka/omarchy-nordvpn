@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN ผ่าน TCP สำหรับเครือข่ายที่บล็อก UDP",
   "protocol.whisper": "NordWhisper สำหรับเครือข่ายที่บล็อก VPN",
 
+  "defaults.title": "การตั้งค่าเริ่มต้น",
+  "defaults.help": "Kill Switch และการลงชื่อเข้าใช้คงเดิม",
+  "defaults.restore": "คืนค่า",
+  "defaults.confirm": "คืนค่าการตั้งค่าเริ่มต้นของ NordVPN ไหม? VPN จะตัดการเชื่อมต่อ Kill Switch และการลงชื่อเข้าใช้คงเดิม",
+  "defaults.confirmKillSwitch": "คืนค่าการตั้งค่าเริ่มต้นของ NordVPN ไหม? VPN จะตัดการเชื่อมต่อ Kill Switch ยังเปิดอยู่ จึงไม่มีอินเทอร์เน็ตจนกว่าจะเชื่อมต่อใหม่ การลงชื่อเข้าใช้คงเดิม",
+
   "account.title": "บัญชี",
   "account.subscription": "แพ็กเกจ: %1",
   "account.unknown": "ไม่ทราบการสมัครสมาชิก",

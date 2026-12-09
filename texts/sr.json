@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN преко TCP, за мреже које блокирају UDP",
   "protocol.whisper": "NordWhisper, за мреже које блокирају VPN",
 
+  "defaults.title": "Подразумевана подешавања",
+  "defaults.help": "Kill Switch и пријава остају",
+  "defaults.restore": "Врати",
+  "defaults.confirm": "Вратити подразумевана подешавања NordVPN-а? VPN се прекида. Kill Switch и твоја пријава остају какви јесу",
+  "defaults.confirmKillSwitch": "Вратити подразумевана подешавања NordVPN-а? VPN се прекида. Kill Switch остаје укључен, па нема интернета док се поново не повежеш. Твоја пријава остаје каква јесте",
+
   "account.title": "Налог",
   "account.subscription": "Пакет: %1",
   "account.unknown": "Претплата непозната",

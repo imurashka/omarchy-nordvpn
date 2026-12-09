@@ -177,6 +177,9 @@ test("a finished action: its error, what to read again", () => {
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
   assert.deepEqual(set, { error: "", rereadSettings: true, rereadGroups: true, rereadAccount: false, tokenStillValid: false })
   assert.equal(Cli.actionResult(["set", "tray", "on"], 0, "ok", "").rereadGroups, false)
+  // `set defaults` puts the protocol back to NordLynx, and the groups follow it.
+  const defaults = Cli.actionResult(["set", "defaults"], 0, "Settings were successfully restored to defaults.\n", "")
+  assert.deepEqual(defaults, { error: "", rereadSettings: true, rereadGroups: true, rereadAccount: false, tokenStillValid: false })
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
   assert.equal(lan.error, "")
 })

@@ -92,6 +92,12 @@
   "protocol.tcp": "OpenVPN över TCP, för nätverk som blockerar UDP",
   "protocol.whisper": "NordWhisper, för nätverk som blockerar VPN",
 
+  "defaults.title": "Standardinställningar",
+  "defaults.help": "Kill Switch och inloggning blir kvar",
+  "defaults.restore": "Återställ",
+  "defaults.confirm": "Återställa NordVPN:s standardinställningar? VPN:et kopplas från. Kill Switch och din inloggning förblir som de är",
+  "defaults.confirmKillSwitch": "Återställa NordVPN:s standardinställningar? VPN:et kopplas från. Kill Switch förblir på, så det finns inget internet förrän du ansluter igen. Din inloggning förblir som den är",
+
   "account.title": "Konto",
   "account.subscription": "Paket: %1",
   "account.unknown": "Prenumeration okänd",

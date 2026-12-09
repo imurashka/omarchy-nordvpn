@@ -210,6 +210,12 @@ Item {
     run("set", Cli.protocolArgs(value))
   }
 
+  // Every setting back to NordVPN's own; the client drops the VPN. Kill
+  // Switch, the sign-in and the analytics consent stay (docs/nordvpn-cli.md).
+  function restoreDefaults() {
+    run("set", ["set", "defaults"])
+  }
+
   // Sign in in the browser: `nordvpn login` prints a page and exits; the
   // page opens, browserOpened() tells the panel to make room for it, and
   // loginWatch sees the sign-in NordVPN's nordvpn:// handler finishes.

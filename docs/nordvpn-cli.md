@@ -155,6 +155,10 @@ Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
 
 `login --help` says tokens are revoked at logout; only `--revoke-token` revokes.
 
+## `set defaults`
+
+From the source only (`daemon/rpc_set_defaults.go`, `config/config.go` at tag 6.1.1); not run live. It disconnects the VPN, then writes a new config: NordLynx, auto-connect, LAN discovery, Threat Protection, post-quantum and Meshnet off, notifications and the tray icon on, the client's list of recent connections cleared. Kill Switch, the sign-in and the analytics consent stay. `--off-killswitch` also turns Kill Switch off, `--logout` also signs out. Success prints `Settings were successfully restored to defaults.` with rc 0; a setting the network could not apply prints `Some default settings could not be applied. ...` with rc 1.
+
 ## `account`
 
 Signed out: `You're not logged in.` rc 1, 0.02 s. Signed in, rc 0, 1.1-1.4 s:
@@ -193,6 +197,7 @@ Read in the source ([NordSecurity/nordvpn-linux](https://github.com/NordSecurity
 - The consent loop stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - An exchange token comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`.
 - Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 2.3 s), and so is `account` (1.1-1.4 s signed in) unless `ACCOUNT_SECONDS` is set. The account is created on `Jan 3, 2020`.
+- `set defaults` takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
 - No regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), no `click`, no `register` (the panel does not run it), no `--revoke-token` (plain logout), no `set analytics` without a value, no argument-count error, no `--callback`/`--token` precedence, no offline or server texts. Kill Switch is only a setting: it blocks nothing.
 
 ## Not checked
