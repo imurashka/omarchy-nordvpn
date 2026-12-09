@@ -1,0 +1,26 @@
+name: main-guard
+
+# `main` only catches up with `develop` (docs/agents/git.md). The ruleset
+# allows fast-forwards only; this fails a push whose commit is not on `develop`.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  from-develop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The commit is on develop
+        run: |
+          git fetch origin develop
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/develop; then
+            echo "::error::main is at $GITHUB_SHA, which is not on develop"
+            exit 1
+          fi
