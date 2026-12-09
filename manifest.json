@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "imurashka.nordvpn",
   "name": "NordVPN",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "imurashka",
   "license": "MIT",
   "description": "NordVPN in the Omarchy bar: a live world map of the connection, favorites and recent places, search over every country and city, specialty servers, and the client's settings.",
