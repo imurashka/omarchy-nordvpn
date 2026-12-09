@@ -29,7 +29,7 @@ ScrollBox {
 
   function rowAt(index) {
     if (index < panel.toggleIds.length) return toggles.itemAt(index)
-    return ({ protocol: protocolRow, defaults: defaultsRow, account: accountRow })[panel.settingIds[index]] || null
+    return ({ protocol: protocolRow, defaults: defaultsRow, account: accountRow, plan: planRow })[panel.settingIds[index]] || null
   }
   function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
