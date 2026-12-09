@@ -197,6 +197,7 @@ Read in the source ([NordSecurity/nordvpn-linux](https://github.com/NordSecurity
 - The consent loop stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - An exchange token comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`.
 - Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 2.3 s), and so is `account` (1.1-1.4 s signed in) unless `ACCOUNT_SECONDS` is set. The account is created on `Jan 3, 2020`.
+- `set defaults` has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
 - No regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), no `click`, no `register` (the panel does not run it), no `--revoke-token` (plain logout), no `set analytics` without a value, no argument-count error, no `--callback`/`--token` precedence, no offline or server texts. Kill Switch is only a setting: it blocks nothing.
 
 ## Not checked

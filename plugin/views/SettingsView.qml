@@ -104,7 +104,7 @@ ScrollBox {
           fontFamily: panel.fontFamily
           fontSize: Style.font.bodySmall
           bordered: true
-          onClicked: panel.confirmingDefaults = true
+          onClicked: panel.activateSetting("defaults")
         }
       }
     }

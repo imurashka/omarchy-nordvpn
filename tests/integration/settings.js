@@ -264,13 +264,13 @@ var cases = [
     t.eq([dialog.selectedIndex, dialog.confirmText], [0, "Restore"], "Cancel selected, the confirm button")
     t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
   } },
-  { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled"],
+  { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=enabled"],
     title: "Restore by keys: Enter at once cancels; → and Enter run set defaults, the switches show the defaults, Kill Switch stays", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") }); t.clearCalls()
     t.key(Qt.Key_Return); t.key(Qt.Key_Return)
     t.check(!t.panel.confirmingDefaults && C.notCalled(t, "nordvpn set defaults"), "Enter at once ran it, or the dialog stayed")
     t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
-    t.check(C.called(t, "nordvpn set defaults") && t.calls().indexOf("nordvpn set defaults") !== -1, "calls " + t.calls())
+    t.check(C.called(t, "nordvpn set defaults") && t.calls().indexOf("nordvpn set defaults") !== -1, "not the plain command: " + t.calls())
     t.check(!t.panel.confirmingDefaults, "dialog still open")
     t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordlynx" && !toggle(t, "LAN discovery").checked }, 3000), "switches did not follow")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [true, false, false, false, false, true, true, false], "values")
@@ -287,10 +287,12 @@ var cases = [
     t.check(C.called(t, "nordvpn set defaults"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Notifications").checked }, 3000), "Notifications did not follow")
   } },
-  { id: "SET-50", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed restore shows the error; the dialog does not survive the panel", run: function(t) {
+  { id: "SET-51", state: "off", title: "The restore dialog does not survive the panel", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
     t.check(!t.panel.confirmingDefaults, "dialog")
+  } },
+  { id: "SET-50", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed restore shows the client's error, urgent", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
     t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
