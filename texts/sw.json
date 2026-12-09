@@ -102,6 +102,7 @@
   "plan.title": "Mpango",
   "plan.manage": "Dhibiti",
   "plan.unknown": "Usajili haujulikani",
+  "account.unknown": "Barua pepe haijulikani",
   "account.signOut": "Toka",
   "account.signOutConfirm": "Toka kwenye NordVPN kwenye kompyuta hii? VPN itakatika",
   "account.signOutConfirmKillSwitch": "Toka kwenye NordVPN kwenye kompyuta hii? VPN itakatika. Kill Switch itabaki imewashwa, kwa hiyo hakutakuwa na intaneti hadi uingie tena",

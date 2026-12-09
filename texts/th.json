@@ -102,6 +102,7 @@
   "plan.title": "แพ็กเกจ",
   "plan.manage": "จัดการ",
   "plan.unknown": "ไม่ทราบการสมัครสมาชิก",
+  "account.unknown": "ไม่ทราบอีเมล",
   "account.signOut": "ออกจากระบบ",
   "account.signOutConfirm": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม? VPN จะถูกตัดการเชื่อมต่อ",
   "account.signOutConfirmKillSwitch": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม? VPN จะถูกตัดการเชื่อมต่อ Kill Switch ยังเปิดอยู่ จึงไม่มีอินเทอร์เน็ตจนกว่าจะลงชื่อเข้าใช้อีกครั้ง",

@@ -102,6 +102,7 @@
   "plan.title": "Plan",
   "plan.manage": "Zarządzaj",
   "plan.unknown": "Subskrypcja nieznana",
+  "account.unknown": "E-mail nieznany",
   "account.signOut": "Wyloguj się",
   "account.signOutConfirm": "Wylogować się z NordVPN na tym komputerze? VPN się rozłączy",
   "account.signOutConfirmKillSwitch": "Wylogować się z NordVPN na tym komputerze? VPN się rozłączy. Kill Switch zostaje włączony, więc nie będzie internetu, dopóki znów się nie zalogujesz",

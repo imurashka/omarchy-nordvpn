@@ -102,6 +102,7 @@
   "plan.title": "প্ল্যান",
   "plan.manage": "পরিচালনা",
   "plan.unknown": "সাবস্ক্রিপশন অজানা",
+  "account.unknown": "ইমেল অজানা",
   "account.signOut": "সাইন-আউট",
   "account.signOutConfirm": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন? VPN সংযোগ বিচ্ছিন্ন হবে",
   "account.signOutConfirmKillSwitch": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন? VPN সংযোগ বিচ্ছিন্ন হবে। Kill Switch চালু থাকবে, তাই আবার সাইন-ইন না করা পর্যন্ত ইন্টারনেট থাকবে না",

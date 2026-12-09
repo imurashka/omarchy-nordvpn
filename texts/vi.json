@@ -102,6 +102,7 @@
   "plan.title": "Gói",
   "plan.manage": "Quản lý",
   "plan.unknown": "Không rõ gói đăng ký",
+  "account.unknown": "Không rõ email",
   "account.signOut": "Đăng xuất",
   "account.signOutConfirm": "Đăng xuất NordVPN trên máy tính này? VPN sẽ ngắt kết nối",
   "account.signOutConfirmKillSwitch": "Đăng xuất NordVPN trên máy tính này? VPN sẽ ngắt kết nối. Kill Switch vẫn bật nên sẽ không có internet cho đến khi bạn đăng nhập lại",

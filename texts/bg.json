@@ -102,6 +102,7 @@
   "plan.title": "План",
   "plan.manage": "Управление",
   "plan.unknown": "Неизвестен абонамент",
+  "account.unknown": "Неизвестен имейл",
   "account.signOut": "Излез",
   "account.signOutConfirm": "Излез от NordVPN на този компютър? VPN връзката прекъсва",
   "account.signOutConfirmKillSwitch": "Излез от NordVPN на този компютър? VPN връзката прекъсва. Kill Switch остава включен, така че няма интернет, докато не влезеш отново",

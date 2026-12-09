@@ -102,6 +102,7 @@
   "plan.title": "طرح",
   "plan.manage": "مدیریت",
   "plan.unknown": "اشتراک نامشخص",
+  "account.unknown": "ایمیل نامشخص",
   "account.signOut": "خروج",
   "account.signOutConfirm": "از NordVPN روی این رایانه خارج می‌شوید؟ اتصال VPN قطع می‌شود",
   "account.signOutConfirmKillSwitch": "از NordVPN روی این رایانه خارج می‌شوید؟ اتصال VPN قطع می‌شود. Kill Switch روشن می‌ماند، پس تا ورود دوباره اینترنت ندارید",

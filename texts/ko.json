@@ -102,6 +102,7 @@
   "plan.title": "요금제",
   "plan.manage": "관리",
   "plan.unknown": "구독 정보 알 수 없음",
+  "account.unknown": "이메일 알 수 없음",
   "account.signOut": "로그아웃",
   "account.signOutConfirm": "이 컴퓨터에서 NordVPN에서 로그아웃할까요? VPN 연결이 끊어집니다",
   "account.signOutConfirmKillSwitch": "이 컴퓨터에서 NordVPN에서 로그아웃할까요? VPN 연결이 끊어집니다. Kill Switch가 켜진 채로 남아 다시 로그인할 때까지 인터넷을 쓸 수 없습니다",

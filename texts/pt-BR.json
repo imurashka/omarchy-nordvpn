@@ -102,6 +102,7 @@
   "plan.title": "Plano",
   "plan.manage": "Gerenciar",
   "plan.unknown": "Assinatura desconhecida",
+  "account.unknown": "E-mail desconhecido",
   "account.signOut": "Sair",
   "account.signOutConfirm": "Sair da NordVPN neste computador? A VPN será desconectada",
   "account.signOutConfirmKillSwitch": "Sair da NordVPN neste computador? A VPN será desconectada. O Kill Switch continua ativado, então não haverá internet até você entrar de novo",

@@ -102,6 +102,7 @@
   "plan.title": "Paketti",
   "plan.manage": "Hallitse",
   "plan.unknown": "Tilaus tuntematon",
+  "account.unknown": "Sähköposti tuntematon",
   "account.signOut": "Kirjaudu ulos",
   "account.signOutConfirm": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella? VPN-yhteys katkeaa",
   "account.signOutConfirmKillSwitch": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella? VPN-yhteys katkeaa. Kill Switch jää päälle, joten internetiä ei ole ennen kuin kirjaudut uudelleen",

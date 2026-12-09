@@ -102,6 +102,7 @@
   "plan.title": "Pelan",
   "plan.manage": "Urus",
   "plan.unknown": "Langganan tidak diketahui",
+  "account.unknown": "E-mel tidak diketahui",
   "account.signOut": "Log keluar",
   "account.signOutConfirm": "Log keluar daripada NordVPN pada komputer ini? VPN akan diputuskan",
   "account.signOutConfirmKillSwitch": "Log keluar daripada NordVPN pada komputer ini? VPN akan diputuskan. Kill Switch kekal hidup, jadi tiada internet sehingga anda log masuk semula",

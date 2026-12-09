@@ -102,6 +102,7 @@
   "plan.title": "Тариф",
   "plan.manage": "Керувати",
   "plan.unknown": "Підписка невідома",
+  "account.unknown": "Email невідомий",
   "account.signOut": "Вийти",
   "account.signOutConfirm": "Вийти з NordVPN на цьому комп’ютері? VPN відключиться",
   "account.signOutConfirmKillSwitch": "Вийти з NordVPN на цьому комп’ютері? VPN відключиться. Kill Switch залишиться увімкненим, тож інтернету не буде до наступного входу",

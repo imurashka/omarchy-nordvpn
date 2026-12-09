@@ -102,6 +102,7 @@
   "plan.title": "Pakki",
   "plan.manage": "Stjórna",
   "plan.unknown": "Áskrift óþekkt",
+  "account.unknown": "Netfang óþekkt",
   "account.signOut": "Skrá út",
   "account.signOutConfirm": "Skrá út af NordVPN á þessari tölvu? VPN-tengingin rofnar",
   "account.signOutConfirmKillSwitch": "Skrá út af NordVPN á þessari tölvu? VPN-tengingin rofnar. Kill Switch er áfram virkur, svo ekkert net er fyrr en þú skráir þig inn aftur",

@@ -102,6 +102,7 @@
   "plan.title": "Πλάνο",
   "plan.manage": "Διαχείριση",
   "plan.unknown": "Άγνωστη συνδρομή",
+  "account.unknown": "Άγνωστο email",
   "account.signOut": "Αποσύνδεση",
   "account.signOutConfirm": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή; Το VPN αποσυνδέεται",
   "account.signOutConfirmKillSwitch": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή; Το VPN αποσυνδέεται. Το Kill Switch μένει ενεργό, οπότε δεν θα υπάρχει internet μέχρι να συνδεθείς ξανά",

@@ -102,6 +102,7 @@
   "plan.title": "מסלול",
   "plan.manage": "ניהול",
   "plan.unknown": "המנוי אינו ידוע",
+  "account.unknown": "הדוא״ל אינו ידוע",
   "account.signOut": "התנתקות מהחשבון",
   "account.signOutConfirm": "להתנתק מ-NordVPN במחשב הזה? ה-VPN יתנתק",
   "account.signOutConfirmKillSwitch": "להתנתק מ-NordVPN במחשב הזה? ה-VPN יתנתק. Kill Switch נשאר פועל, ולכן לא יהיה אינטרנט עד שתתחברו שוב",

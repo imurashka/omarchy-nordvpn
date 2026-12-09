@@ -102,6 +102,7 @@
   "plan.title": "පැකේජය",
   "plan.manage": "කළමනාකරණය",
   "plan.unknown": "දායකත්වය නොදනී",
+  "account.unknown": "ඊමේල් නොදනී",
   "account.signOut": "ඉවත් වන්න",
   "account.signOutConfirm": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? VPN විසන්ධි වේ",
   "account.signOutConfirmKillSwitch": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? VPN විසන්ධි වේ. Kill Switch ක්‍රියාත්මකව පවතී, එබැවින් නැවත පුරනය වන තුරු අන්තර්ජාලය නැත",

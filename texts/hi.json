@@ -102,6 +102,7 @@
   "plan.title": "प्लान",
   "plan.manage": "प्रबंधित करें",
   "plan.unknown": "सदस्यता अज्ञात",
+  "account.unknown": "ईमेल अज्ञात",
   "account.signOut": "साइन आउट करें",
   "account.signOutConfirm": "इस कंप्यूटर पर NordVPN से साइन आउट करें? VPN डिस्कनेक्ट हो जाएगा",
   "account.signOutConfirmKillSwitch": "इस कंप्यूटर पर NordVPN से साइन आउट करें? VPN डिस्कनेक्ट हो जाएगा। Kill Switch चालू रहेगा, इसलिए दोबारा साइन इन करने तक इंटरनेट नहीं रहेगा",

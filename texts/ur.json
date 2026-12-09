@@ -102,6 +102,7 @@
   "plan.title": "پلان",
   "plan.manage": "نظم کریں",
   "plan.unknown": "سبسکرپشن نامعلوم",
+  "account.unknown": "ای میل نامعلوم",
   "account.signOut": "سائن آؤٹ",
   "account.signOutConfirm": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ VPN منقطع ہو جائے گا",
   "account.signOutConfirmKillSwitch": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ VPN منقطع ہو جائے گا۔ Kill Switch آن رہے گا، اس لیے دوبارہ سائن ان کرنے تک انٹرنیٹ نہیں ہوگا",

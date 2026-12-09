@@ -102,6 +102,7 @@
   "plan.title": "Пакет",
   "plan.manage": "Управљај",
   "plan.unknown": "Претплата непозната",
+  "account.unknown": "Имејл непознат",
   "account.signOut": "Одјави се",
   "account.signOutConfirm": "Одјавити се са NordVPN-а на овом рачунару? VPN се прекида",
   "account.signOutConfirmKillSwitch": "Одјавити се са NordVPN-а на овом рачунару? VPN се прекида. Kill Switch остаје укључен, па нема интернета док се поново не пријавите",

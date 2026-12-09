@@ -102,6 +102,7 @@
   "plan.title": "Piano",
   "plan.manage": "Gestisci",
   "plan.unknown": "Abbonamento sconosciuto",
+  "account.unknown": "Email sconosciuta",
   "account.signOut": "Esci",
   "account.signOutConfirm": "Uscire da NordVPN su questo computer? La VPN si disconnette",
   "account.signOutConfirmKillSwitch": "Uscire da NordVPN su questo computer? La VPN si disconnette. Kill Switch resta attivo, quindi non ci sarà internet finché non accedi di nuovo",

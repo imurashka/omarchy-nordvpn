@@ -102,6 +102,7 @@
   "plan.title": "Plan",
   "plan.manage": "Administrar",
   "plan.unknown": "Suscripción desconocida",
+  "account.unknown": "Correo desconocido",
   "account.signOut": "Cerrar sesión",
   "account.signOutConfirm": "¿Cerrar sesión de NordVPN en esta computadora? La VPN se desconecta",
   "account.signOutConfirmKillSwitch": "¿Cerrar sesión de NordVPN en esta computadora? La VPN se desconecta. Kill Switch sigue activado, así que no habrá internet hasta que vuelvas a iniciar sesión",

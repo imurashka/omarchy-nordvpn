@@ -104,6 +104,7 @@
   "plan.title": "Plan",
   "plan.manage": "Manage",
   "plan.unknown": "Subscription unknown",
+  "account.unknown": "Email unknown",
   "account.signOut": "Sign out",
   "account.signOutConfirm": "Sign out of NordVPN on this computer? The VPN disconnects",
   "account.signOutConfirmKillSwitch": "Sign out of NordVPN on this computer? The VPN disconnects. Kill Switch stays on, so there is no internet until you sign in again",

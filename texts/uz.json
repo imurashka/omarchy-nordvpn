@@ -102,6 +102,7 @@
   "plan.title": "Tarif",
   "plan.manage": "Boshqarish",
   "plan.unknown": "Obuna nomaʼlum",
+  "account.unknown": "Email nomaʼlum",
   "account.signOut": "Chiqish",
   "account.signOutConfirm": "Ushbu kompyuterda NordVPN dan chiqilsinmi? VPN uziladi",
   "account.signOutConfirmKillSwitch": "Ushbu kompyuterda NordVPN dan chiqilsinmi? VPN uziladi. Kill Switch yoqilgan holda qoladi, shuning uchun qayta kirmaguningizcha internet boʻlmaydi",

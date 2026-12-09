@@ -115,7 +115,7 @@ ScrollBox {
       width: settingsColumn.width
       glyph: "󰀓"
       title: panel.strings.t("account.title")
-      description: panel.vpn.email
+      description: panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
       hasCursor: settingsBox.cursorOn("account")
       onHovered: settingsBox.pointAt("account")
       trailing: Component {

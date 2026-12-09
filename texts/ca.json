@@ -102,6 +102,7 @@
   "plan.title": "Pla",
   "plan.manage": "Gestiona",
   "plan.unknown": "Subscripció desconeguda",
+  "account.unknown": "Correu desconegut",
   "account.signOut": "Tanca la sessió",
   "account.signOutConfirm": "Vols tancar la sessió de NordVPN en aquest ordinador? La VPN es desconnecta",
   "account.signOutConfirmKillSwitch": "Vols tancar la sessió de NordVPN en aquest ordinador? La VPN es desconnecta. Kill Switch continua activat, així que no hi haurà internet fins que tornis a iniciar la sessió",

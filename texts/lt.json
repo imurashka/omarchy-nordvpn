@@ -102,6 +102,7 @@
   "plan.title": "Planas",
   "plan.manage": "Tvarkyti",
   "plan.unknown": "Prenumerata nežinoma",
+  "account.unknown": "El. paštas nežinomas",
   "account.signOut": "Atsijungti",
   "account.signOutConfirm": "Atsijungti nuo NordVPN šiame kompiuteryje? VPN atsijungia",
   "account.signOutConfirmKillSwitch": "Atsijungti nuo NordVPN šiame kompiuteryje? VPN atsijungia. Kill Switch lieka įjungtas, todėl interneto nebus, kol vėl prisijungsite",

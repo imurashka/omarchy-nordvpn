@@ -102,6 +102,7 @@
   "plan.title": "方案",
   "plan.manage": "管理",
   "plan.unknown": "訂閱狀態不明",
+  "account.unknown": "電子郵件不明",
   "account.signOut": "登出",
   "account.signOutConfirm": "要在這台電腦上登出 NordVPN 嗎？VPN 將中斷連線",
   "account.signOutConfirmKillSwitch": "要在這台電腦上登出 NordVPN 嗎？VPN 將中斷連線。Kill Switch 仍保持開啟，因此再次登入前無法上網",

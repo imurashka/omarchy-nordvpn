@@ -102,6 +102,7 @@
   "plan.title": "Plano",
   "plan.manage": "Pamahalaan",
   "plan.unknown": "Hindi alam ang subscription",
+  "account.unknown": "Hindi alam ang email",
   "account.signOut": "Mag-sign out",
   "account.signOutConfirm": "Mag-sign out sa NordVPN sa computer na ito? Madidiskonekta ang VPN",
   "account.signOutConfirmKillSwitch": "Mag-sign out sa NordVPN sa computer na ito? Madidiskonekta ang VPN. Mananatiling naka-on ang Kill Switch, kaya walang internet hanggang mag-sign in ka ulit",

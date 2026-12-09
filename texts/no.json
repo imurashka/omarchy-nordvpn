@@ -102,6 +102,7 @@
   "plan.title": "Pakke",
   "plan.manage": "Administrer",
   "plan.unknown": "Ukjent abonnement",
+  "account.unknown": "Ukjent e-post",
   "account.signOut": "Logg ut",
   "account.signOutConfirm": "Logge ut av NordVPN på denne datamaskinen? VPN-en kobles fra",
   "account.signOutConfirmKillSwitch": "Logge ut av NordVPN på denne datamaskinen? VPN-en kobles fra. Kill Switch forblir på, så det er ikke internett før du logger inn igjen",

@@ -102,6 +102,7 @@
   "plan.title": "Tarifa",
   "plan.manage": "Spravovať",
   "plan.unknown": "Predplatné neznáme",
+  "account.unknown": "E-mail neznámy",
   "account.signOut": "Odhlásiť sa",
   "account.signOutConfirm": "Odhlásiť sa z NordVPN na tomto počítači? VPN sa odpojí",
   "account.signOutConfirmKillSwitch": "Odhlásiť sa z NordVPN na tomto počítači? VPN sa odpojí. Kill Switch zostane zapnutý, takže do ďalšieho prihlásenia nebude internet",

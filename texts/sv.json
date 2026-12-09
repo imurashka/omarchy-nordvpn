@@ -102,6 +102,7 @@
   "plan.title": "Paket",
   "plan.manage": "Hantera",
   "plan.unknown": "Prenumeration okänd",
+  "account.unknown": "E-post okänd",
   "account.signOut": "Logga ut",
   "account.signOutConfirm": "Logga ut från NordVPN på den här datorn? VPN:en kopplas från",
   "account.signOutConfirmKillSwitch": "Logga ut från NordVPN på den här datorn? VPN:en kopplas från. Kill Switch förblir på, så det finns inget internet förrän du loggar in igen",

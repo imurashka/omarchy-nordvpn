@@ -102,6 +102,7 @@
   "plan.title": "Paket",
   "plan.manage": "Kelola",
   "plan.unknown": "Langganan tidak diketahui",
+  "account.unknown": "Email tidak diketahui",
   "account.signOut": "Keluar",
   "account.signOutConfirm": "Keluar dari NordVPN di komputer ini? VPN akan terputus",
   "account.signOutConfirmKillSwitch": "Keluar dari NordVPN di komputer ini? VPN akan terputus. Kill Switch tetap aktif, jadi tidak ada internet sampai Anda masuk lagi",

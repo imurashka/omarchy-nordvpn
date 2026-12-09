@@ -102,6 +102,7 @@
   "plan.title": "Plano",
   "plan.manage": "Gerir",
   "plan.unknown": "Subscrição desconhecida",
+  "account.unknown": "E-mail desconhecido",
   "account.signOut": "Terminar sessão",
   "account.signOutConfirm": "Terminar sessão da NordVPN neste computador? A VPN desliga-se",
   "account.signOutConfirmKillSwitch": "Terminar sessão da NordVPN neste computador? A VPN desliga-se. O Kill Switch continua ativado, por isso não haverá internet até voltares a iniciar sessão",

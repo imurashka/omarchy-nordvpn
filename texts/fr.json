@@ -102,6 +102,7 @@
   "plan.title": "Offre",
   "plan.manage": "Gérer",
   "plan.unknown": "Abonnement inconnu",
+  "account.unknown": "E-mail inconnu",
   "account.signOut": "Se déconnecter",
   "account.signOutConfirm": "Se déconnecter de NordVPN sur cet ordinateur ? Le VPN se déconnecte",
   "account.signOutConfirmKillSwitch": "Se déconnecter de NordVPN sur cet ordinateur ? Le VPN se déconnecte. Kill Switch reste activé, donc pas d'internet avant la prochaine connexion",

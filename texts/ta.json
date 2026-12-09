@@ -102,6 +102,7 @@
   "plan.title": "திட்டம்",
   "plan.manage": "நிர்வகி",
   "plan.unknown": "சந்தா தெரியவில்லை",
+  "account.unknown": "மின்னஞ்சல் தெரியவில்லை",
   "account.signOut": "வெளியேறு",
   "account.signOutConfirm": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா? VPN துண்டிக்கப்படும்",
   "account.signOutConfirmKillSwitch": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா? VPN துண்டிக்கப்படும். Kill Switch இயக்கத்திலேயே இருக்கும், அதனால் மீண்டும் உள்நுழையும் வரை இணையம் இருக்காது",

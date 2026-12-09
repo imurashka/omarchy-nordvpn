@@ -266,9 +266,9 @@ var cases = [
     t.click(t.button("Sign out"))
     t.check(t.panel.confirmingSignOut, "no dialog")
   } },
-  { id: "SET-54", state: "off", vars: ["EMAIL="], title: "No email line: Account has no line, Sign out stays", run: function(t) {
+  { id: "SET-54", state: "off", vars: ["EMAIL="], title: "No email line: Account reads Email unknown, Sign out stays", run: function(t) {
     open(t); show(t, at(t, "plan"))
-    t.eq(t.panel.settingsFlick.rowAt(at(t, "account")).description, "", "line")
+    t.eq(t.panel.settingsFlick.rowAt(at(t, "account")).description, "Email unknown", "line")
     t.check(t.button("Sign out"), "no Sign out")
   } },
 
