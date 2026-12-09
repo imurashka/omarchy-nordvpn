@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { featureColumns, featureCounts, featureShare, parseFeatures, splitColumns } from "../../.github/ci/features-card.mjs"
-import { testCount } from "../../tools/preview-card.mjs"
+import { testCount } from "../../.github/ci/preview-card.mjs"
 import { shareColor } from "../../.github/ci/stats-card.mjs"
 
 test("NordVPN features read the areas and the status column of their tables", () => {

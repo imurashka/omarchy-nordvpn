@@ -2,9 +2,9 @@
 // and a Quick connect button over the panel's dotted world map, and the
 // plugin's numbers in a card drawn like the panel's own numbers card. The
 // Marketplace card shows the picture 2:1 at about 350 x 175, so it has
-// numbers and almost no text. tools/make-preview.sh turns it into the PNG.
+// numbers and almost no text. .github/ci/make-preview.sh turns it into the PNG.
 //
-//   node tools/preview-card.mjs <folder with unit.json, integration.json, coverage.json>
+//   node .github/ci/preview-card.mjs <folder with unit.json, integration.json, coverage.json>
 //
 // The folder holds the badges CI wrote for the latest run on main (the branch
 // `badges`); languages and the share of NordVPN features are counted here,
@@ -12,9 +12,9 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { featureCounts, featureShare, parseFeatures } from "../.github/ci/features-card.mjs"
-import { esc, FONT, shareColor } from "../.github/ci/stats-card.mjs"
-import { load } from "../tests/unit/load.mjs"
+import { featureCounts, featureShare, parseFeatures } from "./features-card.mjs"
+import { esc, FONT, shareColor } from "./stats-card.mjs"
+import { load } from "../../tests/unit/load.mjs"
 
 const W = 1440, H = 720
 const LINE = "#2a2e30", LABEL = "#adb3b6", TRACK = "#33383b"
@@ -72,7 +72,7 @@ export function testCount(message) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dir = process.argv[2]
   const badge = name => JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8")).message
-  const repoFile = name => new URL(`../${name}`, import.meta.url)
+  const repoFile = name => new URL(`../../${name}`, import.meta.url)
   const unit = testCount(badge("unit")), integration = testCount(badge("integration"))
   const coverage = parseFloat(badge("coverage"))
   const share = featureShare(featureCounts(parseFeatures(readFileSync(repoFile("docs/nordvpn-features.md"), "utf8"))))
