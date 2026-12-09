@@ -157,7 +157,7 @@ Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
 
 ## `set defaults`
 
-From the source only (`daemon/rpc_set_defaults.go`, `config/config.go` at tag 6.1.1); not run live. It disconnects the VPN, then writes a new config: NordLynx, auto-connect, LAN discovery, Threat Protection, post-quantum and Meshnet off, notifications and the tray icon on, the client's list of recent connections cleared. Kill Switch, the sign-in and the analytics consent stay. `--off-killswitch` also turns Kill Switch off, `--logout` also signs out. Success prints `Settings were successfully restored to defaults.` with rc 0; a setting the network could not apply prints `Some default settings could not be applied. ...` with rc 1.
+From the source (`daemon/rpc_set_defaults.go`, `config/config.go` at tag 6.1.1), and run live once from the panel on 2026-12-09: the VPN went down, notifications and the tray icon went on, auto-connect and LAN discovery off, and Kill Switch, the sign-in, the consent and NordLynx stayed. The texts below are from the source; the panel does not show them on success. It disconnects the VPN, then writes a new config: NordLynx, auto-connect, LAN discovery, Threat Protection, post-quantum and Meshnet off, notifications and the tray icon on, the client's list of recent connections cleared. Kill Switch, the sign-in and the analytics consent stay. `--off-killswitch` also turns Kill Switch off, `--logout` also signs out. Success prints `Settings were successfully restored to defaults.` with rc 0; a setting the network could not apply prints `Some default settings could not be applied. ...` with rc 1.
 
 ## `account`
 
@@ -182,14 +182,14 @@ Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app
 Read in the source ([NordSecurity/nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) at `126afab`, 2026-11-26), not seen live:
 
 - Kill Switch is a firewall rule set, on whenever `Kill Switch: enabled`, signed in or not (`networker/networker.go`, `setKillSwitch`). With no tunnel up, it drops all traffic except loopback, the allowlist and LAN discovery. Signed out, the VPN cannot come up, so the computer has no internet, and the browser cannot load Nord's sign-in page.
-- The daemon's own traffic passes: its HTTP client marks every socket with the firewall mark (`Firewall Mark: 0xe1f1` in `settings`; `cmd/daemon/transports.go`, `network/fwmark.go`), and the rules accept that mark (`daemon/firewall/nft/nft.go`). So `login --token` (the daemon checks the token with Nord's API, `daemon/rpc_login.go`) and the `nordvpn://` link should still work with Kill Switch on; only the browser is blocked.
+- The daemon's own traffic passes: its HTTP client marks every socket with the firewall mark (`Firewall Mark: 0xe1f1` in `settings`; `cmd/daemon/transports.go`, `network/fwmark.go`), and the rules accept that mark (`daemon/firewall/nft/nft.go`). So `login --token` (the daemon checks the token with Nord's API, `daemon/rpc_login.go`) and the `nordvpn://` link should still work with Kill Switch on; only the browser is blocked. Seen live on 2026-12-09: `login --token` signs in with Kill Switch on, and Kill Switch stays on.
 - `logout` leaves Kill Switch as it is: it drops the VPN and Meshnet only (`daemon/access/access_logout.go`).
 - `set killswitch` needs `Firewall: enabled`; otherwise the daemon refuses it (`daemon/rpc_set_killswitch.go`).
 - Nord's own Linux app (`gui/lib/widgets/login_form.dart`) turns off Log in and Create account while Kill Switch is on and shows a "Turn off Kill Switch" checkbox: "Kill Switch is blocking the login. Turn it off for now to continue." It does not turn Kill Switch on again after the sign-in.
 
 ## The `nordvpn://` link from the browser
 
-`/usr/share/applications/nordvpn.desktop` handles `x-scheme-handler/nordvpn` with `Exec=nordvpn click %u` and `Terminal=true`. The browser opens the Continue link through the desktop portal, which honours `Terminal=true`: a small terminal runs `nordvpn click <link>`. For `nordvpn://login` that does what `login --callback` does, then prints `Press 'Enter' to close this window.` and waits: up to 10 s on success (read in the source, not seen live), with no limit on an error (seen live: still open after 13 s). `xdg-open` ignores `Terminal=true`. `nordvpn://consent` runs `login` with the consent question.
+`/usr/share/applications/nordvpn.desktop` handles `x-scheme-handler/nordvpn` with `Exec=nordvpn click %u` and `Terminal=true`. The browser opens the Continue link through the desktop portal, which honours `Terminal=true`: a small terminal runs `nordvpn click <link>`. For `nordvpn://login` that does what `login --callback` does, then prints `Press 'Enter' to close this window.` and waits: up to 10 s on success (read in the source, not seen live), with no limit on an error (seen live: still open after 13 s). A refused link prints `[Code 905159] Invalid exchange token: Bad Request.` there (seen live). `xdg-open` ignores `Terminal=true`. `nordvpn://consent` runs `login` with the consent question.
 
 ## The fake's deviations
 
@@ -202,8 +202,7 @@ Read in the source ([NordSecurity/nordvpn-linux](https://github.com/NordSecurity
 
 ## Not checked
 
-- Whether a newer `login` makes an older attempt's Continue link fail (one sign-in on an older attempt failed with HTTP 400, not proven).
+- Whether a newer `login` makes an older attempt's Continue link fail. Two sign-ins failed while several attempts were open: one with HTTP 400, one on the real bar with `Invalid exchange token: Bad Request.`; which attempt's link was pressed is not known. A new `login` and the newest tab's Continue then worked.
 - Whether the portal's terminal really closes by itself 10 s after a successful sign-in, as the source says.
 - The real text for MFA turned off and for an account with no subscription.
 - The region auto-grant live, and Kill Switch on at daemon start with consent undefined.
-- Live, whether `login --token` passes while Kill Switch blocks the browser (the source says it does: see Kill Switch while signed out).

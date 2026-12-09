@@ -579,7 +579,7 @@ var cases = [
     why: "the real layer shell's keyboard and clipboard, and a real Nord Account token" },
   { id: "SIGN-33", p: 3, bar: "Signed out with Kill Switch on (`nordvpn set killswitch on`): paste a valid access token and press `Enter`",
     expected: "`nordvpn login --token` signs in with Kill Switch on, and Kill Switch stays on (NordVPN's source lets the daemon's own calls to Nord through Kill Switch). If it fails instead, note the panel's error",
-    why: "the real firewall and Nord's token check; docs/nordvpn-cli.md has it from the source only" }
+    why: "the real firewall and Nord's token check; seen live once, see docs/nordvpn-cli.md" }
 ]
 
 // The texts of `keys` fit one line in the buttons that show them.

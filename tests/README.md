@@ -86,7 +86,7 @@ The card shows test counts, code coverage, NordVPN feature support as a percenta
 
 ## A run
 
-CI records every run on `main` in its log. A run of the bar cases by hand is recorded as a comment on the ticket or release issue it serves: the commit, then one line per case that did not pass (`KEY-01 fail: ...`). Each failure becomes a fix, with its case passing, or an issue.
+CI records every run on `main` in its log. Before a run of the bar cases, restart the shell (`omarchy restart shell`) after the checkout: the bar does not load a changed plugin by itself. A run of the bar cases by hand is recorded as a comment on the ticket or release issue it serves: the commit, then one line per case that did not pass (`KEY-01 fail: ...`). Each failure becomes a fix, with its case passing, or an issue.
 
 ## What is tested, and what is not
 
