@@ -37,6 +37,13 @@ export function featureCounts(areas) {
   return counts
 }
 
+// The share of NordVPN features the plugin supports, a partly one as half;
+// null when there are none.
+export function featureShare({ yes, partly, notYet }) {
+  const all = yes + partly + notYet
+  return all ? (yes + partly / 2) / all : null
+}
+
 const areaHeight = area => HEAD + area.rows.length * ROW
 
 // Split the areas, in order, where the two columns come out closest in height.

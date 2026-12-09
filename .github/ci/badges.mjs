@@ -9,7 +9,7 @@
 // How each number is counted is in tests/README.md, "CI and the badges".
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
-import { featureColumns, featureCounts, parseFeatures } from "./features-card.mjs"
+import { featureColumns, featureCounts, featureShare, parseFeatures } from "./features-card.mjs"
 import { statsCard } from "./stats-card.mjs"
 
 const repoFile = name => readFileSync(new URL(`../../${name}`, import.meta.url), "utf8")
@@ -43,9 +43,10 @@ function writeBadges(unitFile, integrationFile, out) {
   badge("coverage", "coverage", coverageText, color((lines ?? 0) / 100))
 
   const areas = parseFeatures(repoFile("docs/nordvpn-features.md"))
-  const { yes, partly, notYet } = featureCounts(areas)
+  const features = featureCounts(areas)
+  const { yes, partly, notYet } = features
   const all = yes + partly + notYet
-  const support = all ? (yes + partly / 2) / all : null
+  const support = featureShare(features)
 
   const cells = [
     { label: "unit tests", value: unitAll ?? "—", ok: unitAll > 0 && unitPass === unitAll },

@@ -5,7 +5,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { featureColumns, featureCounts, parseFeatures, splitColumns } from "../../.github/ci/features-card.mjs"
+import { featureColumns, featureCounts, featureShare, parseFeatures, splitColumns } from "../../.github/ci/features-card.mjs"
+import { testCount } from "../../tools/preview-card.mjs"
 import { shareColor } from "../../.github/ci/stats-card.mjs"
 
 test("NordVPN features read the areas and the status column of their tables", () => {
@@ -77,4 +78,15 @@ test("a bar's color goes from red through yellow to green by its share", () => {
   assert.equal(shareColor(1), "#4caf7d")
   assert.equal(shareColor(-1), "#e05a52")
   assert.equal(shareColor(0.7), "#96b465")
+})
+
+test("feature support counts a partly row as half, and is null with no rows", () => {
+  assert.equal(featureShare({ yes: 21, partly: 4, notYet: 18 }), 23 / 43)
+  assert.equal(featureShare({ yes: 0, partly: 0, notYet: 0 }), null)
+})
+
+test("the Marketplace preview reads the test count from a badge's message", () => {
+  assert.equal(testCount("529 passing"), 529)
+  assert.equal(testCount("3 of 118 failing"), 118)
+  assert.equal(testCount("did not run"), null)
 })

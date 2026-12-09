@@ -9,9 +9,9 @@
 const W = 1228, H = 124, PAD = 14
 const BG = "#101315", CARD = "#171a1c", LINE = "#2a2e30", LABEL = "#adb3b6", VALUE = "#e2e4e5"
 const TRACK = "#33383b", ACCENT = "#4caf7d"
-const FONT = "JetBrainsMono Nerd Font, JetBrains Mono, monospace"
+export const FONT = "JetBrainsMono Nerd Font, JetBrains Mono, monospace"
 
-const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+export const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
 // A bar's color by its share: red at 0, yellow at 0.5, green from 0.9 up,
 // blended in between.
