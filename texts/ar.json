@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN عبر TCP، للشبكات التي تحظر UDP",
   "protocol.whisper": "NordWhisper، للشبكات التي تحظر الـ VPN",
 
+  "defaults.title": "الإعدادات الافتراضية",
+  "defaults.help": "يبقى Kill Switch وتسجيل الدخول",
+  "defaults.restore": "استعادة",
+  "defaults.confirm": "استعادة إعدادات NordVPN الافتراضية؟ سينقطع VPN. يبقى Kill Switch وتسجيل دخولك كما هما",
+
   "account.title": "الحساب",
   "account.subscription": "الخطة: %1",
   "account.unknown": "الاشتراك غير معروف",

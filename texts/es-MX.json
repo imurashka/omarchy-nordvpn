@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN sobre TCP, para redes que bloquean UDP",
   "protocol.whisper": "NordWhisper, para redes que bloquean VPN",
 
+  "defaults.title": "Configuración predeterminada",
+  "defaults.help": "Kill Switch y sesión se quedan",
+  "defaults.restore": "Restablecer",
+  "defaults.confirm": "¿Restablecer la configuración predeterminada de NordVPN? La VPN se desconecta. Kill Switch y tu sesión se quedan como están",
+
   "account.title": "Cuenta",
   "account.subscription": "Plan: %1",
   "account.unknown": "Suscripción desconocida",

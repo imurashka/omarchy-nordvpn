@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN over TCP, til netværk der blokerer UDP",
   "protocol.whisper": "NordWhisper, til netværk der blokerer VPN",
 
+  "defaults.title": "Standardindstillinger",
+  "defaults.help": "Kill Switch og login bliver",
+  "defaults.restore": "Gendan",
+  "defaults.confirm": "Gendan NordVPN's standardindstillinger? VPN'en afbrydes. Kill Switch og dit login forbliver som de er",
+
   "account.title": "Konto",
   "account.subscription": "Plan: %1",
   "account.unknown": "Ukendt abonnement",

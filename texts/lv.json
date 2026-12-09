@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN caur TCP, tīkliem, kas bloķē UDP",
   "protocol.whisper": "NordWhisper, tīkliem, kas bloķē VPN",
 
+  "defaults.title": "Noklusējuma iestatījumi",
+  "defaults.help": "Kill Switch un pieteikšanās paliek",
+  "defaults.restore": "Atjaunot",
+  "defaults.confirm": "Atjaunot NordVPN noklusējuma iestatījumus? VPN atvienosies. Kill Switch un tava pieteikšanās paliek kā ir",
+
   "account.title": "Konts",
   "account.subscription": "Plāns: %1",
   "account.unknown": "Abonements nav zināms",

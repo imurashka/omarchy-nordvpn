@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN melalui TCP, untuk rangkaian yang menyekat UDP",
   "protocol.whisper": "NordWhisper, untuk rangkaian yang menyekat VPN",
 
+  "defaults.title": "Tetapan lalai",
+  "defaults.help": "Kill Switch dan log masuk kekal",
+  "defaults.restore": "Pulihkan",
+  "defaults.confirm": "Pulihkan tetapan lalai NordVPN? VPN akan terputus. Kill Switch dan log masuk anda kekal seperti sedia ada",
+
   "account.title": "Akaun",
   "account.subscription": "Pelan: %1",
   "account.unknown": "Langganan tidak diketahui",

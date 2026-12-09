@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN по TCP, для сетей, где закрыт UDP",
   "protocol.whisper": "NordWhisper, для сетей, где режут VPN",
 
+  "defaults.title": "Настройки по умолчанию",
+  "defaults.help": "Kill Switch и вход не меняются",
+  "defaults.restore": "Сбросить",
+  "defaults.confirm": "Вернуть настройки NordVPN по умолчанию? VPN отключится. Kill Switch и вход в аккаунт не меняются",
+
   "account.title": "Аккаунт",
   "account.subscription": "Тариф: %1",
   "account.unknown": "Подписка неизвестна",

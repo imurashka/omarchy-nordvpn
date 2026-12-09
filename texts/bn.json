@@ -92,6 +92,11 @@
   "protocol.tcp": "TCP-তে OpenVPN, যেসব নেটওয়ার্ক UDP আটকায় তাদের জন্য",
   "protocol.whisper": "NordWhisper, যেসব নেটওয়ার্ক VPN আটকায় তাদের জন্য",
 
+  "defaults.title": "ডিফল্ট সেটিংস",
+  "defaults.help": "Kill Switch ও সাইন-ইন থাকবে",
+  "defaults.restore": "ফেরান",
+  "defaults.confirm": "NordVPN-এর ডিফল্ট সেটিংস ফেরাবেন? VPN বিচ্ছিন্ন হবে। Kill Switch ও আপনার সাইন-ইন যেমন আছে থাকবে",
+
   "account.title": "অ্যাকাউন্ট",
   "account.subscription": "প্ল্যান: %1",
   "account.unknown": "সাবস্ক্রিপশন অজানা",

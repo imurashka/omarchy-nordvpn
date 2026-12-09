@@ -155,6 +155,10 @@ Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
 
 `login --help` says tokens are revoked at logout; only `--revoke-token` revokes.
 
+## `set defaults`
+
+From the source only (`daemon/rpc_set_defaults.go`, `config/config.go` at tag 6.1.1); not run live. It disconnects the VPN, then writes a new config: NordLynx, auto-connect, LAN discovery, Threat Protection, post-quantum and Meshnet off, notifications and the tray icon on, the client's list of recent connections cleared. Kill Switch, the sign-in and the analytics consent stay. `--off-killswitch` also turns Kill Switch off, `--logout` also signs out. Success prints `Settings were successfully restored to defaults.` with rc 0; a setting the network could not apply prints `Some default settings could not be applied. ...` with rc 1.
+
 ## `account`
 
 Signed out: `You're not logged in.` rc 1, 0.02 s. Signed in, rc 0, 1.1-1.4 s:

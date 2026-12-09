@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN през TCP, за мрежи, които блокират UDP",
   "protocol.whisper": "NordWhisper, за мрежи, които блокират VPN",
 
+  "defaults.title": "Настройки по подразбиране",
+  "defaults.help": "Kill Switch и входът остават",
+  "defaults.restore": "Възстанови",
+  "defaults.confirm": "Да се възстановят настройките по подразбиране на NordVPN? VPN се прекъсва. Kill Switch и входът ти остават както са",
+
   "account.title": "Профил",
   "account.subscription": "План: %1",
   "account.unknown": "Неизвестен абонамент",

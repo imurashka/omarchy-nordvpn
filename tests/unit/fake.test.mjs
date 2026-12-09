@@ -106,6 +106,30 @@ const rows = [
   ["logout keeps consent", "off", ["CONSENT=enabled"], [["logout"]], ["settings"], "", /^User Consent: enabled$/m, 0],
   ["logout with LOGOUT_FAIL", "connected", ["LOGOUT_FAIL=It failed."], [], ["logout"], "", "It failed.\n", 1],
   ["logout with LOGOUT_FAIL stays signed in", "connected", ["LOGOUT_FAIL=It failed."], [["logout"]], ["account"], "", /^Account information$/m, 0],
+  ["set defaults", "connected", [], [], ["set", "defaults"], "", "Settings were successfully restored to defaults.\n", 0],
+  ["set defaults disconnects", "connected", [], [["set", "defaults"]], ["status"], "", "Status: Disconnected\n", 0],
+  ["set defaults keeps Kill Switch, consent and the sign-in", "off",
+    ["KILLSWITCH=enabled", "CONSENT=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "NOTIFY=disabled", "TRAY=disabled"],
+    [["set", "defaults"]], ["settings"], "", `Protocol: NordLynx
+Firewall: enabled
+Firewall Mark: 0xe1f1
+Routing: enabled
+User Consent: enabled
+Kill Switch: enabled
+Real-time protection: disabled
+Notify: enabled
+Tray: enabled
+Auto-connect: disabled
+Meshnet: disabled
+DNS: disabled
+LAN Discovery: disabled
+Post-quantum VPN: disabled
+ARP Ignore: enabled
+`, 0],
+  ["set defaults keeps the sign-in", "off", [], [["set", "defaults"]], ["account"], "", /^Account information$/m, 0],
+  ["set defaults --off-killswitch", "off", ["KILLSWITCH=enabled"], [["set", "defaults", "--off-killswitch"]], ["settings"], "", /^Kill Switch: disabled$/m, 0],
+  ["set defaults --logout", "off", [], [["set", "defaults", "--logout"]], ["account"], "", "You're not logged in.\n", 1],
+  ["set defaults with SET_FAIL", "off", ["SET_FAIL=It failed."], [], ["set", "defaults"], "", "It failed.\n", 1],
   ["logout with LOGOUT_FAIL signed out", "signed-out", ["LOGOUT_FAIL=It failed."], [], ["logout"], "", "You're not logged in.\n", 1],
 
   ["account signed out", "consent", [], [], ["account"], "", "You're not logged in.\n", 1],

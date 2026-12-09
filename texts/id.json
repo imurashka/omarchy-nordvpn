@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN melalui TCP, untuk jaringan yang memblokir UDP",
   "protocol.whisper": "NordWhisper, untuk jaringan yang memblokir VPN",
 
+  "defaults.title": "Pengaturan bawaan",
+  "defaults.help": "Kill Switch dan login tetap",
+  "defaults.restore": "Pulihkan",
+  "defaults.confirm": "Pulihkan pengaturan bawaan NordVPN? VPN akan terputus. Kill Switch dan login kamu tetap seperti sekarang",
+
   "account.title": "Akun",
   "account.subscription": "Paket: %1",
   "account.unknown": "Langganan tidak diketahui",

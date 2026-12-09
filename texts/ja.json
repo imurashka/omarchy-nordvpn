@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN（TCP）。UDP をブロックするネットワーク向け",
   "protocol.whisper": "NordWhisper。VPN をブロックするネットワーク向け",
 
+  "defaults.title": "デフォルト設定",
+  "defaults.help": "Kill Switch とサインインはそのまま",
+  "defaults.restore": "復元",
+  "defaults.confirm": "NordVPN の設定をデフォルトに戻しますか？VPN は切断されます。Kill Switch とサインインはそのままです",
+
   "account.title": "アカウント",
   "account.subscription": "プラン：%1",
   "account.unknown": "サブスクリプション不明",

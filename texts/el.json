@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN μέσω TCP, για δίκτυα που μπλοκάρουν το UDP",
   "protocol.whisper": "NordWhisper, για δίκτυα που μπλοκάρουν VPN",
 
+  "defaults.title": "Προεπιλεγμένες ρυθμίσεις",
+  "defaults.help": "Kill Switch και σύνδεση μένουν",
+  "defaults.restore": "Επαναφορά",
+  "defaults.confirm": "Επαναφορά των προεπιλεγμένων ρυθμίσεων του NordVPN; Το VPN αποσυνδέεται. Το Kill Switch και η σύνδεσή σου μένουν ως έχουν",
+
   "account.title": "Λογαριασμός",
   "account.subscription": "Πλάνο: %1",
   "account.unknown": "Άγνωστη συνδρομή",

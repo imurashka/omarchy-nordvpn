@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN thar TCP, do líonraí a chuireann bac ar UDP",
   "protocol.whisper": "NordWhisper, do líonraí a chuireann bac ar VPNanna",
 
+  "defaults.title": "Socruithe réamhshocraithe",
+  "defaults.help": "Fanann Kill Switch agus síniú isteach",
+  "defaults.restore": "Athchóirigh",
+  "defaults.confirm": "Athchóirigh socruithe réamhshocraithe NordVPN? Dícheanglófar an VPN. Fanann Kill Switch agus do shíniú isteach mar atá",
+
   "account.title": "Cuntas",
   "account.subscription": "Plean: %1",
   "account.unknown": "Síntiús anaithnid",

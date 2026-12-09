@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN qua TCP, cho mạng chặn UDP",
   "protocol.whisper": "NordWhisper, cho mạng chặn VPN",
 
+  "defaults.title": "Cài đặt mặc định",
+  "defaults.help": "Kill Switch và đăng nhập giữ nguyên",
+  "defaults.restore": "Khôi phục",
+  "defaults.confirm": "Khôi phục cài đặt mặc định của NordVPN? VPN sẽ ngắt kết nối. Kill Switch và việc đăng nhập giữ nguyên",
+
   "account.title": "Tài khoản",
   "account.subscription": "Gói: %1",
   "account.unknown": "Không rõ gói đăng ký",

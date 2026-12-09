@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN על TCP, לרשתות שחוסמות UDP",
   "protocol.whisper": "NordWhisper, לרשתות שחוסמות VPN",
 
+  "defaults.title": "הגדרות ברירת מחדל",
+  "defaults.help": "Kill Switch והכניסה נשארים",
+  "defaults.restore": "שחזור",
+  "defaults.confirm": "לשחזר את הגדרות ברירת המחדל של NordVPN? ה-VPN יתנתק. Kill Switch והכניסה שלך נשארים כמו שהם",
+
   "account.title": "חשבון",
   "account.subscription": "מסלול: %1",
   "account.unknown": "המנוי אינו ידוע",

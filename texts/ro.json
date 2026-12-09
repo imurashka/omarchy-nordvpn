@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN prin TCP, pentru rețele care blochează UDP",
   "protocol.whisper": "NordWhisper, pentru rețele care blochează VPN-uri",
 
+  "defaults.title": "Setări implicite",
+  "defaults.help": "Kill Switch și autentificarea rămân",
+  "defaults.restore": "Restabilește",
+  "defaults.confirm": "Restabilești setările implicite NordVPN? VPN-ul se deconectează. Kill Switch și autentificarea ta rămân cum sunt",
+
   "account.title": "Cont",
   "account.subscription": "Plan: %1",
   "account.unknown": "Abonament necunoscut",

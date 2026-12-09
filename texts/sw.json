@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN kupitia TCP, kwa mitandao inayozuia UDP",
   "protocol.whisper": "NordWhisper, kwa mitandao inayozuia VPN",
 
+  "defaults.title": "Mipangilio ya msingi",
+  "defaults.help": "Kill Switch na kuingia vinabaki",
+  "defaults.restore": "Rejesha",
+  "defaults.confirm": "Rejesha mipangilio ya msingi ya NordVPN? VPN itakatika. Kill Switch na kuingia kwako vinabaki kama vilivyo",
+
   "account.title": "Akaunti",
   "account.subscription": "Mpango: %1",
   "account.unknown": "Usajili haujulikani",

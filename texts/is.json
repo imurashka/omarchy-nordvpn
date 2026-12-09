@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN yfir TCP, fyrir net sem loka á UDP",
   "protocol.whisper": "NordWhisper, fyrir net sem loka á VPN",
 
+  "defaults.title": "Sjálfgefnar stillingar",
+  "defaults.help": "Kill Switch og innskráning haldast",
+  "defaults.restore": "Endurheimta",
+  "defaults.confirm": "Endurheimta sjálfgefnar stillingar NordVPN? VPN aftengist. Kill Switch og innskráningin þín haldast óbreytt",
+
   "account.title": "Reikningur",
   "account.subscription": "Pakki: %1",
   "account.unknown": "Áskrift óþekkt",

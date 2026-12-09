@@ -94,6 +94,11 @@
   "protocol.tcp": "OpenVPN over TCP, for networks that block UDP",
   "protocol.whisper": "NordWhisper, for networks that block VPNs",
 
+  "defaults.title": "Default settings",
+  "defaults.help": "Kill Switch and sign-in stay",
+  "defaults.restore": "Restore",
+  "defaults.confirm": "Restore NordVPN's default settings? The VPN disconnects. Kill Switch and your sign-in stay as they are",
+
   "account.title": "Account",
   "account.subscription": "Plan: %1",
   "account.unknown": "Subscription unknown",

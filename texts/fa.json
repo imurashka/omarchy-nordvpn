@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN روی TCP، برای شبکه‌هایی که UDP را مسدود می‌کنند",
   "protocol.whisper": "NordWhisper، برای شبکه‌هایی که VPN را مسدود می‌کنند",
 
+  "defaults.title": "تنظیمات پیش‌فرض",
+  "defaults.help": "Kill Switch و ورود می‌مانند",
+  "defaults.restore": "بازگردانی",
+  "defaults.confirm": "تنظیمات پیش‌فرض NordVPN بازگردانده شود؟ VPN قطع می‌شود. Kill Switch و ورود شما همان‌طور می‌مانند",
+
   "account.title": "حساب",
   "account.subscription": "طرح: %1",
   "account.unknown": "اشتراک نامشخص",

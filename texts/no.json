@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN over TCP, for nettverk som blokkerer UDP",
   "protocol.whisper": "NordWhisper, for nettverk som blokkerer VPN",
 
+  "defaults.title": "Standardinnstillinger",
+  "defaults.help": "Kill Switch og pålogging blir",
+  "defaults.restore": "Gjenopprett",
+  "defaults.confirm": "Gjenopprette NordVPNs standardinnstillinger? VPN-en kobles fra. Kill Switch og påloggingen din forblir som de er",
+
   "account.title": "Konto",
   "account.subscription": "Pakke: %1",
   "account.unknown": "Ukjent abonnement",

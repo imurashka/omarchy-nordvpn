@@ -18,7 +18,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | KEY | [keys.js](integration/keys.js) | The keyboard cursor and focus, every key in every area, the mouse |
 | FAV, LOC, SRC | [lists.js](integration/lists.js) | The Favorites and Locations tabs, stars and recent places, the search |
 | SPC | [specialty.js](integration/specialty.js) | The Specialty tab and the server groups of nordvpn 6.1.1 |
-| SET | [settings.js](integration/settings.js) | The Settings tab: switches, protocol, account |
+| SET | [settings.js](integration/settings.js) | The Settings tab: switches, protocol, restore defaults, account |
 | DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
 | SIGN | [signin.js](integration/signin.js) | Signed out: NordVPN's analytics consent step, the sign-in and the sign-out |

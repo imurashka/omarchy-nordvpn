@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN über TCP, für Netze, die UDP sperren",
   "protocol.whisper": "NordWhisper, für Netze, die VPNs sperren",
 
+  "defaults.title": "Standardeinstellungen",
+  "defaults.help": "Kill Switch und Anmeldung bleiben",
+  "defaults.restore": "Zurücksetzen",
+  "defaults.confirm": "NordVPN auf die Standardeinstellungen zurücksetzen? Das VPN wird getrennt. Kill Switch und deine Anmeldung bleiben, wie sie sind",
+
   "account.title": "Konto",
   "account.subscription": "Tarif: %1",
   "account.unknown": "Abo unbekannt",

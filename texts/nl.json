@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN via TCP, voor netwerken die UDP blokkeren",
   "protocol.whisper": "NordWhisper, voor netwerken die VPN's blokkeren",
 
+  "defaults.title": "Standaardinstellingen",
+  "defaults.help": "Kill Switch en aanmelding blijven",
+  "defaults.restore": "Herstellen",
+  "defaults.confirm": "NordVPN's standaardinstellingen herstellen? De VPN wordt verbroken. Kill Switch en je aanmelding blijven zoals ze zijn",
+
   "account.title": "Account",
   "account.subscription": "Pakket: %1",
   "account.unknown": "Abonnement onbekend",

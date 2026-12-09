@@ -225,7 +225,8 @@ function actionResult(args, exitCode, out, err) {
   return {
     error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
     rereadSettings: isSet,
-    rereadGroups: isSet && args[1] === "protocol",
+    // `set defaults` puts the protocol back to NordLynx.
+    rereadGroups: isSet && (args[1] === "protocol" || args[1] === "defaults"),
     // Any command that says "not logged in" was signed out behind the panel's back.
     rereadAccount: isLogout || /not logged in/i.test(text),
     // After a token sign-in: "Your access token is still valid ..." (docs/nordvpn-cli.md).

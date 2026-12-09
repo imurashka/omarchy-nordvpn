@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN sa TCP, para sa mga network na nagba-block ng UDP",
   "protocol.whisper": "NordWhisper, para sa mga network na nagba-block ng VPN",
 
+  "defaults.title": "Mga default na setting",
+  "defaults.help": "Mananatili ang Kill Switch at sign-in",
+  "defaults.restore": "I-restore",
+  "defaults.confirm": "I-restore ang mga default na setting ng NordVPN? Madidiskonekta ang VPN. Mananatili ang Kill Switch at ang pag-sign in mo",
+
   "account.title": "Account",
   "account.subscription": "Plano: %1",
   "account.unknown": "Hindi alam ang subscription",

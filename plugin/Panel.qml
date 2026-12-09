@@ -57,8 +57,9 @@ Panel {
   property string view: "locations"
   property string area: "content"
   property bool cursorActive: false
-  // Sign out waits for a yes in the dialog.
+  // Sign out and Restore defaults wait for a yes in the dialog.
   property bool confirmingSignOut: false
+  property bool confirmingDefaults: false
   // Pause has turned the buttons under the map into the pause lengths.
   property bool pauseOpen: false
   property int mainIndex: 0
@@ -107,7 +108,7 @@ Panel {
   readonly property bool searchMissed: searching && rows.length === 0
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
   readonly property var toggleIds: Object.keys(Cli.OPTIONS)
-  readonly property var settingIds: toggleIds.concat(["protocol", "account"])
+  readonly property var settingIds: toggleIds.concat(["protocol", "defaults", "account"])
   readonly property var protocols: Labels.protocols(tr)
   readonly property string protocolName: Labels.protocolName(vpn.vpnSettings.protocol)
   readonly property var pauseOptions: Labels.pauseOptions(tr)
@@ -213,6 +214,7 @@ Panel {
   function activateSetting(id) {
     if (id === "protocol") vpn.setProtocol(protocols[protocolIndex].value)
     else if (id === "account") confirmingSignOut = true
+    else if (id === "defaults") confirmingDefaults = true
     else if (id === "autoconnect") {
       var on = !vpn.vpnSettings.autoConnect
       // Remembered, since the client never prints the target (Labels.autoConnectText).
@@ -426,6 +428,7 @@ Panel {
       if (pasteField) pasteField.text = ""
       expandedCode = ""
       confirmingSignOut = false
+      confirmingDefaults = false
       pauseOpen = false
       // An error is about an action of this opening; it is stale at the next.
       // So is the note of a sign-out.
@@ -629,7 +632,7 @@ Panel {
       readonly property var pointer: pointerWatch
       implicitHeight: page.implicitHeight
       anchors.fill: parent
-      blocked: root.confirmingSignOut
+      blocked: root.confirmingSignOut || root.confirmingDefaults
 
       // On top, so it sees a pointer move before the item under it does
       // (root.pointAt); it takes no clicks and hides no hover.
@@ -644,16 +647,17 @@ Panel {
       ConfirmDialog {
         anchors.fill: parent
         z: 20
-        opened: root.confirmingSignOut
+        opened: root.confirmingSignOut || root.confirmingDefaults
         // Kill Switch stays on after the sign-out, and signed out the VPN
         // cannot come up: the computer is offline until the next sign-in.
-        message: root.strings.t(vpn.vpnSettings.killSwitch ? "account.signOutConfirmKillSwitch" : "account.signOutConfirm")
-        confirmText: root.strings.t("account.signOut")
+        message: root.strings.t(root.confirmingDefaults ? "defaults.confirm"
+          : (vpn.vpnSettings.killSwitch ? "account.signOutConfirmKillSwitch" : "account.signOutConfirm"))
+        confirmText: root.strings.t(root.confirmingDefaults ? "defaults.restore" : "account.signOut")
         foreground: root.foreground
         fontFamily: root.fontFamily
         onOpenedChanged: {
           // Cancel first, unlike the shell's other confirm dialogs: Enter on
-          // Account, then Enter again, must never sign out and drop the VPN.
+          // a row, then Enter again, must never change it all and drop the VPN.
           selectedIndex = 0
           if (opened) forceActiveFocus()
           else keyCatcher.forceActiveFocus()
@@ -662,10 +666,11 @@ Panel {
           handleKey(event)
           event.accepted = true
         }
-        onCanceled: root.confirmingSignOut = false
+        onCanceled: root.confirmingSignOut = root.confirmingDefaults = false
         onConfirmed: {
-          root.confirmingSignOut = false
-          vpn.logout()
+          if (root.confirmingDefaults) vpn.restoreDefaults()
+          else vpn.logout()
+          root.confirmingSignOut = root.confirmingDefaults = false
         }
       }
 

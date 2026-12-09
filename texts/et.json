@@ -92,6 +92,11 @@
   "protocol.tcp": "OpenVPN üle TCP, võrkudele, mis blokeerivad UDP",
   "protocol.whisper": "NordWhisper, võrkudele, mis blokeerivad VPN-e",
 
+  "defaults.title": "Vaikeseaded",
+  "defaults.help": "Kill Switch ja sisselogimine jäävad",
+  "defaults.restore": "Taasta",
+  "defaults.confirm": "Kas taastada NordVPN-i vaikeseaded? VPN katkeb. Kill Switch ja sinu sisselogimine jäävad samaks",
+
   "account.title": "Konto",
   "account.subscription": "Pakett: %1",
   "account.unknown": "Tellimus teadmata",
