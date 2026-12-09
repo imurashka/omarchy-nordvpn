@@ -403,15 +403,18 @@ var cases = [
     t.check(t.until(function() { return C.textItem(t, "<b>x</b>") }, 4000), "the CLI error did not show")
     plainText(t, "<b>x</b>", "error in the head")
   } },
-  { id: "DATA-66", state: "off", title: "The account plan shows as plain text", run: function(t) {
-    t.fake("init off 'SUBSCRIPTION=<b>x</b>'")
+  { id: "DATA-66", state: "off", title: "The account email and plan show as plain text", run: function(t) {
+    t.fake("init off 'EMAIL=<i>y</i>' 'SUBSCRIPTION=<b>x</b>'")
     t.rebuild()
     C.setView(t, "settings")
-    var index = t.panel.settingIds.indexOf("account")
+    var index = t.panel.settingIds.indexOf("plan")
     t.panel.scrollSettingIntoView(index)
     t.wait(150)
-    var account = t.panel.settingsFlick.rowAt(index)
+    var plan = t.panel.settingsFlick.rowAt(index)
+    t.check(plan, "no plan row")
+    if (plan) plainText(t, "<b>x</b>", "plan", plan)
+    var account = t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf("account"))
     t.check(account, "no account row")
-    if (account) plainText(t, "Plan: <b>x</b>", "plan", account)
+    if (account) plainText(t, "<i>y</i>", "email", account)
   } },
 ]

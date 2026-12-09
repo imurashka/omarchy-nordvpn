@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "恢复 NordVPN 的默认设置？VPN 会断开。Kill Switch 保持开启，重新连接前将无法上网。登录状态保持不变",
 
   "account.title": "账户",
-  "account.subscription": "套餐：%1",
-  "account.unknown": "订阅状态未知",
+  "plan.title": "套餐",
+  "plan.manage": "管理",
+  "plan.unknown": "订阅状态未知",
+  "account.unknown": "邮箱未知",
   "account.signOut": "退出登录",
   "account.signOutConfirm": "要在此电脑上退出 NordVPN 吗？VPN 将断开",
   "account.signOutConfirmKillSwitch": "要在此电脑上退出 NordVPN 吗？VPN 将断开。Kill Switch 仍保持开启，因此再次登录前无法上网",

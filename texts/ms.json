@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Pulihkan tetapan lalai NordVPN? VPN akan terputus. Kill Switch kekal hidup, jadi tiada internet sehingga anda bersambung semula. Log masuk anda kekal seperti sedia ada",
 
   "account.title": "Akaun",
-  "account.subscription": "Pelan: %1",
-  "account.unknown": "Langganan tidak diketahui",
+  "plan.title": "Pelan",
+  "plan.manage": "Urus",
+  "plan.unknown": "Langganan tidak diketahui",
+  "account.unknown": "E-mel tidak diketahui",
   "account.signOut": "Log keluar",
   "account.signOutConfirm": "Log keluar daripada NordVPN pada komputer ini? VPN akan diputuskan",
   "account.signOutConfirmKillSwitch": "Log keluar daripada NordVPN pada komputer ini? VPN akan diputuskan. Kill Switch kekal hidup, jadi tiada internet sehingga anda log masuk semula",

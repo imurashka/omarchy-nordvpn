@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Restaurar as configurações padrão do NordVPN? A VPN desconecta. O Kill Switch continua ligado, então não haverá internet até você conectar de novo. O seu login continua como está",
 
   "account.title": "Conta",
-  "account.subscription": "Plano: %1",
-  "account.unknown": "Assinatura desconhecida",
+  "plan.title": "Plano",
+  "plan.manage": "Gerenciar",
+  "plan.unknown": "Assinatura desconhecida",
+  "account.unknown": "E-mail desconhecido",
   "account.signOut": "Sair",
   "account.signOutConfirm": "Sair da NordVPN neste computador? A VPN será desconectada",
   "account.signOutConfirmKillSwitch": "Sair da NordVPN neste computador? A VPN será desconectada. O Kill Switch continua ativado, então não haverá internet até você entrar de novo",

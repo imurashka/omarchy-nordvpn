@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Repor as definições predefinidas do NordVPN? A VPN desliga-se. O Kill Switch fica ligado, por isso não há internet até voltares a ligar. A tua sessão fica como está",
 
   "account.title": "Conta",
-  "account.subscription": "Plano: %1",
-  "account.unknown": "Subscrição desconhecida",
+  "plan.title": "Plano",
+  "plan.manage": "Gerir",
+  "plan.unknown": "Subscrição desconhecida",
+  "account.unknown": "E-mail desconhecido",
   "account.signOut": "Terminar sessão",
   "account.signOutConfirm": "Terminar sessão da NordVPN neste computador? A VPN desliga-se",
   "account.signOutConfirmKillSwitch": "Terminar sessão da NordVPN neste computador? A VPN desliga-se. O Kill Switch continua ativado, por isso não haverá internet até voltares a iniciar sessão",

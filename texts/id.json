@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Pulihkan pengaturan bawaan NordVPN? VPN akan terputus. Kill Switch tetap aktif, jadi tidak ada internet sampai kamu terhubung lagi. Login kamu tetap seperti sekarang",
 
   "account.title": "Akun",
-  "account.subscription": "Paket: %1",
-  "account.unknown": "Langganan tidak diketahui",
+  "plan.title": "Paket",
+  "plan.manage": "Kelola",
+  "plan.unknown": "Langganan tidak diketahui",
+  "account.unknown": "Email tidak diketahui",
   "account.signOut": "Keluar",
   "account.signOutConfirm": "Keluar dari NordVPN di komputer ini? VPN akan terputus",
   "account.signOutConfirmKillSwitch": "Keluar dari NordVPN di komputer ini? VPN akan terputus. Kill Switch tetap aktif, jadi tidak ada internet sampai Anda masuk lagi",

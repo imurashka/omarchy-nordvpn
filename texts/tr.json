@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "NordVPN'in varsayılan ayarları geri yüklensin mi? VPN bağlantısı kesilir. Kill Switch açık kalır, bu yüzden yeniden bağlanana kadar internet olmaz. Oturumun olduğu gibi kalır",
 
   "account.title": "Hesap",
-  "account.subscription": "Plan: %1",
-  "account.unknown": "Abonelik bilinmiyor",
+  "plan.title": "Plan",
+  "plan.manage": "Yönet",
+  "plan.unknown": "Abonelik bilinmiyor",
+  "account.unknown": "E-posta bilinmiyor",
   "account.signOut": "Oturumu kapat",
   "account.signOutConfirm": "Bu bilgisayarda NordVPN oturumu kapatılsın mı? VPN bağlantısı kesilir",
   "account.signOutConfirmKillSwitch": "Bu bilgisayarda NordVPN oturumu kapatılsın mı? VPN bağlantısı kesilir. Kill Switch açık kalır, bu yüzden yeniden oturum açana kadar internet olmaz",

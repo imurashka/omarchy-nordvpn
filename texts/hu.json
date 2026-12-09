@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Visszaállítod a NordVPN alapértelmezett beállításait? A VPN bontja a kapcsolatot. A Kill Switch bekapcsolva marad, így nem lesz internet, amíg újra nem csatlakozol. A bejelentkezésed marad",
 
   "account.title": "Fiók",
-  "account.subscription": "Csomag: %1",
-  "account.unknown": "Ismeretlen előfizetés",
+  "plan.title": "Csomag",
+  "plan.manage": "Kezelés",
+  "plan.unknown": "Ismeretlen előfizetés",
+  "account.unknown": "Ismeretlen e-mail",
   "account.signOut": "Kijelentkezés",
   "account.signOutConfirm": "Kijelentkezel a NordVPN-ből ezen a gépen? A VPN-kapcsolat megszakad",
   "account.signOutConfirmKillSwitch": "Kijelentkezel a NordVPN-ből ezen a gépen? A VPN-kapcsolat megszakad. A Kill Switch bekapcsolva marad, így nincs internet, amíg újra be nem jelentkezel",

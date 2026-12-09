@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Restaurer les réglages par défaut de NordVPN ? Le VPN se déconnecte. Kill Switch reste activé, donc pas d'internet jusqu'à ta prochaine connexion au VPN. Ta connexion au compte reste telle quelle",
 
   "account.title": "Compte",
-  "account.subscription": "Offre : %1",
-  "account.unknown": "Abonnement inconnu",
+  "plan.title": "Offre",
+  "plan.manage": "Gérer",
+  "plan.unknown": "Abonnement inconnu",
+  "account.unknown": "E-mail inconnu",
   "account.signOut": "Se déconnecter",
   "account.signOutConfirm": "Se déconnecter de NordVPN sur cet ordinateur ? Le VPN se déconnecte",
   "account.signOutConfirmKillSwitch": "Se déconnecter de NordVPN sur cet ordinateur ? Le VPN se déconnecte. Kill Switch reste activé, donc pas d'internet avant la prochaine connexion",

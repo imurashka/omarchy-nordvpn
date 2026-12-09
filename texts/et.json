@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Kas taastada NordVPN-i vaikeseaded? VPN katkeb. Kill Switch jääb sisse, nii et internetti pole enne, kui uuesti ühendad. Sinu sisselogimine jääb samaks",
 
   "account.title": "Konto",
-  "account.subscription": "Pakett: %1",
-  "account.unknown": "Tellimus teadmata",
+  "plan.title": "Pakett",
+  "plan.manage": "Halda",
+  "plan.unknown": "Tellimus teadmata",
+  "account.unknown": "E-post teadmata",
   "account.signOut": "Logi välja",
   "account.signOutConfirm": "Kas logida selles arvutis NordVPN-ist välja? VPN katkestatakse",
   "account.signOutConfirmKillSwitch": "Kas logida selles arvutis NordVPN-ist välja? VPN katkestatakse. Kill Switch jääb sisse, seega pole internetti enne, kui uuesti sisse logid",

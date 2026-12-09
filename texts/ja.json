@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "NordVPN の設定をデフォルトに戻しますか？VPN は切断されます。Kill Switch はオンのままなので、再接続するまでインターネットは使えません。サインインはそのままです",
 
   "account.title": "アカウント",
-  "account.subscription": "プラン：%1",
-  "account.unknown": "サブスクリプション不明",
+  "plan.title": "プラン",
+  "plan.manage": "管理",
+  "plan.unknown": "サブスクリプション不明",
+  "account.unknown": "メール不明",
   "account.signOut": "サインアウト",
   "account.signOutConfirm": "このコンピューターで NordVPN からサインアウトしますか？VPN は切断されます",
   "account.signOutConfirmKillSwitch": "このコンピューターで NordVPN からサインアウトしますか？VPN は切断されます。Kill Switch はオンのままなので、再びサインインするまでインターネットは使えません",

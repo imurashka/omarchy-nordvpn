@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "還原 NordVPN 的預設設定？VPN 會中斷。Kill Switch 維持開啟，重新連線前將無法上網。登入狀態維持不變",
 
   "account.title": "帳號",
-  "account.subscription": "方案：%1",
-  "account.unknown": "訂閱狀態不明",
+  "plan.title": "方案",
+  "plan.manage": "管理",
+  "plan.unknown": "訂閱狀態不明",
+  "account.unknown": "電子郵件不明",
   "account.signOut": "登出",
   "account.signOutConfirm": "要在這台電腦上登出 NordVPN 嗎？VPN 將中斷連線",
   "account.signOutConfirmKillSwitch": "要在這台電腦上登出 NordVPN 嗎？VPN 將中斷連線。Kill Switch 仍保持開啟，因此再次登入前無法上網",

@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "NordVPN standart sozlamalari tiklansinmi? VPN uziladi. Kill Switch yoniq qoladi, shuning uchun qayta ulanmaguningizcha internet bo‘lmaydi. Kirishingiz o‘zgarmaydi",
 
   "account.title": "Hisob",
-  "account.subscription": "Tarif: %1",
-  "account.unknown": "Obuna nomaʼlum",
+  "plan.title": "Tarif",
+  "plan.manage": "Boshqarish",
+  "plan.unknown": "Obuna nomaʼlum",
+  "account.unknown": "Email nomaʼlum",
   "account.signOut": "Chiqish",
   "account.signOutConfirm": "Ushbu kompyuterda NordVPN dan chiqilsinmi? VPN uziladi",
   "account.signOutConfirmKillSwitch": "Ushbu kompyuterda NordVPN dan chiqilsinmi? VPN uziladi. Kill Switch yoqilgan holda qoladi, shuning uchun qayta kirmaguningizcha internet boʻlmaydi",

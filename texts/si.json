@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "NordVPN හි පෙරනිමි සැකසුම් ප්‍රතිසාධනය කරන්නද? VPN විසන්ධි වේ. Kill Switch ක්‍රියාත්මකව පවතින නිසා නැවත සම්බන්ධ වන තුරු අන්තර්ජාලය නැත. ඔබේ පිවිසුම එලෙසම පවතී",
 
   "account.title": "ගිණුම",
-  "account.subscription": "පැකේජය: %1",
-  "account.unknown": "දායකත්වය නොදනී",
+  "plan.title": "පැකේජය",
+  "plan.manage": "කළමනාකරණය",
+  "plan.unknown": "දායකත්වය නොදනී",
+  "account.unknown": "ඊමේල් නොදනී",
   "account.signOut": "ඉවත් වන්න",
   "account.signOutConfirm": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? VPN විසන්ධි වේ",
   "account.signOutConfirmKillSwitch": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? VPN විසන්ධි වේ. Kill Switch ක්‍රියාත්මකව පවතී, එබැවින් නැවත පුරනය වන තුරු අන්තර්ජාලය නැත",

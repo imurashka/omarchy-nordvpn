@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "NordVPN இயல்புநிலை அமைப்புகளை மீட்டமைக்கவா? VPN துண்டிக்கப்படும். Kill Switch இயக்கத்திலேயே இருக்கும், அதனால் மீண்டும் இணைக்கும் வரை இணையம் இருக்காது. உங்கள் உள்நுழைவு அப்படியே இருக்கும்",
 
   "account.title": "கணக்கு",
-  "account.subscription": "திட்டம்: %1",
-  "account.unknown": "சந்தா தெரியவில்லை",
+  "plan.title": "திட்டம்",
+  "plan.manage": "நிர்வகி",
+  "plan.unknown": "சந்தா தெரியவில்லை",
+  "account.unknown": "மின்னஞ்சல் தெரியவில்லை",
   "account.signOut": "வெளியேறு",
   "account.signOutConfirm": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா? VPN துண்டிக்கப்படும்",
   "account.signOutConfirmKillSwitch": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா? VPN துண்டிக்கப்படும். Kill Switch இயக்கத்திலேயே இருக்கும், அதனால் மீண்டும் உள்நுழையும் வரை இணையம் இருக்காது",

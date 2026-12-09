@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Ripristinare le impostazioni predefinite di NordVPN? La VPN si disconnette. Kill Switch resta attivo, quindi niente internet finché non ti riconnetti. Il tuo accesso resta com'è",
 
   "account.title": "Account",
-  "account.subscription": "Piano: %1",
-  "account.unknown": "Abbonamento sconosciuto",
+  "plan.title": "Piano",
+  "plan.manage": "Gestisci",
+  "plan.unknown": "Abbonamento sconosciuto",
+  "account.unknown": "Email sconosciuta",
   "account.signOut": "Esci",
   "account.signOutConfirm": "Uscire da NordVPN su questo computer? La VPN si disconnette",
   "account.signOutConfirmKillSwitch": "Uscire da NordVPN su questo computer? La VPN si disconnette. Kill Switch resta attivo, quindi non ci sarà internet finché non accedi di nuovo",

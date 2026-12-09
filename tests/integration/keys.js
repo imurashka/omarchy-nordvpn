@@ -547,9 +547,15 @@ var cases = [
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     t.check(t.panel.confirmingSignOut, "no dialog")
   } },
-  { id: "KEY-119", state: "connected", title: "j on Account stays", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(Qt.Key_J)
-    t.eq(cur(t), "content:account", "cursor")
+  { id: "KEY-119", state: "connected", title: "j on Plan, the last setting, stays", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("plan") }); t.key(Qt.Key_J)
+    t.eq(cur(t), "content:plan", "cursor")
+  } },
+  { id: "KEY-174", state: "connected", title: "Enter on Plan opens Nord Account's plans and closes the panel", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("plan") }); t.clearCalls(); t.key(K.enter)
+    t.check(C.called(t, "open https://my.nordaccount.com/plans/"), "no plans page: " + t.calls())
+    t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
+    t.check(C.notCalled(t, "nordvpn"), "ran nordvpn: " + t.calls())
   } },
   { id: "KEY-120", state: "connected", title: "f, x, Delete on Settings do nothing", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 0 })

@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Gendan NordVPN's standardindstillinger? VPN'en afbrydes. Kill Switch forbliver tændt, så der er intet internet, før du forbinder igen. Dit login forbliver som det er",
 
   "account.title": "Konto",
-  "account.subscription": "Plan: %1",
-  "account.unknown": "Ukendt abonnement",
+  "plan.title": "Plan",
+  "plan.manage": "Administrer",
+  "plan.unknown": "Ukendt abonnement",
+  "account.unknown": "Ukendt e-mail",
   "account.signOut": "Log ud",
   "account.signOutConfirm": "Log ud af NordVPN på denne computer? VPN'en afbrydes",
   "account.signOutConfirmKillSwitch": "Log ud af NordVPN på denne computer? VPN'en afbrydes. Kill Switch forbliver slået til, så der er intet internet, før du logger ind igen",

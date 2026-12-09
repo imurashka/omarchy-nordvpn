@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Obnovit výchozí nastavení NordVPN? VPN se odpojí. Kill Switch zůstane zapnutý, takže do dalšího připojení nebude internet. Přihlášení zůstane, jak je",
 
   "account.title": "Účet",
-  "account.subscription": "Tarif: %1",
-  "account.unknown": "Předplatné neznámé",
+  "plan.title": "Tarif",
+  "plan.manage": "Spravovat",
+  "plan.unknown": "Předplatné neznámé",
+  "account.unknown": "E-mail neznámý",
   "account.signOut": "Odhlásit se",
   "account.signOutConfirm": "Odhlásit se z NordVPN na tomto počítači? VPN se odpojí",
   "account.signOutConfirmKillSwitch": "Odhlásit se z NordVPN na tomto počítači? VPN se odpojí. Kill Switch zůstane zapnutý, takže do dalšího přihlášení nebude internet",

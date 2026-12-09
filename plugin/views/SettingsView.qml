@@ -6,8 +6,8 @@ import qs.Ui
 import "../logic/Labels.js" as Labels
 import "../logic/Cli.js" as Cli
 
-// The Settings tab: the client's switches, the protocol, Restore defaults
-// and the account, in the order of the panel's settingIds.
+// The Settings tab: the client's switches, the protocol, Restore defaults,
+// the account and its plan, in the order of the panel's settingIds.
 ScrollBox {
   id: settingsBox
   Layout.leftMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? panel.metrics.listScrollReach : 0)
@@ -115,7 +115,7 @@ ScrollBox {
       width: settingsColumn.width
       glyph: "󰀓"
       title: panel.strings.t("account.title")
-      description: panel.vpn.subscription !== "" ? panel.strings.t("account.subscription").arg(panel.vpn.subscription) : panel.strings.t("account.unknown")
+      description: panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
       hasCursor: settingsBox.cursorOn("account")
       onHovered: settingsBox.pointAt("account")
       trailing: Component {
@@ -127,6 +127,28 @@ ScrollBox {
           fontSize: Style.font.bodySmall
           bordered: true
           onClicked: panel.confirmingSignOut = true
+        }
+      }
+    }
+
+    SettingRow {
+      panel: settingsBox.panel
+      id: planRow
+      width: settingsColumn.width
+      glyph: "\u{F019B}"
+      title: panel.strings.t("plan.title")
+      description: panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
+      hasCursor: settingsBox.cursorOn("plan")
+      onHovered: settingsBox.pointAt("plan")
+      trailing: Component {
+        Button {
+          text: panel.strings.t("plan.manage")
+          iconText: "\u{F03CC}"
+          foreground: panel.foreground
+          fontFamily: panel.fontFamily
+          fontSize: Style.font.bodySmall
+          bordered: true
+          onClicked: panel.activateSetting("plan")
         }
       }
     }

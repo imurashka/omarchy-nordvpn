@@ -134,15 +134,15 @@ function protocolValue(display) {
   return ""
 }
 
-// `nordvpn account`: logged in when it prints the account block. Only the
-// subscription line is kept; the email stays out of the panel.
+// `nordvpn account`: logged in when it prints the account block. The email
+// and subscription lines are kept.
 function parseAccount(text, exitCode) {
   var plain = stripAnsi(text)
-  if (/not logged in/i.test(plain)) return { loggedIn: false, subscription: "" }
-  if (exitCode !== 0 || !/Account information/i.test(plain)) return { loggedIn: null, subscription: "" }
+  if (/not logged in/i.test(plain)) return { loggedIn: false, email: "", subscription: "" }
+  if (exitCode !== 0 || !/Account information/i.test(plain)) return { loggedIn: null, email: "", subscription: "" }
   var kv = parseKeyValues(plain)
   var sub = clean(kv["Subscription"] || kv["VPN Service"] || "", 80)
-  return { loggedIn: true, subscription: sub }
+  return { loggedIn: true, email: kv["Email address"] || "", subscription: sub }
 }
 
 // One name per line, as `nordvpn groups` and `nordvpn countries` print them

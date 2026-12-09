@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "NordVPN کی ڈیفالٹ سیٹنگز بحال کریں؟ VPN منقطع ہو جائے گا۔ Kill Switch آن رہے گا، اس لیے دوبارہ کنیکٹ کرنے تک انٹرنیٹ نہیں ہوگا۔ آپ کا سائن اِن جیسا ہے ویسا رہے گا",
 
   "account.title": "اکاؤنٹ",
-  "account.subscription": "پلان: %1",
-  "account.unknown": "سبسکرپشن نامعلوم",
+  "plan.title": "پلان",
+  "plan.manage": "نظم کریں",
+  "plan.unknown": "سبسکرپشن نامعلوم",
+  "account.unknown": "ای میل نامعلوم",
   "account.signOut": "سائن آؤٹ",
   "account.signOutConfirm": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ VPN منقطع ہو جائے گا",
   "account.signOutConfirmKillSwitch": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ VPN منقطع ہو جائے گا۔ Kill Switch آن رہے گا، اس لیے دوبارہ سائن ان کرنے تک انٹرنیٹ نہیں ہوگا",

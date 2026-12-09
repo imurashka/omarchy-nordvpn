@@ -99,8 +99,10 @@
   "defaults.confirmKillSwitch": "Restabilești setările implicite NordVPN? VPN-ul se deconectează. Kill Switch rămâne pornit, deci nu ai internet până te conectezi din nou. Autentificarea ta rămâne cum este",
 
   "account.title": "Cont",
-  "account.subscription": "Plan: %1",
-  "account.unknown": "Abonament necunoscut",
+  "plan.title": "Plan",
+  "plan.manage": "Gestionează",
+  "plan.unknown": "Abonament necunoscut",
+  "account.unknown": "E-mail necunoscut",
   "account.signOut": "Deconectează-te",
   "account.signOutConfirm": "Te deconectezi de la NordVPN pe acest calculator? VPN-ul se deconectează",
   "account.signOutConfirmKillSwitch": "Te deconectezi de la NordVPN pe acest calculator? VPN-ul se deconectează. Kill Switch rămâne activat, așa că nu vei avea internet până te conectezi din nou",
