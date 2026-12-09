@@ -32,6 +32,7 @@
 #                    user stays signed in
 #   NO_IP, NO_COUNTRY 1: status leaves out that line
 #   PAUSE_LEFT       seconds of pause left (paused preset)
+#   EMAIL            the text after `Email address:`, or "" for no line
 #   SUBSCRIPTION     the text after `Subscription:`, or "" for no line
 #   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
 #   STATUS_HANG      1: `status` hangs
@@ -56,7 +57,7 @@ defaults() {
   STATUS=disconnected SERVER="" HOST="" IP="" COUNTRY="" CITY="" GROUP="" PAUSE_END=0 PAUSE_LEFT=""
   LAST_SERVER="" LAST_HOST="" LAST_COUNTRY="" LAST_CITY="" LAST_GROUP="" CONNECTED_AT=0
   PROTOCOL=nordlynx KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=disabled NOTIFY=disabled TRAY=disabled
-  LOGIN=yes PROBLEM="" SUBSCRIPTION="Active until Aug 14, 2027"
+  LOGIN=yes PROBLEM="" EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027"
   CONSENT=disabled LOGIN_BY=browser ATTEMPT="" EXCHANGE_TOKENS=""
   VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" LOGIN_FAIL="" LOGOUT_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS="" ACCOUNT_SECONDS=""
@@ -66,7 +67,7 @@ save() {
   local v
   {
     for v in STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT \
-      PROTOCOL KILLSWITCH AUTOCONNECT LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM SUBSCRIPTION \
+      PROTOCOL KILLSWITCH AUTOCONNECT LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION \
       CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS \
       CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS ACCOUNT_SECONDS; do
       printf '%s=%q\n' "$v" "${!v}"
@@ -466,7 +467,7 @@ case "$1" in
     [[ -n $ACCOUNT_SECONDS ]] && sleep "$ACCOUNT_SECONDS"
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
     echo "Account information"
-    echo "Email address: someone@example.com"
+    [[ -n $EMAIL ]] && echo "Email address: $EMAIL"
     echo "Account created: Jan 3, 2020"
     [[ -n $SUBSCRIPTION ]] && echo "Subscription: $SUBSCRIPTION"
     echo "Dedicated IP: Inactive"

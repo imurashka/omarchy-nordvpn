@@ -255,6 +255,22 @@ var cases = [
     t.clearCalls(); t.click(t.button("Manage"))
     t.check(C.called(t, "open https://my.nordaccount.com/plans/"), "no plans page: " + t.calls())
   } },
+  { id: "SET-53", state: "off", vars: ["EMAIL=a.very.long.name.for.an.account@subdomain.example.com"], title: "A long email gives Account two whole slots, on one line", run: function(t) {
+    open(t)
+    var list = t.panel.settingsFlick
+    show(t, at(t, "plan"))
+    var row = list.rowAt(at(t, "account"))
+    t.eq(row.height, 2 * t.panel.metrics.rowHeight + t.panel.metrics.row, "row height")
+    var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
+    t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "email does not fit")
+    t.click(t.button("Sign out"))
+    t.check(t.panel.confirmingSignOut, "no dialog")
+  } },
+  { id: "SET-54", state: "off", vars: ["EMAIL="], title: "No email line: Account has no line, Sign out stays", run: function(t) {
+    open(t); show(t, at(t, "plan"))
+    t.eq(t.panel.settingsFlick.rowAt(at(t, "account")).description, "", "line")
+    t.check(t.button("Sign out"), "no Sign out")
+  } },
 
   // Restore defaults
   { id: "SET-47", state: "off", title: "Restore defaults row: its line and Restore, which asks first", run: function(t) {
