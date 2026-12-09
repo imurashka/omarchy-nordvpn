@@ -1,0 +1,31 @@
+name: marketplace
+
+# The Marketplace's security baseline on every push to main and develop, so a
+# finding shows here before a release, not in the verification request. Its
+# scripts are pinned to one commit of omacom/omarchy-plugin-marketplace; move
+# the pin when the Marketplace changes its rules.
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: omacom/omarchy-plugin-marketplace
+          ref: 34f78edb26646f3a149a41ce6f1fae2d62b0dd7d
+          path: .marketplace
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Security baseline
+        run: node .github/ci/marketplace-scan.mjs .marketplace "$GITHUB_SHA"

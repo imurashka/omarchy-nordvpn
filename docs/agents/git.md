@@ -29,7 +29,7 @@ The session that opens a PR merges it, with no review asked: `gh pr merge <n> --
 A release takes two steps, only on the maintainer's word:
 
 1. A PR into `develop` raises `version` in `manifest.json` (`X.Y.Z`, semantic versioning) and commits a new `preview.png` (below).
-2. Once `test` and the integration cases are green on that commit of `develop`, `git fetch && git push origin origin/develop:main`. A push that is not a fast-forward is refused; then `main` has a commit `develop` lacks, and that is sorted out by hand, never with force.
+2. Once `test`, the integration cases and `marketplace` are green on that commit of `develop`, `git fetch && git push origin origin/develop:main`. A push that is not a fast-forward is refused; then `main` has a commit `develop` lacks, and that is sorted out by hand, never with force.
 
 When the new version lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.
 
@@ -41,4 +41,4 @@ The plugin is listed on https://plugins.omarchy.org (repo `omacom/omarchy-plugin
 
 The Marketplace image is `preview.png` at the repo root, as the listed commit has it. A release PR runs `.github/ci/make-preview.sh` and commits the new `preview.png`, so the numbers on it grow with each release. The image shows NordVPN's own logo; the maintainer chose that on purpose, since the plugin is made for NordVPN.
 
-The Marketplace's checks read the whole repo. Its static QML check reads every `.qml` file: use `Commons.Color`, never a bare `Color`. Its security scan reads everything outside `.github/`, `docs/` and `tests/`, the README included: an installer, a package manager, `sudo` or `systemctl` there makes the listing need a review, and so does a `git fetch` followed by `node` (finding `remote-git-execution-unpinned` on 1.1.0). A development script that fetches anything lives in `.github/ci/`.
+The Marketplace's checks read the whole repo. Its static QML check reads every `.qml` file: use `Commons.Color`, never a bare `Color`. Its security scan reads everything outside `.github/`, `docs/` and `tests/`, the README included: an installer, a package manager, `sudo` or `systemctl` there makes the listing need a review, and so does a `git fetch` followed by `node` (finding `remote-git-execution-unpinned` on 1.1.0). A development script that fetches anything lives in `.github/ci/`. `.github/workflows/marketplace.yml` runs the Marketplace's own security baseline (its scripts, pinned to one commit) on every push to `develop` and `main`; a release goes to `main` only with it green.
