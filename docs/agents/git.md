@@ -2,9 +2,11 @@
 
 How work leaves a session: the commit, the branch, the PR and the merge.
 
-## `develop` and the locked `main`
+## `develop` and `main`
 
-`main` is locked (branch protection `lock_branch`, admins included): no PR merges into it and nobody pushes to it. Every PR targets `develop` (`gh pr create --base develop`), which has the rules `main` had: changes only through a PR, the check `test` green, admins included. A push to `develop` runs the integration cases too. The maintainer decides when `develop` goes to `main` and unlocks `main` for it. Where this doc says `main` below, read `develop` until then; releases and the Marketplace stay on `main`.
+Every PR targets `develop` (`gh pr create --base develop`): changes only through a PR, the check `test` green, admins included. A push to `develop` runs `test` and the integration cases too.
+
+`main` is what users install, and it only catches up with `develop` by a fast-forward push at a release (the maintainer, 2026-12-09). The ruleset `main: fast-forward from develop` lets only a repository admin update `main` and blocks force pushes and deletion, so every update is a fast-forward. No PR merges into `main`: GitHub's merge button never fast-forwards. A rule cannot say where a commit comes from, so `.github/workflows/main-guard.yml` fails a push to `main` whose commit is not on `develop`.
 
 ## Commits
 
@@ -12,7 +14,7 @@ How work leaves a session: the commit, the branch, the PR and the merge.
 
 ## Branches
 
-`<type>/<short-slug>`, the type being the one the commit lands under. Branch off an up-to-date `main` in the main checkout. Once the PR is merged, go back with `git switch main && git pull --ff-only && git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). When the main checkout holds changes that are not this session's, or another branch is checked out, make a worktree instead: `git worktree add -b <branch> .claude/worktrees/<slug> origin/main`, and remove it with `git worktree remove` once the PR is merged.
+`<type>/<short-slug>`, the type being the one the commit lands under. Branch off an up-to-date `develop` in the main checkout. Once the PR is merged, go back with `git switch develop && git pull --ff-only && git branch -D <branch>` (`-D`, because git does not see a squash-merged branch as merged). When the main checkout holds changes that are not this session's, or another branch is checked out, make a worktree instead: `git worktree add -b <branch> .claude/worktrees/<slug> origin/develop`, and remove it with `git worktree remove` once the PR is merged.
 
 ## Pull requests
 
@@ -20,11 +22,16 @@ The PR title is the commit subject; the body follows the `/pr` skill's template.
 
 ## Merging
 
-The session that opens a PR merges it, with no review asked: `gh pr merge <n> --squash --match-head-commit <sha>` once the check `test` is green, `<sha>` being the full 40-character id of the PR's last commit, so a push that lands later is not merged unseen. Wait for CI with `gh pr checks <n> --watch --interval 20`. `main` takes a merge only with `test` green, admins included, so `--admin` is never used. GitHub deletes the merged branch on its side. An open PR at the end of a session is unfinished work. The ticket of the PR is closed in the same session, with a comment that links the PR; a PR body does not use `Closes #<n>`.
+The session that opens a PR merges it, with no review asked: `gh pr merge <n> --squash --match-head-commit <sha>` once the check `test` is green, `<sha>` being the full 40-character id of the PR's last commit, so a push that lands later is not merged unseen. Wait for CI with `gh pr checks <n> --watch --interval 20`. `develop` takes a merge only with `test` green, admins included, so `--admin` is never used. GitHub deletes the merged branch on its side. An open PR at the end of a session is unfinished work. The ticket of the PR is closed in the same session, with a comment that links the PR; a PR body does not use `Closes #<n>`.
 
 ## Releases
 
-A release is a PR that raises `version` in `manifest.json` (`X.Y.Z`, semantic versioning). When it lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.
+A release takes two steps, only on the maintainer's word:
+
+1. A PR into `develop` raises `version` in `manifest.json` (`X.Y.Z`, semantic versioning) and commits a new `preview.png` (below).
+2. Once `test` and the integration cases are green on that commit of `develop`, `git fetch && git push origin origin/develop:main`. A push that is not a fast-forward is refused; then `main` has a commit `develop` lacks, and that is sorted out by hand, never with force.
+
+When the new version lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.
 
 A release is what tells users: within six hours their panel finds it on GitHub and shows the Update button, the dot on the shield and one notification ([docs/features.md](../features.md#updates)). Omarchy itself never updates a plugin. `omarchy plugin add` and `omarchy plugin update` take the HEAD of `main`, so an update brings every merge up to then, and a new install gets `main` as it is. A release also marks the commit the Marketplace lists.
 
