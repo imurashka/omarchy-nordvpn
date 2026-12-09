@@ -38,6 +38,10 @@ Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. A 
 
 The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the country and city list once a day, the current server's load while the panel is open, and every six hours the number of its own latest release. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`. [How it works](docs/how-it-works.md)
 
+## Known issues
+
+**Auto-connect to the fastest server picks a far server at boot.** Omarchy does not wait for the network at boot, so the NordVPN client starts before it can reach NordVPN's servers. It then picks a server from its cache without knowing where you are: Australia one day, Norway the next. This is a bug in Omarchy, tracked in [omacom/omarchy#22581](https://github.com/omacom/omarchy/issues/22581).
+
 ## Contributing
 
 Bugs and ideas go to [Issues](https://github.com/imurashka/omarchy-nordvpn/issues). A pull request goes to `main` from its own branch and passes `node tools/check.mjs` and `node --test tests/`. [How it works](docs/how-it-works.md) says which file holds what, and the [test guide](tests/README.md) says how a change is checked.
