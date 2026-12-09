@@ -1,8 +1,8 @@
 .pragma library
 .import "common.js" as C
 
-// The Settings tab: eight switches, the protocol, Restore defaults and the
-// account, in that order. A switch runs `nordvpn set <name> on|off` and shows what
+// The Settings tab: eight switches, the protocol, Restore defaults, the
+// account and its plan, in that order. A switch runs `nordvpn set <name> on|off` and shows what
 // `nordvpn settings` reads back, not what was clicked.
 
 function open(t) { C.setView(t, "settings") }
@@ -14,10 +14,10 @@ function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.descripti
 var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
 
 var cases = [
-  { id: "SET-01", state: "off", title: "The switches in order, then Protocol, Default settings and Account, each as the client has it", run: function(t) {
+  { id: "SET-01", state: "off", title: "The switches in order, then Protocol, Default settings, Account and Plan, each as the client has it", run: function(t) {
     open(t)
     var order = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
-    t.eq(order, LABELS.concat(["Protocol", "Default settings", "Account"]), "order")
+    t.eq(order, LABELS.concat(["Protocol", "Default settings", "Account", "Plan"]), "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, false, false, false, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
@@ -197,23 +197,25 @@ var cases = [
   } },
 
   // Account
-  { id: "SET-40", state: "off", title: "Account row: the subscription, Sign out, no email", run: function(t) {
-    open(t); show(t, at(t, "account"))
-    t.check(t.shows("Plan: Active until Aug 14, 2027") && t.button("Sign out"), "account row")
-    t.check(!t.texts().some(function(s) { return s.indexOf("@") !== -1 }), "an email shows")
+  { id: "SET-40", state: "off", title: "Account row: the email and Sign out; Plan row: the subscription and Manage", run: function(t) {
+    open(t); show(t, at(t, "plan"))
+    var list = t.panel.settingsFlick
+    t.eq([list.rowAt(at(t, "account")).description, list.rowAt(at(t, "plan")).description], ["someone@example.com", "Active until Aug 14, 2027"], "lines")
+    t.check(t.button("Sign out") && t.button("Manage"), "buttons")
+    t.check(JSON.stringify(t.settings).indexOf("@") === -1, "the email was saved")
   } },
   { id: "SET-41", state: "off", vars: ["SUBSCRIPTION="], title: "No subscription line", run: function(t) {
     open(t); t.check(t.shows("Subscription unknown"), "text")
   } },
   { id: "SET-42", state: "off", vars: ["SUBSCRIPTION=Inactive"], title: "An expired subscription", run: function(t) {
-    open(t); show(t, at(t, "account")); t.check(t.shows("Plan: Inactive"), "text " + t.vpn.subscription)
+    open(t); show(t, at(t, "plan")); t.check(t.shows("Inactive"), "text " + t.vpn.subscription)
   } },
   { id: "SET-43", state: "off", title: "Sign out asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "account")); t.click(t.button("Sign out"))
     t.check(t.panel.confirmingSignOut && C.notCalled(t, "nordvpn logout"), "no dialog, or it ran")
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
-    open(t); t.check(t.shows("Plan: Active %1 until %2"), "text " + t.vpn.subscription)
+    open(t); t.check(t.shows("Active %1 until %2"), "text " + t.vpn.subscription)
   } },
   { id: "SET-45", state: "off", title: "Settings uses the same slots and text inset as Locations", run: function(t) {
     C.setView(t, "locations")
@@ -231,7 +233,7 @@ var cases = [
     var firstTitle = t.find(function(i) { return i.objectName === "rowTitle" && i.text === "Kill Switch" && i.visible })
     t.eq(firstTitle.mapToItem(null, 0, 0).x, titleX, "title inset")
     show(t, t.panel.settingIds.length - 1)
-    for (var index = at(t, "protocol"); index <= at(t, "account"); index++) {
+    for (var index = at(t, "protocol"); index <= at(t, "plan"); index++) {
       var row = list.rowAt(index)
       var y = row.mapToItem(list, 0, 0).y
       t.check(y >= -0.01 && y + row.height <= list.height + 0.01, row.title + " is cut")
@@ -240,18 +242,18 @@ var cases = [
       t.check(i.lineCount === 1 && i.contentWidth <= i.width + 0.01, "description does not fit: " + i.text)
     })
   } },
-  { id: "SET-46", state: "off", vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon"], title: "A long subscription gives Account two whole slots", run: function(t) {
+  { id: "SET-46", state: "off", vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon"], title: "A long subscription gives Plan two whole slots", run: function(t) {
     open(t)
     var list = t.panel.settingsFlick
     show(t, t.panel.settingIds.length - 1)
-    var row = list.rowAt(t.panel.settingIds.indexOf("account"))
+    var row = list.rowAt(at(t, "plan"))
     t.eq(row.height, 2 * t.panel.metrics.rowHeight + t.panel.metrics.row, "row height")
     var y = row.mapToItem(list, 0, 0).y
     t.check(y >= -0.01 && y + row.height <= list.height + 0.01, "row is cut")
     var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "subscription does not fit")
-    t.click(t.button("Sign out"))
-    t.check(t.panel.confirmingSignOut, "no dialog")
+    t.clearCalls(); t.click(t.button("Manage"))
+    t.check(C.called(t, "open https://my.nordaccount.com/plans/"), "no plans page: " + t.calls())
   } },
 
   // Restore defaults

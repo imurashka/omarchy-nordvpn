@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "I-restore ang mga default na setting ng NordVPN? Madidiskonekta ang VPN. Mananatiling naka-on ang Kill Switch, kaya walang internet hanggang kumonekta ka ulit. Mananatili ang pag-sign in mo",
 
   "account.title": "Account",
-  "account.subscription": "Plano: %1",
-  "account.unknown": "Hindi alam ang subscription",
+  "plan.title": "Plano",
+  "plan.manage": "Pamahalaan",
+  "plan.unknown": "Hindi alam ang subscription",
   "account.signOut": "Mag-sign out",
   "account.signOutConfirm": "Mag-sign out sa NordVPN sa computer na ito? Madidiskonekta ang VPN",
   "account.signOutConfirmKillSwitch": "Mag-sign out sa NordVPN sa computer na ito? Madidiskonekta ang VPN. Mananatiling naka-on ang Kill Switch, kaya walang internet hanggang mag-sign in ka ulit",

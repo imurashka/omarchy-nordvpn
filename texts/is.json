@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Endurheimta sjálfgefnar stillingar NordVPN? VPN aftengist. Kill Switch helst á, svo ekkert internet er fyrr en þú tengist aftur. Innskráningin þín helst óbreytt",
 
   "account.title": "Reikningur",
-  "account.subscription": "Pakki: %1",
-  "account.unknown": "Áskrift óþekkt",
+  "plan.title": "Pakki",
+  "plan.manage": "Stjórna",
+  "plan.unknown": "Áskrift óþekkt",
   "account.signOut": "Skrá út",
   "account.signOutConfirm": "Skrá út af NordVPN á þessari tölvu? VPN-tengingin rofnar",
   "account.signOutConfirmKillSwitch": "Skrá út af NordVPN á þessari tölvu? VPN-tengingin rofnar. Kill Switch er áfram virkur, svo ekkert net er fyrr en þú skráir þig inn aftur",

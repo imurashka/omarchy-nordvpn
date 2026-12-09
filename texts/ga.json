@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Athchóirigh socruithe réamhshocraithe NordVPN? Dícheanglófar an VPN. Fanann Kill Switch ar siúl, mar sin ní bheidh idirlíon ann go gceanglóidh tú arís. Fanann do shíniú isteach mar atá",
 
   "account.title": "Cuntas",
-  "account.subscription": "Plean: %1",
-  "account.unknown": "Síntiús anaithnid",
+  "plan.title": "Plean",
+  "plan.manage": "Bainistigh",
+  "plan.unknown": "Síntiús anaithnid",
   "account.signOut": "Sínigh amach",
   "account.signOutConfirm": "Sínigh amach as NordVPN ar an ríomhaire seo? Dícheanglófar an VPN",
   "account.signOutConfirmKillSwitch": "Sínigh amach as NordVPN ar an ríomhaire seo? Dícheanglófar an VPN. Fanfaidh Kill Switch ar siúl, mar sin ní bheidh idirlíon ann go dtí go síneoidh tú isteach arís",

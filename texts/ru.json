@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Вернуть настройки NordVPN по умолчанию? VPN отключится. Kill Switch останется включённым, и интернета не будет, пока ты снова не подключишься. Вход в аккаунт не меняется",
 
   "account.title": "Аккаунт",
-  "account.subscription": "Тариф: %1",
-  "account.unknown": "Подписка неизвестна",
+  "plan.title": "Тариф",
+  "plan.manage": "Управлять",
+  "plan.unknown": "Подписка неизвестна",
   "account.signOut": "Выйти",
   "account.signOutConfirm": "Выйти из NordVPN на этом компьютере? VPN отключится",
   "account.signOutConfirmKillSwitch": "Выйти из NordVPN на этом компьютере? VPN отключится. Kill Switch останется включённым, и интернета не будет до следующего входа",

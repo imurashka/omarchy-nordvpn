@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Przywrócić domyślne ustawienia NordVPN? VPN się rozłączy. Kill Switch zostaje włączony, więc do ponownego połączenia nie będzie internetu. Logowanie zostaje bez zmian",
 
   "account.title": "Konto",
-  "account.subscription": "Plan: %1",
-  "account.unknown": "Subskrypcja nieznana",
+  "plan.title": "Plan",
+  "plan.manage": "Zarządzaj",
+  "plan.unknown": "Subskrypcja nieznana",
   "account.signOut": "Wyloguj się",
   "account.signOutConfirm": "Wylogować się z NordVPN na tym komputerze? VPN się rozłączy",
   "account.signOutConfirmKillSwitch": "Wylogować się z NordVPN na tym komputerze? VPN się rozłączy. Kill Switch zostaje włączony, więc nie będzie internetu, dopóki znów się nie zalogujesz",

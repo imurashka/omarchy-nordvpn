@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "استعادة إعدادات NordVPN الافتراضية؟ سينقطع VPN. يبقى Kill Switch مفعّلًا، فلن يكون هناك إنترنت حتى تتصل مجددًا. يبقى تسجيل دخولك كما هو",
 
   "account.title": "الحساب",
-  "account.subscription": "الخطة: %1",
-  "account.unknown": "الاشتراك غير معروف",
+  "plan.title": "الخطة",
+  "plan.manage": "إدارة",
+  "plan.unknown": "الاشتراك غير معروف",
   "account.signOut": "تسجيل الخروج",
   "account.signOutConfirm": "تسجيل الخروج من NordVPN على هذا الحاسوب؟ ينقطع اتصال VPN",
   "account.signOutConfirmKillSwitch": "تسجيل الخروج من NordVPN على هذا الحاسوب؟ ينقطع اتصال VPN. يبقى Kill Switch قيد التشغيل، فلا يوجد إنترنت حتى تسجّل الدخول مجددًا",

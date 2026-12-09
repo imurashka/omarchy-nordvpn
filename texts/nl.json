@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "NordVPN's standaardinstellingen herstellen? De VPN wordt verbroken. Kill Switch blijft aan, dus er is geen internet tot je weer verbindt. Je aanmelding blijft zoals ze is",
 
   "account.title": "Account",
-  "account.subscription": "Pakket: %1",
-  "account.unknown": "Abonnement onbekend",
+  "plan.title": "Pakket",
+  "plan.manage": "Beheren",
+  "plan.unknown": "Abonnement onbekend",
   "account.signOut": "Afmelden",
   "account.signOutConfirm": "Afmelden bij NordVPN op deze computer? De VPN wordt verbroken",
   "account.signOutConfirmKillSwitch": "Afmelden bij NordVPN op deze computer? De VPN wordt verbroken. Kill Switch blijft aan, dus er is geen internet tot je je opnieuw aanmeldt",

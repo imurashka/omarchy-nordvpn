@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "NordVPN की डिफ़ॉल्ट सेटिंग्स बहाल करें? VPN डिस्कनेक्ट होगा। Kill Switch चालू रहेगा, इसलिए दोबारा कनेक्ट करने तक इंटरनेट नहीं रहेगा। आपका साइन-इन जैसा है वैसा रहेगा",
 
   "account.title": "खाता",
-  "account.subscription": "प्लान: %1",
-  "account.unknown": "सदस्यता अज्ञात",
+  "plan.title": "प्लान",
+  "plan.manage": "प्रबंधित करें",
+  "plan.unknown": "सदस्यता अज्ञात",
   "account.signOut": "साइन आउट करें",
   "account.signOutConfirm": "इस कंप्यूटर पर NordVPN से साइन आउट करें? VPN डिस्कनेक्ट हो जाएगा",
   "account.signOutConfirmKillSwitch": "इस कंप्यूटर पर NordVPN से साइन आउट करें? VPN डिस्कनेक्ट हो जाएगा। Kill Switch चालू रहेगा, इसलिए दोबारा साइन इन करने तक इंटरनेट नहीं रहेगा",

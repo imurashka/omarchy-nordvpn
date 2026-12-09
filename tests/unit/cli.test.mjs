@@ -115,13 +115,13 @@ Auto-connect group: Standard_VPN_Servers
 })
 
 test("account: signed out, unknown, and signed in without a subscription line", () => {
-  assert.deepEqual(Cli.parseAccount("You're not logged in.\n", 1), { loggedIn: false, subscription: "" })
-  assert.deepEqual(Cli.parseAccount("We couldn't reach System Daemon.\n", 1), { loggedIn: null, subscription: "" })
-  assert.deepEqual(Cli.parseAccount("", 0), { loggedIn: null, subscription: "" })
+  assert.deepEqual(Cli.parseAccount("You're not logged in.\n", 1), { loggedIn: false, email: "", subscription: "" })
+  assert.deepEqual(Cli.parseAccount("We couldn't reach System Daemon.\n", 1), { loggedIn: null, email: "", subscription: "" })
+  assert.deepEqual(Cli.parseAccount("", 0), { loggedIn: null, email: "", subscription: "" })
   assert.deepEqual(Cli.parseAccount("Account information\nEmail address: someone@example.com\n", 0),
-    { loggedIn: true, subscription: "" })
+    { loggedIn: true, email: "someone@example.com", subscription: "" })
   assert.deepEqual(Cli.parseAccount("Account information\nVPN Service: Active\n", 0),
-    { loggedIn: true, subscription: "Active" })
+    { loggedIn: true, email: "", subscription: "Active" })
 })
 
 test("parses lists of countries, cities and groups", () => {
@@ -235,8 +235,8 @@ Auto-connect group: ${markup}
 `)
   assert.deepEqual([settings.autoConnectCountry, settings.autoConnectCity, settings.autoConnectGroup],
     [markup, markup, markup])
-  assert.deepEqual(Cli.parseAccount(`Account information\nSubscription: ${markup}\n`, 0),
-    { loggedIn: true, subscription: markup })
+  assert.deepEqual(Cli.parseAccount(`Account information\nEmail address: ${markup}\nSubscription: ${markup}\n`, 0),
+    { loggedIn: true, email: markup, subscription: markup })
   assert.equal(Cli.firstLine(`\n\u001b[31m${markup}\u001b[0m\n`), markup)
   assert.equal(Cli.actionResult(["connect"], 1, `${markup}\n`, "").error, markup)
 })

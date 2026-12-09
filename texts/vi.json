@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Khôi phục cài đặt mặc định của NordVPN? VPN sẽ ngắt kết nối. Kill Switch vẫn bật, nên sẽ không có internet cho đến khi bạn kết nối lại. Việc đăng nhập giữ nguyên",
 
   "account.title": "Tài khoản",
-  "account.subscription": "Gói: %1",
-  "account.unknown": "Không rõ gói đăng ký",
+  "plan.title": "Gói",
+  "plan.manage": "Quản lý",
+  "plan.unknown": "Không rõ gói đăng ký",
   "account.signOut": "Đăng xuất",
   "account.signOutConfirm": "Đăng xuất NordVPN trên máy tính này? VPN sẽ ngắt kết nối",
   "account.signOutConfirmKillSwitch": "Đăng xuất NordVPN trên máy tính này? VPN sẽ ngắt kết nối. Kill Switch vẫn bật nên sẽ không có internet cho đến khi bạn đăng nhập lại",

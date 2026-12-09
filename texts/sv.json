@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Återställa NordVPN:s standardinställningar? VPN:et kopplas från. Kill Switch förblir på, så det finns inget internet förrän du ansluter igen. Din inloggning förblir som den är",
 
   "account.title": "Konto",
-  "account.subscription": "Paket: %1",
-  "account.unknown": "Prenumeration okänd",
+  "plan.title": "Paket",
+  "plan.manage": "Hantera",
+  "plan.unknown": "Prenumeration okänd",
   "account.signOut": "Logga ut",
   "account.signOutConfirm": "Logga ut från NordVPN på den här datorn? VPN:en kopplas från",
   "account.signOutConfirmKillSwitch": "Logga ut från NordVPN på den här datorn? VPN:en kopplas från. Kill Switch förblir på, så det finns inget internet förrän du loggar in igen",

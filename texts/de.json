@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "NordVPN auf die Standardeinstellungen zurücksetzen? Das VPN wird getrennt. Kill Switch bleibt an, also gibt es bis zur nächsten Verbindung kein Internet. Deine Anmeldung bleibt, wie sie ist",
 
   "account.title": "Konto",
-  "account.subscription": "Tarif: %1",
-  "account.unknown": "Abo unbekannt",
+  "plan.title": "Tarif",
+  "plan.manage": "Verwalten",
+  "plan.unknown": "Abo unbekannt",
   "account.signOut": "Abmelden",
   "account.signOutConfirm": "Auf diesem Computer von NordVPN abmelden? Das VPN wird getrennt",
   "account.signOutConfirmKillSwitch": "Auf diesem Computer von NordVPN abmelden? Das VPN wird getrennt. Kill Switch bleibt an, also gibt es bis zur nächsten Anmeldung kein Internet",

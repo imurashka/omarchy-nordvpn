@@ -24,6 +24,8 @@ Item {
   property var vpnSettings: Cli.parseSettings("")
   // true, false, or null while unknown (daemon down, no network).
   property var loggedIn: null
+  // In memory only: never saved.
+  property string email: ""
   property string subscription: ""
   property var groups: []
   property var catalog: []
@@ -66,6 +68,8 @@ Item {
   readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
   // Where Nord Account makes access tokens, linked from the sign-in.
   readonly property string tokensUrl: "https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
+  // Nord Account's plans, linked from the plan row in Settings.
+  readonly property string plansUrl: "https://my.nordaccount.com/plans/"
 
   // The plugin's own updates: the latest GitHub release against manifest.json.
   readonly property string supportUrl: "https://buymeacoffee.com/imurashka"
@@ -636,6 +640,7 @@ Item {
     onExited: function(exitCode) {
       var parsed = Cli.parseAccount(root._accountOut, exitCode)
       root.loggedIn = parsed.loggedIn
+      root.email = parsed.email
       root.subscription = parsed.subscription
       // Only a sign-in ends the wait: a daemon that blips answers null, then
       // "not logged in", while the browser is still out.

@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Obnoviti privzete nastavitve NordVPN? VPN se prekine. Kill Switch ostane vklopljen, zato do ponovne povezave ni interneta. Tvoja prijava ostane, kot je",
 
   "account.title": "Račun",
-  "account.subscription": "Paket: %1",
-  "account.unknown": "Naročnina neznana",
+  "plan.title": "Paket",
+  "plan.manage": "Upravljaj",
+  "plan.unknown": "Naročnina neznana",
   "account.signOut": "Odjava",
   "account.signOutConfirm": "Odjaviti se iz NordVPN na tem računalniku? VPN se prekine",
   "account.signOutConfirmKillSwitch": "Odjaviti se iz NordVPN na tem računalniku? VPN se prekine. Kill Switch ostane vklopljen, zato do ponovne prijave ne bo interneta",

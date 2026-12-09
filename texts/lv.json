@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Atjaunot NordVPN noklusējuma iestatījumus? VPN atvienosies. Kill Switch paliek ieslēgts, tāpēc interneta nebūs, līdz atkal pievienosies. Tava pieteikšanās paliek kā ir",
 
   "account.title": "Konts",
-  "account.subscription": "Plāns: %1",
-  "account.unknown": "Abonements nav zināms",
+  "plan.title": "Plāns",
+  "plan.manage": "Pārvaldīt",
+  "plan.unknown": "Abonements nav zināms",
   "account.signOut": "Izrakstīties",
   "account.signOutConfirm": "Izrakstīties no NordVPN šajā datorā? VPN savienojums tiek pārtraukts",
   "account.signOutConfirmKillSwitch": "Izrakstīties no NordVPN šajā datorā? VPN savienojums tiek pārtraukts. Kill Switch paliek ieslēgts, tāpēc interneta nebūs, līdz atkal pierakstīsies",

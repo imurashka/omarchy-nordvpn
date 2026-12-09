@@ -99,8 +99,9 @@
   "defaults.confirmKillSwitch": "Вратити подразумевана подешавања NordVPN-а? VPN се прекида. Kill Switch остаје укључен, па нема интернета док се поново не повежеш. Твоја пријава остаје каква јесте",
 
   "account.title": "Налог",
-  "account.subscription": "Пакет: %1",
-  "account.unknown": "Претплата непозната",
+  "plan.title": "Пакет",
+  "plan.manage": "Управљај",
+  "plan.unknown": "Претплата непозната",
   "account.signOut": "Одјави се",
   "account.signOutConfirm": "Одјавити се са NordVPN-а на овом рачунару? VPN се прекида",
   "account.signOutConfirmKillSwitch": "Одјавити се са NordVPN-а на овом рачунару? VPN се прекида. Kill Switch остаје укључен, па нема интернета док се поново не пријавите",

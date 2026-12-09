@@ -108,7 +108,7 @@ Panel {
   readonly property bool searchMissed: searching && rows.length === 0
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
   readonly property var toggleIds: Object.keys(Cli.OPTIONS)
-  readonly property var settingIds: toggleIds.concat(["protocol", "defaults", "account"])
+  readonly property var settingIds: toggleIds.concat(["protocol", "defaults", "account", "plan"])
   readonly property var protocols: Labels.protocols(tr)
   readonly property string protocolName: Labels.protocolName(vpn.vpnSettings.protocol)
   readonly property var pauseOptions: Labels.pauseOptions(tr)
@@ -214,6 +214,7 @@ Panel {
   function activateSetting(id) {
     if (id === "protocol") vpn.setProtocol(protocols[protocolIndex].value)
     else if (id === "account") confirmingSignOut = true
+    else if (id === "plan") openPlans()
     else if (id === "defaults") confirmingDefaults = true
     else if (id === "autoconnect") {
       var on = !vpn.vpnSettings.autoConnect
@@ -350,6 +351,12 @@ Panel {
   // Nord Account's token page needs the browser, as the sign-in page does.
   function openTokens() {
     vpn.openPage(vpn.tokensUrl)
+    close()
+  }
+
+  // Nord Account's plans need the browser too.
+  function openPlans() {
+    vpn.openPage(vpn.plansUrl)
     close()
   }
 

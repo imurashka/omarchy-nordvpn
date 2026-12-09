@@ -407,11 +407,11 @@ var cases = [
     t.fake("init off 'SUBSCRIPTION=<b>x</b>'")
     t.rebuild()
     C.setView(t, "settings")
-    var index = t.panel.settingIds.indexOf("account")
+    var index = t.panel.settingIds.indexOf("plan")
     t.panel.scrollSettingIntoView(index)
     t.wait(150)
-    var account = t.panel.settingsFlick.rowAt(index)
-    t.check(account, "no account row")
-    if (account) plainText(t, "Plan: <b>x</b>", "plan", account)
+    var plan = t.panel.settingsFlick.rowAt(index)
+    t.check(plan, "no plan row")
+    if (plan) plainText(t, "<b>x</b>", "plan", plan)
   } },
 ]
