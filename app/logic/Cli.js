@@ -335,23 +335,54 @@ function httpsHost(url) {
   return m ? m[1] : ""
 }
 
-// The first line of NordVPN's analytics consent question, or its prompt, in
-// the words of 6.2 or of 6.1.1. Every `login` form asks it first while the
-// consent is undefined.
-function isConsentLine(line) {
-  return /choose whether to help improve NordVPN|Your choice: \[y\/n\]|We value your privacy|Do you allow us to collect/i.test(stripAnsi(line))
+// NordVPN's analytics consent question: its first line or its prompt, in the
+// words of 6.2 or of 6.1.1. Every `login` form asks it first while the consent
+// is undefined.
+function asksConsent(out) {
+  return /choose whether to help improve NordVPN|Your choice: \[y\/n\]|We value your privacy|Do you allow us to collect/i.test(stripAnsi(out))
 }
 
-// The paste field's access token, checked before anything runs: the
-// `nordvpn` arguments, or the key of what is wrong. The token is an
-// argument of its own, so a leading - is never a flag.
-//   32-256 letters and digits   { args: ["login", "--token", <token>] }
+// The paste field's access token, checked before anything runs:
+//   32-256 letters and digits   { token }
 //   anything else               { error: "signin.notSecret" }
-function signinArgs(text) {
+// So nothing but a token reaches the terminal of the login, where a line break
+// or a Ctrl key would mean something.
+function accessToken(text) {
   var s = String(text || "").trim()
   // The tokens of today are 64 hex characters; a longer or shorter token of letters and digits passes too.
-  if (/^[A-Za-z0-9]{32,256}$/.test(s)) return { args: ["login", "--token", s] }
+  if (/^[A-Za-z0-9]{32,256}$/.test(s)) return { token: s }
   return { error: "signin.notSecret" }
+}
+
+// The login with an access token. With no token in its arguments NordVPN asks
+// for it at a hidden prompt, which it does only in a terminal: script(1) of
+// util-linux gives it one, whose echo is off from the start (-E never), keeps
+// no record (/dev/null) and ends with the client's exit code (-e). It runs the
+// command with $SHELL -c, so LOGIN_ENV names a plain shell. The spinner of the
+// client would stand between its texts. The prompt does not end when its input
+// does, so setpriv ends the login with the shell of the panel.
+var TOKEN_LOGIN = ["setpriv", "--pdeathsig", "KILL", "script", "-qe", "-E", "never", "-c", "nordvpn login --token", "/dev/null"]
+var LOGIN_ENV = { SHELL: "/bin/sh", DISABLE_TUI_LOADER: "1" }
+
+// What the client prints only in a terminal and is no answer: its prompt, and
+// that there is a newer NordVPN.
+var TERMINAL_ASIDES = /^.*Enter access token:[ \r]*$|^NordVPN \S+ is available\.\r?$|^See what.s changed: .*$/gm
+
+// The client waits for the token: its prompt is the last thing it printed.
+function asksToken(out) {
+  return /Enter access token: *$/.test(stripAnsi(out))
+}
+
+// What a running login needs, after each piece of what it prints; `waiting`:
+// there is a pasted token that it has not got yet.
+//   "consent"   it asks the consent question: stop it, never answer
+//   "flood"     it prints without end: stop it
+//   "token"     it asks for the token: write it, once
+//   ""          nothing
+function loginStep(out, waiting) {
+  if (asksConsent(out)) return "consent"
+  if (out.length > 20000) return "flood"
+  return waiting && asksToken(out) ? "token" : ""
 }
 
 // What a finished `nordvpn login` or `login --token` means for the panel:
@@ -362,7 +393,7 @@ function signinArgs(text) {
 // `secret` is the pasted token, "" for `login`.
 function signinResult(exitCode, out, consentAsked, secret) {
   if (consentAsked) return { consent: true }
-  var s = stripAnsi(out)
+  var s = stripAnsi(out).replace(TERMINAL_ASIDES, "")
   if (/already logged in/i.test(s)) return { signedIn: true }
   if (secret) {
     if (exitCode === 0) return { signedIn: true }
@@ -371,8 +402,8 @@ function signinResult(exitCode, out, consentAsked, secret) {
     var url = exitCode === 0 ? loginUrl(s) : ""
     if (url !== "") return { url: url }
   }
-  // The client writes a typographic apostrophe here.
-  if (/you[’']re offline/i.test(s)) return { error: "signin.offline" }
+  // The client writes a typographic apostrophe here, and a read can end in it.
+  if (/you.{1,3}re offline/i.test(s)) return { error: "signin.offline" }
   var line = firstLine(s)
   // The client never repeats what was pasted; if one did, it must not show.
   if (secret && line.indexOf(secret) !== -1) line = ""

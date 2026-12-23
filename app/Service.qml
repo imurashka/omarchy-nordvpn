@@ -356,20 +356,20 @@ Item {
   // Never while the consent is not given (or not known yet): every `login`
   // asks it first.
   function signInBrowser() {
-    _startSignin(["login"])
+    _startSignin(["nordvpn", "login"], "")
   }
 
-  // A pasted access token, checked before anything runs
-  // (Cli.signinArgs). It reaches the client only as an argument: without a
-  // terminal the client takes no token on stdin (docs/nordvpn-cli.md). It is
-  // kept nowhere else, and never shown or logged.
+  // A pasted access token, checked before anything runs (Cli.accessToken). It
+  // goes into NordVPN's hidden prompt (_signinRead) and nowhere else: every
+  // user of the computer can read the arguments of a process. It is kept until
+  // the login ends, and never shown or logged.
   function signInWith(text) {
-    var r = Cli.signinArgs(text)
+    var r = Cli.accessToken(text)
     if (r.error) lastError = r.error
-    else _startSignin(r.args)
+    else _startSignin(Cli.TOKEN_LOGIN, r.token)
   }
 
-  function _startSignin(args) {
+  function _startSignin(command, token) {
     if (signinProcess.running || vpnSettings.consent === "undefined") return
     // The consent is not known until `settings` answers: ask it again, and
     // say so, rather than drop the press (or a pasted secret) silently.
@@ -381,23 +381,32 @@ Item {
     lastError = ""
     tokenNote = false
     _signinOut = ""
-    _signinLines = 0
     _consentAsked = false
     _signinTimedOut = false
-    signinProcess.command = ["nordvpn"].concat(args)
+    signinProcess.token = token
+    signinProcess.waiting = token !== ""
+    signinProcess.command = command
     signinProcess.running = true
     signinWatchdog.restart()
   }
 
-  function _signinLine(line) {
-    _signinLines += 1
-    _signinOut += line + "\n"
-    // The consent question was asked after all (it changed behind the
-    // panel's back): stop at its first line, never answer it. And a client
-    // that words it otherwise must not fill the shell's memory.
-    if (Cli.isConsentLine(line)) _consentAsked = true
-    if ((_consentAsked || _signinLines > 100) && signinProcess.running) signinProcess.running = false
+  // What the login printed next: a part of a line too, as a prompt ends with
+  // no line break.
+  function _signinRead(text) {
+    _signinOut += text
+    var step = Cli.loginStep(_signinOut, signinProcess.waiting)
+    // The consent changed behind the panel's back: finishSignin shows its step.
+    if (step === "consent") _consentAsked = true
+    if (step === "consent" || step === "flood") _stopSignin()
+    else if (step === "token") {
+      signinProcess.waiting = false
+      signinProcess.write(signinProcess.token + "\n")
+    }
   }
+
+  // SIGKILL: on SIGTERM `script` waits two seconds for the client. Without
+  // `script` the client has no terminal any more, and ends too.
+  function _stopSignin() { signinProcess.signal(9) }
 
   function finishSignin(exitCode, secret) {
     signinWatchdog.stop()
@@ -649,11 +658,10 @@ Item {
   Timer { id: browserWait; interval: 600000 }
 
   // `nordvpn login` and `login --token`, run in the background. stdin stays
-  // open and is never written: a consent question then waits instead of
-  // repeating itself millions of times a second, as it does at EOF
+  // open, and nothing but a token goes into it: a consent question then waits
+  // instead of repeating itself millions of times a second, as it does at EOF
   // (checked live, docs/nordvpn-cli.md). Not part of `busy`.
   property string _signinOut: ""
-  property int _signinLines: 0
   property bool _consentAsked: false
   property bool _signinTimedOut: false
   // Signed in, and the account that says so is not read yet.
@@ -661,25 +669,27 @@ Item {
   readonly property bool signingIn: signinProcess.running || _signinLands
   Process {
     id: signinProcess
+    // The pasted token, "" for the browser's login, and whether the client has
+    // not asked for it yet.
+    property string token: ""
+    property bool waiting: false
     stdinEnabled: true
-    stdout: SplitParser { onRead: function(line) { root._signinLine(line) } }
-    stderr: SplitParser { onRead: function(line) { root._signinLine(line) } }
-    onExited: function(exitCode) {
-      // The pasted token, the 4th word of `nordvpn login --token <it>`.
-      var secret = command.length > 3 ? String(command[3]) : ""
-      command = []
-      root.finishSignin(exitCode, secret)
-    }
+    environment: Cli.LOGIN_ENV
+    stdout: SplitParser { splitMarker: ""; onRead: function(text) { root._signinRead(text) } }
+    stderr: SplitParser { splitMarker: ""; onRead: function(text) { root._signinRead(text) } }
+    onExited: function(exitCode) { root.finishSignin(exitCode, token) }
+    onRunningChanged: if (!running) token = ""
   }
 
-  // The slowest real sign-in takes 3.5 s.
+  // The slowest real sign-in takes 3.5 s. A case shortens the limit.
+  property int signinLimitMs: 30000
   Timer {
     id: signinWatchdog
-    interval: 30000
+    interval: root.signinLimitMs
     onTriggered: {
       if (!signinProcess.running) return
       root._signinTimedOut = true
-      signinProcess.running = false
+      root._stopSignin()
     }
   }
 

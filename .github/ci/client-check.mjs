@@ -64,6 +64,33 @@ function nordvpn(args, options = {}) {
   return { name, out: r.stdout, rc: r.status, ms: Date.now() - began }
 }
 
+// The panel's own login with a token (Cli.TOKEN_LOGIN), in the terminal that
+// script(1) gives it, step by step as the panel does it. `asked`: the token
+// went to the hidden prompt. It ends with the client, or after 40 s.
+function tokenLogin(token) {
+  return new Promise((resolve, reject) => {
+    const [command, ...args] = Cli.TOKEN_LOGIN
+    const child = spawn(command, args, { env: { ...process.env, ...Cli.LOGIN_ENV } })
+    const limit = setTimeout(() => child.kill("SIGKILL"), 40000)
+    let out = "", asked = false
+    const read = data => {
+      out += data
+      const step = Cli.loginStep(out, !asked)
+      if (step === "consent" || step === "flood") child.kill("SIGKILL")
+      else if (step === "token") { asked = true; child.stdin.write(token + "\n") }
+    }
+    child.stdout.on("data", read)
+    child.stderr.on("data", read)
+    child.on("error", reject)
+    child.on("close", rc => {
+      clearTimeout(limit)
+      seen += out.replaceAll("\r", "") + "\n"
+      // As without a terminal: no colours, and the ends of its lines.
+      resolve({ name: "`nordvpn login --token` in a terminal", out: Cli.stripAnsi(out).replaceAll("\r", ""), rc, asked })
+    })
+  })
+}
+
 const readSettings = () => Cli.parseSettings(nordvpn("settings").out)
 
 // The client printed `text` of the page: a RegExp, or a whole output.
@@ -129,11 +156,17 @@ reads("a client that is signed out", Cli.parseAccount(r.out, r.rc).loggedIn, fal
 
 const question = block("The consent question")
 const prompt = quoted(/Then the prompt.*/.exec(section("The consent question"))[0])[0]
+r = await tokenLogin("y".repeat(64))
+reads("the consent question before a pasted token", Cli.asksConsent(r.out), true)
+reads("no prompt for the token there", r.asked, false)
+await sleep(500)
+reads("a client that ends with its terminal", spawnSync("pgrep", ["-r", "D,R,S", "-x", "nordvpn"], { encoding: "utf8" }).stdout, "")
+reads("the consent after it", readSettings().consent, "undefined")
 r = nordvpn("login", { input: "n\n" })
 const asked = question + prompt + said("Analytics has been successfully set to 'disabled'.") + "\n"
 compare(r.name + ", the consent not given yet", r.out.startsWith(asked), asked, r.out)
-reads("the first line of the consent question", Cli.isConsentLine(r.out.split("\n")[0]), true)
-reads("the prompt of the consent question", Cli.isConsentLine(r.out.split("\n").find(l => l.includes("Analytics has been")) || ""), true)
+reads("the first line of the consent question", Cli.asksConsent(r.out.split("\n")[0]), true)
+reads("the prompt of the consent question", Cli.asksConsent(r.out.split("\n").find(l => l.includes("Analytics has been")) || ""), true)
 writeFileSync("/etc/hosts", hosts)
 
 // Asked with a closed stdin, the question comes again and again; maxBuffer ends it.
@@ -286,19 +319,25 @@ prints(nordvpn("settings"), block("`settings`").replace("User Consent: undefined
 // that does not answer, or not so many times (HTTP 429), says nothing about the
 // client, so it is a warning.
 nordvpn("set analytics off")
-for (const [title, key, args, read] of [
+const WRONG = "0".repeat(64)
+for (const [title, key, call, read] of [
   ["`login` (browser) and `register`", "signed out, Kill Switch on or off", "login",
     r => reads("the page to sign in on", Cli.signinResult(r.rc, r.out, false, "").url?.startsWith(`https://${API}/`), true)],
   ["`login --callback <link>`", "an unknown or used exchange token", "login --callback nordvpn://login?action=login&exchange_token=abc&status=done"],
   ["`login --token <token>`", "wrong, revoked or too long", "login --token abc",
-    r => reads("a wrong token", Cli.signinResult(r.rc, r.out, false, "abc").error, "signin.badToken")]
+    r => reads("a wrong token", Cli.signinResult(r.rc, r.out, false, "abc").error, "signin.badToken")],
+  ["`login --token <token>`", "wrong, revoked or too long", () => tokenLogin(WRONG), r => {
+    reads("the hidden prompt", r.asked, true)
+    reads("a wrong token at the hidden prompt", Cli.signinResult(r.rc, r.out, false, WRONG).error, "signin.badToken")
+    reads("no token in what the client prints", r.out.includes(WRONG), false)
+  }]
 ]) {
   const row = rowOf(title, key)
   let r, refused
   for (let tries = 0; tries < 3; tries++) {
     if (tries > 0) await sleep(10000)
     const from = readFileSync(LOG).length
-    r = nordvpn(args)
+    r = typeof call === "function" ? await call() : nordvpn(call)
     refused = outputPattern(row.output).test(r.out) ? null
       : /Response: HTTP\/[\d.]+ (?:429|5\d\d)|dial tcp.*|no such host|i\/o timeout/.exec(readFileSync(LOG).subarray(from).toString())
     if (!refused) break

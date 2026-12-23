@@ -69,6 +69,8 @@
 #   SET_FAIL         the error every `set` prints, exit 1
 #   LOGIN_FAIL       the error every `login` prints after the consent
 #                    question, exit 1
+#   LOGIN_SECONDS    how long the daemon checks a token (default at once; the
+#                    real one 0.2-0.8 s); 999: it hangs
 #   LOGOUT_FAIL      the error `logout` prints while signed in, exit 1; the
 #                    user stays signed in
 #   NO_IP, NO_COUNTRY 1: status leaves out that line
@@ -81,6 +83,8 @@
 #                    for the state when it started, as a slow read does
 #   ACCOUNT_FAIL     the error `account` prints while signed in, exit 1: Nord's
 #                    API gives the daemon no answer
+#   LATEST           a newer version of the client, which every command names
+#                    first when it runs in a terminal
 #   CONSENT          enabled, disabled (default) or undefined. Undefined: every
 #                    `login` first asks the consent question and
 #                    reads one character from stdin. It waits on an open stdin;
@@ -101,9 +105,9 @@ VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
   TUNNEL_PROTOCOL TUNNEL_PQ STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
   PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
-  CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
+  LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
-  GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
+  GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
 
 defaults() {
   local v
@@ -623,16 +627,26 @@ login_callback() {
   welcome
 }
 
-# `login --token <token>`: spaces around the token are trimmed.
+# `login --token <token>`: spaces around the token are trimmed. With no token
+# the client asks for it in a terminal and shows nothing of the answer. As with
+# the real one, the terminal's own echo is on until `read` turns it off.
 login_token() {
-  if [[ -z $1 ]]; then
+  local token=$1
+  if [[ -z $token && -t 0 ]]; then
+    printf 'Enter access token: '
+    # The end of stdin does not end the real prompt.
+    until IFS= read -rs token || [[ -n $token ]]; do nap 0.1; done
+    echo
+    [[ -n $token ]] || token=" "
+  fi
+  if [[ -z $token ]]; then
     echo "We couldn't prompt for a login token, because the command is not running in a terminal. For non-interactive mode, provide the token as an argument using the 'nordvpn login --token <TOKEN>' command."
     exit 1
   fi
-  local token=$1
   token=${token#"${token%%[![:space:]]*}"}
   token=${token%"${token##*[![:space:]]}"}
   [[ -z $token ]] && { echo "Token parameter value is missing."; exit 1; }
+  [[ -n $LOGIN_SECONDS ]] && nap "$LOGIN_SECONDS"
   if [[ $token == *[[:space:]]* || " $VALID_TOKENS " != *" $token "* ]]; then
     echo "We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support."
     exit 1
@@ -741,6 +755,10 @@ case $PROBLEM in
     exit 1 ;;
 esac
 starts=$STARTS
+if [[ -n $LATEST && -t 1 ]]; then
+  echo "NordVPN $LATEST is available."
+  echo "See what's changed: https://github.com/NordSecurity/nordvpn-linux/releases"
+fi
 
 settle
 case "$1" in
