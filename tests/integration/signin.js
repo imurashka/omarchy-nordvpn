@@ -267,30 +267,64 @@ var cases = [
     t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
     t.eq(signinError(t).text, "No internet connection. Check it and try again", "error text")
   } },
-  { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: a line says why, the browser card is off, the cursor starts on Turn off Kill Switch; Enter turns it off until the sign-in, a line says it comes back, and a token sign-in turns it on again once", run: function(t) {
+  { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: a line says why, the browser card and Get an access token are off, the cursor starts on Turn off Kill Switch; Enter turns it off, a line says it stays off, and it is still off after a token sign-in", run: function(t) {
     t.check(signinShown(t), "no sign-in card")
-    t.check(t.shows("Kill Switch is on, so the browser has no internet. Turn it off until you sign in, or paste an access token"), "no Kill Switch line")
-    t.eq(t.panel.signinItems, ["killSwitchOff", "paste", "tokens"], "items")
+    t.check(t.shows("Kill Switch is blocking the sign-in page. Turn it off for now to continue, or paste an access token"), "no Kill Switch line")
+    t.eq(t.panel.signinItems, ["killSwitchOff", "paste"], "items")
     t.check(t.panel.hot("signin") && t.button("Turn off Kill Switch").hasCursor, "cursor not on the button")
     t.clearCalls()
     var card = t.card("Sign in to NordVPN")
     t.check(card && !card.enabled, "the card is not off")
     t.click(card)
+    t.click(t.button("Get an access token"))
     t.wait(300)
-    t.eq(count(t, "nordvpn login"), 0, "the card signed in")
+    t.eq([count(t, "nordvpn login"), t.calls().filter(function(c) { return c.indexOf("open ") === 0 }), t.panel.opened], [0, [], true], "a way through the browser works")
     t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn set killswitch off"), "calls " + t.calls())
-    t.check(t.until(function() { return !t.shows("Kill Switch is on") && t.button("Turn off Kill Switch") === null }, 3000), "the line stayed")
-    t.check(t.shows("Kill Switch turns back on after you sign in"), "no line that it comes back")
-    t.check(t.card("Sign in to NordVPN").enabled, "the card is still off")
-    t.check(t.panel.hot("signin") && t.panel.signinItems[t.panel.signinIndex] === "login", "cursor not on the card")
+    t.check(t.until(function() { return t.shows("Kill Switch is off, and stays off after you sign in") }, 3000), "no line that it stays off")
+    t.check(!t.shows("Kill Switch is blocking") && t.button("Turn off Kill Switch") === null, "the first line stayed")
+    t.check(t.button("Turn on Kill Switch") !== null, "no button to turn it on again")
+    t.check(t.card("Sign in to NordVPN").enabled && t.button("Get an access token").enabled, "the browser's ways are still off")
+    t.check(t.panel.hot("signin") && t.card("Sign in to NordVPN").hasCursor, "cursor not on the card")
     t.eq(count(t, "nordvpn login"), 0, "logins")
     t.type(TOKEN)
     t.key(Qt.Key_Return)
-    t.check(t.until(function() { return t.vpn.loggedIn === true }, 3000), "still signed out")
-    t.check(t.until(function() { return t.vpn.vpnSettings.killSwitch }, 3000), "Kill Switch stayed off: " + t.calls())
+    t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready }, 3000), "still signed out")
+    t.wait(800)
+    t.eq([count(t, "nordvpn set killswitch on"), t.vpn.vpnSettings.killSwitch], [0, false], "turned on after the sign-in")
+    // A later sign-out does not bring the line back.
+    t.vpn.logout()
+    t.check(signinShown(t), "not signed out")
+    t.check(!t.shows("Kill Switch is off") && t.button("Turn on Kill Switch") === null, "the line is back")
+  } },
+  { id: "SIGN-49", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "Kill Switch turned off at the sign-in: Up and Enter turn it on again, and the panel says again that it blocks the sign-in page", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.button("Turn on Kill Switch") !== null }, 3000), "not turned off")
+    t.clearCalls()
+    t.key(Qt.Key_Up)
+    t.check(t.button("Turn on Kill Switch").hasCursor, "cursor not on Turn on Kill Switch")
+    t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
+    t.check(t.until(function() { return t.shows("Kill Switch is blocking the sign-in page") }, 3000), "the line did not come back")
+    t.check(t.button("Turn off Kill Switch") !== null && t.button("Turn off Kill Switch").hasCursor, "cursor not on Turn off Kill Switch")
+    t.check(!t.card("Sign in to NordVPN").enabled, "the card is on")
+    // Off by another program: NordVPN's app takes its checkbox away then.
+    t.setVar("KILLSWITCH=disabled"); t.vpn.refreshDetails()
+    t.check(t.until(function() { return t.card("Sign in to NordVPN").enabled }, 3000), "the card is still off")
+    t.eq([t.shows("Kill Switch is off"), t.button("Turn on Kill Switch")], [false, null], "a line about what the panel did not do")
+    t.check(t.card("Sign in to NordVPN").hasCursor, "cursor not on the card")
+  } },
+  { id: "SIGN-50", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "NordVPN refuses to turn Kill Switch on (its firewall is off; exit code 0): its sentence shows, and the button stays", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.button("Turn on Kill Switch") !== null }, 3000), "not turned off")
+    t.setVar("FIREWALL=disabled")
+    t.click(t.button("Turn on Kill Switch"))
+    t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
+    t.eq(signinError(t).text, "Firewall must be enabled to use 'Kill Switch'.", "error text")
     t.wait(500)
-    t.eq([count(t, "nordvpn set killswitch on"), t.vpn.killSwitchBack], [1, false], "turned on by the panel, once")
+    t.check(t.shows("Kill Switch is off, and stays off after you sign in") && t.button("Turn on Kill Switch") !== null, "the line or the button went away")
   } },
   { id: "SIGN-48", state: "signed-out", title: "Down from the card with the paste field empty steps over it to Get an access token; Up goes back to the card", run: function(t) {
     t.check(signinShown(t), "no sign-in card")
@@ -572,7 +606,7 @@ var cases = [
     expected: "The panel closes and the default browser shows Nord's sign-in page; no terminal opens for the press. After Continue, a small terminal runs `nordvpn click` and says Welcome; note whether it closes by itself. Opened again, the panel is the normal one within 3 s of the Welcome",
     why: "the real browser, the desktop portal's nordvpn:// handler and a real Nord Account" },
   { id: "SIGN-22", p: 2, bar: "Signed out, consent given: `nordvpn set killswitch on`, open the panel, press `Enter` on `Turn off Kill Switch`, then on the card, and sign in in the browser",
-    expected: "With Kill Switch on, the line `Kill Switch is on, so the browser has no internet...` and its button show, the card is dimmed and a click on it does nothing. `Turn off Kill Switch` runs `nordvpn set killswitch off`, the line `Kill Switch turns back on after you sign in` shows, and the card signs in through the browser. After the sign-in, `nordvpn settings` says `Kill Switch: enabled`, and the panel says Kill Switch is blocking the internet until you connect",
+    expected: "With Kill Switch on, the line `Kill Switch is blocking the sign-in page...` and its button show, the card and `Get an access token` are dimmed and a click on them does nothing. `Turn off Kill Switch` runs `nordvpn set killswitch off`, the line `Kill Switch is off, and stays off after you sign in` and `Turn on Kill Switch` show, and the card signs in through the browser. After the sign-in, `nordvpn settings` says `Kill Switch: disabled`",
     why: "the real firewall of Kill Switch and the real client's sign-in call to Nord; the fake has neither" },
   { id: "SIGN-32", p: 2, bar: "Signed out, consent given: make an access token on Nord Account (`Get an access token`), copy it, open the panel and press `Ctrl+V` at once, then `Enter`",
     expected: "The field takes `Ctrl+V` with no click and shows dots only; the line under it says `Signing in…`, then the normal panel",
@@ -606,7 +640,7 @@ function languageCases(language) {
       t.eq(buttonsFit(t, ["consent.deny", "consent.allow", "consent.policy"]), [], "text that does not fit")
     }
   }, { id: "SIGN-23-" + language, language: language, state: "signed-out", vars: ["KILLSWITCH=enabled"],
-    title: "The sign-in's buttons fit one line, Sign in beside the paste field too",
+    title: "The sign-in's buttons fit one line, Sign in beside the paste field and Turn on Kill Switch too",
     run: function(t) {
       t.check(signinShown(t), "no sign-in card")
       // Text in the field shows its Sign in button.
@@ -614,6 +648,9 @@ function languageCases(language) {
       t.eq(buttonsFit(t, ["signin.killSwitchOff", "signin.submit", "signin.tokens"]), [], "text that does not fit")
       var f = field(t)
       t.check(f.width >= f.implicitHeight * 3, "the paste field is squeezed: " + f.width + " px")
+      t.click(t.button(t.panel.strings.t("signin.killSwitchOff")))
+      t.check(t.until(function() { return t.shows(t.panel.strings.t("signin.killSwitchStaysOff")) }, 3000), "Kill Switch not turned off")
+      t.eq(buttonsFit(t, ["signin.killSwitchOn"]), [], "text that does not fit")
     }
   }]
 }

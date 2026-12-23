@@ -19,7 +19,8 @@
 //   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
 //   `currentProtocol` is the index of the protocol in use. `signin` lists
 //   the sign-in screen's items top to bottom, by what Enter does on each:
-//   "login", "killSwitchOff", "paste" (the paste field), "tokens".
+//   "killSwitchOff", "killSwitchOn", "login", "paste" (the paste field),
+//   "tokens" (signinItems).
 //   `pasteText` is true while the paste field has text: empty, its row has
 //   nothing to press, and the cursor steps over it.
 
@@ -34,6 +35,22 @@ function areas(vpn, searching) {
   if (vpn.loggedIn === false && vpn.vpnSettings && vpn.vpnSettings.known && vpn.vpnSettings.consent === "undefined") return ["consent"]
   if (vpn.loggedIn === false) return ["signin"]
   return searching ? ["main", "content"] : ["main", "tabs", "content"]
+}
+
+// The sign-in screen's items. Kill Switch leaves the browser no internet, so
+// while it is on, what opens a page is off: the card and Get an access token
+// (NordVPN's app turns off its Log in and Create account). Turned off there,
+// it can be turned on again until the sign-in.
+function signinItems(vpn) {
+  if (vpn.killSwitch) return ["killSwitchOff", "paste"]
+  return (vpn.killSwitchOffHere ? ["killSwitchOn"] : []).concat(["login", "paste", "tokens"])
+}
+
+// Where the cursor starts among them: the browser card, or Turn off Kill
+// Switch while the card is off. Never on Turn on Kill Switch, which a second
+// Enter after Turn off Kill Switch would press.
+function signinStart(items) {
+  return Math.max(0, (items || []).indexOf("login"))
 }
 
 function clampIndex(index, count) {
@@ -134,7 +151,7 @@ function moveInContent(c, page, dx, dy) {
 
 // Enter: what the item under the cursor does, or null.
 //   { action: "setup" }
-//   { action: "login" | "killSwitchOff" | "paste" | "tokens" }   the sign-in screen
+//   { action: "killSwitchOff" | "killSwitchOn" | "login" | "paste" | "tokens" }   the sign-in screen
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
 //   { action: "choose", row }       connect to the row, or disconnect from it
@@ -201,7 +218,7 @@ function followPaste(cursor, page, hasText) {
   if (hasText) {
     c.active = true
     c.signinIndex = at
-  } else if (c.signinIndex === at) c.signinIndex = 0
+  } else if (c.signinIndex === at) c.signinIndex = signinStart(page.signin)
   return c
 }
 

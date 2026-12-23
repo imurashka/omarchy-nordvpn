@@ -12,15 +12,16 @@ import "../logic/Labels.js" as Labels
 // nordvpn:// handler of NordVPN to sign the client in. The items, top to
 // bottom, are `panel.signinItems` (what Enter does on each).
 //
-//   Kill Switch is on, so ...         only with Kill Switch on
+//   Kill Switch is blocking ...       with Kill Switch on, or
 //   Turn off Kill Switch
-//   Kill Switch turns back on ...     after the panel turned it off
+//   Kill Switch is off, and stays ... after it was turned off here
+//   Turn on Kill Switch
 //   [glyph] Sign in to NordVPN        the browser card, off with Kill Switch on
 //   [●●●●●●●●●●●●] [Sign in]          an access token
 //   not a token, or "Signing in…"
 //   the error of the last try, if any
 //   Signed out. Your access token ... after a sign-out by token
-//   Get an access token               Nord Account's token page
+//   Get an access token               Nord Account's token page, off with Kill Switch on
 ColumnLayout {
   id: signin
   required property var panel
@@ -37,39 +38,32 @@ ColumnLayout {
   // Kill Switch blocks the browser while the VPN is down, and signed out
   // the VPN cannot come up; the panel has no Settings tab here. The token
   // still works: the daemon's own calls to Nord pass Kill Switch
-  // (docs/nordvpn-cli.md). Turned off here, it comes back on after the
-  // sign-in (Service.killSwitchBack).
+  // (docs/nordvpn-cli.md). Turned off here, it stays off, and the same
+  // button turns it on again, as the checkbox of NordVPN's app does.
+  readonly property bool blocked: panel.vpn.killSwitch
+  readonly property string killSwitchItem: blocked ? "killSwitchOff" : "killSwitchOn"
   PlainText {
     Layout.fillWidth: true
-    visible: panel.vpn.vpnSettings.killSwitch
-    text: panel.strings.t("signin.killSwitch")
+    visible: signin.blocked || panel.vpn.killSwitchOffHere
+    text: panel.strings.t(signin.blocked ? "signin.killSwitch" : "signin.killSwitchStaysOff")
     color: panel.label
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
   }
   TextButton {
-    visible: panel.vpn.vpnSettings.killSwitch
-    text: panel.strings.t("signin.killSwitchOff")
+    visible: signin.blocked || panel.vpn.killSwitchOffHere
+    text: panel.strings.t(signin.blocked ? "signin.killSwitchOff" : "signin.killSwitchOn")
     iconText: "\u{F099C}"
     opacity: panel.vpn.saving("killswitch") ? panel.metrics.offOpacity : 1
-    hasCursor: signin.hasCursor("killSwitchOff")
-    onHovered: function(on) { if (on) signin.point("killSwitchOff") }
-    onClicked: panel.vpn.killSwitchOffForSignIn()
-  }
-  PlainText {
-    objectName: "killSwitchBack"
-    Layout.fillWidth: true
-    visible: panel.vpn.killSwitchBack && !panel.vpn.vpnSettings.killSwitch
-    text: panel.strings.t("signin.killSwitchBack")
-    color: panel.label
-    font.pixelSize: Style.font.caption
-    wrapMode: Text.WordWrap
+    hasCursor: signin.hasCursor(signin.killSwitchItem)
+    onHovered: function(on) { if (on) signin.point(signin.killSwitchItem) }
+    onClicked: panel.vpn.setKillSwitchAtSignIn(!signin.blocked)
   }
 
   Card {
     panel: signin.panel
     Layout.fillWidth: true
-    enabled: !panel.vpn.vpnSettings.killSwitch
+    enabled: !signin.blocked
     opacity: enabled ? 1 : panel.metrics.offOpacity
     glyph: "\u{F0009}"
     title: panel.strings.t("signin.title")
@@ -172,6 +166,8 @@ ColumnLayout {
   }
 
   TextButton {
+    enabled: !signin.blocked
+    opacity: enabled ? 1 : panel.metrics.offOpacity
     text: panel.strings.t("signin.tokens")
     iconText: "\u{F0306}"
     hasCursor: signin.hasCursor("tokens")

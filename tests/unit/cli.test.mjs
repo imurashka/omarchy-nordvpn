@@ -182,6 +182,9 @@ test("a finished action: its error, what to read again", () => {
   assert.deepEqual(defaults, { error: "", landed: false, rereadSettings: true, rereadGroups: true, rereadAccount: false, tokenStillValid: false })
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
   assert.equal(lan.error, "")
+  // Refused, with exit code 0.
+  const firewall = Cli.actionResult(["set", "killswitch", "on"], 0, "Firewall must be enabled to use 'Kill Switch'.\n", "")
+  assert.deepEqual([firewall.error, firewall.rereadSettings], ["Firewall must be enabled to use 'Kill Switch'.", true])
 })
 
 test("action errors use the CLI's first nonempty line from stdout if stderr is empty; \"not logged in\" reads the account again", () => {
