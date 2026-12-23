@@ -376,13 +376,13 @@ test("loginUrl: the page after 'Continue in the browser:', https on Nord's two h
   assert.equal(Cli.loginUrl(""), "")
 })
 
-test("isConsentLine: the first line of NordVPN's consent question and its prompt, 6.2 and 6.1.1", () => {
-  assert.equal(Cli.isConsentLine("Before you log in, choose whether to help improve NordVPN."), true)
-  assert.equal(Cli.isConsentLine("Your choice: [y/n]Invalid response. Please answer with yes/no."), true)
-  assert.equal(Cli.isConsentLine("We value your privacy."), true)
-  assert.equal(Cli.isConsentLine("Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no."), true)
-  assert.equal(Cli.isConsentLine(`Continue in the browser: ${attempt}`), false)
-  assert.equal(Cli.isConsentLine(""), false)
+test("asksConsent: the first line of NordVPN's consent question and its prompt, 6.2 and 6.1.1", () => {
+  assert.equal(Cli.asksConsent("Before you log in, choose whether to help improve NordVPN."), true)
+  assert.equal(Cli.asksConsent("Your choice: [y/n]Invalid response. Please answer with yes/no."), true)
+  assert.equal(Cli.asksConsent("We value your privacy."), true)
+  assert.equal(Cli.asksConsent("Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no."), true)
+  assert.equal(Cli.asksConsent(`Continue in the browser: ${attempt}`), false)
+  assert.equal(Cli.asksConsent(""), false)
 })
 
 test("signinResult: consent asked, already signed in, a page to open, or an error", () => {
@@ -432,6 +432,20 @@ test("asksToken: the client waits at its hidden prompt, and at nothing else", ()
   ]) assert.equal(Cli.asksToken(other), false, JSON.stringify(other))
 })
 
+test("loginStep: the token goes only to its prompt, once; the consent question and a flood stop the login", () => {
+  const ask = "Enter access token: "
+  const consent = "Before you log in, choose whether to help improve NordVPN.\r\n"
+  assert.equal(Cli.loginStep("", true), "")
+  assert.equal(Cli.loginStep(ask, true), "token")
+  assert.equal(Cli.loginStep(ask, false), "", "it has the token, or there is none")
+  assert.equal(Cli.loginStep(ask + "\r\n", true), "")
+  assert.equal(Cli.loginStep(consent, true), "consent")
+  assert.equal(Cli.loginStep(consent, false), "consent")
+  assert.equal(Cli.loginStep(consent + "Your choice: [y/n]" + ask, true), "consent", "the question goes first")
+  assert.equal(Cli.loginStep("x".repeat(20001), true), "flood")
+  assert.equal(Cli.loginStep("x".repeat(20001) + ask, true), "flood")
+})
+
 test("signinResult: a pasted token signs in at rc 0; the client's refusals have the panel's words; the token never shows", () => {
   const welcome = "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'.\n"
   assert.deepEqual(Cli.signinResult(0, welcome, false, token), { signedIn: true })
@@ -445,6 +459,7 @@ test("signinResult: a pasted token signs in at rc 0; the client's refusals have 
     "We couldn’t log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command."
   ]) assert.deepEqual(Cli.signinResult(1, refused + "\n", false, token), { error: "signin.badToken" }, refused)
   assert.deepEqual(Cli.signinResult(1, "You’re offline.\n", false, token), { error: "signin.offline" })
+  assert.deepEqual(Cli.signinResult(1, "You\ufffd\ufffd\ufffdre offline.\r\n", false, token), { error: "signin.offline" })
   assert.deepEqual(Cli.signinResult(1, "Something went wrong.\n", false, token), { error: "Something went wrong." })
   assert.deepEqual(Cli.signinResult(1, `Bad value ${token}\n`, false, token), { error: "nordvpn exited with 1" })
   // As a terminal gets it: the prompt is no error, and the lines end with \r\n.

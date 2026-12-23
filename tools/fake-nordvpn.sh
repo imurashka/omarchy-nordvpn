@@ -70,7 +70,7 @@
 #   LOGIN_FAIL       the error every `login` prints after the consent
 #                    question, exit 1
 #   LOGIN_SECONDS    how long the daemon checks a token (default at once; the
-#                    real one 0.2-0.7 s); 999: it hangs
+#                    real one 0.2-0.8 s); 999: it hangs
 #   LOGOUT_FAIL      the error `logout` prints while signed in, exit 1; the
 #                    user stays signed in
 #   NO_IP, NO_COUNTRY 1: status leaves out that line
@@ -634,7 +634,8 @@ login_token() {
   local token=$1
   if [[ -z $token && -t 0 ]]; then
     printf 'Enter access token: '
-    IFS= read -rs token
+    # The end of stdin does not end the real prompt.
+    until IFS= read -rs token || [[ -n $token ]]; do nap 0.1; done
     echo
     [[ -n $token ]] || token=" "
   fi

@@ -5,12 +5,14 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { load } from "./load.mjs"
 import { block, escaped, outputPattern, quoted, rows as pageRows, said, section, table } from "./page.mjs"
 
+const Cli = load("Cli.js")
 const fake = fileURLToPath(new URL("../../tools/fake-nordvpn.sh", import.meta.url))
 const TOKEN = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 const LINK = "nordvpn://login?action=login&exchange_token=abc&status=done"
@@ -312,11 +314,18 @@ test("fake: a token sign-in, and the sign-out after it", t => {
   assert.deepEqual([r.stdout, r.status], ["You’re offline.\n", 1])
 })
 
-// The fake in a terminal of its own, stdin and stdout pipes, as the panel runs
-// the client (Cli.TOKEN_LOGIN; an older script(1), as CI has it, takes the
-// command only with -c). `echo` is that of the terminal at the start.
+// The panel's login with a token (Cli.TOKEN_LOGIN) with the fake as `nordvpn`:
+// a terminal of its own, stdin and stdout pipes. `echo` is that of the terminal
+// at the start.
+function tokenLogin(f) {
+  mkdirSync(join(f.dir, "bin"), { recursive: true })
+  writeFileSync(join(f.dir, "bin/nordvpn"), `#!/bin/bash\nexec bash '${fake}' "$@"\n`, { mode: 0o755 })
+  return { command: [...Cli.TOKEN_LOGIN], env: { ...f.env, ...Cli.LOGIN_ENV, PATH: join(f.dir, "bin") + ":" + process.env.PATH } }
+}
 function inTerminal(f, echo = "never") {
-  const child = spawn("script", ["-qe", "-E", echo, "-c", `bash '${fake}' login --token`, "/dev/null"], { env: { ...f.env, SHELL: "/bin/bash" } })
+  const { command: [program, ...args], env } = tokenLogin(f)
+  args[args.indexOf("-E") + 1] = echo
+  const child = spawn(program, args, { env })
   let out = ""
   child.stdout.on("data", d => { out += d })
   const ended = new Promise(resolve => child.on("close", status => resolve({ stdout: out.replaceAll("\r\n", "\n"), status })))
@@ -362,6 +371,25 @@ test("fake: a token that is sent before the prompt comes back in a terminal with
     const r = await c.ended
     assert.deepEqual([r.stdout.includes(TOKEN), r.status], [shown, 0], echo)
   }
+})
+
+test("the panel's token login ends with the shell that started it, also while the prompt waits", async t => {
+  const f = fresh(t, "signed-out")
+  const { command, env } = tokenLogin(f)
+  // A shell that runs the login and is killed, as in a crash.
+  const start = "const [c, ...a] = JSON.parse(process.argv[1]); require('child_process').spawn(c, a, { stdio: ['pipe', 'inherit', 'inherit'] }); setInterval(() => {}, 1000)"
+  const shell = spawn(process.execPath, ["-e", start, JSON.stringify(command)], { env })
+  let out = ""
+  shell.stdout.on("data", d => { out += d })
+  const running = () => readdirSync("/proc").filter(pid => /^\d+$/.test(pid) && Number(pid) !== shell.pid).filter(pid => {
+    try {
+      return readFileSync(`/proc/${pid}/environ`, "utf8").split("\0").includes("FAKE_NORDVPN_DIR=" + f.dir) && !/^State:\tZ/m.test(readFileSync(`/proc/${pid}/status`, "utf8"))
+    } catch { return false }
+  })
+  await until(() => out === "Enter access token: ", "the prompt")
+  assert.notDeepEqual(running(), [], "the login does not show")
+  shell.kill("SIGKILL")
+  await until(() => running().length === 0, "the end of the login")
 })
 
 test("fake: browser-continue gives a Continue link that signs in once", t => {

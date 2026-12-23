@@ -384,7 +384,7 @@ Item {
     _consentAsked = false
     _signinTimedOut = false
     signinProcess.token = token
-    signinProcess.asked = false
+    signinProcess.waiting = token !== ""
     signinProcess.command = command
     signinProcess.running = true
     signinWatchdog.restart()
@@ -394,20 +394,18 @@ Item {
   // no line break.
   function _signinRead(text) {
     _signinOut += text
-    // The consent question was asked after all (it changed behind the
-    // panel's back): stop at its first line, never answer it. And a client
-    // that words it otherwise must not fill the shell's memory.
-    if (Cli.isConsentLine(_signinOut)) _consentAsked = true
-    if (_consentAsked || _signinOut.length > 20000) {
-      _stopSignin()
-    } else if (signinProcess.token !== "" && !signinProcess.asked && Cli.asksToken(_signinOut)) {
-      signinProcess.asked = true
+    var step = Cli.loginStep(_signinOut, signinProcess.waiting)
+    // The consent changed behind the panel's back: finishSignin shows its step.
+    if (step === "consent") _consentAsked = true
+    if (step === "consent" || step === "flood") _stopSignin()
+    else if (step === "token") {
+      signinProcess.waiting = false
       signinProcess.write(signinProcess.token + "\n")
     }
   }
 
-  // At once: on SIGTERM `script` waits two seconds for the client. Without it
-  // the client has no terminal any more, and ends too.
+  // SIGKILL: on SIGTERM `script` waits two seconds for the client. Without
+  // `script` the client has no terminal any more, and ends too.
   function _stopSignin() { signinProcess.signal(9) }
 
   function finishSignin(exitCode, secret) {
@@ -672,12 +670,11 @@ Item {
   Process {
     id: signinProcess
     // The pasted token, "" for the browser's login, and whether the client has
-    // asked for it.
+    // not asked for it yet.
     property string token: ""
-    property bool asked: false
+    property bool waiting: false
     stdinEnabled: true
-    // Without its spinner, which would stand between the texts.
-    environment: ({ DISABLE_TUI_LOADER: "1" })
+    environment: Cli.LOGIN_ENV
     stdout: SplitParser { splitMarker: ""; onRead: function(text) { root._signinRead(text) } }
     stderr: SplitParser { splitMarker: ""; onRead: function(text) { root._signinRead(text) } }
     onExited: function(exitCode) { root.finishSignin(exitCode, token) }

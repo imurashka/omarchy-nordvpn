@@ -82,8 +82,9 @@ function newToken() {
   return s
 }
 
-// The logins of the panel, as the client was called.
-function logins(t) { return t.calls().filter(function(c) { return c.indexOf("nordvpn login") === 0 }) }
+// How often the panel ran a login with a token. A call that has the token in it
+// does not count, and no message prints one.
+function tokenLogins(t) { return count(t, "nordvpn login --token") }
 
 // Pastes `secret` and presses Enter, and looks at every process of the computer
 // until `ended` is true (watch-secret.sh), then at every file of the sandbox:
@@ -684,7 +685,7 @@ var cases = [
     t.setVar("VALID_TOKENS=" + secret)
     t.clearCalls()
     t.eq(shownWhile(t, secret, function() { return t.panel.ready && t.vpn.loggedIn === true }), [], "the token shows in")
-    t.eq(logins(t), ["nordvpn login --token"], "logins")
+    t.eq(tokenLogins(t), 1, "logins")
     t.eq([t.vpn.lastError, leaks(t, secret), running(t)], ["", [], []], "error, texts with the token, logins left")
   } },
   { id: "SIGN-56", state: "signed-out", vars: ["LOGIN_SECONDS=0.6"], title: "A token that NordVPN refuses shows nowhere either", run: function(t) {
@@ -718,7 +719,7 @@ var cases = [
     paste(t, secret)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.screen === "consent" && !t.vpn.signingIn }, 1500), "no consent step, or the login still runs: " + t.panel.screen)
-    t.eq(logins(t), ["nordvpn login --token"], "logins")
+    t.eq(tokenLogins(t), 1, "logins")
     t.wait(300)
     t.eq([t.vpn.lastError, t.vpn.vpnSettings.consent, t.vpn.loggedIn, running(t)], ["", "undefined", false, []], "error, consent, logged in, logins left")
   } },
@@ -730,7 +731,7 @@ var cases = [
     paste(t, TOKEN)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still logged out")
-    t.eq([logins(t), t.vpn.lastError, running(t)], [["nordvpn login --token"], "", []], "logins, error, logins left")
+    t.eq([tokenLogins(t), t.vpn.lastError, running(t)], [1, "", []], "logins, error, logins left")
   } },
   { id: "SIGN-60", state: "signed-out", vars: ["LATEST=9.9.9"], title: "A pasted token and no internet, or an error the panel does not know: the panel's sentence, or the client's line, not the newer NordVPN that a client names in a terminal; with that line a token still logs in", run: function(t) {
     t.check(signinShown(t), "no login card")
@@ -757,7 +758,7 @@ var cases = [
     t.check(t.until(function() { return t.vpn.loggedIn === true && !t.vpn.signingIn }, 5000), "not logged in with the panel closed")
     t.panel.open()
     t.check(t.until(function() { return t.panel.ready && t.panel.screen !== "signin" }, 2000), "the login shows: " + t.panel.screen)
-    t.eq([logins(t), t.vpn.lastError, running(t)], [["nordvpn login --token"], "", []], "logins, error, logins left")
+    t.eq([tokenLogins(t), t.vpn.lastError, running(t)], [1, "", []], "logins, error, logins left")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
