@@ -84,6 +84,7 @@
   "setting.protection.help": "Sekat penipuan, phishing dan kebanyakan iklan",
   "setting.post-quantum": "Penyulitan pasca-kuantum",
   "setting.post-quantum.help": "Hanya tersedia dengan protokol NordLynx",
+  "setting.reconnect": "Sambung semula untuk menggunakan perubahan",
   "setting.notify": "Pemberitahuan",
   "setting.notify.help": "Notis NordVPN apabila sambung atau putus",
   "setting.tray": "Ikon dulang",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN melalui UDP",
   "protocol.tcp": "OpenVPN melalui TCP, untuk rangkaian yang menyekat UDP",
   "protocol.whisper": "NordWhisper, untuk rangkaian yang menyekat VPN",
+  "protocol.confirm": "Sambung semula untuk menukar protokol? Untuk menggunakan perubahan ini, kami akan menyambungkan anda semula ke VPN",
+  "protocol.reconnect": "Sambung semula",
+  "protocol.postQuantumOn": "Tetapan ini tidak serasi dengan penyulitan pasca-kuantum. Untuk menggunakannya, matikan penyulitan pasca-kuantum dahulu",
 
   "defaults.title": "Tetapan lalai",
   "defaults.help": "Kill Switch dan log masuk kekal",

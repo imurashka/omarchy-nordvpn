@@ -84,6 +84,7 @@
   "setting.protection.help": "Blokeeri pettused, õngitsus ja enamik reklaame",
   "setting.post-quantum": "Kvantkindel krüpteerimine",
   "setting.post-quantum.help": "Saadaval ainult NordLynxi protokolliga",
+  "setting.reconnect": "Muudatuste rakendamiseks ühenda uuesti",
   "setting.notify": "Teavitused",
   "setting.notify.help": "NordVPN-i teated ühenduse alguses ja lõpus",
   "setting.tray": "Salve ikoon",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN üle UDP",
   "protocol.tcp": "OpenVPN üle TCP, võrkudele, mis blokeerivad UDP",
   "protocol.whisper": "NordWhisper, võrkudele, mis blokeerivad VPN-e",
+  "protocol.confirm": "Kas ühendada protokolli vahetamiseks uuesti? Muudatuse rakendamiseks ühendame su uuesti VPN-iga",
+  "protocol.reconnect": "Ühenda uuesti",
+  "protocol.postQuantumOn": "See säte ei ühildu kvantkindla krüpteerimisega. Selle kasutamiseks lülita esmalt kvantkindel krüpteerimine välja",
 
   "defaults.title": "Vaikeseaded",
   "defaults.help": "Kill Switch ja sisselogimine jäävad",

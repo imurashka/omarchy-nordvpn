@@ -534,9 +534,11 @@ var cases = [
     t.eq([a, b, t.panel.protocolIndex], [0, 1, 0], "protocol cursor")
     t.check(C.notCalled(t, "nordvpn set "), "ran")
   } },
-  { id: "KEY-116", state: "connected", title: "Enter on TCP sets it", run: function(t) {
+  { id: "KEY-116", state: "connected", vars: ["PQ=disabled"], title: "Enter on TCP asks, Enter at once cancels; → and Enter set it", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(Qt.Key_J); t.key(Qt.Key_L); t.key(Qt.Key_L)
-    t.clearCalls(); t.key(K.enter)
+    t.clearCalls(); t.key(K.enter); t.key(K.enter)
+    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn set "), "Enter at once ran it, or the dialog stayed")
+    t.key(K.enter); t.key(K.right); t.key(K.enter)
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
   } },
   { id: "KEY-117", state: "connected", title: "The protocol cursor starts on the one in use again", run: function(t) {

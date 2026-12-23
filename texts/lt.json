@@ -84,6 +84,7 @@
   "setting.protection.help": "Blokuoja apgaulę, fišingą ir daugumą reklamų",
   "setting.post-quantum": "Postkvantinis šifravimas",
   "setting.post-quantum.help": "Veikia tik su NordLynx protokolu",
+  "setting.reconnect": "Prisijunk iš naujo, kad pakeitimai įsigaliotų",
   "setting.notify": "Pranešimai",
   "setting.notify.help": "NordVPN įspėjimai prisijungus ir atsijungus",
   "setting.tray": "Piktograma dėkle",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN per UDP",
   "protocol.tcp": "OpenVPN per TCP, tinklams, kurie blokuoja UDP",
   "protocol.whisper": "NordWhisper, tinklams, kurie blokuoja VPN",
+  "protocol.confirm": "Prisijungti iš naujo ir pakeisti protokolą? Kad pakeitimas įsigaliotų, iš naujo prijungsime tave prie VPN",
+  "protocol.reconnect": "Jungtis vėl",
+  "protocol.postQuantumOn": "Šis nustatymas nesuderinamas su postkvantiniu šifravimu. Kad galėtum jį naudoti, pirmiausia išjunk postkvantinį šifravimą",
 
   "defaults.title": "Numatytieji nustatymai",
   "defaults.help": "Kill Switch ir prisijungimas lieka",

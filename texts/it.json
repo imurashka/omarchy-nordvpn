@@ -84,6 +84,7 @@
   "setting.protection.help": "Stop frodi, phishing e gran parte degli annunci",
   "setting.post-quantum": "Crittografia post-quantistica",
   "setting.post-quantum.help": "Disponibile solo con il protocollo NordLynx",
+  "setting.reconnect": "Riconnettiti per applicare le modifiche",
   "setting.notify": "Notifiche",
   "setting.notify.help": "Avvisi NordVPN quando ti connetti o disconnetti",
   "setting.tray": "Icona nel vassoio",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN su UDP",
   "protocol.tcp": "OpenVPN su TCP, per le reti che bloccano UDP",
   "protocol.whisper": "NordWhisper, per le reti che bloccano le VPN",
+  "protocol.confirm": "Riconnettersi per cambiare protocollo? Per applicare la modifica, ti riconnetteremo alla VPN",
+  "protocol.reconnect": "Riconnetti ora",
+  "protocol.postQuantumOn": "Questa impostazione non è compatibile con la crittografia post-quantistica. Per usarla, disattiva prima la crittografia post-quantistica",
 
   "defaults.title": "Impostazioni predefinite",
   "defaults.help": "Kill Switch e accesso restano",

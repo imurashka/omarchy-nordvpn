@@ -84,6 +84,7 @@
   "setting.protection.help": "প্রতারণা ও ফিশিং সাইট এবং বেশিরভাগ বিজ্ঞাপন আটকান",
   "setting.post-quantum": "পোস্ট-কোয়ান্টাম এনক্রিপশন",
   "setting.post-quantum.help": "শুধু NordLynx প্রোটোকলে পাওয়া যায়",
+  "setting.reconnect": "পরিবর্তন প্রয়োগ করতে পুনঃসংযোগ করুন",
   "setting.notify": "বিজ্ঞপ্তি",
   "setting.notify.help": "সংযোগ ও বিচ্ছেদে NordVPN-এর বিজ্ঞপ্তি",
   "setting.tray": "ট্রে আইকন",
@@ -95,6 +96,9 @@
   "protocol.udp": "UDP-তে OpenVPN",
   "protocol.tcp": "TCP-তে OpenVPN, যেসব নেটওয়ার্ক UDP আটকায় তাদের জন্য",
   "protocol.whisper": "NordWhisper, যেসব নেটওয়ার্ক VPN আটকায় তাদের জন্য",
+  "protocol.confirm": "প্রোটোকল বদলাতে পুনঃসংযোগ করবেন? এই পরিবর্তন প্রয়োগ করতে আমরা আপনাকে আবার VPN-এ সংযুক্ত করব",
+  "protocol.reconnect": "এখনই পুনঃসংযোগ",
+  "protocol.postQuantumOn": "এই সেটিং পোস্ট-কোয়ান্টাম এনক্রিপশনের সঙ্গে সামঞ্জস্যপূর্ণ নয়। এটি ব্যবহার করতে আগে পোস্ট-কোয়ান্টাম এনক্রিপশন বন্ধ করুন",
 
   "defaults.title": "ডিফল্ট সেটিংস",
   "defaults.help": "Kill Switch ও সাইন-ইন থাকবে",

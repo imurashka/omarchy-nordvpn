@@ -84,6 +84,7 @@
   "setting.protection.help": "封鎖詐騙與釣魚網站及大部分廣告",
   "setting.post-quantum": "後量子加密",
   "setting.post-quantum.help": "僅可用於 NordLynx 通訊協定",
+  "setting.reconnect": "重新連線以套用變更",
   "setting.notify": "通知",
   "setting.notify.help": "連線與中斷時的 NordVPN 通知",
   "setting.tray": "系統匣圖示",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN over UDP",
   "protocol.tcp": "OpenVPN over TCP，用於封鎖 UDP 的網路",
   "protocol.whisper": "NordWhisper，用於封鎖 VPN 的網路",
+  "protocol.confirm": "要重新連線以變更通訊協定嗎？為套用此變更，我們會重新連線至 VPN",
+  "protocol.reconnect": "立即重新連線",
+  "protocol.postQuantumOn": "此設定與後量子加密不相容。若要使用，請先關閉後量子加密",
 
   "defaults.title": "預設設定",
   "defaults.help": "Kill Switch 和登入維持不變",

@@ -84,6 +84,7 @@
   "setting.protection.help": "Stans svindel, nettfiske og de fleste annonser",
   "setting.post-quantum": "Post-kvantekryptering",
   "setting.post-quantum.help": "Bare tilgjengelig med protokollen NordLynx",
+  "setting.reconnect": "Koble til igjen for å ta i bruk endringene",
   "setting.notify": "Varsler",
   "setting.notify.help": "Varsler fra NordVPN ved til- og frakobling",
   "setting.tray": "Ikon i systemfeltet",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN over UDP",
   "protocol.tcp": "OpenVPN over TCP, for nettverk som blokkerer UDP",
   "protocol.whisper": "NordWhisper, for nettverk som blokkerer VPN",
+  "protocol.confirm": "Koble til igjen for å bytte protokoll? For å ta i bruk endringen kobler vi deg til VPN-en igjen",
+  "protocol.reconnect": "Koble til nå",
+  "protocol.postQuantumOn": "Denne innstillingen er ikke kompatibel med post-kvantekryptering. Slå av post-kvantekryptering først for å bruke den",
 
   "defaults.title": "Standardinnstillinger",
   "defaults.help": "Kill Switch og pålogging blir",

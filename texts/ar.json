@@ -84,6 +84,7 @@
   "setting.protection.help": "حظر مواقع الاحتيال والتصيّد ومعظم الإعلانات",
   "setting.post-quantum": "تشفير ما بعد الكم",
   "setting.post-quantum.help": "متاح فقط مع بروتوكول NordLynx",
+  "setting.reconnect": "أعد الاتصال لتطبيق التغييرات",
   "setting.notify": "الإشعارات",
   "setting.notify.help": "تنبيهات NordVPN عند الاتصال وقطعه",
   "setting.tray": "أيقونة في الدرج",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN عبر UDP",
   "protocol.tcp": "OpenVPN عبر TCP، للشبكات التي تحظر UDP",
   "protocol.whisper": "NordWhisper، للشبكات التي تحظر الـ VPN",
+  "protocol.confirm": "إعادة الاتصال لتغيير البروتوكول؟ لتطبيق هذا التغيير، سنعيد اتصالك بشبكة VPN",
+  "protocol.reconnect": "أعد الاتصال الآن",
+  "protocol.postQuantumOn": "هذا الإعداد غير متوافق مع تشفير ما بعد الكم. لاستخدامه، أوقف تشفير ما بعد الكم أولًا",
 
   "defaults.title": "الإعدادات الافتراضية",
   "defaults.help": "يبقى Kill Switch وتسجيل الدخول",

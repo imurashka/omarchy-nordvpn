@@ -84,6 +84,7 @@
   "setting.protection.help": "Zuia ulaghai, hadaa na matangazo mengi",
   "setting.post-quantum": "Usimbaji fiche wa baada ya kwanta",
   "setting.post-quantum.help": "Inapatikana kwa itifaki ya NordLynx tu",
+  "setting.reconnect": "Unganisha tena ili kutumia mabadiliko",
   "setting.notify": "Arifa",
   "setting.notify.help": "Arifa za NordVPN unapounganisha au kukata",
   "setting.tray": "Aikoni ya trei",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN kupitia UDP",
   "protocol.tcp": "OpenVPN kupitia TCP, kwa mitandao inayozuia UDP",
   "protocol.whisper": "NordWhisper, kwa mitandao inayozuia VPN",
+  "protocol.confirm": "Unganisha tena ili kubadilisha itifaki? Ili kutumia badiliko hili, tutakuunganisha tena kwenye VPN",
+  "protocol.reconnect": "Unganisha tena",
+  "protocol.postQuantumOn": "Mpangilio huu haupatani na usimbaji fiche wa baada ya kwanta. Ili kuutumia, zima kwanza usimbaji fiche wa baada ya kwanta",
 
   "defaults.title": "Mipangilio ya msingi",
   "defaults.help": "Kill Switch na kuingia vinabaki",

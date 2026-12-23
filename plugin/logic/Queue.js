@@ -27,11 +27,13 @@ var INT = 2
 var KILL = 9
 var TERM = 15
 
-// A command: { id, name, args, key, limit, since, canceled, timedOut, signal, signaledAt }
+// A command: { id, name, args, key, after, limit, since, canceled, timedOut, signal, signaledAt }
 //   name       "connect", "disconnect", "pause", "logout", "defaults",
 //              "protocol" or a switch of Cli.OPTIONS
 //   args       the arguments after `nordvpn`
 //   key        a connect's place (Catalog.targetKey)
+//   after      the id of the command it was pressed as one with, or 0: it runs
+//              only when that one succeeded
 //   since      when it started, or -1 while it waits
 //   canceled   the user took it back
 //   timedOut   it was stopped at its limit
@@ -41,9 +43,11 @@ function none() {
 }
 
 // One event. `now` is a clock in milliseconds that only goes forward.
-//   { press: args, key, connecting, limit }
-//       the user asks for a command. `connecting`: the last `nordvpn status`
-//       said Connecting. `limit` replaces LIMIT_MS
+//   { press: args, key, then, connecting, limit }
+//       the user asks for a command. `then`, { args, key }, is a second one
+//       of the same press: a new protocol, then the reconnect that applies
+//       it. `connecting`: the last `nordvpn status` said Connecting. `limit`
+//       replaces LIMIT_MS
 //   { cancel: true, limit }        Cancel
 //   { end: id, code, out, err }    a process ended
 //   {}                             the time wakeAt() named has come
@@ -119,10 +123,15 @@ function press(q, event) {
   if ((name === "connect" || name === "protocol") && (event.connecting || pending(q, "connect"))) return false
   if ((args[0] === "set" || name === "logout") && saving(q, name)) return false
   if (name === "disconnect") takeBack(q, ["connect", "pause", "disconnect"])
-  q.last += 1
-  q.commands.push({ id: q.last, name: name, args: args, key: event.key || "", limit: event.limit || LIMIT_MS,
-    since: -1, canceled: false, timedOut: false, signal: 0, signaledAt: 0 })
+  add(q, name, args, event.key, 0, event.limit)
+  if (event.then) add(q, event.then.args[0], event.then.args, event.then.key, q.last, event.limit)
   return true
+}
+
+function add(q, name, args, key, after, limit) {
+  q.last += 1
+  q.commands.push({ id: q.last, name: name, args: args, key: key || "", after: after, limit: limit || LIMIT_MS,
+    since: -1, canceled: false, timedOut: false, signal: 0, signaledAt: 0 })
 }
 
 // Only the command that started a connect can cancel it. For a connect from a
@@ -178,7 +187,8 @@ function nextSignal(c) {
 // null for an id that is not in the queue. What the user took back is no
 // error. A command stopped at its limit says that NordVPN did not answer;
 // the daemon may still carry it out, so the settings are read again as after
-// any other end.
+// any other end. After an error the second command of the same press goes: a
+// refused protocol must not cost a reconnect.
 function finish(q, event) {
   var c = q.commands.filter(function(c) { return c.id === event.end })[0]
   if (!c) return null
@@ -188,5 +198,6 @@ function finish(q, event) {
   done.key = c.key
   if (c.canceled) done.error = ""
   else if (c.timedOut && (c.name === "connect" ? !done.landed : event.code !== 0)) done.error = "signin.timeout"
+  if (done.error !== "") q.commands = q.commands.filter(function(o) { return o.after !== c.id })
   return done
 }

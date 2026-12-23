@@ -84,6 +84,7 @@
   "setting.protection.help": "مسدود کردن سایت‌های کلاه‌برداری و فیشینگ و بیشتر تبلیغات",
   "setting.post-quantum": "رمزنگاری پساکوانتومی",
   "setting.post-quantum.help": "فقط با پروتکل NordLynx در دسترس است",
+  "setting.reconnect": "برای اعمال تغییرات دوباره متصل شوید",
   "setting.notify": "اعلان‌ها",
   "setting.notify.help": "هشدارهای NordVPN هنگام وصل و قطع شدن",
   "setting.tray": "آیکون سینی",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN روی UDP",
   "protocol.tcp": "OpenVPN روی TCP، برای شبکه‌هایی که UDP را مسدود می‌کنند",
   "protocol.whisper": "NordWhisper، برای شبکه‌هایی که VPN را مسدود می‌کنند",
+  "protocol.confirm": "برای تغییر پروتکل دوباره متصل می‌شوید؟ برای اعمال این تغییر، دوباره شما را به VPN وصل می‌کنیم",
+  "protocol.reconnect": "اتصال مجدد",
+  "protocol.postQuantumOn": "این تنظیم با رمزنگاری پساکوانتومی سازگار نیست. برای استفاده از آن، ابتدا رمزنگاری پساکوانتومی را خاموش کنید",
 
   "defaults.title": "تنظیمات پیش‌فرض",
   "defaults.help": "Kill Switch و ورود می‌مانند",

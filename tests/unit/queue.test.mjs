@@ -91,10 +91,51 @@ test("a connect waits for the protocol, post-quantum encryption and the defaults
   }
 })
 
-test("a connect after a command that failed still starts", () => {
+const REFUSED = "This setting is not compatible with post-quantum encryption. To use OpenVPN (UDP), turn off post-quantum encryption first."
+const then = { args: ["connect", "Double_VPN"], key: "g:Double_VPN" }
+
+test("a new protocol and its reconnect are one press: the reconnect starts once the protocol is saved", () => {
+  const s = service().press("set protocol openvpn_udp", { then })
+  assert.deepEqual(s.take(), ["set protocol openvpn_udp"])
+  assert.equal(Queue.connectKey(s.queue), "g:Double_VPN", "the panel shows where it goes")
+  assert.deepEqual(s.end("set protocol openvpn_udp", 0, "VPN Protocol has been successfully set to 'OpenVPN (UDP)'.").take(), ["connect Double_VPN"])
+  // Already set, by another client: NordVPN's app reconnects then too.
+  const same = service().press("set protocol openvpn_udp", { then })
+  same.take()
+  assert.deepEqual(same.end("set protocol openvpn_udp", 0, "VPN Protocol is already set to 'OpenVPN (UDP)'.").take(), ["connect Double_VPN"])
+})
+
+test("a protocol that NordVPN refuses, or does not answer about, costs no reconnect", () => {
+  const refused = service().press("set protocol openvpn_udp", { then })
+  refused.take()
+  refused.end("set protocol openvpn_udp", 1, REFUSED)
+  assert.deepEqual([refused.take(), refused.queue.commands, refused.done.error], [[], [], "protocol.postQuantumOn"])
+  const late = service().press("set protocol openvpn_udp", { then }).pass(Queue.LIMIT_MS)
+  late.take()
+  late.end("set protocol openvpn_udp", 143)
+  assert.deepEqual([late.take(), late.queue.commands, late.done.error], [[], [], "signin.timeout"])
+})
+
+test("while it connects, a new protocol is refused with its reconnect", () => {
+  const s = service().press("connect de")
+  s.take()
+  assert.equal(s.press("set protocol openvpn_udp", { then }).accepted, false)
+  assert.deepEqual([s.take(), s.queue.commands.length], [[], 1])
+})
+
+test("a refused protocol does not stop a connect the user pressed after it, nor other settings", () => {
   const s = service().press("set protocol openvpn_udp").press("connect de")
   s.take()
-  assert.deepEqual(s.end("set protocol openvpn_udp", 1, "This setting is not compatible").take(), ["connect de"])
+  assert.deepEqual(s.end("set protocol openvpn_udp", 1, REFUSED).take(), ["connect de"])
+  const other = service().press("set protocol openvpn_udp", { then }).press("set post-quantum off").press("set notify on")
+  other.take()
+  assert.deepEqual(other.end("set protocol openvpn_udp", 1, REFUSED).take(), ["set post-quantum off"])
+})
+
+test("Cancel before the protocol is saved takes the reconnect back, not the protocol", () => {
+  const s = service().press("set protocol openvpn_udp", { then }).cancel()
+  s.take()
+  assert.deepEqual([s.queue.commands.map(c => c.name), s.end("set protocol openvpn_udp").take()], [["protocol"], []])
 })
 
 test("post-quantum encryption, then the protocol: in the order of the presses", () => {

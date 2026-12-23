@@ -84,6 +84,7 @@
   "setting.protection.help": "Blokuj oszustwa, phishing i większość reklam",
   "setting.post-quantum": "Szyfrowanie postkwantowe",
   "setting.post-quantum.help": "Dostępne tylko z protokołem NordLynx",
+  "setting.reconnect": "Połącz się ponownie, aby zastosować zmiany",
   "setting.notify": "Powiadomienia",
   "setting.notify.help": "Alerty NordVPN o połączeniu i rozłączeniu",
   "setting.tray": "Ikona w zasobniku",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN przez UDP",
   "protocol.tcp": "OpenVPN przez TCP, dla sieci, które blokują UDP",
   "protocol.whisper": "NordWhisper, dla sieci, które blokują VPN",
+  "protocol.confirm": "Połączyć ponownie, aby zmienić protokół? Aby zastosować tę zmianę, połączymy Cię ponownie z VPN",
+  "protocol.reconnect": "Połącz teraz",
+  "protocol.postQuantumOn": "To ustawienie nie jest zgodne z szyfrowaniem postkwantowym. Aby go użyć, najpierw wyłącz szyfrowanie postkwantowe",
 
   "defaults.title": "Ustawienia domyślne",
   "defaults.help": "Kill Switch i logowanie zostają",

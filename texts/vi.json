@@ -84,6 +84,7 @@
   "setting.protection.help": "Chặn lừa đảo, giả mạo và hầu hết quảng cáo",
   "setting.post-quantum": "Mã hóa hậu lượng tử",
   "setting.post-quantum.help": "Chỉ dùng được với giao thức NordLynx",
+  "setting.reconnect": "Kết nối lại để áp dụng thay đổi",
   "setting.notify": "Thông báo",
   "setting.notify.help": "Thông báo NordVPN khi kết nối hoặc ngắt",
   "setting.tray": "Biểu tượng khay",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN qua UDP",
   "protocol.tcp": "OpenVPN qua TCP, cho mạng chặn UDP",
   "protocol.whisper": "NordWhisper, cho mạng chặn VPN",
+  "protocol.confirm": "Kết nối lại để đổi giao thức? Để áp dụng thay đổi này, chúng tôi sẽ kết nối lại bạn với VPN",
+  "protocol.reconnect": "Kết nối lại",
+  "protocol.postQuantumOn": "Cài đặt này không tương thích với mã hóa hậu lượng tử. Để dùng, hãy tắt mã hóa hậu lượng tử trước",
 
   "defaults.title": "Cài đặt mặc định",
   "defaults.help": "Kill Switch và đăng nhập giữ nguyên",

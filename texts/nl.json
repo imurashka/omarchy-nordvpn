@@ -84,6 +84,7 @@
   "setting.protection.help": "Blokkeer fraude, phishing en de meeste reclame",
   "setting.post-quantum": "Post-quantumversleuteling",
   "setting.post-quantum.help": "Alleen beschikbaar met het NordLynx-protocol",
+  "setting.reconnect": "Verbind opnieuw om de wijzigingen toe te passen",
   "setting.notify": "Meldingen",
   "setting.notify.help": "NordVPN-meldingen bij verbinden en verbreken",
   "setting.tray": "Systeemvakpictogram",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN via UDP",
   "protocol.tcp": "OpenVPN via TCP, voor netwerken die UDP blokkeren",
   "protocol.whisper": "NordWhisper, voor netwerken die VPN's blokkeren",
+  "protocol.confirm": "Opnieuw verbinden om het protocol te wijzigen? Om deze wijziging toe te passen, verbinden we je opnieuw met de VPN",
+  "protocol.reconnect": "Nu verbinden",
+  "protocol.postQuantumOn": "Deze instelling is niet compatibel met post-quantumversleuteling. Schakel eerst post-quantumversleuteling uit om haar te gebruiken",
 
   "defaults.title": "Standaardinstellingen",
   "defaults.help": "Kill Switch en aanmelding blijven",

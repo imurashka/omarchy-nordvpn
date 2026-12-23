@@ -52,7 +52,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Connect at startup | `nordvpn set autoconnect` | Yes | Settings tab |
 | NordVPN notifications | `nordvpn set notify` | Yes | Settings tab |
 | NordVPN tray icon | `nordvpn set tray` | Yes | Settings tab |
-| VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper |
+| VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper; asks before it reconnects the VPN |
 | View current settings | `nordvpn settings` | Partly | Shows the settings the panel can change |
 | Analytics | `nordvpn set analytics` | Yes | Settings tab, "App performance data"; asked in the panel before the first sign-in |
 | Restore default settings | `nordvpn set defaults` | Yes | Settings tab, **Restore**; Kill Switch and the sign-in stay |
@@ -64,7 +64,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Threat Protection | `nordvpn set protection` | Yes | Settings tab |
 | Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet; signed out, the sign-in can turn it off and on again |
 | Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings tab |
-| Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings tab |
+| Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings tab; NordLynx only |
 | Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
 | Firewall | `nordvpn set firewall` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
 | Firewall mark | `nordvpn set fwmark` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |

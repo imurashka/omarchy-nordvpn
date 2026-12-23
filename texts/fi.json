@@ -84,6 +84,7 @@
   "setting.protection.help": "Estä petokset, kalastelu ja useimmat mainokset",
   "setting.post-quantum": "Kvanttiturvallinen salaus",
   "setting.post-quantum.help": "Käytettävissä vain NordLynx-protokollalla",
+  "setting.reconnect": "Ota muutokset käyttöön yhdistämällä uudelleen",
   "setting.notify": "Ilmoitukset",
   "setting.notify.help": "NordVPN ilmoittaa, kun yhteys alkaa tai päättyy",
   "setting.tray": "Ilmaisinalueen kuvake",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN UDP:n yli",
   "protocol.tcp": "OpenVPN TCP:n yli, verkkoihin, jotka estävät UDP:n",
   "protocol.whisper": "NordWhisper, verkkoihin, jotka estävät VPN:t",
+  "protocol.confirm": "Yhdistetäänkö uudelleen protokollan vaihtamiseksi? Muutoksen käyttöönottoa varten yhdistämme sinut VPN:ään uudelleen",
+  "protocol.reconnect": "Yhdistä nyt",
+  "protocol.postQuantumOn": "Tämä asetus ei ole yhteensopiva kvanttiturvallisen salauksen kanssa. Jos haluat käyttää sitä, sammuta ensin kvanttiturvallinen salaus",
 
   "defaults.title": "Oletusasetukset",
   "defaults.help": "Kill Switch ja kirjautuminen pysyvät",

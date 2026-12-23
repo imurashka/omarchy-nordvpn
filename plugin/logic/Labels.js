@@ -137,8 +137,9 @@ function placeName(vpn, tr) {
   return s.city !== "" ? tr.t("cityInCountry", s.city, country) : country
 }
 
-// The line under "NordVPN": the last action's error, or a small flag
-// (`lead`) and where you are, or the state. Double VPN's server is "United
+// The line under "NordVPN": the last action's error, or that a new setting
+// needs a reconnect, or a small flag (`lead`) and where you are, or the
+// state. Double VPN's server is "United
 // Kingdom - Netherlands #10" and the status names the exit; the lead shows
 // both flags then.
 function heroLine(vpn, pendingTarget, tr) {
@@ -146,6 +147,7 @@ function heroLine(vpn, pendingTarget, tr) {
   var s = vpn.status
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
+  if (vpn.reconnectNote && (vpn.connected || vpn.paused)) return { via: "", lead: "", text: tr.t("setting.reconnect") }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var flag = c ? Catalog.flag(c.code) : ""
@@ -247,11 +249,11 @@ function noAnswerHelp(vpn, tr) {
   return stateId(vpn) === "noAnswer" ? tr.t("state.noAnswerHelp") : ""
 }
 
-// An error of the consent step or the sign-in (Service.lastError): a key
-// of this panel's texts ("signin.timeout") in the user's language, else
-// the client's own words as they are.
+// An error (Service.lastError): a key of this panel's texts
+// ("signin.timeout") in the user's language, else the client's own words as
+// they are.
 function errorText(error, tr) {
-  return /^(consent|signin)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
+  return /^(consent|signin|protocol)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
 }
 
 function keyHints(view, tr) {

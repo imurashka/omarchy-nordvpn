@@ -84,6 +84,7 @@
   "setting.protection.help": "மோசடி, ஃபிஷிங், பெரும்பாலான விளம்பரங்கள் தடை",
   "setting.post-quantum": "குவாண்டம்-பிந்தைய குறியாக்கம்",
   "setting.post-quantum.help": "NordLynx நெறிமுறையில் மட்டும்",
+  "setting.reconnect": "மாற்றங்களைப் பயன்படுத்த மீண்டும் இணைக்கவும்",
   "setting.notify": "அறிவிப்புகள்",
   "setting.notify.help": "இணைப்பு, துண்டிப்பு நேரத்தில் NordVPN அறிவிப்பு",
   "setting.tray": "தட்டு ஐகான்",
@@ -95,6 +96,9 @@
   "protocol.udp": "UDP வழியாக OpenVPN",
   "protocol.tcp": "TCP வழியாக OpenVPN, UDP ஐத் தடுக்கும் வலையமைப்புகளுக்கு",
   "protocol.whisper": "NordWhisper, VPN ஐத் தடுக்கும் வலையமைப்புகளுக்கு",
+  "protocol.confirm": "நெறிமுறையை மாற்ற மீண்டும் இணைக்கவா? இந்த மாற்றத்தைப் பயன்படுத்த, உங்களை VPN உடன் மீண்டும் இணைப்போம்",
+  "protocol.reconnect": "மீண்டும் இணை",
+  "protocol.postQuantumOn": "இந்த அமைப்பு குவாண்டம்-பிந்தைய குறியாக்கத்துடன் இணங்காது. இதைப் பயன்படுத்த, முதலில் குவாண்டம்-பிந்தைய குறியாக்கத்தை அணைக்கவும்",
 
   "defaults.title": "இயல்புநிலை அமைப்புகள்",
   "defaults.help": "Kill Switch, உள்நுழைவு மாறாது",

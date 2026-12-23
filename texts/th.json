@@ -84,6 +84,7 @@
   "setting.protection.help": "บล็อกเว็บหลอกลวง ฟิชชิง และโฆษณาส่วนใหญ่",
   "setting.post-quantum": "การเข้ารหัสหลังควอนตัม",
   "setting.post-quantum.help": "ใช้ได้กับโปรโตคอล NordLynx เท่านั้น",
+  "setting.reconnect": "เชื่อมต่อใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
   "setting.notify": "การแจ้งเตือน",
   "setting.notify.help": "แจ้งเตือนจาก NordVPN เมื่อเชื่อมต่อหรือตัดการเชื่อมต่อ",
   "setting.tray": "ไอคอนถาด",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN ผ่าน UDP",
   "protocol.tcp": "OpenVPN ผ่าน TCP สำหรับเครือข่ายที่บล็อก UDP",
   "protocol.whisper": "NordWhisper สำหรับเครือข่ายที่บล็อก VPN",
+  "protocol.confirm": "เชื่อมต่อใหม่เพื่อเปลี่ยนโปรโตคอลไหม? เราจะเชื่อมต่อคุณกับ VPN ใหม่เพื่อให้การเปลี่ยนแปลงมีผล",
+  "protocol.reconnect": "เชื่อมต่อใหม่ทันที",
+  "protocol.postQuantumOn": "การตั้งค่านี้ใช้ร่วมกับการเข้ารหัสหลังควอนตัมไม่ได้ หากต้องการใช้ ให้ปิดการเข้ารหัสหลังควอนตัมก่อน",
 
   "defaults.title": "การตั้งค่าเริ่มต้น",
   "defaults.help": "Kill Switch และการลงชื่อเข้าใช้คงเดิม",

@@ -84,6 +84,7 @@
   "setting.protection.help": "වංචා, තතුබෑම් අඩවි සහ බොහෝ දැන්වීම් අවහිර කරන්න",
   "setting.post-quantum": "පශ්චාත්-ක්වොන්ටම් සංකේතනය",
   "setting.post-quantum.help": "NordLynx ප්‍රොටෝකෝලය සමඟ පමණි",
+  "setting.reconnect": "වෙනස්කම් යෙදීමට නැවත සම්බන්ධ වන්න",
   "setting.notify": "දැනුම්දීම්",
   "setting.notify.help": "සම්බන්ධ හෝ විසන්ධි වූ විට NordVPN දැනුම්දීම්",
   "setting.tray": "තැටි අයිකනය",
@@ -95,6 +96,9 @@
   "protocol.udp": "UDP හරහා OpenVPN",
   "protocol.tcp": "TCP හරහා OpenVPN, UDP අවහිර කරන ජාල සඳහා",
   "protocol.whisper": "NordWhisper, VPN අවහිර කරන ජාල සඳහා",
+  "protocol.confirm": "ප්‍රොටෝකෝලය වෙනස් කිරීමට නැවත සම්බන්ධ කරන්නද? මෙම වෙනස යෙදීමට, අපි ඔබව නැවත VPN වෙත සම්බන්ධ කරන්නෙමු",
+  "protocol.reconnect": "සම්බන්ධ කරන්න",
+  "protocol.postQuantumOn": "මෙම සැකසුම පශ්චාත්-ක්වොන්ටම් සංකේතනය සමඟ නොගැළපේ. එය භාවිත කිරීමට, පළමුව පශ්චාත්-ක්වොන්ටම් සංකේතනය අක්‍රිය කරන්න",
 
   "defaults.title": "පෙරනිමි සැකසුම්",
   "defaults.help": "Kill Switch සහ පිවිසුම පවතී",

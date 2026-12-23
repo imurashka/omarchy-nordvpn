@@ -57,9 +57,12 @@ Panel {
   property string view: "locations"
   property string area: "content"
   property bool cursorActive: false
-  // Sign out and Restore defaults wait for a yes in the dialog.
+  // Sign out, Restore defaults and, with the VPN up or paused, another
+  // protocol (its value) wait for a yes in the dialog.
   property bool confirmingSignOut: false
   property bool confirmingDefaults: false
+  property string confirmingProtocol: ""
+  readonly property bool confirming: confirmingSignOut || confirmingDefaults || confirmingProtocol !== ""
   // Pause has turned the buttons under the map into the pause lengths.
   property bool pauseOpen: false
   property int mainIndex: 0
@@ -128,8 +131,9 @@ Panel {
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // The target the panel last turned auto-connect on with, or null.
   readonly property var autoConnectTarget: Catalog.targetFromKey(String(setting("autoConnectTarget", "")), vpn.catalog)
-  // Where Resume now goes: the way the paused connection was made, or the
-  // place it was in (the status names none while paused), or the last place.
+  // Where Resume now goes, and the reconnect for a new protocol: the way the
+  // connection was made, or the place it is or was in (the status names none
+  // while paused), or the last place.
   readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog) || root.lastTarget
   readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
 
@@ -212,15 +216,30 @@ Panel {
     fitCursor(true)
   }
 
-  // Is the control of this Settings card off? One that is being saved is, and
-  // the protocol while it connects.
+  // Is the control of this Settings card off? One that is being saved is, the
+  // protocol while it connects, and post-quantum encryption with a protocol
+  // that does not have it.
   function settingOff(id) {
     return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
+      || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
+  }
+
+  // A press on a protocol. The VPN that is up or paused takes a new one only
+  // with a reconnect, so that asks first; nothing is set before the yes.
+  function pickProtocol(value) {
+    if (settingOff("protocol") || value === vpn.vpnSettings.protocol) return
+    if (vpn.connected || vpn.paused) confirmingProtocol = value
+    else vpn.setProtocol(value)
+  }
+
+  function endQuestion() {
+    confirmingSignOut = confirmingDefaults = false
+    confirmingProtocol = ""
   }
 
   function activateSetting(id) {
     if (settingOff(id)) return
-    if (id === "protocol") vpn.setProtocol(protocols[protocolIndex].value)
+    if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
     else if (id === "account") confirmingSignOut = true
     else if (id === "plan") openPlans()
     else if (id === "defaults") confirmingDefaults = true
@@ -443,13 +462,13 @@ Panel {
       if (searchField) searchField.text = ""
       if (pasteField) pasteField.text = ""
       expandedCode = ""
-      confirmingSignOut = false
-      confirmingDefaults = false
+      endQuestion()
       pauseOpen = false
       // An error is about an action of this opening; it is stale at the next.
-      // So is the note of a sign-out.
+      // So are the notes of a sign-out and of a changed setting.
       vpn.lastError = ""
       vpn.tokenNote = false
+      vpn.reconnectNote = false
     }
   }
 
@@ -496,8 +515,7 @@ Panel {
   // An error and a question belong to the screen they were made on.
   onScreenChanged: if (opened) {
     vpn.lastError = ""
-    confirmingSignOut = false
-    confirmingDefaults = false
+    endQuestion()
     enterScreen()
   }
 
@@ -655,7 +673,7 @@ Panel {
       readonly property var pointer: pointerWatch
       implicitHeight: page.implicitHeight
       anchors.fill: parent
-      blocked: root.confirmingSignOut || root.confirmingDefaults
+      blocked: root.confirming
 
       // On top, so it sees a pointer move before the item under it does
       // (root.pointAt); it takes no clicks and hides no hover.
@@ -670,12 +688,14 @@ Panel {
       ConfirmDialog {
         anchors.fill: parent
         z: 20
-        opened: root.confirmingSignOut || root.confirmingDefaults
-        // Kill Switch stays on after both, and both drop the VPN: the computer
-        // is offline until the next connect, or after a sign-out the next sign-in.
-        message: root.strings.t((root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm")
-          + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
-        confirmText: root.strings.t(root.confirmingDefaults ? "defaults.restore" : "account.signOut")
+        opened: root.confirming
+        // Kill Switch stays on after a sign-out and after the defaults, and
+        // both drop the VPN: the computer is offline until the next connect,
+        // or after a sign-out the next sign-in.
+        message: root.strings.t(root.confirmingProtocol !== "" ? "protocol.confirm"
+          : (root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
+        confirmText: root.strings.t(root.confirmingProtocol !== "" ? "protocol.reconnect"
+          : root.confirmingDefaults ? "defaults.restore" : "account.signOut")
         foreground: root.foreground
         fontFamily: root.fontFamily
         onOpenedChanged: {
@@ -689,11 +709,12 @@ Panel {
           handleKey(event)
           event.accepted = true
         }
-        onCanceled: root.confirmingSignOut = root.confirmingDefaults = false
+        onCanceled: root.endQuestion()
         onConfirmed: {
-          if (root.confirmingDefaults) vpn.restoreDefaults()
+          if (root.confirmingProtocol !== "") vpn.setProtocol(root.confirmingProtocol, root.resumeTarget)
+          else if (root.confirmingDefaults) vpn.restoreDefaults()
           else vpn.logout()
-          root.confirmingSignOut = root.confirmingDefaults = false
+          root.endQuestion()
         }
       }
 

@@ -84,6 +84,7 @@
   "setting.protection.help": "Bloca fraus, pesca i la majoria d'anuncis",
   "setting.post-quantum": "Xifratge postquàntic",
   "setting.post-quantum.help": "Només disponible amb el protocol NordLynx",
+  "setting.reconnect": "Reconnecta per aplicar els canvis",
   "setting.notify": "Notificacions",
   "setting.notify.help": "Avisos NordVPN en connectar i desconnectar",
   "setting.tray": "Icona a la safata",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN per UDP",
   "protocol.tcp": "OpenVPN per TCP, per a xarxes que bloquegen UDP",
   "protocol.whisper": "NordWhisper, per a xarxes que bloquegen les VPN",
+  "protocol.confirm": "Vols reconnectar per canviar el protocol? Per aplicar aquest canvi, et reconnectarem a la VPN",
+  "protocol.reconnect": "Reconnecta ara",
+  "protocol.postQuantumOn": "Aquesta opció no és compatible amb el xifratge postquàntic. Per fer-la servir, primer desactiva el xifratge postquàntic",
 
   "defaults.title": "Configuració per defecte",
   "defaults.help": "Kill Switch i sessió es queden",

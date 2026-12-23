@@ -84,6 +84,7 @@
   "setting.protection.help": "Спира измами, фишинг и повечето реклами",
   "setting.post-quantum": "Постквантово криптиране",
   "setting.post-quantum.help": "Налично само с протокола NordLynx",
+  "setting.reconnect": "Свържи се отново, за да приложиш промените",
   "setting.notify": "Известия",
   "setting.notify.help": "Известия от NordVPN при свързване и прекъсване",
   "setting.tray": "Икона в трея",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN през UDP",
   "protocol.tcp": "OpenVPN през TCP, за мрежи, които блокират UDP",
   "protocol.whisper": "NordWhisper, за мрежи, които блокират VPN",
+  "protocol.confirm": "Ново свързване за смяна на протокола? За да приложим промяната, ще те свържем отново с VPN",
+  "protocol.reconnect": "Свържи отново",
+  "protocol.postQuantumOn": "Тази настройка не е съвместима с постквантовото криптиране. За да я използваш, първо изключи постквантовото криптиране",
 
   "defaults.title": "Настройки по подразбиране",
   "defaults.help": "Kill Switch и входът остават",

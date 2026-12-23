@@ -27,6 +27,7 @@ test("key hints isolate each pair and keep the line's reading direction", () => 
 test("errorText: a key of the panel is translated, the client's words pass as they are", () => {
   assert.equal(Labels.errorText("signin.timeout", tr), "signin.timeout")
   assert.equal(Labels.errorText("consent.title", { t: () => "translated" }), "translated")
+  assert.equal(Labels.errorText("protocol.postQuantumOn", { t: () => "translated" }), "translated")
   const client = "Setting analytics failed. Please try again. If the problem persists, contact our customer support."
   assert.equal(Labels.errorText(client, { t: () => "translated" }), client)
   assert.equal(Labels.errorText("setting.analytics is not a key here", { t: () => "translated" }), "setting.analytics is not a key here")
@@ -61,6 +62,10 @@ test("the line under the title: an error, where you are, the target on the way, 
   // A sign-in that ends after the screen changed: its key translated, never the raw key.
   assert.equal(Labels.heroLine(vpn(connectedText, { lastError: "signin.badToken" }), null, { t: () => "translated" }).text, "translated")
   assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { via: "", lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069" })
+  // A new setting waits for a reconnect: said while there is a VPN to reconnect, and never over an error.
+  const note = (text, more) => Labels.heroLine(vpn(text, { reconnectNote: true, ...more }), null, tr).text
+  assert.deepEqual([connectedText, "Status: Paused\nPause time left: 04:59\n", ""].map(text => note(text)), ["setting.reconnect", "setting.reconnect", "state.disconnected"])
+  assert.equal(note(connectedText, { lastError: "Whoops! Connection failed." }), "Whoops! Connection failed.")
   const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
   assert.deepEqual(going, { via: "", lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States" })
   assert.deepEqual(Labels.heroLine(vpn("Status: Paused\nPause time left: 04:59\n"), null, tr), { via: "", lead: "", text: "state.pausedLeft|4:59" })

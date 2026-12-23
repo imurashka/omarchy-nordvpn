@@ -84,6 +84,7 @@
   "setting.protection.help": "חסימת אתרי הונאה ופישינג ורוב הפרסומות",
   "setting.post-quantum": "הצפנה פוסט-קוונטית",
   "setting.post-quantum.help": "זמינה רק עם הפרוטוקול NordLynx",
+  "setting.reconnect": "התחברו מחדש כדי להחיל את השינויים",
   "setting.notify": "התראות",
   "setting.notify.help": "התראות NordVPN בחיבור ובניתוק",
   "setting.tray": "סמל במגש",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN על UDP",
   "protocol.tcp": "OpenVPN על TCP, לרשתות שחוסמות UDP",
   "protocol.whisper": "NordWhisper, לרשתות שחוסמות VPN",
+  "protocol.confirm": "להתחבר מחדש כדי לשנות את הפרוטוקול? כדי להחיל את השינוי, נחבר אתכם מחדש ל-VPN",
+  "protocol.reconnect": "התחברות מחדש",
+  "protocol.postQuantumOn": "ההגדרה הזו אינה תואמת להצפנה פוסט-קוונטית. כדי להשתמש בה, כבו קודם את ההצפנה הפוסט-קוונטית",
 
   "defaults.title": "הגדרות ברירת מחדל",
   "defaults.help": "Kill Switch והכניסה נשארים",

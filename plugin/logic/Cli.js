@@ -235,7 +235,9 @@ function pauseArgs(duration) {
 }
 
 // What a finished `nordvpn connect`, `disconnect`, `pause`, `set` or `logout`
-// means for the panel: the error to show, whether a connect got through,
+// means for the panel: the error to show (NordVPN's words, or a key of this
+// panel's texts), whether a connect got through, whether a `set` changed
+// something and whether the VPN that is up needs a reconnect to use it,
 // whether settings and the account need reading again, and whether a logout
 // left the access token valid.
 function actionResult(args, exitCode, out, err) {
@@ -249,10 +251,16 @@ function actionResult(args, exitCode, out, err) {
   var refused = (isConnect && /already in progress/i.test(text)) || (isSet && /must be enabled to use/i.test(text))
   // "LAN discovery is already set to ..." exits 1 in 6.2.1, and so does
   // "You're not logged in." on a logout: what was asked is so already.
-  var failed = refused || (exitCode !== 0 && !(isSet && /is already set to/i.test(text)) && !(isLogout && /not logged in/i.test(text)))
+  var already = isSet && /is already set to/i.test(text)
+  var failed = refused || (exitCode !== 0 && !already && !(isLogout && /not logged in/i.test(text)))
+  // NordVPN's app has a sentence of its own for this one, and every new user
+  // can meet it: post-quantum encryption is on in a new installation.
+  var postQuantum = isSet && args[1] === "protocol" && /not compatible with post-quantum encryption/i.test(text)
   return {
-    error: failed ? (reason(err) || reason(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
+    error: !failed ? "" : postQuantum ? "protocol.postQuantumOn" : reason(err) || reason(out) || "nordvpn exited with " + exitCode,  // i18n: ignore
     landed: isConnect && !failed && !/canceled/i.test(text),
+    changed: isSet && !failed && !already,
+    needsReconnect: isSet && !failed && /reconnect to apply/i.test(text),
     rereadSettings: isSet,
     // Any command that says "not logged in" was signed out behind the panel's back.
     rereadAccount: isLogout || /not logged in/i.test(text),

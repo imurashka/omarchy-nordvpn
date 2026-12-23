@@ -84,6 +84,7 @@
   "setting.protection.help": "Firibgarlik, fishing va aksar reklamani toʻsish",
   "setting.post-quantum": "Postkvant shifrlash",
   "setting.post-quantum.help": "Faqat NordLynx protokoli bilan ishlaydi",
+  "setting.reconnect": "O‘zgarishlarni qo‘llash uchun qayta ulaning",
   "setting.notify": "Bildirishnomalar",
   "setting.notify.help": "Ulanish va uzilishda NordVPN bildirishnomalari",
   "setting.tray": "Trey belgisi",
@@ -95,6 +96,9 @@
   "protocol.udp": "UDP orqali OpenVPN",
   "protocol.tcp": "TCP orqali OpenVPN: UDP bloklangan tarmoqlar uchun",
   "protocol.whisper": "NordWhisper: VPN bloklangan tarmoqlar uchun",
+  "protocol.confirm": "Protokolni o‘zgartirish uchun qayta ulanilsinmi? O‘zgarishni qo‘llash uchun sizni VPN'ga qayta ulaymiz",
+  "protocol.reconnect": "Qayta ulash",
+  "protocol.postQuantumOn": "Bu sozlama postkvant shifrlash bilan mos kelmaydi. Undan foydalanish uchun avval postkvant shifrlashni o‘chiring",
 
   "defaults.title": "Standart sozlamalar",
   "defaults.help": "Kill Switch va kirish o‘zgarmaydi",
