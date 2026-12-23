@@ -16,7 +16,7 @@ omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
 
 Then answer NordVPN's question about app performance data and select **Log in to NordVPN** in the panel: it opens the login page in your browser. When the browser hands the login back, NordVPN may show a small window of its own. The field under the card takes an access token you paste. Without the NordVPN client, the panel shows **Set up NordVPN**, which installs it.
 
-**Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. Update runs this command, which shows the changes before it installs them, and then restarts Omarchy's shell, so that the new version runs. If you run the command yourself, press **Restart shell** in the panel after it:
+**Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. Update runs this command, which shows the changes and asks before it installs them, and then restarts Omarchy's shell, so that the new version runs. If you run the command yourself, `q` leaves a long list of changes, and the question follows. After it press **Restart shell** in the panel:
 
 ```sh
 omarchy plugin update imurashka.nordvpn
