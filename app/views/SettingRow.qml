@@ -13,6 +13,8 @@ CursorSurface {
   property string description: ""
   required property Component trailing
   property bool clickable: false
+  // The whole row cannot be pressed now, not its control alone.
+  property bool off: false
   signal clicked()
   signal hovered()
 
@@ -28,7 +30,7 @@ CursorSurface {
   MouseArea {
     anchors.fill: parent
     hoverEnabled: true
-    cursorShape: setting.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: setting.clickable && !setting.off ? Qt.PointingHandCursor : Qt.ArrowCursor
     onEntered: setting.hovered()
     onClicked: if (setting.clickable) setting.clicked()
   }
@@ -39,6 +41,7 @@ CursorSurface {
     anchors.leftMargin: panel.metrics.listRowInset
     anchors.rightMargin: setting.stacked ? panel.metrics.listRowInset : panel.metrics.group
     height: panel.metrics.rowHeight
+    opacity: setting.off ? panel.metrics.offOpacity : 1
 
     RowLayout {
       id: row
@@ -82,6 +85,7 @@ CursorSurface {
           color: panel.dim
           font.family: panel.fontFamily
           font.pixelSize: Style.font.caption
+          elide: Text.ElideRight
           clip: true
         }
       }

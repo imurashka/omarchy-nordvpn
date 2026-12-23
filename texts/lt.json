@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Tik kai įjungta NordVPN užkarda",
   "setting.autoconnect": "Automatinis prisijungimas",
   "setting.autoconnect.help": "Paleidus: greičiausias ar pasirinktas serveris",
+  "setting.autoconnect-place": "Automatiškai jungtis prie",
+  "setting.autoconnect-place.help": "Pasirinkite vietą. Įrašytoji nerodoma",
+  "setting.autoconnect-place.set": "Nustatyta: %1",
   "setting.lan-discovery": "LAN aptikimas",
   "setting.lan-discovery.help": "Pasiekite namų įrenginius, o jie matys jus",
   "setting.lan-discovery.confirm": "Įjungus LAN aptikimą, iš leidžiamų sąrašo bus pašalinti visi privatūs potinkliai. Tęsti?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ judėti · Enter jungtis · Ctrl+S žvaigždė",
   "keys.specialty": "↑↓ judėti · Enter jungtis · Ctrl+S žvaigždė",
   "keys.settings": "↑↓ judėti · Enter perjungti · ←→ protokolas",
+  "keys.autoconnect": "↑↓ judėti · Enter nustatyti · Esc atgal",
 
   "country.AD": "Andora",
   "country.AE": "JAE",

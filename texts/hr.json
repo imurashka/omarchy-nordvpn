@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Samo uz uključen vatrozid NordVPN-a",
   "setting.autoconnect": "Automatsko povezivanje",
   "setting.autoconnect.help": "Pokretanje: najbrži ili odabrani poslužitelj",
+  "setting.autoconnect-place": "Automatsko povezivanje s",
+  "setting.autoconnect-place.help": "Odaberi mjesto. Spremljeno se ne prikazuje",
+  "setting.autoconnect-place.set": "Postavljeno: %1",
   "setting.lan-discovery": "Otkrivanje LAN-a",
   "setting.lan-discovery.help": "Pristup kućnim uređajima, a i oni vide tebe",
   "setting.lan-discovery.confirm": "Uključivanjem otkrivanja LAN-a uklonit će se sve privatne podmreže s popisa dopuštenih. Nastaviti?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica",
   "keys.specialty": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica",
   "keys.settings": "↑↓ pomak · Enter prebaci · ←→ protokol",
+  "keys.autoconnect": "↑↓ pomak · Enter postavi · Esc natrag",
 
   "country.AD": "Andora",
   "country.AE": "UAE",

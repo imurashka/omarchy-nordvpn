@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Nur mit eingeschalteter NordVPN-Firewall",
   "setting.autoconnect": "Autom. verbinden",
   "setting.autoconnect.help": "Beim Start: schnellster oder gewählter Server",
+  "setting.autoconnect-place": "Autom. verbinden mit",
+  "setting.autoconnect-place.help": "Ort wählen. Der aktuelle steht hier nicht",
+  "setting.autoconnect-place.set": "Eingestellt: %1",
   "setting.lan-discovery": "LAN-Erkennung",
   "setting.lan-discovery.help": "Geräte zu Hause erreichen und sichtbar sein",
   "setting.lan-discovery.confirm": "Wenn du die LAN-Erkennung einschaltest, werden alle privaten Subnetze von der Zulassungsliste entfernt. Fortfahren?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ wählen · Enter verbinden · Ctrl+S Stern",
   "keys.specialty": "↑↓ wählen · Enter verbinden · Ctrl+S Stern",
   "keys.settings": "↑↓ wählen · Enter umschalten · ←→ Protokoll",
+  "keys.autoconnect": "↑↓ wählen · Enter einstellen · Esc zurück",
 
   "country.AD": "Andorra",
   "country.AE": "VAE",

@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Kapag naka-on lang ang firewall ng NordVPN",
   "setting.autoconnect": "Auto-connect",
   "setting.autoconnect.help": "Sa startup: pinakamabilis o piniling server",
+  "setting.autoconnect-place": "Auto-connect sa",
+  "setting.autoconnect-place.help": "Pumili ng lugar. Di makikita ang naka-save",
+  "setting.autoconnect-place.set": "Nakatakda: %1",
   "setting.lan-discovery": "LAN discovery",
   "setting.lan-discovery.help": "Makita ang device sa bahay, at makita ka nila",
   "setting.lan-discovery.confirm": "Kapag in-on ang LAN discovery, aalisin ang lahat ng pribadong subnet sa allowlist. Magpatuloy?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ lumipat · Enter kumonekta · Ctrl+S star",
   "keys.specialty": "↑↓ lumipat · Enter kumonekta · Ctrl+S star",
   "keys.settings": "↑↓ lumipat · Enter i-toggle · ←→ protocol",
+  "keys.autoconnect": "↑↓ lumipat · Enter itakda · Esc bumalik",
 
   "country.AD": "Andorra",
   "country.AE": "United Arab Emirates",

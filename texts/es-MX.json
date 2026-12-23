@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Solo con el firewall de NordVPN activado",
   "setting.autoconnect": "Conexión automática",
   "setting.autoconnect.help": "Al iniciar: servidor más rápido o el elegido",
+  "setting.autoconnect-place": "Conexión automática a",
+  "setting.autoconnect-place.help": "Elige un lugar. El guardado no se muestra",
+  "setting.autoconnect-place.set": "Configurado: %1",
   "setting.lan-discovery": "Detección de LAN",
   "setting.lan-discovery.help": "Ve tus dispositivos en casa y ellos te ven",
   "setting.lan-discovery.confirm": "Al activar la detección de LAN se quitarán todas las subredes privadas de la lista de permitidos. ¿Continuar?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ mover · Enter conectar · Ctrl+S favorito",
   "keys.specialty": "↑↓ mover · Enter conectar · Ctrl+S favorito",
   "keys.settings": "↑↓ mover · Enter cambiar · ←→ protocolo",
+  "keys.autoconnect": "↑↓ mover · Enter elegir · Esc atrás",
 
   "country.AD": "Andorra",
   "country.AE": "Emiratos Árabes Unidos",

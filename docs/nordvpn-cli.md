@@ -114,7 +114,7 @@ ARP Ignore: enabled
   	192.168.1.0/24
   ```
 
-- The place of auto-connect is not printed: `Auto-connect country:`, `city:` and `group:` exist only in NordVPN's development builds (source).
+- The place of auto-connect is not printed: `Auto-connect country:`, `city:` and `group:` exist only in NordVPN's development builds (source). The daemon has it, and NordVPN's app reads it there (`auto_connect_data` in the answer of its call `Settings`).
 
 **The price of a poll**, 60 calls of each, one after another, connected: `settings` took 58 ms (the longest 89 ms), `status` 66 ms (76 ms). One call costs about 8-10 ms of processor time in the command and 6 ms in the daemon.
 
@@ -228,7 +228,7 @@ Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect`, `on` and
 
 - While connected, a new protocol or post-quantum value prints a second line, `You're connected to the VPN. Please reconnect to apply the setting.` The tunnel stays as it is. Paused or disconnected, there is no second line.
 - `set killswitch on` or `off` with `Firewall: disabled` prints `Firewall must be enabled to use 'Kill Switch'.`, changes nothing and exits **0**.
-- `set autoconnect on <an unknown place>`: `The specified server does not exist.` rc 1; the old value and place stay.
+- `set autoconnect on <an unknown place>`: `The specified server does not exist.` rc 1; the old value and place stay. So they do after `Dedicated_IP` with no subscription, which is refused as `connect` refuses it.
 - A value or a name it does not know: `The command you entered is not valid. Run 'nordvpn set <name> --help' to view available options.` rc 1.
 
 ### The protocol and post-quantum encryption

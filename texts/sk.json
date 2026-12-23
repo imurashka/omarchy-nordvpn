@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Len so zapnutým firewallom NordVPN",
   "setting.autoconnect": "Automatické pripojenie",
   "setting.autoconnect.help": "Pri štarte: najrýchlejší alebo zvolený server",
+  "setting.autoconnect-place": "Automaticky pripojiť k",
+  "setting.autoconnect-place.help": "Vyber miesto. Uložené sa nezobrazuje",
+  "setting.autoconnect-place.set": "Nastavené: %1",
   "setting.lan-discovery": "Lokálna sieť",
   "setting.lan-discovery.help": "Vidíte domáce zariadenia a ony vidia vás",
   "setting.lan-discovery.confirm": "Zapnutím voľby Lokálna sieť sa zo zoznamu povolených odstránia všetky súkromné podsiete. Pokračovať?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička",
   "keys.specialty": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička",
   "keys.settings": "↑↓ pohyb · Enter prepnúť · ←→ protokol",
+  "keys.autoconnect": "↑↓ pohyb · Enter nastaviť · Esc späť",
 
   "country.AD": "Andorra",
   "country.AE": "Spojené arabské emiráty",

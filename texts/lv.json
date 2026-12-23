@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Tikai ar ieslēgtu NordVPN ugunsmūri",
   "setting.autoconnect": "Automātiska savienošana",
   "setting.autoconnect.help": "Startējot: ātrākais vai izvēlētais serveris",
+  "setting.autoconnect-place": "Automātiski savienot ar",
+  "setting.autoconnect-place.help": "Izvēlies vietu. Saglabātā netiek rādīta",
+  "setting.autoconnect-place.set": "Iestatīts: %1",
   "setting.lan-discovery": "LAN atklāšana",
   "setting.lan-discovery.help": "Piekļuve mājas ierīcēm, un tās redz tevi",
   "setting.lan-discovery.confirm": "Ieslēdzot LAN atklāšanu, no atļauto saraksta tiks noņemti visi privātie apakštīkli. Vai turpināt?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne",
   "keys.specialty": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne",
   "keys.settings": "↑↓ izvēle · Enter pārslēgt · ←→ protokols",
+  "keys.autoconnect": "↑↓ izvēle · Enter iestatīt · Esc atpakaļ",
 
   "country.AD": "Andora",
   "country.AE": "AAE",

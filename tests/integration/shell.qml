@@ -63,6 +63,9 @@ ShellRoot {
     TestCase { id: qt; when: false; name: "cases" }
   }
 
+  // Another window, which takes the keyboard from the panel.
+  FloatingWindow { id: otherWindow; visible: false; implicitWidth: 100; implicitHeight: 100 }
+
   // Omarchy's bar and shell, one for all monitors.
   SandboxBar {
     id: fakeBar
@@ -95,6 +98,13 @@ ShellRoot {
       return shProcess.out
     },
     wait: function(ms) { qt.wait(ms) },
+    // Opens another window, like a terminal, over the open panel; `there` runs
+    // while it has the keyboard.
+    openWindow: function(there) {
+      otherWindow.visible = true; qt.wait(100)
+      if (there) there()
+      otherWindow.visible = false; winContent.Window.window.requestActivate(); qt.wait(100)
+    },
     until: function(fn, ms) { return root.until(fn, ms) },
     start: function(preset, opts) { return root.start(preset, opts || {}) },
     // Builds the panel again with the fake as it is now (a reopen of the shell).
@@ -145,6 +155,8 @@ ShellRoot {
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
       qt.wait(50)
     },
+    // A click at a point, at once: two of them are a double click.
+    clickAt: function(item, x, y) { qt.mouseClick(item, x, y); qt.wait(30) },
     press: function(item, x, y) { qt.mousePress(item, x, y) },
     move: function(item, x, y) { qt.mouseMove(item, x, y) },
     release: function(item, x, y) { qt.mouseRelease(item, x, y); qt.wait(50) },
@@ -251,6 +263,9 @@ ShellRoot {
   //   opts.release    the version of the plugin's latest GitHub release (none: a 404)
   //   opts.keepNotified  true: keep the version the last panel told the desktop about
   function start(preset, opts) {
+    // The last case goes first: its service would read the state of this one,
+    // and its calls would be counted here.
+    stop()
     t.fake("init " + preset + " " + (opts.vars || []).map(function(v) { return JSON.stringify(v) }).join(" "))
     var catalog = opts.catalog || "api"
     var bin = JSON.stringify(work + "/bin/nordvpn")
@@ -264,8 +279,12 @@ ShellRoot {
     return build(opts)
   }
 
-  function build(opts) {
+  function stop() {
     if (widget) { widget.close(); unload(); qt.wait(50) }
+  }
+
+  function build(opts) {
+    stop()
     switched = 0
     fakeBar.tooltip = ""
     var settings = opts.settings !== undefined ? opts.settings : Common.DEFAULT_SETTINGS

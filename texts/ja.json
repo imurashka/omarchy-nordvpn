@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "NordVPN のファイアウォールがオンの時のみ",
   "setting.autoconnect": "自動接続",
   "setting.autoconnect.help": "起動時に最速のサーバーか選んだ場所へ接続",
+  "setting.autoconnect-place": "自動接続先",
+  "setting.autoconnect-place.help": "場所を選択。現在の設定は表示されません",
+  "setting.autoconnect-place.set": "設定済み：%1",
   "setting.lan-discovery": "LAN 検出",
   "setting.lan-discovery.help": "家庭内の機器にアクセスし、相手からも見える",
   "setting.lan-discovery.confirm": "LAN 検出をオンにすると、許可リストからプライベートサブネットがすべて削除されます。続けますか？",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",
   "keys.specialty": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",
   "keys.settings": "↑↓ 移動 · Enter 切り替え · ←→ プロトコル",
+  "keys.autoconnect": "↑↓ 移動 · Enter 設定 · Esc 戻る",
 
   "country.AD": "アンドラ",
   "country.AE": "アラブ首長国連邦",

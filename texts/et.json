@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Ainult siis, kui NordVPN-i tulemüür on sees",
   "setting.autoconnect": "Automaatne ühendus",
   "setting.autoconnect.help": "Käivitamisel: kiireim server või valitud koht",
+  "setting.autoconnect-place": "Automaatse ühenduse koht",
+  "setting.autoconnect-place.help": "Vali koht. Salvestatut ei näidata",
+  "setting.autoconnect-place.set": "Määratud: %1",
   "setting.lan-discovery": "LAN-i tuvastus",
   "setting.lan-discovery.help": "Näed koduseid seadmeid ja nemad sind",
   "setting.lan-discovery.confirm": "LAN-i tuvastuse sisselülitamine eemaldab lubatud loendist kõik privaatsed alamvõrgud. Kas jätkata?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik",
   "keys.specialty": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik",
   "keys.settings": "↑↓ liigu · Enter lülita · ←→ protokoll",
+  "keys.autoconnect": "↑↓ liigu · Enter määra · Esc tagasi",
 
   "country.AD": "Andorra",
   "country.AE": "Araabia Ühendemiraadid",

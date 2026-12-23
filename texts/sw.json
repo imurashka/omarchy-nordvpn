@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Ngome ya NordVPN ikiwa imewashwa tu",
   "setting.autoconnect": "Unganisha kiotomatiki",
   "setting.autoconnect.help": "Ikianza: seva yenye kasi zaidi au uliyochagua",
+  "setting.autoconnect-place": "Unganisha kiotomatiki na",
+  "setting.autoconnect-place.help": "Chagua mahali. Pa sasa hapaonyeshwi",
+  "setting.autoconnect-place.set": "Imewekwa: %1",
   "setting.lan-discovery": "Ugunduzi wa LAN",
   "setting.lan-discovery.help": "Fikia vifaa vya nyumbani, navyo vikuone",
   "setting.lan-discovery.confirm": "Kuwasha ugunduzi wa LAN kutaondoa subneti zote za faragha kwenye orodha ya ruhusa. Endelea?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ sogeza · Enter unganisha · Ctrl+S nyota",
   "keys.specialty": "↑↓ sogeza · Enter unganisha · Ctrl+S nyota",
   "keys.settings": "↑↓ sogeza · Enter washa/zima · ←→ itifaki",
+  "keys.autoconnect": "↑↓ sogeza · Enter weka · Esc nyuma",
 
   "country.AD": "Andora",
   "country.AE": "Falme za Kiarabu",

@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "NordVPN 방화벽이 켜져 있을 때만 사용 가능",
   "setting.autoconnect": "자동 연결",
   "setting.autoconnect.help": "시작 시 가장 빠른 서버나 선택한 위치에 연결",
+  "setting.autoconnect-place": "자동 연결 위치",
+  "setting.autoconnect-place.help": "위치 선택. 저장된 위치는 표시되지 않음",
+  "setting.autoconnect-place.set": "설정됨: %1",
   "setting.lan-discovery": "LAN 검색",
   "setting.lan-discovery.help": "집 안 기기에 접속하고 서로 볼 수 있음",
   "setting.lan-discovery.confirm": "LAN 검색을 켜면 허용 목록에서 모든 사설 서브넷이 제거됩니다. 계속할까요?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",
   "keys.specialty": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",
   "keys.settings": "↑↓ 이동 · Enter 전환 · ←→ 프로토콜",
+  "keys.autoconnect": "↑↓ 이동 · Enter 설정 · Esc 뒤로",
 
   "country.AD": "안도라",
   "country.AE": "아랍에미리트",

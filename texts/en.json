@@ -85,6 +85,9 @@
   "setting.killswitch.needsFirewall": "Only available with NordVPN's firewall on",
   "setting.autoconnect": "Auto-connect",
   "setting.autoconnect.help": "At startup: fastest server or chosen place",
+  "setting.autoconnect-place": "Auto-connect to",
+  "setting.autoconnect-place.help": "Choose a place. The saved one is not shown",
+  "setting.autoconnect-place.set": "Set to %1",
   "setting.lan-discovery": "LAN discovery",
   "setting.lan-discovery.help": "Reach home devices and be visible to them",
   "setting.lan-discovery.confirm": "Enabling LAN discovery will remove any private subnets from allowlist. Continue?",
@@ -172,6 +175,7 @@
   "keys.locations": "↑↓ move · Enter connect · Ctrl+S star",
   "keys.specialty": "↑↓ move · Enter connect · Ctrl+S star",
   "keys.settings": "↑↓ move · Enter toggle · ←→ protocol",
+  "keys.autoconnect": "↑↓ move · Enter set · Esc back",
 
   "country.AD": "Andorra",
   "country.AE": "United Arab Emirates",

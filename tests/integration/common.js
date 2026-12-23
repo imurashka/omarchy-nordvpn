@@ -149,6 +149,27 @@ function ipc(t, name) {
   return null
 }
 
+// The row of Settings that opens the places for auto-connect, and a click on
+// it. The list takes no click for a moment, the second one of a double click.
+function placeRow(t) { return t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf("autoconnect-place")) }
+function openPlaces(t) {
+  setView(t, "settings")
+  t.click(placeRow(t))
+  t.check(t.panel.picking, "the list of places did not open")
+  t.until(function() { return !t.panel.listSwapped }, 1500)
+}
+
+// What the panel says about the place of auto-connect: over the list, in the
+// row of Settings, and the rows it marks.
+function placeSaid(t) {
+  var head = t.find(function(i) { return i.objectName === "autoConnectPlace" })
+  return [head.text, placeRow(t).description, t.panel.picking ? rowTitles(t).filter(function(title, n) { return t.panel.rowIsCurrent(t.panel.rows[n]) }) : []]
+}
+var NO_PLACE = ["", "Choose a place. The saved one is not shown", []]
+
+// The commands that change something.
+function changes(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause|logout)/.test(c) }) }
+
 // The rows of the Specialty tab, as their titles.
 function groupTitles(t) { return t.panel.groupRows.map(function(g) { return g.title }) }
 

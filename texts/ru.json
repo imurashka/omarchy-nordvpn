@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Только с включённым брандмауэром NordVPN",
   "setting.autoconnect": "Автоподключение",
   "setting.autoconnect.help": "При запуске: быстрейший или выбранный сервер",
+  "setting.autoconnect-place": "Место автоподключения",
+  "setting.autoconnect-place.help": "Выбери место. Сохранённое не показано",
+  "setting.autoconnect-place.set": "Задано: %1",
   "setting.lan-discovery": "Локальная сеть",
   "setting.lan-discovery.help": "Видеть устройства дома и быть видимым им",
   "setting.lan-discovery.confirm": "Включение настройки «Локальная сеть» удалит все частные подсети из списка разрешённых. Продолжить?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ выбор · Enter подключить · Ctrl+S звезда",
   "keys.specialty": "↑↓ выбор · Enter подключить · Ctrl+S звезда",
   "keys.settings": "↑↓ выбор · Enter переключить · ←→ протокол",
+  "keys.autoconnect": "↑↓ выбор · Enter задать · Esc назад",
 
   "country.AD": "Андорра",
   "country.AE": "ОАЭ",

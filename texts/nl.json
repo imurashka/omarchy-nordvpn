@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Alleen met de firewall van NordVPN aan",
   "setting.autoconnect": "Automatisch verbinden",
   "setting.autoconnect.help": "Bij opstarten: snelste of gekozen server",
+  "setting.autoconnect-place": "Automatisch verbinden met",
+  "setting.autoconnect-place.help": "Kies een plek. De opgeslagen zie je niet",
+  "setting.autoconnect-place.set": "Ingesteld: %1",
   "setting.lan-discovery": "LAN-detectie",
   "setting.lan-discovery.help": "Zie apparaten thuis, en zij zien jou",
   "setting.lan-discovery.confirm": "Als je LAN-detectie inschakelt, worden alle privésubnetten van de toelatingslijst verwijderd. Doorgaan?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ navigeer · Enter verbinden · Ctrl+S ster",
   "keys.specialty": "↑↓ navigeer · Enter verbinden · Ctrl+S ster",
   "keys.settings": "↑↓ navigeer · Enter schakelen · ←→ protocol",
+  "keys.autoconnect": "↑↓ navigeer · Enter instellen · Esc terug",
 
   "country.AD": "Andorra",
   "country.AE": "Verenigde Arabische Emiraten",

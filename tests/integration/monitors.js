@@ -156,6 +156,20 @@ var cases = [
     t.eq(t.calls(), [], "calls after it")
   } },
 
+  { id: "MON-17", state: "connected", monitors: 2, vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], title: "The place given to auto-connect on one monitor is not named on the other, unless NordVPN takes it while the panel there is the open one; the list is open on one monitor only", run: function(t) {
+    C.openPlaces(t); C.clickRow(t, "Sweden")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
+    openOn(t, 1)
+    t.eq(t.panel.picking, false, "the list on the second monitor")
+    C.openPlaces(t)
+    t.eq(C.placeSaid(t), C.NO_PLACE, "the second monitor")
+    t.setVar("SET_SECONDS=1"); C.clickRow(t, "France")
+    openOn(t, 0)
+    t.check(t.vpn.busy, "saved before the first monitor's panel was open")
+    C.setView(t, "settings")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "France" }, 3000), "the first monitor says " + C.placeSaid(t))
+  } },
+
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "MON-14", p: 1, bar: "Make a second monitor (`hyprctl output create headless`), run `omarchy restart shell` and open the panel on it. One after another, wait 20 s after each: remove the monitor with its panel open, add it again, `omarchy-shell shell reloadPlugins`, `omarchy plugin disable imurashka.nordvpn`, `omarchy plugin enable imurashka.nordvpn` (it puts the widget back without its settings: copy `~/.config/omarchy/shell.json` first, and back after it). Then start a connect with a right click on the second monitor's shield and remove that monitor at once",
     expected: "The shell runs `nordvpn status` once in 10 s with every panel closed, however many monitors there are, every second while one is open, and never while the plugin is off; the first monitor shows the connect and its end; `journalctl --user | grep omarchy-shell` has no QML warning of the plugin",

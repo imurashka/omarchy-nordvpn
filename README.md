@@ -40,7 +40,7 @@ The official NordVPN client makes the VPN connection. The plugin itself talks on
 
 ## Known issues
 
-**Auto-connect to the fastest server picks a far server at boot.** Omarchy does not wait for the network at boot, so the NordVPN client starts before it can reach NordVPN's servers. It then picks a server from its cache without knowing where you are: Australia one day, Norway the next. This is a bug in Omarchy, tracked in [omacom/omarchy#22581](https://github.com/omacom/omarchy/issues/22581). Until it is fixed, give auto-connect a place of your own: run `nordvpn set autoconnect on Poland` in a terminal, with your country, city or server group. The switch in the panel always sets the fastest server, as the one in NordVPN's own app does, so run the command again after you turn the switch off and on.
+**Auto-connect to the fastest server picks a far server at boot.** Omarchy does not wait for the network at boot, so the NordVPN client starts before it can reach NordVPN's servers. It then picks a server from its cache without knowing where you are: Australia one day, Norway the next. This is a bug in Omarchy, tracked in [omacom/omarchy#22581](https://github.com/omacom/omarchy/issues/22581). Until it is fixed, give auto-connect a place of your own: **Auto-connect to** on the panel's **Settings** tab. The switch over it always sets the fastest server, as the one in NordVPN's own app does, so choose the place again after you turn the switch off and on.
 
 ## Contributing
 

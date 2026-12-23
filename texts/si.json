@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "NordVPN ෆයර්වෝලය ක්‍රියාත්මක විට පමණි",
   "setting.autoconnect": "ස්වයං-සම්බන්ධතාව",
   "setting.autoconnect.help": "ආරම්භයේදී: වේගවත්ම හෝ තෝරාගත් සේවාදායකය",
+  "setting.autoconnect-place": "ස්වයං-සම්බන්ධ වන ස්ථානය",
+  "setting.autoconnect-place.help": "ස්ථානයක් තෝරන්න. සුරැකි එක නොපෙන්වයි",
+  "setting.autoconnect-place.set": "සකසා ඇත: %1",
   "setting.lan-discovery": "LAN සොයාගැනීම",
   "setting.lan-discovery.help": "නිවසේ උපාංග වෙත පිවිස, ඒවාට ද පෙනෙන්න",
   "setting.lan-discovery.confirm": "LAN සොයාගැනීම සක්‍රිය කළහොත් අවසර ලැයිස්තුවෙන් සියලු පුද්ගලික උපජාල ඉවත් වේ. ඉදිරියට යන්නද?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව",
   "keys.specialty": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව",
   "keys.settings": "↑↓ යන්න · Enter මාරු කරන්න · ←→ ප්‍රොටෝකෝලය",
+  "keys.autoconnect": "↑↓ යන්න · Enter සකසන්න · Esc ආපසු",
 
   "country.AD": "ඇන්ඩෝරාව",
   "country.AE": "එක්සත් අරාබි එමීර් රාජ්‍යය",

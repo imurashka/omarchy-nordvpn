@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Doar cu firewall-ul NordVPN pornit",
   "setting.autoconnect": "Conectare automată",
   "setting.autoconnect.help": "La pornire: cel mai rapid server sau cel ales",
+  "setting.autoconnect-place": "Conectare automată la",
+  "setting.autoconnect-place.help": "Alege un loc. Cel salvat nu este afișat",
+  "setting.autoconnect-place.set": "Setat: %1",
   "setting.lan-discovery": "Descoperire LAN",
   "setting.lan-discovery.help": "Vezi dispozitivele de acasă, și ele pe tine",
   "setting.lan-discovery.confirm": "Activarea opțiunii Descoperire LAN va elimina toate subrețelele private din lista de permisiuni. Continui?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ mută · Enter conectează · Ctrl+S favorit",
   "keys.specialty": "↑↓ mută · Enter conectează · Ctrl+S favorit",
   "keys.settings": "↑↓ mută · Enter comută · ←→ protocol",
+  "keys.autoconnect": "↑↓ mută · Enter setează · Esc înapoi",
 
   "country.AD": "Andorra",
   "country.AE": "Emiratele Arabe Unite",

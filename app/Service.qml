@@ -90,6 +90,17 @@ Item {
   // press, another tunnel or none, or until the panel that shows it closes.
   property bool reconnectNote: false
 
+  // The place the panel has just given auto-connect, as a target's key, or ""
+  // (Panel.autoConnectName names it). NordVPN's command never says which place
+  // is saved, and nothing tells the panel of a change made elsewhere. So this
+  // is only what NordVPN has just taken, and it goes as soon as it can be old:
+  // with the next change of auto-connect, and when the panel closes or loses
+  // the keyboard (Panel.hasKeyboard), since the user can then change it in
+  // another window.
+  property string autoConnectPlace: ""
+  readonly property bool autoConnect: vpnSettings.autoConnect
+  onAutoConnectChanged: if (!autoConnect) autoConnectPlace = ""
+
   // The error and the note are about the VPN as the first status after their
   // command finds it (`_headRead`: that one is read). Once the VPN changes
   // after that, wherever the change was made, the note is old. So is an error
@@ -217,6 +228,7 @@ Item {
     if (accepted) {
       lastError = ""
       reconnectNote = false
+      if (args[1] === "autoconnect" || args[1] === "defaults") autoConnectPlace = ""
     }
     return accepted
   }
@@ -289,6 +301,10 @@ Item {
   function pause(duration) { _press(Cli.pauseArgs(duration)) }
 
   function setOption(name, enabled) { return _press(Cli.optionArgs(name, enabled)) }
+
+  // Turns auto-connect on, or gives it another place: NordVPN saves the place
+  // and connects to it at the next startup, not now.
+  function setAutoConnect(target) { return _press(Catalog.autoConnectArgs(target), Catalog.targetKey(target)) }
 
   // Is this setting ("protocol" and "defaults" too) or the "logout" being
   // saved? Its control is off until then.
@@ -426,6 +442,7 @@ Item {
     // too. Not when the reconnect is on its way.
     if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
+    if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
     if (done.rereadSettings) settingsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.

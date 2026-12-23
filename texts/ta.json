@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "NordVPN ஃபயர்வால் இயங்கும்போது மட்டும்",
   "setting.autoconnect": "தானியங்கு இணைப்பு",
   "setting.autoconnect.help": "தொடக்கம்: வேகமான அல்லது தேர்ந்த சேவையகம்",
+  "setting.autoconnect-place": "தானாக இணையும் இடம்",
+  "setting.autoconnect-place.help": "இடத்தைத் தேர்க. சேமித்தது காட்டப்படாது",
+  "setting.autoconnect-place.set": "அமைத்தது: %1",
   "setting.lan-discovery": "LAN கண்டறிதல்",
   "setting.lan-discovery.help": "வீட்டுச் சாதனங்களை அணுகு, அவையும் காணும்",
   "setting.lan-discovery.confirm": "LAN கண்டறிதலை இயக்கினால், அனுமதிப் பட்டியலில் இருந்து எல்லா தனிப்பட்ட சப்நெட்களும் நீக்கப்படும். தொடரவா?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ நகர்த்து · Enter இணை · Ctrl+S நட்சத்திரம்",
   "keys.specialty": "↑↓ நகர்த்து · Enter இணை · Ctrl+S நட்சத்திரம்",
   "keys.settings": "↑↓ நகர்த்து · Enter மாற்று · ←→ நெறிமுறை",
+  "keys.autoconnect": "↑↓ நகர்த்து · Enter அமை · Esc பின்செல்",
 
   "country.AD": "அன்டோரா",
   "country.AE": "ஐக்கிய அரபு அமீரகம்",

@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "僅在 NordVPN 防火牆開啟時可用",
   "setting.autoconnect": "自動連線",
   "setting.autoconnect.help": "開機時連線至最快的伺服器或所選地點",
+  "setting.autoconnect-place": "自動連線至",
+  "setting.autoconnect-place.help": "選擇地點。已儲存的地點不會顯示",
+  "setting.autoconnect-place.set": "已設為 %1",
   "setting.lan-discovery": "LAN 探索",
   "setting.lan-discovery.help": "存取家中裝置，它們也看得到本機",
   "setting.lan-discovery.confirm": "啟用 LAN 探索會從允許清單中移除所有私人子網路。要繼續嗎？",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號",
   "keys.specialty": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號",
   "keys.settings": "↑↓ 移動 · Enter 切換 · ←→ 通訊協定",
+  "keys.autoconnect": "↑↓ 移動 · Enter 設定 · Esc 返回",
 
   "country.AD": "安道爾",
   "country.AE": "阿聯酋",

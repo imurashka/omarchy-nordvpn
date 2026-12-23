@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Bara med NordVPN:s brandvägg på",
   "setting.autoconnect": "Anslut automatiskt",
   "setting.autoconnect.help": "Vid start: snabbaste servern eller vald plats",
+  "setting.autoconnect-place": "Anslut automatiskt till",
+  "setting.autoconnect-place.help": "Välj en plats. Den sparade visas inte",
+  "setting.autoconnect-place.set": "Inställt: %1",
   "setting.lan-discovery": "LAN-identifiering",
   "setting.lan-discovery.help": "Nå enheter hemma, och de kan se dig",
   "setting.lan-discovery.confirm": "När LAN-identifiering slås på tas alla privata undernät bort från tillåtelselistan. Vill du fortsätta?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ flytta · Enter anslut · Ctrl+S stjärnmärk",
   "keys.specialty": "↑↓ flytta · Enter anslut · Ctrl+S stjärnmärk",
   "keys.settings": "↑↓ flytta · Enter växla · ←→ protokoll",
+  "keys.autoconnect": "↑↓ flytta · Enter välj · Esc tillbaka",
 
   "country.AD": "Andorra",
   "country.AE": "Förenade Arabemiraten",

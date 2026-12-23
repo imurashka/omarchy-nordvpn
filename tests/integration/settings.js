@@ -1,22 +1,22 @@
 .pragma library
 .import "common.js" as C
 
-// The Settings tab: eight switches, the protocol, Restore defaults, the
-// account and its plan, in that order. A switch runs `nordvpn set <name> on|off` and shows what
+// The Settings tab: eight switches with the place of auto-connect under its
+// switch, the protocol, Restore defaults, the account and its plan, in that
+// order. A switch runs `nordvpn set <name> on|off` and shows what
 // `nordvpn settings` reads back, not what was clicked.
 
 function open(t) { C.setView(t, "settings") }
 function toggle(t, label) { return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
 function show(t, index) { t.panel.scrollSettingIntoView(index); t.wait(150) }
 function at(t, id) { return t.panel.settingIds.indexOf(id) }
-function click(t, label) { show(t, LABELS.indexOf(label)); t.click(toggle(t, label)) }
+function click(t, label) { show(t, ROWS.indexOf(label)); t.click(toggle(t, label)) }
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
 function pick(t, protocol) { show(t, at(t, "protocol")); t.click(t.button(protocol)) }
 function selected(t) { return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }).value }
 var dialog = C.dialog
 function dialogButton(t, label) { return t.find(function(i) { return i.modelData === label && i.destructive !== undefined && i.visible }) }
-// The commands that change something.
-function ran(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause)/.test(c) }) }
+var ran = C.changes
 function look(t, label) {
   return t.findAll(function(i) { return i.trackHeight !== undefined && i.visible }).filter(function(i) { for (var p = i.parent; p; p = p.parent) if (p.title === label) return true; return false })[0].opacity
 }
@@ -31,12 +31,14 @@ var ASK_LAN = "Enabling LAN discovery will remove any private subnets from allow
 function setting(t, name) { return (new RegExp("^" + name + ": (.*)$", "m").exec(t.fake("settings")) || [])[1] }
 function subnets(t) { return (t.fake("settings").match(/^\t.+$/gm) || []).map(function(l) { return l.trim() }) }
 var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Real-time protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
+var ROWS = ["Kill Switch", "Auto-connect", "Auto-connect to"].concat(LABELS.slice(2))
+var PLACE_ON = ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"]
 
 var cases = [
-  { id: "SET-01", state: "off", title: "The switches in order, then Protocol, Default settings, Account and Plan, each as the client has it", run: function(t) {
+  { id: "SET-01", state: "off", title: "The switches in order, Auto-connect to under Auto-connect, then Protocol, Default settings, Account and Plan, each as the client has it", run: function(t) {
     open(t)
     var order = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
-    t.eq(order, LABELS.concat(["Protocol", "Default settings", "Account", "Plan"]), "order")
+    t.eq(order, ROWS.concat(["Protocol", "Default settings", "Account", "Plan"]), "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
@@ -277,6 +279,129 @@ var cases = [
     t.check(t.until(function() { return toggle(t, "Auto-connect").checked }, 3000), "on: switch did not follow")
     t.eq([ran(t), autoLine(t)], [["nordvpn set autoconnect off", "nordvpn set autoconnect on"], AUTO], "commands, line")
   } },
+  { id: "SET-73", state: "connected", vars: ["AUTOCONNECT_PLACE=de"], title: "Auto-connect to: dimmed while the switch is off, and a press or Enter opens nothing; with the switch on it opens the list of places, which runs nothing", run: function(t) {
+    open(t)
+    var row = C.placeRow(t)
+    function looks() { return t.findAll(function(i) { return i.objectName === "rowTitle" && i.text === "Auto-connect to" && i.visible })[0].parent.parent.parent.opacity }
+    t.clearCalls()
+    t.click(row); t.panel.pointAt("content", { settingIndex: at(t, "autoconnect-place") }); t.key(Qt.Key_Return)
+    t.eq([t.panel.picking, looks(), row.description], [false, t.panel.metrics.offOpacity, C.NO_PLACE[1]], "off: open, opacity, line")
+    t.fake("set autoconnect on de")
+    t.check(t.until(function() { return looks() === 1 }, 3000), "still dimmed")
+    t.clearCalls()
+    t.click(row)
+    t.check(t.panel.picking, "did not open")
+    t.eq(C.rowTitles(t).slice(0, 8), ["Fastest server", "# specialty", "Dedicated IP", "Double VPN", "Onion Over VPN", "Standard VPN Servers", "Dedicated Server", "# countries"], "rows")
+    t.eq(C.placeSaid(t), C.NO_PLACE, "what it says")
+    t.check(t.shows("Auto-connect to") && !t.shows("Favorites") && t.shows("Esc back"), "head, tabs, hints: " + t.texts())
+    t.wait(300)
+    t.eq(ran(t), [], "commands")
+  } },
+  { id: "SET-74", state: "connected", vars: PLACE_ON, title: "Auto-connect to: a press on the fastest server, a group, a country or a city runs one set autoconnect on and never a connect, the list stays, and it says what was set", run: function(t) {
+    C.openPlaces(t)
+    ;[["Germany", "de", "Germany"], ["Onion Over VPN", "Onion_Over_VPN", "Onion Over VPN"], ["Berlin", "Germany Berlin", "Berlin, Germany"], ["Fastest server", "", "Fastest server"]].forEach(function(p) {
+      if (p[0] === "Berlin") { C.cursorTo(t, "Germany"); t.key(Qt.Key_Right) }
+      t.clearCalls(); C.clickRow(t, p[0])
+      t.check(t.until(function() { return C.placeSaid(t)[0] !== "" }, 3000), p[0] + ": says nothing")
+      t.eq([ran(t), C.placeSaid(t), t.panel.picking], [["nordvpn set autoconnect on" + (p[1] ? " " + p[1] : "")], [p[2], "Set to " + p[2], [p[0]]], true], p[0] + ": commands, what it says, open")
+    })
+    t.eq([t.vpn.connectionState, t.vpn.status.country, t.vpn.lastError, t.settings.lastTarget], ["connected", "Poland", "", undefined], "state, place, error, the last place")
+  } },
+  { id: "SET-75", state: "connected", vars: PLACE_ON, title: "The place that was set is named until the panel closes; the next opening names none, nor does a panel closed before NordVPN has answered", run: function(t) {
+    C.openPlaces(t); C.clickRow(t, "Sweden")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
+    t.key(Qt.Key_Escape)
+    t.eq([t.panel.picking, C.placeRow(t).description], [false, "Set to Sweden"], "back in Settings")
+    t.panel.close(); t.wait(150); t.panel.open(); t.wait(150)
+    C.openPlaces(t)
+    t.eq(C.placeSaid(t), C.NO_PLACE, "at the next opening")
+    t.setVar("SET_SECONDS=1")
+    C.clickRow(t, "France"); t.panel.close()
+    t.check(t.vpn.busy && t.until(function() { return !t.vpn.busy }, 3000), "saved before the panel closed, or never")
+    t.panel.open(); t.wait(150)
+    t.eq([C.placeRow(t).description, t.panel.picking], [C.NO_PLACE[1], false], "saved after the panel closed: line, open")
+  } },
+  { id: "SET-76", state: "connected", vars: PLACE_ON, title: "The place that was set is no longer named once auto-connect goes off elsewhere, is given another place, or the defaults are back; the switch names the fastest server", run: function(t) {
+    function sweden() {
+      C.openPlaces(t); C.clickRow(t, "Sweden")
+      t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
+      t.wait(1200)
+      t.eq(C.placeSaid(t)[0], "Sweden", "after the next poll")
+    }
+    sweden()
+    t.fake("set autoconnect off")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "" }, 3000), "off elsewhere: " + C.placeSaid(t))
+    t.key(Qt.Key_Escape)
+    click(t, "Auto-connect")
+    t.check(t.until(function() { return C.placeRow(t).description === "Set to Fastest server" }, 3000), "the switch on: " + C.placeRow(t).description)
+    sweden()
+    t.setVar("SET_SECONDS=1")
+    C.clickRow(t, "France")
+    t.eq(C.placeSaid(t), C.NO_PLACE, "while the next one is saved")
+    t.setVar("SET_SECONDS=")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "France" }, 3000), "the next one: " + C.placeSaid(t))
+    t.key(Qt.Key_Escape)
+    t.panel.askDefaults(); t.click(dialogButton(t, "Restore"))
+    t.check(t.until(function() { return !t.vpn.vpnSettings.autoConnect }, 3000), "defaults not back")
+    t.eq(C.placeRow(t).description, C.NO_PLACE[1], "after the defaults")
+  } },
+  { id: "SET-77", state: "connected", vars: PLACE_ON, title: "A place that NordVPN refuses: its words in the head, no place named, and the list stays for another one", run: function(t) {
+    C.openPlaces(t); C.clickRow(t, "Sweden")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
+    t.clearCalls(); C.clickRow(t, "Dedicated IP")
+    C.error(t, "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser.")
+    t.eq([ran(t), C.placeSaid(t), t.panel.picking], [["nordvpn set autoconnect on Dedicated_IP"], C.NO_PLACE, true], "commands, what it says, open")
+    C.clickRow(t, "Netherlands")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Netherlands" }, 3000), "says " + C.placeSaid(t))
+    t.eq(t.vpn.lastError, "", "error")
+  } },
+  { id: "SET-78", state: "off", vars: PLACE_ON.concat(["CONNECT_SECONDS=4"]), title: "A place for auto-connect can be set while NordVPN connects; the places are dimmed and take no press only while one is saved", run: function(t) {
+    C.elsewhere(t, "connect se")
+    t.check(C.connectStarted(t), "no connecting")
+    C.openPlaces(t)
+    function dim(title) { return t.row(title).placeOpacity }
+    t.eq(dim("Double VPN"), 1, "opacity while it connects")
+    t.setVar("SET_SECONDS=1"); t.clearCalls()
+    C.clickRow(t, "Double VPN")
+    t.eq(dim("Double VPN"), t.panel.metrics.offOpacity, "opacity while it is saved")
+    C.clickRow(t, "Onion Over VPN")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Double VPN" }, 3000), "says " + C.placeSaid(t))
+    t.eq([ran(t), dim("Double VPN"), t.vpn.connecting], [["nordvpn set autoconnect on Double_VPN"], 1, true], "commands, opacity after it, connecting")
+  } },
+  { id: "SET-79", state: "connected", vars: PLACE_ON, title: "The search among the places for auto-connect: Enter sets the first result and never connects; Esc empties it, then goes back, and the query goes with the list", run: function(t) {
+    C.openPlaces(t)
+    t.type("ger"); t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Germany" }, 3000), "says " + C.placeSaid(t))
+    t.eq([ran(t), t.panel.query, t.shows("Auto-connect to")], [["nordvpn set autoconnect on de"], "ger", true], "commands, query, head")
+    t.key(Qt.Key_Escape)
+    t.eq([t.panel.query, t.panel.picking], ["", true], "after Esc: query, open")
+    t.key(Qt.Key_Escape)
+    t.eq([t.panel.picking, t.panel.view, t.panel.opened], [false, "settings", true], "after a second Esc: open, tab, panel")
+    ;[["the head", function() { t.click(t.find(function(i) { return i.objectName === "autoConnectTitle" })) }, "settings"],
+      ["another tab", function() { C.ipc(t, "openView").openView("locations") }, "locations"],
+      ["the same tab", function() { C.ipc(t, "openView").openView("settings") }, "settings"]].forEach(function(way) {
+      C.openPlaces(t); t.type("ger"); t.clearCalls()
+      way[1](); t.wait(150)
+      t.eq([t.panel.picking, t.panel.query, t.panel.searchField.text, t.panel.view], [false, "", "", way[2]], way[0] + ": open, query, field, tab")
+      t.key(Qt.Key_Return); t.wait(150)
+      t.check(C.switches(t).length === 0, way[0] + ": Enter ran " + t.calls())
+      if (t.panel.picking) t.key(Qt.Key_Escape)
+    })
+  } },
+  { id: "SET-80", state: "connected", vars: PLACE_ON, title: "The place that was set is no longer named once another window has the keyboard, where it can be changed unseen", run: function(t) {
+    C.openPlaces(t); C.clickRow(t, "Sweden")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
+    t.openWindow()
+    t.eq(C.placeSaid(t), C.NO_PLACE, "after another window")
+    t.setVar("SET_SECONDS=1"); C.clickRow(t, "Germany"); t.clearCalls()
+    t.openWindow(function() { t.check(t.vpn.busy && t.until(function() { return !t.vpn.busy }, 3000), "saved before the window came, or never") })
+    t.eq(C.placeSaid(t), C.NO_PLACE, "saved while another window had the keyboard")
+    t.setVar("SET_SECONDS=")
+    C.clickRow(t, "France")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "France" }, 3000), "says " + C.placeSaid(t))
+    t.type("po")
+    t.eq(t.panel.query, "po", "query")
+  } },
 
   // Protocol
   { id: "SET-30", state: "off", title: "The protocol buttons and their tooltips", run: function(t) {
@@ -396,6 +521,7 @@ var cases = [
     open(t); click(t, PQ)
     t.check(t.until(function() { return note() !== null }, 3000), "no note: " + C.hero(t))
     t.check(C.sameColor(note().color, t.panel.foreground) && !note().truncated, "color, or cut")
+    t.until(function() { return !toggle(t, PQ).checked }, 3000)
     t.eq([t.vpn.connectionState, t.vpn.lastError, toggle(t, PQ).checked], ["connected", "", false], "state, error, switch")
     t.click(t.button("Reconnect"))
     t.check(C.connectStarted(t) || t.vpn.connected, "no reconnect")
@@ -669,7 +795,7 @@ var cases = [
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "SET-26", p: 1, bar: "In a terminal: nordvpn set autoconnect on Poland; reboot",
+  { id: "SET-26", p: 1, bar: "In Settings, Auto-connect on and Auto-connect to Poland; reboot",
     why: "it needs a reboot and the real client's daemon connecting at startup",
     expected: "The client connects to Poland at startup; the bar icon shows it" }
 ]

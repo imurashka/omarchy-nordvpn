@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Vain, kun NordVPN:n palomuuri on päällä",
   "setting.autoconnect": "Automaattinen yhdistäminen",
   "setting.autoconnect.help": "Käynnistyksessä: nopein tai valittu palvelin",
+  "setting.autoconnect-place": "Automaattiyhteyden kohde",
+  "setting.autoconnect-place.help": "Valitse paikka. Tallennettua ei näytetä",
+  "setting.autoconnect-place.set": "Asetettu: %1",
   "setting.lan-discovery": "Lähiverkon haku",
   "setting.lan-discovery.help": "Käytä kodin laitteita ja näy niille",
   "setting.lan-discovery.confirm": "Lähiverkon haun käyttöönotto poistaa kaikki yksityiset aliverkot sallittujen luettelosta. Jatketaanko?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti",
   "keys.specialty": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti",
   "keys.settings": "↑↓ siirry · Enter vaihda · ←→ protokolla",
+  "keys.autoconnect": "↑↓ siirry · Enter aseta · Esc takaisin",
 
   "country.AD": "Andorra",
   "country.AE": "Arabiemiirikunnat",

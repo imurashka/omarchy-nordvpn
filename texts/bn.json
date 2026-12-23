@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "শুধু NordVPN-এর ফায়ারওয়াল চালু থাকলে",
   "setting.autoconnect": "অটো-সংযোগ",
   "setting.autoconnect.help": "চালু হলে: দ্রুততম সার্ভার বা বাছাই করা স্থান",
+  "setting.autoconnect-place": "অটো-সংযোগের জায়গা",
+  "setting.autoconnect-place.help": "জায়গা বাছুন। সংরক্ষিতটি দেখানো হয় না",
+  "setting.autoconnect-place.set": "সেট হয়েছে: %1",
   "setting.lan-discovery": "LAN খোঁজা",
   "setting.lan-discovery.help": "বাড়ির ডিভাইসে পৌঁছান, তারাও আপনাকে দেখবে",
   "setting.lan-discovery.confirm": "LAN খোঁজা চালু করলে অনুমোদিত তালিকা থেকে সব প্রাইভেট সাবনেট সরে যাবে। চালিয়ে যাবেন?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ চলুন · Enter সংযোগ · Ctrl+S তারকা",
   "keys.specialty": "↑↓ চলুন · Enter সংযোগ · Ctrl+S তারকা",
   "keys.settings": "↑↓ চলুন · Enter চালু/বন্ধ · ←→ প্রোটোকল",
+  "keys.autoconnect": "↑↓ চলুন · Enter সেট · Esc পিছনে",
 
   "country.AD": "অ্যান্ডোরা",
   "country.AE": "সংযুক্ত আরব আমিরাত",

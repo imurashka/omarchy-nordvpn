@@ -53,6 +53,15 @@ test("a press starts its command at once, with nothing between it and the client
   }
 })
 
+test("auto-connect's end says which place NordVPN took, and is no connect", () => {
+  const s = service().press("set autoconnect on de", { key: "c:DE" })
+  assert.equal(Queue.saving(s.queue, "autoconnect"), true)
+  s.end("set autoconnect on de", 0, "Auto-connect has been successfully set to 'enabled'.")
+  assert.deepEqual([s.done.name, s.done.key, s.done.error, s.done.landed, s.done.needsReconnect], ["autoconnect", "c:DE", "", false, false])
+  s.press("set autoconnect on Dedicated_IP", { key: "g:Dedicated_IP" }).end("set autoconnect on Dedicated_IP", 1, "You don’t have a dedicated IP subscription.")
+  assert.notEqual(s.done.error, "")
+})
+
 test("a step leaves the queue it was given as it was", () => {
   const before = Queue.step(Queue.none(), { press: ["connect", "de"], key: "c:DE" }, 0).queue
   const seen = JSON.stringify(before)

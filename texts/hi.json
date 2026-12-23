@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "केवल NordVPN का फ़ायरवॉल चालू होने पर",
   "setting.autoconnect": "ऑटो-कनेक्ट",
   "setting.autoconnect.help": "शुरू होने पर: सबसे तेज़ सर्वर या चुनी हुई जगह",
+  "setting.autoconnect-place": "ऑटो-कनेक्ट की जगह",
+  "setting.autoconnect-place.help": "जगह चुनें। सहेजी हुई जगह नहीं दिखती",
+  "setting.autoconnect-place.set": "सेट है: %1",
   "setting.lan-discovery": "LAN खोज",
   "setting.lan-discovery.help": "घर के डिवाइस इस्तेमाल करें, वे भी आपको देखेंगे",
   "setting.lan-discovery.confirm": "LAN खोज चालू करने पर अनुमति सूची से सभी निजी सबनेट हट जाएँगे। जारी रखें?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार",
   "keys.specialty": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार",
   "keys.settings": "↑↓ चुनें · Enter बदलें · ←→ प्रोटोकॉल",
+  "keys.autoconnect": "↑↓ चुनें · Enter सेट करें · Esc वापस",
 
   "country.AD": "अंडोरा",
   "country.AE": "संयुक्त अरब अमीरात",

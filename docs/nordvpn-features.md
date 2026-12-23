@@ -49,7 +49,7 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Connect at startup | `nordvpn set autoconnect` | Partly | Settings tab, to the fastest server; for a place of your own, run the command in a terminal |
+| Connect at startup | `nordvpn set autoconnect` | Yes | Settings tab: the switch, and **Auto-connect to** for the fastest server, a country, a city or a server group. The command does not print the saved place, so the panel names it only when you have just chosen it |
 | NordVPN notifications | `nordvpn set notify` | Yes | Settings tab |
 | NordVPN tray icon | `nordvpn set tray` | Yes | Settings tab |
 | VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper; asks before it reconnects the VPN |
