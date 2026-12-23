@@ -1,5 +1,10 @@
 name: tests
 
+# The gate of `develop`: a PR merges only with the check `test` green. It runs
+# the checks and the unit tests on every PR, because some of them read the docs,
+# and then lints the QML and opens the panel for the English integration cases.
+# A PR that changes only docs skips the panel. On a push, integration.yml runs
+# the panel in every language, so this runs only the fast part.
 on:
   push:
     branches: [main, develop]
@@ -14,31 +19,39 @@ permissions:
   pull-requests: read
 
 jobs:
-  # The job always runs, because `main` and `develop` require it; a PR that changes only docs passes it without the steps.
+  # One job, so the protection of `develop` names one check.
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - name: Whether the change touches more than docs
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Manifest and strings
+        run: node tools/check.mjs
+      - name: Model tests
+        run: node --test tests/
+      # A moved file counts under both its names.
+      - name: Whether the PR touches more than docs
         id: scope
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          if [ -z "$PR" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          files=$(gh pr diff "$PR" -R "$GITHUB_REPOSITORY" --name-only)
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
           echo "$files"
-          if echo "$files" | grep -qvE '(\.md$|^LICENSE$|^docs/)'; then code=true; else code=false; fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
-        if: steps.scope.outputs.code == 'true'
-      - uses: actions/setup-node@v7
-        if: steps.scope.outputs.code == 'true'
-        with:
-          node-version: lts/*
-      - name: Manifest and strings
-        if: steps.scope.outputs.code == 'true'
-        run: node tools/check.mjs
-      - name: Model tests
-        if: steps.scope.outputs.code == 'true'
-        run: node --test tests/
+          if echo "$files" | grep -qvE '(\.md$|^LICENSE$|^docs/)'; then panel=true; else panel=false; fi
+          echo "panel=$panel" >> "$GITHUB_OUTPUT"
+      - name: Omarchy's shell, quickshell and QtTest
+        if: steps.scope.outputs.panel == 'true'
+        run: |
+          docker run --detach --name panel --volume "$PWD:/repo" --workdir /repo archlinux:latest sleep infinity
+          docker exec panel .github/ci/arch-setup.sh
+      - name: Lint
+        if: steps.scope.outputs.panel == 'true'
+        run: docker exec panel .github/ci/lint.sh
+      - name: Integration cases in English
+        if: steps.scope.outputs.panel == 'true'
+        run: docker exec panel tests/integration/run.sh --language en

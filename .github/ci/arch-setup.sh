@@ -2,7 +2,7 @@
 # Prepares an `archlinux` container to run tests/integration/run.sh with
 # Quickshell, Omarchy's shell files, and the same fonts and font rules as
 # the Omarchy test machine. Run as root. CI runs it in
-# .github/workflows/integration.yml, and
+# .github/workflows/integration.yml and tests.yml, and
 #   podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c '.github/ci/arch-setup.sh && tests/integration/run.sh'
 # runs the same on a machine.
 set -euo pipefail
