@@ -27,5 +27,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # The scan reads the commit from GitHub's API. Without the token it shares
+      # the limit of the runner's address with others, and GitHub answers 403.
       - name: Security baseline
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node .github/ci/marketplace-scan.mjs .marketplace "$GITHUB_SHA"
