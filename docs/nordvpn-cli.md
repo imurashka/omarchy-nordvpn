@@ -365,7 +365,7 @@ To limit access exclusively to the root user, remove all users from the 'nordvpn
 
 ## `logout`
 
-No question, no terminal. A connected VPN is disconnected. The settings stay: consent, Kill Switch, auto-connect and all others, also through the next `login`.
+No question, no terminal. A connected VPN is disconnected first; until Nord's API has answered, `account` still shows the user as signed in (source). The settings stay: consent, Kill Switch, auto-connect and all others, also through the next `login`.
 
 | State | Output | rc |
 |---|---|---|
@@ -385,7 +385,7 @@ Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
 
 ## `account`
 
-Signed out: `You're not logged in.` rc 1, 0.07 s. Signed in, rc 0, 0.6-0.9 s (1.1-1.4 s on 6.1.1); asked again soon after, the daemon answers from memory in 0.08 s, with no internet too:
+Signed out: `You're not logged in.` rc 1, 0.07 s. Signed in, rc 0, 0.6-0.9 s (1.1-1.4 s on 6.1.1); for a minute after that the daemon answers from memory in 0.08 s, with no internet too. Then it asks Nord's API again (source; seen as 0.55 s after 62 s). Signed out, it does not ask the API (source):
 
 ```
 Account information

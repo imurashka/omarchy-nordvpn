@@ -532,7 +532,7 @@ var cases = [
     var a = t.panel.protocolIndex
     t.clearCalls(); t.key(Qt.Key_L); var b = t.panel.protocolIndex; t.key(Qt.Key_H)
     t.eq([a, b, t.panel.protocolIndex], [0, 1, 0], "protocol cursor")
-    t.check(C.notCalled(t, "nordvpn set"), "ran")
+    t.check(C.notCalled(t, "nordvpn set "), "ran")
   } },
   { id: "KEY-116", state: "connected", title: "Enter on TCP sets it", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(Qt.Key_J); t.key(Qt.Key_L); t.key(Qt.Key_L)
@@ -561,7 +561,7 @@ var cases = [
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 0 })
     t.clearCalls(); t.key(Qt.Key_F); t.key(Qt.Key_X); t.key(K.del)
     t.eq([t.settings.favorites, t.settings.recent], [["c:PL", "c:GB", "t:US:New York"], ["c:PL", "c:NL", "g:Double_VPN", "c:DE", "c:SE", "t:JP:Tokyo"]], "places")
-    t.check(C.notCalled(t, "nordvpn set"), "ran")
+    t.check(C.notCalled(t, "nordvpn set "), "ran")
   } },
   { id: "KEY-121", state: "connected", title: "1-4 switch the tabs; 1 and 2 focus the field", run: function(t) {
     toView(t, "settings"); t.wait(100)
@@ -603,9 +603,10 @@ var cases = [
       var ran = t.calls().filter(function(c) { return /^nordvpn (connect|disconnect)/.test(c) })
       if (ran.length > 0 || t.panel.view !== view) bad.push(s + ": " + ran.concat([t.panel.view]).join(", "))
       t.key(Qt.Key_R)
+      // The groups are read by r alone here; the poll reads the rest too.
       // Signed out, the keyboard is in the paste field: every letter is text.
       if (s === "signed-out") { if (t.panel.pasteField.text !== "cd1234r") bad.push(s + ": not typed into the field") }
-      else if (!C.called(t, "nordvpn settings") || !C.called(t, "nordvpn account")) bad.push(s + ": r read nothing")
+      else if (!C.called(t, "nordvpn groups")) bad.push(s + ": r read nothing")
     })
     t.eq(bad, [], "screens")
   } },

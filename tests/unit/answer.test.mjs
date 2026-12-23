@@ -7,6 +7,7 @@ import { connectedText } from "./fixtures.mjs"
 const Answer = load("Answer.js")
 
 const good = { code: 0, out: connectedText }
+const off = { code: 0, out: "Status: Disconnected\n" }
 const denied = { code: 1, out: "Permission denied. Please grant necessary permissions before using the application\n" }
 const stopped = { code: 1, out: "Couldn't find /run/nordvpn/nordvpnd.sock.\nThe NordVPN background service isn't running.\n" }
 const unreached = { code: 1, out: "We couldn't reach System Daemon.\n" }
@@ -55,5 +56,6 @@ test("asks again soon after news, and while not sure; then as always", () => {
   const soon = (now, read) => (answer = Answer.next(answer, read, now)).soon
   assert.deepEqual([soon(0, good), soon(1, good)], [true, false])
   assert.deepEqual([soon(1000, late), soon(8000, late), soon(9000, good), soon(9100, good)], [true, false, true, false])
+  assert.deepEqual([soon(9200, off), soon(9300, off), soon(9400, good), soon(9500, good)], [true, false, true, false])
   assert.deepEqual([soon(10000, denied), soon(10100, denied), soon(11000, denied), soon(12000, denied)], [true, true, true, false])
 })

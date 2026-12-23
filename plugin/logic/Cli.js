@@ -236,8 +236,8 @@ function pauseArgs(duration) {
 
 // What a finished `nordvpn connect`, `disconnect`, `pause`, `set` or `logout`
 // means for the panel: the error to show, whether a connect got through,
-// whether settings, groups and the account need reading again (the groups
-// follow the protocol), and whether a logout left the access token valid.
+// whether settings and the account need reading again, and whether a logout
+// left the access token valid.
 function actionResult(args, exitCode, out, err) {
   var text = stripAnsi(out + " " + err)
   var isSet = args[0] === "set"
@@ -254,8 +254,6 @@ function actionResult(args, exitCode, out, err) {
     error: failed ? (reason(err) || reason(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
     landed: isConnect && !failed && !/canceled/i.test(text),
     rereadSettings: isSet,
-    // `set defaults` puts the protocol back to NordLynx.
-    rereadGroups: isSet && (args[1] === "protocol" || args[1] === "defaults"),
     // Any command that says "not logged in" was signed out behind the panel's back.
     rereadAccount: isLogout || /not logged in/i.test(text),
     // After a token sign-in: "Your access token is still valid ..." (docs/nordvpn-cli.md).

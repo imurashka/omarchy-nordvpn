@@ -8,6 +8,7 @@
 
 var ON = "\u{F099D}", OFF = "\u{F099C}", CONNECTING = "\u{F11A2}", PAUSED = "\u{F199B}"
 var BLOCKING = "\u{F0ECC}", DAEMON = "\u{F0ADD}", NO_ACCESS = "\u{F0BC5}", SILENT = "\u{F0ECD}"
+var QUICK_POLL = { favorites: [], recent: [], refreshIntervalSec: 3 }
 var CLOSED = { settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, closed: true }
 
 function icon(t) { return t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }) }
@@ -113,6 +114,29 @@ var cases = [
     t.wait(200)
     t.fake("connect de")
     t.check(glyphIs(t, ON, 3500), "icon did not turn connected within 3 s")
+  } },
+  // What was done without the panel, in a terminal or in NordVPN's app
+  { id: "BAR-32", state: "connected", settings: QUICK_POLL, closed: true, title: "Kill Switch turned on in a terminal, then the VPN goes down: the closed shield says that the internet is blocked, and when it is not any more", run: function(t) {
+    t.fake("set killswitch on")
+    t.check(t.until(function() { return t.vpn.vpnSettings.killSwitch }, 5000), "Kill Switch not seen within one poll")
+    t.eq(look(t), [ON, "foreground"], "connected: glyph, color")
+    t.fake("disconnect")
+    t.check(glyphIs(t, BLOCKING, 5000), "icon " + icon(t).text)
+    t.eq([look(t), hoverText(t)], [[BLOCKING, "urgent"], "Kill Switch is blocking the internet"], "glyph, color, tooltip")
+    t.fake("set killswitch off")
+    t.check(glyphIs(t, OFF, 5000), "icon after: " + icon(t).text)
+    t.eq([look(t), hoverText(t)], [[OFF, "foreground"], "Not protected"], "after: glyph, color, tooltip")
+  } },
+  { id: "BAR-33", state: "connected", settings: QUICK_POLL, closed: true, title: "A sign-out and a sign-in in a terminal: the tooltip says Signed out, then Not protected", run: function(t) {
+    // The VPN goes down first; NordVPN forgets the user about half a second later.
+    t.setVar("STATUS=disconnected")
+    t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 5000), "the VPN still up")
+    t.setVar("LOGIN=no")
+    t.check(t.until(function() { return t.vpn.loggedIn === false }, 5000), "the sign-out not seen")
+    t.eq(hoverText(t), "Signed out", "tooltip")
+    t.setVar("LOGIN=yes")
+    t.check(t.until(function() { return t.vpn.loggedIn === true }, 5000), "the sign-in not seen")
+    t.eq(hoverText(t), "Not protected", "tooltip after the sign-in")
   } },
 
   // Clicks

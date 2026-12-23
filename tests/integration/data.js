@@ -202,9 +202,18 @@ var cases = [
     var n = count(t, "nordvpn status")
     t.check(n >= 3 && n <= 4, "status ran " + n + " times in 4.6 s")
   } },
-  { id: "DATA-04", state: "off", closed: true, title: "Opening reads settings, groups and account once", run: function(t) {
-    t.wait(500); t.clearCalls(); t.panel.open(); t.wait(1500)
-    t.eq([count(t, "nordvpn settings"), count(t, "nordvpn groups"), count(t, "nordvpn account")], [1, 1, 1], "settings, groups, account")
+  { id: "DATA-04", state: "off", closed: true, title: "Opening reads settings, account and groups at once; every poll reads the first two again", run: function(t) {
+    t.wait(2000); t.clearCalls(); t.panel.open()
+    t.check(t.until(function() { return count(t, "nordvpn settings") > 0 && count(t, "nordvpn account") > 0 && count(t, "nordvpn groups") > 0 }, 1500), "not read at the open: " + t.calls())
+    t.wait(2500)
+    t.check(count(t, "nordvpn settings") >= 2 && count(t, "nordvpn account") >= 2, "not read with the polls: " + t.calls())
+    t.eq(count(t, "nordvpn groups"), 1, "groups")
+  } },
+  { id: "DATA-09", state: "connected", closed: true, settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "Closed: the settings are read with every status; the groups, the account and the catalog are not", run: function(t) {
+    t.wait(2500); t.clearCalls(); t.wait(6500)
+    var n = count(t, "nordvpn settings")
+    t.check(n >= 2 && n <= 3, "settings ran " + n + " times in 6.5 s at 3 s")
+    t.eq([count(t, "nordvpn groups"), count(t, "nordvpn account"), countries(t)], [0, 0, 0], "groups, account, catalog")
   } },
   { id: "DATA-05", state: "off", title: "A hung status is stopped after 5 s; polling goes on", run: function(t) {
     t.setVar("FROZEN=1"); t.wait(1500); t.setVar("FROZEN=")
@@ -252,6 +261,18 @@ var cases = [
     t.check(get.length === 1 && /^curl -sfL --proto =https --max-time 20 --max-filesize 2000000 -o \S+\.part /.test(get[0]), "request " + get)
     t.eq(t.sh("test -e \"$CASES_WORK/cache/imurashka.nordvpn/countries.json\" && echo cache").trim(), "", "cache file")
     t.check(!t.vpn.catalogFromApi && t.vpn.catalog.every(function(c) { return c.code === "" }), "not the names")
+  } },
+  { id: "DATA-28", state: "off", catalog: "names", closed: true, title: "A failed download is tried again at the next open, and not at every poll", run: function(t) {
+    t.panel.open()
+    t.check(t.until(function() { return countries(t) === 1 && t.vpn.catalog.length > 0 }, 4000), "no try, or no names")
+    t.wait(2500)
+    t.eq(countries(t), 1, "downloads while the panel stays open")
+    // The network is back.
+    t.sh("rm \"$FAKE_NORDVPN_DIR/no-catalog\"")
+    t.panel.close(); t.wait(200); t.panel.open()
+    t.check(t.until(function() { return t.vpn.catalogFromApi }, 4000), "no catalog at the next open")
+    t.panel.close(); t.wait(200); t.panel.open(); t.wait(800)
+    t.eq(countries(t), 2, "downloads after one that worked")
   } },
   { id: "DATA-27", state: "blocked", catalog: "names", title: "Kill Switch on, no cache, the API out of reach: the names from nordvpn countries", run: function(t) {
     t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")

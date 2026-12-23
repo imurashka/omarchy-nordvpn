@@ -180,15 +180,13 @@ test("a finished action: its error, what to read again", () => {
     "\n \n\u001b[31mThe specified server is not available at the moment or does not support your connection settings.\u001b[0m\nMore detail.\n")
   assert.deepEqual(failed, {
     error: "The specified server is not available at the moment or does not support your connection settings.",
-    landed: false, rereadSettings: false, rereadGroups: false, rereadAccount: false, tokenStillValid: false
+    landed: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
   })
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
-  assert.deepEqual(set, { error: "", landed: false, rereadSettings: true, rereadGroups: true, rereadAccount: false, tokenStillValid: false })
-  assert.equal(Cli.actionResult(["set", "tray", "on"], 0, "ok", "").rereadGroups, false)
-  // `set defaults` puts the protocol back to NordLynx, and the groups follow it.
+  assert.deepEqual(set, { error: "", landed: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const defaults = Cli.actionResult(["set", "defaults"], 0, "Settings were successfully restored to defaults.\n", "")
-  assert.deepEqual(defaults, { error: "", landed: false, rereadSettings: true, rereadGroups: true, rereadAccount: false, tokenStillValid: false })
+  assert.deepEqual(defaults, { error: "", landed: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
   assert.equal(lan.error, "")
   // Refused, with exit code 0.
@@ -204,7 +202,7 @@ test("action errors use the CLI's first line with a reason from stdout if stderr
     [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN (TCP). Switch to NordLynx to use this encryption.", true, false]
   ]) {
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
-      { error, landed: false, rereadSettings, rereadGroups: false, rereadAccount, tokenStillValid: false })
+      { error, landed: false, rereadSettings, rereadAccount, tokenStillValid: false })
   }
 })
 

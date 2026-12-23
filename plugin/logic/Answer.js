@@ -17,7 +17,7 @@
 //   status    what `nordvpn status` said (Cli.parseStatus); its state is
 //             "unknown" while there is a problem
 //   denied    since when the client says "Permission denied", or -1
-//   soon      ask again soon: this answer is news, or not sure yet
+//   soon      ask again soon: the state is a new one, or not sure yet
 
 // A service that stops or restarts says "Permission denied" too, for 0.7 s at
 // most (docs/nordvpn-cli.md). It is believed when it lasts longer.
@@ -32,7 +32,7 @@ function none() {
 // goes forward.
 function next(before, read, now) {
   var status = Cli.parseStatus(read.out)
-  if (!read.late && read.code === 0 && status.known) return { problem: "", status: status, denied: -1, soon: before.problem !== "" }
+  if (!read.late && read.code === 0 && status.known) return { problem: "", status: status, denied: -1, soon: status.state !== before.status.state }
   var problem = (!read.late && Cli.statusProblem(read.out)) || "silent"
   var denied = problem !== "access" ? -1 : (before.denied >= 0 ? before.denied : now)
   var unsure = denied >= 0 && now - denied < DENIED_MS
