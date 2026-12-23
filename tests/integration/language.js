@@ -178,8 +178,8 @@ function messagesFitCase(language) {
       var note = C.textItem(t, t.panel.strings.t("setting.reconnect"))
       t.check(note && !note.truncated, "the note to reconnect is cut or does not show")
       ;[["protocol.reconnect", function() { t.panel.pickProtocol("openvpn_udp") }],
-        ["setting.protection.confirmYes", function() { t.panel.confirmingSetting = "protection" }],
-        ["setting.lan-discovery.confirmYes", function() { t.panel.confirmingSetting = "lan-discovery" }]].forEach(function(question) {
+        ["setting.protection.confirmYes", function() { t.panel.askSwitch("protection") }],
+        ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }]].forEach(function(question) {
         question[1]()
         t.wait(50)
         ;[t.panel.strings.t("main.cancel"), t.panel.strings.t(question[0])].forEach(function(text, index) {

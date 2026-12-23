@@ -61,14 +61,17 @@ Panel {
   property string view: "locations"
   property string area: "content"
   property bool cursorActive: false
-  // Sign out, Restore defaults, with the VPN up or paused another protocol
-  // (its value), and a switch that deletes something of the user's (its name,
-  // Cli.deletesOwn) wait for a yes in the dialog.
-  property bool confirmingSignOut: false
-  property bool confirmingDefaults: false
-  property string confirmingProtocol: ""
-  property string confirmingSetting: ""
-  readonly property bool confirming: confirmingSignOut || confirmingDefaults || confirmingProtocol !== "" || confirmingSetting !== ""
+  // The question in the dialog, or null (ask, endQuestion). What it says and
+  // what its yes does are one object, so they are never of two questions:
+  //   text()    the question, read again while it is open
+  //   button    the key of the yes in texts/
+  //   yes()     what the yes does
+  //   waits()   true while it takes no yes; it may be left out
+  //   stands()  false once there is nothing to ask any more; it may be left out
+  property var question: null
+  readonly property bool confirming: question !== null
+  // The search field had the keyboard when the question took it.
+  property bool askedInSearch: false
   // Pause has turned the buttons under the map into the pause lengths.
   property bool pauseOpen: false
   property int mainIndex: 0
@@ -141,8 +144,6 @@ Panel {
   // the way the connection was made, or its server group and the place it is or
   // was in (the status names none while paused), or the last place.
   readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog, vpn.apiServer) || root.lastTarget
-  // The server group the reconnect for the protocol asked about cannot keep, or "".
-  readonly property string lostGroup: Catalog.groupLostWith(confirmingProtocol, resumeTarget)
   readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
 
   // One layout in every state: only the words, glyphs and values change.
@@ -152,7 +153,11 @@ Panel {
   // NordVPN's page for it, linked under it, or null (Cli.errorPage). Beside
   // Restart shell the error takes up to six lines, and the link has no room.
   readonly property var errorPage: heroError && vpn.restartVersion === "" ? Cli.errorPage(vpn.lastError) : null
-  onErrorPageChanged: fitCursor()
+  onErrorPageChanged: {
+    // A hover held on the link goes with it (pointAt).
+    if (!errorPage && heldPoint && heldPoint.indexes && heldPoint.indexes.mainIndex === Cursor.PAGE) heldPoint = null
+    fitCursor()
+  }
   readonly property var stateActions: Labels.mainActions(vpn, false)
   readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
@@ -206,12 +211,13 @@ Panel {
 
   // Reconnect and Resume now.
   function reconnect() {
+    if (vpn.connecting) return false
     if (Catalog.groupLostWith(vpn.vpnSettings.protocol, root.resumeTarget) === "") return vpn.connectTo(root.resumeTarget)
     // The protocol was changed elsewhere and does not have the group: NordVPN
     // would refuse the connect, and that also ends a pause. So it asks first,
-    // in the panel, once the open has given its keyboard to the search field.
+    // in the panel.
     open()
-    Qt.callLater(function() { root.confirmingProtocol = vpn.vpnSettings.protocol })
+    askProtocol(vpn.vpnSettings.protocol)
     return true
   }
 
@@ -258,43 +264,94 @@ Panel {
   // with a reconnect, so that asks first; nothing is set before the yes.
   function pickProtocol(value) {
     if (settingOff("protocol") || value === vpn.vpnSettings.protocol) return
-    if (vpn.connected || vpn.paused) confirmingProtocol = value
+    if (vpn.connected || vpn.paused) askProtocol(value)
     else vpn.setProtocol(value)
   }
 
-  // The yes to the question about a protocol: to the same place, without a
-  // server group that the protocol does not have.
-  function reconnectWithProtocol() {
-    var target = lostGroup !== "" ? Catalog.statusPlace(vpn.lastConnected, vpn.catalog) : resumeTarget
-    if (confirmingProtocol === vpn.vpnSettings.protocol) vpn.connectTo(target)
-    else vpn.setProtocol(confirmingProtocol, target)
+  // Opens a question, in place of the one that is open. The keyboard is its
+  // own until it ends, and then goes back where it was.
+  function ask(next) {
+    endQuestion()
+    askedInSearch = listView || (searchField !== null && searchField.focus)
+    question = next
   }
+  function endQuestion() { question = null }
+  readonly property bool questionStands: !question || !question.stands || question.stands()
+  // Later, since a binding that reads `question` has just changed.
+  onQuestionStandsChanged: if (!questionStands) Qt.callLater(function() { if (!root.questionStands) root.endQuestion() })
 
-  function endQuestion() {
-    confirmingSignOut = confirmingDefaults = false
-    confirmingProtocol = confirmingSetting = ""
+  // Kill Switch stays on after a sign-out and after the defaults, and both
+  // drop the VPN: the computer is offline until the next connect. With no VPN
+  // up they drop nothing, so the question does not say it (NordVPN's app does
+  // the same for the defaults).
+  function askSignOut() {
+    ask({
+      text: function() { return strings.t((vpn.connected ? "account.signOutConfirm" : "account.signOutConfirmOff") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : "")) },
+      button: "account.signOut",
+      yes: function() { vpn.logout() }
+    })
+  }
+  function askDefaults() {
+    ask({
+      text: function() { return strings.t(!vpn.connected ? "defaults.confirmOff" : "defaults.confirm" + (vpn.vpnSettings.killSwitch ? "KillSwitch" : "")) },
+      button: "defaults.restore",
+      yes: function() { vpn.restoreDefaults() }
+    })
+  }
+  // A switch that deletes something of the user's (Cli.deletesOwn).
+  function askSwitch(id) {
+    ask({
+      text: function() { return strings.t("setting." + id + ".confirm") },
+      button: "setting." + id + ".confirmYes",
+      yes: function() { vpn.setOption(id, true) }
+    })
+  }
+  // A protocol with the VPN up or paused, or the one that is set already, when
+  // it does not have the server group of the connection (reconnect). The yes
+  // goes to the same place, without a group that the protocol does not have.
+  // While a connect from elsewhere runs NordVPN takes no other, so the
+  // question waits for its end and says so. It ends with the VPN, and when the
+  // protocol or the connection it asks about is another one.
+  function askProtocol(value) {
+    var set = vpn.vpnSettings.protocol
+    function lostGroup() { return Catalog.groupLostWith(value, root.resumeTarget) }
+    ask({
+      text: function() { return vpn.connecting ? strings.t("state.connecting") : Labels.protocolQuestion(value, lostGroup(), root.tr) },
+      button: "protocol.reconnect",
+      waits: function() { return vpn.connecting },
+      stands: function() {
+        if (vpn.vpnSettings.protocol !== set) return false
+        return vpn.connecting || ((vpn.connected || vpn.paused) && (value !== set || lostGroup() !== ""))
+      },
+      yes: function() {
+        var target = lostGroup() !== "" ? Catalog.statusPlace(vpn.lastConnected, vpn.catalog) : root.resumeTarget
+        if (value === set) vpn.connectTo(target)
+        else vpn.setProtocol(value, target)
+      }
+    })
   }
 
   function activateSetting(id) {
     if (settingOff(id)) return
     if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
-    else if (id === "account") confirmingSignOut = true
+    else if (id === "account") askSignOut()
     else if (id === "plan") openPage(vpn.subscriptionsUrl)
-    else if (id === "defaults") confirmingDefaults = true
-    else if (Cli.deletesOwn(vpn.vpnSettings, id)) confirmingSetting = id
+    else if (id === "defaults") askDefaults()
+    else if (Cli.deletesOwn(vpn.vpnSettings, id)) askSwitch(id)
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
 
   function setView(next) {
     keyMoved()
     if (view === next) return
+    endQuestion()
     view = next
     if (next === "locations" || next === "favorites") Qt.callLater(focusSearch)
     else if (keyCatcher) keyCatcher.forceActiveFocus()
   }
 
   function focusSearch() {
-    if (searchField && searchField.visible) searchField.forceActiveFocus()
+    if (!question && searchField && searchField.visible) searchField.forceActiveFocus()
   }
 
   function toggleExpand(code) {
@@ -551,6 +608,7 @@ Panel {
     consentIndex = 0
     signinIndex = Cursor.signinStart(signinItems)
     Qt.callLater(function() {
+      if (question) return
       if (listView && ready) focusSearch()
       else if (screen === "signin" && pasteField && pasteField.visible) pasteField.forceActiveFocus()
       else if (keyCatcher) keyCatcher.forceActiveFocus()
@@ -718,9 +776,10 @@ Panel {
     bar: root.bar
     open: root.opened
     // KeyboardPanel focuses this after every open, after our own code, so it
-    // must be the search field whenever a list is on show, and the paste
-    // field on the sign-in.
-    focusTarget: root.listView && root.ready && root.searchField ? root.searchField
+    // must be the question the panel opened with, the search field whenever a
+    // list is on show, and the paste field on the sign-in.
+    focusTarget: root.question && panel.loadedContent ? panel.loadedContent.dialog
+      : root.listView && root.ready && root.searchField ? root.searchField
       : (root.screen === "signin" && root.pasteField ? root.pasteField : panel.loadedContent)
     contentWidth: panel.fittedContentWidth(Style.space(420))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
@@ -734,6 +793,7 @@ Panel {
       readonly property Item specialtyFlick: specialtyView
       readonly property Item panelFlick: pageScroll
       readonly property var pointer: pointerWatch
+      readonly property Item dialog: questionDialog
       implicitHeight: page.implicitHeight
       anchors.fill: parent
       blocked: root.confirming
@@ -749,24 +809,12 @@ Panel {
       }
 
       ConfirmDialog {
+        id: questionDialog
         anchors.fill: parent
         z: 20
-        opened: root.confirming
-        // Kill Switch stays on after a sign-out and after the defaults, and
-        // both drop the VPN: the computer is offline until the next connect.
-        // With no VPN up they drop nothing, so the question does not say it
-        // (NordVPN's app does the same for the defaults).
-        // While a connect from elsewhere runs NordVPN takes no other, so the
-        // question about a protocol waits for its end and says so.
-        readonly property bool waits: root.confirmingProtocol !== "" && vpn.connecting
-        message: waits ? root.strings.t("state.connecting")
-          : root.confirmingProtocol !== "" ? Labels.protocolQuestion(root.confirmingProtocol, root.lostGroup, root.tr)
-          : root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirm"
-          : root.confirmingDefaults && !vpn.connected ? "defaults.confirmOff"
-          : (root.confirmingDefaults ? "defaults.confirm" : vpn.connected ? "account.signOutConfirm" : "account.signOutConfirmOff") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
-        confirmText: root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirmYes"
-          : root.confirmingProtocol !== "" ? "protocol.reconnect"
-          : root.confirmingDefaults ? "defaults.restore" : "account.signOut")
+        opened: root.question !== null
+        message: root.question ? root.question.text() : ""
+        confirmText: root.question ? root.strings.t(root.question.button) : ""
         foreground: root.foreground
         fontFamily: root.fontFamily
         property bool byKey: false
@@ -779,6 +827,7 @@ Panel {
           // a row, then Enter again, must never change it all and drop the VPN.
           selectedIndex = 0
           if (opened) forceActiveFocus()
+          else if (root.askedInSearch) root.focusSearch()
           else keyCatcher.forceActiveFocus()
         }
         Keys.onPressed: function(event) {
@@ -789,12 +838,10 @@ Panel {
         }
         onCanceled: root.endQuestion()
         onConfirmed: {
-          if (waits) return
-          if (root.confirmingSetting !== "") vpn.setOption(root.confirmingSetting, true)
-          else if (root.confirmingProtocol !== "") root.reconnectWithProtocol()
-          else if (root.confirmingDefaults) vpn.restoreDefaults()
-          else vpn.logout()
+          var asked = root.question
+          if (asked.waits && asked.waits()) return
           root.endQuestion()
+          asked.yes()
         }
       }
 

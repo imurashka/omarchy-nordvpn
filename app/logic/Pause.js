@@ -12,7 +12,8 @@
 //   from, until   Disconnected between these two moments means that the VPN did
 //                 not come back; `until` is -1 while there is no pause to watch
 //   wish          the user ended this pause in the panel: what follows is no error
-//   failed        the VPN did not come back, and is still off
+//   failed        the VPN did not come back, and is still off as far as anybody
+//                 knows: a status with no answer does not end it
 
 // `status` gives whole seconds, and its answer takes a moment to get here.
 var EARLY_MS = 500
@@ -32,6 +33,7 @@ function next(before, status, now) {
   var out = none()
   var due = now >= before.from && now <= before.until
   if (status.state === "disconnected") out.failed = before.failed || due
+  if (status.state === "unknown") out.failed = before.failed
   if (status.state !== "paused" && status.state !== "connecting") return out
   out.wish = before.wish
   if (out.wish) return out

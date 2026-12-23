@@ -188,6 +188,9 @@ var cases = [
     t.wait(200)
     t.key(Qt.Key_Return); t.wait(300)
     t.eq([t.panel.confirming, t.panel.opened, C.switches(t), t.vpn.connectionState], [false, true, [], "paused"], "after Enter: question, panel, commands, state")
+    t.type("denmark"); t.wait(300)
+    t.eq([t.panel.query, C.switches(t), t.vpn.connectionState], ["denmark", [], "paused"], "typed after it: query, commands, state")
+    t.key(Qt.Key_Escape)
     // The panel is open now: the call asks there.
     t.eq(ipcOut(t, "connect", ""), "ok", "answer")
     t.check(t.until(function() { return t.panel.confirming }, 1000), "connect: no question")
@@ -334,6 +337,36 @@ var cases = [
     t.clearCalls()
     t.eq([ipcOut(t, "status"), ipcOut(t, "toggleVpn")], ["unknown", "NordVPN does not answer"], "answers")
     t.check(C.notCalled(t, "nordvpn connect") && C.notCalled(t, "nordvpn disconnect", 0), "pressed: " + JSON.stringify(t.calls()))
+  } },
+  { id: "IPC-19", state: "double", vars: ["PQ=disabled", "DNS=1.1.1.1"], title: "connect and toggleVpn in a pause over the question about DNS servers: the question about the protocol takes its place, with Cancel selected, and its yes reconnects and leaves the DNS servers", run: function(t) {
+    t.fake("set protocol nordwhisper"); t.fake("pause 5m"); t.vpn.refresh()
+    t.check(C.state(t, "paused") && t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), "not paused with NordWhisper")
+    C.setView(t, "settings"); t.clearCalls()
+    ;[["connect", ""], ["toggleVpn"]].forEach(function(call) {
+      t.panel.activateSetting("protection"); t.wait(50)
+      t.check(t.shows("Turn off custom DNS?"), call[0] + ": no question about DNS servers")
+      t.key(Qt.Key_Right)
+      t.eq(ipcOut(t, call[0], call[1]), "ok", call[0] + ": answer")
+      t.check(t.until(function() { return t.shows("Double VPN is not available with NordWhisper") }, 1000), call[0] + ": no question about the protocol")
+      t.eq([C.dialog(t).confirmText, C.dialog(t).selectedIndex], ["Reconnect now", 0], call[0] + ": the yes, the selected button")
+      if (call[0] === "connect") t.key(Qt.Key_Return)
+    })
+    t.eq([t.panel.confirming, C.switches(t)], [true, []], "before the yes: question, commands")
+    C.answer(t, "Reconnect now")
+    t.check(C.called(t, "nordvpn connect Netherlands Amsterdam"), "no reconnect: " + t.calls())
+    t.check(C.notCalled(t, "nordvpn set ") && /^DNS: 1\.1\.1\.1$/m.test(t.fake("settings")), "the DNS servers are gone: " + t.calls())
+  } },
+  { id: "IPC-20", state: "off", vars: ["DNS=1.1.1.1"], title: "openView over a question: the same tab leaves it and its keyboard alone; another tab ends it, and typing searches there", run: function(t) {
+    C.setView(t, "settings"); t.panel.activateSetting("protection"); t.wait(50)
+    t.clearCalls()
+    t.eq(ipcOut(t, "openView", "settings"), "ok", "answer")
+    t.wait(100); t.type("germany")
+    t.eq([t.shows("Turn off custom DNS?"), t.panel.query], [true, ""], "the same tab: question, query")
+    ipcOut(t, "openView", "locations"); t.wait(100)
+    t.eq([t.shows("Turn off custom DNS?"), t.panel.view], [false, "locations"], "another tab: question, tab")
+    t.type("germany"); t.eq(t.panel.query, "germany", "query")
+    t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect de") && C.notCalled(t, "nordvpn set "), "calls " + t.calls())
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

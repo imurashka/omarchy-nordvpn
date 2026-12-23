@@ -71,6 +71,19 @@ function textItem(t, text, owner) {
   })
 }
 
+// The dialog of the open question, and a press on one of its buttons.
+function dialog(t) { return t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined }) }
+function answer(t, text) { t.click(t.find(function(i) { return i.modelData === text && i.destructive !== undefined && i.visible })) }
+
+// One poll that NordVPN does not answer, and the next one that it does.
+function silentOnce(t) {
+  t.setVar("FROZEN_SECONDS=0", "FROZEN=1"); t.vpn.refresh()
+  t.check(t.until(function() { return t.vpn.problem !== "" }, 3000), "every status was answered")
+  t.setVar("FROZEN="); t.vpn.refresh()
+  t.check(t.until(function() { return t.vpn.problem === "" }, 3000), "NordVPN still does not answer")
+  t.wait(300)
+}
+
 // The files on the disk are of `version` now, as after `omarchy plugin update`.
 function installFiles(t, version) {
   var path = JSON.stringify(t.work + "/manifest.json")

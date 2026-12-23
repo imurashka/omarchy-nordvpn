@@ -32,10 +32,7 @@ TextField {
     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
       // Enter acts on what the cursor shows: a button, or a row (with a
       // query, the first result has it). With no cursor shown, nothing.
-      if (panel.cursorActive) {
-        if (panel.area === "content") panel.chooseRow(panel.rows[panel.locIndex])
-        else panel.activateCursor()
-      }
+      panel.activateCursor()
       event.accepted = true
     } else if (event.key === Qt.Key_Escape) {
       if (panel.pauseOpen) panel.pauseOpen = false
