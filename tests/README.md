@@ -13,7 +13,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 
 | Prefix | File | What it covers |
 |---|---|---|
-| ST, MAP | [states.js](integration/states.js) | Every state of the client: the head, the map, the caption and buttons, the numbers, the message line, setup and sign-in |
+| ST, MAP | [states.js](integration/states.js) | Every state of the client: the head, the map, the caption and buttons, the numbers, the message line, setup and login |
 | ACT | [actions.js](integration/actions.js) | The buttons under the map and what the client is asked |
 | KEY | [keys.js](integration/keys.js) | The keyboard cursor and focus, every key in every area, the mouse |
 | FAV, LOC, SRC | [lists.js](integration/lists.js) | The Favorites and Locations tabs, stars and recent places, the search |
@@ -21,7 +21,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | SET | [settings.js](integration/settings.js) | The Settings tab: switches, protocol, restore defaults, account |
 | DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
-| SIGN | [signin.js](integration/signin.js) | Signed out: NordVPN's analytics consent step, the sign-in and the sign-out |
+| SIGN | [signin.js](integration/signin.js) | Logged out: NordVPN's analytics consent step, the login and the logout |
 | UPD | [update.js](integration/update.js) | A newer release of the plugin: the Update button, the What's new link, the dot, the notification; Restart shell while the old code still runs; the cup and Support when there is none |
 | MON | [monitors.js](integration/monitors.js) | Two monitors: one service for both panels, an unplugged monitor, a plugin that is reloaded, a bar that gives no service |
 | L10N | [language.js](integration/language.js) | Languages, plural forms, digits, right-to-left, layout and text fit |
@@ -42,7 +42,7 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | SET-26 | auto-connect needs a reboot and the real daemon connecting at startup |
 | SIGN-12 | the real client's consent state needs its settings file removed as root |
 | SIGN-21 | the real browser, the desktop portal's `nordvpn://` handler and a real Nord Account |
-| SIGN-22 | the real firewall of Kill Switch and the real client's sign-in call to Nord |
+| SIGN-22 | the real firewall of Kill Switch and the real client's login call to Nord |
 | SIGN-32 | the real layer shell's keyboard and clipboard, and a real Nord Account token |
 | SIGN-33 | the real firewall and Nord's token check |
 | MON-14 | the real shell starts and ends the service, and builds a panel for each monitor |
@@ -51,11 +51,11 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | UPD-13 | only the real shell keeps the files it has loaded, and only a real clone gets an update |
 | BAR-29 | where the panel opens beside a vertical bar is laid out by the real bar's windows on a real monitor |
 
-Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) (`consent` is signed out with the analytics consent not given, so a `login` asks the question first); `not-installed` is the option `installed: false`. A case plays the browser and NordVPN's `nordvpn://` handler with `t.fake("browser-continue")`, which prints the Continue link of the last `login`, passed to `t.fake("login --callback ...")`. A case pastes a token into the sign-in's field with the field's `insert`, as Ctrl+V does. A pasted token never goes into a check's message: the cases name where it showed, not what it was.
+Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) (`consent` is logged out with the analytics consent not given, so a `login` asks the question first); `not-installed` is the option `installed: false`. A case plays the browser and NordVPN's `nordvpn://` handler with `t.fake("browser-continue")`, which prints the Continue link of the last `login`, passed to `t.fake("login --callback ...")`. A case pastes a token into the login's field with the field's `insert`, as Ctrl+V does. A pasted token never goes into a check's message: the cases name where it showed, not what it was.
 
 The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs and in the list of places for auto-connect, in five connection states. It also checks the place that was just set, the pause lengths and the last Settings rows with a long plan description.
 
-The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the sign-in's Turn off Kill Switch and Turn on Kill Switch, Sign in beside the paste field and Get an access token.
+The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the login's Turn off Kill Switch and Turn on Kill Switch, Log in beside the paste field and Get an access token.
 
 The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause fits over the buttons, in every language.
 
@@ -100,14 +100,14 @@ The card shows test counts, code coverage, NordVPN feature support as a percenta
 
 It finds what changed outside this repository before a user does.
 
-- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `app/logic/Cli.js` (with `Answer.js` for a daemon that hangs). It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, signed out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints signed out (the text and the exit code), a service that is stopped or hangs, a user without access, each switch, protocol and pause length the panel asks for, read back by the panel's own parser, and what a switch deletes: the panel must ask about exactly the subnets the daemon removes. The texts that only a signed-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
+- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `app/logic/Cli.js` (with `Answer.js` for a daemon that hangs). It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, logged out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints logged out (the text and the exit code), a service that is stopped or hangs, a user without access, each switch, protocol and pause length the panel asks for, read back by the panel's own parser, and what a switch deletes: the panel must ask about exactly the subnets the daemon removes. The texts that only a logged-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
 - **`panel`**: `integration.yml` again, so a new Omarchy that breaks the panel shows too.
 
-What it cannot see: a sign-in that works, a connect, and what a command does while the VPN is up. A one-word name of a `status` line that some library in the client also has could change unseen. When NordVPN's API refuses a call, the three failed sign-ins are left out with a warning.
+What it cannot see: a login that works, a connect, and what a command does while the VPN is up. A one-word name of a `status` line that some library in the client also has could change unseen. When NordVPN's API refuses a call, the three failed logins are left out with a warning.
 
 **The branch.** The weekly `client` takes `develop`: the page is brought up to a new client there, and the run is green again. The weekly `panel` takes `main`, what users have: every push to `develop` runs those cases anyway. A run by hand takes the branch it is started on. GitHub reads the schedule from `main` only, so the weekly run starts with the release that brings `weekly.yml` there.
 
-**When `client` is red**, the run's page names each difference with both sides, and a new version with a link to its changes. A new version alone is red too, until the page names it: try it signed in, then bring the page up to it, its version included. `fake.test.mjs` then fails until the fake follows, and the parser, the texts and the cases change in the same PR. Users get it with the next release.
+**When `client` is red**, the run's page names each difference with both sides, and a new version with a link to its changes. A new version alone is red too, until the page names it: try it logged in, then bring the page up to it, its version included. `fake.test.mjs` then fails until the fake follows, and the parser, the texts and the cases change in the same PR. Users get it with the next release.
 
 GitHub mails a failed weekly run to the person who last changed its `cron` line, and turns the schedule off after 60 days with no activity in the repository.
 

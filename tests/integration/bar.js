@@ -57,7 +57,7 @@ var cases = [
   { id: "BAR-06", state: "daemon-down", closed: true, title: "Daemon-down icon, urgent", run: function(t) { t.eq(look(t), [DAEMON, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
   { id: "BAR-07", state: "no-access", closed: true, title: "No-access icon, urgent", run: function(t) { t.eq(look(t), [NO_ACCESS, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
   { id: "BAR-08", state: "off", installed: false, title: "Not installed: open shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
-  { id: "BAR-09", state: "signed-out", title: "Signed out: open shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
+  { id: "BAR-09", state: "signed-out", title: "Logged out: open shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
   { id: "BAR-10", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Connected with Kill Switch: connected shield", run: function(t) { t.eq([icon(t).text, icon(t).active], [ON, false], "glyph, urgent") } },
 
   // The tooltip
@@ -71,9 +71,9 @@ var cases = [
     t.check(/^Paused · 4:3\d left$/.test(seen.paused), "paused: " + seen.paused)
     delete seen.paused
     t.eq(seen, {
-      connected: "NordVPN: Warsaw, Poland", off: "Not protected", connecting: "Connecting…",
+      connected: "NordVPN: Warsaw, Poland", off: "Not secured", connecting: "Connecting…",
       blocked: "Kill Switch is blocking the internet", "daemon-down": "Service not running", "no-access": "No access to the service",
-      "off not installed": "Not installed", "signed-out": "Signed out"
+      "off not installed": "Not installed", "signed-out": "Logged out"
     }, "tooltips")
   } },
   { id: "BAR-30", state: "connected", settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, closed: true, title: "NordVPN freezes: an urgent icon and tooltip that say so; a right click asks again and presses nothing", run: function(t) {
@@ -125,18 +125,18 @@ var cases = [
     t.eq([look(t), hoverText(t)], [[BLOCKING, "urgent"], "Kill Switch is blocking the internet"], "glyph, color, tooltip")
     t.fake("set killswitch off")
     t.check(glyphIs(t, OFF, 5000), "icon after: " + icon(t).text)
-    t.eq([look(t), hoverText(t)], [[OFF, "foreground"], "Not protected"], "after: glyph, color, tooltip")
+    t.eq([look(t), hoverText(t)], [[OFF, "foreground"], "Not secured"], "after: glyph, color, tooltip")
   } },
-  { id: "BAR-33", state: "connected", settings: QUICK_POLL, closed: true, title: "A sign-out and a sign-in in a terminal: the tooltip says Signed out, then Not protected", run: function(t) {
+  { id: "BAR-33", state: "connected", settings: QUICK_POLL, closed: true, title: "A logout and a login in a terminal: the tooltip says Logged out, then Not secured", run: function(t) {
     // The VPN goes down first; NordVPN forgets the user about half a second later.
     t.setVar("STATUS=disconnected")
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 5000), "the VPN still up")
     t.setVar("LOGIN=no")
-    t.check(t.until(function() { return t.vpn.loggedIn === false }, 5000), "the sign-out not seen")
-    t.eq(hoverText(t), "Signed out", "tooltip")
+    t.check(t.until(function() { return t.vpn.loggedIn === false }, 5000), "the logout not seen")
+    t.eq(hoverText(t), "Logged out", "tooltip")
     t.setVar("LOGIN=yes")
-    t.check(t.until(function() { return t.vpn.loggedIn === true }, 5000), "the sign-in not seen")
-    t.eq(hoverText(t), "Not protected", "tooltip after the sign-in")
+    t.check(t.until(function() { return t.vpn.loggedIn === true }, 5000), "the login not seen")
+    t.eq(hoverText(t), "Not secured", "tooltip after the login")
   } },
 
   // Clicks

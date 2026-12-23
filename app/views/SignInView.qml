@@ -5,7 +5,7 @@ import qs.Ui
 import "../logic/Cli.js" as Cli
 import "../logic/Labels.js" as Labels
 
-// Signed out, with NordVPN's analytics consent given: the ways to sign in,
+// Logged out, with NordVPN's analytics consent given: the ways to log in,
 // none of them in a terminal. The card runs `nordvpn login` in the
 // background and opens the page it prints in the browser; the panel closes
 // to make room for it, and the card pulses while the panel waits for the
@@ -16,11 +16,11 @@ import "../logic/Labels.js" as Labels
 //   Turn off Kill Switch
 //   Kill Switch is off, and stays ... after it was turned off here
 //   Turn on Kill Switch
-//   [glyph] Sign in to NordVPN        the browser card, off with Kill Switch on
-//   [●●●●●●●●●●●●] [Sign in]          an access token
-//   not a token, or "Signing in…"
+//   [glyph] Log in to NordVPN         the browser card, off with Kill Switch on
+//   [●●●●●●●●●●●●] [Log in]           an access token
+//   not a token, or "Logging in…"
 //   the error of the last try, if any
-//   Signed out. Your access token ... after a sign-out by token
+//   You are logged out. Your access ... after a logout by token
 //   Get an access token               Nord Account's token page, off with Kill Switch on
 ColumnLayout {
   id: signin
@@ -76,7 +76,7 @@ ColumnLayout {
 
   // An access token, masked. It has the keyboard on this screen, so Ctrl+V
   // works at once; the keys it does not need for its text work as in the
-  // search field. Sign in is for the mouse: Enter does what the cursor
+  // search field. Log in is for the mouse: Enter does what the cursor
   // shows, and the cursor is on this row while the field has text.
   RowLayout {
     Layout.fillWidth: true
@@ -93,7 +93,7 @@ ColumnLayout {
       inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
       placeholderText: signin.panel.strings.t("signin.pasteToken")
       onTextChanged: signin.panel.pasteChanged(text !== "")
-      // Empty, the row has nothing to press: Sign in shows only with text.
+      // Empty, the row has nothing to press: Log in shows only with text.
       onHoveredChanged: if (hovered && text !== "") signin.point("paste")
       Keys.onPressed: function(event) {
         if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {

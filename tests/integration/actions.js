@@ -401,7 +401,7 @@ var cases = [
     C.error(t, C.NOT_BACK)
     t.panel.close()
     t.panel.open()
-    t.eq(C.hero(t), "Not protected", "head at the second opening")
+    t.eq(C.hero(t), "Not secured", "head at the second opening")
 
     t.start("paused", { closed: true, vars: ["PAUSE_LEFT=1", "CONNECT_FAIL_LATE=no"] })
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "no error to go")
@@ -410,7 +410,7 @@ var cases = [
     t.panel.open()
     t.check(t.until(function() { return t.vpn.connected && t.vpn.lastError === "" }, 3000), "head " + C.hero(t))
   } },
-  { id: "ACT-69", state: "paused", vars: ["PAUSE_LEFT=100"], title: "A pause that ends by a disconnect, a sign-out or a restart elsewhere, or by Cancel in the panel, is no error", run: function(t) {
+  { id: "ACT-69", state: "paused", vars: ["PAUSE_LEFT=100"], title: "A pause that ends by a disconnect, a logout or a restart elsewhere, or by Cancel in the panel, is no error", run: function(t) {
     ;["disconnect", "logout", "restart"].forEach(function(how) {
       t.start("paused", { vars: ["PAUSE_LEFT=100"] })
       t.fake(how)
@@ -492,7 +492,7 @@ var cases = [
     t.eq(C.hero(t), REFUSED, "head")
     t.eq(t.settings.recent, before, "recent")
   } },
-  { id: "ACT-64", state: "off", vars: ["CONNECT_SECONDS=1"], title: "A connect goes from Connecting to the server at once, with no Not protected and no Quick connect between them", run: function(t) {
+  { id: "ACT-64", state: "off", vars: ["CONNECT_SECONDS=1"], title: "A connect goes from Connecting to the server at once, with no Not secured and no Quick connect between them", run: function(t) {
     // The last status is from before the connect, as with one shorter than a poll.
     C.pollSlowly(t)
     C.clickRow(t, "Germany")
@@ -501,7 +501,7 @@ var cases = [
     t.eq(heads.length, 2, "heads " + JSON.stringify(heads))
     t.check(C.hero(t).indexOf("🇩🇪 ") === 0 && !t.vpn.connecting, "head after: " + C.hero(t))
     press(t, "Disconnect")
-    t.check(C.state(t, "disconnected") && C.hero(t) === "Not protected", "head after a disconnect: " + C.hero(t))
+    t.check(C.state(t, "disconnected") && C.hero(t) === "Not secured", "head after a disconnect: " + C.hero(t))
   } },
   { id: "ACT-55", state: "off", vars: ["CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "A connect that finds no way through: NordVPN's reason, not its line \"Connecting to Germany #1234\"", run: function(t) {
     C.clickRow(t, "Germany")

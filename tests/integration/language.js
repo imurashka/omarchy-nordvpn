@@ -322,7 +322,7 @@ var cases = [
   { id: "L10N-09-zh", language: "zh-CN", state: "off", title: "zh-CN hints fit one line", run: hintsFit },
   { id: "L10N-09-ko", language: "ko", state: "off", title: "ko hints fit one line", run: hintsFit },
   { id: "L10N-09-ja", language: "ja", state: "off", title: "ja hints fit one line", run: hintsFit },
-  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows, cards, the sign-in and the consent step", run: function(t) {
+  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows, cards, the login and the consent step", run: function(t) {
     var head = t.find(function(i) { return String(i).startsWith("HeroBar_") && i.visible })
     var actions = t.find(function(i) { return String(i).startsWith("MainAction_") && i.visible })
     latinAlignsRight(t, head && C.textItem(t, t.panel.heroLine.text, head), "head")
@@ -355,13 +355,13 @@ var cases = [
 
     t.start("signed-out", { vars: ["KILLSWITCH=enabled"] })
     var signin = t.find(function(i) { return String(i).startsWith("SignInView_") && i.visible })
-    t.check(signin, "signed-out: no sign-in view")
+    t.check(signin, "signed-out: no login view")
     if (signin) latinAlignsRight(t, C.textItem(t, t.panel.strings.t("signin.killSwitch"), signin), "Kill Switch line")
     if (signin) {
       // The paste field's caption says the text is not a token.
       t.panel.pasteField.text = "https://example.com"
       latinAlignsRight(t, t.find(function(i) { return i.objectName === "signinCaption" && i.visible }), "paste caption")
-      // The note after a sign-out by token.
+      // The note after a logout by token.
       t.vpn.tokenNote = true
       t.wait(40)
       latinAlignsRight(t, t.find(function(i) { return i.objectName === "tokenNote" && i.visible }), "token note")

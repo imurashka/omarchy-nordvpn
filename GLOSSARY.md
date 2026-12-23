@@ -25,16 +25,16 @@ _Avoid_: server list.
 **Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state.
 _Avoid_: hero.
 
-**Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, sign-in, main (the buttons under the map), tabs, back (in the place of the tabs while a place for auto-connect is chosen), content.
+**Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs while a place for auto-connect is chosen), content.
 
 **No answer**: the last `nordvpn status` failed or took more than 5 s, so nobody knows how the VPN is. The panel then shows no state of the VPN.
 _Avoid_: disconnected, off, offline.
 
-**Consent**: NordVPN's analytics consent, whether the client may send app performance data (`User Consent` in `nordvpn settings`: `enabled`, `disabled` or `undefined`). While it is `undefined` every `nordvpn login` asks it first, so the signed-out panel asks it itself (the consent step) and answers with `nordvpn set analytics on|off`.
+**Consent**: NordVPN's analytics consent, whether the client may send app performance data (`User Consent` in `nordvpn settings`: `enabled`, `disabled` or `undefined`). While it is `undefined` every `nordvpn login` asks it first, so the logged-out panel asks it itself (the consent step) and answers with `nordvpn set analytics on|off`.
 
-**Continue link**: the `nordvpn://login?...&exchange_token=...` link behind the **Continue** button of Nord's success page after a sign-in in the browser. The browser hands it to NordVPN's own `nordvpn://` handler, which signs the client in (`nordvpn click`, as `nordvpn login --callback` does). An exchange token works once.
+**Continue link**: the `nordvpn://login?...&exchange_token=...` link behind the **Continue** button of Nord's success page after a login in the browser. The browser hands it to NordVPN's own `nordvpn://` handler, which logs the client in (`nordvpn click`, as `nordvpn login --callback` does). An exchange token works once.
 
-**Access token**: a long-lived secret made on Nord Account's token page that signs the client in with no browser and no MFA (`nordvpn login --token`). It stays valid after a sign-out until it expires or is revoked in Nord Account.
+**Access token**: a long-lived secret made on Nord Account's token page that logs the client in with no browser and no MFA (`nordvpn login --token`). It stays valid after a logout until it expires or is revoked in Nord Account.
 
 **Cursor**: the keyboard's place on the page: an area, and inside it one item. The mouse moves it too.
 

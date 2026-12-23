@@ -32,10 +32,10 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Sign in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the sign-in back) |
-| Sign out | `nordvpn logout` | Yes | Asks first, then runs in the background with no terminal; it disconnects the VPN |
+| Log in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the login back) |
+| Log out | `nordvpn logout` | Yes | Asks first, then runs in the background with no terminal; it disconnects the VPN |
 | View account details | `nordvpn account` | Yes | The email and the subscription, in Settings; Manage opens your subscriptions in Nord Account |
-| Sign in with a token, or revoke it | `nordvpn login --token` | Partly | The signed-out panel takes a pasted access token; a token is revoked in Nord Account: after a sign-out by token, the panel says that it still works |
+| Log in with a token, or revoke it | `nordvpn login --token` | Partly | The logged-out panel takes a pasted access token; a token is revoked in Nord Account: after a logout by token, the panel says that it still works |
 | Create an account | `nordvpn register` | Not yet | [#151](https://github.com/imurashka/omarchy-nordvpn/issues/151) |
 
 ## Extras
@@ -54,15 +54,15 @@ This file is the one list. CI draws it as the features picture of the README and
 | NordVPN tray icon | `nordvpn set tray` | Yes | Settings tab |
 | VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper; asks before it reconnects the VPN |
 | View current settings | `nordvpn settings` | Partly | Shows the settings the panel can change |
-| Analytics | `nordvpn set analytics` | Yes | Settings tab, "App performance data"; asked in the panel before the first sign-in |
-| Restore default settings | `nordvpn set defaults` | Yes | Settings tab, **Restore**; Kill Switch, App performance data and the sign-in stay |
+| Analytics | `nordvpn set analytics` | Yes | Settings tab, "App performance data"; asked in the panel before the first login |
+| Restore default settings | `nordvpn set defaults` | Yes | Settings tab, **Restore**; Kill Switch, App performance data and the login stay |
 
 ## Network and security
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
 | Real-time protection | `nordvpn set protection` | Yes | Settings tab; asks before NordVPN removes your own DNS servers |
-| Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet; signed out, the sign-in can turn it off and on again |
+| Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet; logged out, the login can turn it off and on again |
 | Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings tab; asks before NordVPN removes private subnets from the allowlist |
 | Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings tab; NordLynx only |
 | Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
