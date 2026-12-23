@@ -20,6 +20,8 @@ What you change in a terminal or in NordVPN's app shows here too: after a second
 
 With Kill Switch on, a pause leaves the computer with no internet. The icon is then in the warning color, and the line over the buttons says why.
 
+When the time of a pause is up, NordVPN tries once to connect again. If that fails, the VPN stays off, and the panel says that NordVPN could not connect you. If the panel was closed, it says so the next time you open it.
+
 ## Search and saved places
 
 - **Search** finds countries by their local or English name, or by country code, including `UK`. It also finds cities and specialty servers. Exact matches come first, followed by matches at the start of the name, at the start of a word, and anywhere else. Accents are optional. If nothing matches what you typed, search tries the same keys on your other keyboard layouts.

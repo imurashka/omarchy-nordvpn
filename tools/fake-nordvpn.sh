@@ -36,6 +36,10 @@
 # the end of the connect. A second `connect` is refused with exit 0. Only
 # SIGINT to the `connect` itself cancels it.
 #
+# When the time of a pause is up the daemon connects once by itself, as any
+# connect does: `status` says Connecting for CONNECT_SECONDS, and the variables
+# below that make a connect fail leave the VPN off, with no message anywhere.
+#
 # Variables a case may set after the preset, or later:
 #   CONNECT_SECONDS  how long a connect takes (default 0.2 s)
 #   CONNECT_TIMEOUT  when the daemon gives a connect up (default 30 s). A connect
@@ -186,6 +190,7 @@ place() {
   elif [[ -n $g ]]; then a=$g
   fi
   case "$a" in
+    paused) echo "$LAST_SERVER|${LAST_HOST%.nordvpn.com}|$LAST_COUNTRY|$LAST_CITY|$LAST_GROUP" ;;
     ""|standard_vpn_servers) echo "Poland #318|pl318|Poland|Warsaw|" ;;
     pl|poland) [[ $b == krakow ]] && echo "Poland #250|pl250|Poland|Krakow|" || echo "Poland #282|pl282|Poland|Warsaw|" ;;
     de|germany) [[ $b == berlin ]] && echo "Germany #1100|de1100|Germany|Berlin|" || echo "Germany #1234|de1234|Germany|Frankfurt|" ;;
@@ -258,26 +263,30 @@ group_name() {
 # The daemon's side of `connect` (country, city, group): refused at once, or
 # `Connecting to` and then how it ended. The VPN that was up is down from the
 # start; one that is refused leaves it up, with the refused group in `status`.
+# The place "paused" is the end of a pause, which only the first command that
+# sees it may start.
 do_connect() {
   local id=$BASHPID why name host country city group end left limited="" protocol pq takes
   lock
   same_daemon
+  [[ $1 == paused && $STATUS != paused ]] && exit 0
   if [[ $STATUS == connecting ]]; then
     echo "Connecting to NordVPN is already in progress."
     exit 0
   fi
   # Any connect ends a pause, before the daemon looks at the place.
-  if [[ $STATUS == paused ]]; then STATUS=disconnected PAUSE_END=0; save; fi
-  if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
+  if [[ $STATUS == paused ]]; then STATUS=disconnected PAUSE_END=0; fi
+  if [[ $LOGIN != yes ]]; then save; echo "You're not logged in."; exit 1; fi
   why=${CONNECT_FAIL:-$(refusal Connection "$1" "$2" "$3")}
   if [[ -n $why ]]; then
-    [[ ${1,,} == p2p ]] || { GROUP=$(group_name "${3:-$1}"); save; }
+    [[ ${1,,} == p2p ]] || GROUP=$(group_name "${3:-$1}")
+    save
     echo "$why"
     exit 1
   fi
 
   IFS='|' read -r name host country city group <<<"$(place "$1" "$2" "$3")"
-  [[ $name == "$SERVER" ]] && other_server
+  [[ $1 == paused || $name == "$SERVER" ]] && other_server
   protocol=$PROTOCOL pq=$PQ takes=$CONNECT_SECONDS
   [[ -n $CONNECT_LIMIT ]] && (( CONNECTS >= CONNECT_LIMIT )) && limited=1
   # Over the limit NordWhisper says nothing: it gets nowhere.
@@ -343,20 +352,13 @@ other_server() {
 remember() { LAST_SERVER=$SERVER LAST_HOST=$HOST LAST_COUNTRY=$COUNTRY LAST_CITY=$CITY LAST_GROUP=$GROUP; }
 forget() { SERVER="" HOST="" IP="" COUNTRY="" CITY="" GROUP=""; }
 
-# A pause whose time is up connects again to the place it left, on another
-# server. In its last second `status` says Paused with no time.
+# A pause whose time is up: the daemon connects, once, to the place it left, on
+# another server. In its last second `status` says Paused with no time.
 settle() {
-  local name host
   [[ $STATUS == paused ]] && (( PAUSE_END < $(date +%s) )) || return
-  lock
-  if [[ $STATUS == paused ]]; then
-    name=$LAST_SERVER host=${LAST_HOST%.nordvpn.com}
-    other_server
-    STATUS=connected SERVER=$name HOST=$host.nordvpn.com COUNTRY=$LAST_COUNTRY CITY=$LAST_CITY GROUP=$LAST_GROUP IP=187.15.162.116
-    CONNECTED_AT=$(date +%s) TUNNEL_PROTOCOL=$PROTOCOL TUNNEL_PQ=$PQ
-    save
-  fi
-  unlock
+  (trap '' INT TERM HUP; do_connect paused) >/dev/null 2>&1 </dev/null &
+  # The daemon needs no command to start: this one finds it done.
+  while [[ $STATUS == paused ]]; do nap 0.01; load; done
 }
 
 clock() {

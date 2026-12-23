@@ -250,7 +250,7 @@ test("fake: set defaults gives the settings of a fresh install, but keeps Kill S
   assert.match(f.run(["account"]).stdout, /^Account information$/m)
 })
 
-test("fake: status, connected and paused", t => {
+test("fake: status, connected and paused", async t => {
   const names = text => text.trimEnd().split("\n").map(l => l.split(":")[0])
   const f = fresh(t, "connected")
   assert.deepEqual(names(f.run(["status"]).stdout), names(block("`status`", 1)))
@@ -261,7 +261,21 @@ test("fake: status, connected and paused", t => {
   f.set(`PAUSE_END=${Math.floor(Date.now() / 1000)}`)
   assert.match(f.run(["status"]).stdout, /^Status: (Paused\n$|Connected)/)
   f.set("PAUSE_END=1")
+  await until(() => f.status() === "Connected", "back after the pause")
   assert.match(f.run(["status"]).stdout, /^Server: Poland #283\n[\s\S]*^City: Warsaw$/m)
+})
+
+test("fake: a pause that ends without the VPN: the daemon tries once, then status says Disconnected", async t => {
+  const f = fresh(t, "paused", "CONNECT_SECONDS=9", "CONNECT_TIMEOUT=0.5", "PAUSE_END=1")
+  assert.equal(f.run(["status"]).stdout, "Status: Connecting\n")
+  assert.equal(f.run(["connect", "de"]).stdout, "Connecting to NordVPN is already in progress.\n")
+  await until(() => f.status() !== "Connecting", "the end of the try")
+  await sleep(300)
+  assert.equal(f.run(["status"]).stdout, "Status: Disconnected\n")
+  for (const why of ["CONNECT_FAIL=The specified server does not exist.", "CONNECT_LIMIT=0"]) {
+    const g = fresh(t, "paused", why, "PAUSE_END=1")
+    await until(() => g.status() === "Disconnected", why)
+  }
 })
 
 test("fake: account", t => {

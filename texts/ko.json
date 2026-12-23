@@ -38,6 +38,7 @@
   "pause.15m": "15분",
   "pause.30m": "30분",
   "pause.1h": "1시간",
+  "pause.failed": "VPN에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요",
 
   "header.countries": { "other": "국가 %1개" },
   "header.recent": "최근",

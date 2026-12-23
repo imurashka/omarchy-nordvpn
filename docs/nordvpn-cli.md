@@ -205,6 +205,8 @@ Connection to Germany #1675 (de1675.nordvpn.com) canceled.
 - **A refused `connect` ends the pause.** Paused, `connect Nowhere` printed `The specified server does not exist.`, `status` said `Disconnected`, and the VPN does not come back by itself. Any `connect` drops the timer before it looks at the place (source).
 - `connect` with no place ends the pause too, and goes to the recommended server, not to the one that was paused (source).
 - At its end the VPN comes back by itself, to the same place on another server (Poland #1277 before the pause, #1280 after it). `status`, asked every second through 5 minutes, went from `Pause time left: 00:01` to one answer with `Status: Paused` alone, with no time line, and then to `Connected`. It never said `Connecting` or `Disconnected`.
+- **The daemon tries once** (source, `daemon/reconnection_scheduler.go`). During its try `status` says `Connecting`, up to 30 s; when it fails, `Disconnected`, as after a disconnect. No command says that it failed. NordVPN's app opens a window: "It didn't work this time", "We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support." The tray icon sends the same sentence as a notification, only while both `notify` and `tray` are on.
+- `disconnect`, `logout` and `set defaults` end the pause at once, and so does a restart of the daemon, which forgets it: no try, no message (source).
 
 ## `set`
 
@@ -455,6 +457,7 @@ All of this on 6.1.1.
 - **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, so `tools/` holds no command that asks for root. The links for a subscription go to `https://nordvpn.com/` with the pass `fake-pass`.
 - **Times**: every answer comes at once, a connect takes 0.2 s, and a lookup of the server takes no time, so no SIGINT is lost, unless a case sets the time. The sign-ins are at once too (the real `--callback` takes 3.5 s, `--token` 0.7 s).
 - **The limit on connects** is off unless `CONNECT_LIMIT` is set, and only `CONNECTS=0` ends it.
+- **The end of a pause** shows with the next command: the daemon's try starts then, not at the second the time is up.
 - **The daemon**: `restart` does not wait for a running connect, it ends it. Auto-connect tries once after it. The preset `connecting` connects for good.
 - **The consent loop** stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. The account is created on `Jan 3, 2020`.

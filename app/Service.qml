@@ -6,6 +6,7 @@ import qs.Commons
 import "logic/Answer.js" as Answer
 import "logic/Catalog.js" as Catalog
 import "logic/Cli.js" as Cli
+import "logic/Pause.js" as Pause
 import "logic/Queue.js" as Queue
 import "logic/Release.js" as Release
 
@@ -73,6 +74,15 @@ Item {
   property var lastConnected: null
   // The first line of the last failed command; the panel's head shows it.
   property string lastError: ""
+  // Did the VPN come back when the time of a pause was up (Pause.js)? The head
+  // says that it did not until the next press, or until the VPN is not off any
+  // more; seen by a closed panel, it waits for the next opening.
+  property var pauseWatch: Pause.none()
+  readonly property bool pauseFailed: pauseWatch.failed
+  onPauseFailedChanged: {
+    if (pauseFailed) lastError = "pause.failed"
+    else if (lastError === "pause.failed") lastError = ""
+  }
   // The last sign-out left the access token valid: the sign-in says so
   // until no panel is open or a sign-in starts.
   property bool tokenNote: false
@@ -202,6 +212,7 @@ Item {
     queue = r.queue
     r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].signal(s.signal) })
     r.start.forEach(function(s) {
+      if (Queue.movesVpn(s.args)) pauseWatch = Pause.wish(pauseWatch)
       _processes[s.id] = commandProcess.createObject(root, { commandId: s.id, command: ["nordvpn"].concat(s.args) })
       _processes[s.id].running = true
     })
@@ -280,9 +291,11 @@ Item {
   onKillSwitchChanged: if (killSwitch) killSwitchOffHere = false
   // Only a sign-in ends the wait for the browser: a daemon that blips says
   // "not logged in" while the browser is still out.
-  onLoggedInChanged: if (loggedIn === true) {
-    killSwitchOffHere = false
-    browserWait.stop()
+  onLoggedInChanged: {
+    if (loggedIn === true) {
+      killSwitchOffHere = false
+      browserWait.stop()
+    } else if (loggedIn === false) pauseWatch = Pause.none()
   }
 
   // With a target the VPN reconnects to it once NordVPN has taken the
@@ -587,7 +600,7 @@ Item {
 
   Timer {
     id: statusTimer
-    interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy || root.answer.soon, root.settings ? root.settings.refreshIntervalSec : undefined)
+    interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy || root.answer.soon, root.settings ? root.settings.refreshIntervalSec : undefined, root.paused ? Math.max(0, root.status.pauseLeft) : -1)
     repeat: true
     running: root.awake
     onTriggered: root.refresh()
@@ -641,7 +654,9 @@ Item {
     command: ["nordvpn", "status"]
     limitMs: root.answerLimitMs
     onEnded: function(code) {
-      root.answer = Answer.next(root.answer, { code: code, out: out + "\n" + err, late: late }, clock.elapsedMs())
+      var now = clock.elapsedMs()
+      root.answer = Answer.next(root.answer, { code: code, out: out + "\n" + err, late: late }, now)
+      root.pauseWatch = Pause.next(root.pauseWatch, root.answer.status, now)
       if (root.problem === "") root.followWayIn()
       if (code === 127) whichProcess.running = true
     }

@@ -353,6 +353,54 @@ var cases = [
     t.setVar("PAUSE_END=" + Math.floor(Date.now() / 1000))
     t.check(t.until(function() { return glyph() === "\u{F099D}" }, 4500), "icon not connected: " + glyph())
   } },
+  { id: "ACT-67", state: "paused", vars: ["PAUSE_LEFT=2", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "The pause ends and the VPN does not come back: the head says so, until the next action", run: function(t) {
+    C.error(t, C.NOT_BACK, 9000)
+    t.check(C.sameColor(C.textItem(t, C.NOT_BACK).color, t.panel.urgent), "not in the urgent color")
+    t.eq([t.vpn.connectionState, C.mainTexts(t), t.panel.mainCaption], ["disconnected", ["Quick connect"], "Fastest server"], "state, buttons, caption")
+    t.wait(1200)
+    t.eq(C.hero(t), C.NOT_BACK, "head a poll later")
+    t.setVar("CONNECT_SECONDS=0.2")
+    press(t, "Quick connect")
+    t.eq(t.vpn.lastError, "", "error after the press")
+    t.check(C.state(t, "connected"), "not connected")
+    t.eq(t.vpn.lastError, "", "error")
+  } },
+  { id: "ACT-68", state: "paused", closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "With the panel closed, a pause that ended without the VPN is in the head at the next opening, but not once the VPN is on again", run: function(t) {
+    t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 9000), "the end of the pause was not seen: " + t.vpn.connectionState)
+    t.panel.open()
+    t.check(t.until(function() { return C.textItem(t, C.NOT_BACK) !== null }, 2000), "head " + C.hero(t))
+    C.error(t, C.NOT_BACK)
+    t.panel.close()
+    t.panel.open()
+    t.eq(C.hero(t), "Not protected", "head at the second opening")
+
+    t.start("paused", { closed: true, vars: ["PAUSE_LEFT=1", "CONNECT_FAIL_LATE=no"] })
+    t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "no error to go")
+    t.setVar("CONNECT_FAIL_LATE=")
+    t.fake("connect de")
+    t.panel.open()
+    t.check(t.until(function() { return t.vpn.connected && t.vpn.lastError === "" }, 3000), "head " + C.hero(t))
+  } },
+  { id: "ACT-69", state: "paused", vars: ["PAUSE_LEFT=100"], title: "A pause that ends by a disconnect, a sign-out or a restart elsewhere, or by Cancel in the panel, is no error", run: function(t) {
+    ;["disconnect", "logout", "restart"].forEach(function(how) {
+      t.start("paused", { vars: ["PAUSE_LEFT=100"] })
+      t.fake(how)
+      t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 4000), how + ": " + t.vpn.connectionState)
+      t.wait(300)
+      t.eq(t.vpn.lastError, "", how + ": error")
+    })
+    t.start("paused", { vars: ["PAUSE_LEFT=1", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=3"] })
+    t.check(t.until(function() { return t.vpn.connectionState === "connecting" }, 5000), "NordVPN did not try: " + t.vpn.connectionState)
+    press(t, "Cancel")
+    t.check(C.state(t, "disconnected", 6000), "after Cancel: " + t.vpn.connectionState)
+    t.wait(300)
+    t.eq(t.vpn.lastError, "", "Cancel: error")
+  } },
+  { id: "ACT-70", state: "paused", vars: ["PAUSE_LEFT=1", "CONNECT_FAIL_LATE=no", "KILLSWITCH=enabled"], title: "The VPN does not come back with Kill Switch on: the line over the buttons says that there is no internet", run: function(t) {
+    C.error(t, C.NOT_BACK, 6000)
+    t.eq([t.panel.mainCaption, C.mainTexts(t)], ["Kill Switch is blocking the internet", ["Quick connect"]], "caption, buttons")
+    t.check(t.shows("Kill Switch is blocking the internet"), "the line does not show")
+  } },
 
   // Connecting to another place
   { id: "ACT-40", state: "connected", title: "Connected to Poland, click Germany", run: function(t) {

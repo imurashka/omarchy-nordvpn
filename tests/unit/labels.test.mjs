@@ -25,6 +25,7 @@ test("errorText: a key of the panel is translated, the client's words pass as th
   assert.equal(Labels.errorText("signin.timeout", tr), "signin.timeout")
   assert.equal(Labels.errorText("consent.title", { t: () => "translated" }), "translated")
   assert.equal(Labels.errorText("protocol.postQuantumOn", { t: () => "translated" }), "translated")
+  assert.equal(Labels.errorText("pause.failed", { t: () => "translated" }), "translated")
   const client = "Setting analytics failed. Please try again. If the problem persists, contact our customer support."
   assert.equal(Labels.errorText(client, { t: () => "translated" }), client)
   assert.equal(Labels.errorText("setting.analytics is not a key here", { t: () => "translated" }), "setting.analytics is not a key here")
@@ -100,6 +101,9 @@ test("the buttons under the map, for each state", () => {
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n"), false, tr), "main.connectingHelp")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n", { cancelWaits: true }), false, tr), "main.cancelWaits")
   assert.equal(Labels.mainCaption(vpn(""), false, tr), "quick.title")
+  // Blocked, the head says so, unless it has an error to show.
+  assert.equal(Labels.mainCaption(vpn("", { blocked: true }), false, tr), "quick.title")
+  assert.equal(Labels.mainCaption(vpn("", { blocked: true, lastError: "pause.failed" }), false, tr), "state.blocked")
 })
 
 test("the numbers: the same four columns in every state", () => {

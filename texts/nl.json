@@ -38,6 +38,7 @@
   "pause.15m": "15m",
   "pause.30m": "30m",
   "pause.1h": "1u",
+  "pause.failed": "We konden je niet met de VPN verbinden. Controleer je internetverbinding en probeer het opnieuw",
 
   "header.countries": { "one": "%1 land", "other": "%1 landen" },
   "header.recent": "Recent",

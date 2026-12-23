@@ -38,6 +38,7 @@
   "pause.15m": "15dk",
   "pause.30m": "30dk",
   "pause.1h": "1saa",
+  "pause.failed": "Hatukuweza kukuunganisha kwenye VPN. Angalia muunganisho wako wa intaneti kisha ujaribu tena",
 
   "header.countries": { "one": "nchi %1", "other": "nchi %1" },
   "header.recent": "Za hivi karibuni",

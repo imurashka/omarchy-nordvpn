@@ -165,11 +165,13 @@ function noAnswerFitCase(language) {
 
 function messagesFitCase(language) {
   return { id: "L10N-19-" + language, language: language, state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
-    title: "NordVPN's longest reason, the refused protocol and the note to reconnect are whole beside the Update button, the reason beside Restart shell too; the questions about a new protocol, DNS servers and private subnets fit their buttons",
+    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN and the note to reconnect are whole beside the Update button, the reason beside Restart shell too; the questions about a new protocol, DNS servers and private subnets fit their buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
       t.vpn.setProtocol("openvpn_udp")
       C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
+      t.vpn.lastError = "pause.failed"
+      C.error(t, t.panel.strings.t("pause.failed"))
       t.vpn.lastError = ""
       t.vpn.reconnectNote = true
       t.wait(50)

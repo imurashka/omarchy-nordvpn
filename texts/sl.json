@@ -38,6 +38,7 @@
   "pause.15m": "15min",
   "pause.30m": "30min",
   "pause.1h": "1h",
+  "pause.failed": "Nismo vas mogli povezati z VPN. Preverite internetno povezavo in poskusite znova",
 
   "header.countries": { "one": "%1 država", "two": "%1 državi", "few": "%1 države", "other": "%1 držav" },
   "header.recent": "Nedavno",

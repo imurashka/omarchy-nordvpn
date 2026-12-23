@@ -40,6 +40,7 @@
   "pause.15m": "15m",
   "pause.30m": "30m",
   "pause.1h": "1h",
+  "pause.failed": "We couldn't connect you to the VPN. Please check your internet connection and try again",
 
   "header.countries": { "one": "%1 country", "other": "%1 countries" },
   "header.recent": "Recent",

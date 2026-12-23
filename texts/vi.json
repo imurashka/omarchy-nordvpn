@@ -38,6 +38,7 @@
   "pause.15m": "15ph",
   "pause.30m": "30ph",
   "pause.1h": "1g",
+  "pause.failed": "Không thể kết nối bạn với VPN. Hãy kiểm tra kết nối internet rồi thử lại",
 
   "header.countries": { "other": "%1 quốc gia" },
   "header.recent": "Gần đây",

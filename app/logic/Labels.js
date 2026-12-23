@@ -206,6 +206,8 @@ function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
   if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", targetLabel(resumeTarget, tr))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
+  // The head says that Kill Switch is blocking the internet, unless it has an error to show.
+  if (id === "blocked" && vpn.lastError) return tr.t("state.blocked")
   return id === "disconnected" || id === "blocked" ? tr.t("quick.title") : ""
 }
 
@@ -247,7 +249,7 @@ function noAnswerHelp(vpn, tr) {
 // ("signin.timeout") in the user's language, else the client's own words as
 // they are.
 function errorText(error, tr) {
-  return /^(consent|signin|protocol)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
+  return /^(consent|signin|protocol|pause)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
 }
 
 function keyHints(view, tr) {
