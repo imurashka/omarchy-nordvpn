@@ -17,7 +17,7 @@ Every week CI compares this page with the client of the day and names what chang
 - The consent question has new words ([below](#the-consent-question)).
 - Post-quantum encryption is on in a new installation and after `set defaults`. An update from 6.1.1 keeps the user's value (source).
 - `connect Dedicated_Server` with post-quantum on has a text of its own.
-- On a terminal, the line about a new version names it: `NordVPN <version> is available.` and a link to the changes. Without a terminal nothing is printed (source), so the panel never sees it.
+- On a terminal, the line about a new version names it: `NordVPN <version> is available.` and a link to the changes. Without a terminal nothing is printed (source), so the panel meets it only at [the login with a token](#login---token-token).
 
 Everything else on this page that was compared with 6.1.1 is the same.
 
@@ -346,7 +346,7 @@ Then the prompt, with no newline and no space after it: `Your choice: [y/n]`. `s
 - Each try reads stdin once and looks at the first character only: `y`/`Y` is yes, `n`/`N` is no (`yes`, `no`, `nope` pass). On a pipe, the rest of that read is thrown away.
 - An answer prints the `set analytics` line right after the prompt, as the answer is not echoed: `Your choice: [y/n]Analytics has been successfully set to 'disabled'.` Then the command goes on as if consent had been set before; consent stays set even when the sign-in then fails.
 - Anything else prints `Invalid response. Please answer with yes/no.` and the prompt again. **EOF counts as anything else, and the loop never ends**: with stdin `/dev/null` or a closed pipe, the line `Your choice: [y/n]Invalid response. Please answer with yes/no.` repeats without end, as fast as the reader takes it (17 MB in 1 s for a slow one; 6.1.1 reached 140 MB in 1 s). A program that runs `login` without a terminal must read `User Consent` first and never hand `login` a closed stdin.
-- **An open stdin that never gets data makes it wait**, with no loop: each `login` form, `register` and `set analytics`, stdin a pipe kept open and never written, printed the text and the prompt and then nothing until it was stopped after 3 s. The panel runs `login` and `login --token` this way and stops at the first line. A Quickshell `Process { stdinEnabled: true }` with a `SplitParser` stops it in 18-20 ms (6.1.1).
+- **An open stdin that never gets data makes it wait**, with no loop: each `login` form, `register` and `set analytics`, stdin a pipe kept open and never written, printed the text and the prompt and then nothing until it was stopped after 3 s. So does `login --token` in a terminal. The panel runs both this way and stops at the first line.
 - Piping `y` or `n` in answers it at once, without a terminal.
 
 **Region.** At start, with consent undefined, the daemon asks the Nord API for the country. In the US, Canada, Japan and Australia it grants consent at once, and no question is ever asked (source). Everywhere else (and on an API error, or with Kill Switch on) consent stays undefined. A user who was signed in then gets a **light logout**: the daemon signs them out with no message (`account` says `You're not logged in.`), keeps the other settings, and setting consent afterwards does not sign them back in. This is how a NordVPN update can leave a user signed out and asked for consent.
@@ -386,7 +386,16 @@ Only the scheme is checked: host and `action` are ignored. No terminal needed. W
 | valid (64 hex characters); spaces around it are trimmed | the Welcome text; signed in | 0, 0.65-0.8 s (2.3 s on 6.1.1) |
 | signed in | `You're already logged in.` | 1 |
 
-The same with Kill Switch on, which stays on. A token passes MFA. From a pipe, stdin is refused: the token goes only as an argument. A second argument is ignored. Not seen (source): `Username or password is not correct. Please try again.` (HTTP 400), `We couldn't log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command.` (401). Offline, any `login`: `You’re offline.` and `We can’t run this action without an internet connection. Please check it and try again.`, with typographic apostrophes. Tokens are made on the Nord Account page `https://my.nordaccount.com/dashboard/nordvpn/access-tokens`, for 30 days or without an end; a new token does not replace older ones.
+The same with Kill Switch on, which stays on. A token passes MFA. A second argument is ignored. Not seen (source): `Username or password is not correct. Please try again.` (HTTP 400), `We couldn't log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command.` (401). Offline, any `login`: `You’re offline.` and `We can’t run this action without an internet connection. Please check it and try again.`, with typographic apostrophes. Tokens are made on the Nord Account page `https://my.nordaccount.com/dashboard/nordvpn/access-tokens`, for 30 days or without an end; a new token does not replace older ones.
+
+**With no token and stdin a terminal the client asks for it**, at a prompt that hides the answer: `Enter access token: `, with no newline after it. In its [source](https://github.com/NordSecurity/nordvpn-linux/blob/6.2.1/cli/cli_login.go#L106-L118) this is the secure way, and the token as an argument is only for "backwards compatibility". From a pipe it is refused, as the table says. Seen with a wrong token in the terminal that util-linux's `script -qe -E never /dev/null -- nordvpn login --token` makes, stdin and stdout pipes, as the panel runs it:
+
+- It takes one line, prints none of it, ends the line of the prompt and goes on as in the table, with the same texts, codes and times. An empty line is "only spaces".
+- What can end it before comes before the prompt: "already logged in", the consent question, a daemon that does not answer.
+- **The echo**: the client prints the prompt first and turns the terminal's echo off a moment later. In a terminal with the echo on, a token that was sent early came back in the output. `-E never` has the echo off from the start, and nothing came back.
+- **In a terminal** the texts have colours and the lines end with `\r\n`. A spinner runs in front of them while the daemon works (`\r-`, `\r  \r`); `DISABLE_TUI_LOADER=1` in the environment turns it off. With a newer version out, every command names it first: `NordVPN <version> is available.`, then `See what's changed: https://github.com/NordSecurity/nordvpn-linux/releases` (source).
+- **How it stops**: the end of stdin (Ctrl+D) does not end the prompt. SIGKILL to `script` takes the terminal away, and the client ends at once. After SIGTERM `script` prints a line of its own, waits 2 s for the client and exits with 0.
+- **No network, and the daemon has not noticed yet**: after 15 s `It's not you, it's us. We're having trouble reaching our servers. If the issue persists, please contact our customer support.` rc 1.
 
 The Welcome text of both `--callback` and `--token`:
 
@@ -460,7 +469,7 @@ All of this on 6.1.1.
 - **The end of a pause** shows with the next command: the daemon's try starts then, not at the second the time is up.
 - **The daemon**: `restart` does not wait for a running connect, it ends it. Auto-connect tries once after it. The preset `connecting` connects for good.
 - **The consent loop** stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
-- **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. The account is created on `Jan 3, 2020`.
+- **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. In a terminal the texts have no colours, and there is no spinner. The account is created on `Jan 3, 2020`.
 - **`set defaults`** takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
 - **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set dns` and `allowlist` (the panel runs neither: a case sets `DNS` and `SUBNETS`), `Allowlisted ports:`, `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
 

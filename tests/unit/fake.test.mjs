@@ -312,6 +312,58 @@ test("fake: a token sign-in, and the sign-out after it", t => {
   assert.deepEqual([r.stdout, r.status], ["You’re offline.\n", 1])
 })
 
+// The fake in a terminal of its own, stdin and stdout pipes, as the panel runs
+// the client (Cli.TOKEN_LOGIN; an older script(1), as CI has it, takes the
+// command only with -c). `echo` is that of the terminal at the start.
+function inTerminal(f, echo = "never") {
+  const child = spawn("script", ["-qe", "-E", echo, "-c", `bash '${fake}' login --token`, "/dev/null"], { env: { ...f.env, SHELL: "/bin/bash" } })
+  let out = ""
+  child.stdout.on("data", d => { out += d })
+  const ended = new Promise(resolve => child.on("close", status => resolve({ stdout: out.replaceAll("\r\n", "\n"), status })))
+  return { child, ended, get out() { return out } }
+}
+
+test("fake: in a terminal `login --token` asks for the token and shows nothing of the answer", async t => {
+  const ask = quoted(/With no token and stdin a terminal.*/.exec(section("`login --token <token>`"))[0])[0]
+  const text = key => pageRows("`login --token <token>`").find(r => r.key === key).output
+  for (const [typed, cell, rc] of [[TOKEN, "", 0], ["abc", text("wrong, revoked or too long"), 1], ["", text("only spaces"), 1]]) {
+    const c = inTerminal(fresh(t, "signed-out"))
+    await until(() => c.out === ask, "the prompt")
+    await sleep(100)
+    assert.equal(c.out, ask, "it did not wait")
+    c.child.stdin.write(typed + "\n")
+    const r = await c.ended
+    assert.ok(typed === "" || !r.stdout.includes(typed), "the answer shows")
+    if (cell) assert.match(r.stdout.slice(ask.length + 1), outputPattern(cell))
+    else assert.equal(r.stdout, ask + "\n" + WELCOME)
+    assert.equal(r.status, rc, typed)
+  }
+  // No prompt when there is nothing to ask.
+  let c = inTerminal(fresh(t, "off"))
+  assert.deepEqual(await c.ended, { stdout: "You're already logged in.\n", status: 1 })
+  // A newer version is named first, only here.
+  const f = fresh(t, "off", "LATEST=9.9.9")
+  c = inTerminal(f)
+  assert.equal((await c.ended).stdout, said("NordVPN <version> is available.").replace("<version>", "9.9.9") + "\n"
+    + said("See what's changed: https://github.com/NordSecurity/nordvpn-linux/releases") + "\nYou're already logged in.\n")
+  assert.equal(f.run(["login"]).stdout, "You're already logged in.\n")
+  // The consent question comes before the prompt, and waits.
+  c = inTerminal(fresh(t, "consent"))
+  await until(() => c.out.endsWith(PROMPT), "the consent question")
+  await sleep(100)
+  assert.equal(c.out.includes(ask), false)
+  c.child.kill("SIGKILL")
+})
+
+test("fake: a token that is sent before the prompt comes back in a terminal with its echo on", async t => {
+  for (const [echo, shown] of [["always", true], ["never", false]]) {
+    const c = inTerminal(fresh(t, "signed-out", `VALID_TOKENS=${TOKEN}`), echo)
+    c.child.stdin.write(TOKEN + "\n")
+    const r = await c.ended
+    assert.deepEqual([r.stdout.includes(TOKEN), r.status], [shown, 0], echo)
+  }
+})
+
 test("fake: browser-continue gives a Continue link that signs in once", t => {
   const f = fresh(t, "signed-out")
   const none = f.run(["browser-continue"])

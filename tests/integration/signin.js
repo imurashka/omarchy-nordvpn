@@ -74,6 +74,44 @@ function leaks(t, secret) {
   return out
 }
 
+// A token of its own for a case that looks for it in every process: the cases
+// of other sandboxes use TOKEN at the same time.
+function newToken() {
+  var s = ""
+  while (s.length < 64) s += Math.floor(Math.random() * 16).toString(16)
+  return s
+}
+
+// The logins of the panel, as the client was called.
+function logins(t) { return t.calls().filter(function(c) { return c.indexOf("nordvpn login") === 0 }) }
+
+// Pastes `secret` and presses Enter, and looks at every process of the computer
+// until `ended` is true (watch-secret.sh), then at every file of the sandbox:
+// where the secret was, or [].
+function shownWhile(t, secret, ended) {
+  var dir = t.work + "/watch"
+  function sh(command) { return t.sh("dir=" + JSON.stringify(dir) + "; " + command).trim() }
+  sh("rm -rf \"$dir\"; mkdir -p \"$dir\"; printf %s " + secret + " >\"$dir/secret\"")
+  sh("setsid bash " + JSON.stringify(t.fakeScript.replace(/tools\/[^/]*$/, "tests/integration/watch-secret.sh")) + " \"$dir\" >/dev/null 2>&1 </dev/null &")
+  t.check(t.until(function() { return Number(sh("cat \"$dir/looks\"")) > 0 }, 5000), "the watch did not start")
+  var before = Number(sh("cat \"$dir/looks\""))
+  paste(t, secret)
+  t.key(Qt.Key_Return)
+  t.check(t.until(ended, 8000), "the login did not end: " + t.vpn.lastError)
+  var looks = Number(sh("cat \"$dir/looks\"")) - before
+  t.check(looks > 3, "the watch looked only " + looks + " times")
+  sh("touch \"$dir/stop\"")
+  // The fake keeps the tokens it takes in its state.
+  var files = sh("grep -rlsF --exclude=state --exclude-dir=watch -f \"$dir/secret\" " + JSON.stringify(t.work))
+  return sh("sort -u \"$dir/found\"").split("\n").concat(files.split("\n")).filter(function(l) { return l !== "" })
+}
+
+// The logins that still run in this sandbox: "nordvpn", "script".
+function running(t) {
+  return t.sh("grep -lszxF \"FAKE_NORDVPN_DIR=$FAKE_NORDVPN_DIR\" /proc/[0-9]*/environ | while IFS=/ read -r _ _ pid _; do "
+    + "tr '\\0' ' ' 2>/dev/null </proc/$pid/cmdline | grep -q 'logi[n]' && cat /proc/$pid/comm; done").split("\n").filter(function(l) { return l !== "" })
+}
+
 var cases = [
   { id: "SIGN-01", state: "consent", title: "Consent not given: the step stands in for the login card, cursor on Don't allow, keyboard on the panel", run: function(t) {
     t.check(consentShown(t), "no consent step: " + JSON.stringify(t.texts().slice(0, 8)))
@@ -356,7 +394,7 @@ var cases = [
     t.eq(leaks(t, TOKEN), [], "the token shows in")
     t.key(Qt.Key_Return)
     t.check(field(t).text === "", "the field kept the token")
-    t.check(C.called(t, "nordvpn login --token " + TOKEN), "no token login")
+    t.check(C.called(t, "nordvpn login --token"), "no token login")
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still logged out")
     t.check(t.until(function() { return t.panel.searchField.activeFocus }, 1000), "the keyboard is not in the search field")
     t.check(t.panel.hot("main") && t.panel.mainIndex === 0, "cursor not on the first button: " + t.panel.area + " " + t.panel.mainIndex)
@@ -370,7 +408,7 @@ var cases = [
     t.clearCalls()
     t.type(wrong)
     t.click(submit(t))
-    t.check(C.called(t, "nordvpn login --token " + wrong), "no token login: " + t.calls())
+    t.check(C.called(t, "nordvpn login --token"), "no token login: " + t.calls())
     t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
     var line = signinError(t)
     t.eq(line.text, "We couldn't log you in - the access token is not valid. Copy it again, or make a new one in Nord Account", "error")
@@ -639,6 +677,89 @@ var cases = [
     t.check(!t.vpn.signingIn, "still logging in")
   } },
 
+  // The way of a pasted token to the client: NordVPN's hidden prompt
+  { id: "SIGN-55", state: "signed-out", vars: ["LOGIN_SECONDS=0.6"], title: "A token login that works: the token is in no command line, no environment and no file, at no moment", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    var secret = newToken()
+    t.setVar("VALID_TOKENS=" + secret)
+    t.clearCalls()
+    t.eq(shownWhile(t, secret, function() { return t.panel.ready && t.vpn.loggedIn === true }), [], "the token shows in")
+    t.eq(logins(t), ["nordvpn login --token"], "logins")
+    t.eq([t.vpn.lastError, leaks(t, secret), running(t)], ["", [], []], "error, texts with the token, logins left")
+  } },
+  { id: "SIGN-56", state: "signed-out", vars: ["LOGIN_SECONDS=0.6"], title: "A token that NordVPN refuses shows nowhere either", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    var secret = newToken()
+    t.eq(shownWhile(t, secret, function() { return signinError(t) !== null }), [], "the token shows in")
+    t.eq(signinError(t).text, "We couldn't log you in - the access token is not valid. Copy it again, or make a new one in Nord Account", "error")
+    t.eq([leaks(t, secret), running(t)], [[], []], "texts with the token, logins left")
+  } },
+  { id: "SIGN-57", state: "signed-out", vars: ["LOGIN_SECONDS=999"], title: "A token login that hangs is stopped at its limit: NordVPN did not answer, the token shows nowhere, and no process is left", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    t.vpn.signinLimitMs = 1000
+    var secret = newToken()
+    t.eq(shownWhile(t, secret, function() { return signinError(t) !== null }), [], "the token shows in")
+    t.eq(signinError(t).text, "NordVPN did not answer. Try again", "error")
+    t.eq([t.vpn.signingIn, t.vpn.loggedIn, leaks(t, secret)], [false, false, []], "logging in, logged in, texts with the token")
+    t.check(t.until(function() { return running(t).length === 0 }, 1000), "left running: " + running(t))
+    // The next try is a login of its own.
+    t.setVar("LOGIN_SECONDS=")
+    paste(t, TOKEN)
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the next try did not log in")
+  } },
+  { id: "SIGN-58", state: "signed-out", title: "Consent undefined behind the panel's back: the question shows at once and never gets the pasted token; no login is left running", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    C.pollSlowly(t)
+    // Its first letter would be the answer yes.
+    var secret = "y" + TOKEN.slice(1)
+    t.setVar("CONSENT=undefined", "VALID_TOKENS=" + secret)
+    t.clearCalls()
+    paste(t, secret)
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.screen === "consent" && !t.vpn.signingIn }, 1500), "no consent step, or the login still runs: " + t.panel.screen)
+    t.eq(logins(t), ["nordvpn login --token"], "logins")
+    t.wait(300)
+    t.eq([t.vpn.lastError, t.vpn.vpnSettings.consent, t.vpn.loggedIn, running(t)], ["", "undefined", false, []], "error, consent, logged in, logins left")
+  } },
+  { id: "SIGN-59", state: "signed-out", title: "Logged in elsewhere meanwhile: a pasted token gets no prompt, and 'already logged in' counts as logged in", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    C.pollSlowly(t)
+    t.setVar("LOGIN=yes")
+    t.clearCalls()
+    paste(t, TOKEN)
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still logged out")
+    t.eq([logins(t), t.vpn.lastError, running(t)], [["nordvpn login --token"], "", []], "logins, error, logins left")
+  } },
+  { id: "SIGN-60", state: "signed-out", vars: ["LATEST=9.9.9"], title: "A pasted token and no internet, or an error the panel does not know: the panel's sentence, or the client's line, not the newer NordVPN that a client names in a terminal; with that line a token still logs in", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    var said = [["You’re offline.", "You're offline. Please check your internet connection and try again"], ["Something went wrong.", "Something went wrong."]].map(function(e) {
+      t.setVar("LOGIN_FAIL=" + e[0])
+      t.vpn.lastError = ""
+      paste(t, TOKEN)
+      t.key(Qt.Key_Return)
+      t.check(t.until(function() { return signinError(t) !== null && !t.vpn.signingIn }, 3000), "no error line for " + e[0])
+      return signinError(t).text === e[1] ? "" : signinError(t).text
+    })
+    t.eq(said, ["", ""], "other words")
+    t.setVar("LOGIN_FAIL=")
+    paste(t, TOKEN)
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the token did not log in")
+  } },
+  { id: "SIGN-61", state: "signed-out", vars: ["LOGIN_SECONDS=0.6"], title: "The panel closes right after Enter: the login goes on, and the next open shows the normal panel with no error", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    t.clearCalls()
+    paste(t, TOKEN)
+    t.key(Qt.Key_Return)
+    t.panel.close()
+    t.check(t.until(function() { return t.vpn.loggedIn === true && !t.vpn.signingIn }, 5000), "not logged in with the panel closed")
+    t.panel.open()
+    t.check(t.until(function() { return t.panel.ready && t.panel.screen !== "signin" }, 2000), "the login shows: " + t.panel.screen)
+    t.eq([logins(t), t.vpn.lastError, running(t)], [["nordvpn login --token"], "", []], "logins, error, logins left")
+  } },
+
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "SIGN-12", p: 2, bar: "The maintainer only: on a NordVPN client with the consent undefined (a fresh install, see docs/nordvpn-cli.md), open the panel, press `Enter`",
     expected: "The consent step shows, as tall as its text, with the cursor on `Don't allow`. `Enter` runs `nordvpn set analytics off`; `nordvpn settings` says `User Consent: disabled`; the login card shows and `Enter` on it starts the login",
@@ -649,11 +770,11 @@ var cases = [
   { id: "SIGN-22", p: 2, bar: "Logged out, consent given: `nordvpn set killswitch on`, open the panel, press `Enter` on `Turn off Kill Switch`, then on the card, and log in in the browser",
     expected: "With Kill Switch on, the line `Kill Switch is blocking the login...` and its button show, the card and `Get an access token` are dimmed and a click on them does nothing. `Turn off Kill Switch` runs `nordvpn set killswitch off`, the line `Kill Switch is off, and stays off after you log in` and `Turn on Kill Switch` show, and the card logs in through the browser. After the login, `nordvpn settings` says `Kill Switch: disabled`",
     why: "the real firewall of Kill Switch and the real client's login call to Nord; the fake has neither" },
-  { id: "SIGN-32", p: 2, bar: "Logged out, consent given: make an access token on Nord Account (`Get an access token`), copy it, open the panel and press `Ctrl+V` at once, then `Enter`",
-    expected: "The field takes `Ctrl+V` with no click and shows dots only; the line under it says `Logging in…`, then the normal panel",
+  { id: "SIGN-32", p: 2, bar: "Logged out, consent given: make an access token on Nord Account (`Get an access token`) and copy it. Put it into the file `secret` of an empty folder and start `tests/integration/watch-secret.sh <folder>`. Open the panel and press `Ctrl+V` at once, then `Enter`. Then make the file `stop` in the folder",
+    expected: "The field takes `Ctrl+V` with no click and shows dots only; the line under it says `Logging in…`, then the normal panel. The file `found` in the folder is empty. Delete the folder",
     why: "the real layer shell's keyboard and clipboard, and a real Nord Account token" },
   { id: "SIGN-33", p: 3, bar: "Logged out with Kill Switch on (`nordvpn set killswitch on`): paste a valid access token and press `Enter`",
-    expected: "`nordvpn login --token` logs in with Kill Switch on, and Kill Switch stays on (NordVPN's source lets the daemon's own calls to Nord through Kill Switch). If it fails instead, note the panel's error",
+    expected: "The token logs in with Kill Switch on, and Kill Switch stays on (NordVPN's source lets the daemon's own calls to Nord through Kill Switch). If it fails instead, note the panel's error",
     why: "the real firewall and Nord's token check; seen live once, see docs/nordvpn-cli.md" }
 ]
 

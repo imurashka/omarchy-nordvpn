@@ -64,6 +64,31 @@ function nordvpn(args, options = {}) {
   return { name, out: r.stdout, rc: r.status, ms: Date.now() - began }
 }
 
+// The panel's own login with a token (Cli.TOKEN_LOGIN), in the terminal that
+// script(1) gives it: `token` goes to the hidden prompt, once the panel sees
+// it. It ends with the client, at the consent question, or after 40 s.
+function tokenLogin(token) {
+  return new Promise((resolve, reject) => {
+    const [command, ...args] = Cli.TOKEN_LOGIN
+    const child = spawn(command, args, { env: { ...process.env, DISABLE_TUI_LOADER: "1" } })
+    const limit = setTimeout(() => child.kill("SIGKILL"), 40000)
+    let out = "", asked = 0
+    const read = data => {
+      out += data
+      if (Cli.isConsentLine(out)) child.kill("SIGKILL")
+      else if (Cli.asksToken(out) && ++asked === 1) child.stdin.write(token + "\n")
+    }
+    child.stdout.on("data", read)
+    child.stderr.on("data", read)
+    child.on("error", reject)
+    child.on("close", rc => {
+      clearTimeout(limit)
+      seen += out.replaceAll("\r", "") + "\n"
+      resolve({ name: "`" + Cli.TOKEN_LOGIN.join(" ") + "`", out, rc, asked })
+    })
+  })
+}
+
 const readSettings = () => Cli.parseSettings(nordvpn("settings").out)
 
 // The client printed `text` of the page: a RegExp, or a whole output.
@@ -129,6 +154,12 @@ reads("a client that is signed out", Cli.parseAccount(r.out, r.rc).loggedIn, fal
 
 const question = block("The consent question")
 const prompt = quoted(/Then the prompt.*/.exec(section("The consent question"))[0])[0]
+r = await tokenLogin("y".repeat(64))
+reads("the consent question before a pasted token", Cli.isConsentLine(r.out), true)
+reads("no prompt for the token there", r.asked, 0)
+await sleep(500)
+reads("a client that ends with its terminal", spawnSync("pgrep", ["-r", "D,R,S", "-x", "nordvpn"], { encoding: "utf8" }).stdout, "")
+reads("the consent after it", readSettings().consent, "undefined")
 r = nordvpn("login", { input: "n\n" })
 const asked = question + prompt + said("Analytics has been successfully set to 'disabled'.") + "\n"
 compare(r.name + ", the consent not given yet", r.out.startsWith(asked), asked, r.out)
@@ -286,19 +317,27 @@ prints(nordvpn("settings"), block("`settings`").replace("User Consent: undefined
 // that does not answer, or not so many times (HTTP 429), says nothing about the
 // client, so it is a warning.
 nordvpn("set analytics off")
+const WRONG = "0".repeat(64)
 for (const [title, key, args, read] of [
   ["`login` (browser) and `register`", "signed out, Kill Switch on or off", "login",
     r => reads("the page to sign in on", Cli.signinResult(r.rc, r.out, false, "").url?.startsWith(`https://${API}/`), true)],
   ["`login --callback <link>`", "an unknown or used exchange token", "login --callback nordvpn://login?action=login&exchange_token=abc&status=done"],
   ["`login --token <token>`", "wrong, revoked or too long", "login --token abc",
-    r => reads("a wrong token", Cli.signinResult(r.rc, r.out, false, "abc").error, "signin.badToken")]
+    r => reads("a wrong token", Cli.signinResult(r.rc, r.out, false, "abc").error, "signin.badToken")],
+  ["`login --token <token>`", "wrong, revoked or too long", WRONG, r => {
+    reads("the hidden prompt", r.asked, 1)
+    reads("a wrong token at the hidden prompt", Cli.signinResult(r.rc, r.out, false, WRONG).error, "signin.badToken")
+    reads("no token in what the client prints", r.out.includes(WRONG), false)
+  }]
 ]) {
   const row = rowOf(title, key)
   let r, refused
   for (let tries = 0; tries < 3; tries++) {
     if (tries > 0) await sleep(10000)
     const from = readFileSync(LOG).length
-    r = nordvpn(args)
+    r = args === WRONG ? await tokenLogin(WRONG) : nordvpn(args)
+    // As without a terminal: no colours, and lines of their own.
+    r.out = r.out.replace(/\x1b\[[0-9;]*m|\r/g, "")
     refused = outputPattern(row.output).test(r.out) ? null
       : /Response: HTTP\/[\d.]+ (?:429|5\d\d)|dial tcp.*|no such host|i\/o timeout/.exec(readFileSync(LOG).subarray(from).toString())
     if (!refused) break
