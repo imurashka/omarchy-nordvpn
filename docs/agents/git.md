@@ -24,7 +24,7 @@ The PR title is the commit subject; the body follows the `/pr` skill's template.
 
 ## Merging
 
-The session that opens a PR merges it, with no review asked: `gh pr merge <n> --squash --match-head-commit <sha>` once the check `test` is green, `<sha>` being the full 40-character id of the PR's last commit, so a push that lands later is not merged unseen. Wait for CI with `gh pr checks <n> --watch --interval 20`. `develop` takes a merge only with `test` green, admins included, so `--admin` is never used. GitHub deletes the merged branch on its side. An open PR at the end of a session is unfinished work. The ticket of the PR is closed in the same session, with a comment that links the PR; a PR body does not use `Closes #<n>`.
+The session that opens a PR merges it, with no review asked: `gh pr merge <n> --squash --match-head-commit <sha>` once the check `test` is green, `<sha>` being the full 40-character id of the PR's last commit, so a push that lands later is not merged unseen. Wait for CI with `gh pr checks <n> --watch --interval 5`. `develop` takes a merge only with `test` green, admins included, so `--admin` is never used. GitHub deletes the merged branch on its side. An open PR at the end of a session is unfinished work. The ticket of the PR is closed in the same session, with a comment that links the PR; a PR body does not use `Closes #<n>`.
 
 ## Releases
 
