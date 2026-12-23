@@ -32,10 +32,21 @@ test("connect arguments", () => {
   assert.deepEqual(Catalog.connectArgs({ kind: "group", group: "Double_VPN" }), ["connect", "Double_VPN"])
 })
 
+test("auto-connect takes a place as connect does, and is turned on with it", () => {
+  const args = t => Catalog.autoConnectArgs(t).join(" ")
+  assert.equal(args({ kind: "recommended" }), "set autoconnect on")
+  assert.equal(args({ kind: "country", code: "DE", name: "Germany" }), "set autoconnect on de")
+  // The client drops an "off" or an "on" from a place; "no" is Norway to it.
+  assert.equal(args({ kind: "country", code: "NO", name: "Norway" }), "set autoconnect on no")
+  assert.equal(args({ kind: "city", code: "LA", name: "Lao People's Democratic Republic", city: "Vientiane" }), "set autoconnect on Lao_Peoples_Democratic_Republic Vientiane")
+  assert.equal(args({ kind: "group", group: "Onion_Over_VPN" }), "set autoconnect on Onion_Over_VPN")
+})
+
 test("keys round-trip through targetFromKey", () => {
   for (const t of [{ kind: "recommended" }, { kind: "country", code: "DE", name: "Germany" }, { kind: "city", code: "DE", name: "Germany", city: "Berlin" }, { kind: "group", group: "Onion_Over_VPN" }, { kind: "group", group: "Double_VPN", code: "DE", name: "Germany" }, { kind: "group", group: "Double_VPN", code: "DE", name: "Germany", city: "Berlin" }]) {
     assert.deepEqual(Catalog.targetFromKey(Catalog.targetKey(t), catalog), t)
   }
+  assert.equal(Catalog.targetFromKey("", catalog), null)
   assert.equal(Catalog.targetFromKey("t:DE:Atlantis", catalog), null)
   assert.equal(Catalog.targetFromKey("g:$(rm -rf)", catalog), null)
 })

@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Hanya dengan firewall NordVPN aktif",
   "setting.autoconnect": "Sambung otomatis",
   "setting.autoconnect.help": "Saat mulai: server tercepat atau pilihan Anda",
+  "setting.autoconnect-place": "Sambung otomatis ke",
+  "setting.autoconnect-place.help": "Pilih tempat. Yang tersimpan tidak tampil",
+  "setting.autoconnect-place.set": "Disetel ke %1",
   "setting.lan-discovery": "Penemuan LAN",
   "setting.lan-discovery.help": "Akses perangkat rumah dan terlihat olehnya",
   "setting.lan-discovery.confirm": "Menyalakan Penemuan LAN akan menghapus semua subnet privat dari daftar yang diizinkan. Lanjutkan?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ geser · Enter hubungkan · Ctrl+S bintang",
   "keys.specialty": "↑↓ geser · Enter hubungkan · Ctrl+S bintang",
   "keys.settings": "↑↓ geser · Enter ubah · ←→ protokol",
+  "keys.autoconnect": "↑↓ geser · Enter setel · Esc kembali",
 
   "country.AD": "Andorra",
   "country.AE": "Uni Emirat Arab",

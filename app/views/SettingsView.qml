@@ -5,8 +5,9 @@ import qs.Commons
 import qs.Ui
 import "../logic/Cli.js" as Cli
 
-// The Settings tab: the client's switches, the protocol, Restore defaults,
-// the account and its plan, in the order of the panel's settingIds.
+// The Settings tab: the client's switches, with the place of auto-connect
+// under its switch, the protocol, Restore defaults, the account and its plan,
+// in the order of the panel's settingIds.
 ScrollBox {
   id: settingsBox
   Layout.leftMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? panel.metrics.listScrollReach : 0)
@@ -18,6 +19,7 @@ ScrollBox {
   readonly property var toggleGlyphs: ({
     killswitch: "󰦜",
     autoconnect: "󱘖",
+    "autoconnect-place": "\u{F034E}",
     "lan-discovery": "󰌗",
     protection: "󰳈",
     "post-quantum": "󰍁",
@@ -26,8 +28,11 @@ ScrollBox {
     analytics: "\u{F0128}"
   })
 
+  // The rows that are pressed whole: the switches and the place.
+  readonly property var pressIds: panel.settingIds.slice(0, panel.settingIds.indexOf("protocol"))
+
   function rowAt(index) {
-    if (index < panel.toggleIds.length) return toggles.itemAt(index)
+    if (index < pressIds.length) return toggles.itemAt(index)
     return ({ protocol: protocolRow, defaults: defaultsRow, account: accountRow, plan: planRow })[panel.settingIds[index]] || null
   }
   function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
@@ -41,26 +46,42 @@ ScrollBox {
 
     Repeater {
       id: toggles
-      model: panel.toggleIds
+      model: settingsBox.pressIds
       SettingRow {
         id: toggle
         panel: settingsBox.panel
         required property string modelData
+        // It opens the list of places and switches nothing.
+        readonly property bool isPlace: modelData === "autoconnect-place"
         readonly property bool checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
+        off: isPlace && panel.settingOff(modelData)
         width: settingsColumn.width
         glyph: settingsBox.toggleGlyphs[modelData]
         clickable: true
         title: panel.strings.t("setting." + modelData)
-        description: panel.strings.t(modelData === "killswitch" && !panel.vpn.vpnSettings.firewall ? "setting.killswitch.needsFirewall" : "setting." + modelData + ".help")
+        description: isPlace && panel.autoConnectName !== "" ? panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
+          : panel.strings.t(modelData === "killswitch" && !panel.vpn.vpnSettings.firewall ? "setting.killswitch.needsFirewall" : "setting." + modelData + ".help")
         hasCursor: settingsBox.cursorOn(modelData)
         onHovered: settingsBox.pointAt(modelData)
         onClicked: panel.activateSetting(modelData)
-        trailing: Component {
+        trailing: isPlace ? opens : switches
+        Component {
+          id: switches
           ToggleSwitch {
             checked: toggle.checked
             opacity: settingsBox.controlOpacity(toggle.modelData)
             foreground: panel.foreground
             interactive: false
+          }
+        }
+        Component {
+          id: opens
+          PanelActionButton {
+            iconText: I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"
+            opacity: settingsBox.controlOpacity(toggle.modelData)
+            foreground: panel.foreground
+            fontFamily: panel.fontFamily
+            onClicked: panel.activateSetting(toggle.modelData)
           }
         }
       }

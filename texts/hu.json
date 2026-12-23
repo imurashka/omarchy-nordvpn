@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Csak bekapcsolt NordVPN-tűzfallal érhető el",
   "setting.autoconnect": "Automatikus csatlakozás",
   "setting.autoconnect.help": "Indításkor a leggyorsabb vagy választott hely",
+  "setting.autoconnect-place": "Autom. csatlakozás helye",
+  "setting.autoconnect-place.help": "Válassz helyet. A mentett nem látható",
+  "setting.autoconnect-place.set": "Beállítva: %1",
   "setting.lan-discovery": "LAN felderítés",
   "setting.lan-discovery.help": "Eléred az otthoni eszközöket, és ők is látnak",
   "setting.lan-discovery.confirm": "A LAN felderítés bekapcsolása minden privát alhálózatot eltávolít az engedélyezési listáról. Folytatod?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ mozgás · Enter csatlakozás · Ctrl+S csillag",
   "keys.specialty": "↑↓ mozgás · Enter csatlakozás · Ctrl+S csillag",
   "keys.settings": "↑↓ mozgás · Enter váltás · ←→ protokoll",
+  "keys.autoconnect": "↑↓ mozgás · Enter beállítás · Esc vissza",
 
   "country.AD": "Andorra",
   "country.AE": "Egyesült Arab Emírségek",

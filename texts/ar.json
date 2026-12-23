@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "متاح فقط مع تشغيل جدار حماية NordVPN",
   "setting.autoconnect": "اتصال تلقائي",
   "setting.autoconnect.help": "عند بدء التشغيل: أسرع خادم أو مكان مختار",
+  "setting.autoconnect-place": "الاتصال التلقائي بـ",
+  "setting.autoconnect-place.help": "اختر مكانًا. المكان المحفوظ لا يظهر هنا",
+  "setting.autoconnect-place.set": "تم الضبط: %1",
   "setting.lan-discovery": "اكتشاف LAN",
   "setting.lan-discovery.help": "الوصول إلى أجهزة المنزل والظهور لها",
   "setting.lan-discovery.confirm": "سيؤدي تشغيل اكتشاف LAN إلى إزالة كل الشبكات الفرعية الخاصة من قائمة السماح. هل تريد المتابعة؟",
@@ -169,6 +172,7 @@
   "keys.locations": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز",
   "keys.specialty": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز",
   "keys.settings": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تبديل · ⁦←→⁩ البروتوكول",
+  "keys.autoconnect": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تعيين · ⁦Esc⁩ رجوع",
 
   "country.AD": "أندورا",
   "country.AE": "الإمارات",

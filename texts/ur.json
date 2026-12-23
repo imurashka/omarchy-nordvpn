@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "صرف NordVPN کا فائر وال آن ہونے پر",
   "setting.autoconnect": "خودکار کنکشن",
   "setting.autoconnect.help": "آغاز پر: تیز ترین سرور یا منتخب مقام",
+  "setting.autoconnect-place": "خودکار کنکشن کا مقام",
+  "setting.autoconnect-place.help": "مقام منتخب کریں۔ محفوظ مقام نظر نہیں آتا",
+  "setting.autoconnect-place.set": "سیٹ ہو گیا: %1",
   "setting.lan-discovery": "LAN دریافت",
   "setting.lan-discovery.help": "گھر کے آلات تک رسائی، وہ بھی آپ کو دیکھیں",
   "setting.lan-discovery.confirm": "LAN دریافت آن کرنے سے اجازت کی فہرست سے تمام نجی سب نیٹس ہٹ جائیں گے۔ جاری رکھیں؟",
@@ -169,6 +172,7 @@
   "keys.locations": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ ستارہ",
   "keys.specialty": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ ستارہ",
   "keys.settings": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ آن/بند · ⁦←→⁩ پروٹوکول",
+  "keys.autoconnect": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ سیٹ کریں · ⁦Esc⁩ واپس",
 
   "country.AD": "انڈورا",
   "country.AE": "متحدہ عرب امارات",

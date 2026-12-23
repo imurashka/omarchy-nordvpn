@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Le balla dóiteáin NordVPN ar siúl amháin",
   "setting.autoconnect": "Uathcheangal",
   "setting.autoconnect.help": "Ag tosú: an ceann is tapúla nó áit roghnaithe",
+  "setting.autoconnect-place": "Uathcheangal le",
+  "setting.autoconnect-place.help": "Roghnaigh áit. Ní fheictear an áit reatha",
+  "setting.autoconnect-place.set": "Socraithe: %1",
   "setting.lan-discovery": "Aimsiú LAN",
   "setting.lan-discovery.help": "Feic gléasanna baile, agus feiceann siad thú",
   "setting.lan-discovery.confirm": "Má chastar aimsiú LAN air, bainfear gach folíonra príobháideach den liosta ceadaithe. Lean ort?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ bog · Enter ceangail · Ctrl+S réalta",
   "keys.specialty": "↑↓ bog · Enter ceangail · Ctrl+S réalta",
   "keys.settings": "↑↓ bog · Enter scoránaigh · ←→ prótacal",
+  "keys.autoconnect": "↑↓ bog · Enter socraigh · Esc ar ais",
 
   "country.AD": "Andóra",
   "country.AE": "Aontas na nÉimíríochtaí Arabacha",

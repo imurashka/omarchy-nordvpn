@@ -44,6 +44,9 @@ test("areas follow what the panel shows; a search hides the tabs", () => {
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false), ["signin"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, false), ["main", "tabs", "content"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, true), ["main", "content"])
+  // A place for auto-connect is chosen: the way back in the place of the tabs, in a search too.
+  for (const searching of [false, true]) assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, searching, true), ["main", "back", "content"])
+  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false, true), ["signin"])
 })
 
 test("consent undefined: the consent step, only when signed out and the settings are known", () => {
@@ -115,6 +118,19 @@ test("up from the list's top goes through the tabs to the buttons under the map"
   assert.deepEqual([c.area, c.mainIndex], ["main", 0])
   c = keys(c, p, [0, -1])
   assert.equal(c.area, "main")
+})
+
+test("the places for auto-connect: up from the top is the way back, which Enter takes; left and right open no tab", () => {
+  const p = page({ areas: ["main", "back", "content"] })
+  const c = { ...start, active: true, view: "settings" }
+  const back = keys(c, p, [0, -1])
+  assert.equal(back.area, "back")
+  assert.deepEqual(Cursor.activate(back, p), { action: "back" })
+  const aside = keys(back, p, [1, 0], [-1, 0], [-1, 0])
+  assert.deepEqual([aside.area, aside.view], ["back", "settings"])
+  assert.equal(keys(back, p, [0, -1]).area, "main")
+  assert.deepEqual([keys(back, p, [0, 1]).area, keys(back, p, [0, 1]).locIndex], ["content", 0])
+  assert.deepEqual(Cursor.activate(c, p), { action: "choose", row: p.rows[0] })
 })
 
 test("down from the tabs lands on the first selectable row", () => {

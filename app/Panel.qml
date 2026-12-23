@@ -83,6 +83,18 @@ Panel {
   property int signinIndex: 0
   property string query: ""
   property string expandedCode: ""
+  // The list of places for auto-connect is open, in the place of Settings: the
+  // rows and the search of the other lists, where a press saves the place and
+  // never connects (chooseRow).
+  property bool picking: false
+  // It has just opened or closed under the pointer: the second click of a
+  // double click is meant for no row or tab that has come there.
+  readonly property bool listSwapped: listSwap.running
+  Timer { id: listSwap; interval: Qt.styleHints.mouseDoubleClickInterval }
+  // The panel is where the user works. In another window the place of
+  // auto-connect can be changed, and nothing tells the panel of it.
+  readonly property bool hasKeyboard: opened && keyCatcher !== null && keyCatcher.windowActive
+  onHasKeyboardChanged: if (!hasKeyboard) vpn.autoConnectPlace = ""
   // The tab the next open shows (the openView call), or "" for the usual one.
   property string openOn: ""
 
@@ -114,24 +126,34 @@ Panel {
   readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
   // A query searches over every tab and hides the tabs.
   readonly property bool searching: query.trim() !== ""
-  // The content is a list of `rows`: the Favorites or Locations tab, or a search.
-  readonly property bool listView: searching || view === "favorites" || view === "locations"
+  // The content is a list of `rows`: the Favorites or Locations tab, a search,
+  // or the places for auto-connect.
+  readonly property bool listView: searching || picking || view === "favorites" || view === "locations"
   readonly property var rows: searching ? Rows.searchRows(catalog, query, favorites, expandedCode, vpn.layoutKeys, groupRows)
+    : picking ? Rows.autoConnectRows(catalog, groupRows, expandedCode)
     : (view === "favorites" ? Rows.favoritesTab(catalog, favorites, recents, expandedCode) : Rows.locationRows(catalog, "", favorites, expandedCode, vpn.layoutKeys))
   // A query that finds nothing may be typed on the wrong layout: read them.
   readonly property bool searchMissed: searching && rows.length === 0
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
   readonly property var toggleIds: Object.keys(Cli.OPTIONS)
-  readonly property var settingIds: toggleIds.concat(["protocol", "defaults", "account", "plan"])
+  readonly property var settingIds: [].concat.apply([], toggleIds.map(function(id) { return id === "autoconnect" ? [id, "autoconnect-place"] : [id] }))
+    .concat(["protocol", "defaults", "account", "plan"])
+  // The place NordVPN has just saved for auto-connect, or "" while nobody knows it.
+  readonly property string autoConnectName: {
+    var place = Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog)
+    return place ? Labels.targetLabel(place, tr) : ""
+  }
   readonly property var protocols: Labels.protocols(tr)
   // While connected the one the VPN runs on, which a protocol set elsewhere
   // does not change before the next connect; else the setting.
   readonly property string protocolName: Labels.protocolName(vpn.connected && vpn.status.protocol !== "" ? vpn.status.protocol : vpn.vpnSettings.protocol)
   readonly property var pauseOptions: Labels.pauseOptions(tr)
   readonly property var tabOptions: Labels.tabs(tr)
-  readonly property var areas: Cursor.areas(vpn, searching)
+  readonly property var areas: Cursor.areas(vpn, searching, picking)
   // The screen on show: setup, waiting, consent, signin, or main (the normal panel).
-  readonly property string screen: areas.length > 0 ? areas[0] : "main"
+  // Not from `areas`: a change of screen closes the places for auto-connect,
+  // and that changes them.
+  readonly property string screen: Cursor.areas(vpn)[0]
   // The sign-in screen's items, top to bottom (Cursor.signinItems). When
   // Kill Switch changes, the cursor goes back to where it starts; every
   // settings read makes a new list, and that must not move it.
@@ -170,7 +192,12 @@ Panel {
 
   function arrayOf(value) { return value instanceof Array ? value : [] }
 
-  function rowIsCurrent(row) { return Rows.isCurrent(row, vpn) }
+  // The marked row: the connection, and among the places for auto-connect the
+  // one just set. The connection is not marked there: it would read as the
+  // place that is saved.
+  function rowIsCurrent(row) {
+    return picking ? !!row && row.key !== undefined && row.key === vpn.autoConnectPlace : Rows.isCurrent(row, vpn)
+  }
 
   function saveSettings(patch) {
     if (!root.bar || !root.bar.shell || typeof root.bar.shell.updateEntryInline !== "function") return
@@ -181,7 +208,7 @@ Panel {
   }
 
   function toggleFavorite(key) {
-    if (!key || key === "r") return
+    if (!key || key === "r" || picking) return
     keepListScroll(listView ? locationList : specialtyFlick)
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
@@ -197,9 +224,14 @@ Panel {
 
   // A press on a place always connects to it, as in NordVPN's app: on the
   // current one too, which takes another server there. While it connects the
-  // places are off, as NordVPN takes no second connect.
+  // places are off, as NordVPN takes no second connect. Among the places for
+  // auto-connect a press saves the place and leaves the VPN alone, also while
+  // it connects; they are off until the last one is saved.
+  readonly property bool placesOff: picking ? vpn.saving("autoconnect") : vpn.connecting
   function chooseRow(row) {
-    if (row && row.target && !vpn.connecting) vpn.connectTo(row.target)
+    if (!row || !row.target || placesOff) return
+    if (picking) vpn.setAutoConnect(row.target)
+    else vpn.connectTo(row.target)
   }
 
   // Quick connect, the button and every other connect with no place, as in
@@ -253,11 +285,13 @@ Panel {
 
   // Is the control of this Settings card off? One that is being saved is, the
   // protocol while it connects, post-quantum encryption with a protocol that
-  // does not have it, and Kill Switch with NordVPN's firewall off.
+  // does not have it, Kill Switch with NordVPN's firewall off, and the place
+  // of auto-connect with its switch off.
   function settingOff(id) {
     return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
       || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
       || (id === "killswitch" && !vpn.vpnSettings.firewall)
+      || (id === "autoconnect-place" && (!vpn.vpnSettings.autoConnect || vpn.saving("autoconnect")))
   }
 
   // A press on a protocol. The VPN that is up or paused takes a new one only
@@ -337,17 +371,45 @@ Panel {
     else if (id === "account") askSignOut()
     else if (id === "plan") openPage(vpn.subscriptionsUrl)
     else if (id === "defaults") askDefaults()
+    else if (id === "autoconnect-place") picking = true
+    // On gives no place, as the switch in NordVPN's app: the fastest server.
+    else if (id === "autoconnect" && !Cli.optionOn(vpn.vpnSettings, id)) vpn.setAutoConnect({ kind: "recommended" })
     else if (Cli.deletesOwn(vpn.vpnSettings, id)) askSwitch(id)
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
 
   function setView(next) {
     keyMoved()
-    if (view === next) return
+    if (view === next && !picking) return
     endQuestion()
+    if (picking) {
+      picking = false
+      // An Enter meant for the places must press no row of the tab.
+      cursorActive = false
+    }
     view = next
     if (next === "locations" || next === "favorites") Qt.callLater(focusSearch)
     else if (keyCatcher) keyCatcher.forceActiveFocus()
+  }
+
+  // The places for auto-connect open with the keyboard in the search, so a
+  // letter is typed and never runs `c` or `d`, and with no cursor, so a second
+  // Enter chooses nothing. They close with their query: its first result would
+  // be a place to connect to.
+  onPickingChanged: {
+    listSwap.restart()
+    query = ""
+    expandedCode = ""
+    keyMoved()
+    area = "content"
+    cursorActive = !picking
+    if (picking) {
+      if (locationList) locationList.positionViewAtBeginning()
+      focusSearch()
+    } else {
+      settingIndex = settingIds.indexOf("autoconnect-place")
+      if (!question && keyCatcher) keyCatcher.forceActiveFocus()
+    }
   }
 
   function focusSearch() {
@@ -441,7 +503,7 @@ Panel {
     expandedCode = c.expandedCode
     // After expandedCode, so the rows are the new ones.
     locIndex = c.locIndex
-    setView(c.view)
+    if (c.view !== view) setView(c.view)
     if (areaChanged) scrollAreaIntoView()
     if (area === "content") scrollToCursor()
   }
@@ -462,6 +524,7 @@ Panel {
     else if (a.action === "policy") openPage(vpn.privacyUrl)
     else if (a.action === "main") runMain(a.id)
     else if (a.action === "errorPage") openPage(errorPage.url)
+    else if (a.action === "back") picking = false
     else if (a.action === "choose") chooseRow(a.row)
     else if (a.action === "setting") activateSetting(a.id)
   }
@@ -568,6 +631,7 @@ Panel {
       if (searchField) searchField.text = ""
       if (pasteField) pasteField.text = ""
       expandedCode = ""
+      picking = false
       endQuestion()
       pauseOpen = false
     }
@@ -604,6 +668,12 @@ Panel {
   // KeyboardPanel applies focusTarget only at the open.
   function enterScreen() {
     area = screen
+    // The places for auto-connect outlive a moment without an answer. Enter
+    // is meant for them, not for the first button.
+    if (picking && screen === "main") {
+      area = "content"
+      cursorActive = false
+    }
     mainIndex = 0
     consentIndex = 0
     signinIndex = Cursor.signinStart(signinItems)
@@ -618,6 +688,7 @@ Panel {
   onScreenChanged: if (opened) {
     vpn.lastError = ""
     endQuestion()
+    if (screen === "consent" || screen === "signin") picking = false
     enterScreen()
   }
 
@@ -767,7 +838,8 @@ Panel {
   //     SignInView    signed out, consent given: sign in in the browser, or paste an access token
   //     SearchBox     one search over places and specialty servers
   //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
-  //     the tab       LocationsView (Favorites, Locations, a search), SpecialtyView or SettingsView
+  //     AutoConnectHead   in the place of the tabs while a place for auto-connect is chosen
+  //     the tab       LocationsView (Favorites, Locations, a search, the places for auto-connect), SpecialtyView or SettingsView
   //     KeyHints      the keys of the tab
   KeyboardPanel {
     id: panel
@@ -794,6 +866,7 @@ Panel {
       readonly property Item panelFlick: pageScroll
       readonly property var pointer: pointerWatch
       readonly property Item dialog: questionDialog
+      readonly property bool windowActive: Window.active
       implicitHeight: page.implicitHeight
       anchors.fill: parent
       blocked: root.confirming
@@ -855,8 +928,9 @@ Panel {
       onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
-        // Every other screen: only r; c there would run connect.
-        if (!root.ready && t !== "r" && t !== "R") return
+        // Every other screen: only r; c there would run connect. So it would
+        // for a letter meant for the search among the places for auto-connect.
+        if ((!root.ready || root.picking) && t !== "r" && t !== "R") return
         if (t === "/") root.focusSearch()
         else if (t === "f" || t === "F") root.favoriteCursor()
         else if (t === "1") root.setView("favorites")
@@ -935,13 +1009,14 @@ Panel {
           SignInView { panel: root; id: signinView; Layout.fillWidth: true; visible: root.screen === "signin" }
 
           SearchBox { panel: root; id: searchBox; Layout.fillWidth: true; visible: root.ready }
-          Tabs { panel: root; id: tabRow; Layout.fillWidth: true; visible: root.ready && !root.searching }
+          Tabs { panel: root; id: tabRow; Layout.fillWidth: true; visible: root.ready && !root.searching && !root.picking }
+          AutoConnectHead { panel: root; Layout.fillWidth: true; Layout.preferredHeight: tabRow.implicitHeight; visible: root.ready && root.picking }
 
           // The tabs are one height, so the panel keeps its size from tab to
           // tab; a search takes the tabs' row too.
-          LocationsView { panel: root; id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight + (root.searching ? tabRow.implicitHeight + metrics.section : 0); visible: root.ready && root.listView }
-          SpecialtyView { panel: root; id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.searching && root.view === "specialty" }
-          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.searching && root.view === "settings" }
+          LocationsView { panel: root; id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight + (root.searching && !root.picking ? tabRow.implicitHeight + metrics.section : 0); visible: root.ready && root.listView }
+          SpecialtyView { panel: root; id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.listView && root.view === "specialty" }
+          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.listView && root.view === "settings" }
 
           KeyHints {
             id: keyHints
@@ -954,7 +1029,7 @@ Panel {
             visible: false
             textFormat: Text.PlainText
             font: keyHints.font
-            text: ["favorites", "locations", "specialty", "settings"]
+            text: ["favorites", "locations", "specialty", "settings", "autoconnect"]
               .map(function(view) { return Labels.keyHints(view, root.tr) }).join(" ")
           }
         }
@@ -979,7 +1054,7 @@ Panel {
   component KeyHints: Text {
     objectName: "keyHints"
     textFormat: Text.PlainText
-    text: Labels.keyHints(root.searching ? "locations" : root.view, root.tr)
+    text: Labels.keyHints(root.picking ? "autoconnect" : root.searching ? "locations" : root.view, root.tr)
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption

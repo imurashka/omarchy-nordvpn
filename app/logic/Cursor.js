@@ -2,8 +2,8 @@
 .import "Rows.js" as Rows
 
 // The panel's keyboard cursor. It sits in one area of the page at a time
-// (setup, waiting, consent, sign-in, main, tabs, content) and, inside it, on one
-// item. Every function takes the cursor and the page and returns a new
+// (setup, waiting, consent, sign-in, main, tabs, back, content) and, inside it,
+// on one item. Every function takes the cursor and the page and returns a new
 // cursor or what to do; the panel applies it, scrolls and focuses.
 //
 // cursor: { active, area, view, mainIndex, locIndex, groupIndex,
@@ -18,7 +18,8 @@
 //           protocolCount, currentProtocol, signin, pasteText, errorPage }
 //   `tabs` lists the tabs' values and `main` the ids of the buttons under
 //   the map (Labels.mainActions); `list` is true while the content is a
-//   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
+//   list of `rows` (Rows.js): the Favorites or Locations tab, a search, or
+//   the places for auto-connect.
 //   `currentProtocol` is the index of the protocol in use. `signin` lists
 //   the sign-in screen's items top to bottom, by what Enter does on each:
 //   "killSwitchOff", "killSwitchOn", "login", "paste" (the paste field),
@@ -31,15 +32,18 @@ var POLICY = -1
 var PAGE = -1
 
 // The areas of the page, top to bottom. While NordVPN does not answer there is
-// "waiting" alone, with nothing to press. A search hides the tabs. Signed
+// "waiting" alone, with nothing to press. A search hides the tabs. While a
+// place for auto-connect is chosen (`picking`), the way back to Settings
+// stands where the tabs are, also during a search. Signed
 // out, NordVPN's analytics consent is asked before the sign-in, so no
 // `login` asks it in a hidden process (it would print the question again
 // and again).
-function areas(vpn, searching) {
+function areas(vpn, searching, picking) {
   if (!vpn.installed || vpn.problem === "daemon" || vpn.problem === "access") return ["setup"]
   if (vpn.problem) return ["waiting"]
   if (vpn.loggedIn === false && vpn.vpnSettings && vpn.vpnSettings.known && vpn.vpnSettings.consent === "undefined") return ["consent"]
   if (vpn.loggedIn === false) return ["signin"]
+  if (picking) return ["main", "back", "content"]
   return searching ? ["main", "content"] : ["main", "tabs", "content"]
 }
 
@@ -166,7 +170,8 @@ function moveInContent(c, page, dx, dy) {
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
 //   { action: "errorPage" }         the link under the error in the head
-//   { action: "choose", row }       connect to the row, or disconnect from it
+//   { action: "back" }              from the places for auto-connect to Settings
+//   { action: "choose", row }       the row: connect to it, or give it to auto-connect
 //   { action: "setting", id }       a Settings card
 function activate(c, page) {
   if (!c.active) return null
@@ -175,6 +180,7 @@ function activate(c, page) {
   if (c.area === "consent") return { action: c.consentIndex === POLICY ? "policy" : (c.consentIndex === 1 ? "consentAllow" : "consentDeny") }
   if (c.area === "main" && page.errorPage && c.mainIndex === PAGE) return { action: "errorPage" }
   if (c.area === "main") return page.main.length > 0 ? { action: "main", id: page.main[clampIndex(c.mainIndex, page.main.length)] } : null
+  if (c.area === "back") return { action: "back" }
   if (c.area !== "content") return null
   if (page.list) return page.rows[c.locIndex] ? { action: "choose", row: page.rows[c.locIndex] } : null
   if (c.view === "specialty") return page.groups[c.groupIndex] ? { action: "choose", row: page.groups[c.groupIndex] } : null

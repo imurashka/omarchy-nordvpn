@@ -32,6 +32,9 @@ function checkCurrentCursor(t, row, where) {
   t.check(row.borderTop > 0 && Qt.color(row.borderSpec.color).a > 0, where + ": cursor outline is missing")
 }
 
+// Auto-connect is on, with a place.
+var PLACE_ON = ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"]
+
 // Every question of the panel, in Double VPN after NordWhisper was set in a
 // terminal: the setting that asks it (none: Reconnect), what is pressed, its
 // yes, and the commands of that yes that switch the VPN.
@@ -876,6 +879,96 @@ var cases = [
     t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
     t.eq(C.switches(t), [], "commands that switch the VPN")
+  } },
+  { id: "KEY-180", state: "connected", vars: PLACE_ON, title: "Enter on Auto-connect to, and the keys right after it: Enter again chooses nothing, c, d and the other letters are typed; after the list the keyboard is back on Settings", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("autoconnect-place") })
+    t.clearCalls()
+    t.panel.activateCursor()
+    // With no moment between the keys, as a held key or a fast hand sends them.
+    t.eq([t.panel.picking, searchFocused(t), cur(t)], [true, true, "none"], "open, the search has the keyboard, cursor")
+    t.key(K.enter); t.key(K.enter); t.key(K.space); t.key(K.del)
+    t.type("cd1x"); t.wait(300)
+    t.eq([C.changes(t), t.panel.searchField.text, t.panel.view], [[], " cd1x", "settings"], "commands, query, tab")
+    t.key(K.esc)
+    t.eq([cur(t), t.panel.picking], ["none", true], "after Esc: cursor, open")
+    t.key(K.enter); t.key(K.esc)
+    t.eq([cur(t), t.panel.picking, searchFocused(t)], ["content:autoconnect-place", false, false], "after a second Esc: cursor, open, the search")
+    t.key(K.enter)
+    t.check(t.panel.picking, "Enter did not open it again")
+    t.eq(C.changes(t), [], "commands")
+  } },
+  { id: "KEY-181", state: "connected", vars: PLACE_ON, title: "Every way through the places for auto-connect by keyboard: down to a city, Enter sets it; up over the first row to the head, where Enter goes back; up again to the buttons", run: function(t) {
+    C.openPlaces(t); t.clearCalls()
+    t.key(K.down)
+    t.eq(cur(t), "content:Fastest server", "first key")
+    C.cursorTo(t, "Germany"); t.key(K.right); t.key(K.down)
+    t.eq(cur(t), "content:Berlin", "an open country")
+    t.key(K.enter)
+    t.check(C.called(t, "nordvpn set autoconnect on Germany Berlin"), "calls " + t.calls())
+    t.until(function() { return !t.vpn.busy }, 3000)
+    t.eq(cur(t), "content:Berlin", "after Enter")
+    t.key(K.left)
+    t.eq([cur(t), t.panel.expandedCode], ["content:Germany", ""], "left")
+    C.cursorTo(t, "Fastest server"); t.key(K.up)
+    t.eq(cur(t).split(":")[0], "back", "over the first row")
+    t.key(K.up)
+    t.eq(cur(t), "main:0", "over the head")
+    t.key(K.down); t.key(K.enter)
+    t.eq([t.panel.picking, cur(t), C.changes(t)], [false, "content:autoconnect-place", ["nordvpn set autoconnect on Germany Berlin"]], "Enter on the head: open, cursor, commands")
+  } },
+  { id: "KEY-182", state: "connected", vars: PLACE_ON, title: "Stars, removal and the right click do nothing among the places for auto-connect", run: function(t) {
+    var before = JSON.stringify(t.settings)
+    C.openPlaces(t); C.cursorTo(t, "Poland"); t.clearCalls()
+    var row = t.row("Poland")
+    t.check(!t.findAll(function(i) { return i.objectName === "rowStar" && i.visible }).length, "a star shows")
+    t.key(Qt.Key_S, Qt.ControlModifier); t.key(K.del); t.panel.favoriteCursor()
+    t.click(row, Qt.RightButton); t.click(row, Qt.MiddleButton); t.wait(300)
+    t.eq([C.changes(t), JSON.stringify(t.settings) === before, t.panel.picking, t.vpn.connectionState], [[], true, true, "connected"], "commands, settings kept, open, state")
+  } },
+  { id: "KEY-183", state: "connected", vars: PLACE_ON, title: "A double click on Auto-connect to opens the list and chooses nothing; one on the way back opens no tab; a resting pointer takes no cursor", run: function(t) {
+    toView(t, "settings")
+    var item = C.placeRow(t), page = t.panel.keyCatcher
+    var at = item.mapToItem(page, item.width / 3, item.height / 2)
+    t.move(page, at.x, at.y); t.wait(50)
+    t.clearCalls()
+    t.clickAt(page, at.x, at.y); t.clickAt(page, at.x, at.y); t.wait(200)
+    t.eq([t.panel.picking, C.changes(t), cur(t)], [true, [], "none"], "open, commands, cursor")
+    t.check(t.until(function() { return !t.panel.listSwapped }, 1500), "the list takes no click")
+    t.clickAt(page, at.x, at.y)
+    t.check(t.until(function() { return C.changes(t).length === 1 }, 2000) && C.switches(t).length === 0, "a click after that: " + t.calls())
+    var back = t.find(function(i) { return i.objectName === "autoConnectTitle" })
+    at = back.mapToItem(page, 4, back.height / 2)
+    t.clickAt(page, at.x, at.y); t.clickAt(page, at.x, at.y); t.wait(100)
+    t.eq([t.panel.picking, t.panel.view], [false, "settings"], "back: open, tab")
+  } },
+  { id: "KEY-184", state: "connected", vars: PLACE_ON, title: "NordVPN does not answer for a moment while a place for auto-connect is searched: the list comes back with its query and its keyboard, and no key meant for it reaches the VPN", run: function(t) {
+    C.openPlaces(t); t.type("ger")
+    t.clearCalls()
+    t.setVar("FROZEN_SECONDS=0", "FROZEN=1"); t.vpn.refresh()
+    t.check(t.until(function() { return !t.panel.ready }, 3000), "every status was answered")
+    t.wait(50)
+    t.type("cd"); t.key(K.enter)
+    t.setVar("FROZEN="); t.vpn.refresh()
+    t.check(t.until(function() { return t.panel.ready }, 3000), "NordVPN still does not answer")
+    // A letter that comes before the search has the keyboard again.
+    t.panel.keyCatcher.textKey("c", 0); t.panel.keyCatcher.textKey("d", 0)
+    t.key(K.enter); t.wait(200)
+    t.eq([t.panel.picking, t.panel.query, searchFocused(t), cur(t), C.changes(t)], [true, "ger", true, "none", []], "open, query, the search has the keyboard, cursor, commands")
+    t.key(K.down); t.key(K.enter)
+    t.check(C.called(t, "nordvpn set autoconnect on de"), "calls " + t.calls())
+    t.eq(C.switches(t), [], "commands that switch the VPN")
+  } },
+  { id: "KEY-185", state: "connected", vars: PLACE_ON.concat(ASKS), title: "A question over the places for auto-connect owns the keyboard; after it the list has it again, with its query; a sign-out closes the list", run: function(t) {
+    C.ipc(t, "connect").connect("g:Double_VPN"); C.state(t, "connected")
+    whisper(t)
+    C.openPlaces(t); t.type("ger")
+    t.click(t.button("Reconnect"))
+    t.check(t.panel.confirming, "no question")
+    t.type("cd"); t.key(K.esc); t.type("m")
+    t.eq([t.panel.confirming, t.panel.picking, t.panel.query, C.changes(t)], [false, true, "germ", []], "question, open, query, commands")
+    t.fake("logout")
+    t.check(t.until(function() { return t.panel.screen === "signin" }, 4000), "screen " + t.panel.screen)
+    t.eq([t.panel.picking, t.panel.query], [false, ""], "signed out: open, query")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

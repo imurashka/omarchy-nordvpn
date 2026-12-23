@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Només amb el tallafoc de NordVPN activat",
   "setting.autoconnect": "Connexió automàtica",
   "setting.autoconnect.help": "En iniciar: servidor més ràpid o lloc triat",
+  "setting.autoconnect-place": "Connexió automàtica a",
+  "setting.autoconnect-place.help": "Tria un lloc. El desat no es mostra",
+  "setting.autoconnect-place.set": "Definit: %1",
   "setting.lan-discovery": "Descobriment de LAN",
   "setting.lan-discovery.help": "Accedeix als dispositius de casa i et veuen",
   "setting.lan-discovery.confirm": "Si actives el descobriment de LAN, s'eliminaran totes les subxarxes privades de la llista de permesos. Vols continuar?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ mou · Enter connecta · Ctrl+S preferit",
   "keys.specialty": "↑↓ mou · Enter connecta · Ctrl+S preferit",
   "keys.settings": "↑↓ mou · Enter commuta · ←→ protocol",
+  "keys.autoconnect": "↑↓ mou · Enter defineix · Esc enrere",
 
   "country.AD": "Andorra",
   "country.AE": "Emirats Àrabs Units",

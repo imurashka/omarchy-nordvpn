@@ -132,8 +132,8 @@ test("KEY-164: every key a hint names is in the guide's key table, in the row of
   const en = JSON.parse(read("texts/en.json"))
   const table = Object.fromEntries([...read("docs/features.md").matchAll(/^\| (Search field|Elsewhere) \| (.*) \|$/gm)]
     .map(m => [m[1], [...m[2].matchAll(/`([^`]+)`/g)].map(k => k[1])]))
-  // The search field takes the keys on Favorites and Locations; the panel itself on the others.
-  const rowOf = { favorites: "Search field", locations: "Search field", specialty: "Elsewhere", settings: "Elsewhere" }
+  // The search field takes the keys on Favorites and Locations and among the places for auto-connect; the panel itself on the others.
+  const rowOf = { favorites: "Search field", locations: "Search field", specialty: "Elsewhere", settings: "Elsewhere", autoconnect: "Search field" }
   for (const [view, row] of Object.entries(rowOf)) {
     const keys = en["keys." + view].split(" · ").flatMap(hint => {
       const k = hint.split(" ")[0]

@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Chỉ dùng được khi tường lửa NordVPN bật",
   "setting.autoconnect": "Tự động kết nối",
   "setting.autoconnect.help": "Khi khởi động: máy chủ nhanh nhất hoặc đã chọn",
+  "setting.autoconnect-place": "Tự động kết nối tới",
+  "setting.autoconnect-place.help": "Chọn một nơi. Nơi đã lưu không hiển thị",
+  "setting.autoconnect-place.set": "Đã đặt: %1",
   "setting.lan-discovery": "Phát hiện LAN",
   "setting.lan-discovery.help": "Thấy thiết bị trong nhà và được chúng thấy",
   "setting.lan-discovery.confirm": "Bật Phát hiện LAN sẽ xóa mọi mạng con riêng khỏi danh sách cho phép. Tiếp tục?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",
   "keys.specialty": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",
   "keys.settings": "↑↓ di chuyển · Enter bật/tắt · ←→ giao thức",
+  "keys.autoconnect": "↑↓ di chuyển · Enter đặt · Esc quay lại",
 
   "country.AD": "Andorra",
   "country.AE": "UAE",

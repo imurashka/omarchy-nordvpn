@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Aðeins með eldvegg NordVPN virkan",
   "setting.autoconnect": "Sjálfvirk tenging",
   "setting.autoconnect.help": "Við ræsingu: hraðasti þjónn eða valinn staður",
+  "setting.autoconnect-place": "Sjálfvirk tenging við",
+  "setting.autoconnect-place.help": "Veldu stað. Vistaði staðurinn sést ekki",
+  "setting.autoconnect-place.set": "Stillt: %1",
   "setting.lan-discovery": "LAN-uppgötvun",
   "setting.lan-discovery.help": "Sjáðu tækin heima og þau sjá þig",
   "setting.lan-discovery.confirm": "Ef kveikt er á LAN-uppgötvun verða öll einkaundirnet fjarlægð af leyfislistanum. Halda áfram?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ færa · Enter tengja · Ctrl+S stjarna",
   "keys.specialty": "↑↓ færa · Enter tengja · Ctrl+S stjarna",
   "keys.settings": "↑↓ færa · Enter víxla · ←→ samskiptaregla",
+  "keys.autoconnect": "↑↓ færa · Enter stilla · Esc til baka",
 
   "country.AD": "Andorra",
   "country.AE": "Sameinuðu arabísku furstadæmin",

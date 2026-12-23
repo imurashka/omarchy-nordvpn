@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Faqat NordVPN xavfsizlik devori yoniq boʻlsa",
   "setting.autoconnect": "Avto-ulanish",
   "setting.autoconnect.help": "Ishga tushganda: eng tez yoki tanlangan server",
+  "setting.autoconnect-place": "Avto-ulanish joyi",
+  "setting.autoconnect-place.help": "Joy tanlang. Saqlangani ko'rsatilmaydi",
+  "setting.autoconnect-place.set": "Belgilandi: %1",
   "setting.lan-discovery": "Mahalliy tarmoq",
   "setting.lan-discovery.help": "Uydagi qurilmalarni koʻring, ular ham sizni",
   "setting.lan-discovery.confirm": "Mahalliy tarmoq yoqilsa, ruxsat etilganlar ro‘yxatidan barcha xususiy quyi tarmoqlar olib tashlanadi. Davom etilsinmi?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ yurish · Enter ulanish · Ctrl+S yulduz",
   "keys.specialty": "↑↓ yurish · Enter ulanish · Ctrl+S yulduz",
   "keys.settings": "↑↓ yurish · Enter almashtirish · ←→ protokol",
+  "keys.autoconnect": "↑↓ yurish · Enter belgilash · Esc orqaga",
 
   "country.AD": "Andorra",
   "country.AE": "BAA",

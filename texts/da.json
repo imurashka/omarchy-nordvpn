@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Kun med NordVPN's firewall slået til",
   "setting.autoconnect": "Automatisk forbindelse",
   "setting.autoconnect.help": "Ved opstart: hurtigste server eller valgt sted",
+  "setting.autoconnect-place": "Forbind automatisk til",
+  "setting.autoconnect-place.help": "Vælg et sted. Det gemte vises ikke",
+  "setting.autoconnect-place.set": "Indstillet til %1",
   "setting.lan-discovery": "LAN-registrering",
   "setting.lan-discovery.help": "Nå enheder derhjemme, og de kan se dig",
   "setting.lan-discovery.confirm": "Når LAN-registrering slås til, fjernes alle private undernet fra tilladelseslisten. Fortsæt?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ flyt · Enter forbind · Ctrl+S stjerne",
   "keys.specialty": "↑↓ flyt · Enter forbind · Ctrl+S stjerne",
   "keys.settings": "↑↓ flyt · Enter skift · ←→ protokol",
+  "keys.autoconnect": "↑↓ flyt · Enter vælg · Esc tilbage",
 
   "country.AD": "Andorra",
   "country.AE": "De Forenede Arabiske Emirater",

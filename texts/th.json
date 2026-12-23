@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "ใช้ได้เมื่อเปิดไฟร์วอลล์ของ NordVPN เท่านั้น",
   "setting.autoconnect": "เชื่อมต่ออัตโนมัติ",
   "setting.autoconnect.help": "เมื่อเริ่มระบบ: เซิร์ฟเวอร์เร็วที่สุดหรือที่เลือก",
+  "setting.autoconnect-place": "เชื่อมต่ออัตโนมัติไปยัง",
+  "setting.autoconnect-place.help": "เลือกสถานที่ ที่บันทึกไว้จะไม่แสดง",
+  "setting.autoconnect-place.set": "ตั้งเป็น %1",
   "setting.lan-discovery": "ค้นหาใน LAN",
   "setting.lan-discovery.help": "เข้าถึงอุปกรณ์ในบ้าน และให้อุปกรณ์เห็นคุณ",
   "setting.lan-discovery.confirm": "การเปิดค้นหาใน LAN จะลบซับเน็ตส่วนตัวทั้งหมดออกจากรายการที่อนุญาต ดำเนินการต่อไหม?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
   "keys.specialty": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
   "keys.settings": "↑↓ เลื่อน · Enter เปิด/ปิด · ←→ โปรโตคอล",
+  "keys.autoconnect": "↑↓ เลื่อน · Enter ตั้งค่า · Esc กลับ",
 
   "country.AD": "อันดอร์รา",
   "country.AE": "สหรัฐอาหรับเอมิเรตส์",

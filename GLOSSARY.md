@@ -20,10 +20,12 @@ _Avoid_: server list.
 
 **Last target**: the target the panel connected to last, or the recommended server. Reconnect and Resume now go there when NordVPN names no place, or when it is the place NordVPN names.
 
+**Auto-connect place**: the target NordVPN connects to at startup. NordVPN holds it, and its command never prints it.
+
 **Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state.
 _Avoid_: hero.
 
-**Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, sign-in, main (the buttons under the map), tabs, content.
+**Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, sign-in, main (the buttons under the map), tabs, back (in the place of the tabs while a place for auto-connect is chosen), content.
 
 **No answer**: the last `nordvpn status` failed or took more than 5 s, so nobody knows how the VPN is. The panel then shows no state of the VPN.
 _Avoid_: disconnected, off, offline.

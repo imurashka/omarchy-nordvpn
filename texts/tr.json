@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Yalnızca NordVPN güvenlik duvarı açıkken",
   "setting.autoconnect": "Otomatik bağlan",
   "setting.autoconnect.help": "Açılışta: en hızlı sunucu veya seçilen konum",
+  "setting.autoconnect-place": "Otomatik bağlanılacak yer",
+  "setting.autoconnect-place.help": "Bir yer seçin. Kayıtlı olan gösterilmez",
+  "setting.autoconnect-place.set": "Ayarlandı: %1",
   "setting.lan-discovery": "LAN keşfi",
   "setting.lan-discovery.help": "Evdeki cihazlara eriş, onlar da seni görsün",
   "setting.lan-discovery.confirm": "LAN keşfini açmak, tüm özel alt ağları izin listesinden kaldırır. Devam edilsin mi?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ gezin · Enter bağlan · Ctrl+S yıldız",
   "keys.specialty": "↑↓ gezin · Enter bağlan · Ctrl+S yıldız",
   "keys.settings": "↑↓ gezin · Enter aç/kapat · ←→ protokol",
+  "keys.autoconnect": "↑↓ gezin · Enter ayarla · Esc geri",
 
   "country.AD": "Andorra",
   "country.AE": "BAE",

@@ -155,6 +155,12 @@ function connectArgs(t) {
   return (t.kind === "group" ? ["connect", "--group", t.group] : ["connect"]).concat(place)
 }
 
+// The arguments after `nordvpn` that turn auto-connect on and give it a
+// target, named as `connect` takes it.
+function autoConnectArgs(t) {
+  return ["set", "autoconnect", "on"].concat(connectArgs(t).slice(1))
+}
+
 function groupLabel(group) {
   return String(group || "").replace(/_/g, " ")
 }

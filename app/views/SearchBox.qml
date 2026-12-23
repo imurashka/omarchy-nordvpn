@@ -3,7 +3,8 @@ import qs.Commons
 import qs.Ui
 
 // The search over every tab, above the tabs. A query hides the tabs and
-// lists places and specialty servers (Rows.searchRows).
+// lists places and specialty servers (Rows.searchRows), also while a place
+// for auto-connect is chosen.
 TextField {
   id: search
   required property var panel
@@ -37,6 +38,7 @@ TextField {
     } else if (event.key === Qt.Key_Escape) {
       if (panel.pauseOpen) panel.pauseOpen = false
       else if (text !== "") text = ""
+      else if (panel.picking) panel.picking = false
       else panel.close()
       event.accepted = true
     } else if (event.key === Qt.Key_Delete && text === "" && panel.cursorActive) {

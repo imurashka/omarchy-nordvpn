@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Tylko z włączoną zaporą NordVPN",
   "setting.autoconnect": "Autołączenie",
   "setting.autoconnect.help": "Przy starcie: najszybszy lub wybrany serwer",
+  "setting.autoconnect-place": "Miejsce autołączenia",
+  "setting.autoconnect-place.help": "Wybierz miejsce. Zapisanego nie widać",
+  "setting.autoconnect-place.set": "Ustawiono: %1",
   "setting.lan-discovery": "Sieć lokalna",
   "setting.lan-discovery.help": "Dostęp do urządzeń w domu; one też cię widzą",
   "setting.lan-discovery.confirm": "Włączenie opcji Sieć lokalna usunie wszystkie prywatne podsieci z listy dozwolonych. Kontynuować?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ ruch · Enter połącz · Ctrl+S gwiazdka",
   "keys.specialty": "↑↓ ruch · Enter połącz · Ctrl+S gwiazdka",
   "keys.settings": "↑↓ ruch · Enter przełącz · ←→ protokół",
+  "keys.autoconnect": "↑↓ ruch · Enter ustaw · Esc wstecz",
 
   "country.AD": "Andora",
   "country.AE": "ZEA",

@@ -131,6 +131,14 @@ function favoritesTab(catalog, favorites, recents, expandedCode) {
   return rec.length > 0 ? fav.concat([{ type: "header", label: "recent" }], rec) : fav
 }
 
+// The list a place for auto-connect is chosen from: what the Locations and
+// the Specialty tab hold, the few groups before the many countries.
+function autoConnectRows(catalog, groupRows, expandedCode) {
+  var places = locationRows(catalog, "", [], expandedCode)
+  if (groupRows.length === 0) return places
+  return [places[0], { type: "header", label: "specialty" }].concat(groupRows, places.slice(1))
+}
+
 // What a query finds over every tab: the specialty groups whose name holds
 // it, then the places (locationRows). With groups found, each part gets a
 // header; without, the places stand alone, as in the Locations tab.

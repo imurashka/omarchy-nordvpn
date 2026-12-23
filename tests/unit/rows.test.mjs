@@ -48,6 +48,17 @@ test("a search: specialty servers first, each part under a header", () => {
   assert.deepEqual(Rows.searchRows(catalog, "p2p", [], "", [], groups).map(r => r.key || r.label), ["specialty", "g:P2P"])
 })
 
+test("the places for auto-connect: the fastest server, the specialty servers, then the countries; no row is starred", () => {
+  const groups = [Rows.groupRow("P2P", []), Rows.groupRow("Double_VPN", [])]
+  const rows = Rows.autoConnectRows(catalog, groups, "DE")
+  assert.deepEqual(rows.slice(0, 5).map(r => r.type === "header" ? "header:" + r.label : r.key), ["r", "header:specialty", "g:P2P", "g:Double_VPN", "header:countries"])
+  // From there on they are the Locations tab, an open country too.
+  assert.deepEqual(rows.slice(4), Rows.locationRows(catalog, "", [], "DE").slice(1))
+  assert.equal(rows.some(r => r.favorite), false)
+  // The groups are not read yet: no empty header.
+  assert.deepEqual(Rows.autoConnectRows(catalog, [], "").slice(0, 2).map(r => r.key || r.label), ["r", "countries"])
+})
+
 test("a country found by search can expand even when it is the only match", () => {
   const rows = Rows.locationRows(catalog, "germany", ["t:DE:Berlin"], "DE")
   assert.deepEqual(rows.map(row => row.key), ["c:DE", "t:DE:Berlin", "t:DE:Frankfurt", "t:DE:Hamburg"])

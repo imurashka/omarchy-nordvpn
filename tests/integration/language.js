@@ -92,6 +92,27 @@ function layoutCase(language) {
           checkText(label)
           firstViewFits(t, view, "L10N-15 " + label)
         })
+        // The places for auto-connect, with the head in the place of the tabs.
+        C.setView(t, "settings")
+        t.panel.picking = true
+        t.wait(40)
+        t.eq(heights(t), expected, "L10N-13 " + state + "/auto-connect")
+        checkText(state + "/auto-connect")
+        firstViewFits(t, "auto-connect", "L10N-15 " + state + "/auto-connect")
+        if (state === "connected") {
+          // The place that was set: the fastest server, and a country.
+          ;["r", "c:GB"].forEach(function(key) {
+            t.vpn.autoConnectPlace = key
+            t.wait(40)
+            t.check(t.panel.autoConnectName !== "", "names no place for " + key)
+            checkText("the place that was set")
+          })
+          t.panel.picking = false
+          t.wait(40)
+          checkText("the place that was set, in Settings")
+          t.vpn.autoConnectPlace = ""
+        }
+        t.panel.picking = false
         if (state === "connected") {
           var list = t.panel.settingsFlick
           list.contentY = list.contentHeight - list.height
@@ -117,14 +138,14 @@ function layoutCase(language) {
 
 function settingsFitCase(language) {
   return { id: "L10N-17-" + language, language: language, state: "connected",
-    title: "Each Settings switch has a gap beside its full title and description",
+    title: "Each Settings switch, and the arrow of Auto-connect to, has a gap beside its full title and description",
     run: function(t) {
       C.setView(t, "settings")
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
-      t.panel.toggleIds.forEach(function(id, index) {
+      t.panel.settingsFlick.pressIds.forEach(function(id, index) {
         var row = t.panel.settingsFlick.rowAt(index)
-        var toggle = t.find(function(i) { return i.trackWidth > 0 && i.parent && i.parent.parent === row })
+        var toggle = t.find(function(i) { return i.objectName === "settingControl" && i.parent === row })
         if (!row || !toggle) { bad.push(id + ": no row or switch"); return }
         var switchLeft = toggle.mapToItem(row, 0, 0).x
         ;[row.title, row.description].forEach(function(value) {

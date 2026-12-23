@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "فقط با فایروال روشن NordVPN در دسترس است",
   "setting.autoconnect": "اتصال خودکار",
   "setting.autoconnect.help": "هنگام راه‌اندازی: سریع‌ترین سرور یا مکان انتخابی",
+  "setting.autoconnect-place": "اتصال خودکار به",
+  "setting.autoconnect-place.help": "مکان را انتخاب کنید. مکان فعلی دیده نمی‌شود",
+  "setting.autoconnect-place.set": "تنظیم شد: %1",
   "setting.lan-discovery": "شبکهٔ محلی",
   "setting.lan-discovery.help": "دیدن دستگاه‌های خانه و دیده شدن توسط آن‌ها",
   "setting.lan-discovery.confirm": "روشن کردن «شبکهٔ محلی» همهٔ زیرشبکه‌های خصوصی را از فهرست مجاز حذف می‌کند. ادامه می‌دهید؟",
@@ -169,6 +172,7 @@
   "keys.locations": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره",
   "keys.specialty": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره",
   "keys.settings": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تغییر · ⁦←→⁩ پروتکل",
+  "keys.autoconnect": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تنظیم · ⁦Esc⁩ بازگشت",
 
   "country.AD": "آندورا",
   "country.AE": "امارات",

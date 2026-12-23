@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Само с включена защитна стена на NordVPN",
   "setting.autoconnect": "Автосвързване",
   "setting.autoconnect.help": "При старт: най-бърз сървър или избрано място",
+  "setting.autoconnect-place": "Автосвързване към",
+  "setting.autoconnect-place.help": "Избери място. Запазеното не се показва",
+  "setting.autoconnect-place.set": "Зададено: %1",
   "setting.lan-discovery": "Локална мрежа",
   "setting.lan-discovery.help": "Виж домашните устройства и бъди видим",
   "setting.lan-discovery.confirm": "Включването на „Локална мрежа“ ще премахне всички частни подмрежи от списъка с разрешени. Да продължим ли?",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ избор · Enter свържи · Ctrl+S звезда",
   "keys.specialty": "↑↓ избор · Enter свържи · Ctrl+S звезда",
   "keys.settings": "↑↓ избор · Enter превключи · ←→ протокол",
+  "keys.autoconnect": "↑↓ избор · Enter задай · Esc назад",
 
   "country.AD": "Андора",
   "country.AE": "ОАЕ",

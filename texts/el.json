@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "Μόνο με ενεργό το firewall του NordVPN",
   "setting.autoconnect": "Αυτόματη σύνδεση",
   "setting.autoconnect.help": "Εκκίνηση: ταχύτερος ή επιλεγμένος διακομιστής",
+  "setting.autoconnect-place": "Αυτόματη σύνδεση σε",
+  "setting.autoconnect-place.help": "Επίλεξε μέρος. Το αποθηκευμένο δεν φαίνεται",
+  "setting.autoconnect-place.set": "Ορίστηκε: %1",
   "setting.lan-discovery": "Εντοπισμός LAN",
   "setting.lan-discovery.help": "Συσκευές σπιτιού: τις βλέπεις και σε βλέπουν",
   "setting.lan-discovery.confirm": "Η ενεργοποίηση του εντοπισμού LAN θα αφαιρέσει όλα τα ιδιωτικά υποδίκτυα από τη λίστα επιτρεπόμενων. Συνέχεια;",
@@ -169,6 +172,7 @@
   "keys.locations": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι",
   "keys.specialty": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι",
   "keys.settings": "↑↓ μετακίνηση · Enter εναλλαγή · ←→ πρωτόκολλο",
+  "keys.autoconnect": "↑↓ μετακίνηση · Enter ορισμός · Esc πίσω",
 
   "country.AD": "Ανδόρα",
   "country.AE": "ΗΑΕ",

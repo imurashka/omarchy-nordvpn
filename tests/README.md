@@ -53,7 +53,7 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 
 Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) (`consent` is signed out with the analytics consent not given, so a `login` asks the question first); `not-installed` is the option `installed: false`. A case plays the browser and NordVPN's `nordvpn://` handler with `t.fake("browser-continue")`, which prints the Continue link of the last `login`, passed to `t.fake("login --callback ...")`. A case pastes a token into the sign-in's field with the field's `insert`, as Ctrl+V does. A pasted token never goes into a check's message: the cases name where it showed, not what it was.
 
-The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs in five connection states. It also checks the pause lengths and the last Settings rows with a long plan description.
+The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs and in the list of places for auto-connect, in five connection states. It also checks the place that was just set, the pause lengths and the last Settings rows with a long plan description.
 
 The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the sign-in's Turn off Kill Switch and Turn on Kill Switch, Sign in beside the paste field and Get an access token.
 
@@ -61,7 +61,7 @@ The `L10N-18-<code>` case checks that the head's line fits before the first answ
 
 The `L10N-19-<code>` case checks in every language that the longest reason for a failed connect, the refused protocol, a pause that ended without the VPN and the note to reconnect are whole beside the Update button, the reason beside Restart shell too, that each link to NordVPN's page fits under its error, and that the questions about a new protocol, DNS servers and private subnets fit their buttons.
 
-The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
+The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row, and from the arrow of Auto-connect to. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 
 DATA-67 and DATA-68 check the scrollbar gutter and equal cursor insets on all four tabs and in search, in English and Arabic. DATA-69 checks that lists that fit hide the scrollbar and keep the same row width.
 

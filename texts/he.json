@@ -83,6 +83,9 @@
   "setting.killswitch.needsFirewall": "זמין רק כשחומת האש של NordVPN פועלת",
   "setting.autoconnect": "חיבור אוטומטי",
   "setting.autoconnect.help": "בהפעלה: השרת המהיר ביותר או מקום שנבחר",
+  "setting.autoconnect-place": "חיבור אוטומטי אל",
+  "setting.autoconnect-place.help": "בחרו מקום. המקום השמור אינו מוצג",
+  "setting.autoconnect-place.set": "הוגדר: %1",
   "setting.lan-discovery": "גילוי ברשת LAN",
   "setting.lan-discovery.help": "גישה למכשירים בבית, וגם הם רואים אותך",
   "setting.lan-discovery.confirm": "הפעלת גילוי ברשת LAN תסיר את כל תתי-הרשתות הפרטיות מרשימת ההיתרים. להמשיך?",
@@ -169,6 +172,7 @@
   "keys.locations": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב",
   "keys.specialty": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב",
   "keys.settings": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ הפעלה/כיבוי · ⁦←→⁩ פרוטוקול",
+  "keys.autoconnect": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ הגדרה · ⁦Esc⁩ חזרה",
 
   "country.AD": "אנדורה",
   "country.AE": "איחוד האמירויות",
