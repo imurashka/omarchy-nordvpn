@@ -636,11 +636,12 @@ Item {
   // A web page in the default browser.
   function openPage(url) { if (url !== "") Quickshell.execDetached(["xdg-open", url]) }
 
-  // `omarchy plugin update` for a terminal: it shows the changes and asks. When
+  // `omarchy plugin update` for a terminal: it shows the changes and asks, with
+  // no pager, since git's hides the question until a `q` (omacom/omarchy#13345). When
   // it has brought another version the shell restarts, as at the end of
   // `omarchy update`: nothing else makes it run the new files. After a no it
   // ends well too, so the version on the disk tells the two apart.
-  readonly property string updateCommand: "installed() { jq -r .version ~/.config/omarchy/plugins/imurashka.nordvpn/manifest.json; }; before=$(installed); omarchy-plugin-update imurashka.nordvpn && { [[ $(installed) == \"$before\" ]] || omarchy-restart-shell; }"
+  readonly property string updateCommand: "installed() { jq -r .version ~/.config/omarchy/plugins/imurashka.nordvpn/manifest.json; }; before=$(installed); GIT_PAGER=cat omarchy-plugin-update imurashka.nordvpn && { [[ $(installed) == \"$before\" ]] || omarchy-restart-shell; }"
   function update() {
     Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", updateCommand])
   }

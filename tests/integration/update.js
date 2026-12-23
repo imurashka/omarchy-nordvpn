@@ -139,9 +139,10 @@ cases.push(
       t.clearCalls()
       var home = t.work + "/home", plugin = home + "/.config/omarchy/plugins/imurashka.nordvpn", command = t.work + "/bin/omarchy-plugin-update"
       function manifest(version) { return "echo '{\"version\":\"" + version + "\"}' >'" + plugin + "/manifest.json'" }
-      t.sh("mkdir -p '" + plugin + "'; " + manifest(before) + "; cat >'" + command + "' <<'END'\n#!/bin/bash\necho \"plugin-update $*\" >>\"$FAKE_NORDVPN_DIR/calls\"\n" + manifest(after) + "\nexit " + code + "\nEND\nchmod +x '" + command + "'")
+      t.sh("mkdir -p '" + plugin + "'; " + manifest(before) + "; cat >'" + command + "' <<'END'\n#!/bin/bash\necho \"plugin-update $* GIT_PAGER=$GIT_PAGER\" >>\"$FAKE_NORDVPN_DIR/calls\"\n" + manifest(after) + "\nexit " + code + "\nEND\nchmod +x '" + command + "'")
       var end = t.sh("HOME='" + home + "' bash -c '" + t.vpn.updateCommand + "'; echo $?").trim()
-      t.check(t.calls().indexOf("plugin-update imurashka.nordvpn") !== -1, "no update: " + t.calls())
+      // With a pager a long list of changes hides the question behind it.
+      t.check(t.calls().indexOf("plugin-update imurashka.nordvpn GIT_PAGER=cat") !== -1, "no update, or one with a pager: " + t.calls())
       return [t.calls().some(function(c) { return c.indexOf("restart-shell") === 0 }), end]
     }
     var runs = t.vpn.pluginVersion
