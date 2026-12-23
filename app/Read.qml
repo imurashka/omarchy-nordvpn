@@ -9,8 +9,8 @@ import Quickshell.Io
 Process {
   id: read
   property int limitMs: 10000
-  property alias out: outText.text
-  property alias err: errText.text
+  property alias out: outText.answer
+  property alias err: errText.answer
   // It was stopped at its limit.
   property bool late: false
   property bool _asked: false
@@ -40,7 +40,8 @@ Process {
   function _end(code) {
     _asked = false
     limit.stop()
-    ended(code)
+    // Too much is no answer, however the command ended.
+    ended(outText.over || errText.over ? 1 : code)
     if (!again) return
     again = false
     ask()
@@ -48,15 +49,17 @@ Process {
 
   function _notStarted() { if (_asked && !running) _end(127) }
 
+  // SIGKILL, as no other read starts before this one has ended.
+  function _stop() { signal(9) }
   readonly property Timer limit: Timer {
     interval: read.limitMs
     onTriggered: {
       read.late = true
-      read.running = false
+      read._stop()
     }
   }
-  stdout: Output { id: outText; onFlooded: read.running = false }
-  stderr: Output { id: errText; onFlooded: read.running = false }
+  stdout: Output { id: outText; onFlooded: read._stop() }
+  stderr: Output { id: errText; onFlooded: read._stop() }
   onExited: function(exitCode) { _end(exitCode) }
   onRunningChanged: if (!running) Qt.callLater(_notStarted)
 }

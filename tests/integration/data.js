@@ -261,6 +261,23 @@ var cases = [
     t.vpn.setOption("notify", true)
     t.check(t.until(function() { return t.vpn.lastError !== "" && !t.vpn.busy }, 1500), "the change still runs")
     t.check(/^nordvpn exited with \d+$/.test(t.vpn.lastError), "error " + t.vpn.lastError.slice(0, 60))
+    // Also one that ends well: nobody knows what it said.
+    t.setVar("FLOOD_RC=0")
+    t.vpn.setOption("notify", false)
+    t.check(t.until(function() { return !t.vpn.busy }, 1500), "the change still runs")
+    t.check(/^nordvpn exited with \d+$/.test(t.vpn.lastError), "error after exit code 0: " + t.vpn.lastError.slice(0, 60))
+  } },
+  { id: "DATA-80", state: "blocked", title: "Settings that break off keep the last values: Kill Switch still blocks the internet", run: function(t) {
+    t.check(t.until(function() { return t.vpn.blocked }, 3000), "not blocked at the start")
+    t.setVar("SETTINGS_FAIL=1")
+    t.clearCalls()
+    t.check(t.until(function() { return count(t, "nordvpn settings") >= 2 }, 4000), "the settings were not read")
+    t.wait(300)
+    t.eq([t.vpn.blocked, t.vpn.vpnSettings.killSwitch], [true, true], "blocked, Kill Switch")
+  } },
+  { id: "DATA-81", state: "off", vars: ["EMAIL=zoé@example.com", "EMAIL_SPLIT=3"], title: "A letter that comes in two parts is one letter", run: function(t) {
+    t.check(t.until(function() { return t.vpn.email !== "" }, 3000), "no email")
+    t.eq(t.vpn.email, "zoé@example.com", "email")
   } },
   { id: "DATA-06", state: "off", title: "Every command is an argument list, not a shell line", run: function(t) {
     C.clickRow(t, "Germany"); C.state(t, "connected"); t.vpn.disconnect(); t.wait(800)
@@ -300,7 +317,7 @@ var cases = [
     t.panel.open()
     t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
     var get = t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 })
-    t.check(get.length === 1 && /^curl -sf --proto =https --max-time 20 --max-filesize 2000000 -o \S+\.part /.test(get[0]), "request " + get)
+    t.check(get.length === 1 && /^curl -sfL --max-redirs 0 --proto =https --max-time 20 --max-filesize 2000000 -o \S+\.part /.test(get[0]), "request " + get)
     t.eq(t.sh("ls \"$CASES_WORK/cache/imurashka.nordvpn\" | grep countries").trim(), "", "cache files")
     t.check(!t.vpn.catalogFromApi && t.vpn.catalog.every(function(c) { return c.code === "" }), "not the names")
   } },
@@ -318,6 +335,21 @@ var cases = [
     t.eq([t.vpn.catalogFromApi, t.sh("ls " + dir + "/../elsewhere").trim()], [false, ""], "a catalog, files behind the link")
     t.sh("cd " + dir + "/.. && rm imurashka.nordvpn && mv aside imurashka.nordvpn")
   } },
+  { id: "DATA-82", state: "off", closed: true, title: "The catalog's address moved: the old cache stays, and no page takes its place", run: function(t) {
+    var file = "\"$CASES_WORK/cache/imurashka.nordvpn/countries.json\""
+    t.sh("touch -d '2 days ago' " + file + "; touch \"$FAKE_NORDVPN_DIR/curl-redirect\"")
+    t.clearCalls(); t.panel.open()
+    t.check(t.until(function() { return countries(t) === 1 }, 3000), "no download")
+    t.wait(500)
+    t.eq([t.sh("cmp " + file + " \"$CASES_WORK/catalog.json\" && echo same").trim(), t.vpn.catalogFromApi], ["same", true], "the cache, the catalog")
+  } },
+  { id: "DATA-83", state: "off", catalog: "names", closed: true, title: "A cache of more than 2 MB is not read whole: names only", run: function(t) {
+    t.sh("{ head -c 2500000 /dev/zero | tr '\\0' ' '; cat \"$CASES_WORK/catalog.json\"; } >\"$CASES_WORK/cache/imurashka.nordvpn/countries.json\"")
+    t.rebuild()
+    t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
+    t.wait(500)
+    t.eq(t.vpn.catalogFromApi, false, "a catalog from a file over the limit")
+  } },
   { id: "DATA-28", state: "off", catalog: "names", closed: true, title: "A failed download is tried again at the next open, and not at every poll", run: function(t) {
     t.panel.open()
     t.check(t.until(function() { return countries(t) === 1 && t.vpn.catalog.length > 0 }, 4000), "no try, or no names")
@@ -333,7 +365,7 @@ var cases = [
   { id: "DATA-27", state: "blocked", catalog: "names", title: "Kill Switch on, no cache, the API out of reach: the names from nordvpn countries", run: function(t) {
     t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
     t.check(C.called(t, "nordvpn countries", 100), "no countries")
-    t.check(t.calls().some(function(c) { return c.indexOf("curl -sf --proto =https --max-time 20 ") === 0 }), "no time limit")
+    t.check(t.calls().some(function(c) { return c.indexOf("curl -sfL --max-redirs 0 --proto =https --max-time 20 ") === 0 }), "no time limit")
     t.check(t.panel.ready, "panel not ready")
   } },
 

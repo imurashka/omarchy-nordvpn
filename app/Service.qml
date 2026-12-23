@@ -33,7 +33,7 @@ Item {
   readonly property bool awake: panels.length > 0
   onAwakeChanged: if (awake) {
     // The cached catalog shows at once; a fresh one replaces it when it lands.
-    cacheFile.path = cachePath
+    cacheRead.running = true
     whichProcess.running = true
     zoneProcess.running = true
   }
@@ -270,16 +270,17 @@ Item {
     Process {
       id: one
       required property int commandId
-      property alias out: outText.text
-      property alias err: errText.text
+      property alias out: outText.answer
+      property alias err: errText.answer
       function end(code) {
         if (!root._processes[commandId]) return
         delete root._processes[commandId]
-        root._step({ end: commandId, code: code, out: out, err: err })
+        // Too much is no answer, however the command ended.
+        root._step({ end: commandId, code: outText.over || errText.over ? 1 : code, out: out, err: err })
         destroy()
       }
-      stdout: Output { id: outText; onFlooded: one.running = false }
-      stderr: Output { id: errText; onFlooded: one.running = false }
+      stdout: Output { id: outText; onFlooded: one.signal(9) }
+      stderr: Output { id: errText; onFlooded: one.signal(9) }
       onExited: function(exitCode) { end(exitCode) }
       // A client that does not start (uninstalled a moment ago) never exits.
       onRunningChanged: if (!running) Qt.callLater(one.end, 127)
@@ -603,7 +604,7 @@ Item {
   Process {
     id: releaseProcess
     property string out: ""
-    command: ["curl", "-sf", "--proto", "=https", "--max-time", "10", "--max-filesize", "200000",
+    command: ["curl", "-sfL", "--max-redirs", "0", "--proto", "=https", "--max-time", "10", "--max-filesize", "200000",
       "-H", "Accept: application/vnd.github+json", root.releasesUrl]
     stdout: StdioCollector { onStreamFinished: releaseProcess.out = text }
     onExited: function(exitCode) {
@@ -645,9 +646,12 @@ Item {
   }
   function restartShell() { Quickshell.execDetached(["omarchy-restart-shell"]) }
 
-  WatchedFile {
-    id: cacheFile
-    onTextChanged: root.applyCatalogText(text)
+  // The cached catalog, up to the limit of its download: another file in its
+  // place must not fill the memory of the shell.
+  Process {
+    id: cacheRead
+    command: ["head", "-c", "2000000", root.cachePath]
+    stdout: StdioCollector { onStreamFinished: root.applyCatalogText(text) }
   }
 
   Timer {
@@ -719,9 +723,10 @@ Item {
   Read {
     id: settingsRead
     command: ["nordvpn", "settings"]
-    onEnded: {
+    // One that failed can still have printed a part.
+    onEnded: function(code) {
       var parsed = Cli.parseSettings(out)
-      if (parsed.known) root.vpnSettings = parsed
+      if (code === 0 && parsed.known) root.vpnSettings = parsed
     }
   }
 
@@ -762,17 +767,19 @@ Item {
 
   // Downloads the catalog into the cache, unless the cache is under a day old
   // (its mtime, so a shell restart does not download it again); the
-  // WatchedFile above picks it up. HTTPS only, 20 seconds, 2 MB at most.
+  // cacheRead above picks it up. HTTPS only, 20 seconds, 2 MB at most, and no
+  // other host: with -L and no redirect allowed one is a failure, while without
+  // -L curl would save its page as the catalog.
   Process {
     id: catalogProcess
     command: ["sh", "-c", "[ -n \"$(find \"$2\" -type f -mmin -1440 2>/dev/null)\" ] || { " + root.cachePart +
-      "curl -sf --proto =https --max-time 20 --max-filesize 2000000 -o \"$part\" \"$3\" && mv -T \"$part\" \"$2\"; }", "sh", root.cacheDir, root.cachePath, root.catalogUrl]
+      "curl -sfL --max-redirs 0 --proto =https --max-time 20 --max-filesize 2000000 -o \"$part\" \"$3\" && mv -T \"$part\" \"$2\"; }", "sh", root.cacheDir, root.cachePath, root.catalogUrl]
     onExited: function(exitCode) {
       root.catalogLoading = false
       // One that failed is tried again when the panel opens next.
       if (exitCode === 0) {
         root.catalogFetchedAt = Date.now()
-        cacheFile.reread()
+        cacheRead.running = true
       } else if (root.catalog.length === 0) countriesRead.ask()
     }
   }

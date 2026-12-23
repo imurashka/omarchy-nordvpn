@@ -26,7 +26,7 @@ var cases = [
     t.sh("echo " + t.vpn.pluginVersion + " >\"$FAKE_NORDVPN_DIR/release\"")
     t.clearCalls()
     t.vpn.checkRelease()
-    t.check(C.called(t, "curl -sf --proto =https --max-time 10 --max-filesize 200000 -H Accept: application/vnd.github+json https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"), "no request " + t.calls().filter(function(c) { return c.indexOf("curl") === 0 }))
+    t.check(C.called(t, "curl -sfL --max-redirs 0 --proto =https --max-time 10 --max-filesize 200000 -H Accept: application/vnd.github+json https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"), "no request " + t.calls().filter(function(c) { return c.indexOf("curl") === 0 }))
     t.wait(500)
     t.eq([t.vpn.updateVersion, shown(t, "updateButton"), shown(t, "updateDot"), notifies(t).length], ["", false, false, 0], "version, button, dot, notifications")
   } },

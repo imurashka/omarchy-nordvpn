@@ -59,6 +59,12 @@ if [[ \$url == *servers/countries* ]]; then
   [[ -f "$work/catalog.json" && ! -f "$work/fake/no-catalog" ]] || exit 7
   # curl-partial: the download breaks off halfway (curl's exit 18).
   [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$work/catalog.json" >"\$out"; exit 18; }
+  # curl-redirect: the address moved. Asked to follow, with no redirect allowed, curl exits with 47;
+  # not asked, it saves the page that says so.
+  if [[ -f "$work/fake/curl-redirect" ]]; then
+    [[ " \$* " == *" -sfL --max-redirs 0 "* ]] && exit 47
+    echo '<html>Moved</html>' >"\$out"; exit 0
+  fi
   cp "$work/catalog.json" "\$out"
 elif [[ \$url == *api.github.com* ]]; then
   # The plugin's latest release: \$work/fake/release holds its version; none is a 404.
