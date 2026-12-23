@@ -57,10 +57,9 @@ var cases = [
   { id: "FAV-10", state: "connected", title: "Connected to Poland: its row is current", run: function(t) {
     t.check(C.isCurrent(t, "Poland"), "not current")
   } },
-  { id: "FAV-11", state: "connected", title: "Click the current Poland disconnects", run: function(t) {
-    t.clearCalls(); C.clickRow(t, "Poland")
-    t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
-    t.check(C.state(t, "disconnected"), "still " + t.vpn.connectionState)
+  { id: "FAV-11", state: "connected", title: "Click the current Poland connects to it again, and it stays current", run: function(t) {
+    C.connectsAgain(t, "nordvpn connect pl", function() { C.clickRow(t, "Poland") })
+    t.check(C.isCurrent(t, "Poland"), "not current")
   } },
   { id: "FAV-12", state: "off", settings: { favorites: ["c:DE"], recent: [] }, title: "The chevron opens the cities; the list stays", run: function(t) {
     var item = t.find(function(i) { return i.row && i.row.title === "Germany" && i.rowIndex !== undefined })
@@ -188,6 +187,7 @@ var cases = [
     t.key(Qt.Key_Return); C.state(t, "connected")
     C.setView(t, "locations")
     t.eq([C.isCurrent(t, "Fastest server"), C.isCurrent(t, "Poland")], [true, false], "current")
+    C.connectsAgain(t, "nordvpn connect", function() { C.clickRow(t, "Fastest server") })
     t.clearCalls(); C.clickRow(t, "Poland")
     t.check(C.called(t, "nordvpn connect pl"), "Poland does not pin: " + t.calls())
   } },
@@ -206,9 +206,9 @@ var cases = [
     t.clearCalls(); C.clickRow(t, "Berlin")
     t.check(C.called(t, "nordvpn connect Germany Berlin") && C.notCalled(t, "nordvpn disconnect", 10), "calls " + t.calls())
   } },
-  { id: "LOC-11", state: "connected", title: "Connected to Warsaw, click Poland", run: function(t) {
-    C.setView(t, "locations"); t.clearCalls(); C.clickRow(t, "Poland")
-    t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
+  { id: "LOC-11", state: "connected", title: "Connected to Warsaw, click Poland: it connects to Poland again", run: function(t) {
+    C.setView(t, "locations")
+    C.connectsAgain(t, "nordvpn connect pl", function() { C.clickRow(t, "Poland") })
   } },
   { id: "LOC-12", state: "double", title: "Double VPN: the Netherlands row is not current", run: function(t) {
     C.setView(t, "locations")
