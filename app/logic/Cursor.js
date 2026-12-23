@@ -8,12 +8,14 @@
 //
 // cursor: { active, area, view, mainIndex, locIndex, groupIndex,
 //           settingIndex, protocolIndex, consentIndex, signinIndex, expandedCode }
+//   `mainIndex` is the button under the map, or PAGE the link under the
+//   error in the head, above them.
 //   `consentIndex` is on the consent step: 0 Don't allow, 1 Allow (in
 //   reading order), POLICY the Privacy Policy link above them.
 //   `signinIndex` is the item of `page.signin` on the sign-in screen.
 //   `active` is false until a key moves the cursor or the mouse points.
 // page:   { areas, tabs, main, list, rows, groups, settingIds,
-//           protocolCount, currentProtocol, signin, pasteText }
+//           protocolCount, currentProtocol, signin, pasteText, errorPage }
 //   `tabs` lists the tabs' values and `main` the ids of the buttons under
 //   the map (Labels.mainActions); `list` is true while the content is a
 //   list of `rows` (Rows.js): the Favorites or Locations tab, or a search.
@@ -22,9 +24,11 @@
 //   "killSwitchOff", "killSwitchOn", "login", "paste" (the paste field),
 //   "tokens" (signinItems).
 //   `pasteText` is true while the paste field has text: empty, its row has
-//   nothing to press, and the cursor steps over it.
+//   nothing to press, and the cursor steps over it. `errorPage` is true
+//   while the head has a link to NordVPN's page for its error.
 
 var POLICY = -1
+var PAGE = -1
 
 // The areas of the page, top to bottom. While NordVPN does not answer there is
 // "waiting" alone, with nothing to press. A search hides the tabs. Signed
@@ -102,6 +106,11 @@ function move(cursor, page, dx, dy) {
     if (items[next] !== "paste" || page.pasteText) c.signinIndex = next
     return c
   }
+  if (c.area === "main" && page.errorPage && (dy < 0 || c.mainIndex === PAGE)) {
+    // Up goes to the link over the buttons, Down back to them.
+    if (dy !== 0) c.mainIndex = dy < 0 ? PAGE : 0
+    return c
+  }
   if (dy !== 0) return stepArea(c, page, dy)
   if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex + dx, page.main.length)
   else if (c.area === "tabs") c.view = page.tabs[clampIndex(page.tabs.indexOf(c.view) + dx, page.tabs.length)]
@@ -156,6 +165,7 @@ function moveInContent(c, page, dx, dy) {
 //   { action: "killSwitchOff" | "killSwitchOn" | "login" | "paste" | "tokens" }   the sign-in screen
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
+//   { action: "errorPage" }         the link under the error in the head
 //   { action: "choose", row }       connect to the row, or disconnect from it
 //   { action: "setting", id }       a Settings card
 function activate(c, page) {
@@ -163,6 +173,7 @@ function activate(c, page) {
   if (c.area === "setup") return { action: "setup" }
   if (c.area === "signin") return page.signin && page.signin.length > 0 ? { action: page.signin[clampIndex(c.signinIndex, page.signin.length)] } : null
   if (c.area === "consent") return { action: c.consentIndex === POLICY ? "policy" : (c.consentIndex === 1 ? "consentAllow" : "consentDeny") }
+  if (c.area === "main" && page.errorPage && c.mainIndex === PAGE) return { action: "errorPage" }
   if (c.area === "main") return page.main.length > 0 ? { action: "main", id: page.main[clampIndex(c.mainIndex, page.main.length)] } : null
   if (c.area !== "content") return null
   if (page.list) return page.rows[c.locIndex] ? { action: "choose", row: page.rows[c.locIndex] } : null
@@ -236,6 +247,7 @@ function fit(cursor, page, resetMain) {
       c.locIndex = Math.max(0, next === c.locIndex ? Rows.lastSelectable(page.rows) : next)
     } else c.locIndex = Math.max(0, Rows.firstSelectable(page.rows))
   }
-  c.mainIndex = resetMain ? 0 : clampIndex(c.mainIndex, page.main.length)
+  if (resetMain) c.mainIndex = 0
+  else if (!page.errorPage || c.mainIndex !== PAGE) c.mainIndex = clampIndex(c.mainIndex, page.main.length)
   return c
 }

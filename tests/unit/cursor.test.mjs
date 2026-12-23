@@ -78,6 +78,26 @@ test("consent step: Left and Right between the buttons, Up to the Privacy Policy
   assert.equal(Cursor.activate({ ...c, active: false }, p), null)
 })
 
+test("an error with a page: Up from the buttons goes to its link, Down back to the first button", () => {
+  const p = page({ errorPage: true })
+  const c = { ...start, active: true, area: "main", mainIndex: 1 }
+  const link = keys(c, p, [0, -1])
+  assert.deepEqual([link.area, link.mainIndex], ["main", Cursor.PAGE])
+  assert.deepEqual(Cursor.activate(link, p), { action: "errorPage" })
+  assert.deepEqual(keys(link, p, [0, -1], [1, 0], [-1, 0]), link)
+  assert.deepEqual([keys(link, p, [0, 1]).area, keys(link, p, [0, 1]).mainIndex], ["main", 0])
+  assert.equal(keys(link, p, [0, 1], [0, 1]).area, "tabs")
+  // From the tabs Up stops at the buttons first.
+  assert.deepEqual(keys({ ...c, area: "tabs" }, p, [0, -1]).mainIndex, 1)
+  // New rows leave the cursor on the link; new buttons and an error that goes do not.
+  assert.equal(Cursor.fit(link, p).mainIndex, Cursor.PAGE)
+  assert.equal(Cursor.fit(link, p, true).mainIndex, 0)
+  assert.equal(Cursor.fit(link, page()).mainIndex, 0)
+  // With no page there is no link.
+  assert.deepEqual(keys(c, page(), [0, -1]), c)
+  assert.deepEqual(Cursor.activate({ ...c, mainIndex: Cursor.PAGE }, page()), { action: "main", id: "pause" })
+})
+
 test("the first key only shows the cursor, and leaves the input alone", () => {
   const before = { ...start }
   const c = Cursor.move(start, page(), 0, 1)

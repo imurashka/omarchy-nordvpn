@@ -165,7 +165,7 @@ function noAnswerFitCase(language) {
 
 function messagesFitCase(language) {
   return { id: "L10N-19-" + language, language: language, state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
-    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN and the note to reconnect are whole beside the Update button, the reason beside Restart shell too; the questions about a new protocol, DNS servers and private subnets fit their buttons",
+    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN and the note to reconnect are whole beside the Update button, the reason beside Restart shell too; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
       t.vpn.setProtocol("openvpn_udp")
@@ -191,9 +191,20 @@ function messagesFitCase(language) {
       })
       t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
       C.error(t, C.TOO_MANY)
+      // Under it one line more, for every link.
+      ;["Too many connection attempts", "We couldn't connect you to the VPN", "Your account has expired", "You don’t have a dedicated IP subscription", "select the preferred server location for your dedicated IP"].forEach(function(error) {
+        t.vpn.lastError = error
+        t.wait(20)
+        var link = C.errorLink(t)
+        t.check(link && link.text !== "" && link.text.indexOf("errorPage.") === -1 && link.lineCount === 1 && link.implicitWidth <= link.parent.width + 0.01,
+          "link: " + (link ? link.text + " " + link.implicitWidth + " of " + link.parent.width : "none for " + error))
+      })
+      t.vpn.lastError = C.TOO_MANY
       C.installFiles(t, "99.0.0")
       t.check(t.until(function() { return C.textItem(t, t.panel.strings.t("update.restart")) !== null }, 2000), "no Restart shell")
       C.error(t, C.TOO_MANY)
+      // The reason has up to six lines there, and no room for a seventh.
+      t.eq(C.errorPage(t), "", "a link beside Restart shell")
     }
   }
 }

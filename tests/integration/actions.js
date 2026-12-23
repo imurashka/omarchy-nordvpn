@@ -433,8 +433,39 @@ var cases = [
   { id: "ACT-55", state: "off", vars: ["CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "A connect that finds no way through: NordVPN's reason, not its line \"Connecting to Germany #1234\"", run: function(t) {
     C.clickRow(t, "Germany")
     C.error(t, "We couldn't connect you to the VPN. Please check your internet connection and try again.")
+    t.eq(C.errorPage(t), "Get help", "link")
+    C.openErrorPage(t, "https://support.nordvpn.com/")
   } },
-  { id: "ACT-56", state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0", title: "Too many connects: the head says to wait, whole beside the Update button, and the panel does not connect again by itself", run: function(t) {
+  { id: "ACT-71", state: "off", vars: ["CONNECT_LIMIT=0"], title: "The link under an error by keys: Up from the buttons, Enter opens NordVPN's help guide and closes the panel; Down goes back, and the next press takes the link away", run: function(t) {
+    t.key(Qt.Key_Return)
+    C.error(t, C.TOO_MANY)
+    C.state(t, "disconnected")
+    t.key(Qt.Key_Up)
+    t.check(C.errorLink(t).hasCursor && !t.button("Quick connect").hasCursor, "cursor not on the link")
+    t.key(Qt.Key_Left); t.key(Qt.Key_Up)
+    t.check(C.errorLink(t).hasCursor, "Left or Up moved the cursor off the link")
+    t.key(Qt.Key_Down)
+    t.check(!C.errorLink(t).hasCursor && t.button("Quick connect").hasCursor, "Down is not back on the button")
+    t.key(Qt.Key_Up); t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "open https://support.nordvpn.com/hc/en-us/articles/47181405478417"), "no help guide: " + t.calls())
+    t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
+    t.eq(connects(t), [], "Enter on the link connects")
+    t.setVar("CONNECT_LIMIT="); t.setVar("CONNECT_SECONDS=3")
+    t.panel.open(); t.wait(200)
+    t.eq(C.errorPage(t), "", "a link with no error")
+    t.vpn.lastError = C.TOO_MANY; t.wait(50)
+    t.key(Qt.Key_Up)
+    t.vpn.connectTo({ kind: "recommended" })
+    t.check(t.until(function() { return t.vpn.connecting && C.errorPage(t) === "" && t.button("Cancel").hasCursor }, 2000), "the link stays, or the cursor is lost")
+  } },
+  { id: "ACT-72", state: "off", vars: ["CONNECT_FAIL=Your account has expired. Renew your subscription now to continue enjoying the ultimate privacy and security with NordVPN. https://my.nordaccount.com/plans/?trusted_pass_token=fake-pass&owner_id=nordvpn."], title: "An expired plan: a link to Nord Account's plans, without the pass in the client's own link", run: function(t) {
+    C.clickRow(t, "Germany")
+    C.error(t, "Your account has expired. Renew your subscription now to continue enjoying the ultimate privacy and security with NordVPN.")
+    t.eq(C.errorPage(t), "Renew subscription", "link")
+    C.openErrorPage(t, "https://my.nordaccount.com/plans/?product_group=nordvpn&login_target=nordvpn&redirect_uri=nordvpn://claim-online-purchase")
+    t.eq(t.calls().filter(function(c) { return /fake-pass|trusted_pass/.test(c) && c.indexOf("nordvpn ") !== 0 }), [], "commands with the pass")
+  } },
+  { id: "ACT-56", state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0", title: "Too many connects: the head says to wait, whole beside the Update button, with a link to the help guide in place of What's new, and the panel does not connect again by itself", run: function(t) {
     t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
     var before = t.settings.recent.slice()
     C.clickRow(t, "Germany")
@@ -443,6 +474,9 @@ var cases = [
     t.wait(2500)
     t.eq(connects(t), ["nordvpn connect de"], "connects")
     t.eq(t.settings.recent, before, "recent")
+    t.eq([C.errorPage(t), t.shows("What's new in 99.0.0")], ["Open help guide", false], "link, What's new")
+    t.vpn.lastError = ""; t.wait(50)
+    t.eq([C.errorPage(t), t.shows("What's new in 99.0.0")], ["", true], "with no error: link, What's new")
   } },
   { id: "ACT-43", state: "off", vars: ["CONNECT_SECONDS=0"], settings: { favorites: [], recent: [] }, title: "Seven places: the last six, newest first", run: function(t) {
     C.setView(t, "locations")

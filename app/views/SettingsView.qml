@@ -51,7 +51,7 @@ ScrollBox {
         glyph: settingsBox.toggleGlyphs[modelData]
         clickable: true
         title: panel.strings.t("setting." + modelData)
-        description: panel.strings.t("setting." + modelData + ".help")
+        description: panel.strings.t(modelData === "killswitch" && !panel.vpn.vpnSettings.firewall ? "setting.killswitch.needsFirewall" : "setting." + modelData + ".help")
         hasCursor: settingsBox.cursorOn(modelData)
         onHovered: settingsBox.pointAt(modelData)
         onClicked: panel.activateSetting(modelData)

@@ -186,11 +186,13 @@ var cases = [
     C.state(t, "connected")
     t.check(t.until(function() { return C.groupItem(t, "Obfuscated").isCurrent }, 2000), "not current")
   } },
-  { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text in the head, back to off, nothing pulsing", run: function(t) {
+  { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text in the head with a link to Nord Account's page, back to off, nothing pulsing", run: function(t) {
     open(t); t.click(C.groupItem(t, "Dedicated IP"))
     C.error(t, "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser.")
     t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
     t.eq(t.findAll(function(i) { return i.pulsing === true && i.visible }).length, 0, "pulsing")
+    t.eq(C.errorPage(t), "Get dedicated IP", "link")
+    C.openErrorPage(t, "https://my.nordaccount.com/plans/dedicated-ip/")
     passKept(t)
   } },
   { id: "SPC-37", state: "off", vars: ["PQ=disabled"], title: "Dedicated Server with no subscription: the client's text in the head, without its link", run: function(t) {

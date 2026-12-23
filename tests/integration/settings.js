@@ -30,7 +30,7 @@ var ASK_LAN = "Enabling LAN discovery will remove any private subnets from allow
 // A line of `nordvpn settings`, or the subnets on the allowlist.
 function setting(t, name) { return (new RegExp("^" + name + ": (.*)$", "m").exec(t.fake("settings")) || [])[1] }
 function subnets(t) { return (t.fake("settings").match(/^\t.+$/gm) || []).map(function(l) { return l.trim() }) }
-var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
+var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Real-time protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
 
 var cases = [
   { id: "SET-01", state: "off", title: "The switches in order, then Protocol, Default settings, Account and Plan, each as the client has it", run: function(t) {
@@ -41,8 +41,8 @@ var cases = [
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
     open(t)
-    var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach devices on your home network",
-      "Threat Protection": "Block scam and phishing sites and most ads", "Post-quantum encryption": "Only available with the NordLynx protocol",
+    var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach home devices and be visible to them",
+      "Real-time protection": "Stop scams and phishing while the VPN is on", "Post-quantum encryption": "Only available with the NordLynx protocol",
       "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one",
       "App performance data": "Share it with NordVPN to improve the app" }
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
@@ -55,6 +55,17 @@ var cases = [
     var calls = t.calls()
     t.check(calls.indexOf("nordvpn settings", calls.indexOf("nordvpn set killswitch on")) !== -1, "settings not read again " + calls)
     t.check(!t.shows("Kill Switch has been successfully set to 'enabled'."), "the client's line shows")
+  } },
+  { id: "SET-65", state: "off", vars: ["FIREWALL=disabled"], title: "NordVPN's firewall off: Kill Switch is dimmed, its line says why, and a press or Enter runs nothing; it works again once the firewall is on", run: function(t) {
+    open(t); t.clearCalls(); click(t, "Kill Switch")
+    t.panel.pointAt("content", { settingIndex: at(t, "killswitch") }); t.key(Qt.Key_Return)
+    t.check(C.notCalled(t, "nordvpn set "), "calls " + t.calls())
+    t.eq([toggle(t, "Kill Switch").description, look(t, "Kill Switch"), t.vpn.lastError], ["Only available with NordVPN's firewall on", t.panel.metrics.offOpacity, ""], "line, opacity, error")
+    t.setVar("FIREWALL=enabled")
+    t.check(t.until(function() { return look(t, "Kill Switch") === 1 }, 3000), "still dimmed")
+    t.eq(toggle(t, "Kill Switch").description, "Block the internet whenever the VPN is down", "line")
+    click(t, "Kill Switch")
+    t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
   } },
   { id: "SET-04", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on, disconnect: the head, the icon and the map turn urgent", run: function(t) {
     t.click(t.button("Disconnect")); C.state(t, "disconnected")
@@ -71,14 +82,14 @@ var cases = [
     var map = t.find(function(i) { return i.serverPoint !== undefined })
     t.check(map && C.sameColor(map.accent, t.panel.accent), "map accent not the normal one")
   } },
-  { id: "SET-06", state: "off", title: "LAN, Threat Protection, Notifications, Tray; a stale LAN switch shows no failure", run: function(t) {
+  { id: "SET-06", state: "off", title: "LAN, Real-time protection, Notifications, Tray; a stale LAN switch shows no failure", run: function(t) {
     open(t); t.clearCalls()
     var want = ["nordvpn set lan-discovery off", "nordvpn set protection on", "nordvpn set notify on", "nordvpn set tray on"]
-    ;["LAN discovery", "Threat Protection", "Notifications", "Tray icon"].forEach(function(l, n) {
+    ;["LAN discovery", "Real-time protection", "Notifications", "Tray icon"].forEach(function(l, n) {
       click(t, l); C.called(t, want[n]); t.until(function() { return !t.vpn.busy }, 3000); t.wait(400)
     })
     t.eq(want.filter(function(w) { return t.calls().indexOf(w) === -1 }), [], "missing calls")
-    t.eq(["LAN discovery", "Threat Protection", "Notifications", "Tray icon"].map(function(l) { return toggle(t, l).checked }), [false, true, true, true], "switches")
+    t.eq(["LAN discovery", "Real-time protection", "Notifications", "Tray icon"].map(function(l) { return toggle(t, l).checked }), [false, true, true, true], "switches")
     // The panel reads LAN discovery as on, then the client turns it off.
     t.setVar("LAN=enabled")
     t.rebuild({ settings: t.settings }); open(t)
@@ -100,10 +111,10 @@ var cases = [
     t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "App performance data").checked }, 3000), "switch did not follow")
   } },
-  { id: "SET-08", state: "connected", title: "Threat Protection on while connected", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Threat Protection")
+  { id: "SET-08", state: "connected", title: "Real-time protection on while connected", run: function(t) {
+    open(t); t.clearCalls(); click(t, "Real-time protection")
     t.check(C.called(t, "nordvpn set protection on"), "calls " + t.calls())
-    t.check(t.until(function() { return toggle(t, "Threat Protection").checked && t.vpn.vpnSettings.protection }, 3000), "switch")
+    t.check(t.until(function() { return toggle(t, "Real-time protection").checked && t.vpn.vpnSettings.protection }, 3000), "switch")
     t.eq(t.vpn.connectionState, "connected", "state")
   } },
   { id: "SET-09", state: "off", vars: ["PQ=disabled"], title: "Post-quantum on", run: function(t) {
@@ -200,22 +211,22 @@ var cases = [
   } },
 
   // What a switch deletes
-  { id: "SET-56", state: "connected", vars: ["DNS=1.1.1.1, 8.8.8.8"], title: "Threat Protection on with own DNS servers: asks first with Cancel selected; Cancel and Esc change nothing, Turn off turns it on and the servers are gone", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Threat Protection")
+  { id: "SET-56", state: "connected", vars: ["DNS=1.1.1.1, 8.8.8.8"], title: "Real-time protection on with own DNS servers: asks first with Cancel selected; Cancel and Esc change nothing, Turn off turns it on and the servers are gone", run: function(t) {
+    open(t); t.clearCalls(); click(t, "Real-time protection")
     t.check(t.panel.confirming && t.shows(ASK_DNS), "no dialog")
     t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Turn off"], "Cancel selected, the confirm button")
     t.click(dialogButton(t, "Cancel"))
-    click(t, "Threat Protection"); t.key(Qt.Key_Escape)
+    click(t, "Real-time protection"); t.key(Qt.Key_Escape)
     t.check(!t.panel.confirming && t.panel.opened, "dialog or panel")
     t.wait(500)
-    t.eq([ran(t), setting(t, "DNS"), toggle(t, "Threat Protection").checked], [[], "1.1.1.1, 8.8.8.8", false], "before the yes: commands, DNS, switch")
-    click(t, "Threat Protection"); t.click(dialogButton(t, "Turn off"))
+    t.eq([ran(t), setting(t, "DNS"), toggle(t, "Real-time protection").checked], [[], "1.1.1.1, 8.8.8.8", false], "before the yes: commands, DNS, switch")
+    click(t, "Real-time protection"); t.click(dialogButton(t, "Turn off"))
     t.check(!t.panel.confirming, "dialog still open")
-    t.check(t.until(function() { return toggle(t, "Threat Protection").checked }, 3000), "switch did not follow")
+    t.check(t.until(function() { return toggle(t, "Real-time protection").checked }, 3000), "switch did not follow")
     t.eq([ran(t), setting(t, "DNS"), t.vpn.lastError], [["nordvpn set protection on"], "disabled", ""], "commands, DNS, error")
     // Nothing is left to lose, and off deletes nothing.
-    click(t, "Threat Protection")
-    t.check(!t.panel.confirming && t.until(function() { return !toggle(t, "Threat Protection").checked }, 3000), "off asks, or did not follow")
+    click(t, "Real-time protection")
+    t.check(!t.panel.confirming && t.until(function() { return !toggle(t, "Real-time protection").checked }, 3000), "off asks, or did not follow")
   } },
   { id: "SET-57", state: "off", vars: ["LAN=disabled", "SUBNETS=8.8.8.0/24 192.168.1.0/24 169.254.0.0/16"], title: "LAN discovery on with private subnets on the allowlist, by keys: Enter at once cancels; → and Enter turn it on, and only the public subnet is left", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "lan-discovery") }); t.clearCalls()
@@ -228,25 +239,25 @@ var cases = [
     t.check(t.until(function() { return toggle(t, "LAN discovery").checked }, 3000), "switch did not follow")
     t.eq([ran(t), subnets(t), t.vpn.lastError], [["nordvpn set lan-discovery on"], ["8.8.8.0/24"], ""], "commands, subnets, error")
   } },
-  { id: "SET-58", state: "off", vars: ["LAN=disabled", "SUBNETS=8.8.8.0/24 172.32.0.0/16"], title: "Nothing to lose, nothing asked: LAN discovery with public subnets only, Threat Protection with no DNS servers, and each with what the other deletes", run: function(t) {
+  { id: "SET-58", state: "off", vars: ["LAN=disabled", "SUBNETS=8.8.8.0/24 172.32.0.0/16"], title: "Nothing to lose, nothing asked: LAN discovery with public subnets only, Real-time protection with no DNS servers, and each with what the other deletes", run: function(t) {
     open(t); t.clearCalls()
-    click(t, "LAN discovery"); click(t, "Threat Protection")
+    click(t, "LAN discovery"); click(t, "Real-time protection")
     t.check(!t.panel.confirming, "asks")
-    t.check(t.until(function() { return toggle(t, "LAN discovery").checked && toggle(t, "Threat Protection").checked }, 3000), "switches did not follow")
+    t.check(t.until(function() { return toggle(t, "LAN discovery").checked && toggle(t, "Real-time protection").checked }, 3000), "switches did not follow")
     t.eq([ran(t), subnets(t)], [["nordvpn set lan-discovery on", "nordvpn set protection on"], ["8.8.8.0/24", "172.32.0.0/16"]], "commands, subnets")
     t.start("off", { vars: ["LAN=disabled", "DNS=1.1.1.1"] }); open(t); click(t, "LAN discovery")
     t.check(!t.panel.confirming, "LAN discovery asks about DNS servers")
-    t.start("off", { vars: ["LAN=disabled", "SUBNETS=10.0.0.0/8"] }); open(t); click(t, "Threat Protection")
-    t.check(!t.panel.confirming, "Threat Protection asks about subnets")
+    t.start("off", { vars: ["LAN=disabled", "SUBNETS=10.0.0.0/8"] }); open(t); click(t, "Real-time protection")
+    t.check(!t.panel.confirming, "Real-time protection asks about subnets")
   } },
   { id: "SET-59", state: "off", vars: ["DNS=1.1.1.1"], title: "The question about DNS servers does not survive the panel; servers set in a terminal while Settings is open count at once", run: function(t) {
-    open(t); click(t, "Threat Protection")
+    open(t); click(t, "Real-time protection")
     t.check(t.panel.confirming, "no dialog")
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
     t.check(!t.panel.confirming, "dialog")
     t.start("off"); open(t)
     t.setVar("DNS=9.9.9.9"); t.wait(1500)
-    t.clearCalls(); click(t, "Threat Protection")
+    t.clearCalls(); click(t, "Real-time protection")
     t.check(t.panel.confirming && ran(t).length === 0, "not asked: " + ran(t))
   } },
 
@@ -472,7 +483,7 @@ var cases = [
     var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "subscription does not fit")
     t.clearCalls(); t.click(t.button("Manage"))
-    t.check(C.called(t, "open https://my.nordaccount.com/plans/"), "no plans page: " + t.calls())
+    t.check(C.called(t, "open https://my.nordaccount.com/billing/my-subscriptions/"), "no subscriptions page: " + t.calls())
   } },
   { id: "SET-53", state: "off", vars: ["EMAIL=a.very.long.name.for.an.account@subdomain.example.com"], title: "A long email gives Account two whole slots, on one line", run: function(t) {
     open(t)
@@ -496,7 +507,7 @@ var cases = [
     open(t); t.clearCalls(); show(t, at(t, "defaults"))
     t.check(t.shows("Default settings") && t.shows("Kill Switch and sign-in stay"), "row texts")
     t.click(t.button("Restore"))
-    t.check(t.panel.confirmingDefaults && t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch and your sign-in stay as they are"), "no dialog")
+    t.check(t.panel.confirmingDefaults && t.shows("Restore NordVPN's default settings? Kill Switch and your sign-in stay as they are"), "no dialog")
     t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Restore"], "Cancel selected, the confirm button")
     t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
   } },
@@ -525,6 +536,16 @@ var cases = [
   { id: "SET-52", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: the restore prompt says there is no internet until the next connect", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
     t.check(t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again. Your sign-in stays as it is"), "texts: " + JSON.stringify(t.texts().slice(0, 8)))
+  } },
+  { id: "SET-66", state: "connected", title: "The restore prompt says that the VPN disconnects only while connected: not in a pause, and not with Kill Switch blocking", run: function(t) {
+    function prompt() {
+      open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
+      return t.texts().filter(function(text) { return text.indexOf("Restore NordVPN's default settings?") === 0 })
+    }
+    var off = "Restore NordVPN's default settings? Kill Switch and your sign-in stay as they are"
+    t.eq(prompt(), ["Restore NordVPN's default settings? The VPN disconnects. Kill Switch and your sign-in stay as they are"], "connected")
+    t.start("paused"); t.eq(prompt(), [off], "paused")
+    t.start("blocked"); t.eq(prompt(), [off], "blocked")
   } },
   { id: "SET-51", state: "off", title: "The restore dialog does not survive the panel", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
