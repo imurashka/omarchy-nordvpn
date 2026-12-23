@@ -6,7 +6,7 @@
 # real client, terminal and network are never touched.
 #
 #   tests/integration/run.sh [ID or prefix-]...    tests/integration/run.sh KEY-01 ACT-
-#   tests/integration/run.sh --language en [ID or prefix-]...
+#   tests/integration/run.sh [--language en] [--part 1/12] [ID or prefix-]...
 #   tests/integration/run.sh --bar [ID or prefix-]...
 #
 # The cases run in several sandboxes at once (CASES_JOBS, the number of
@@ -14,7 +14,8 @@
 # Prints one line per case (pass, or fail with what was wrong), then the
 # counts. Exits 1 when a case failed.
 # --language runs only the cases of one language (Omarchy's code, as in
-# texts/); a PR runs the English ones (.github/workflows/tests.yml).
+# texts/), --part only every n-th of them: a PR runs the English ones in
+# parts, one CI job each (.github/workflows/tests.yml).
 # --bar prints the cases done by hand in the real bar instead, as a list.
 
 set -uo pipefail
@@ -26,10 +27,18 @@ if [[ ${1:-} == --bar ]]; then
   exec node "$repo/tests/integration/cases.mjs" bar "$@"
 fi
 
-language=""
-if [[ ${1:-} == --language ]]; then
-  language=${2:?--language needs a code, like en}
+language="" part=1/1
+while [[ ${1:-} == --* ]]; do
+  case $1 in
+    --language) language=${2:?--language needs a code, like en} ;;
+    --part) part=${2:?--part needs a part and a count, like 1/12} ;;
+    *) echo "Unknown option: $1" >&2; exit 1 ;;
+  esac
   shift 2
+done
+if [[ ! $part =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || (( BASH_REMATCH[1] > BASH_REMATCH[2] )); then
+  echo "--part needs a part and a count, like 1/12, not $part" >&2
+  exit 1
 fi
 
 only="$*"
@@ -65,7 +74,7 @@ shard() {
   while true; do
     env "${sandbox_env[@]}" OMARCHY_LANGUAGE_FILE="$work/language" \
       CASES_WORK="$work" CASES_FAKE="$repo/tools/fake-nordvpn.sh" CASES_PANEL_URL="$url" \
-      CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" CASES_SHARD="$index/$count" \
+      CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" CASES_PART="$part" CASES_SHARD="$index/$count" \
       env --default-signal=INT timeout 1800 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
     grep -oE 'CASE (\S+) (pass|fail).*' "$work/log" | sed 's/^CASE //' >>"$results"
     grep "CASE_LOG" "$work/log" | sed 's/^.*CASE_LOG /  log: /' >>"$work/notes"
