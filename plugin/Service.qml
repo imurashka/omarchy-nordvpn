@@ -5,6 +5,7 @@ import Quickshell.Networking
 import qs.Commons
 import "logic/Catalog.js" as Catalog
 import "logic/Cli.js" as Cli
+import "logic/Queue.js" as Queue
 import "logic/Release.js" as Release
 
 // Everything the panel knows about NordVPN, read from the nordvpn CLI, plus
@@ -32,10 +33,11 @@ Item {
   property bool catalogFromApi: false
   property bool catalogLoading: false
 
-  // The action running right now ("connect", "disconnect", "pause", "set", "logout"),
-  // and for a connect, the key of its target.
-  property string action: ""
-  property string pendingKey: ""
+  // The commands the user asked for that run or wait (Queue.js).
+  property var queue: Queue.none()
+  // The key of the place the panel's own connect goes to, until the status
+  // says how it ended.
+  readonly property string pendingKey: Queue.connectKey(queue) || _landingKey
   // The way in of the panel's own connect (Catalog.wayInTarget): the key it
   // was made to, kept while the server stays the one it landed on, and
   // through a pause; a connect from a terminal to another server, or a
@@ -45,7 +47,7 @@ Item {
   property string _landingKey: ""
   // The status while last connected: the place a pause left, for the map and Resume.
   property var lastConnected: null
-  // The first line of the last failed action; the panel's head shows it.
+  // The first line of the last failed command; the panel's head shows it.
   property string lastError: ""
   // The last sign-out left the access token valid: the sign-in says so
   // until the panel closes or a sign-in starts.
@@ -54,8 +56,11 @@ Item {
   readonly property string connectionState: status.state
   readonly property bool connected: connectionState === "connected"
   readonly property bool paused: connectionState === "paused"
-  readonly property bool connecting: connectionState === "connecting" || action === "connect"
-  readonly property bool busy: actionProcess.running || disconnectProcess.running
+  readonly property bool connecting: connectionState === "connecting" || Queue.pending(queue, "connect")
+  // Cancel was pressed on a connect that is not the panel's: `nordvpn
+  // disconnect` waits for its end.
+  readonly property bool cancelWaits: connecting && !Queue.pending(queue, "connect") && Queue.pending(queue, "disconnect")
+  readonly property bool busy: queue.commands.length > 0
   // Kill Switch with no tunnel up: the machine is offline on purpose.
   readonly property bool blocked: vpnSettings.killSwitch && !connected && !connecting
 
@@ -89,15 +94,25 @@ Item {
   property string _accountOut: ""
   property string _groupsOut: ""
   property string _countriesOut: ""
-  property string _actionOut: ""
-  property string _actionErr: ""
-  property string _disconnectOut: ""
-  property string _disconnectErr: ""
 
   function refresh() {
     // Not installed: look again, so the panel comes up once setup installs it.
     if (!installed) whichProcess.running = true
     else if (!statusProcess.running) statusProcess.running = true
+  }
+
+  // Reads again after a change. A read that already runs may have started
+  // before the change it must see (a sign-out ends in 0.3 s, `account` takes
+  // up to 1.4 s): one more follows it (_readAgain, at its end).
+  function _readAfter(process) {
+    if (process.running) process.again = true
+    else process.running = true
+  }
+
+  function _readAgain(process) {
+    if (!process.again) return
+    process.again = false
+    process.running = true
   }
 
   // What the panel needs when it opens: settings, groups, login state, and
@@ -125,71 +140,83 @@ Item {
     }
   }
 
-  property var _actionArgs: []
+  // Every command the user asks for goes through the queue: Queue.step says
+  // what to start and what to signal. False when it cannot be pressed now.
+  function _press(args, key) {
+    if (!args) return false
+    var accepted = _step({ press: args, key: key || "", connecting: connectionState === "connecting", limit: commandLimitMs })
+    if (accepted) lastError = ""
+    return accepted
+  }
 
-  function run(kind, args) {
-    if (!args || actionProcess.running) return false
-    action = kind
-    _actionArgs = args
-    lastError = ""
-    _actionOut = ""
-    _actionErr = ""
-    actionProcess.command = ["nordvpn"].concat(args)
-    actionProcess.running = true
-    actionWatchdog.restart()
-    return true
+  function _step(event) {
+    var r = Queue.step(queue, event, clock.elapsedMs())
+    queue = r.queue
+    r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].signal(s.signal) })
+    r.start.forEach(function(s) {
+      _processes[s.id] = commandProcess.createObject(root, { commandId: s.id, command: ["nordvpn"].concat(s.args) })
+      _processes[s.id].running = true
+    })
+    var at = Queue.wakeAt(queue)
+    queueTimer.stop()
+    if (at >= 0) {
+      queueTimer.interval = Math.max(1, at - clock.elapsedMs())
+      queueTimer.start()
+    }
+    if (r.done) _finished(r.done)
+    return r.accepted
+  }
+
+  // The running commands of the queue, by id.
+  property var _processes: ({})
+  // The time limit of a command; a case shortens it.
+  property int commandLimitMs: Queue.LIMIT_MS
+  ElapsedTimer { id: clock }
+  Timer { id: queueTimer; onTriggered: root._step({}) }
+
+  Component {
+    id: commandProcess
+    Process {
+      id: one
+      required property int commandId
+      property string out: ""
+      property string err: ""
+      function end(code) {
+        if (!root._processes[commandId]) return
+        delete root._processes[commandId]
+        root._step({ end: commandId, code: code, out: out, err: err })
+        destroy()
+      }
+      stdout: StdioCollector { onStreamFinished: one.out = text }
+      stderr: StdioCollector { onStreamFinished: one.err = text }
+      onExited: function(exitCode) { end(exitCode) }
+      // A client that does not start (uninstalled a moment ago) never exits.
+      onRunningChanged: if (!running) Qt.callLater(one.end, 127)
+    }
   }
 
   function connectTo(target) {
-    if (!target) return
-    // A connect already running is replaced: it is cancelled, and the new
-    // one starts once the cancelled one exits.
-    if (cancel()) {
-      _queued = target
-      _disconnectAfter = false
-      return
-    }
-    pendingKey = Catalog.targetKey(target)
-    run("connect", Catalog.connectArgs(target))
-  }
-
-  property var _queued: null
-  property bool _canceled: false
-  property bool _disconnectAfter: false
-
-  // Stops a connect the panel started. `nordvpn disconnect` cannot: in 6.1.1
-  // it waits for the connect to finish, then drops the tunnel. The CLI
-  // cancels on SIGINT ("Connection to ... canceled.", exit 0). False when no
-  // connect of the panel's runs (one from a terminal cannot be cancelled).
-  function cancel() {
-    if (!actionProcess.running || action !== "connect") return false
-    _canceled = true
-    actionProcess.signal(2)
+    if (!target || !_press(Catalog.connectArgs(target), Catalog.targetKey(target))) return false
+    _landingKey = ""
     return true
   }
 
-  function disconnect() {
-    // A connect of the panel's is cancelled first, then the tunnel it may
-    // have switched away from is dropped.
-    if (cancel()) {
-      _queued = null
-      _disconnectAfter = true
-      return
-    }
-    if (disconnectProcess.running) return
+  // Cancel: stops the panel's own connect; for one from elsewhere it runs
+  // `nordvpn disconnect`, which waits for its end.
+  function cancel() {
     lastError = ""
-    _disconnectOut = ""
-    _disconnectErr = ""
-    disconnectProcess.running = true
+    _step({ cancel: true, limit: commandLimitMs })
   }
 
-  function pause(duration) {
-    run("pause", Cli.pauseArgs(duration))
-  }
+  function disconnect() { _press(["disconnect"]) }
 
-  function setOption(name, enabled) {
-    return run("set", Cli.optionArgs(name, enabled))
-  }
+  function pause(duration) { _press(Cli.pauseArgs(duration)) }
+
+  function setOption(name, enabled) { return _press(Cli.optionArgs(name, enabled)) }
+
+  // Is this setting ("protocol" and "defaults" too) or the "logout" being
+  // saved? Its control is off until then.
+  function saving(name) { return Queue.saving(queue, name) }
 
   // Signed out, Kill Switch blocks the browser. The sign-in turns it off
   // only until the sign-in: it comes back on once the account reads signed
@@ -207,18 +234,14 @@ Item {
   }
 
   function setAutoConnect(enabled, target) {
-    run("set", enabled ? ["set", "autoconnect", "on"].concat(Catalog.autoConnectArgs(target)) : ["set", "autoconnect", "off"])
+    return _press(enabled ? ["set", "autoconnect", "on"].concat(Catalog.autoConnectArgs(target)) : ["set", "autoconnect", "off"])
   }
 
-  function setProtocol(value) {
-    run("set", Cli.protocolArgs(value))
-  }
+  function setProtocol(value) { _press(Cli.protocolArgs(value)) }
 
   // Every setting back to NordVPN's own; the client drops the VPN. Kill
   // Switch, the sign-in and the analytics consent stay (docs/nordvpn-cli.md).
-  function restoreDefaults() {
-    run("set", ["set", "defaults"])
-  }
+  function restoreDefaults() { _press(["set", "defaults"]) }
 
   // Sign in in the browser: `nordvpn login` prints a page and exits; the
   // page opens, browserOpened() tells the panel to make room for it, and
@@ -277,7 +300,7 @@ Item {
     _signinOut = ""
     if (r.consent) settingsProcess.running = true
     else if (r.signedIn) {
-      readAccount()
+      _readAfter(accountProcess)
       settingsProcess.running = true
     } else if (r.url) {
       openPage(r.url)
@@ -287,24 +310,13 @@ Item {
     } else {
       lastError = r.error
       // A sign-in stopped or refused may still have reached the daemon.
-      readAccount()
+      _readAfter(accountProcess)
     }
   }
 
-  // `nordvpn account` again. A read already running may have started
-  // before the change it must see (a sign-out ends in 0.3 s, a signed-in
-  // read takes 1.4 s): one more read follows it.
-  property bool _accountAgain: false
-  function readAccount() {
-    if (accountProcess.running) _accountAgain = true
-    else accountProcess.running = true
-  }
-
   // Sign out in the background: no question, no terminal; the client drops
-  // the VPN (docs/nordvpn-cli.md). finishAction reads the account again.
-  function logout() {
-    run("logout", ["logout"])
-  }
+  // the VPN (docs/nordvpn-cli.md). _finished reads the account again.
+  function logout() { _press(["logout"]) }
 
   // Omarchy's own installer, in a terminal where the user types their
   // password: it installs nordvpn-bin, starts nordvpnd and adds the user to
@@ -318,39 +330,23 @@ Item {
   onProblemChanged: {
     if (problem !== "") return
     if (!settingsProcess.running) settingsProcess.running = true
-    readAccount()
+    _readAfter(accountProcess)
     if (!groupsProcess.running) groupsProcess.running = true
   }
 
-  function finishAction(exitCode) {
-    var kind = action
-    var canceled = kind === "connect" && _canceled
-    _canceled = false
-    var result = Cli.actionResult(_actionArgs, exitCode, _actionOut, _actionErr)
-    action = ""
-    actionWatchdog.stop()
-    // A cancelled connect is no error and no place to remember.
-    lastError = canceled ? "" : result.error
-    if (kind === "connect" && (canceled || result.error !== "")) pendingKey = ""
-    if (kind === "connect" && !canceled) {
-      if (exitCode === 0) _landingKey = pendingKey
-      connectedTarget(pendingKey, exitCode === 0)
+  // A command of the queue ended (Queue.finish).
+  function _finished(done) {
+    if (done.error !== "") lastError = done.error
+    if (done.name === "connect") {
+      if (done.landed) _landingKey = done.key
+      connectedTarget(done.key, done.landed)
     }
-    if (result.rereadSettings) settingsProcess.running = true
-    if (result.rereadGroups) groupsProcess.running = true
-    if (result.rereadAccount) readAccount()
+    if (done.rereadSettings) _readAfter(settingsProcess)
+    if (done.rereadGroups) _readAfter(groupsProcess)
+    if (done.rereadAccount) _readAfter(accountProcess)
     // A sign-out that ends after the panel closed: its note would show days later.
-    if (kind === "logout") tokenNote = panelOpen && result.tokenStillValid
-    refresh()
-    if (_disconnectAfter) {
-      _disconnectAfter = false
-      disconnect()
-    }
-    if (_queued) {
-      var next = _queued
-      _queued = null
-      connectTo(next)
-    }
+    if (done.name === "logout") tokenNote = panelOpen && done.tokenStillValid
+    _readAfter(statusProcess)
   }
 
   signal connectedTarget(string key, bool ok)
@@ -534,24 +530,16 @@ Item {
     onTriggered: root.refresh()
   }
 
-  // A connect can hang on a network that is coming and going; give up on it
-  // so the panel takes clicks again. A case shortens the time.
-  property int actionTimeoutMs: 90000
-  Timer {
-    id: actionWatchdog
-    interval: root.actionTimeoutMs
-    onTriggered: if (actionProcess.running) actionProcess.running = false
-  }
-
   Timer {
     id: pollWatchdog
     interval: 10000
-    running: statusProcess.running || settingsProcess.running || accountProcess.running || groupsProcess.running
+    running: statusProcess.running || settingsProcess.running || accountProcess.running || groupsProcess.running || countriesProcess.running
     onTriggered: {
       statusProcess.running = false
       settingsProcess.running = false
       accountProcess.running = false
       groupsProcess.running = false
+      countriesProcess.running = false
     }
   }
 
@@ -607,6 +595,7 @@ Item {
 
   Process {
     id: statusProcess
+    property bool again: false
     command: ["nordvpn", "status"]
     stdout: StdioCollector { onStreamFinished: root._statusOut += text }
     stderr: StdioCollector { onStreamFinished: root._statusOut += "\n" + text }
@@ -615,25 +604,28 @@ Item {
       var parsed = Cli.parseStatus(root._statusOut)
       if (parsed.known) root.status = parsed
       else if (exitCode !== 0) root.status = Cli.parseStatus("")
-      if (root.pendingKey !== "" && !root.connecting && root.action === "") root.pendingKey = ""
       root.followWayIn()
+      root._readAgain(statusProcess)
     }
     onRunningChanged: if (running) root._statusOut = ""
   }
 
   Process {
     id: settingsProcess
+    property bool again: false
     command: ["nordvpn", "settings"]
     stdout: StdioCollector { onStreamFinished: root._settingsOut = text }
     onExited: function(exitCode) {
       var parsed = Cli.parseSettings(root._settingsOut)
       if (parsed.known) root.vpnSettings = parsed
+      root._readAgain(settingsProcess)
     }
     onRunningChanged: if (running) root._settingsOut = ""
   }
 
   Process {
     id: accountProcess
+    property bool again: false
     command: ["nordvpn", "account"]
     stdout: StdioCollector { onStreamFinished: root._accountOut = text }
     stderr: StdioCollector { onStreamFinished: if (text !== "") root._accountOut += "\n" + text }
@@ -648,20 +640,19 @@ Item {
         loginWatch.stop()
         settingsProcess.running = true
       }
-      if (root._accountAgain) {
-        root._accountAgain = false
-        accountProcess.running = true
-      }
+      root._readAgain(accountProcess)
     }
     onRunningChanged: if (running) root._accountOut = ""
   }
 
   Process {
     id: groupsProcess
+    property bool again: false
     command: ["nordvpn", "groups"]
     stdout: StdioCollector { onStreamFinished: root._groupsOut = text }
     onExited: function(exitCode) {
       if (exitCode === 0) root.groups = Cli.parseList(root._groupsOut)
+      root._readAgain(groupsProcess)
     }
     onRunningChanged: if (running) root._groupsOut = ""
   }
@@ -687,24 +678,6 @@ Item {
       root.catalogLoading = false
       if (exitCode === 0) cacheFile.reread()
       else if (root.catalog.length === 0) countriesProcess.running = true
-    }
-  }
-
-  Process {
-    id: actionProcess
-    stdout: StdioCollector { onStreamFinished: root._actionOut = text }
-    stderr: StdioCollector { onStreamFinished: root._actionErr = text }
-    onExited: function(exitCode) { root.finishAction(exitCode) }
-  }
-
-  Process {
-    id: disconnectProcess
-    command: ["nordvpn", "disconnect"]
-    stdout: StdioCollector { onStreamFinished: root._disconnectOut = text }
-    stderr: StdioCollector { onStreamFinished: root._disconnectErr = text }
-    onExited: function(exitCode) {
-      if (exitCode !== 0) root.lastError = Cli.firstLine(root._disconnectErr) || Cli.firstLine(root._disconnectOut)
-      root.refresh()
     }
   }
 }

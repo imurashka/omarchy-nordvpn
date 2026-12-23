@@ -169,7 +169,7 @@ function mainAction(id, tr) {
 
 // The line over the buttons.
 function mainCaption(vpn, pauseOpen, tr) {
-  if (vpn.connecting) return tr.t("main.connectingHelp")
+  if (vpn.connecting) return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
   if (vpn.connected) return pauseOpen ? tr.t("main.pauseHow") : (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   if (vpn.paused) return tr.t("main.pausedHelp")
   // Kill Switch lets nothing out, so no address is visible; the head says why.

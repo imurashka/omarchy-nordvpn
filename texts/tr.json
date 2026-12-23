@@ -19,6 +19,7 @@
   "main.ip": "IP adresiniz %1",
   "main.offHelp": "IP adresiniz görünür",
   "main.connectingHelp": "Sunucu aranıyor",
+  "main.cancelWaits": "Bu deneme bitince bağlantı kesilir",
   "main.pausedHelp": "Süre dolunca kendiliğinden açılır",
   "main.pauseHow": "Ne kadar süre duraklatılsın?",
 

@@ -19,6 +19,7 @@
   "main.ip": "IP شما %1",
   "main.offHelp": "IP شما دیده می‌شود",
   "main.connectingHelp": "در حال یافتن سرور",
+  "main.cancelWaits": "پس از پایان این تلاش، اتصال قطع می‌شود",
   "main.pausedHelp": "با پایان زمان، خودش دوباره وصل می‌شود",
   "main.pauseHow": "توقف برای چه مدت؟",
 

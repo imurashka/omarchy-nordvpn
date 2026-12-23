@@ -440,7 +440,7 @@ var cases = [
     t.clearCalls()
     signOut(t)
     t.check(C.called(t, "nordvpn logout"), "no logout: " + t.calls())
-    t.check(t.until(function() { return t.vpn.lastError !== "" && t.vpn.action === "" }, 3000), "no error")
+    t.check(t.until(function() { return t.vpn.lastError !== "" && !t.vpn.busy }, 3000), "no error")
     t.wait(300)
     t.eq(t.vpn.lastError, "<b>x</b> Something went wrong.", "error")
     t.check(t.panel.ready && t.vpn.loggedIn === true && t.panel.screen !== "signin", "signed out")
@@ -543,7 +543,7 @@ var cases = [
   { id: "SIGN-45", state: "off", vars: ["LOGIN_BY=token"], title: "A sign-out that ends after the panel closed leaves no note for the next open", run: function(t) {
     t.vpn.logout()
     t.panel.close()
-    t.check(t.until(function() { return t.vpn.loggedIn === false && t.vpn.action === "" }, 3000), "not signed out")
+    t.check(t.until(function() { return t.vpn.loggedIn === false && !t.vpn.busy }, 3000), "not signed out")
     t.panel.open()
     t.check(signinShown(t), "no sign-in card")
     t.wait(200)

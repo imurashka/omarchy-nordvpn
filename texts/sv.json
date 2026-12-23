@@ -19,6 +19,7 @@
   "main.ip": "Din IP %1",
   "main.offHelp": "Din IP syns",
   "main.connectingHelp": "Söker server",
+  "main.cancelWaits": "Kopplar från när det här försöket är klart",
   "main.pausedHelp": "Slås på igen av sig själv när tiden är ute",
   "main.pauseHow": "Pausa hur länge?",
 

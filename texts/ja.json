@@ -19,6 +19,7 @@
   "main.ip": "IP アドレス %1",
   "main.offHelp": "IP アドレスが公開されています",
   "main.connectingHelp": "サーバーを検索中",
+  "main.cancelWaits": "この接続処理が終わりしだい切断します",
   "main.pausedHelp": "時間が来ると自動で再開します",
   "main.pauseHow": "一時停止する時間は？",
 

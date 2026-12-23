@@ -254,6 +254,13 @@ var cases = [
     ;["connecting", "connected", "paused"].forEach(function(s) { t.start(s, { closed: true }); out.push(ipcOut(t, "status")) })
     t.eq(out, ["disconnected", "connecting", "connected", "paused"], "answers")
   } },
+  { id: "IPC-17", state: "off", closed: true, vars: ["CONNECT_SECONDS=3"], title: "connect while it connects: NordVPN's own answer, and the first connect goes on", run: function(t) {
+    ipcOut(t, "connect", "c:DE")
+    t.check(C.connectStarted(t), "no connecting")
+    t.eq(ipcOut(t, "connect", "c:SE"), "Connecting to NordVPN is already in progress.", "answer")
+    t.check(C.state(t, "connected"), "not connected")
+    t.eq(t.vpn.status.country, "Germany", "country")
+  } },
   { id: "IPC-08", state: "off", title: "Unknown targets", run: function(t) {
     var ipc = C.ipc(t, "connect"); t.clearCalls()
     var out = ["c:XX", "t:DE:Atlantis", "x", "c:de"].map(function(k) { return ipc.connect(k) })

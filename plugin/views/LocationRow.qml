@@ -15,6 +15,8 @@ CursorSurface {
   readonly property bool isHeader: row && row.type === "header"
   readonly property bool isCurrent: panel.rowIsCurrent(row)
   readonly property bool rowHot: hasCursor
+  // While it connects no place can be pressed; its star and its cities can.
+  readonly property real placeOpacity: panel.vpn.connecting ? panel.metrics.offOpacity : 1
   readonly property string leadText: Rows.lead(row)
   readonly property bool leadIsFlag: Rows.leadIsFlag(row)
   readonly property string subtitle: row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : Rows.subtitle(row, panel.tr)
@@ -58,7 +60,7 @@ CursorSurface {
     anchors.fill: parent
     enabled: !locRow.isHeader
     hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
+    cursorShape: panel.vpn.connecting ? Qt.ArrowCursor : Qt.PointingHandCursor
     onEntered: panel.pointAt("content", locRow.specialty ? { groupIndex: locRow.rowIndex } : { locIndex: locRow.rowIndex })
     onClicked: panel.chooseRow(locRow.row)
   }
@@ -77,6 +79,8 @@ CursorSurface {
       id: lead
       panel: locRow.panel
       text: locRow.leadText
+      opacity: locRow.placeOpacity
+      Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
       color: locRow.isCurrent ? panel.accent : panel.dim
       // Flags are pictures and need the room; glyphs stay on the type scale.
       pixelSize: locRow.leadIsFlag ? Math.round(Style.font.display * 0.9) : Style.font.heading
@@ -86,6 +90,9 @@ CursorSurface {
     ColumnLayout {
       Layout.fillWidth: true
       Layout.leftMargin: locRow.row && locRow.row.nested ? panel.metrics.nest : 0
+      objectName: "rowPlace"
+      opacity: locRow.placeOpacity
+      Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
       spacing: Style.spacing.hairline
       Text {
         objectName: "rowTitle"

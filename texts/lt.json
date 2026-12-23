@@ -19,6 +19,7 @@
   "main.ip": "Jūsų IP %1",
   "main.offHelp": "Jūsų IP matomas",
   "main.connectingHelp": "Ieškomas serveris",
+  "main.cancelWaits": "Atsijungs, kai šis bandymas baigsis",
   "main.pausedHelp": "Įsijungs pats, kai baigsis laikas",
   "main.pauseHow": "Kiek laiko pristabdyti?",
 

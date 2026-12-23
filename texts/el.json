@@ -19,6 +19,7 @@
   "main.ip": "Η IP σου %1",
   "main.offHelp": "Η IP σου είναι ορατή",
   "main.connectingHelp": "Αναζήτηση διακομιστή",
+  "main.cancelWaits": "Αποσύνδεση μόλις τελειώσει η προσπάθεια",
   "main.pausedHelp": "Επανέρχεται μόνο του όταν λήξει ο χρόνος",
   "main.pauseHow": "Παύση για πόσο;",
 

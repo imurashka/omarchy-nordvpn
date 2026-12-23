@@ -19,6 +19,7 @@
   "main.ip": "IP manzilingiz %1",
   "main.offHelp": "IP manzilingiz koʻrinib turibdi",
   "main.connectingHelp": "Server qidirilmoqda",
+  "main.cancelWaits": "Bu urinish tugagach uziladi",
   "main.pausedHelp": "Vaqt tugagach oʻzi yoqiladi",
   "main.pauseHow": "Qancha vaqtga pauza?",
 

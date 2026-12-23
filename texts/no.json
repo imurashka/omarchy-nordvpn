@@ -19,6 +19,7 @@
   "main.ip": "Din IP %1",
   "main.offHelp": "IP-en din er synlig",
   "main.connectingHelp": "Finner serveren",
+  "main.cancelWaits": "Kobler fra når dette forsøket er over",
   "main.pausedHelp": "Slås på igjen når tiden er ute",
   "main.pauseHow": "Pause hvor lenge?",
 

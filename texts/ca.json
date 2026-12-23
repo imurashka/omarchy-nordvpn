@@ -19,6 +19,7 @@
   "main.ip": "La teva IP %1",
   "main.offHelp": "La teva IP és visible",
   "main.connectingHelp": "S'està cercant el servidor",
+  "main.cancelWaits": "Es desconnectarà quan acabi aquest intent",
   "main.pausedHelp": "Es reactiva sola quan s'acaba el temps",
   "main.pauseHow": "Pausa per quant de temps?",
 

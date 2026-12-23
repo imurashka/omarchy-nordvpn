@@ -19,6 +19,7 @@
   "main.ip": "আপনার IP %1",
   "main.offHelp": "আপনার IP দেখা যাচ্ছে",
   "main.connectingHelp": "সার্ভার খোঁজা হচ্ছে",
+  "main.cancelWaits": "এই সংযোগের চেষ্টা শেষ হলে বিচ্ছিন্ন হবে",
   "main.pausedHelp": "সময় শেষ হলে নিজেই চালু হবে",
   "main.pauseHow": "কতক্ষণের বিরতি?",
 

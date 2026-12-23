@@ -51,6 +51,7 @@ ColumnLayout {
     visible: panel.vpn.vpnSettings.killSwitch
     text: panel.strings.t("signin.killSwitchOff")
     iconText: "\u{F099C}"
+    opacity: panel.vpn.saving("killswitch") ? panel.metrics.offOpacity : 1
     hasCursor: signin.hasCursor("killSwitchOff")
     onHovered: function(on) { if (on) signin.point("killSwitchOff") }
     onClicked: panel.vpn.killSwitchOffForSignIn()
@@ -69,7 +70,7 @@ ColumnLayout {
     panel: signin.panel
     Layout.fillWidth: true
     enabled: !panel.vpn.vpnSettings.killSwitch
-    opacity: enabled ? 1 : 0.55
+    opacity: enabled ? 1 : panel.metrics.offOpacity
     glyph: "\u{F0009}"
     title: panel.strings.t("signin.title")
     description: panel.strings.t(panel.vpn.waitingForBrowser ? "signin.waiting" : "signin.help")

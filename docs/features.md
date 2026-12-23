@@ -8,6 +8,8 @@ The route on the map grows toward the server while NordVPN connects. A dot marks
 
 When you open the panel, `Enter` presses the first action. Depending on the state, it can connect, cancel, reconnect, or resume. When you pause, you can choose 5, 15, or 30 minutes, or 1 hour. The panel highlights the length you used last.
 
+While NordVPN connects, **Cancel** is the only VPN button, as in NordVPN's own app. Places and protocols are dimmed until it is done. **Cancel** stops a connect you started in the panel at once. The `nordvpn` command cannot cancel a connect started elsewhere (in a terminal, or by auto-connect), so there the panel disconnects as soon as it has ended, 30 seconds at most. If you cancel while switching places, the VPN stays off. A setting is dimmed while NordVPN saves it; everything else keeps working.
+
 ## Search and saved places
 
 - **Search** finds countries by their local or English name, or by country code, including `UK`. It also finds cities and specialty servers. Exact matches come first, followed by matches at the start of the name, at the start of a word, and anywhere else. Accents are optional. If nothing matches what you typed, search tries the same keys on your other keyboard layouts.
@@ -52,4 +54,4 @@ omarchy-shell imurashka.nordvpn openView settings   # favorites, locations, spec
 omarchy-shell imurashka.nordvpn status              # disconnected, connecting, connected, paused
 ```
 
-Use `r` for the fastest server, `c:<ISO code>` for a country, `t:<ISO code>:<city>` for a city, or `g:<group>` for a server group.
+Use `r` for the fastest server, `c:<ISO code>` for a country, `t:<ISO code>:<city>` for a city, or `g:<group>` for a server group. While NordVPN connects, `connect` answers "Connecting to NordVPN is already in progress." and changes nothing.

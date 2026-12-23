@@ -173,10 +173,11 @@ Panel {
     else saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
   }
 
-  // A click on the connection already up turns it off.
+  // A click on the connection already up turns it off. While it connects the
+  // places are off, as NordVPN takes no second connect.
   function chooseRow(row) {
-    if (!row || !row.target) return
-    if (rowIsCurrent(row) && !vpn.connecting) vpn.disconnect()
+    if (!row || !row.target || vpn.connecting) return
+    if (rowIsCurrent(row)) vpn.disconnect()
     else vpn.connectTo(row.target)
   }
 
@@ -197,8 +198,7 @@ Panel {
     else if (id === "quick") vpn.connectTo({ kind: "recommended" })
     else if (id === "reconnect") vpn.connectTo(Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.status, vpn.catalog))
     else if (id === "resume") vpn.connectTo(root.resumeTarget)
-    // A connect from a terminal cannot be cancelled; disconnect drops it once it is up.
-    else if (id === "cancel") { if (!vpn.cancel()) vpn.disconnect() }
+    else if (id === "cancel") vpn.cancel()
     else vpn.disconnect()
   }
   onPauseOpenChanged: {
@@ -211,7 +211,14 @@ Panel {
     fitCursor(true)
   }
 
+  // Is the control of this Settings card off? One that is being saved is, and
+  // the protocol while it connects.
+  function settingOff(id) {
+    return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
+  }
+
   function activateSetting(id) {
+    if (settingOff(id)) return
     if (id === "protocol") vpn.setProtocol(protocols[protocolIndex].value)
     else if (id === "account") confirmingSignOut = true
     else if (id === "plan") openPlans()
@@ -517,8 +524,8 @@ Panel {
     function connect(key: string): string {
       var t = key === "" ? root.lastTarget : Catalog.targetFromKey(key, vpn.catalog)
       if (!t) return "unknown target"
-      vpn.connectTo(t)
-      return "ok"
+      // No button to grey out here, so NordVPN's own answer.
+      return vpn.connectTo(t) ? "ok" : "Connecting to NordVPN is already in progress."
     }
     function disconnect(): string { vpn.disconnect(); return "ok" }
     function toggleVpn(): string { root.powerToggle(); return "ok" }
@@ -576,6 +583,7 @@ Panel {
     readonly property int settingGlyphSlot: listGlyphSlot + row - group
     readonly property int nest: Style.space(22)            // how far a city's text sits in from its country's
     readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowSample.naturalHeight))
+    readonly property real offOpacity: 0.55                // a control that cannot be pressed now
     readonly property int slots: 6
     readonly property int tabHeight: slots * rowHeight + (slots - 1) * row
     // How far a scroll box's clip sits outside its content.

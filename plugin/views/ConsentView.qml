@@ -93,6 +93,7 @@ Rectangle {
           Layout.preferredWidth: 1
           text: modelData.text
           bordered: true
+          opacity: panel.vpn.saving("analytics") ? panel.metrics.offOpacity : 1
           foreground: panel.foreground
           hasCursor: consent.hot && panel.consentIndex === index
           fontFamily: panel.fontFamily

@@ -102,6 +102,13 @@ function layoutCase(language) {
           t.eq(heights(t), expected, "L10N-13 pause lengths")
           checkText("pause lengths")
         }
+        if (state === "connecting") {
+          // The connect is not the panel's, so Cancel waits and says so.
+          t.vpn.cancel()
+          t.check(t.until(function() { return t.vpn.cancelWaits }, 1000), "Cancel does not wait")
+          t.eq(heights(t), expected, "L10N-13 Cancel waits")
+          checkText("Cancel waits")
+        }
       })
       t.eq(Object.keys(bad).map(function(problem) { return bad[problem] + ": " + problem }), [], "L10N-14: text that does not fit")
     }

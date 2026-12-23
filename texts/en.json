@@ -21,6 +21,7 @@
   "main.ip": "Your IP %1",
   "main.offHelp": "Your IP is visible",
   "main.connectingHelp": "Finding the server",
+  "main.cancelWaits": "Disconnects once this connect has ended",
   "main.pausedHelp": "Back on by itself when the time is up",
   "main.pauseHow": "Pause for how long?",
 

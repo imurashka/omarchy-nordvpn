@@ -19,6 +19,7 @@
   "main.ip": "Ang IP mo %1",
   "main.offHelp": "Kita ang IP mo",
   "main.connectingHelp": "Hinahanap ang server",
+  "main.cancelWaits": "Ididiskonekta pagkatapos ng pagsubok na ito",
   "main.pausedHelp": "Kusang babalik kapag tapos na ang oras",
   "main.pauseHow": "Gaano katagal ang pause?",
 

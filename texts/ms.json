@@ -19,6 +19,7 @@
   "main.ip": "IP anda %1",
   "main.offHelp": "IP anda kelihatan",
   "main.connectingHelp": "Mencari pelayan",
+  "main.cancelWaits": "Diputuskan selepas percubaan ini tamat",
   "main.pausedHelp": "Hidup semula sendiri apabila masa tamat",
   "main.pauseHow": "Jeda berapa lama?",
 
