@@ -1,10 +1,11 @@
 name: tests
 
-# The gate of `develop`: a PR merges only with the check `test` green. It runs
-# the checks and the unit tests on every PR, because some of them read the docs,
-# and then lints the QML and opens the panel for the English integration cases.
-# A PR that changes only docs skips the panel. On a push, integration.yml runs
-# the panel in every language, so this runs only the fast part.
+# The gate of `develop`: a PR merges only with the check `test` green. `fast`
+# runs the checks and the unit tests on every PR, because some of them read the
+# docs. `panel` lints the QML and opens the panel for the English integration
+# cases, split over parallel jobs so a PR waits about a minute and a half; a PR
+# that changes only docs skips its steps. On a push, integration.yml runs the
+# panel in every language, so only `fast` runs here.
 on:
   push:
     branches: [main, develop]
@@ -19,10 +20,9 @@ permissions:
   pull-requests: read
 
 jobs:
-  # One job, so the protection of `develop` names one check.
-  test:
+  fast:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,10 +32,22 @@ jobs:
         run: node tools/check.mjs
       - name: Model tests
         run: node --test tests/
+
+  # Every job asks for itself whether the panel is touched: a job of its own for
+  # that would make the others wait. Each job runs to its end, so one run shows
+  # every case that fails.
+  panel:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
       # A moved file counts under both its names.
       - name: Whether the PR touches more than docs
         id: scope
-        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -44,14 +56,33 @@ jobs:
           echo "$files"
           if echo "$files" | grep -qvE '(\.md$|^LICENSE$|^docs/)'; then panel=true; else panel=false; fi
           echo "panel=$panel" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.scope.outputs.panel == 'true'
       - name: Omarchy's shell, quickshell and QtTest
         if: steps.scope.outputs.panel == 'true'
         run: |
           docker run --detach --name panel --volume "$PWD:/repo" --workdir /repo archlinux:latest sleep infinity
           docker exec panel .github/ci/arch-setup.sh
       - name: Lint
-        if: steps.scope.outputs.panel == 'true'
+        if: steps.scope.outputs.panel == 'true' && matrix.part == 1
         run: docker exec panel .github/ci/lint.sh
       - name: Integration cases in English
-        if: steps.scope.outputs.panel == 'true'
-        run: docker exec panel tests/integration/run.sh --language en
+        if: ${{ !cancelled() && steps.scope.outputs.panel == 'true' }}
+        run: docker exec panel tests/integration/run.sh --language en --part ${{ matrix.part }}/${{ strategy.job-total }}
+
+  # The one check the protection of `develop` names. It always runs, because
+  # GitHub takes a skipped check as passed.
+  test:
+    needs: [fast, panel]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          FAST: ${{ needs.fast.result }}
+          PANEL: ${{ needs.panel.result }}
+        run: |
+          echo "fast: $FAST, panel: $PANEL"
+          [[ $FAST == success ]]
+          [[ $PANEL == success || ( $GITHUB_EVENT_NAME == push && $PANEL == skipped ) ]]

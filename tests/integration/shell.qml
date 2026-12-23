@@ -295,6 +295,9 @@ ShellRoot {
       if (only.length === 0) return true
       return only.some(function(o) { return c.id === o || (o.slice(-1) === "-" && c.id.indexOf(o) === 0) })
     })
+    // run.sh --part: CASES_PART "part/count", the parts counted from 1.
+    var part = env("CASES_PART", "1/1").split("/").map(Number)
+    list = list.filter(function(c, i) { return i % part[1] === part[0] - 1 })
     // run.sh runs shards of the list side by side: CASES_SHARD "index/count".
     var shard = env("CASES_SHARD", "0/1").split("/").map(Number)
     list = list.filter(function(c, i) { return i % shard[1] === shard[0] })
