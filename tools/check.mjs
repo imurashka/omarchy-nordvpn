@@ -1,7 +1,12 @@
 // Checks what the shell reads before any QML runs, the manifest and the string
 // tables, and that the code has the manifest's version.
+//   node tools/check.mjs [ref]
+// `ref` is the commit users have, for the texts its code still needs after an
+// update: origin/main when it is not given, and no check without that one.
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 const errors = [];
@@ -78,5 +83,41 @@ for (const file of files) {
   }
 }
 
+// After `omarchy plugin update` in a terminal the old code runs until the shell
+// restarts, but Omarchy's Translations reads the new texts at once. So a text
+// that the code of the last release asks for stays, with its placeholders, until
+// a release no longer asks for it. Code in a folder with a new name runs at
+// once, so then there is no old code to look after.
+const git = (...args) => execFileSync("git", args, { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8", maxBuffer: 2 ** 27, stdio: ["ignore", "pipe", "ignore"] });
+const release = process.argv[2] ?? "origin/main";
+let compared = `the texts were not compared with a release: no ${release}`;
+let known = true;
+try { git("cat-file", "-e", `${release}^{commit}`); } catch {
+  known = false;
+  if (process.argv[2]) errors.push(`${release}: no such commit, so nothing says which texts the last release needs`);
+}
+if (known) {
+  compared = `every text ${release} asks for is there`;
+  const folder = Object.values(m.entryPoints ?? {})[0]?.split("/")[0];
+  let code = "";
+  // git grep ends with 1 when it finds nothing: no such folder there.
+  try { code = git("grep", "-hI", "", release, "--", folder); } catch {}
+  const old = code === "" ? {} : JSON.parse(git("show", `${release}:texts/en.json`));
+  if (code === "") compared = `${release} has no ${folder}/, so its code never runs with these texts`;
+  // The code has the key whole, or its start ("setting." + id + ".help"); then
+  // each word of the rest is somewhere in the code. The country names are not:
+  // without its text a country has the English name of the API.
+  const keys = [...new Set([...code.matchAll(/"([\w-]+(?:\.[\w-]*)*)"/g)].map((match) => match[1]))];
+  const starts = keys.filter((key) => key.includes("."));
+  const words = new Set(code.match(/[\w-]+/g));
+  const asks = (key) => keys.includes(key) || starts.some((start) => key.startsWith(start) && key.slice(start.length).split(".").every((word) => word === "" || words.has(word)));
+  const kind = (value) => typeof value === "string" ? `the placeholders "${placeholders(value)}"` : `plural forms with the placeholders "${placeholders(value.other)}"`;
+  for (const [key, value] of Object.entries(old)) {
+    if (!asks(key)) continue;
+    if (!(key in en)) errors.push(`texts/en.json: no "${key}", which the code of ${release} asks for. After an update it runs with these texts until the shell restarts, so keep the key for one more release, and give a new text a new key`);
+    else if (kind(en[key]) !== kind(value)) errors.push(`texts/en.json: "${key}" has ${kind(en[key])}, but the code of ${release} fills ${kind(value)}. Give the new text a new key`);
+  }
+}
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log("manifest.json and texts/ are consistent");
+console.log(`manifest.json and texts/ are consistent; ${compared}`);

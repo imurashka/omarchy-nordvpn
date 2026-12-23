@@ -233,6 +233,13 @@ function pollInterval(panelOpen, busy, setting, pauseLeft) {
   return pauseLeft >= 0 ? Math.min(ms, Math.max(1500, (pauseLeft - 2) * 1000)) : ms
 }
 
+// How long the polls leave `nordvpn account` alone after it has failed `fails`
+// times in a row, in milliseconds. NordVPN's daemon keeps a good answer for a
+// minute and a failed one not at all, so each question goes to Nord's API. The
+// daemon's own tries wait up to 10 s after each of the first three failures and
+// up to a minute then (nordvpn-linux 6.2.1, network/exponentialbackoff.go).
+function accountWait(fails) { return fails > 3 ? 60000 : 10000 }
+
 // The switches of `nordvpn set`, by the name the CLI takes, and the field of
 // parseSettings that holds each.
 var OPTIONS = {

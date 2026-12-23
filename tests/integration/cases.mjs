@@ -4,6 +4,8 @@
 //
 //   node tests/integration/cases.mjs bar [ID or prefix-]...   the cases left for the real bar
 //   node tests/integration/cases.mjs languages [ID or prefix-]...   languages with a matching script
+//   node tests/integration/cases.mjs count 1/12 "en de" [ID or prefix-]...   how many scripts that part
+//     has in those languages, for run.sh to know that they all ran
 import { readdirSync, readFileSync } from "node:fs"
 
 const dir = new URL(".", import.meta.url)
@@ -21,13 +23,25 @@ export function integrationCases(languages = []) {
   return all
 }
 
-const only = process.argv.slice(3).flatMap(arg => arg.split(/[ ,]+/)).filter(Boolean)
+// How many scripts of `cases` the part "2/12" has in these languages: every
+// 12th of a language's list, as shell.qml takes them.
+export function countPart(cases, part, languages) {
+  const [index, count] = part.split("/").map(Number)
+  return languages.reduce((sum, l) => sum + cases.filter(c => c.run && (c.language || "en") === l).filter((c, i) => i % count === index - 1).length, 0)
+}
+
+const only = process.argv.slice(process.argv[2] === "count" ? 5 : 3).flatMap(arg => arg.split(/[ ,]+/)).filter(Boolean)
 const matches = c => only.length === 0 || only.some(o => c.id === o || (o.endsWith("-") && c.id.startsWith(o)))
 
 if (process.argv[2] === "bar") {
   const picked = integrationCases().filter(c => c.bar && matches(c))
   for (const c of picked) console.log(`${c.id} (P${c.p}): ${c.bar}\n  expected: ${c.expected}\n  why not in CI: ${c.why}`)
   console.log(`${picked.length} cases in the real bar`)
+}
+
+if (process.argv[2] === "count") {
+  const languages = process.argv[4].split(/\s+/).filter(Boolean)
+  console.log(countPart(integrationCases(languages).filter(matches), process.argv[3], languages))
 }
 
 if (process.argv[2] === "languages") {

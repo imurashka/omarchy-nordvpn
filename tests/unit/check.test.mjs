@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 
@@ -19,8 +19,8 @@ function copyForCheck(t) {
   return root
 }
 
-function check(root) {
-  const result = spawnSync(process.execPath, [join(root, "tools/check.mjs")], {
+function check(root, ...args) {
+  const result = spawnSync(process.execPath, [join(root, "tools/check.mjs"), ...args], {
     encoding: "utf8",
     env: { ...process.env, OMARCHY_PATH: join(root, "no-omarchy") }
   })
@@ -35,11 +35,23 @@ function editManifest(root, edit) {
   writeFileSync(file, JSON.stringify(manifest))
 }
 
-function editGerman(root, edit) {
-  const file = join(root, "texts/de.json")
+function editTexts(root, name, edit) {
+  const file = join(root, "texts", name)
   const strings = JSON.parse(readFileSync(file, "utf8"))
   edit(strings)
   writeFileSync(file, JSON.stringify(strings))
+}
+const editGerman = (root, edit) => editTexts(root, "de.json", edit)
+const editAll = (root, edit) => readdirSync(join(root, "texts")).forEach(name => editTexts(root, name, edit))
+
+// The plugin as users have it, in a commit; `edit` changes it first.
+function released(t, edit = () => {}) {
+  const root = copyForCheck(t)
+  cpSync(new URL("app", repo), join(root, "app"), { recursive: true })
+  edit(root)
+  for (const args of [["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "release"]])
+    assert.equal(spawnSync("git", args, { cwd: root }).status, 0, "git " + args[0])
+  return root
 }
 
 test("L10N-01: the checker accepts the intact copy without Omarchy", t => {
@@ -76,3 +88,36 @@ for (const [name, breakCopy, error] of broken) {
     assert.match(stderr, error)
   })
 }
+
+// After an update the old code runs with the new texts until the shell restarts.
+const needed = [
+  ["a text the last release asks for by its key", s => delete s["main.quick"], /no "main\.quick", which the code of HEAD asks for/],
+  ["a text the last release puts together", s => delete s["setting.tray.help"], /no "setting\.tray\.help", which the code of HEAD asks for/],
+  ["a text with other placeholders than the last release fills", s => s["hero.connectingTo"] += " %2", /"hero\.connectingTo" has the placeholders "%1 %2", but the code of HEAD fills the placeholders "%1"/]
+]
+
+for (const [name, edit, error] of needed) {
+  test(`the checker keeps ${name}`, t => {
+    const root = released(t)
+    editAll(root, edit)
+    const { status, stderr } = check(root, "HEAD")
+    assert.equal(status, 1, stderr)
+    assert.match(stderr, error)
+  })
+}
+
+test("the checker lets a text go that the last release no longer asks for, and new ones come", t => {
+  const root = released(t, root => editAll(root, s => s["signin.gone"] = "Gone"))
+  editAll(root, s => { delete s["signin.gone"]; s["signin.fresh"] = "Fresh" })
+  const { status, stdout, stderr } = check(root, "HEAD")
+  assert.equal(status, 0, stderr)
+  assert.match(stdout, /every text HEAD asks for is there/)
+})
+
+test("the checker rejects a release it cannot read, but only one it was given", t => {
+  const root = released(t)
+  assert.match(check(root, "no-such-release").stderr, /no-such-release: no such commit/)
+  const { status, stdout } = check(root)
+  assert.equal(status, 0)
+  assert.match(stdout, /not compared with a release: no origin\/main/)
+})

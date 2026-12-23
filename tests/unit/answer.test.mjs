@@ -59,3 +59,18 @@ test("asks again soon after news, and while not sure; then as always", () => {
   assert.deepEqual([soon(9200, off), soon(9300, off), soon(9400, good), soon(9500, good)], [true, false, true, false])
   assert.deepEqual([soon(10000, denied), soon(10100, denied), soon(11000, denied), soon(12000, denied)], [true, true, true, false])
 })
+
+test("another tunnel, or another state, than in the status before", () => {
+  const up = (server, uptime) => ({ state: "connected", server, uptime })
+  const state = name => ({ state: name, server: "", uptime: -1 })
+  const changed = (before, after) => Answer.changed(before, after)
+  assert.equal(changed(up("Poland #282", 100), up("Poland #282", 101)), false)
+  assert.equal(changed(up("Poland #282", 100), up("Poland #282", 100)), false)
+  assert.equal(changed(up("Poland #282", 100), up("Germany #1234", 101)), true, "another server")
+  assert.equal(changed(up("Poland #282", 100), up("Poland #282", 0)), true, "the same server again")
+  assert.equal(changed(up("Poland #282", 100), state("connecting")), true)
+  assert.equal(changed(state("connecting"), up("Germany #1234", 0)), false, "the end of a connect that was seen")
+  assert.equal(changed(state("disconnected"), up("Germany #1234", 0)), true, "a connect that was not seen")
+  assert.equal(changed(state("paused"), state("paused")), false)
+  assert.equal(changed(up("Poland #282", 100), state("unknown")), true)
+})

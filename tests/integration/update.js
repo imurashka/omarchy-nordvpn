@@ -126,19 +126,23 @@ cases.push(
     t.wait(300)
     t.eq([shown(t, "updateButton"), shown(t, "updateDot")], [false, false], "button, dot")
   } },
-  { id: "UPD-12", state: "connected", title: "What the terminal runs: a new version restarts the shell; a no, the same version or a failed update does not", run: function(t) {
-    // `omarchy-plugin-update` here leaves the version `after` and ends with `code`.
-    function restarts(after, code) {
+  { id: "UPD-12", state: "connected", title: "What the terminal runs: new files restart the shell; a no, no news or a failed update do not, also while an older version runs than the installed one", run: function(t) {
+    // An update of the files from version `before` to `after` that ends with `code`.
+    function restarts(before, after, code) {
       t.clearCalls()
-      var home = t.work + "/home", plugin = home + "/.config/omarchy/plugins/imurashka.nordvpn"
-      t.sh("mkdir -p '" + plugin + "' && printf '#!/bin/bash\\necho \"plugin-update $*\" >>\"$FAKE_NORDVPN_DIR/calls\"\\nexit " + code + "\\n' >'" + t.work + "/bin/omarchy-plugin-update' && chmod +x '" + t.work + "/bin/omarchy-plugin-update' && echo '{\"version\":\"" + after + "\"}' >'" + plugin + "/manifest.json'")
+      var home = t.work + "/home", plugin = home + "/.config/omarchy/plugins/imurashka.nordvpn", command = t.work + "/bin/omarchy-plugin-update"
+      function manifest(version) { return "echo '{\"version\":\"" + version + "\"}' >'" + plugin + "/manifest.json'" }
+      t.sh("mkdir -p '" + plugin + "'; " + manifest(before) + "; cat >'" + command + "' <<'END'\n#!/bin/bash\necho \"plugin-update $*\" >>\"$FAKE_NORDVPN_DIR/calls\"\n" + manifest(after) + "\nexit " + code + "\nEND\nchmod +x '" + command + "'")
       var end = t.sh("HOME='" + home + "' bash -c '" + t.vpn.updateCommand + "'; echo $?").trim()
       t.check(t.calls().indexOf("plugin-update imurashka.nordvpn") !== -1, "no update: " + t.calls())
       return [t.calls().some(function(c) { return c.indexOf("restart-shell") === 0 }), end]
     }
-    t.eq(restarts("99.0.0", 0), [true, "0"], "a new version")
-    t.eq(restarts(t.vpn.pluginVersion, 0), [false, "0"], "the same version")
-    t.eq(restarts(t.vpn.pluginVersion, 1), [false, "1"], "a failed update")
+    var runs = t.vpn.pluginVersion
+    t.eq(restarts(runs, "99.0.0", 0), [true, "0"], "a new version")
+    t.eq(restarts(runs, runs, 0), [false, "0"], "a no")
+    t.eq(restarts(runs, runs, 1), [false, "1"], "a failed update")
+    t.eq(restarts("98.0.0", "98.0.0", 0), [false, "0"], "a no while an installed version waits for the restart")
+    t.eq(restarts("98.0.0", "99.0.0", 0), [true, "0"], "a new version after one that waits for the restart")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
