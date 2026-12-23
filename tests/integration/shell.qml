@@ -274,6 +274,8 @@ ShellRoot {
       + JSON.stringify(opts.layouts || "us") + " >layouts; "
       + (opts.installed === false ? "mv -f " + bin + " " + bin + ".off; " : "[ -f " + bin + ".off ] && mv -f " + bin + ".off " + bin + "; ")
       + (catalog === "api" ? "cp " + JSON.stringify(work + "/catalog.json") + " " + JSON.stringify(cachePath) : "rm -f " + JSON.stringify(cachePath))
+      // A download that ended with the last panel leaves its part.
+      + "; rm -f " + JSON.stringify(cachePath) + ".*.part"
       + (catalog === "names" || catalog === "none" ? "; touch \"$FAKE_NORDVPN_DIR/no-catalog\"" : "") + "; true")
     if (catalog === "none") t.setVar("COUNTRIES_FAIL=1")
     return build(opts)
