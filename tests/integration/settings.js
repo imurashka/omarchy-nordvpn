@@ -530,9 +530,9 @@ var cases = [
     t.vpn.pause("5m"); C.state(t, "paused"); click(t, PQ)
     t.check(t.until(function() { return note() !== null }, 3000), "paused, no note: " + C.hero(t))
     t.vpn.disconnect(); C.state(t, "disconnected")
-    t.eq(C.hero(t), "Not protected", "disconnected")
+    t.eq(C.hero(t), "Not secured", "disconnected")
     click(t, PQ); t.until(function() { return !toggle(t, PQ).checked }, 3000); t.wait(300)
-    t.eq(C.hero(t), "Not protected", "changed while off")
+    t.eq(C.hero(t), "Not secured", "changed while off")
   } },
   { id: "SET-55", state: "connected", vars: ["PQ=disabled"], title: "The protocol question and the note to reconnect do not survive the panel", run: function(t) {
     open(t); pick(t, "TCP")
@@ -553,11 +553,11 @@ var cases = [
   } },
 
   // Account
-  { id: "SET-40", state: "off", title: "Account row: the email and Sign out; Plan row: the subscription and Manage", run: function(t) {
+  { id: "SET-40", state: "off", title: "Account row: the email and Log out; Plan row: the subscription and Manage", run: function(t) {
     open(t); show(t, at(t, "plan"))
     var list = t.panel.settingsFlick
     t.eq([list.rowAt(at(t, "account")).description, list.rowAt(at(t, "plan")).description], ["someone@example.com", "Active until Aug 14, 2027"], "lines")
-    t.check(t.button("Sign out") && t.button("Manage"), "buttons")
+    t.check(t.button("Log out") && t.button("Manage"), "buttons")
     t.check(JSON.stringify(t.settings).indexOf("@") === -1, "the email was saved")
   } },
   { id: "SET-41", state: "off", vars: ["SUBSCRIPTION="], title: "No subscription line", run: function(t) {
@@ -566,8 +566,8 @@ var cases = [
   { id: "SET-42", state: "off", vars: ["SUBSCRIPTION=Inactive"], title: "An expired subscription", run: function(t) {
     open(t); show(t, at(t, "plan")); t.check(t.shows("Inactive"), "text " + t.vpn.subscription)
   } },
-  { id: "SET-43", state: "off", title: "Sign out asks first", run: function(t) {
-    open(t); t.clearCalls(); show(t, at(t, "account")); t.click(t.button("Sign out"))
+  { id: "SET-43", state: "off", title: "Log out asks first", run: function(t) {
+    open(t); t.clearCalls(); show(t, at(t, "account")); t.click(t.button("Log out"))
     t.check(t.panel.confirming && C.notCalled(t, "nordvpn logout"), "no dialog, or it ran")
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
@@ -619,21 +619,21 @@ var cases = [
     t.eq(row.height, 2 * t.panel.metrics.rowHeight + t.panel.metrics.row, "row height")
     var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "email does not fit")
-    t.click(t.button("Sign out"))
+    t.click(t.button("Log out"))
     t.check(t.panel.confirming, "no dialog")
   } },
-  { id: "SET-54", state: "off", vars: ["EMAIL="], title: "No email line: Account reads Email unknown, Sign out stays", run: function(t) {
+  { id: "SET-54", state: "off", vars: ["EMAIL="], title: "No email line: Account reads Email unknown, Log out stays", run: function(t) {
     open(t); show(t, at(t, "plan"))
     t.eq(t.panel.settingsFlick.rowAt(at(t, "account")).description, "Email unknown", "line")
-    t.check(t.button("Sign out"), "no Sign out")
+    t.check(t.button("Log out"), "no Log out")
   } },
 
   // Restore defaults
   { id: "SET-47", state: "off", title: "Restore defaults row: its line and Restore, which asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "defaults"))
-    t.check(t.shows("Default settings") && t.shows("Kill Switch and sign-in stay"), "row texts")
+    t.check(t.shows("Default settings") && t.shows("Kill Switch and login stay"), "row texts")
     t.click(t.button("Restore"))
-    t.check(t.panel.confirming && t.shows("Restore NordVPN's default settings? Kill Switch and your sign-in stay as they are"), "no dialog")
+    t.check(t.panel.confirming && t.shows("Restore NordVPN's default settings? Kill Switch stays as it is, and you stay logged in"), "no dialog")
     t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Restore"], "Cancel selected, the confirm button")
     t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
   } },
@@ -661,24 +661,24 @@ var cases = [
   } },
   { id: "SET-52", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: the restore prompt says there is no internet until the next connect", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
-    t.check(t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again. Your sign-in stays as it is"), "texts: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.check(t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again. You stay logged in"), "texts: " + JSON.stringify(t.texts().slice(0, 8)))
   } },
   { id: "SET-66", state: "connected", title: "The restore prompt says that the VPN disconnects only while connected: not in a pause, and not with Kill Switch blocking", run: function(t) {
     function prompt() {
       open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
       return t.texts().filter(function(text) { return text.indexOf("Restore NordVPN's default settings?") === 0 })
     }
-    var off = "Restore NordVPN's default settings? Kill Switch and your sign-in stay as they are"
-    t.eq(prompt(), ["Restore NordVPN's default settings? The VPN disconnects. Kill Switch and your sign-in stay as they are"], "connected")
+    var off = "Restore NordVPN's default settings? Kill Switch stays as it is, and you stay logged in"
+    t.eq(prompt(), ["Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays as it is, and you stay logged in"], "connected")
     t.start("paused"); t.eq(prompt(), [off], "paused")
     t.start("blocked"); t.eq(prompt(), [off], "blocked")
   } },
-  { id: "SET-70", state: "connected", title: "The sign-out prompt says that the VPN disconnects only while connected: not off, in a pause, or with Kill Switch blocking", run: function(t) {
+  { id: "SET-70", state: "connected", title: "The logout prompt says that the VPN disconnects only while connected: not off, in a pause, or with Kill Switch blocking", run: function(t) {
     function prompt() {
-      open(t); show(t, at(t, "account")); t.click(t.button("Sign out"))
-      return t.texts().filter(function(text) { return text.indexOf("Sign out of NordVPN on this computer?") === 0 })
+      open(t); show(t, at(t, "account")); t.click(t.button("Log out"))
+      return t.texts().filter(function(text) { return text.indexOf("Log out of NordVPN on this computer?") === 0 })
     }
-    var off = "Sign out of NordVPN on this computer?"
+    var off = "Log out of NordVPN on this computer?"
     t.eq(prompt(), [off + " The VPN disconnects"], "connected")
     t.start("off"); t.eq(prompt(), [off], "off")
     t.start("paused"); t.eq(prompt(), [off], "paused")

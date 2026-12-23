@@ -3,7 +3,7 @@
 
 // The keyboard. The cursor is the highlight on one item of one area: the
 // buttons under the map (`main`), the tabs, or the content of the tab; setup
-// and sign-in are areas of their own. The focus is where typed text goes:
+// and login are areas of their own. The focus is where typed text goes:
 // the search field on Favorites, Locations and while searching, the panel
 // itself on Specialty and Settings. The mouse moves the cursor too. The logic
 // is in Cursor.js; keys reach it from Panel.qml and SearchBox.qml. The bar
@@ -45,7 +45,7 @@ var QUESTIONS = {
   protection: { setting: "protection", toggle: "Real-time protection", yes: "Turn off", runs: [] },
   "lan-discovery": { setting: "lan-discovery", toggle: "LAN discovery", yes: "Continue", runs: [] },
   defaults: { setting: "defaults", button: "Restore", yes: "Restore", runs: [] },
-  account: { setting: "account", button: "Sign out", yes: "Sign out", runs: [] }
+  account: { setting: "account", button: "Log out", yes: "Log out", runs: [] }
 }
 function whisper(t) {
   t.fake("set protocol nordwhisper"); t.vpn.refresh()
@@ -577,7 +577,7 @@ var cases = [
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(Qt.Key_J); t.key(Qt.Key_L); t.key(Qt.Key_K); t.key(Qt.Key_J)
     t.eq(t.panel.protocolIndex, 0, "protocol cursor")
   } },
-  { id: "KEY-118", state: "connected", title: "Enter on Account opens the sign-out dialog", run: function(t) {
+  { id: "KEY-118", state: "connected", title: "Enter on Account opens the logout dialog", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     t.check(t.panel.confirming, "no dialog")
   } },
@@ -634,7 +634,7 @@ var cases = [
     toView(t, "settings"); t.wait(100); t.key(Qt.Key_Slash); t.wait(100); t.type("ger")
     t.eq(t.panel.query, "ger", "query")
   } },
-  { id: "KEY-127", state: "daemon-down", title: "Setup, consent and signed-out screens: c, d, 1-4 do nothing; r reads again, or is typed into the sign-in's paste field", run: function(t) {
+  { id: "KEY-127", state: "daemon-down", title: "Setup, consent and login screens: c, d, 1-4 do nothing; r reads again, or is typed into the login's paste field", run: function(t) {
     var bad = []
     ;["daemon-down", "no-access", "signed-out", "consent"].forEach(function(s) {
       t.start(s, {})
@@ -646,17 +646,17 @@ var cases = [
       if (ran.length > 0 || t.panel.view !== view) bad.push(s + ": " + ran.concat([t.panel.view]).join(", "))
       t.key(Qt.Key_R)
       // The groups are read by r alone here; the poll reads the rest too.
-      // Signed out, the keyboard is in the paste field: every letter is text.
+      // Logged out, the keyboard is in the paste field: every letter is text.
       if (s === "signed-out") { if (t.panel.pasteField.text !== "cd1234r") bad.push(s + ": not typed into the field") }
       else if (!C.called(t, "nordvpn groups")) bad.push(s + ": r read nothing")
     })
     t.eq(bad, [], "screens")
   } },
 
-  // The sign-out dialog
+  // The logout dialog
   { id: "KEY-130", state: "connected", title: "The dialog: question, two buttons, keys held", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
-    t.check(t.shows("Sign out of NordVPN on this computer? The VPN disconnects") && t.shows("Cancel") && t.shows("Sign out"), "texts")
+    t.check(t.shows("Log out of NordVPN on this computer? The VPN disconnects") && t.shows("Cancel") && t.shows("Log out"), "texts")
     t.key(Qt.Key_J); t.key(Qt.Key_1)
     t.eq([t.panel.view, cur(t)], ["settings", "content:account"], "the panel took a key")
   } },
@@ -670,17 +670,17 @@ var cases = [
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
     if (dialog.selectedIndex !== 0) t.key(K.left)
     t.clearCalls(); t.key(K.enter)
-    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn logout"), "signed out or still open")
+    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn logout"), "logged out or still open")
   } },
-  { id: "KEY-133", state: "connected", title: "Sign out, Enter: nordvpn logout in the background, then the sign-in with the keyboard in the paste field", run: function(t) {
+  { id: "KEY-133", state: "connected", title: "Log out, Enter: nordvpn logout in the background, then the login with the keyboard in the paste field", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
     t.key(K.right)
-    t.eq(dialog.selectedIndex, 1, "Sign out not selected")
+    t.eq(dialog.selectedIndex, 1, "Log out not selected")
     t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn logout"), "calls " + t.calls())
     t.check(!t.panel.confirming, "dialog still open")
-    t.check(t.until(function() { return t.panel.screen === "signin" && t.card("Sign in to NordVPN") !== null }, 3000), "no sign-in card: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.check(t.until(function() { return t.panel.screen === "signin" && t.card("Log in to NordVPN") !== null }, 3000), "no login card: " + JSON.stringify(t.texts().slice(0, 8)))
     t.check(t.until(function() { return t.panel.pasteField && t.panel.pasteField.activeFocus }, 1000), "the keyboard is not in the paste field")
     t.check(t.panel.opened && !t.vpn.waitingForBrowser, "the panel closed, or it waits for a browser")
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 2000), "the VPN stayed up: " + t.vpn.connectionState)
@@ -694,7 +694,7 @@ var cases = [
   } },
   { id: "KEY-135", state: "connected", title: "Enter at once on the dialog cancels", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
-    t.check(C.notCalled(t, "nordvpn logout"), "signed out")
+    t.check(C.notCalled(t, "nordvpn logout"), "logged out")
   } },
   { id: "KEY-176", state: "double", vars: ASKS, title: "Every question gives the keyboard back to the search it took it from, after Cancel by Enter, Esc or mouse: letters are typed there, and c, d and r run nothing", run: function(t) {
     var cancels = [function() { t.key(K.enter) }, function() { t.key(K.esc) }, function() { C.answer(t, "Cancel") }]
@@ -958,7 +958,7 @@ var cases = [
     t.check(C.called(t, "nordvpn set autoconnect on de"), "calls " + t.calls())
     t.eq(C.switches(t), [], "commands that switch the VPN")
   } },
-  { id: "KEY-185", state: "connected", vars: PLACE_ON.concat(ASKS), title: "A question over the places for auto-connect owns the keyboard; after it the list has it again, with its query; a sign-out closes the list", run: function(t) {
+  { id: "KEY-185", state: "connected", vars: PLACE_ON.concat(ASKS), title: "A question over the places for auto-connect owns the keyboard; after it the list has it again, with its query; a logout closes the list", run: function(t) {
     C.ipc(t, "connect").connect("g:Double_VPN"); C.state(t, "connected")
     whisper(t)
     C.openPlaces(t); t.type("ger")
@@ -968,7 +968,7 @@ var cases = [
     t.eq([t.panel.confirming, t.panel.picking, t.panel.query, C.changes(t)], [false, true, "germ", []], "question, open, query, commands")
     t.fake("logout")
     t.check(t.until(function() { return t.panel.screen === "signin" }, 4000), "screen " + t.panel.screen)
-    t.eq([t.panel.picking, t.panel.query], [false, ""], "signed out: open, query")
+    t.eq([t.panel.picking, t.panel.query], [false, ""], "logged out: open, query")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

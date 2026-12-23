@@ -6,7 +6,7 @@
 //
 // NordVPN's app shows no state of the VPN and no VPN buttons once one
 // question to the daemon has failed, and comes back with the next answer. So
-// does the panel: no answer is never "Not protected".
+// does the panel: no answer is never "Not secured".
 //
 // An answer: { problem, status, denied, soon }
 //   problem   why nobody knows how the VPN is, or "":

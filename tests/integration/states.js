@@ -3,9 +3,9 @@
 
 // What the panel shows in each state of the client, block by block: the head,
 // the map, the caption and buttons under it, the numbers, the message line,
-// the setup or sign-in card. Every text must say what is really going on.
+// the setup or login card. Every text must say what is really going on.
 // The blocks never come and go with the connection, so the panel keeps one
-// height while NordVPN works; only setup and sign-in replace the lower blocks.
+// height while NordVPN works; only setup and login replace the lower blocks.
 
 function glyph(t) { return t.find(function(i) { return String(i.parent).indexOf("HeroBar") === 0 && i.text === t.panel.barGlyph }) }
 function protocolText(t) { return t.find(function(i) { return i.font && i.font.letterSpacing > 1 && i.text !== undefined && String(i.parent).indexOf("QQuickRow") === 0 && i.text !== "NordVPN" }) }
@@ -49,7 +49,7 @@ function checkNoAnswer(t) {
   t.check(g && g.text === "\u{F0ECD}" && C.sameColor(g.color, t.panel.urgent), "glyph")
   t.check(t.shows("Your VPN may still be on"), "no help")
   t.eq([t.vpn.connectionState, m.mode, m.serverShown, C.mainTexts(t)], ["unknown", "off", false, []], "state, map, server, buttons")
-  t.check(!t.shows("Not protected") && !t.shows("Your IP") && !t.shows("NORDLYNX"), "a VPN state shows")
+  t.check(!t.shows("Not secured") && !t.shows("Your IP") && !t.shows("NORDLYNX"), "a VPN state shows")
   t.check(!t.panel.searchField.visible && !t.shows("Favorites") && !t.card("Set up NordVPN"), "search, tabs or setup show")
 }
 
@@ -88,11 +88,11 @@ var cases = [
   { id: "ST-02", state: "double", title: "Double VPN: entry flag, exit flag, exit place", run: function(t) {
     t.eq(C.hero(t), "🇬🇧 › 🇳🇱 Amsterdam · " + C.LTR("#10"), "line")
   } },
-  { id: "ST-03", state: "off", title: "Off: open shield at 60%, Not protected, no flag", run: function(t) {
+  { id: "ST-03", state: "off", title: "Off: open shield at 60%, Not secured, no flag", run: function(t) {
     var g = glyph(t)
     t.check(g && C.sameColor(g.color, t.panel.foreground) && Math.abs(g.opacity - 0.6) < 0.01, "glyph")
     t.eq(t.panel.heroLine.lead, "", "lead")
-    t.eq(t.panel.heroLine.text, "Not protected", "line")
+    t.eq(t.panel.heroLine.text, "Not secured", "line")
   } },
   { id: "ST-04", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Connecting after Quick connect", run: function(t) {
     quickConnect(t)
@@ -145,8 +145,8 @@ var cases = [
     t.eq(C.hero(t), "Not installed", "line")
     t.eq(protocolText(t) ? protocolText(t).text : "", "", "protocol")
   } },
-  { id: "ST-15", state: "signed-out", title: "Signed out", run: function(t) {
-    t.eq(C.hero(t), "Signed out", "line")
+  { id: "ST-15", state: "signed-out", title: "Logged out", run: function(t) {
+    t.eq(C.hero(t), "Logged out", "line")
     t.eq(protocolText(t) ? protocolText(t).text : "", "", "protocol")
   } },
   { id: "ST-16", state: "off", title: "The protocol beside the title follows the setting while the VPN is off", run: function(t) {
@@ -163,7 +163,7 @@ var cases = [
     t.eq(protocolText(t) ? protocolText(t).text : "", "NORDLYNX", "protocol")
   } },
   { id: "ST-18", state: "connected", vars: ["NO_COUNTRY=1"], title: "Connected without a Country line", run: function(t) {
-    t.eq(C.hero(t), "Protected", "line")
+    t.eq(C.hero(t), "Secured", "line")
   } },
   { id: "ST-19", state: "connected", catalog: "none", title: "Connected to a country the catalog does not know", run: function(t) {
     t.eq(C.hero(t), "Warsaw, Poland · " + C.LTR("#282"), "line")
@@ -313,7 +313,7 @@ var cases = [
   } },
   { id: "ST-38", state: "connected", language: "ru", title: "Russian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
   { id: "ST-38-lt", state: "connected", language: "lt", title: "Lithuanian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
-  { id: "ST-39", title: "Setup and sign-in states: no caption, no buttons", state: "daemon-down", run: function(t) {
+  { id: "ST-39", title: "Setup and login states: no caption, no buttons", state: "daemon-down", run: function(t) {
     var bad = []
     ;["daemon-down", "no-access", "signed-out"].forEach(function(s) {
       t.start(s, {})
@@ -395,7 +395,7 @@ var cases = [
     t.eq(t.vpn.lastError, "", "error")
   } },
 
-  // Setup and sign-in
+  // Setup and login
   { id: "ST-70", state: "off", installed: false, title: "Not installed: the setup card alone", run: function(t) {
     t.check(t.card("Set up NordVPN") && t.shows("The client is not installed. Opens a terminal that installs it and asks for your password"), "card")
     t.check(!t.panel.searchField.visible && !t.shows("Favorites") && !t.find(function(i) { return i.objectName === "keyHints" && i.visible }), "search, tabs or hints show")
@@ -406,14 +406,14 @@ var cases = [
   { id: "ST-72", state: "no-access", title: "No access: the setup card", run: function(t) {
     t.check(t.shows("You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot"), "card")
   } },
-  { id: "ST-73", state: "signed-out", title: "Signed out: the sign-in card, the paste field and Get an access token alone", run: function(t) {
-    t.check(t.card("Sign in to NordVPN") && t.shows("Opens the sign-in page in your browser. Allow it to open NordVPN when it asks"), "card")
+  { id: "ST-73", state: "signed-out", title: "Logged out: the login card, the paste field and Get an access token alone", run: function(t) {
+    t.check(t.card("Log in to NordVPN") && t.shows("Opens the login page in your browser. Allow it to open NordVPN when it asks"), "card")
     t.check(t.panel.pasteField && t.panel.pasteField.visible && t.button("Get an access token") !== null, "no paste field or Get an access token")
     t.check(!t.shows("Kill Switch is on"), "the Kill Switch line shows with Kill Switch off")
-    t.check(!t.button("Create an account") && !t.shows("Continue link"), "a removed way to sign in shows")
+    t.check(!t.button("Create an account") && !t.shows("Continue link"), "a removed way to log in shows")
     t.check(!t.panel.searchField.visible && !t.shows("Favorites"), "search or tabs show")
   } },
-  { id: "ST-74", state: "daemon-down", title: "The setup or sign-in card has the cursor; Enter presses it", run: function(t) {
+  { id: "ST-74", state: "daemon-down", title: "The setup or login card has the cursor; Enter presses it", run: function(t) {
     var bad = []
     ;[["off", { installed: false }, "setup", "terminal "], ["daemon-down", {}, "setup", "terminal "], ["no-access", {}, "setup", "terminal "], ["signed-out", {}, "signin", "nordvpn login"]].forEach(function(p) {
       t.start(p[0], p[1])
@@ -445,17 +445,17 @@ var cases = [
     t.eq(C.hero(t), "No access to the service", "line")
     t.check(t.shows("then reboot"), "the card does not say to reboot")
   } },
-  { id: "ST-77", state: "signed-out", title: "Sign in: the page opens in the browser; after its Continue link, the reopened panel shows the normal blocks within 3.5 s", run: function(t) {
-    t.click(t.card("Sign in to NordVPN"))
+  { id: "ST-77", state: "signed-out", title: "Log in: the page opens in the browser; after its Continue link, the reopened panel shows the normal blocks within 3.5 s", run: function(t) {
+    t.click(t.card("Log in to NordVPN"))
     t.check(t.until(function() { return t.calls().some(function(c) { return c.indexOf("open https://api.nordvpn.com/") === 0 }) && !t.panel.opened }, 3000), "no page, or the panel stayed open: " + t.calls())
     t.panel.open()
     // NordVPN's nordvpn:// handler passes the browser's Continue link to the client.
     t.fake("login --callback " + JSON.stringify(t.fake("browser-continue").trim()))
-    t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready && !t.card("Sign in to NordVPN") }, 3500), "still the sign-in card")
+    t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready && !t.card("Log in to NordVPN") }, 3500), "still the login card")
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
   } },
-  { id: "ST-78", state: "signed-out", title: "The browser left without a sign-in: the card stays, and after 10 minutes it no longer says to finish there", run: function(t) {
-    t.click(t.card("Sign in to NordVPN"))
+  { id: "ST-78", state: "signed-out", title: "The browser left without a login: the card stays, and after 10 minutes it no longer says to finish there", run: function(t) {
+    t.click(t.card("Log in to NordVPN"))
     t.check(t.until(function() { return !t.panel.opened }, 3000), "the panel stayed open")
     t.panel.open()
     t.check(t.until(function() { return t.shows("Finish in the browser.") }, 2000), "no waiting words")
@@ -463,8 +463,8 @@ var cases = [
     t.check(wait && wait.running, "no wait of 10 minutes")
     if (!wait) return
     wait.interval = 200
-    t.check(t.until(function() { return t.shows("Opens the sign-in page in your browser.") }, 2000), "still says to finish in the browser")
-    t.check(t.card("Sign in to NordVPN") && !t.card("Sign in to NordVPN").pulsing, "no card, or it still pulses")
+    t.check(t.until(function() { return t.shows("Opens the login page in your browser.") }, 2000), "still says to finish in the browser")
+    t.check(t.card("Log in to NordVPN") && !t.card("Log in to NordVPN").pulsing, "no card, or it still pulses")
   } },
   { id: "ST-79", state: "connected", title: "nordvpnd stops and starts while open: Service not running, then normal, details read again", run: function(t) {
     t.setVar("PROBLEM=daemon")
@@ -476,7 +476,7 @@ var cases = [
     t.check(C.called(t, "nordvpn settings") && C.called(t, "nordvpn groups") && C.called(t, "nordvpn account"), "not read again: " + JSON.stringify(t.calls()))
   } },
 
-  // NordVPN does not answer: never "Not protected", as nobody knows (#177)
+  // NordVPN does not answer: never "Not secured", as nobody knows (#177)
   { id: "ST-80", state: "off", title: "NordVPN freezes while connected: the last state for 5 s, then that it does not answer, with no VPN state and no buttons; the next answer brings all back, the way in too", run: function(t) {
     quickConnect(t)
     C.state(t, "connected")

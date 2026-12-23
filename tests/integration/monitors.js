@@ -106,7 +106,7 @@ var cases = [
     t.wait(100)
     t.eq(t.vpn.lastError, "", "error after the close")
   } },
-  { id: "MON-09", state: "signed-out", monitors: 2, title: "The browser sign-in on the second monitor closes the panel there", run: function(t) {
+  { id: "MON-09", state: "signed-out", monitors: 2, title: "The browser login on the second monitor closes the panel there", run: function(t) {
     openOn(t, 1)
     t.vpn.signInBrowser()
     t.check(t.until(function() { return t.calls().some(function(c) { return c.indexOf("open https://") === 0 }) }, 3000), "no page")
@@ -174,8 +174,8 @@ var cases = [
   { id: "MON-14", p: 1, bar: "Make a second monitor (`hyprctl output create headless`), run `omarchy restart shell` and open the panel on it. One after another, wait 20 s after each: remove the monitor with its panel open, add it again, `omarchy-shell shell reloadPlugins`, `omarchy plugin disable imurashka.nordvpn`, `omarchy plugin enable imurashka.nordvpn` (it puts the widget back without its settings: copy `~/.config/omarchy/shell.json` first, and back after it). Then start a connect with a right click on the second monitor's shield and remove that monitor at once",
     expected: "The shell runs `nordvpn status` once in 10 s with every panel closed, however many monitors there are, every second while one is open, and never while the plugin is off; the first monitor shows the connect and its end; `journalctl --user | grep omarchy-shell` has no QML warning of the plugin",
     why: "Omarchy's own shell starts and ends the service, and builds and removes a panel with each real monitor" },
-  { id: "MON-15", p: 2, bar: "Two monitors as in MON-14, the VPN off, and NordVPN's servers out of reach: `sudo nft 'add table inet t; add chain inet t out { type filter hook output priority -400; }; add rule inet t out udp dport 51820 drop; add rule inet t out tcp dport 993 drop'` (after it `sudo nft delete table inet t`). Press `Quick connect` on the first monitor, open the panel on the second one with a click on its shield and press `Cancel` there. Then sign out, open the panel on the second monitor and click `Sign in to NordVPN`",
-    expected: "The second panel shows the connect with `Cancel`; after the press both shields say `Not protected` within 2 s and nothing connects in the next minute. The click on the card opens Nord's page and closes the panel on the second monitor",
+  { id: "MON-15", p: 2, bar: "Two monitors as in MON-14, the VPN off, and NordVPN's servers out of reach: `sudo nft 'add table inet t; add chain inet t out { type filter hook output priority -400; }; add rule inet t out udp dport 51820 drop; add rule inet t out tcp dport 993 drop'` (after it `sudo nft delete table inet t`). Press `Quick connect` on the first monitor, open the panel on the second one with a click on its shield and press `Cancel` there. Then log out, open the panel on the second monitor and click `Log in to NordVPN`",
+    expected: "The second panel shows the connect with `Cancel`; after the press both shields say `Not secured` within 2 s and nothing connects in the next minute. The click on the card opens Nord's page and closes the panel on the second monitor",
     why: "the real client's cancel, the real layer-shell windows on two monitors and the clicks on them; the sandbox has one window" },
   { id: "MON-16", p: 3, bar: "Two monitors as in MON-14 and a bar that is not Omarchy's: `omarchy plugin clone omarchy.bar`, then `omarchy restart shell`. Connect in the panel of one monitor, look at the other. After it `omarchy bar reset`, remove the clone, put `~/.config/omarchy/shell.json` back and restart the shell",
     expected: "Each panel works with a service of its own: the shell runs `nordvpn status` twice in 10 s with both panels closed, and the other monitor shows the connect after its next poll; no QML warning of the plugin",
