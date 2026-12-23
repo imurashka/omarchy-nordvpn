@@ -108,9 +108,9 @@ var cases = [
     var c = C.groupItem(t, "Double VPN")
     t.check(c && c.isCurrent, "not current")
   } },
-  { id: "SPC-22", state: "double", title: "Click the current Double VPN row disconnects", run: function(t) {
-    open(t); t.clearCalls(); t.click(C.groupItem(t, "Double VPN"))
-    t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
+  { id: "SPC-22", state: "double", title: "Click the current Double VPN row connects to Double VPN again", run: function(t) {
+    open(t)
+    C.connectsAgain(t, "nordvpn connect Double_VPN", function() { t.click(C.groupItem(t, "Double VPN")) })
   } },
   { id: "SPC-23", state: "double", title: "Double VPN: map on the exit, the IP, the load of the double server", run: function(t) {
     var map = t.find(function(i) { return i.serverPoint !== undefined })
@@ -172,14 +172,13 @@ var cases = [
     t.check(t.until(function() { return C.hero(t).indexOf("🇬🇧 › 🇳🇱") !== -1 }, 3000), "head " + C.hero(t))
     t.eq(C.groupItem(t, "Double VPN").isCurrent, false, "row current")
   } },
-  { id: "SPC-30", state: "off", title: "Onion Over VPN: connects, its place, current; a second click disconnects", run: function(t) {
+  { id: "SPC-30", state: "off", title: "Onion Over VPN: connects, its place, current; a second click connects again", run: function(t) {
     open(t); t.clearCalls(); t.click(C.groupItem(t, "Onion Over VPN"))
     t.check(C.called(t, "nordvpn connect Onion_Over_VPN"), "calls " + t.calls())
     C.state(t, "connected")
     t.check(C.hero(t).indexOf("🇨🇭 Zurich · ") !== -1, "head " + C.hero(t))
     t.check(t.until(function() { return C.groupItem(t, "Onion Over VPN").isCurrent }, 2000), "not current")
-    t.click(C.groupItem(t, "Onion Over VPN"))
-    t.check(C.state(t, "disconnected"), "not disconnected")
+    C.connectsAgain(t, "nordvpn connect Onion_Over_VPN", function() { t.click(C.groupItem(t, "Onion Over VPN")) })
   } },
   { id: "SPC-31", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "Obfuscated on NordWhisper: connects, the row current", run: function(t) {
     open(t); t.clearCalls(); t.click(C.groupItem(t, "Obfuscated"))

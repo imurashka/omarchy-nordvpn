@@ -46,6 +46,20 @@ function called(t, line, ms) {
   return t.until(function() { return t.calls().some(function(c) { return c === line || c.indexOf(line + " ") === 0 }) }, ms || 3000)
 }
 
+// The commands that switch the VPN, in their order.
+function switches(t) { return t.calls().filter(function(c) { return /^nordvpn (connect|disconnect|pause)/.test(c) }) }
+
+// A press on the place the VPN is at: `line` connects to it again, the VPN
+// is up after it, and nothing else runs.
+function connectsAgain(t, line, press) {
+  t.clearCalls()
+  press()
+  t.check(called(t, line), "calls " + t.calls())
+  t.check(state(t, "connected"), "state " + t.vpn.connectionState)
+  t.wait(300)
+  t.eq([switches(t), t.vpn.connectionState, t.vpn.lastError], [[line], "connected", ""], "commands, state, error")
+}
+
 function notCalled(t, prefix, ms) {
   t.wait(ms || 600)
   return !t.calls().some(function(c) { return c.indexOf(prefix) === 0 })

@@ -23,7 +23,9 @@ With Kill Switch on, a pause leaves the computer with no internet. The icon is t
 - **Search** finds countries by their local or English name, or by country code, including `UK`. It also finds cities and specialty servers. Exact matches come first, followed by matches at the start of the name, at the start of a word, and anywhere else. Accents are optional. If nothing matches what you typed, search tries the same keys on your other keyboard layouts.
 - **Favorites** opens first when you have a favorite or a recent place. It shows the fastest server, your favorites, and then your recent places. Use `Delete` with an empty search field or `x` outside the field to unstar a favorite or remove a recent place.
 - **Locations** lists the fastest server and every country, with its server and city counts. Open a country to see its cities. Country names follow the shell language. City names stay in English.
-- **Specialty** lists the server groups for your VPN protocol and explains what each group does. Examples include Double VPN, Onion Over VPN, and Dedicated IP. Select a group to connect, or select the active group to disconnect.
+- **Specialty** lists the server groups for your VPN protocol and explains what each group does. Examples include Double VPN, Onion Over VPN, and Dedicated IP. Select a group to connect.
+
+A press on a place or a group always connects, as in NordVPN's own app. On the place you are connected to, it connects you there again, through another server. To turn the VPN off, use **Disconnect** or `d`.
 
 ## Settings and sign-in
 

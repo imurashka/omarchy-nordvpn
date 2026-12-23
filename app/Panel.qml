@@ -181,12 +181,11 @@ Panel {
     else saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
   }
 
-  // A click on the connection already up turns it off. While it connects the
+  // A press on a place always connects to it, as in NordVPN's app: on the
+  // current one too, which takes another server there. While it connects the
   // places are off, as NordVPN takes no second connect.
   function chooseRow(row) {
-    if (!row || !row.target || vpn.connecting) return
-    if (rowIsCurrent(row)) vpn.disconnect()
-    else vpn.connectTo(row.target)
+    if (row && row.target && !vpn.connecting) vpn.connectTo(row.target)
   }
 
   // The bar icon's right click and the IPC call: off when on, else back to

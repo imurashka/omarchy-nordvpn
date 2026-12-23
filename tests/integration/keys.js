@@ -321,9 +321,9 @@ var cases = [
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn connect de"), "calls " + t.calls())
   } },
-  { id: "KEY-71", state: "connected", title: "Enter on the connection disconnects", run: function(t) {
-    C.cursorTo(t, "Poland"); t.clearCalls(); t.key(K.enter)
-    t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
+  { id: "KEY-71", state: "connected", title: "Enter on the connection connects to it again", run: function(t) {
+    C.cursorTo(t, "Poland")
+    C.connectsAgain(t, "nordvpn connect pl", function() { t.key(K.enter) })
   } },
   { id: "KEY-72", state: "connected", title: "Ctrl+S on a favorite unstars it", run: function(t) {
     C.cursorTo(t, "United Kingdom"); t.key(Qt.Key_S, Qt.ControlModifier)
