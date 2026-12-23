@@ -76,7 +76,7 @@ Uptime: 44 minutes 57 seconds
 - `ECH: Enabled` shows with NordWhisper, after `Post-quantum VPN:`; `Transfer:` only once it is not zero (source).
 - `Group:` is Double VPN, Onion Over VPN, Dedicated IP or Obfuscated (the name for `connect`, with spaces), and it is the group that was **asked for** last, not the group of the server (source: `client/status.go`, `RequestedConnParams` in `daemon/rpc_connect.go`):
   - A connect to a server by its name (`connect uk-nl10`) has no `Group:` line, also when the server is a Double VPN, Onion Over VPN or dedicated IP server.
-  - A refused `connect` leaves the VPN up but changes the line: after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP`, and after a refused `connect Nowhere` a Double VPN connection says nothing.
+  - A refused `connect` leaves the VPN up but changes the line: after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP`, and after a refused `connect Nowhere` a Double VPN connection says nothing (source).
   - `Standard_VPN_Servers` and `Dedicated_Server` never have the line. A dedicated server is the only one with no `Hostname:` line.
 - The server's own name says two of the groups: "United Kingdom - Netherlands #10" (`uk-nl10`) is Double VPN, "Switzerland Onion #2" (`ch-onion2`) is Onion Over VPN. So it was for all 141 and 5 of them in Nord's public API on 2026-12-23. The 1543 dedicated IP servers there have ordinary names; only the API tells them apart (group 9).
 - It answers at once also while a connect runs.
@@ -131,7 +131,7 @@ The first line comes after 0.12-0.22 s, when the server is chosen. The whole com
 
 - With no place it asks NordVPN for the recommended server. That can be another country: once it was the United States from Europe.
 - The place where the VPN already is connects again, to another server of it.
-- `connect --group <group> <country> [<city>]` connects to a group in one place (source: `cli/cli.go`, `daemon/serverpicker/`). NordVPN's app sends the same for a country or a city under a specialty server, and its Reconnect sends the group, the country and the city of the last request again.
+- `connect --group <group> <country> [<city>]` connects to a group in one place: `connect --group Double_VPN Netherlands` went to "Switzerland - Netherlands #17", and with `Amsterdam` too it stayed there on another server. NordVPN's app sends the same for a country or a city under a specialty server, and its Reconnect sends the group, the country and the city of the last request again (source).
   - `Double_VPN` and `Onion_Over_VPN` have servers in few places (12 cities and 3 on 2026-12-23, API). Another place is refused as "not available". The place of a Double VPN server is where it ends.
   - `Obfuscated` with NordWhisper takes every place: it is the ordinary servers over that protocol.
   - `Dedicated_IP` and `Dedicated_Server` come from the account and ignore the place. With several dedicated IPs the daemon takes one at random.
@@ -205,7 +205,7 @@ Connection to Germany #1675 (de1675.nordvpn.com) canceled.
 - **A refused `connect` ends the pause.** Paused, `connect Nowhere` printed `The specified server does not exist.`, `status` said `Disconnected`, and the VPN does not come back by itself. Any `connect` drops the timer before it looks at the place (source).
 - `connect` with no place ends the pause too, and goes to the recommended server, not to the one that was paused (source).
 - At its end the VPN comes back by itself, to the same place on another server (Poland #1277 before the pause, #1280 after it). `status`, asked every second through 5 minutes, went from `Pause time left: 00:01` to one answer with `Status: Paused` alone, with no time line, and then to `Connected`. It never said `Connecting` or `Disconnected`.
-- **The daemon tries once** (source, `daemon/reconnection_scheduler.go`). During its try `status` says `Connecting`, up to 30 s; when it fails, `Disconnected`, as after a disconnect. No command says that it failed. NordVPN's app opens a window: "It didn't work this time", "We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support." The tray icon sends the same sentence as a notification, only while both `notify` and `tray` are on.
+- **The daemon tries once** (`daemon/reconnection_scheduler.go`). Seen with the ports of the servers blocked: after the one `Status: Paused` with no time line, `status` said `Connecting` for 31 s and then `Disconnected`, as after a disconnect, never `Disconnected` before `Connecting`. No command says that it failed, and with `notify` on and `tray` off no notification came. By the source, NordVPN's app opens a window: "It didn't work this time", "We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support." The tray icon sends the same sentence as a notification, only while both `notify` and `tray` are on.
 - `disconnect`, `logout` and `set defaults` end the pause at once, and so does a restart of the daemon, which forgets it: no try, no message (source).
 
 ## `set`
@@ -259,8 +259,8 @@ Two switches delete something of the user's when they go on. The daemon does not
 
 - `DNS:` is `disabled` afterwards. Off again, the servers do not come back.
 - The subnets that go are those whose address is in `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` or `169.254.0.0/16` (link-local); the others and the ports stay. NordVPN's app does not ask when only a link-local subnet goes (source).
-- The other way round, `set dns` turns Real-time protection off, and with LAN discovery on a private subnet is refused (source).
-- `set autoconnect off` forgets its place, and `on` replaces it; neither the command nor the app says so (source). No other switch deletes a value of the user's; a change from NordWhisper to another protocol puts ECH that is on back to NordVPN's default (source). `set defaults` deletes all of them.
+- The other way round, `set dns` turns Real-time protection off (`Turning off Real-time protection` before the usual line), and with LAN discovery on a private subnet is refused (source).
+- `set autoconnect off` forgets its place, and `on` replaces it; neither the command nor the app says so (the app: source). No other switch deletes a value of the user's; a change from NordWhisper to another protocol puts ECH that is on back to NordVPN's default (source). `set defaults` deletes all of them.
 
 ### `set defaults`
 

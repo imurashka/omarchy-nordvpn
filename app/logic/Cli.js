@@ -86,6 +86,8 @@ function parseStatus(text) {
     country: clean(kv["Country"] || "", MAX_NAME),
     city: clean(kv["City"] || "", MAX_NAME),
     group: clean(kv["Group"] || "", MAX_NAME),
+    // Of the tunnel that is up: a new setting waits for the next connect.
+    protocol: protocolValue(kv["Protocol"]),
     received: tm ? clean(tm[1], 30) : "",
     sent: tm ? clean(tm[2], 30) : "",
     uptime: kv["Uptime"] !== undefined ? parseUptime(kv["Uptime"]) : -1,

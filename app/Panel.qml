@@ -121,7 +121,9 @@ Panel {
   readonly property var toggleIds: Object.keys(Cli.OPTIONS)
   readonly property var settingIds: toggleIds.concat(["protocol", "defaults", "account", "plan"])
   readonly property var protocols: Labels.protocols(tr)
-  readonly property string protocolName: Labels.protocolName(vpn.vpnSettings.protocol)
+  // While connected the one the VPN runs on, which a protocol set elsewhere
+  // does not change before the next connect; else the setting.
+  readonly property string protocolName: Labels.protocolName(vpn.connected && vpn.status.protocol !== "" ? vpn.status.protocol : vpn.vpnSettings.protocol)
   readonly property var pauseOptions: Labels.pauseOptions(tr)
   readonly property var tabOptions: Labels.tabs(tr)
   readonly property var areas: Cursor.areas(vpn, searching)
