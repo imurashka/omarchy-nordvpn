@@ -1,13 +1,31 @@
 # What the NordVPN CLI does
 
-What NordVPN CLI 6.1.1 (`nordvpn-bin`) prints for the commands of sign-in, sign-out and analytics consent: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes, and the times a timeout depends on. Recorded on 2026-12-08 against the real client and Nord Account (MFA on), and read in the source at tag `6.1.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) (`cli/`, `daemon/`, `config/`). Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` open (see [the consent question](#the-consent-question)). The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
+What NordVPN CLI 6.2.1 (`nordvpn-bin`) prints and does for every command the panel runs: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes (rc), the times a time limit depends on, what happens when two commands meet, and what a user sees while the daemon does not answer. Recorded on 2026-12-23 against the real client and Nord Account, signed in with an access token. Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` open (see [the consent question](#the-consent-question)).
+
+How each fact was found:
+
+- **No mark**: seen on 6.2.1.
+- **(6.1.1)**: seen on 6.1.1 on 2026-12-08 or 2026-12-09, and not again on 6.2.1. The code behind these did not change between the two tags.
+- **(source)**: read in the source at tag `6.2.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux/tree/6.2.1) (`cli/`, `daemon/`, `networker/`, `config/`), not seen.
+
+The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
+
+## What 6.2 changed
+
+- The consent question has new words ([below](#the-consent-question)).
+- Post-quantum encryption is on in a new installation and after `set defaults`. An update from 6.1.1 keeps the user's value (source).
+- `connect Dedicated_Server` with post-quantum on has a text of its own.
+- On a terminal, the line about a new version names it: `NordVPN <version> is available.` and a link to the changes. Without a terminal nothing is printed (source), so the panel never sees it.
+
+Everything else on this page that was compared with 6.1.1 is the same.
 
 ## Rules for every command
 
 - Every message goes to **stdout**, errors too. stderr stays empty.
-- Exit code 0 on success, 1 on every error, `You're already logged in.` included.
+- Exit code 0 on success, 1 on every error, `You're already logged in.` included. **The exit code does not say what is true now**: these print a sentence and exit 0 although nothing happened: a second `connect` while one runs, a cancelled `connect`, `set killswitch` with the firewall off, `set firewall off` with Kill Switch on. And `set lan-discovery` with the value it already has exits 1. Read `status` and `settings` after a command.
 - Without a terminal: no colour, no spinner. With one: a spinner (`\r-\r  \r`), green or red text, `\e[0m` at the end.
-- A problem with the daemon comes before every other check, in about 0.00 s, rc 1. Service stopped:
+- Most commands answer in 0.03-0.1 s. The daemon ends a connect after 30 s, and what [waits for that connect](#when-two-commands-meet) waits as long. A daemon that does not answer at all gives an error [after 20 s](#when-the-daemon-does-not-answer). There is no other time limit.
+- A problem with the daemon comes before every other check, in 0.01-0.05 s, rc 1. The service stopped:
 
   ```
   Couldn't find /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app.
@@ -25,9 +43,40 @@ What NordVPN CLI 6.1.1 (`nordvpn-bin`) prints for the commands of sign-in, sign-
   After doing so, reboot your device afterwards for this to take an effect.
   ```
 
-## `settings`: the consent line
+  What each command prints while the daemon stops, starts or hangs is in [When the daemon does not answer](#when-the-daemon-does-not-answer).
 
-`User Consent: enabled|disabled|undefined` is always line 5. The daemon keeps consent as undefined, granted or denied. In the fresh-install state (rc 0, 0.02-0.05 s):
+## `status`
+
+One line while disconnected (`Status: Disconnected`) or connecting (`Status: Connecting`: no place, no server). Paused has two, except in [its last moment](#pause):
+
+```
+Status: Paused
+Pause time left: 04:58
+```
+
+Connected:
+
+```
+Status: Connected
+Server: Poland #277
+Hostname: pl277.nordvpn.com
+IP: 187.15.162.116
+Country: Poland
+City: Warsaw
+Protocol: NordLynx
+Post-quantum VPN: Disabled
+Transfer: 15.61 MiB received, 16.41 MiB sent
+Uptime: 44 minutes 57 seconds
+```
+
+- `Protocol:` is `NordLynx`, `OpenVPN (UDP)`, `OpenVPN (TCP)` or `NordWhisper`, in `status`, `settings` and every sentence.
+- `Post-quantum VPN:` shows with every protocol. Both lines tell about the tunnel that is up, not about the settings: after a `set` they keep the old value until the next connect.
+- `Group:` shows for a special group, `ECH:` with NordWhisper, `Transfer:` only once it is not zero (source).
+- It answers at once also while a connect runs.
+
+## `settings`
+
+rc 0, 0.03-0.1 s. A fresh install, before any command:
 
 ```
 Protocol: NordLynx
@@ -43,15 +92,185 @@ Auto-connect: disabled
 Meshnet: disabled
 DNS: disabled
 LAN Discovery: disabled
-Post-quantum VPN: disabled
+Post-quantum VPN: enabled
 ARP Ignore: enabled
 ```
 
-6.1.1 has no `Analytics:`, `IPv6:` or `Virtual Location:` line. `Post-quantum VPN:` shows only with NordLynx, `ECH:` only with NordWhisper, `Allowlisted ports:` and `Allowlisted subnets:` only when not empty.
+- `User Consent: enabled|disabled|undefined` is always line 5. The daemon keeps consent as undefined, granted or denied.
+- `Post-quantum VPN:` shows only with NordLynx, `ECH:` only with NordWhisper, `Allowlisted ports:` and `Allowlisted subnets:` only when not empty (source).
+- The place of auto-connect is not printed: `Auto-connect country:`, `city:` and `group:` exist only in NordVPN's development builds (source).
+
+**The price of a poll**, 60 calls of each, one after another, connected: `settings` took 58 ms (the longest 89 ms), `status` 66 ms (76 ms). One call costs about 8-10 ms of processor time in the command and 6 ms in the daemon.
+
+## `connect`
+
+`nordvpn connect [<country>|<code>|<city>|<group>|<server>|<country> <city>]`. Success, rc 0:
+
+```
+Connecting to Germany #1689 (de1689.nordvpn.com)
+You are connected to Germany #1689 (de1689.nordvpn.com)!
+```
+
+The first line comes after 0.12-0.22 s, when the server is chosen. The whole command took 0.3-0.5 s with NordLynx (post-quantum on or off) and 1.5-1.6 s with OpenVPN.
+
+- With no place it asks NordVPN for the recommended server. That can be another country: once it was the United States from Europe.
+- The place where the VPN already is connects again, to another server of it.
+
+| `connect` ... | Output | rc |
+|---|---|---|
+| the servers do not answer, or the network drops the protocol | the `Connecting to` line, then after 30 s `We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support.` | 1, 30.1-30.2 s |
+| a second one while a connect runs | `Connecting to NordVPN is already in progress.` | **0** |
+| signed out | `You're not logged in.` | 1 |
+| an unknown place | `The specified server does not exist.` | 1 |
+| an unknown server, or a group the protocol does not have (Double VPN with NordWhisper) | `The specified server is not available at the moment or does not support your connection settings.` | 1 |
+| `--group` with an unknown group | `The specified group does not exist.` | 1 |
+| `P2P` | `P2P group is no longer available. All servers now support P2P.` | 1 |
+| `Dedicated_IP`, no subscription | `You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser: ` and a link on the next line | 1 |
+| `Dedicated_Server`, no subscription, NordLynx, post-quantum off | `Get a server that's exclusively yours. [...] To get a personal dedicated server, continue in the browser: ` and a link | 1 |
+| `Dedicated_Server`, post-quantum on | `Post-quantum encryption is not compatible with Dedicated Server.` | 1 |
+| `Dedicated_Server`, another protocol | `Connection to Dedicated Server requires NordLynx protocol.` | 1 |
+| too many in a short time | [below](#too-many-connects) | 1 |
+
+These refusals take 0.05-0.13 s and leave a VPN that is up as it is. The two links hold a pass for the user's Nord Account when the daemon has one (source): never log them.
+
+### Too many connects
+
+NordVPN's servers count the connects of an account. When there are too many, a connect prints its `Connecting to` line and then, after 0.3-1.7 s, rc 1:
+
+```
+Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer. If the issue persists, check our help guide for other possible causes: https://support.nordvpn.com/hc/en-us/articles/47181405478417-I-get-the-Session-Limit-Reached-error-on-NordVPN?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=ens_error-session_limit&nm=app&ns=nordvpn-linux-cli&nc=ens_error-session_limit.
+```
+
+NordVPN's [help page](https://support.nordvpn.com/hc/en-us/articles/47181405478417) says: at most three sessions within 10 minutes; stop, wait 10 minutes, try once. In the test seven connects within 25 seconds passed and the eighth was refused; ten minutes later connects worked again. Auto-connect meets the limit too and goes on trying by itself. With NordWhisper there is no such text: the connect fails after its 30 s.
+
+A program must not connect again by itself after an error, and must not turn one press into several connects.
+
+## Cancel a connect
+
+SIGINT to the running `nordvpn connect` cancels it, rc 0, 0.1-0.15 s after the signal:
+
+```
+Connecting to Germany #1675 (de1675.nordvpn.com)
+Connection to Germany #1675 (de1675.nordvpn.com) canceled.
+```
+
+**A switch has no way back.** The VPN that was up goes down as soon as the new connect starts. After a cancel, and after a connect that failed, `status` says `Disconnected`: the old VPN does not come back. While a switch finds no way through, the computer has no internet, up to 30 s; a cancel brings it back at once. From `Disconnected` the internet stays during such a connect.
+
+- **A SIGINT in the first 0.1 s can be lost.** At 10 ms it ended the command before it asked for anything (killed by the signal, nothing connected). At 40-60 ms the command took the signal, the daemon had no connect to cancel yet, and the connect went on as if nothing had come; a second SIGINT later cancelled it. At 100 ms the first one worked, once the server was chosen. So send it again while the command still runs.
+- SIGTERM and SIGKILL end the command only. The daemon goes on connecting: `status` says `Connecting`, a new `connect` says that one is already in progress.
+- Only the command that started the connect can cancel it. For a connect from another program there is `disconnect`, which waits for its end.
+
+## `disconnect`
+
+| State | Output | rc |
+|---|---|---|
+| connected | `You are disconnected from NordVPN.` | 0, 0.1-0.3 s |
+| connected, every fifth time since the daemon started | the same, and on the next line `How satisfied are you with your VPN connection? Rate from 1 (very dissatisfied) to 5 (very satisfied). Type 'nordvpn rate [1-5]'` | 0 |
+| paused | `Pause canceled. You are disconnected from the VPN.` | 0 |
+| disconnected, signed out too | `You are not connected to NordVPN.` | 0 |
+| a connect runs | [waits](#when-two-commands-meet) | 0 |
+
+## `pause`
+
+`pause 5m|15m|30m|1h|24h`. The VPN goes down and comes back by itself.
+
+| State | Output | rc |
+|---|---|---|
+| connected | `Connection paused for 5m.` | 0, 0.2 s |
+| disconnected, or paused already | `You are not connected to the VPN.` | 1 |
+| no duration or another one | `Provide a <duration> argument to specify how long you want to pause your connection.` and on the next line `Available durations are 5m, 15m, 30m, 1h, and 24h. For example: nordvpn pause 15m.` | 1 |
+
+- A pause cannot be made longer or shorter: a second `pause` is refused.
+- With Kill Switch on, the computer has **no internet** during the pause.
+- **A refused `connect` ends the pause.** Paused, `connect Nowhere` printed `The specified server does not exist.`, `status` said `Disconnected`, and the VPN does not come back by itself. Any `connect` drops the timer before it looks at the place (source).
+- `connect` with no place ends the pause too, and goes to the recommended server, not to the one that was paused (source).
+- At its end the VPN comes back by itself, to the same place on another server (Poland #1277 before the pause, #1280 after it). `status`, asked every second through 5 minutes, went from `Pause time left: 00:01` to one answer with `Status: Paused` alone, with no time line, and then to `Connected`. It never said `Connecting` or `Disconnected`.
+
+## `set`
+
+Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect on` (`You're not logged in.`, rc 1). On is `1 true enable enabled on`, off is `0 false disable disabled off`, in any case.
+
+| `set` ... | A new value, rc 0 | The value it has |
+|---|---|---|
+| `killswitch` | `Kill Switch has been successfully set to 'enabled'.` | `Kill Switch is already set to 'enabled'.` rc 0 |
+| `autoconnect on [<place>]` | `Auto-connect has been successfully set to 'enabled'.` | the same: it saves the place |
+| `autoconnect off` | `Auto-connect has been successfully set to 'disabled'.` | `Auto-connect is already set to 'disabled'.` rc 0 |
+| `lan-discovery` | `LAN Discovery has been successfully set to 'disabled'.` | `LAN discovery is already set to disabled.` **rc 1** |
+| `protection` | `Real-time protection has been successfully set to 'disabled'.` | ``Real-time protection is already set to `disabled`.`` rc 0 |
+| `post-quantum` | `Post-quantum VPN has been successfully set to 'enabled'.` | `Post-quantum VPN is already set to 'enabled'.` rc 0 |
+| `protocol` | `VPN Protocol has been successfully set to 'OpenVPN (UDP)'.` | `VPN Protocol is already set to 'NordLynx'.` rc 0 |
+| `notify` | `Notifications are set to 'disabled' successfully.` | `Notifications are already set to 'disabled'.` rc 0 |
+| `tray` | `Tray set to 'enabled' successfully.` | `Tray is already set to 'enabled'.` rc 0 |
+| `firewall` | `Firewall has been successfully set to 'disabled'.` | not seen |
+| `analytics` | [below](#set-analytics-onoff) | |
+
+- While connected, a new protocol or post-quantum value prints a second line, `You're connected to the VPN. Please reconnect to apply the setting.` The tunnel stays as it is. Paused or disconnected, there is no second line.
+- `set killswitch on` or `off` with `Firewall: disabled` prints `Firewall must be enabled to use 'Kill Switch'.`, changes nothing and exits **0**.
+- `set autoconnect on <an unknown place>`: `The specified server does not exist.` rc 1; the old value and place stay.
+- A value or a name it does not know: `The command you entered is not valid. Run 'nordvpn set <name> --help' to view available options.` rc 1.
+
+### The protocol and post-quantum encryption
+
+The daemon refuses both ways round and changes nothing; the same connected, paused and disconnected.
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| post-quantum on | `set protocol openvpn_udp` | `This setting is not compatible with post-quantum encryption. To use OpenVPN (UDP), turn off post-quantum encryption first.` | 1 |
+| post-quantum on | `set protocol openvpn_tcp` | the same with `OpenVPN (TCP)` | 1 |
+| post-quantum on | `set protocol nordwhisper` | the same with `NordWhisper` | 1 |
+| OpenVPN or NordWhisper | `set post-quantum on` | `Post-quantum encryption is not compatible with OpenVPN (UDP). Switch to NordLynx to use this encryption.`, with the name of the protocol | 1 |
+| OpenVPN or NordWhisper | `set post-quantum off` | `Post-quantum VPN is already set to 'disabled'.` | 0 |
+| post-quantum on | `set autoconnect on Dedicated_Server` | `Post-quantum encryption is not compatible with Dedicated Server.` | 1 |
+| auto-connect to a place the new protocol does not have (`Onion_Over_VPN`) | `set protocol nordwhisper` | `NordWhisper is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again.` | 1 |
+| Meshnet on (source) | `set post-quantum on` | `The post-quantum VPN and Meshnet can't run at the same time. Please turn off one feature to use the other.` | 1 |
+
+`groups` follows the protocol, not post-quantum: `Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server` with NordLynx and both OpenVPN; `Obfuscated Standard_VPN_Servers Dedicated_Server` with NordWhisper. So `Dedicated_Server` is listed where it cannot be used.
+
+### `set defaults`
+
+Success prints `Settings were successfully restored to defaults.` rc 0, 0.08 s with no VPN and 0.17 s connected. A connected VPN goes down, with no word about it. The settings are then those of [a fresh install](#settings), so post-quantum is **on**, with three things kept: Kill Switch, the sign-in and the analytics consent. The client's list of recent connections is cleared (source).
+
+`--off-killswitch` also turns Kill Switch off, `--logout` also signs out (source). A setting the network could not apply prints `Some default settings could not be applied. ...` with rc 1 (source).
+
+## When two commands meet
+
+A connect holds the daemon's network code until it ends: it succeeds, fails after 30 s, or is cancelled. What the others do meanwhile was measured with a connect that could not get through (the VPN servers' ports blocked), so it ran its 30 s:
+
+| Sent while a connect runs | What happens |
+|---|---|
+| `status`, `settings`, `groups`, `account` | answer at once |
+| another `connect` | refused at once: `Connecting to NordVPN is already in progress.`, rc 0. It is not queued |
+| `set notify`, `tray`, `analytics`, `autoconnect` | done at once |
+| `set protocol`, `set post-quantum` | saved at once: `settings` shows the new value. The command itself comes back only when the connect ends. The running connect keeps the old value |
+| `set killswitch`, `lan-discovery`, `protection` | wait. The value is saved, and `settings` shows it, only when the connect ends |
+| `pause` | waits. After a connect that failed or was cancelled: `You are not connected to the VPN.`, rc 1. After one that got through it pauses the new VPN: `Connection paused for 5m.`, rc 0 |
+| `disconnect` | waits. After a connect that failed or was cancelled: `You are not connected to NordVPN.`, rc 0. After one that got through it takes the new VPN down: `You are disconnected from NordVPN.` |
+| `disconnect` in the first 0.1 s of a connect | comes back at once with `You are not connected to NordVPN.`, and the connect goes on |
+| `logout` | waits, then signs out as always. `account` shows the user as signed in until then |
+
+- Everything that waits is let go at the same moment, in no fixed order. A cancel (SIGINT) frees it too: a `disconnect` that waited came back 0.13 s after the signal.
+- **A command that waits is not taken back when it is stopped** (SIGTERM). `set lan-discovery off`, stopped after 1 s, was carried out when the connect ended. So after a time limit the change can still come: read `settings` and `status` again.
+- With Kill Switch waiting behind a connect that then fails, the computer has no internet from that moment.
+
+## When the daemon does not answer
+
+| The daemon | What a command prints | rc, time |
+|---|---|---|
+| stopped | `Couldn't find /run/nordvpn/nordvpnd.sock. ...` and `The NordVPN background service isn't running. ...`, every command the same | 1, 0.01 s |
+| in the moment it stops (`systemctl stop` or `restart`, or a crash) | the text of a user without access, `Permission denied. Please grant necessary permissions ...`, although the user has access | 1, 0.01-0.7 s |
+| dies while the command waits for it | `Error reading from server: EOF.`, after the lines that came before | 1 |
+| starts | nothing; the answer comes after 0.2-0.5 s. While a restart waits for a connect to end, commands hang too: 5 s in the test | 0 |
+| frozen (SIGSTOP) | nothing for 20 s, then `We couldn't reach System Daemon.` | 1, **20.03 s** |
+
+- **A restart** (`systemctl restart`) took 0.3-0.8 s, and 5 s with a connect running. `status` goes from `Permission denied` for up to 0.7 s to `Disconnected`. After a **crash** (SIGKILL) systemd waits 5 s, so the socket is missing for about 5.2 s.
+- The daemon forgets the connection: after any restart `status` says `Disconnected`, also when the VPN was up. With auto-connect on, it connects again by itself (`Connected` 0.6-0.8 s after the first answer); with it off, the user stays without a VPN.
+- Auto-connect that fails tries again and again by itself, first after 5-10 s, then every 10-60 s, later up to every 10 minutes (source; the waits seen were 8, 41 and 47 s). `status` says `Connecting` during each try. Turning auto-connect off stops it.
+- Kill Switch stays on through `restart` and a new start. `systemctl stop` turns its rules off until the daemon is back (source).
+- **Frozen**, the VPN goes on: the internet worked, and `status` said the same place after the freeze. Every command asks the daemon for a sign of life first, so a command that is given up during the freeze is never carried out: a `connect`, a `disconnect` and a `set` stopped after 8 s changed nothing. A command that had already started before the freeze (a `connect`) waits longer than 20 s; a SIGINT sent to it in the freeze works once the daemon is back.
 
 ## `set analytics on|off`
 
-The values are case-insensitive: on is `1 true enable enabled on`, off is `0 false disable disabled off`. `yes` and `no` are not values. No terminal needed, no question, signed in or out, 0.02-0.12 s.
+The values are case-insensitive: on is `1 true enable enabled on`, off is `0 false disable disabled off`. `yes` and `no` are not values. No terminal needed, no question, signed in or out, 0.04-0.06 s.
 
 | Before | Output | rc |
 |---|---|---|
@@ -61,46 +280,49 @@ The values are case-insensitive: on is `1 true enable enabled on`, off is `0 fal
 | any, a value not in the lists | `The command you entered is not valid. Run 'nordvpn set analytics --help' to view available options.` | 1 |
 | any, two values | `The command you entered has an incorrect number of arguments. Run 'nordvpn set analytics --help' to view available options.` | 1 |
 
-`set analytics` with no value always asks the consent question below. `logout` and `set defaults` keep consent. Only a new `/var/lib/nordvpn/data/settings.dat` (a fresh install) makes it undefined again. From the source only: when the analytics library fails to start, `set analytics` prints nothing and exits 0.
+`set analytics` with no value always asks the consent question below. `logout` and `set defaults` keep consent. Only a new `/var/lib/nordvpn/data/settings.dat` (a fresh install) makes it undefined again. When the analytics library fails to start, `set analytics` prints nothing and exits 0 (source).
 
 ## The consent question
 
 While consent is undefined, every `login` form (`login`, `login --callback`, `login --token`) and `register` asks it **first**, before any argument is read and before "already logged in". `account`, `status`, `connect`, `logout`, `settings` and `set` work as usual. The text ends with an empty line:
 
 ```
-We value your privacy.
+Before you log in, choose whether to help improve NordVPN.
 
-That's why we want to be transparent about what data you agree to give us. We only collect the bare minimum of information required to offer a smooth and stable VPN experience.
+NordVPN can collect limited app performance data, such as app stability and feature usage information. This helps us find issues faster and improve the Linux app.
 
-By pressing "y" (yes), you allow us to collect and use limited app performance data. This helps us keep our features relevant to your needs and fix issues faster, as explained in our Privacy Policy.
-https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=settings_account-privacy_policy&nm=app&ns=nordvpn-linux-cli&nc=settings-privacy_policy
+This does not include your browsing activity. Your VPN traffic remains private regardless of your choice.
 
-Press "n" (no) to send only the essential data our app needs to work.
+Privacy Policy: https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=settings_account-privacy_policy&nm=app&ns=nordvpn-linux-cli&nc=settings-privacy_policy
 
-Your browsing activities remain private, regardless of your choice.
+Allow limited app performance data collection?
+  y - Yes, share limited app performance data
+  n - No, send only the essential data, required for the app to work
 
 ```
 
-Then the prompt, with no newline and no space after it: `Do you allow us to collect and use limited app performance data? (y/n)`.
+Then the prompt, with no newline and no space after it: `Your choice: [y/n]`. `set analytics` with no value asks the same, with the first line `Choose whether to help improve NordVPN.`
+
+6.1.1 asked in other words: the text began with `We value your privacy.` and ended with `Your browsing activities remain private, regardless of your choice.`, and the prompt was `Do you allow us to collect and use limited app performance data? (y/n)`.
 
 - Each try reads stdin once and looks at the first character only: `y`/`Y` is yes, `n`/`N` is no (`yes`, `no`, `nope` pass). On a pipe, the rest of that read is thrown away.
-- An answer prints the `set analytics` line right after the prompt, as the answer is not echoed: `...(y/n)Analytics has been successfully set to 'disabled'.` Then the command goes on as if consent had been set before; consent stays set even when the sign-in then fails.
-- Anything else prints `Invalid response. Please answer with yes/no.` and the prompt again. **EOF counts as anything else, and the loop never ends**: with stdin `/dev/null` or a closed pipe, the line `Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no.` repeats about 1.25 million times a second, 431-443 MB in 3 s. A program that runs `login` without a terminal must read `User Consent` first and never hand `login` a closed stdin.
-- **An open stdin that never gets data makes it wait**, with no loop, checked live on 2026-12-08 (consent set to undefined in `settings.dat`, then the old file put back, which undid the light logout: the token sign-in came back). Each `login` form and `register`, stdin a pipe kept open and never written: the text and the prompt, 805 bytes, then nothing for 5 s until killed (rc 124 from `timeout`); with stdin `/dev/null`, 144.7 MB in 1 s; with the pipe closed after 3 s, 145.6 MB in the next second. A Quickshell `Process { stdinEnabled: true }` with a `SplitParser` got 6 lines (734 bytes) in 4 s and no more; stopped (`running = false`) at the first line, it exited 15 in 18-20 ms having read 806 bytes, with stdin open or closed (5 runs each). The panel runs `login` and `login --token` this way and stops at the first line.
-- Piping `y` or `n` in answers it in 0.02 s, without a terminal.
+- An answer prints the `set analytics` line right after the prompt, as the answer is not echoed: `Your choice: [y/n]Analytics has been successfully set to 'disabled'.` Then the command goes on as if consent had been set before; consent stays set even when the sign-in then fails.
+- Anything else prints `Invalid response. Please answer with yes/no.` and the prompt again. **EOF counts as anything else, and the loop never ends**: with stdin `/dev/null` or a closed pipe, the line `Your choice: [y/n]Invalid response. Please answer with yes/no.` repeats without end, as fast as the reader takes it (17 MB in 1 s for a slow one; 6.1.1 reached 140 MB in 1 s). A program that runs `login` without a terminal must read `User Consent` first and never hand `login` a closed stdin.
+- **An open stdin that never gets data makes it wait**, with no loop: each `login` form, `register` and `set analytics`, stdin a pipe kept open and never written, printed the text and the prompt and then nothing until it was stopped after 3 s. The panel runs `login` and `login --token` this way and stops at the first line. A Quickshell `Process { stdinEnabled: true }` with a `SplitParser` stops it in 18-20 ms (6.1.1).
+- Piping `y` or `n` in answers it at once, without a terminal.
 
-**Region.** At start, with consent undefined, the daemon asks the Nord API for the country. In the US, Canada, Japan and Australia it grants consent at once, and no question is ever asked. Everywhere else (and on an API error, or with Kill Switch on) consent stays undefined. A user who was signed in then gets a **light logout**: the daemon signs them out with no message (`account` says `You're not logged in.`), keeps the other settings, and setting consent afterwards does not sign them back in. This is how a NordVPN update can leave a user signed out and asked for consent.
+**Region.** At start, with consent undefined, the daemon asks the Nord API for the country. In the US, Canada, Japan and Australia it grants consent at once, and no question is ever asked (source). Everywhere else (and on an API error, or with Kill Switch on) consent stays undefined. A user who was signed in then gets a **light logout**: the daemon signs them out with no message (`account` says `You're not logged in.`), keeps the other settings, and setting consent afterwards does not sign them back in. This is how a NordVPN update can leave a user signed out and asked for consent.
 
 ## `login` (browser) and `register`
 
 | State | Output | rc | Time |
 |---|---|---|---|
-| signed out | `Continue in the browser: https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=<uuid v4>` | 0 | 0.16-0.21 s |
-| signed in | `You're already logged in.` | 1 | 0.03 s |
+| signed out, Kill Switch on or off | `Continue in the browser: https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=<uuid v4>` | 0 | 0.22-0.26 s |
+| signed in | `You're already logged in.` | 1 | 0.08 s |
 
 - Every call makes a new `attempt`. The CLI opens no browser and does not wait: it exits at once. Extra arguments are ignored.
-- `register` is the same with the sign-up type: the same line, and its Continue link carries `action=signup`.
-- In the browser, the URL leads to Nord Account's sign-in, then to the success page `https://nordaccount.com/product/nordvpn/login/success?exchange_token=<base64>&redirect_upon_open=1&return=1`. Its **Continue** link is `nordvpn://login?action=login&exchange_token=<base64, = as %3D>&status=done`.
+- `register` is the same with the sign-up type: the same line, and its Continue link carries `action=signup` (6.1.1).
+- In the browser (6.1.1), the URL leads to Nord Account's sign-in, then to the success page `https://nordaccount.com/product/nordvpn/login/success?exchange_token=<base64>&redirect_upon_open=1&return=1`. Its **Continue** link is `nordvpn://login?action=login&exchange_token=<base64, = as %3D>&status=done`.
 
 ## `login --callback <link>`
 
@@ -110,7 +332,7 @@ Then the prompt, with no newline and no space after it: `Do you allow us to coll
 | a scheme other than `nordvpn` | `Expected a url with nordvpn scheme.` | 1 |
 | a `nordvpn://` link without `exchange_token` | `The exchange token is missing. Please try logging in again. If the issue persists, contact our customer support.` | 1 |
 | an unknown or used exchange token | `[Code 905159] Invalid exchange token: Bad Request.` | 1 |
-| a real Continue link | the Welcome text below; signed in | 0, 3.5 s |
+| a real Continue link (6.1.1) | the Welcome text below; signed in | 0, 3.5 s |
 | signed in, any link | `You're already logged in.` | 1 |
 
 Only the scheme is checked: host and `action` are ignored. No terminal needed. With both `--callback` and `--token`, `--callback` wins.
@@ -121,11 +343,11 @@ Only the scheme is checked: host and `action` are ignored. No terminal needed. W
 |---|---|---|
 | no argument or `""` | `We couldn't prompt for a login token, because the command is not running in a terminal. For non-interactive mode, provide the token as an argument using the 'nordvpn login --token <TOKEN>' command.` | 1 |
 | only spaces | `Token parameter value is missing.` | 1 |
-| wrong, revoked or too long | `We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support.` | 1, 0.16 s |
-| valid (64 hex characters); spaces around it are trimmed | the Welcome text; signed in | 0, 2.3 s |
+| wrong, revoked or too long | `We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support.` | 1, 0.25 s |
+| valid (64 hex characters); spaces around it are trimmed | the Welcome text; signed in | 0, 0.65-0.8 s (2.3 s on 6.1.1) |
 | signed in | `You're already logged in.` | 1 |
 
-A token passes MFA. From a pipe, stdin is refused: the token goes only as an argument. A second argument is ignored. Texts in the source, not seen: `Username or password is not correct. Please try again.` (HTTP 400), `We couldn't log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command.` (401). Offline, any `login`: `You’re offline.` and `We can’t run this action without an internet connection. Please check it and try again.`, with typographic apostrophes. Tokens are made on the Nord Account page `https://my.nordaccount.com/dashboard/nordvpn/access-tokens`, for 30 days or without an end; a new token does not replace older ones.
+The same with Kill Switch on, which stays on. A token passes MFA. From a pipe, stdin is refused: the token goes only as an argument. A second argument is ignored. Not seen (source): `Username or password is not correct. Please try again.` (HTTP 400), `We couldn't log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command.` (401). Offline, any `login`: `You’re offline.` and `We can’t run this action without an internet connection. Please check it and try again.`, with typographic apostrophes. Tokens are made on the Nord Account page `https://my.nordaccount.com/dashboard/nordvpn/access-tokens`, for 30 days or without an end; a new token does not replace older ones.
 
 The Welcome text of both `--callback` and `--token`:
 
@@ -138,13 +360,14 @@ To limit access exclusively to the root user, remove all users from the 'nordvpn
 
 ## `logout`
 
-No question, no terminal. A connected VPN is disconnected. Consent stays.
+No question, no terminal. A connected VPN is disconnected. The settings stay: consent, Kill Switch, auto-connect and all others, also through the next `login`.
 
 | State | Output | rc |
 |---|---|---|
-| signed in through the browser | `You're logged out.` | 0, 0.7 s |
-| signed in with a token | the three lines below | 0, 0.3-0.5 s |
-| a token, `--revoke-token` | `You are logged out. Access token revoked.` | 0 |
+| signed in through the browser (6.1.1) | `You're logged out.` | 0, 0.7 s |
+| signed in with a token, Kill Switch on or off | the three lines below | 0, 0.4 s |
+| a token, `--revoke-token` (6.1.1) | `You are logged out. Access token revoked.` | 0 |
+| a connect runs | the same, but only [when the connect ends](#when-two-commands-meet) | 0 |
 | signed out | `You're not logged in.` | 1 |
 
 ```
@@ -155,13 +378,9 @@ Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
 
 `login --help` says tokens are revoked at logout; only `--revoke-token` revokes.
 
-## `set defaults`
-
-From the source (`daemon/rpc_set_defaults.go`, `config/config.go` at tag 6.1.1), and run live once from the panel on 2026-12-09: the VPN went down, notifications and the tray icon went on, auto-connect and LAN discovery off, and Kill Switch, the sign-in, the consent and NordLynx stayed. The texts below are from the source; the panel does not show them on success. It disconnects the VPN, then writes a new config: NordLynx, auto-connect, LAN discovery, Threat Protection, post-quantum and Meshnet off, notifications and the tray icon on, the client's list of recent connections cleared. Kill Switch, the sign-in and the analytics consent stay. `--off-killswitch` also turns Kill Switch off, `--logout` also signs out. Success prints `Settings were successfully restored to defaults.` with rc 0; a setting the network could not apply prints `Some default settings could not be applied. ...` with rc 1.
-
 ## `account`
 
-Signed out: `You're not logged in.` rc 1, 0.02 s. Signed in, rc 0, 1.1-1.4 s:
+Signed out: `You're not logged in.` rc 1, 0.07 s. Signed in, rc 0, 0.6-0.9 s (1.1-1.4 s on 6.1.1); asked again soon after, the daemon answers from memory in 0.08 s, with no internet too:
 
 ```
 Account information
@@ -177,26 +396,40 @@ Auto-renewal terms - https://my.nordaccount.com/legal/terms-of-service/subscript
 Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli
 ```
 
-## Kill Switch while signed out
+## Kill Switch
 
-Read in the source ([NordSecurity/nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) at `126afab`, 2026-11-26), not seen live:
-
-- Kill Switch is a firewall rule set, on whenever `Kill Switch: enabled`, signed in or not (`networker/networker.go`, `setKillSwitch`). With no tunnel up, it drops all traffic except loopback, the allowlist and LAN discovery. Signed out, the VPN cannot come up, so the computer has no internet, and the browser cannot load Nord's sign-in page.
-- The daemon's own traffic passes: its HTTP client marks every socket with the firewall mark (`Firewall Mark: 0xe1f1` in `settings`; `cmd/daemon/transports.go`, `network/fwmark.go`), and the rules accept that mark (`daemon/firewall/nft/nft.go`). So `login --token` (the daemon checks the token with Nord's API, `daemon/rpc_login.go`) and the `nordvpn://` link should still work with Kill Switch on; only the browser is blocked. Seen live on 2026-12-09: `login --token` signs in with Kill Switch on, and Kill Switch stays on.
-- `logout` leaves Kill Switch as it is: it drops the VPN and Meshnet only (`daemon/access/access_logout.go`).
-- `set killswitch` needs `Firewall: enabled`; otherwise the daemon refuses it (`daemon/rpc_set_killswitch.go`).
-- Nord's own Linux app (`gui/lib/widgets/login_form.dart`) turns off Log in and Create account while Kill Switch is on and shows a "Turn off Kill Switch" checkbox: "Kill Switch is blocking the login. Turn it off for now to continue." It does not turn Kill Switch on again after the sign-in.
+- Kill Switch is a firewall rule set, on whenever `Kill Switch: enabled`, signed in or not. With no tunnel up, it drops all traffic except loopback, the allowlist and LAN discovery (source). Seen with no VPN: the internet is gone at once, and back within 2 s after `set killswitch off`.
+- `disconnect`, `pause`, `logout`, `set defaults` and a restart of the daemon leave it on, so each of them can leave the computer with no internet.
+- **Signed out**, the VPN cannot come up, so there is no internet, and the browser cannot load Nord's sign-in page. The daemon's own traffic passes: it marks its sockets with the firewall mark (`Firewall Mark: 0xe1f1`) and the rules accept that mark (source). So `login`, `login --token` and `logout` work with Kill Switch on, as fast as without it, and Kill Switch stays on through all three.
+- Nord's own Linux app (`gui/lib/widgets/login_form.dart`) turns off Log in and Create account while Kill Switch is on and shows a "Turn off Kill Switch" checkbox: "Kill Switch is blocking the login. Turn it off for now to continue." It does not turn Kill Switch on again after the sign-in (source).
+- `set killswitch` needs `Firewall: enabled` ([`set`](#set)). The other way round, `set firewall off` with Kill Switch on prints `Firewall is currently used by Kill Switch. Disable it first.`, changes nothing and exits 0.
 
 ## The `nordvpn://` link from the browser
+
+All of this on 6.1.1.
 
 `/usr/share/applications/nordvpn.desktop` handles `x-scheme-handler/nordvpn` with `Exec=nordvpn click %u` and `Terminal=true`. The browser opens the Continue link through the desktop portal, which honours `Terminal=true`: a small terminal runs `nordvpn click <link>`. For `nordvpn://login` that does what `login --callback` does, then prints `Press 'Enter' to close this window.` and waits: up to 10 s on success (read in the source, not seen live), with no limit on an error (seen live: still open after 13 s). A refused link prints `[Code 905159] Invalid exchange token: Bad Request.` there (seen live). `xdg-open` ignores `Terminal=true`. `nordvpn://consent` runs `login` with the consent question.
 
 ## The fake's deviations
 
+**Still the client of 6.1.1**, until [#173](https://github.com/imurashka/omarchy-nordvpn/issues/173) brings the fake to this page:
+
+- It asks the consent question of 6.1.1.
+- Post-quantum encryption is off at the start and after `set defaults`.
+- `Protocol:` is `OpenVPN UDP` and `OpenVPN TCP`, without the brackets.
+- `status` leaves out `Post-quantum VPN:` with another protocol than NordLynx.
+- The sentences of `set protocol`, `notify`, `tray`, `protection` and `lan-discovery`, of a wrong value and of a wrong `pause`, are not the real ones, and `set post-quantum off` with another protocol is an error.
+- `connect Dedicated_Server` with post-quantum on or another protocol says that the server is not available; the real client has a text for each.
+- `set killswitch`, `lan-discovery`, `protection` and `logout` do not wait for a connect, a refused `connect` leaves a pause as it is, and `set autoconnect on` works signed out.
+- `CONNECT_FAIL` prints the reason alone, as for a place that is refused. A connect that fails later prints its `Connecting to` line first.
+- There is no limit on connects, no text for a daemon that stops or hangs (`STATUS_HANG` waits 30 s and then answers), and no fifth `disconnect` that asks for a rating.
+
+**On purpose:**
+
 - The problem texts are short paraphrases (`We couldn't reach System Daemon.`, `Permission denied. Please grant necessary permissions to access NordVPN.`), so `tools/` holds no command that asks for root; the panel's parser matches both forms.
 - The consent loop stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - An exchange token comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`.
-- Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 2.3 s), and so is `account` (1.1-1.4 s signed in) unless `ACCOUNT_SECONDS` is set. The account is created on `Jan 3, 2020`.
+- Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 0.7 s), and so is `account` unless `ACCOUNT_SECONDS` is set. The account is created on `Jan 3, 2020`.
 - `set defaults` takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
 - No regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), no `click`, no `register` (the panel does not run it), no `--revoke-token` (plain logout), no `set analytics` without a value, no argument-count error, no `--callback`/`--token` precedence, no offline or server texts. Kill Switch is only a setting: it blocks nothing.
 
@@ -206,3 +439,6 @@ Read in the source ([NordSecurity/nordvpn-linux](https://github.com/NordSecurity
 - Whether the portal's terminal really closes by itself 10 s after a successful sign-in, as the source says.
 - The real text for MFA turned off and for an account with no subscription.
 - The region auto-grant live, and Kill Switch on at daemon start with consent undefined.
+- Dedicated IP and Dedicated Server on an account that has them, and Meshnet.
+- NordWhisper: its only connect came when the servers refused more connects.
+- What makes the servers' limit on connects start and end.
