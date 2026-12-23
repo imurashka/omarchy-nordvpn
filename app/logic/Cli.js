@@ -106,6 +106,11 @@ function statusProblem(text) {
   return ""
 }
 
+// A line under "Allowlisted subnets:" that LAN discovery deletes. The daemon
+// looks at the address only: a private or a link-local one, IPv4 as all of
+// them (nordvpn-linux 6.2.1, daemon/rpc_set_lan_discovery.go).
+var PRIVATE_SUBNET = /^[ \t]+(10|172\.(1[6-9]|2\d|3[01])|192\.168|169\.254)\.[\d.]+\/\d+/m
+
 function parseSettings(text) {
   var kv = parseKeyValues(text)
   return {
@@ -123,7 +128,10 @@ function parseSettings(text) {
     tray: isEnabled(kv["Tray"]),
     analytics: isEnabled(kv["User Consent"]),
     // "enabled", "disabled", "undefined" (not asked yet), or "" from a client without the line.
-    consent: kv["User Consent"] || ""
+    consent: kv["User Consent"] || "",
+    // DNS servers of the user's own: "1.1.1.1, 8.8.8.8", else "disabled".
+    ownDns: /\d/.test(kv["DNS"] || ""),
+    privateSubnets: PRIVATE_SUBNET.test(stripAnsi(text))
   }
 }
 
@@ -218,6 +226,13 @@ var PAUSES = ["5m", "15m", "30m", "1h"]
 function optionOn(settings, name) {
   var field = OPTIONS.hasOwnProperty(name) ? OPTIONS[name] : ""
   return field !== "" && !!settings && settings[field] === true
+}
+
+// Does NordVPN delete something of the user's when this switch goes on? Its
+// daemon does it without a question; its app asks first, and so does the panel.
+function deletesOwn(settings, name) {
+  if (optionOn(settings, name)) return false
+  return (name === "protection" && settings.ownDns) || (name === "lan-discovery" && settings.privateSubnets)
 }
 
 // The arguments after `nordvpn` for a change the panel or its IPC asks for,

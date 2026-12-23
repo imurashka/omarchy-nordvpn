@@ -61,9 +61,9 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Threat Protection | `nordvpn set protection` | Yes | Settings tab |
+| Threat Protection | `nordvpn set protection` | Yes | Settings tab; asks before NordVPN removes your own DNS servers |
 | Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet; signed out, the sign-in can turn it off and on again |
-| Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings tab |
+| Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings tab; asks before NordVPN removes private subnets from the allowlist |
 | Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings tab; NordLynx only |
 | Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
 | Firewall | `nordvpn set firewall` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |

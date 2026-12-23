@@ -58,12 +58,14 @@ Panel {
   property string view: "locations"
   property string area: "content"
   property bool cursorActive: false
-  // Sign out, Restore defaults and, with the VPN up or paused, another
-  // protocol (its value) wait for a yes in the dialog.
+  // Sign out, Restore defaults, with the VPN up or paused another protocol
+  // (its value), and a switch that deletes something of the user's (its name,
+  // Cli.deletesOwn) wait for a yes in the dialog.
   property bool confirmingSignOut: false
   property bool confirmingDefaults: false
   property string confirmingProtocol: ""
-  readonly property bool confirming: confirmingSignOut || confirmingDefaults || confirmingProtocol !== ""
+  property string confirmingSetting: ""
+  readonly property bool confirming: confirmingSignOut || confirmingDefaults || confirmingProtocol !== "" || confirmingSetting !== ""
   // Pause has turned the buttons under the map into the pause lengths.
   property bool pauseOpen: false
   property int mainIndex: 0
@@ -236,7 +238,7 @@ Panel {
 
   function endQuestion() {
     confirmingSignOut = confirmingDefaults = false
-    confirmingProtocol = ""
+    confirmingProtocol = confirmingSetting = ""
   }
 
   function activateSetting(id) {
@@ -251,6 +253,7 @@ Panel {
       saveSettings({ autoConnectTarget: on ? Catalog.targetKey(root.lastTarget) : "" })
       vpn.setAutoConnect(on, root.lastTarget)
     }
+    else if (Cli.deletesOwn(vpn.vpnSettings, id)) confirmingSetting = id
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
 
@@ -705,9 +708,11 @@ Panel {
         // Kill Switch stays on after a sign-out and after the defaults, and
         // both drop the VPN: the computer is offline until the next connect,
         // or after a sign-out the next sign-in.
-        message: root.strings.t(root.confirmingProtocol !== "" ? "protocol.confirm"
+        message: root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirm"
+          : root.confirmingProtocol !== "" ? "protocol.confirm"
           : (root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
-        confirmText: root.strings.t(root.confirmingProtocol !== "" ? "protocol.reconnect"
+        confirmText: root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirmYes"
+          : root.confirmingProtocol !== "" ? "protocol.reconnect"
           : root.confirmingDefaults ? "defaults.restore" : "account.signOut")
         foreground: root.foreground
         fontFamily: root.fontFamily
@@ -724,7 +729,8 @@ Panel {
         }
         onCanceled: root.endQuestion()
         onConfirmed: {
-          if (root.confirmingProtocol !== "") vpn.setProtocol(root.confirmingProtocol, root.resumeTarget)
+          if (root.confirmingSetting !== "") vpn.setOption(root.confirmingSetting, true)
+          else if (root.confirmingProtocol !== "") vpn.setProtocol(root.confirmingProtocol, root.resumeTarget)
           else if (root.confirmingDefaults) vpn.restoreDefaults()
           else vpn.logout()
           root.endQuestion()

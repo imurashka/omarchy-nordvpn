@@ -55,6 +55,11 @@
 #                    FROZEN_SECONDS (default 20) and then fails; one given up
 #                    before changes nothing. Empty again: all goes on
 #   FIREWALL         disabled: `set killswitch` changes nothing and exits 0
+#   DNS              the user's own DNS servers, as `settings` prints them:
+#                    "1.1.1.1, 8.8.8.8" (default none). `set protection on`
+#                    deletes them
+#   SUBNETS          the subnets on the allowlist, space separated (default
+#                    none). `set lan-discovery on` deletes the private ones
 #   GROUPS_FAIL      1: `groups` exits 1
 #   COUNTRIES_FAIL   1: `countries` exits 1
 #   SET_FAIL         the error every `set` prints, exit 1
@@ -89,7 +94,7 @@ state_file=$dir/state
 VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
   TUNNEL_PROTOCOL TUNNEL_PQ STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
-  PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
+  PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
   CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
   GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS"
@@ -402,6 +407,18 @@ set_switch() {
   printf "$done\n" "$want"
 }
 
+# LAN discovery deletes the private and the link-local subnets from the
+# allowlist: the daemon looks at the address only, not at the size.
+drop_private_subnets() {
+  local subnet kept=""
+  for subnet in $SUBNETS; do
+    [[ $subnet =~ ^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|169\.254\.) ]] || kept+="${kept:+ }$subnet"
+  done
+  [[ $kept == "$SUBNETS" ]] && return
+  SUBNETS=$kept
+  echo "Turning on local network discovery will remove your private subnets from the allowlist."
+}
+
 # After a new protocol or post-quantum value is saved: the answer comes only
 # when no connect runs any more.
 applied() {
@@ -446,8 +463,11 @@ do_set() {
     firewall)
       if [[ $want == disabled && $KILLSWITCH == enabled ]]; then echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; fi
       set_switch FIREWALL "Firewall has been successfully set to '%s'." "Firewall is already set to '%s'." ;;
-    lan-discovery) set_switch LAN "LAN Discovery has been successfully set to '%s'." "LAN discovery is already set to %s." ;;
+    lan-discovery)
+      [[ $want == enabled && $LAN != enabled ]] && drop_private_subnets
+      set_switch LAN "LAN Discovery has been successfully set to '%s'." "LAN discovery is already set to %s." ;;
     protection|threatprotectionlite|tplite)
+      if [[ $want == enabled && $PROTECTION != enabled && -n $DNS ]]; then DNS=""; echo "Disabling DNS."; fi
       set_switch PROTECTION "Real-time protection has been successfully set to '%s'." "Real-time protection is already set to \`%s\`." ;;
     notify) set_switch NOTIFY "Notifications are set to '%s' successfully." "Notifications are already set to '%s'." ;;
     tray) set_switch TRAY "Tray set to '%s' successfully." "Tray is already set to '%s'." ;;
@@ -491,7 +511,7 @@ do_set() {
       # (docs/nordvpn-cli.md).
       STATUS=disconnected PAUSE_END=0
       forget
-      PROTOCOL=nordlynx FIREWALL=enabled AUTOCONNECT=disabled AUTOCONNECT_PLACE="" LAN=disabled PROTECTION=disabled PQ=enabled NOTIFY=enabled TRAY=enabled
+      PROTOCOL=nordlynx FIREWALL=enabled AUTOCONNECT=disabled AUTOCONNECT_PLACE="" LAN=disabled SUBNETS="" PROTECTION=disabled DNS="" PQ=enabled NOTIFY=enabled TRAY=enabled
       save
       echo "Settings were successfully restored to defaults." ;;
   esac
@@ -732,10 +752,12 @@ case "$1" in
     echo "Tray: $TRAY"
     echo "Auto-connect: $AUTOCONNECT"
     echo "Meshnet: disabled"
-    echo "DNS: disabled"
+    echo "DNS: ${DNS:-disabled}"
     echo "LAN Discovery: $LAN"
     [[ $PROTOCOL == nordlynx ]] && echo "Post-quantum VPN: $PQ"
-    echo "ARP Ignore: enabled" ;;
+    echo "ARP Ignore: enabled"
+    # shellcheck disable=SC2086
+    [[ -n $SUBNETS ]] && { echo "Allowlisted subnets:"; printf '\t%s\n' $SUBNETS; } ;;
   groups)
     [[ -n $GROUPS_FAIL ]] && { echo "Something went wrong."; exit 1; }
     # shellcheck disable=SC2046
