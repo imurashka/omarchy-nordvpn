@@ -269,7 +269,7 @@ ShellRoot {
     t.fake("init " + preset + " " + (opts.vars || []).map(function(v) { return JSON.stringify(v) }).join(" "))
     var catalog = opts.catalog || "api"
     var bin = JSON.stringify(work + "/bin/nordvpn")
-    t.sh("cd \"$FAKE_NORDVPN_DIR\" && rm -f curl-delay curl-partial no-catalog release " + (opts.keepNotified ? "" : JSON.stringify(cachePath.replace(/[^/]*$/, "notified-version")))
+    t.sh("cd \"$FAKE_NORDVPN_DIR\" && rm -f curl-delay curl-partial curl-redirect no-catalog release " + (opts.keepNotified ? "" : JSON.stringify(cachePath.replace(/[^/]*$/, "notified-version")))
       + (opts.release ? " && echo " + JSON.stringify(opts.release) + " >release" : "") + " && echo " + JSON.stringify(String(opts.load === undefined ? 42 : opts.load)) + " >load && echo "
       + JSON.stringify(opts.layouts || "us") + " >layouts; "
       + (opts.installed === false ? "mv -f " + bin + " " + bin + ".off; " : "[ -f " + bin + ".off ] && mv -f " + bin + ".off " + bin + "; ")

@@ -1,15 +1,16 @@
 import QtQuick
 import Quickshell.Io
 
-// A `nordvpn` command that only reads: one at a time, stopped at its limit.
+// A `nordvpn` command that only reads: one at a time, stopped at its limit of
+// time or of output (Output.qml).
 // A file of its own, not a component inside Service.qml: Omarchy's shell loads
 // that file as the service and again as a part of the panel, and the second
 // time finds no component in it ("Read is not a type").
 Process {
   id: read
   property int limitMs: 10000
-  property string out: ""
-  property string err: ""
+  property alias out: outText.answer
+  property alias err: errText.answer
   // It was stopped at its limit.
   property bool late: false
   property bool _asked: false
@@ -20,8 +21,8 @@ Process {
 
   function ask() {
     if (running) return
-    out = ""
-    err = ""
+    outText.reset()
+    errText.reset()
     late = false
     _asked = true
     running = true
@@ -39,7 +40,8 @@ Process {
   function _end(code) {
     _asked = false
     limit.stop()
-    ended(code)
+    // Too much is no answer, however the command ended.
+    ended(outText.over || errText.over ? 1 : code)
     if (!again) return
     again = false
     ask()
@@ -47,15 +49,17 @@ Process {
 
   function _notStarted() { if (_asked && !running) _end(127) }
 
+  // SIGKILL, as no other read starts before this one has ended.
+  function _stop() { signal(9) }
   readonly property Timer limit: Timer {
     interval: read.limitMs
     onTriggered: {
       read.late = true
-      read.running = false
+      read._stop()
     }
   }
-  stdout: StdioCollector { onStreamFinished: read.out = text }
-  stderr: StdioCollector { onStreamFinished: read.err = text }
+  stdout: Output { id: outText; onFlooded: read._stop() }
+  stderr: Output { id: errText; onFlooded: read._stop() }
   onExited: function(exitCode) { _end(exitCode) }
   onRunningChanged: if (!running) Qt.callLater(_notStarted)
 }

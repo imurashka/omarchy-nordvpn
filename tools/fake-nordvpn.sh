@@ -83,6 +83,10 @@
 #                    for the state when it started, as a slow read does
 #   ACCOUNT_FAIL     the error `account` prints while signed in, exit 1: Nord's
 #                    API gives the daemon no answer
+#   FLOOD            a command (`settings`, `set`) that prints a million characters
+#                    with no line break and then hangs, or ends with FLOOD_RC
+#   SETTINGS_FAIL    1: `settings` prints its first two lines and exits 1
+#   EMAIL_SPLIT      the email comes in two parts, the first with so many bytes
 #   LATEST           a newer version of the client, which every command names
 #                    first when it runs in a terminal
 #   CONSENT          enabled, disabled (default) or undefined. Undefined: every
@@ -105,7 +109,7 @@ VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
   TUNNEL_PROTOCOL TUNNEL_PQ STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
   PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
-  LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
+  FLOOD FLOOD_RC SETTINGS_FAIL EMAIL_SPLIT LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
   GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
 
@@ -754,6 +758,11 @@ case $PROBLEM in
     echo "Permission denied. Please grant necessary permissions before using the application by executing the following commands:"
     exit 1 ;;
 esac
+if [[ -n $FLOOD && $1 == "$FLOOD" ]]; then
+  printf '%01000000d' 0
+  [[ -n $FLOOD_RC ]] && exit "$FLOOD_RC"
+  nap 999
+fi
 starts=$STARTS
 if [[ -n $LATEST && -t 1 ]]; then
   echo "NordVPN $LATEST is available."
@@ -800,6 +809,7 @@ case "$1" in
   settings)
     echo "Protocol: $(protocol_name "$PROTOCOL")"
     echo "Firewall: $FIREWALL"
+    [[ -n $SETTINGS_FAIL ]] && exit 1
     echo "Firewall Mark: 0xe1f1"
     echo "Routing: enabled"
     echo "User Consent: $CONSENT"
@@ -824,7 +834,12 @@ case "$1" in
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
     [[ -n $ACCOUNT_FAIL ]] && { echo "$ACCOUNT_FAIL"; exit 1; }
     echo "Account information"
-    [[ -n $EMAIL ]] && echo "Email address: $EMAIL"
+    if [[ -n $EMAIL_SPLIT ]]; then
+      printf 'Email address: %s' "${EMAIL:0:EMAIL_SPLIT}"
+      nap 0.1
+      echo "${EMAIL:EMAIL_SPLIT}"
+    elif [[ -n $EMAIL ]]; then echo "Email address: $EMAIL"
+    fi
     echo "Account created: Jan 3, 2020"
     [[ -n $SUBSCRIPTION ]] && echo "Subscription: $SUBSCRIPTION"
     echo "Dedicated IP: Inactive"

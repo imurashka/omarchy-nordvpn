@@ -399,6 +399,20 @@ test("signinResult: consent asked, already signed in, a page to open, or an erro
   assert.deepEqual(Cli.signinResult(143, "", false), { error: "nordvpn exited with 143" })
 })
 
+test("no line of the client is long enough to stop the shell", () => {
+  const began = Date.now()
+  for (const line of ["x".repeat(200000), "a:".repeat(100000), " ".repeat(200000) + "x", "If the issue persists,".repeat(9000), "x://".repeat(50000), "Connecting to ".repeat(14000)]) {
+    for (const args of [["connect", "de"], ["set", "notify", "on"], ["logout"]]) assert.ok(Cli.actionResult(args, 1, line, line).error.length <= 200)
+    Cli.signinResult(1, line, false, token)
+    Cli.parseStatus(line)
+    Cli.parseSettings(line)
+    Cli.parseAccount(line, 1)
+    Cli.parseList(line)
+    Cli.statusProblem(line)
+  }
+  assert.ok(Date.now() - began < 1000, "took " + (Date.now() - began) + " ms")
+})
+
 // An access token (the fake's default).
 const token = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
@@ -462,6 +476,7 @@ test("signinResult: a pasted token signs in at rc 0; the client's refusals have 
   assert.deepEqual(Cli.signinResult(1, "You\ufffd\ufffd\ufffdre offline.\r\n", false, token), { error: "signin.offline" })
   assert.deepEqual(Cli.signinResult(1, "Something went wrong.\n", false, token), { error: "Something went wrong." })
   assert.deepEqual(Cli.signinResult(1, `Bad value ${token}\n`, false, token), { error: "nordvpn exited with 1" })
+  assert.deepEqual(Cli.signinResult(1, `${"Bad value ".repeat(18)}${token}\n`, false, token), { error: "nordvpn exited with 1" }, "not a part of it either, where the line is cut")
   // As a terminal gets it: the prompt is no error, and the lines end with \r\n.
   assert.deepEqual(Cli.signinResult(1, "Enter access token: \r\n\u001b[31mWe couldn't log you in - the access token is not valid. Please check it.\r\n\u001b[0m", false, token), { error: "signin.badToken" })
   assert.deepEqual(Cli.signinResult(1, "Enter access token: \r\n\u001b[31mSomething went wrong.\r\n\u001b[0m", false, token), { error: "Something went wrong." })
