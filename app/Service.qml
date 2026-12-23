@@ -121,8 +121,8 @@ Item {
   readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
   // Where Nord Account makes access tokens, linked from the sign-in.
   readonly property string tokensUrl: "https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
-  // Nord Account's plans, linked from the plan row in Settings.
-  readonly property string plansUrl: "https://my.nordaccount.com/plans/"
+  // The subscriptions in Nord Account, where Manage of NordVPN's app goes too.
+  readonly property string subscriptionsUrl: "https://my.nordaccount.com/billing/my-subscriptions/"
 
   // The plugin's own updates (Release.js): the code that runs, the files on
   // the disk, and the latest GitHub release.

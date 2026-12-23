@@ -86,7 +86,7 @@ Post-quantum VPN: enabled
 ARP Ignore: enabled
 `)
   assert.deepEqual(s, {
-    known: true, protocol: "nordlynx", killSwitch: false, protection: true, autoConnect: true,
+    known: true, protocol: "nordlynx", killSwitch: false, firewall: true, protection: true, autoConnect: true,
     lanDiscovery: false,
     postQuantum: true, notify: true, tray: false, analytics: false, consent: "disabled",
     ownDns: false, privateSubnets: false
@@ -280,6 +280,34 @@ test("a failed connect: NordVPN's reason, not the line before it, and never a li
   // Nothing after the first line: the client was stopped from outside.
   for (const out of [start, pass]) assert.equal(Cli.actionResult(["connect", "pl"], 9, out, "").error, "nordvpn exited with 9")
   assert.equal(Cli.actionResult(["set", "autoconnect", "on", "Dedicated_IP"], 1, `Continue in the browser: ${pass}.\n`, "").error, "Continue in the browser.", "a setting too")
+})
+
+// The sentences the head shows (the test above), and cli/messages.go in
+// nordvpn-linux 6.2.1 for a dedicated IP with no place picked.
+test("an error that has a page of NordVPN's: a fixed address, never one that a command printed", () => {
+  const pages = {
+    "We couldn't connect you to the VPN. Please check your internet connection and try again.": "errorPage.support",
+    "It's not you, it's us. We're having trouble reaching our servers.": "errorPage.support",
+    "Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer.": "errorPage.guide",
+    "Your account has expired. Renew your subscription now to continue enjoying the ultimate privacy and security with NordVPN.": "errorPage.renew",
+    "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser.": "errorPage.dedicatedIp",
+    "Please select the preferred server location for your dedicated IP in Nord Account.": "errorPage.location",
+    "This server isn't currently included in your dedicated IP subscription.": undefined,
+    "The specified server does not exist.": undefined,
+    "pause.failed": "errorPage.support",
+    "protocol.postQuantumOn": undefined,
+    "": undefined
+  }
+  assert.deepEqual(Object.keys(pages).map(error => Cli.errorPage(error)?.label), Object.values(pages))
+  for (const { url } of Cli.ERROR_PAGES) {
+    assert.match(url, /^https:\/\/(support\.nordvpn|my\.nordaccount)\.com\//)
+    assert.doesNotMatch(url, /token|owner_id|utm_|%s/)
+  }
+})
+
+test("NordVPN's firewall: off only when the client says so", () => {
+  const firewall = (line) => Cli.parseSettings("Protocol: NordLynx\n" + line).firewall
+  assert.deepEqual([firewall("Firewall: enabled\n"), firewall("Firewall: disabled\n"), firewall(""), Cli.parseSettings("").firewall], [true, false, true, true])
 })
 
 // The texts of `nordvpn logout` in docs/nordvpn-cli.md.

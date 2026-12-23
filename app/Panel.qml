@@ -147,6 +147,10 @@ Panel {
   readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { via: "", lead: "", text: Labels.stateText(vpn, tr) }
   // The head shows an error on the normal panel only; the other screens show theirs in place.
   readonly property bool heroError: ready && vpn.lastError !== ""
+  // NordVPN's page for it, linked under it, or null (Cli.errorPage). Beside
+  // Restart shell the error takes up to six lines, and the link has no room.
+  readonly property var errorPage: heroError && vpn.restartVersion === "" ? Cli.errorPage(vpn.lastError) : null
+  onErrorPageChanged: fitCursor()
   readonly property var stateActions: Labels.mainActions(vpn, false)
   readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
@@ -240,11 +244,12 @@ Panel {
   }
 
   // Is the control of this Settings card off? One that is being saved is, the
-  // protocol while it connects, and post-quantum encryption with a protocol
-  // that does not have it.
+  // protocol while it connects, post-quantum encryption with a protocol that
+  // does not have it, and Kill Switch with NordVPN's firewall off.
   function settingOff(id) {
     return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
       || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
+      || (id === "killswitch" && !vpn.vpnSettings.firewall)
   }
 
   // A press on a protocol. The VPN that is up or paused takes a new one only
@@ -272,7 +277,7 @@ Panel {
     if (settingOff(id)) return
     if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
     else if (id === "account") confirmingSignOut = true
-    else if (id === "plan") openPage(vpn.plansUrl)
+    else if (id === "plan") openPage(vpn.subscriptionsUrl)
     else if (id === "defaults") confirmingDefaults = true
     else if (Cli.deletesOwn(vpn.vpnSettings, id)) confirmingSetting = id
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
@@ -358,7 +363,7 @@ Panel {
     return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), main: mainActions, list: listView,
       rows: rows, groups: groupRows, settingIds: settingIds,
       protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol), signin: signinItems,
-      pasteText: !!pasteField && pasteField.text !== "" }
+      pasteText: !!pasteField && pasteField.text !== "", errorPage: errorPage !== null }
   }
 
   // Takes a cursor from Cursor.js, then scrolls to it.
@@ -397,6 +402,7 @@ Panel {
     else if (a.action === "consentAllow") vpn.setOption("analytics", true)
     else if (a.action === "policy") openPage(vpn.privacyUrl)
     else if (a.action === "main") runMain(a.id)
+    else if (a.action === "errorPage") openPage(errorPage.url)
     else if (a.action === "choose") chooseRow(a.row)
     else if (a.action === "setting") activateSetting(a.id)
   }
@@ -745,10 +751,12 @@ Panel {
         z: 20
         opened: root.confirming
         // Kill Switch stays on after a sign-out and after the defaults, and
-        // both drop the VPN: the computer is offline until the next connect,
-        // or after a sign-out the next sign-in.
+        // both drop the VPN: the computer is offline until the next connect.
+        // The defaults with no VPN up drop nothing (NordVPN's app says it
+        // only when connected).
         message: root.confirmingProtocol !== "" ? Labels.protocolQuestion(root.confirmingProtocol, root.lostGroup, root.tr)
           : root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirm"
+          : root.confirmingDefaults && !vpn.connected ? "defaults.confirmOff"
           : (root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
         confirmText: root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirmYes"
           : root.confirmingProtocol !== "" ? "protocol.reconnect"

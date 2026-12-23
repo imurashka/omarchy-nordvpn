@@ -16,7 +16,7 @@ capture() {
 }
 
 # Three states in three languages: off with Quick connect, Double VPN with
-# Pause and Disconnect, and the pause lengths over Settings.
+# Reconnect, Pause and Disconnect, and the pause lengths over Settings.
 capture off off en favorites
 capture double double de specialty
 capture pause connected fr settings --set pauseOpen=true

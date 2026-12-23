@@ -338,10 +338,10 @@ var cases = [
     t.key(Qt.Key_Up)
     t.check(t.panel.signinItems[t.panel.signinIndex] === "login" && t.card("Sign in to NordVPN").hasCursor, "cursor not back on the card")
   } },
-  { id: "SIGN-47", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Sign-out with Kill Switch on: the question says the computer has no internet until the next sign-in", run: function(t) {
+  { id: "SIGN-47", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Sign-out with Kill Switch on: the question says the computer has no internet until the next connect", run: function(t) {
     t.panel.view = "settings"
     t.panel.confirmingSignOut = true
-    t.check(t.until(function() { return t.shows("Sign out of NordVPN on this computer? The VPN disconnects. Kill Switch stays on, so there is no internet until you sign in again") }, 2000), "texts: " + JSON.stringify(t.texts()))
+    t.check(t.until(function() { return t.shows("Sign out of NordVPN on this computer? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again") }, 2000), "texts: " + JSON.stringify(t.texts()))
   } },
 
   { id: "SIGN-24", state: "consent", title: "The whole way by keys with a token: Enter refuses, the keyboard is in the paste field, typing puts the cursor on its row, Enter signs in; the token shows nowhere", run: function(t) {

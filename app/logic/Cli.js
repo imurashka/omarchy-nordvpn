@@ -118,6 +118,8 @@ function parseSettings(text) {
     known: kv["Protocol"] !== undefined,
     protocol: protocolValue(kv["Protocol"]),
     killSwitch: isEnabled(kv["Kill Switch"]),
+    // Kill Switch works only with it on.
+    firewall: kv["Firewall"] === undefined || isEnabled(kv["Firewall"]),
     autoConnect: isEnabled(kv["Auto-connect"]),
     lanDiscovery: isEnabled(kv["LAN Discovery"]),
     protection: isEnabled(kv["Real-time protection"] || kv["Threat Protection Lite"]),
@@ -193,6 +195,26 @@ function reason(text) {
     if (s !== "") return s
   }
   return ""
+}
+
+// NordVPN's page for an error the head shows: where its app sends the user
+// after it. The fixed public addresses of the app (nordvpn-linux 6.2.1,
+// gui/lib/internal/urls.dart) without its campaign names, never one that a
+// command printed: those can hold a pass for the user's Nord Account.
+var DEDICATED_IP_URL = "https://my.nordaccount.com/plans/dedicated-ip/"
+var ERROR_PAGES = [
+  { error: /too many connection attempts/i, label: "errorPage.guide", url: "https://support.nordvpn.com/hc/en-us/articles/47181405478417" },
+  { error: /^pause\.failed$|couldn[’']t connect you to the VPN|having trouble reaching our servers/i, label: "errorPage.support", url: "https://support.nordvpn.com/" },
+  // After the purchase NordVPN's nordvpn:// handler tells its client.
+  { error: /account has expired/i, label: "errorPage.renew", url: "https://my.nordaccount.com/plans/?product_group=nordvpn&login_target=nordvpn&redirect_uri=nordvpn://claim-online-purchase" },
+  { error: /don[’']t have a dedicated IP subscription/i, label: "errorPage.dedicatedIp", url: DEDICATED_IP_URL },
+  { error: /select the preferred server location for your dedicated IP/i, label: "errorPage.location", url: DEDICATED_IP_URL }
+]
+
+// { label, url } for an error (Service.lastError), `label` a key of this
+// panel's texts, or null.
+function errorPage(error) {
+  return ERROR_PAGES.filter(function(p) { return p.error.test(String(error || "")) })[0] || null
 }
 
 // The status poll's interval in milliseconds: every second while the panel

@@ -2,13 +2,15 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Commons as Commons
+import qs.Ui
 import "../logic/Coffee.js" as Coffee
+import "../logic/Cursor.js" as Cursor
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
 // it, small and grey; under it a small flag and where you are, the state,
-// the last action's error in the urgent color, or that a new setting needs a
-// reconnect. There is no power switch: the buttons under the map (MainAction)
-// connect, pause and disconnect.
+// the last action's error in the urgent color and a link to NordVPN's page for
+// it, or that a new setting needs a reconnect. There is no power switch: the
+// buttons under the map (MainAction) connect, pause and disconnect.
 RowLayout {
   id: hero
   required property var panel
@@ -31,6 +33,8 @@ RowLayout {
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignVCenter
     spacing: Style.space(2)
+    // Without the link: the cup beside it must not grow and narrow the error.
+    readonly property real textHeight: implicitHeight - (errorLink.visible ? errorLink.implicitHeight + spacing : 0)
 
     Row {
       spacing: Style.spacing.md
@@ -120,6 +124,17 @@ RowLayout {
         elide: panel.vpn.connected || panel.vpn.connecting || wraps ? Text.ElideRight : Text.ElideNone
       }
     }
+
+    // Reached with Up from the buttons under the map, too.
+    Link {
+      id: errorLink
+      objectName: "errorPage"
+      visible: panel.errorPage !== null
+      text: visible ? panel.tr.t(panel.errorPage.label) : ""
+      hasCursor: panel.hot("main") && panel.mainIndex === Cursor.PAGE
+      onPointed: panel.pointAt("main", { mainIndex: Cursor.PAGE })
+      onClicked: panel.openPage(panel.errorPage.url)
+    }
   }
 
   // A newer release: a filled Update button at the top right, and a link to
@@ -183,23 +198,13 @@ RowLayout {
       font.pixelSize: Style.font.caption
     }
 
-    Text {
+    Link {
       objectName: "releaseNotes"
       Layout.alignment: Qt.AlignRight
-      visible: panel.vpn.updateUrl !== ""
-      textFormat: Text.PlainText
+      // It gives its width to an error that has a link of its own.
+      visible: panel.vpn.updateUrl !== "" && panel.errorPage === null
       text: panel.tr.t("update.notes", panel.vpn.updateVersion)
-      color: notesMouse.containsMouse ? panel.foreground : panel.dim
-      font.family: panel.fontFamily
-      font.pixelSize: Style.font.caption
-      font.underline: true
-      MouseArea {
-        id: notesMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: panel.openPage(panel.vpn.updateUrl)
-      }
+      onClicked: panel.openPage(panel.vpn.updateUrl)
     }
   }
 
@@ -212,9 +217,9 @@ RowLayout {
     objectName: "support"
     visible: !updateBox.visible
     readonly property real gap: panel.metrics.section
-    readonly property real size: panel.cardPadding + headText.implicitHeight - gap
+    readonly property real size: panel.cardPadding + headText.textHeight - gap
     Layout.alignment: Qt.AlignTop | Qt.AlignRight
-    Layout.preferredHeight: headText.implicitHeight
+    Layout.preferredHeight: headText.textHeight
     Layout.preferredWidth: size
     Layout.rightMargin: Style.spacing.sm
     Rectangle {
@@ -253,6 +258,35 @@ RowLayout {
         cursorShape: Qt.PointingHandCursor
         onClicked: panel.openPage(panel.vpn.supportUrl)
       }
+    }
+  }
+
+  // A page in the browser, as one small line of text.
+  component Link: Text {
+    id: link
+    property bool hasCursor: false
+    signal clicked()
+    signal pointed()
+    textFormat: Text.PlainText
+    color: linkMouse.containsMouse || hasCursor ? hero.panel.foreground : hero.panel.dim
+    font.family: hero.panel.fontFamily
+    font.pixelSize: Style.font.caption
+    font.underline: true
+    CursorSurface {
+      z: -1
+      anchors.fill: parent
+      anchors.leftMargin: -Style.spacing.sm
+      anchors.rightMargin: -Style.spacing.sm
+      foreground: hero.panel.foreground
+      hasCursor: link.hasCursor
+    }
+    MouseArea {
+      id: linkMouse
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onEntered: link.pointed()
+      onClicked: link.clicked()
     }
   }
 }

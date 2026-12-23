@@ -46,6 +46,21 @@ function error(t, text, ms) {
   t.check(line && !line.truncated, "cut after " + (line ? line.lineCount : 0) + " lines")
 }
 
+// The link under the error, to NordVPN's page for it: its words, or "" for none.
+function errorPage(t) {
+  var link = errorLink(t)
+  return link ? link.text : ""
+}
+function errorLink(t) { return t.find(function(i) { return i.objectName === "errorPage" && i.visible }) }
+
+// Presses the link and checks the page, and that the panel makes room for it.
+function openErrorPage(t, url) {
+  t.clearCalls()
+  t.click(errorLink(t))
+  t.check(called(t, "open " + url), "no page " + url + ": " + t.calls())
+  t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
+}
+
 // Finds a shown QML Text, inside an item when one is given.
 function textItem(t, text, owner) {
   return t.find(function(i) {
