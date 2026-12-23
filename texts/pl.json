@@ -125,6 +125,8 @@
   "account.signOut": "Wyloguj się",
   "account.signOutConfirm": "Wylogować się z NordVPN na tym komputerze? VPN się rozłączy",
   "account.signOutConfirmKillSwitch": "Wylogować się z NordVPN na tym komputerze? VPN się rozłączy. Kill Switch zostaje włączony, więc nie będzie internetu, dopóki znów nie połączysz się z VPN",
+  "account.signOutConfirmOff": "Wylogować się z NordVPN na tym komputerze?",
+  "account.signOutConfirmOffKillSwitch": "Wylogować się z NordVPN na tym komputerze? Kill Switch zostaje włączony, więc nie będzie internetu, dopóki znów nie połączysz się z VPN",
   "account.tokenValid": "Wylogowano. Twój token dostępu działa, dopóki nie unieważnisz go w Nord Account",
 
   "signin.title": "Zaloguj się do NordVPN",

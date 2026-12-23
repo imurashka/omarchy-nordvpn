@@ -547,6 +547,17 @@ var cases = [
     t.start("paused"); t.eq(prompt(), [off], "paused")
     t.start("blocked"); t.eq(prompt(), [off], "blocked")
   } },
+  { id: "SET-70", state: "connected", title: "The sign-out prompt says that the VPN disconnects only while connected: not off, in a pause, or with Kill Switch blocking", run: function(t) {
+    function prompt() {
+      open(t); show(t, at(t, "account")); t.click(t.button("Sign out"))
+      return t.texts().filter(function(text) { return text.indexOf("Sign out of NordVPN on this computer?") === 0 })
+    }
+    var off = "Sign out of NordVPN on this computer?"
+    t.eq(prompt(), [off + " The VPN disconnects"], "connected")
+    t.start("off"); t.eq(prompt(), [off], "off")
+    t.start("paused"); t.eq(prompt(), [off], "paused")
+    t.start("blocked"); t.eq(prompt(), [off + " Kill Switch stays on, so there is no internet until you connect again"], "blocked")
+  } },
   { id: "SET-51", state: "off", title: "The restore dialog does not survive the panel", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)

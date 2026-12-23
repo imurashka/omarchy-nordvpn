@@ -125,6 +125,8 @@
   "account.signOut": "登出",
   "account.signOutConfirm": "要在這台電腦上登出 NordVPN 嗎？VPN 將中斷連線",
   "account.signOutConfirmKillSwitch": "要在這台電腦上登出 NordVPN 嗎？VPN 將中斷連線。Kill Switch 仍保持開啟，因此重新連線 VPN 前無法上網",
+  "account.signOutConfirmOff": "要在這台電腦上登出 NordVPN 嗎？",
+  "account.signOutConfirmOffKillSwitch": "要在這台電腦上登出 NordVPN 嗎？Kill Switch 仍保持開啟，因此重新連線 VPN 前無法上網",
   "account.tokenValid": "已登出。在 Nord Account 中撤銷之前，你的存取權杖仍然有效",
 
   "signin.title": "登入 NordVPN",

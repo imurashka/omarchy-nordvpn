@@ -125,6 +125,8 @@
   "account.signOut": "Kirjaudu ulos",
   "account.signOutConfirm": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella? VPN-yhteys katkeaa",
   "account.signOutConfirmKillSwitch": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella? VPN-yhteys katkeaa. Kill Switch jää päälle, joten internetiä ei ole ennen kuin yhdistät VPN:ään uudelleen",
+  "account.signOutConfirmOff": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella?",
+  "account.signOutConfirmOffKillSwitch": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella? Kill Switch jää päälle, joten internetiä ei ole ennen kuin yhdistät VPN:ään uudelleen",
   "account.tokenValid": "Kirjauduttu ulos. Käyttötunnuksesi toimii, kunnes perut sen Nord Accountissa",
 
   "signin.title": "Kirjaudu NordVPN:ään",

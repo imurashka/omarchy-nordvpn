@@ -125,6 +125,8 @@
   "account.signOut": "Odhlásit se",
   "account.signOutConfirm": "Odhlásit se z NordVPN na tomto počítači? VPN se odpojí",
   "account.signOutConfirmKillSwitch": "Odhlásit se z NordVPN na tomto počítači? VPN se odpojí. Kill Switch zůstane zapnutý, takže do dalšího připojení k VPN nebude internet",
+  "account.signOutConfirmOff": "Odhlásit se z NordVPN na tomto počítači?",
+  "account.signOutConfirmOffKillSwitch": "Odhlásit se z NordVPN na tomto počítači? Kill Switch zůstane zapnutý, takže do dalšího připojení k VPN nebude internet",
   "account.tokenValid": "Odhlášeno. Váš přístupový token funguje, dokud ho nezrušíte v Nord Account",
 
   "signin.title": "Přihlásit se k NordVPN",

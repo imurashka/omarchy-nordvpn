@@ -125,6 +125,8 @@
   "account.signOut": "Toka",
   "account.signOutConfirm": "Toka kwenye NordVPN kwenye kompyuta hii? VPN itakatika",
   "account.signOutConfirmKillSwitch": "Toka kwenye NordVPN kwenye kompyuta hii? VPN itakatika. Kill Switch itabaki imewashwa, kwa hiyo hakutakuwa na intaneti hadi uunganishe VPN tena",
+  "account.signOutConfirmOff": "Toka kwenye NordVPN kwenye kompyuta hii?",
+  "account.signOutConfirmOffKillSwitch": "Toka kwenye NordVPN kwenye kompyuta hii? Kill Switch itabaki imewashwa, kwa hiyo hakutakuwa na intaneti hadi uunganishe VPN tena",
   "account.tokenValid": "Umetoka. Tokeni yako ya ufikiaji inafanya kazi hadi uibatilishe kwenye Nord Account",
 
   "signin.title": "Ingia kwenye NordVPN",

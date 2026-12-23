@@ -125,6 +125,8 @@
   "account.signOut": "ඉවත් වන්න",
   "account.signOutConfirm": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? VPN විසන්ධි වේ",
   "account.signOutConfirmKillSwitch": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? VPN විසන්ධි වේ. Kill Switch ක්‍රියාත්මකව පවතී, එබැවින් නැවත VPN වෙත සම්බන්ධ වන තුරු අන්තර්ජාලය නැත",
+  "account.signOutConfirmOff": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද?",
+  "account.signOutConfirmOffKillSwitch": "මෙම පරිගණකයේ NordVPN වෙතින් ඉවත් වන්නද? Kill Switch ක්‍රියාත්මකව පවතී, එබැවින් නැවත VPN වෙත සම්බන්ධ වන තුරු අන්තර්ජාලය නැත",
   "account.tokenValid": "ඉවත් විය. Nord Account හි ඔබ එය අවලංගු කරන තුරු ඔබගේ ප්‍රවේශ ටෝකනය ක්‍රියා කරයි",
 
   "signin.title": "NordVPN වෙත පුරනය වන්න",

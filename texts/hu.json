@@ -125,6 +125,8 @@
   "account.signOut": "Kijelentkezés",
   "account.signOutConfirm": "Kijelentkezel a NordVPN-ből ezen a gépen? A VPN-kapcsolat megszakad",
   "account.signOutConfirmKillSwitch": "Kijelentkezel a NordVPN-ből ezen a gépen? A VPN-kapcsolat megszakad. A Kill Switch bekapcsolva marad, így nincs internet, amíg újra nem csatlakozol a VPN-hez",
+  "account.signOutConfirmOff": "Kijelentkezel a NordVPN-ből ezen a gépen?",
+  "account.signOutConfirmOffKillSwitch": "Kijelentkezel a NordVPN-ből ezen a gépen? A Kill Switch bekapcsolva marad, így nincs internet, amíg újra nem csatlakozol a VPN-hez",
   "account.tokenValid": "Kijelentkeztél. A hozzáférési tokened addig működik, amíg vissza nem vonod a Nord Accountban",
 
   "signin.title": "Bejelentkezés a NordVPN-be",

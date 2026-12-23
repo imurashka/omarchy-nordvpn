@@ -125,6 +125,8 @@
   "account.signOut": "Afmelden",
   "account.signOutConfirm": "Afmelden bij NordVPN op deze computer? De VPN wordt verbroken",
   "account.signOutConfirmKillSwitch": "Afmelden bij NordVPN op deze computer? De VPN wordt verbroken. Kill Switch blijft aan, dus er is geen internet tot je weer met de VPN verbindt",
+  "account.signOutConfirmOff": "Afmelden bij NordVPN op deze computer?",
+  "account.signOutConfirmOffKillSwitch": "Afmelden bij NordVPN op deze computer? Kill Switch blijft aan, dus er is geen internet tot je weer met de VPN verbindt",
   "account.tokenValid": "Afgemeld. Je toegangstoken werkt tot je het intrekt in Nord Account",
 
   "signin.title": "Aanmelden bij NordVPN",

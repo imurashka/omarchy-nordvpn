@@ -123,8 +123,6 @@ CI records every run on `main` in its log. Before a run of the bar cases, restar
 
 ## What is tested, and what is not
 
-Decided in the review of the tests (issue 11); a mutation check (break one line of a module or of the panel, see which case fails) found the weak cases, which were strengthened, merged or dropped.
-
 - **Unit tests** cover every `app/logic/*.js` module: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
 - **Markup-shaped input** (`<b>x</b>`, `<img src=x>`) is a case in every place where a server, place, error or account text reaches a `Text` item: the place, group, IP, error, email and plan (DATA-60, DATA-65, DATA-66), and the bar tooltip (DATA-64); the other strings are checked as plain strings in the unit tests.
 - **Right-to-left alignment** of the `Text` items that set `horizontalAlignment: Text.AlignLeft` is L10N-16 (Arabic).

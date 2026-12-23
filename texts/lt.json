@@ -125,6 +125,8 @@
   "account.signOut": "Atsijungti",
   "account.signOutConfirm": "Atsijungti nuo NordVPN šiame kompiuteryje? VPN atsijungia",
   "account.signOutConfirmKillSwitch": "Atsijungti nuo NordVPN šiame kompiuteryje? VPN atsijungia. Kill Switch lieka įjungtas, todėl interneto nebus, kol vėl prisijungsite prie VPN",
+  "account.signOutConfirmOff": "Atsijungti nuo NordVPN šiame kompiuteryje?",
+  "account.signOutConfirmOffKillSwitch": "Atsijungti nuo NordVPN šiame kompiuteryje? Kill Switch lieka įjungtas, todėl interneto nebus, kol vėl prisijungsite prie VPN",
   "account.tokenValid": "Atsijungėte. Jūsų prieigos raktas veikia, kol jo neatšauksite Nord Account",
 
   "signin.title": "Prisijungti prie NordVPN",

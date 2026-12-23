@@ -125,6 +125,8 @@
   "account.signOut": "خروج",
   "account.signOutConfirm": "از NordVPN روی این رایانه خارج می‌شوید؟ اتصال VPN قطع می‌شود",
   "account.signOutConfirmKillSwitch": "از NordVPN روی این رایانه خارج می‌شوید؟ اتصال VPN قطع می‌شود. Kill Switch روشن می‌ماند، پس تا اتصال دوباره به VPN اینترنت ندارید",
+  "account.signOutConfirmOff": "از NordVPN روی این رایانه خارج می‌شوید؟",
+  "account.signOutConfirmOffKillSwitch": "از NordVPN روی این رایانه خارج می‌شوید؟ Kill Switch روشن می‌ماند، پس تا اتصال دوباره به VPN اینترنت ندارید",
   "account.tokenValid": "خارج شدید. توکن دسترسی شما تا وقتی آن را در Nord Account باطل نکنید کار می‌کند",
 
   "signin.title": "ورود به NordVPN",

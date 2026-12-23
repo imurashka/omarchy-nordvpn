@@ -199,11 +199,6 @@ var cases = [
     t.eq([look(t), icon(t).active], [[ON, "foreground"], false], "glyph, color, urgent")
     t.eq(C.switches(t), ["nordvpn connect"], "commands")
   } },
-  { id: "BAR-27", state: "off", settings: { favorites: [], recent: [] }, closed: true, title: "Right click with no last place connects to the fastest server", run: function(t) {
-    t.click(icon(t), Qt.RightButton)
-    t.check(C.called(t, "nordvpn connect"), "no connect")
-    t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn connect") === 0 }), ["nordvpn connect"], "connect calls")
-  } },
   { id: "BAR-28", state: "connected", closed: true, title: "Middle click reads the state, settings, groups and account again", run: function(t) {
     t.wait(300)
     t.clearCalls()

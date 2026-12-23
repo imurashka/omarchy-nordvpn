@@ -8,7 +8,7 @@ _Avoid_: destination, location (for one target).
 **Catalog**: every country and city Nord has servers in, with their server counts and coordinates.
 _Avoid_: server list.
 
-**Place**: a point on the map: a city with coordinates, the country it is in. A target has a place when the catalog knows where it is.
+**Place**: a point on the map: a city with coordinates, the country it is in. A target has a place when the catalog knows where it is. In the panel's texts and in the docs "a place" is also the everyday word for a target ("recent places").
 
 **Home**: the place of the user's time zone, drawn on the map.
 
@@ -38,4 +38,4 @@ _Avoid_: disconnected, off, offline.
 
 **Row**: one item of a list the panel shows: a header, the recommended server, a country, a city, or a server group.
 
-**Way in**: how the panel's own connect was made when it was not to a country or city: the fastest server or a server group. The head names it before the place (`Fastest server › 🇵🇱 Warsaw, Poland`), and its row is the current one, while the server stays the one that connect landed on.
+**Way in**: how the panel's own connect was made when it was not to a country or city: the fastest server or a server group. The head names it before the place (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.

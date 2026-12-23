@@ -5,7 +5,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -32,7 +32,8 @@ const answered = value => `Analytics has been successfully set to '${value}'.\n`
 
 // A fake in its own folder, started with `init <preset> [vars]`. `run` gives
 // stdin `input`, or closes it at once (EOF) when there is none; `start` lets it
-// run beside others and resolves `ended` with what it printed.
+// run beside others and resolves `ended` with what it printed. `clock` stops the
+// fake's clock at a second: it takes the seconds from `date`.
 function fresh(t, preset, ...vars) {
   const dir = mkdtempSync(join(tmpdir(), "fake-nordvpn-"))
   const env = { PATH: process.env.PATH, FAKE_NORDVPN_DIR: dir }
@@ -52,8 +53,13 @@ function fresh(t, preset, ...vars) {
     return { child, ended, get stdout() { return stdout } }
   }
   const set = (...lines) => appendFileSync(join(dir, "state"), lines.join("\n") + "\n")
+  const clock = seconds => {
+    mkdirSync(join(dir, "bin"), { recursive: true })
+    writeFileSync(join(dir, "bin/date"), `#!/bin/bash\necho ${seconds}\n`, { mode: 0o755 })
+    env.PATH = join(dir, "bin") + ":" + process.env.PATH
+  }
   const value = (command, key) => (new RegExp(`^${key}: (.*)$`, "m").exec(run([command]).stdout) || [])[1]
-  return { dir, env, run, start, set, status: () => value("status", "Status"), setting: key => value("settings", key) }
+  return { dir, env, run, start, set, clock, status: () => value("status", "Status"), setting: key => value("settings", key) }
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -256,11 +262,16 @@ test("fake: status, connected and paused", async t => {
   assert.deepEqual(names(f.run(["status"]).stdout), names(block("`status`", 1)))
   assert.deepEqual(names(fresh(t, "paused").run(["status"]).stdout), names(block("`status`", 0)))
   assert.equal(fresh(t, "connecting").run(["status"]).stdout, "Status: Connecting\n")
-  // The last moment of a pause has no time; then the same place, another server.
+  // The last moment of a pause has no time; then the same place, another
+  // server. The clock stands still for each step: with the real one the second
+  // could turn before the fake looked, and it said Connecting.
+  f.clock(1000)
   f.run(["pause", "5m"])
-  f.set(`PAUSE_END=${Math.floor(Date.now() / 1000)}`)
-  assert.match(f.run(["status"]).stdout, /^Status: (Paused\n$|Connected)/)
-  f.set("PAUSE_END=1")
+  f.clock(1299)
+  assert.equal(f.run(["status"]).stdout, "Status: Paused\nPause time left: 00:01\n")
+  f.clock(1300)
+  assert.equal(f.run(["status"]).stdout, "Status: Paused\n")
+  f.clock(1301)
   await until(() => f.status() === "Connected", "back after the pause")
   assert.match(f.run(["status"]).stdout, /^Server: Poland #283\n[\s\S]*^City: Warsaw$/m)
 })

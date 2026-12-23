@@ -125,6 +125,8 @@
   "account.signOut": "Terminar sessão",
   "account.signOutConfirm": "Terminar sessão da NordVPN neste computador? A VPN desliga-se",
   "account.signOutConfirmKillSwitch": "Terminar sessão da NordVPN neste computador? A VPN desliga-se. O Kill Switch continua ativado, por isso não haverá internet até voltares a ligar a VPN",
+  "account.signOutConfirmOff": "Terminar sessão da NordVPN neste computador?",
+  "account.signOutConfirmOffKillSwitch": "Terminar sessão da NordVPN neste computador? O Kill Switch continua ativado, por isso não haverá internet até voltares a ligar a VPN",
   "account.tokenValid": "Sessão terminada. O teu token de acesso funciona até o revogares na Nord Account",
 
   "signin.title": "Iniciar sessão na NordVPN",

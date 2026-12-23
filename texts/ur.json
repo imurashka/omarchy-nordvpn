@@ -125,6 +125,8 @@
   "account.signOut": "سائن آؤٹ",
   "account.signOutConfirm": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ VPN منقطع ہو جائے گا",
   "account.signOutConfirmKillSwitch": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ VPN منقطع ہو جائے گا۔ Kill Switch آن رہے گا، اس لیے دوبارہ VPN سے کنیکٹ کرنے تک انٹرنیٹ نہیں ہوگا",
+  "account.signOutConfirmOff": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟",
+  "account.signOutConfirmOffKillSwitch": "اس کمپیوٹر پر NordVPN سے سائن آؤٹ کریں؟ Kill Switch آن رہے گا، اس لیے دوبارہ VPN سے کنیکٹ کرنے تک انٹرنیٹ نہیں ہوگا",
   "account.tokenValid": "سائن آؤٹ ہو گیا۔ آپ کا رسائی ٹوکن تب تک کام کرے گا جب تک آپ اسے Nord Account میں منسوخ نہ کریں",
 
   "signin.title": "NordVPN میں سائن ان کریں",

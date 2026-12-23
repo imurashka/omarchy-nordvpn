@@ -125,6 +125,8 @@
   "account.signOut": "Излез",
   "account.signOutConfirm": "Излез от NordVPN на този компютър? VPN връзката прекъсва",
   "account.signOutConfirmKillSwitch": "Излез от NordVPN на този компютър? VPN връзката прекъсва. Kill Switch остава включен, така че няма интернет, докато не се свържеш отново с VPN",
+  "account.signOutConfirmOff": "Излез от NordVPN на този компютър?",
+  "account.signOutConfirmOffKillSwitch": "Излез от NordVPN на този компютър? Kill Switch остава включен, така че няма интернет, докато не се свържеш отново с VPN",
   "account.tokenValid": "Излезе. Токенът ти за достъп работи, докато не го отмениш в Nord Account",
 
   "signin.title": "Влез в NordVPN",

@@ -125,6 +125,8 @@
   "account.signOut": "Đăng xuất",
   "account.signOutConfirm": "Đăng xuất NordVPN trên máy tính này? VPN sẽ ngắt kết nối",
   "account.signOutConfirmKillSwitch": "Đăng xuất NordVPN trên máy tính này? VPN sẽ ngắt kết nối. Kill Switch vẫn bật nên sẽ không có internet cho đến khi bạn kết nối lại VPN",
+  "account.signOutConfirmOff": "Đăng xuất NordVPN trên máy tính này?",
+  "account.signOutConfirmOffKillSwitch": "Đăng xuất NordVPN trên máy tính này? Kill Switch vẫn bật nên sẽ không có internet cho đến khi bạn kết nối lại VPN",
   "account.tokenValid": "Đã đăng xuất. Mã truy cập của bạn vẫn dùng được cho đến khi bạn thu hồi nó trong Nord Account",
 
   "signin.title": "Đăng nhập NordVPN",

@@ -125,6 +125,8 @@
   "account.signOut": "Izrakstīties",
   "account.signOutConfirm": "Izrakstīties no NordVPN šajā datorā? VPN savienojums tiek pārtraukts",
   "account.signOutConfirmKillSwitch": "Izrakstīties no NordVPN šajā datorā? VPN savienojums tiek pārtraukts. Kill Switch paliek ieslēgts, tāpēc interneta nebūs, līdz atkal pievienosies VPN",
+  "account.signOutConfirmOff": "Izrakstīties no NordVPN šajā datorā?",
+  "account.signOutConfirmOffKillSwitch": "Izrakstīties no NordVPN šajā datorā? Kill Switch paliek ieslēgts, tāpēc interneta nebūs, līdz atkal pievienosies VPN",
   "account.tokenValid": "Tu izrakstījies. Tava piekļuves pilnvara darbojas, līdz tu to atsauc Nord Account",
 
   "signin.title": "Pierakstīties NordVPN",

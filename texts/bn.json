@@ -125,6 +125,8 @@
   "account.signOut": "সাইন-আউট",
   "account.signOutConfirm": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন? VPN সংযোগ বিচ্ছিন্ন হবে",
   "account.signOutConfirmKillSwitch": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন? VPN সংযোগ বিচ্ছিন্ন হবে। Kill Switch চালু থাকবে, তাই আবার VPN-এ সংযোগ না করা পর্যন্ত ইন্টারনেট থাকবে না",
+  "account.signOutConfirmOff": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন?",
+  "account.signOutConfirmOffKillSwitch": "এই কম্পিউটারে NordVPN থেকে সাইন-আউট করবেন? Kill Switch চালু থাকবে, তাই আবার VPN-এ সংযোগ না করা পর্যন্ত ইন্টারনেট থাকবে না",
   "account.tokenValid": "সাইন-আউট হয়েছে। Nord Account-এ বাতিল না করা পর্যন্ত আপনার অ্যাক্সেস টোকেন কাজ করবে",
 
   "signin.title": "NordVPN-এ সাইন-ইন করুন",
