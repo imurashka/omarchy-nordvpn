@@ -123,9 +123,12 @@ RowLayout {
   }
 
   // A newer release: a filled Update button at the top right, and a link to
-  // its release notes under it.
+  // its release notes under it. Installed, but the old code still runs: the
+  // same button restarts the shell, and the line under it says why.
   ColumnLayout {
-    visible: panel.vpn.updateVersion !== ""
+    id: updateBox
+    readonly property bool restart: panel.vpn.restartVersion !== ""
+    visible: panel.vpn.updateVersion !== "" || restart
     Layout.alignment: Qt.AlignTop | Qt.AlignRight
     // Never taller than the head: a script with tall lines (ar) draws the link into the gap below.
     Layout.maximumHeight: headText.implicitHeight
@@ -145,7 +148,7 @@ RowLayout {
         Text {
           anchors.verticalCenter: parent.verticalCenter
           textFormat: Text.PlainText
-          text: "\u{F01DA}"
+          text: updateBox.restart ? "\u{F0709}" : "\u{F01DA}"
           color: Commons.Color.background
           font.family: panel.fontFamily
           font.pixelSize: Style.font.body
@@ -153,7 +156,7 @@ RowLayout {
         Text {
           anchors.verticalCenter: parent.verticalCenter
           textFormat: Text.PlainText
-          text: panel.tr.t("update.action")
+          text: panel.tr.t(updateBox.restart ? "update.restart" : "update.action")
           color: Commons.Color.background
           font.family: panel.fontFamily
           font.pixelSize: Style.font.bodySmall
@@ -165,8 +168,19 @@ RowLayout {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: panel.vpn.update()
+        onClicked: updateBox.restart ? panel.vpn.restartShell() : panel.vpn.update()
       }
+    }
+
+    Text {
+      objectName: "restartNote"
+      Layout.alignment: Qt.AlignRight
+      visible: updateBox.restart
+      textFormat: Text.PlainText
+      text: panel.tr.t("update.installed", panel.vpn.restartVersion)
+      color: panel.dim
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.caption
     }
 
     Text {
@@ -196,7 +210,7 @@ RowLayout {
   // and stands a little in from the map's right edge.
   Item {
     objectName: "support"
-    visible: panel.vpn.updateVersion === ""
+    visible: !updateBox.visible
     readonly property real gap: panel.metrics.section
     readonly property real size: panel.cardPadding + headText.implicitHeight - gap
     Layout.alignment: Qt.AlignTop | Qt.AlignRight

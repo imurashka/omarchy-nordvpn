@@ -148,6 +148,9 @@
   "update.notes": "Що нового в %1",
   "update.toastTitle": "Вийшов плагін NordVPN %1",
   "update.toastBody": "У вас %1. Перед встановленням оновлення покаже зміни",
+  "update.restart": "Перезапустити оболонку",
+  "update.installed": "%1 встановлено",
+  "update.installedTip": "Плагін NordVPN %1 встановлено. Перезапустіть оболонку, щоб він запрацював",
   "keys.favorites": "↑↓ рух · Enter підключити · Ctrl+S зірка · Delete прибрати",
 
   "keys.locations": "↑↓ рух · Enter підключити · Ctrl+S зірка",

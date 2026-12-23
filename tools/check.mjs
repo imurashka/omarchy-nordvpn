@@ -1,4 +1,5 @@
-// Checks what the shell reads before any QML runs: the manifest and the string tables.
+// Checks what the shell reads before any QML runs, the manifest and the string
+// tables, and that the code has the manifest's version.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -10,6 +11,12 @@ for (const k of ["schemaVersion", "id", "name", "version", "entryPoints"]) if (!
 if (!/^\d+\.\d+\.\d+$/.test(m.version ?? "")) errors.push(`manifest.json: version "${m.version}" is not x.y.z`);
 for (const [kind, file] of Object.entries(m.entryPoints ?? {}))
   if (!existsSync(new URL(`../${file}`, import.meta.url))) errors.push(`manifest.json: entry point ${kind} -> ${file} does not exist`);
+// An update must never pair a new panel with an old service: both come from one folder.
+if (new Set(Object.values(m.entryPoints ?? {}).map((file) => file.split("/").slice(0, -1).join("/"))).size > 1)
+  errors.push("manifest.json: the entry points are in different folders");
+// The panel tells by the version in its code that an update waits for a restart of the shell.
+const code = /^var VERSION = "(.*)"$/m.exec(readFileSync(new URL("../app/logic/Release.js", import.meta.url), "utf8"))?.[1];
+if (code !== m.version) errors.push(`app/logic/Release.js: VERSION "${code}" is not the version "${m.version}" of manifest.json`);
 
 // The CLDR plural categories of every Omarchy language, as categories() in
 // $OMARCHY_PATH/shell/Commons/Plural.js gives them. CI has no Omarchy, so they

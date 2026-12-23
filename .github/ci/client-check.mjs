@@ -1,6 +1,6 @@
 // Compares the real NordVPN client of the day with what the panel expects:
 // docs/nordvpn-cli.md, the one list of its texts, and the parser
-// plugin/logic/Cli.js. .github/workflows/weekly.yml runs it, in a container set
+// app/logic/Cli.js. .github/workflows/weekly.yml runs it, in a container set
 // up by client-setup.sh:
 //   podman run --rm --cap-add NET_ADMIN -v "$PWD:/repo:ro" -w /repo archlinux \
 //     bash -c '.github/ci/client-setup.sh && node .github/ci/client-check.mjs'

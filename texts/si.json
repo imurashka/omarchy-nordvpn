@@ -148,6 +148,9 @@
   "update.notes": "%1 හි අලුත් දේ",
   "update.toastTitle": "NordVPN ප්ලගිනය %1 නිකුත් විය",
   "update.toastBody": "ඔබ සතුව %1 ඇත. යාවත්කාලීනය ස්ථාපනයට පෙර එහි වෙනස්කම් පෙන්වයි",
+  "update.restart": "ෂෙලය නැවත අරඹන්න",
+  "update.installed": "%1 ස්ථාපනය කර ඇත",
+  "update.installedTip": "NordVPN ප්ලගිනය %1 ස්ථාපනය කර ඇත. එය භාවිතා කිරීමට ෂෙලය නැවත අරඹන්න",
   "keys.favorites": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව · Delete ඉවත් කරන්න",
 
   "keys.locations": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව",

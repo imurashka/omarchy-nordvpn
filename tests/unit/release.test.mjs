@@ -24,6 +24,11 @@ test("parseLatest: a page that is not on github.com is dropped", () => {
   assert.equal(Release.parseLatest(answer({ html_url: undefined })).url, "")
 })
 
+test("manifestVersion: the version of the files on the disk, none when they cannot be read", () => {
+  assert.equal(Release.manifestVersion('{"version":"1.2.0"}'), "1.2.0")
+  for (const text of ["", "{", "null", "{}", '{"version":12}']) assert.equal(Release.manifestVersion(text), "", text)
+})
+
 test("isNewer compares X.Y.Z by number", () => {
   assert.equal(Release.isNewer("1.0.1", "1.0.0"), true)
   assert.equal(Release.isNewer("1.0.10", "1.0.9"), true)

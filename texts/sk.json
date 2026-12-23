@@ -148,6 +148,9 @@
   "update.notes": "Novinky v %1",
   "update.toastTitle": "Vyšiel doplnok NordVPN %1",
   "update.toastBody": "Máte %1. Aktualizácia pred inštaláciou ukáže svoje zmeny",
+  "update.restart": "Reštartovať shell",
+  "update.installed": "%1 je nainštalovaná",
+  "update.installedTip": "Doplnok NordVPN %1 je nainštalovaný. Reštartujte shell, aby sa použil",
   "keys.favorites": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička · Delete odstrániť",
 
   "keys.locations": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička",

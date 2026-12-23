@@ -148,6 +148,9 @@
   "update.notes": "%1의 새로운 기능",
   "update.toastTitle": "NordVPN 플러그인 %1 출시",
   "update.toastBody": "현재 %1 버전입니다. 업데이트는 설치 전에 변경 사항을 보여 줍니다",
+  "update.restart": "셸 다시 시작",
+  "update.installed": "%1 설치됨",
+  "update.installedTip": "NordVPN 플러그인 %1 설치됨. 사용하려면 셸을 다시 시작하세요",
   "keys.favorites": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기 · Delete 제거",
 
   "keys.locations": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",

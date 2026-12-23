@@ -150,6 +150,7 @@ Panel {
   readonly property string barGlyph: Labels.barGlyph(vpn)
   readonly property bool urgentState: Labels.urgent(vpn)
   readonly property string tooltip: Labels.tooltip(vpn, tr) + (vpn.updateVersion !== "" ? "\n" + tr.t("update.toastTitle", vpn.updateVersion) : "")
+    + (vpn.restartVersion !== "" ? "\n" + tr.t("update.installedTip", vpn.restartVersion) : "")
 
   function arrayOf(value) { return value instanceof Array ? value : [] }
 
@@ -544,7 +545,7 @@ Panel {
   // What the service asks of the first panel only.
   function rememberPlace(key) { saveSettings({ lastTarget: key, recent: Rows.pushRecent(recents, key, 6) }) }
   function tellUpdate(version) {
-    vpn.notifyUpdate(version, tr.t("update.toastTitle", version), tr.t("update.toastBody", vpn.pluginVersion), tr.t("update.action"))
+    vpn.notifyUpdate(version, tr.t("update.toastTitle", version), tr.t("update.toastBody", vpn.installedVersion), tr.t("update.action"))
   }
 
   ShellIpc {
@@ -590,10 +591,11 @@ Panel {
     }
   }
 
-  // A dot in the accent color on the shield while a newer release waits.
+  // A dot in the accent color on the shield while a newer release waits, or
+  // an installed one waits for the restart of the shell.
   Rectangle {
     objectName: "updateDot"
-    visible: vpn.updateVersion !== ""
+    visible: vpn.updateVersion !== "" || vpn.restartVersion !== ""
     width: Math.round(button.height * 0.26)
     height: width
     radius: width / 2

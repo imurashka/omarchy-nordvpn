@@ -148,6 +148,9 @@
   "update.notes": "מה חדש ב-%1",
   "update.toastTitle": "יצא תוסף NordVPN %1",
   "update.toastBody": "מותקנת אצלכם %1. העדכון מציג את השינויים שלו לפני שהוא מתקין אותם",
+  "update.restart": "הפעלת המעטפת מחדש",
+  "update.installed": "מותקנת %1",
+  "update.installedTip": "תוסף NordVPN %1 מותקן. הפעילו מחדש את המעטפת כדי להשתמש בו",
   "keys.favorites": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב · ⁦Delete⁩ הסרה",
 
   "keys.locations": "‏⁦↑↓⁩ מעבר · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ כוכב",

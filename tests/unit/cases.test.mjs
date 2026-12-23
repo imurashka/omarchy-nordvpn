@@ -120,7 +120,7 @@ test("BAR-40: the bar's settings name the widget and the interval the panel poll
   assert.equal(Cli.pollInterval(false, false, undefined), s.defaultValue * 1000)
   assert.equal(Cli.pollInterval(false, false, s.min - 1), s.min * 1000)
   assert.equal(Cli.pollInterval(false, false, s.max + 1), s.max * 1000)
-  assert.match(read("plugin/Service.qml"), /pollInterval\([^)]*settings\.refreshIntervalSec/)
+  assert.match(read("app/Service.qml"), /pollInterval\([^)]*settings\.refreshIntervalSec/)
 })
 
 test("BAR-42: README and GLOSSARY name no part the panel no longer has", () => {

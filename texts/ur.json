@@ -148,6 +148,9 @@
   "update.notes": "%1 میں نیا کیا ہے",
   "update.toastTitle": "NordVPN پلگ اِن %1 آ گیا ہے",
   "update.toastBody": "آپ کے پاس %1 ہے۔ اپ ڈیٹ انسٹال ہونے سے پہلے اپنی تبدیلیاں دکھاتی ہے",
+  "update.restart": "شیل دوبارہ شروع کریں",
+  "update.installed": "%1 انسٹال ہو گیا ہے",
+  "update.installedTip": "NordVPN پلگ اِن %1 انسٹال ہو گیا ہے۔ اسے استعمال کرنے کے لیے شیل دوبارہ شروع کریں",
   "keys.favorites": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ ستارہ · ⁦Delete⁩ ہٹائیں",
 
   "keys.locations": "‏⁦↑↓⁩ چلیں · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ ستارہ",

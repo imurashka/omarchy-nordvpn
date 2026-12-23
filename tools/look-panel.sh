@@ -1,5 +1,5 @@
 #!/bin/bash
-# Draws the panel (plugin/Panel.qml) the way it opens from the bar, in a
+# Draws the panel (app/Panel.qml) the way it opens from the bar, in a
 # quickshell of its own that renders offscreen: nothing shows on screen, no
 # keyboard focus moves, and the running shell is left alone. `nordvpn` is
 # tools/fake-nordvpn.sh in the state asked for, so the real connection is
@@ -92,14 +92,14 @@ if [[ -n $language ]]; then
 fi
 
 scale=$sandbox_scale
-url=$(jq -Rrn --arg path "$repo/plugin/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
+url=$(jq -Rrn --arg path "$repo/app/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
 
 env "${language_env[@]}" "${sandbox_env[@]}" \
   LOOK_PANEL_URL="$url" LOOK_PANEL_OUT="$work/shot.png" LOOK_PANEL_SETS="$sets" LOOK_PANEL_SETTINGS="$settings" \
   timeout 30 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
 
 # Quickshell notes every plugin folder as outside of its config: not a problem.
-problems=$( (grep -E "WARN|ERROR" "$work/log" | grep -v qmlscanner | grep -F -e "$repo/plugin" -e "$repo/texts" -e "Ui/KeyboardPanel.qml"
+problems=$( (grep -E "WARN|ERROR" "$work/log" | grep -v qmlscanner | grep -F -e "$repo/app" -e "$repo/texts" -e "Ui/KeyboardPanel.qml"
   grep "LOOK_ERROR" "$work/log" | sed 's/^.*LOOK_ERROR //') | sed -E 's/^ *(WARN|ERROR)[^:]*: //' | sort -u | head -20)
 if [[ ! -s $work/shot.png ]]; then
   echo "The panel did not render." >&2

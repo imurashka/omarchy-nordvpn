@@ -47,11 +47,12 @@ var cases = [
     t.wait(500)
     t.eq([t.vpn.updateVersion, shown(t, "updateButton")], ["99.0.0", true], "after a failed check")
   } },
-  { id: "UPD-05", state: "connected", release: "99.0.0", title: "One notification per version, with an Update action that runs the update in a terminal", run: function(t) {
+  { id: "UPD-05", state: "connected", release: "99.0.0", title: "One notification per version, with an Update action that does what the button does", run: function(t) {
     t.check(t.until(function() { return notifies(t).length === 1 }, 3000), "no notification")
     var n = notifies(t)[0]
     t.check(n.indexOf("notify --app-name NordVPN NordVPN plugin 99.0.0 is out You have " + t.vpn.pluginVersion + ".") === 0, n)
-    t.check(/ --action Update omarchy-launch-floating-terminal-with-presentation omarchy-plugin-update imurashka\.nordvpn$/.test(n), n)
+    var action = " --action Update omarchy-launch-floating-terminal-with-presentation " + t.vpn.updateCommand
+    t.eq(n.slice(-action.length), action, "action")
     t.vpn.checkRelease()
     t.start("connected", { release: "99.0.0", keepNotified: true })
     t.wait(1000)
@@ -63,7 +64,7 @@ var cases = [
     t.check(found(t), "no update found")
     t.clearCalls()
     t.click(named(t, "updateButton"))
-    t.check(C.called(t, "terminal omarchy-plugin-update imurashka.nordvpn"), "update " + t.calls())
+    t.check(C.called(t, "terminal " + t.vpn.updateCommand), "update " + t.calls())
     t.click(named(t, "releaseNotes"))
     t.check(C.called(t, "open " + URL), "page " + t.calls())
   } },
@@ -94,5 +95,50 @@ cases.push(
     t.vpn.checkRelease()
     t.check(found(t), "no update found")
     t.eq([shown(t, "support"), shown(t, "updateButton")], [false, true], "support, update")
-  } }
+  } },
+  { id: "UPD-10", state: "connected", release: "99.0.0", title: "After an update the old code runs until the shell restarts: Restart shell, the dot and the tooltip say so", run: function(t) {
+    C.installFiles(t, "99.0.0")
+    t.check(t.until(function() { return shown(t, "restartNote") }, 2000), "no word of the restart")
+    t.check(C.textItem(t, "Restart shell", named(t, "updateButton")), "button text")
+    t.eq([named(t, "restartNote").text, shown(t, "releaseNotes"), shown(t, "support"), shown(t, "updateDot")], ["99.0.0 is installed", false, false, true], "note, What's new, Support, dot")
+    t.hover(t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }))
+    t.check(t.until(function() { return t.tooltip !== "" }, 1000), "no tooltip")
+    t.eq(t.tooltip, "NordVPN: Warsaw, Poland\nNordVPN plugin 99.0.0 is installed. Restart the shell to run it", "tooltip")
+    t.clearCalls()
+    t.click(named(t, "updateButton"))
+    t.check(C.called(t, "restart-shell"), "restart " + t.calls())
+    t.eq(t.calls().filter(function(c) { return c.indexOf("terminal") === 0 }).length, 0, "updates started")
+  } },
+  { id: "UPD-11", state: "connected", title: "A release newer than the installed files goes first; files that cannot be read say nothing", run: function(t) {
+    C.installFiles(t, "98.0.0")
+    t.check(t.until(function() { return shown(t, "restartNote") }, 2000), "no word of the restart")
+    t.sh("echo 99.0.0 >\"$FAKE_NORDVPN_DIR/release\"")
+    t.vpn.checkRelease()
+    t.check(found(t), "no update found")
+    t.check(C.textItem(t, "Update", named(t, "updateButton")), "button text")
+    t.eq([shown(t, "restartNote"), named(t, "releaseNotes").text], [false, "What's new in 99.0.0"], "note, What's new")
+    t.start("connected")
+    t.vpn.manifestPath = t.work + "/no-such-file"
+    t.wait(300)
+    t.eq([shown(t, "updateButton"), shown(t, "updateDot")], [false, false], "button, dot")
+  } },
+  { id: "UPD-12", state: "connected", title: "What the terminal runs: a new version restarts the shell; a no, the same version or a failed update does not", run: function(t) {
+    // `omarchy-plugin-update` here leaves the version `after` and ends with `code`.
+    function restarts(after, code) {
+      t.clearCalls()
+      var home = t.work + "/home", plugin = home + "/.config/omarchy/plugins/imurashka.nordvpn"
+      t.sh("mkdir -p '" + plugin + "' && printf '#!/bin/bash\\necho \"plugin-update $*\" >>\"$FAKE_NORDVPN_DIR/calls\"\\nexit " + code + "\\n' >'" + t.work + "/bin/omarchy-plugin-update' && chmod +x '" + t.work + "/bin/omarchy-plugin-update' && echo '{\"version\":\"" + after + "\"}' >'" + plugin + "/manifest.json'")
+      var end = t.sh("HOME='" + home + "' bash -c '" + t.vpn.updateCommand + "'; echo $?").trim()
+      t.check(t.calls().indexOf("plugin-update imurashka.nordvpn") !== -1, "no update: " + t.calls())
+      return [t.calls().some(function(c) { return c.indexOf("restart-shell") === 0 }), end]
+    }
+    t.eq(restarts("99.0.0", 0), [true, "0"], "a new version")
+    t.eq(restarts(t.vpn.pluginVersion, 0), [false, "0"], "the same version")
+    t.eq(restarts(t.vpn.pluginVersion, 1), [false, "1"], "a failed update")
+  } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "UPD-13", p: 1, bar: "Make a bare copy of the repository, with `main` at `v1.1.1` as its HEAD. Put a clone of it in place of `~/.config/omarchy/plugins/imurashka.nordvpn` and run `omarchy restart shell`. Move `main` to the commit to try, with its version raised, and run `omarchy plugin update imurashka.nordvpn` in a terminal. Raise the version again, with a change that shows, and update in the same way; then press Restart shell. Put the plugin back, and restart the shell",
+    expected: "After the first update the new version runs with no restart. After the second one the old code runs, and the panel shows Restart shell, the installed version under it, and the dot; the button brings the new code. `journalctl --user | grep omarchy-shell` has no `File name case mismatch`",
+    why: "Only Omarchy's own shell keeps the files it has loaded, and only a real clone gets an update" }
 )

@@ -112,15 +112,21 @@ Item {
   // Nord Account's plans, linked from the plan row in Settings.
   readonly property string plansUrl: "https://my.nordaccount.com/plans/"
 
-  // The plugin's own updates: the latest GitHub release against manifest.json.
+  // The plugin's own updates (Release.js): the code that runs, the files on
+  // the disk, and the latest GitHub release.
   readonly property string supportUrl: "https://buymeacoffee.com/imurashka"
   readonly property string releasesUrl: "https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"
-  readonly property string pluginVersion: {
-    try { return JSON.parse(manifestFile.text).version || "" } catch (e) { return "" }
-  }
+  readonly property string pluginVersion: Release.VERSION
+  readonly property string installedVersion: Release.manifestVersion(manifestFile.text) || pluginVersion
+  // A case gives it another manifest.
+  property string manifestPath: decodeURIComponent(Qt.resolvedUrl("../manifest.json").toString().replace(/^file:\/\//, ""))
   property var latestRelease: null
-  readonly property string updateVersion: latestRelease && Release.isNewer(latestRelease.version, pluginVersion) ? latestRelease.version : ""
+  readonly property string updateVersion: latestRelease && Release.isNewer(latestRelease.version, installedVersion) ? latestRelease.version : ""
   readonly property string updateUrl: updateVersion !== "" ? latestRelease.url : ""
+  // The installed version while an older (or newer) one still runs: only a
+  // restart of the shell is left. An update that waits goes first, since it
+  // ends with that restart.
+  readonly property string restartVersion: updateVersion === "" && installedVersion !== pluginVersion ? installedVersion : ""
   // A newer release was found: the first panel tells the desktop, once per
   // version (notifyUpdate). It may be found before there is a panel.
   property string _toldVersion: ""
@@ -519,7 +525,7 @@ Item {
 
   WatchedFile {
     id: manifestFile
-    path: decodeURIComponent(Qt.resolvedUrl("../manifest.json").toString().replace(/^file:\/\//, ""))
+    path: root.manifestPath
   }
 
   // Asks GitHub every six hours, as Omarchy's own update icon does, and when
@@ -554,8 +560,8 @@ Item {
   function notifyUpdate(version, title, body, action) {
     Quickshell.execDetached(["sh", "-c",
       "[ \"$(cat \"$2\" 2>/dev/null)\" = \"$3\" ] && exit 0; mkdir -p \"$1\" && printf %s \"$3\" >\"$2\" && " +
-      "exec omarchy-notification-send --app-name NordVPN \"$4\" \"$5\" --action \"$6\" omarchy-launch-floating-terminal-with-presentation omarchy-plugin-update imurashka.nordvpn",
-      "sh", root.cacheDir, root.cacheDir + "/notified-version", version, title, body, action])
+      "exec omarchy-notification-send --app-name NordVPN \"$4\" \"$5\" --action \"$6\" omarchy-launch-floating-terminal-with-presentation \"$7\"",
+      "sh", root.cacheDir, root.cacheDir + "/notified-version", version, title, body, action, updateCommand])
   }
 
   function checkRelease() { if (!releaseProcess.running) releaseProcess.running = true }
@@ -563,11 +569,14 @@ Item {
   // A web page in the default browser.
   function openPage(url) { if (url !== "") Quickshell.execDetached(["xdg-open", url]) }
 
-  // `omarchy plugin update` in a terminal: it shows the changes, asks, and
-  // reloads the plugin.
+  // `omarchy plugin update` for a terminal: it shows the changes and asks.
+  // After an update the shell restarts, as at the end of `omarchy update`:
+  // nothing else makes it run the new files.
+  readonly property string updateCommand: "omarchy-plugin-update imurashka.nordvpn && { [[ $(jq -r .version ~/.config/omarchy/plugins/imurashka.nordvpn/manifest.json) == " + pluginVersion + " ]] || omarchy-restart-shell; }"
   function update() {
-    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "omarchy-plugin-update", "imurashka.nordvpn"])
+    Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", updateCommand])
   }
+  function restartShell() { Quickshell.execDetached(["omarchy-restart-shell"]) }
 
   WatchedFile {
     id: cacheFile

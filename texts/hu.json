@@ -148,6 +148,9 @@
   "update.notes": "A %1 újdonságai",
   "update.toastTitle": "Megjelent a NordVPN bővítmény %1",
   "update.toastBody": "Nálad a %1 van. A frissítés telepítés előtt megmutatja a változásait",
+  "update.restart": "Shell újraindítása",
+  "update.installed": "A %1 telepítve van",
+  "update.installedTip": "A NordVPN bővítmény %1 telepítve van. A használatához indítsd újra a shellt",
   "keys.favorites": "↑↓ mozgás · Enter csatlakozás · Ctrl+S csillag · Delete törlés",
 
   "keys.locations": "↑↓ mozgás · Enter csatlakozás · Ctrl+S csillag",

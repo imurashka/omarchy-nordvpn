@@ -38,7 +38,9 @@ Before the first sign-in, NordVPN asks whether it may collect app performance da
 Right of the head, an animated dot cup (a different one every minute) with **Support** under it opens the author's Buy Me a Coffee page. The word stays in English in every language. When a new version is out, the Update button takes its place.
 
 
-The plugin checks for a new release every six hours and when the network comes back. When one is out, the shield in the bar gets a dot, the tooltip names the version, and Omarchy shows one notification for that version. The panel's head shows an **Update** button with a **What's new in …** link under it, which opens the release notes in the browser. **Update**, in the panel or in the notification, runs `omarchy plugin update imurashka.nordvpn` in a floating terminal: it shows the changes, asks before it installs them, and reloads the plugin.
+The plugin checks for a new release every six hours and when the network comes back. When one is out, the shield in the bar gets a dot, the tooltip names the version, and Omarchy shows one notification for that version. The panel's head shows an **Update** button with a **What's new in …** link under it, which opens the release notes in the browser. **Update**, in the panel or in the notification, runs `omarchy plugin update imurashka.nordvpn` in a floating terminal: it shows the changes and asks before it installs them. Then Omarchy's shell restarts, as at the end of `omarchy update`, because a running shell does not load the new files. The VPN stays as it is.
+
+After `omarchy plugin update` in a terminal of your own, the old version still runs. The panel then shows **Restart shell** with "1.2.0 is installed" under it, the dot stays on the shield, and the tooltip says the same. The button runs Omarchy's `omarchy restart shell`.
 
 ## Keys
 

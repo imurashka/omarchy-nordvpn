@@ -9,11 +9,11 @@ omarchy-plugin-validate "$repo"
 work=$(mktemp -d)
 trap 'rm -r -- "$work"' EXIT
 ln -s "$omarchy/shell" "$work/qs"
-ln -s "$repo/plugin" "$work/plugin"
+ln -s "$repo/app" "$work/app"
 cp "$omarchy/shell/.qmllint.ini" "$work/"
 cd "$work"
 
-files=(plugin/*.qml plugin/views/*.qml)
+files=(app/*.qml app/views/*.qml)
 lint_status=0
 # Any warning in the report fails, and so does a report that misses a file.
 /usr/lib/qt6/bin/qmllint -I "$work" -I /usr/lib/qt6/qml --max-warnings -1 \

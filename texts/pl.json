@@ -148,6 +148,9 @@
   "update.notes": "Co nowego w %1",
   "update.toastTitle": "Wyszła wtyczka NordVPN %1",
   "update.toastBody": "Masz %1. Aktualizacja pokaże zmiany przed instalacją",
+  "update.restart": "Uruchom ponownie powłokę",
+  "update.installed": "%1 jest zainstalowana",
+  "update.installedTip": "Wtyczka NordVPN %1 jest zainstalowana. Uruchom ponownie powłokę, aby z niej korzystać",
   "keys.favorites": "↑↓ ruch · Enter połącz · Ctrl+S gwiazdka · Delete usuń",
 
   "keys.locations": "↑↓ ruch · Enter połącz · Ctrl+S gwiazdka",

@@ -7,7 +7,7 @@
   "license": "MIT",
   "description": "NordVPN in the Omarchy bar: a live world map of the connection, favorites and recent places, search over every country and city, specialty servers, and the client's settings.",
   "kinds": ["service", "bar-widget"],
-  "entryPoints": { "service": "plugin/Service.qml", "barWidget": "plugin/Panel.qml" },
+  "entryPoints": { "service": "app/Service.qml", "barWidget": "app/Panel.qml" },
   "barWidget": {
     "displayName": "NordVPN",
     "description": "Connect, switch country or city, pause, and change NordVPN settings.",

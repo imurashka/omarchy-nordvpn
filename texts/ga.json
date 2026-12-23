@@ -148,6 +148,9 @@
   "update.notes": "Cad atá nua i %1",
   "update.toastTitle": "Tá breiseán NordVPN %1 ar fáil",
   "update.toastBody": "Tá %1 agat. Taispeánann an nuashonrú a chuid athruithe sula suiteálann sé iad",
+  "update.restart": "Atosaigh an bhlaosc",
+  "update.installed": "Tá %1 suiteáilte",
+  "update.installedTip": "Tá breiseán NordVPN %1 suiteáilte. Atosaigh an bhlaosc chun é a úsáid",
   "keys.favorites": "↑↓ bog · Enter ceangail · Ctrl+S réalta · Delete bain",
 
   "keys.locations": "↑↓ bog · Enter ceangail · Ctrl+S réalta",

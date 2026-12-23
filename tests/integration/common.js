@@ -1,5 +1,5 @@
 .pragma library
-.import "plugin/logic/Rows.js" as Rows
+.import "app/logic/Rows.js" as Rows
 
 // What every case file shares: the default settings, the glyphs, and the
 // steps cases repeat.
@@ -32,6 +32,13 @@ function textItem(t, text, owner) {
     for (var parent = i.parent; parent; parent = parent.parent) if (parent === owner) return true
     return false
   })
+}
+
+// The files on the disk are of `version` now, as after `omarchy plugin update`.
+function installFiles(t, version) {
+  var path = JSON.stringify(t.work + "/manifest.json")
+  t.sh("jq '.version=\"" + version + "\"' " + JSON.stringify(t.vpn.manifestPath) + " >" + path + ".new && mv " + path + ".new " + path)
+  t.vpn.manifestPath = t.work + "/manifest.json"
 }
 
 // Waits until a `nordvpn` call starting with `line` is logged.

@@ -11,7 +11,7 @@ function copyForCheck(t) {
   const root = mkdtempSync(join(tmpdir(), "nordvpn-check-"))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const manifest = JSON.parse(readFileSync(new URL("manifest.json", repo), "utf8"))
-  for (const file of ["manifest.json", "tools/check.mjs", "texts", ...Object.values(manifest.entryPoints)]) {
+  for (const file of ["manifest.json", "tools/check.mjs", "texts", "app/logic/Release.js", ...Object.values(manifest.entryPoints)]) {
     const to = join(root, file)
     mkdirSync(dirname(to), { recursive: true })
     cpSync(new URL(file, repo), to, { recursive: true })
@@ -26,6 +26,13 @@ function check(root) {
   })
   assert.ifError(result.error)
   return result
+}
+
+function editManifest(root, edit) {
+  const file = join(root, "manifest.json")
+  const manifest = JSON.parse(readFileSync(file, "utf8"))
+  edit(manifest)
+  writeFileSync(file, JSON.stringify(manifest))
 }
 
 function editGerman(root, edit) {
@@ -52,7 +59,12 @@ const broken = [
     assert.match(s.cityInCountry, /%2/)
     s.cityInCountry = s.cityInCountry.replace("%2", "%3")
   }), /texts\/de\.json: "cityInCountry" has the placeholders "%1 %3", English has "%1 %2"/],
-  ["a missing manifest entry point", root => rmSync(join(root, "plugin/Panel.qml")), /manifest\.json: entry point barWidget -> plugin\/Panel\.qml does not exist/]
+  ["a missing manifest entry point", root => rmSync(join(root, "app/Panel.qml")), /manifest\.json: entry point barWidget -> app\/Panel\.qml does not exist/],
+  ["a version raised in the manifest only", root => editManifest(root, m => m.version = "99.0.0"), /app\/logic\/Release\.js: VERSION ".*" is not the version "99\.0\.0" of manifest\.json/],
+  ["a service and a panel from two folders", root => {
+    cpSync(join(root, "app/Service.qml"), join(root, "old/Service.qml"), { recursive: true })
+    editManifest(root, m => m.entryPoints.service = "old/Service.qml")
+  }, /manifest\.json: the entry points are in different folders/]
 ]
 
 for (const [name, breakCopy, error] of broken) {

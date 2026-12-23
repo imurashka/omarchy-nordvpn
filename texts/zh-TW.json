@@ -148,6 +148,9 @@
   "update.notes": "%1 更新內容",
   "update.toastTitle": "NordVPN 外掛程式 %1 已推出",
   "update.toastBody": "你目前是 %1。更新會在安裝前顯示其變更",
+  "update.restart": "重新啟動 shell",
+  "update.installed": "已安裝 %1",
+  "update.installedTip": "NordVPN 外掛程式 %1 已安裝。重新啟動 shell 後生效",
   "keys.favorites": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號 · Delete 移除",
 
   "keys.locations": "↑↓ 移動 · Enter 連線 · Ctrl+S 加星號",

@@ -148,6 +148,9 @@
   "update.notes": "Novedades de la %1",
   "update.toastTitle": "Ya salió el plugin de NordVPN %1",
   "update.toastBody": "Tienes la %1. La actualización muestra sus cambios antes de instalarlos",
+  "update.restart": "Reiniciar shell",
+  "update.installed": "La %1 está instalada",
+  "update.installedTip": "El plugin de NordVPN %1 está instalado. Reinicia el shell para usarlo",
   "keys.favorites": "↑↓ mover · Enter conectar · Ctrl+S favorito · Delete quitar",
 
   "keys.locations": "↑↓ mover · Enter conectar · Ctrl+S favorito",

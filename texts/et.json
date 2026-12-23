@@ -148,6 +148,9 @@
   "update.notes": "Uut versioonis %1",
   "update.toastTitle": "NordVPN-i plugin %1 on väljas",
   "update.toastBody": "Sul on %1. Uuendus näitab enne paigaldamist oma muudatusi",
+  "update.restart": "Taaskäivita kest",
+  "update.installed": "%1 on paigaldatud",
+  "update.installedTip": "NordVPN-i plugin %1 on paigaldatud. Selle kasutamiseks taaskäivita kest",
   "keys.favorites": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik · Delete eemalda",
 
   "keys.locations": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik",

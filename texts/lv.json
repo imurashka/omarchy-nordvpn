@@ -148,6 +148,9 @@
   "update.notes": "Jaunumi versijā %1",
   "update.toastTitle": "Iznācis NordVPN spraudnis %1",
   "update.toastBody": "Tev ir %1. Atjauninājums pirms instalēšanas parāda savas izmaiņas",
+  "update.restart": "Restartēt čaulu",
+  "update.installed": "%1 ir instalēta",
+  "update.installedTip": "NordVPN spraudnis %1 ir instalēts. Restartē čaulu, lai to lietotu",
   "keys.favorites": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne · Delete noņemt",
 
   "keys.locations": "↑↓ izvēle · Enter savienot · Ctrl+S zvaigzne",

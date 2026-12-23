@@ -148,6 +148,9 @@
   "update.notes": "Kas naujo %1 versijoje",
   "update.toastTitle": "Išleistas NordVPN papildinys %1",
   "update.toastBody": "Jūs turite %1. Prieš diegdamas naujinys parodo savo pakeitimus",
+  "update.restart": "Paleisti apvalkalą iš naujo",
+  "update.installed": "%1 įdiegta",
+  "update.installedTip": "NordVPN papildinys %1 įdiegtas. Kad jį naudotumėte, paleiskite apvalkalą iš naujo",
   "keys.favorites": "↑↓ judėti · Enter jungtis · Ctrl+S žvaigždė · Delete šalinti",
 
   "keys.locations": "↑↓ judėti · Enter jungtis · Ctrl+S žvaigždė",

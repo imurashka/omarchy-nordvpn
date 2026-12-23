@@ -148,6 +148,9 @@
   "update.notes": "Apa yang baharu dalam %1",
   "update.toastTitle": "Pemalam NordVPN %1 sudah keluar",
   "update.toastBody": "Anda ada %1. Kemas kini menunjukkan perubahannya sebelum memasangnya",
+  "update.restart": "Mulakan semula shell",
+  "update.installed": "%1 sudah dipasang",
+  "update.installedTip": "Pemalam NordVPN %1 sudah dipasang. Mulakan semula shell untuk menggunakannya",
   "keys.favorites": "↑↓ gerak · Enter sambung · Ctrl+S bintang · Delete buang",
 
   "keys.locations": "↑↓ gerak · Enter sambung · Ctrl+S bintang",
