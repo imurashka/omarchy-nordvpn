@@ -680,6 +680,8 @@ function languageCases(language) {
       t.check(f.width >= f.implicitHeight * 3, "the paste field is squeezed: " + f.width + " px")
       t.click(t.button(t.panel.strings.t("signin.killSwitchOff")))
       t.check(t.until(function() { return t.shows(t.panel.strings.t("signin.killSwitchStaysOff")) }, 3000), "Kill Switch not turned off")
+      // The button is laid out for its new text a moment later.
+      t.until(function() { return buttonsFit(t, ["signin.killSwitchOn"]).length === 0 }, 1000)
       t.eq(buttonsFit(t, ["signin.killSwitchOn"]), [], "text that does not fit")
     }
   }]
