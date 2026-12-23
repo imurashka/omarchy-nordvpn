@@ -91,7 +91,9 @@ Item {
   readonly property string connectionState: status.state
   readonly property bool connected: connectionState === "connected"
   readonly property bool paused: connectionState === "paused"
-  readonly property bool connecting: problem === "" && (connectionState === "connecting" || Queue.pending(queue, "connect"))
+  // The panel's own connect has ended well, and the next status says so: until
+  // then the last one still says how the VPN was before it.
+  readonly property bool connecting: problem === "" && (connectionState === "connecting" || Queue.pending(queue, "connect") || _landingKey !== "")
   // Cancel was pressed on a connect that is not the panel's: `nordvpn
   // disconnect` waits for its end.
   readonly property bool cancelWaits: connecting && !Queue.pending(queue, "connect") && Queue.pending(queue, "disconnect")
@@ -195,6 +197,8 @@ Item {
 
   function _step(event) {
     var r = Queue.step(queue, event, clock.elapsedMs())
+    // Before the queue, so `connecting` holds until the status says how it ended.
+    if (r.done && r.done.landed) _landingKey = r.done.key
     queue = r.queue
     r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].signal(s.signal) })
     r.start.forEach(function(s) {
@@ -352,6 +356,7 @@ Item {
     _signinOut = ""
     if (r.consent) settingsRead.askAfter()
     else if (r.signedIn) {
+      _signinLands = true
       accountRead.askAfter()
       settingsRead.askAfter()
     } else if (r.url) {
@@ -391,10 +396,7 @@ Item {
     // The command says it of a VPN that is up, NordVPN's app of a paused one
     // too. Not when the reconnect is on its way.
     if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
-    if (done.name === "connect") {
-      if (done.landed) _landingKey = done.key
-      if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
-    }
+    if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.rereadSettings) settingsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.
@@ -410,7 +412,6 @@ Item {
       if (_landingKey !== "") {
         wayInKey = _landingKey
         wayInServer = s.server
-        _landingKey = ""
       } else if (wayInKey !== "" && s.server !== wayInServer) {
         wayInKey = ""
         wayInServer = ""
@@ -419,9 +420,9 @@ Item {
     } else if (s.state === "disconnected") {
       wayInKey = ""
       wayInServer = ""
-      _landingKey = ""
       lastConnected = null
     }
+    if (s.state !== "connecting") _landingKey = ""
   }
 
   // The system time zone, so the map can put home on it.
@@ -605,7 +606,9 @@ Item {
   property int _signinLines: 0
   property bool _consentAsked: false
   property bool _signinTimedOut: false
-  readonly property bool signingIn: signinProcess.running
+  // Signed in, and the account that says so is not read yet.
+  property bool _signinLands: false
+  readonly property bool signingIn: signinProcess.running || _signinLands
   Process {
     id: signinProcess
     stdinEnabled: true
@@ -657,6 +660,7 @@ Item {
     id: accountRead
     command: ["nordvpn", "account"]
     onEnded: function(code) {
+      if (!again) root._signinLands = false
       var parsed = Cli.parseAccount(out + "\n" + err, code)
       if (parsed.loggedIn === null) return
       root.loggedIn = parsed.loggedIn

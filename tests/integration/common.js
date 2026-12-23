@@ -15,6 +15,25 @@ function hero(t) { var h = t.panel.heroLine; return (h.via ? h.via + " " : "") +
 // The longest reason the head has to hold, for CONNECT_LIMIT=0.
 var TOO_MANY = "Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer."
 
+// The panel closed for a page or a terminal, which an open one covers; opens
+// it again.
+function closedFor(t, what) {
+  t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over " + what)
+  t.panel.open()
+  t.wait(150)
+}
+
+// What `read` returns, each new answer once, until `done` or for `ms`.
+function seen(t, read, done, ms) {
+  var out = []
+  t.until(function() {
+    var now = read()
+    if (out[out.length - 1] !== now) out.push(now)
+    return done()
+  }, ms)
+  return out
+}
+
 // Waits for an error in the head and checks its words, and that none is cut.
 function error(t, text, ms) {
   t.until(function() { return t.vpn.lastError !== "" }, ms || 4000)

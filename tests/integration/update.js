@@ -60,13 +60,15 @@ var cases = [
     t.wait(500)
     t.eq(notifies(t).length, 0, "notifications after a second check and a restart")
   } },
-  { id: "UPD-06", state: "connected", release: "99.0.0", title: "Update opens the update in a terminal; What's new opens the release page", run: function(t) {
+  { id: "UPD-06", state: "connected", release: "99.0.0", title: "Update opens the update in a terminal, What's new opens the release page; both close the panel", run: function(t) {
     t.check(found(t), "no update found")
     t.clearCalls()
     t.click(named(t, "updateButton"))
     t.check(C.called(t, "terminal " + t.vpn.updateCommand), "update " + t.calls())
+    C.closedFor(t, "the terminal")
     t.click(named(t, "releaseNotes"))
     t.check(C.called(t, "open " + URL), "page " + t.calls())
+    C.closedFor(t, "the browser")
   } },
   { id: "UPD-07", state: "connected", release: "99.0.0", closed: true, title: "The bar's tooltip names the new version", run: function(t) {
     t.check(found(t), "no update found")
@@ -82,15 +84,17 @@ var cases = [
 ]
 
 cases.push(
-  { id: "UPD-09", state: "connected", title: "No update: the cup and Support; both open the page; an update takes their place", run: function(t) {
+  { id: "UPD-09", state: "connected", title: "No update: the cup and Support; both open the page and close the panel; an update takes their place", run: function(t) {
     t.wait(800)
     t.check(shown(t, "coffeeCup") && shown(t, "supportText") && named(t, "supportText").text === "Support", "no cup or Support")
     t.clearCalls()
     t.click(named(t, "supportText"))
     t.check(C.called(t, "open https://buymeacoffee.com/imurashka"), "Support " + t.calls())
+    C.closedFor(t, "the browser")
     t.clearCalls()
     t.click(named(t, "coffeeCup"))
     t.check(C.called(t, "open https://buymeacoffee.com/imurashka"), "cup " + t.calls())
+    C.closedFor(t, "the browser")
     t.sh("echo 99.0.0 >\"$FAKE_NORDVPN_DIR/release\"")
     t.vpn.checkRelease()
     t.check(found(t), "no update found")

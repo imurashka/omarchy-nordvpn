@@ -538,6 +538,28 @@ var cases = [
     var line = t.find(function(i) { return i.text === "Something went wrong." && i.visible })
     t.check(line && C.sameColor(line.color, t.panel.urgent), "no urgent line")
   } },
+  { id: "SET-63", state: "off", title: "A question that opens under a resting pointer keeps Cancel, so Enter, Enter changes nothing; the arrows and a moved pointer pick Restore", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
+    t.key(Qt.Key_Return)
+    var restore = dialogButton(t, "Restore")
+    t.hover(restore)
+    t.eq(dialog(t).selectedIndex, 1, "under a moved pointer")
+    t.key(Qt.Key_Escape)
+    t.clearCalls()
+    t.key(Qt.Key_Return); t.wait(200)
+    t.eq([t.panel.confirmingDefaults, dialog(t).selectedIndex], [true, 0], "the question, its button")
+    t.key(Qt.Key_Right)
+    t.eq(dialog(t).selectedIndex, 1, "the arrow under a resting pointer")
+    t.key(Qt.Key_Left); t.key(Qt.Key_Return)
+    t.check(!t.panel.confirmingDefaults && C.notCalled(t, "nordvpn set defaults"), "the question stayed, or it ran")
+  } },
+  { id: "SET-64", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group Last_Group"], title: "Settings and Specialty open at their first row, however far they were scrolled", run: function(t) {
+    open(t); show(t, at(t, "plan"))
+    C.setView(t, "specialty"); t.panel.specialtyFlick.positionViewAtEnd(); t.wait(100)
+    t.check(t.panel.settingsFlick.contentY > 50 && t.panel.specialtyFlick.contentY > 20, "not scrolled")
+    t.panel.close(); t.wait(100); t.panel.open(); t.wait(150)
+    t.eq([Math.round(t.panel.settingsFlick.contentY), Math.round(t.panel.specialtyFlick.contentY)], [0, 0], "at the open")
+  } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "SET-26", p: 1, bar: "In a terminal: nordvpn set autoconnect on Poland; reboot",

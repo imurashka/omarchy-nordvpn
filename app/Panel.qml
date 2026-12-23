@@ -52,6 +52,9 @@ Panel {
   // the item a hover asked for since then (pointAt).
   property point keyPointer: Qt.point(-1, -1)
   property var heldPoint: null
+  // The panel has just opened, maybe under a pointer that rests: its first
+  // place counts as no move, as in the shell's own lists (PointerMoveGate).
+  property bool pointerUnseen: false
 
   // The tab on show, and the keyboard cursor (Cursor.js): the area it is
   // in, and in each area the item it is on.
@@ -269,7 +272,7 @@ Panel {
     if (settingOff(id)) return
     if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
     else if (id === "account") confirmingSignOut = true
-    else if (id === "plan") openPlans()
+    else if (id === "plan") openPage(vpn.plansUrl)
     else if (id === "defaults") confirmingDefaults = true
     else if (Cli.deletesOwn(vpn.vpnSettings, id)) confirmingSetting = id
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
@@ -322,7 +325,15 @@ Panel {
   }
 
   function pointerStill() {
-    if (!pointer || !pointer.hovered) return false
+    if (!pointer) return false
+    if (pointerUnseen) {
+      if (pointer.hovered) {
+        keyPointer = pointer.point.scenePosition
+        pointerUnseen = false
+      }
+      return true
+    }
+    if (!pointer.hovered) return false
     var p = pointer.point.scenePosition
     return p.x === keyPointer.x && p.y === keyPointer.y
   }
@@ -376,15 +387,15 @@ Panel {
   function activateCursor() {
     var a = Cursor.activate(cursorState(), cursorPage())
     if (!a) return
-    if (a.action === "setup") vpn.setup()
+    if (a.action === "setup") setup()
     else if (a.action === "login") vpn.signInBrowser()
     else if (a.action === "killSwitchOff") vpn.setKillSwitchAtSignIn(false)
     else if (a.action === "killSwitchOn") vpn.setKillSwitchAtSignIn(true)
     else if (a.action === "paste") submitPaste()
-    else if (a.action === "tokens") openTokens()
+    else if (a.action === "tokens") openPage(vpn.tokensUrl)
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
     else if (a.action === "consentAllow") vpn.setOption("analytics", true)
-    else if (a.action === "policy") vpn.openPage(vpn.privacyUrl)
+    else if (a.action === "policy") openPage(vpn.privacyUrl)
     else if (a.action === "main") runMain(a.id)
     else if (a.action === "choose") chooseRow(a.row)
     else if (a.action === "setting") activateSetting(a.id)
@@ -399,15 +410,18 @@ Panel {
     vpn.signInWith(text)
   }
 
-  // Nord Account's token page needs the browser, as the sign-in page does.
-  function openTokens() {
-    vpn.openPage(vpn.tokensUrl)
+  // An open panel covers the browser and the terminal and keeps the keyboard,
+  // so it closes for them, as the shell's own panels do.
+  function openPage(url) {
+    vpn.openPage(url)
     close()
   }
-
-  // Nord Account's plans need the browser too.
-  function openPlans() {
-    vpn.openPage(vpn.plansUrl)
+  function setup() {
+    vpn.setup()
+    close()
+  }
+  function update() {
+    vpn.update()
     close()
   }
 
@@ -471,6 +485,8 @@ Panel {
       // connect, Resume now, Cancel); the keyboard stays in the search field,
       // so typing searches at once.
       cursorActive = true
+      pointerUnseen = true
+      heldPoint = null
       // The tab openView asked for, else Favorites while there is a favorite
       // or a recent place.
       view = openOn !== "" ? openOn : (hasPlaces ? "favorites" : "locations")
@@ -479,6 +495,8 @@ Panel {
       vpn.refreshDetails()
       if (panelFlick) panelFlick.contentY = -panelFlick.topMargin
       if (locationList) locationList.positionViewAtBeginning()
+      if (specialtyFlick) specialtyFlick.positionViewAtBeginning()
+      if (settingsFlick) settingsFlick.contentY = 0
     } else {
       // A query or an open country must not survive the panel: reopening to
       // a filtered list looks like countries are missing.
@@ -737,7 +755,12 @@ Panel {
           : root.confirmingDefaults ? "defaults.restore" : "account.signOut")
         foreground: root.foreground
         fontFamily: root.fontFamily
+        property bool byKey: false
+        // The dialog selects the button under the pointer. Not when it opened
+        // there and the pointer has not moved.
+        onSelectedIndexChanged: if (selectedIndex !== 0 && !byKey && root.pointerStill()) selectedIndex = 0
         onOpenedChanged: {
+          root.keyMoved()
           // Cancel first, unlike the shell's other confirm dialogs: Enter on
           // a row, then Enter again, must never change it all and drop the VPN.
           selectedIndex = 0
@@ -745,7 +768,9 @@ Panel {
           else keyCatcher.forceActiveFocus()
         }
         Keys.onPressed: function(event) {
+          byKey = true
           handleKey(event)
+          byKey = false
           event.accepted = true
         }
         onCanceled: root.endQuestion()
@@ -818,7 +843,7 @@ Panel {
             description: root.setupHelp
             hasCursor: root.hot("setup")
             onHovered: root.pointAt("setup")
-            onClicked: vpn.setup()
+            onClicked: root.setup()
           }
 
           // NordVPN does not answer: no state of the VPN and nothing to
