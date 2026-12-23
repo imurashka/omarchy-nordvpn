@@ -88,7 +88,8 @@ ARP Ignore: enabled
   assert.deepEqual(s, {
     known: true, protocol: "nordlynx", killSwitch: false, protection: true, autoConnect: true,
     autoConnectCountry: "", autoConnectCity: "", autoConnectGroup: "", lanDiscovery: false,
-    postQuantum: true, notify: true, tray: false, analytics: false, consent: "disabled"
+    postQuantum: true, notify: true, tray: false, analytics: false, consent: "disabled",
+    ownDns: false, privateSubnets: false
   })
   assert.equal(Cli.optionOn(s, "protection"), true)
   assert.equal(Cli.optionOn(s, "killswitch"), false)
@@ -109,6 +110,29 @@ test("settings: the consent line gives the Analytics switch and the raw consent"
     const s = Cli.parseSettings(`Protocol: NordLynx\n${line}\n`)
     assert.deepEqual([s.analytics, s.consent, Cli.optionOn(s, "analytics")], [analytics, consent, analytics], line)
   }
+})
+
+test("settings: what a switch deletes, DNS servers of the user's own and private subnets on the allowlist", () => {
+  const settings = (...lines) => Cli.parseSettings(["Protocol: NordLynx", "Real-time protection: disabled", "LAN Discovery: disabled", ...lines, ""].join("\n"))
+  const asks = s => [Cli.deletesOwn(s, "protection"), Cli.deletesOwn(s, "lan-discovery")]
+  const ports = ["Allowlisted ports:", "          10 (UDP|TCP)", "  172 -   192 (TCP)"]
+  assert.deepEqual(asks(settings("DNS: disabled", ...ports)), [false, false])
+  assert.deepEqual(asks(settings("DNS: 1.1.1.1, 8.8.8.8")), [true, false])
+  // The ranges of the daemon, with the addresses on both sides of each.
+  const subnets = {
+    "9.255.255.0/24": false, "10.0.0.0/8": true, "10.255.1.7/32": true, "11.0.0.0/8": false, "100.64.0.0/10": false,
+    "172.15.0.0/16": false, "172.16.0.0/12": true, "172.31.255.0/24": true, "172.32.0.0/16": false,
+    "192.167.0.0/16": false, "192.168.1.0/24": true, "192.169.0.0/16": false,
+    "169.253.0.0/16": false, "169.254.0.0/16": true, "169.255.0.0/16": false, "0.0.0.0/0": false, "8.8.8.10/32": false
+  }
+  for (const [subnet, own] of Object.entries(subnets))
+    assert.deepEqual(asks(settings("DNS: disabled", ...ports, "Allowlisted subnets:", "\t8.8.8.0/24", "\t" + subnet)), [false, own], subnet)
+  // A switch that is on deletes nothing, and no other one ever does.
+  const on = Cli.parseSettings("Protocol: NordLynx\nReal-time protection: enabled\nLAN Discovery: enabled\nDNS: 1.1.1.1\nAllowlisted subnets:\n\t10.0.0.0/8\n")
+  assert.deepEqual(Object.keys(Cli.OPTIONS).filter(name => Cli.deletesOwn(on, name)), [])
+  const both = settings("DNS: 1.1.1.1", "Allowlisted subnets:", "\t10.0.0.0/8")
+  assert.deepEqual(Object.keys(Cli.OPTIONS).filter(name => Cli.deletesOwn(both, name)), ["lan-discovery", "protection"])
+  assert.deepEqual(asks(Cli.parseSettings("")), [false, false])
 })
 
 test("settings keep older protection and auto-connect target lines", () => {

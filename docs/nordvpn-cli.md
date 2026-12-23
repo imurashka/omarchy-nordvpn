@@ -100,6 +100,15 @@ ARP Ignore: enabled
 
 - `User Consent: enabled|disabled|undefined` is always line 5. The daemon keeps consent as undefined, granted or denied.
 - `Post-quantum VPN:` shows only with NordLynx, `ECH:` only with NordWhisper, `Allowlisted ports:` and `Allowlisted subnets:` only when not empty (source).
+- With DNS servers of the user's own (three at most, IPv4 only) and subnets on the allowlist, these lines say so; the subnets come last, each after a tab:
+
+  ```
+  DNS: 1.1.1.1, 8.8.8.8
+  Allowlisted subnets:
+  	8.8.8.0/24
+  	192.168.1.0/24
+  ```
+
 - The place of auto-connect is not printed: `Auto-connect country:`, `city:` and `group:` exist only in NordVPN's development builds (source).
 
 **The price of a poll**, 60 calls of each, one after another, connected: `settings` took 58 ms (the longest 89 ms), `status` 66 ms (76 ms). One call costs about 8-10 ms of processor time in the command and 6 ms in the daemon.
@@ -227,6 +236,20 @@ The daemon refuses both ways round and changes nothing; the same connected, paus
 | Meshnet on (source) | `set post-quantum on` | `The post-quantum VPN and Meshnet can't run at the same time. Please turn off one feature to use the other.` | 1 |
 
 `groups` follows the protocol, not post-quantum: `Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server` with NordLynx and both OpenVPN; `Obfuscated Standard_VPN_Servers Dedicated_Server` with NordWhisper. So `Dedicated_Server` is listed where it cannot be used.
+
+### What a switch deletes
+
+Two switches delete something of the user's when they go on. The daemon does not ask; the command says it in a line before the usual one. NordVPN's app asks first (source).
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| DNS servers of the user's own | `set protection on` | `Disabling DNS.` and on the next line `Real-time protection has been successfully set to 'enabled'.` | 0 |
+| private subnets on the allowlist | `set lan-discovery on` | `Turning on local network discovery will remove your private subnets from the allowlist.` and on the next line `LAN Discovery has been successfully set to 'enabled'.` | 0 |
+
+- `DNS:` is `disabled` afterwards. Off again, the servers do not come back.
+- The subnets that go are those whose address is in `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` or `169.254.0.0/16` (link-local); the others and the ports stay. NordVPN's app does not ask when only a link-local subnet goes (source).
+- The other way round, `set dns` turns Real-time protection off, and with LAN discovery on a private subnet is refused (source).
+- `set autoconnect off` forgets its place, and `on` replaces it; neither the command nor the app says so (source). No other switch deletes a value of the user's; a change from NordWhisper to another protocol puts ECH that is on back to NordVPN's default (source). `set defaults` deletes all of them.
 
 ### `set defaults`
 
@@ -427,7 +450,7 @@ All of this on 6.1.1.
 - **The consent loop** stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. The account is created on `Jan 3, 2020`.
 - **`set defaults`** takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
-- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name or with `--group`, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
+- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name or with `--group`, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set dns` and `allowlist` (the panel runs neither: a case sets `DNS` and `SUBNETS`), `Allowlisted ports:`, `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
 
 ## Not checked
 

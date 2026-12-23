@@ -241,6 +241,42 @@ for (const protocol of Cli.PROTOCOLS) {
 for (const duration of Cli.PAUSES) printsLine(nordvpn(Cli.pauseArgs(duration)), said("You are not connected to the VPN."), 1)
 reads("the countries", Cli.parseList(nordvpn("countries").out).includes("Poland"), true)
 
+// What a switch deletes. The panel must know it from `settings` before the press:
+// it asks about the subnets the daemon removes, and about no other.
+const parsed = () => Cli.parseSettings(nordvpn("settings").out)
+const listed = () => (nordvpn("settings").out.match(/^\t.+$/gm) || []).map(l => l.trim())
+const lost = (key, call) => {
+  const row = rowOf("What a switch deletes", key)
+  printsCell(nordvpn(call), row.output, row.rc)
+}
+nordvpn("set defaults")
+nordvpn("set dns 1.1.1.1 8.8.8.8")
+for (const subnet of ["8.8.8.0/24", "192.168.1.0/24"]) nordvpn("allowlist add subnet " + subnet)
+r = nordvpn("settings")
+const own = block("`settings`", 1)
+compare(r.name + ", DNS servers and subnets", own.trimEnd().split("\n").every(l => r.out.split("\n").includes(l)), own, r.out)
+reads("DNS servers of the user's own", Cli.deletesOwn(parsed(), "protection"), true)
+reads("private subnets", Cli.deletesOwn(parsed(), "lan-discovery"), true)
+lost("DNS servers of the user's own: `set protection on`", "set protection on")
+reads("DNS servers that are gone", parsed().ownDns, false)
+nordvpn("set protection off")
+reads("DNS servers after the switch is off again", parsed().ownDns, false)
+lost("private subnets on the allowlist: `set lan-discovery on`", "set lan-discovery on")
+reads("the subnets that stay", listed().join(" "), "8.8.8.0/24")
+reads("private subnets that are gone", parsed().privateSubnets, false)
+for (const subnet of ["9.255.255.0/24", "10.0.0.0/24", "10.255.255.0/24", "11.0.0.0/24", "100.64.0.0/24", "172.15.255.0/24", "172.16.0.0/24",
+  "172.31.255.0/24", "172.32.0.0/24", "192.167.255.0/24", "192.168.0.0/24", "192.169.0.0/24", "169.253.255.0/24", "169.254.1.0/24", "169.255.0.0/24"]) {
+  nordvpn("set defaults")
+  nordvpn("allowlist add subnet " + subnet)
+  reads("the subnet " + subnet, listed().join(" "), subnet)
+  const asks = Cli.deletesOwn(parsed(), "lan-discovery")
+  nordvpn("set lan-discovery on")
+  reads(`\`${subnet}\`: whether LAN discovery deletes it`, asks, listed().length === 0)
+}
+nordvpn("set defaults")
+nordvpn("set dns 1.1.1.1")
+nordvpn("allowlist add subnet 8.8.8.0/24")
+
 printsLine(nordvpn("set defaults"), said("Settings were successfully restored to defaults."), 0)
 prints(nordvpn("settings"), block("`settings`").replace("User Consent: undefined", "User Consent: disabled"), 0)
 

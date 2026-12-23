@@ -110,6 +110,10 @@ const tables = [
     "auto-connect to a place the new protocol does not have (`Onion_Over_VPN`): `set protocol nordwhisper`": ["off", ["PQ=disabled"], ["set autoconnect on Onion_Over_VPN"], "set protocol nordwhisper"],
     "Meshnet on (source): `set post-quantum on`": "the fake has no Meshnet"
   }],
+  ["What a switch deletes", {
+    "DNS servers of the user's own: `set protection on`": ["off", ["DNS=1.1.1.1"], [], "set protection on"],
+    "private subnets on the allowlist: `set lan-discovery on`": ["off", ["LAN=disabled", "SUBNETS=10.0.0.0/8"], [], "set lan-discovery on"]
+  }],
   ["`set analytics on|off`", {
     "undefined, either value": ["consent", [], [], "set analytics on"],
     "the other value": ["off", [], [], "set analytics TRUE"],
@@ -220,6 +224,22 @@ test("fake: set, what the tables do not say", t => {
   f.set("SET_FAIL='It failed.'")
   r = f.run(["set", "analytics", "on"])
   assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
+})
+
+test("fake: DNS servers and subnets in settings, and what a switch leaves of them", t => {
+  const own = block("`settings`", 1)
+  const lines = f => f.run(["settings"]).stdout.split("\n").filter(l => /^(DNS|Allowlisted|\t)/.test(l)).join("\n") + "\n"
+  const f = fresh(t, "off", "LAN=disabled", "DNS=1.1.1.1, 8.8.8.8", "SUBNETS=8.8.8.0/24 192.168.1.0/24")
+  assert.equal(lines(f), own)
+  f.run(["set", "protection", "off"])
+  f.run(["set", "lan-discovery", "off"])
+  assert.equal(lines(f), own, "off deletes nothing")
+  f.run(["set", "protection", "on"])
+  f.run(["set", "lan-discovery", "on"])
+  assert.equal(lines(f), "DNS: disabled\nAllowlisted subnets:\n\t8.8.8.0/24\n")
+  f.set("DNS=9.9.9.9")
+  f.run(["set", "defaults"])
+  assert.equal(lines(f), "DNS: disabled\n")
 })
 
 test("fake: set defaults gives the settings of a fresh install, but keeps Kill Switch, the consent and the sign-in", t => {
