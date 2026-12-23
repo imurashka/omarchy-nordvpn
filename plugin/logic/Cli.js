@@ -170,6 +170,25 @@ function firstLine(text) {
   return ""
 }
 
+// What NordVPN says after a reason and the head has no room for
+// (docs/how-it-works.md, "An error shows in the head").
+var ASIDES = /(If the issue persists,|Enjoy your own IP with|Use it with port forwarding)[^.]*\.\s*/g
+
+// Why a command failed, in NordVPN's words: the first line that tells it. A
+// connect prints "Connecting to Poland #1281 (pl1281.nordvpn.com)" before
+// it. No link comes through: those for a subscription hold a pass for the
+// user's Nord Account.
+function reason(text) {
+  var lines = stripAnsi(text).split(/\r?\n/)
+  for (var i = 0; i < lines.length; i++) {
+    if (/^\s*Connecting to /.test(lines[i]) && !/already in progress/i.test(lines[i])) continue
+    var s = lines[i].replace(/\S+:\/\/\S*/g, "").trim().replace(/\s*:$/, ".")
+    s = clean(s.replace(ASIDES, ""))
+    if (s !== "") return s
+  }
+  return ""
+}
+
 // The status poll's interval in milliseconds: every second while the panel
 // is open, so uptime and transfer move; every 1.5 s while a connect or
 // disconnect runs; otherwise the widget's `refreshIntervalSec` setting,
@@ -232,7 +251,7 @@ function actionResult(args, exitCode, out, err) {
   // "You're not logged in." on a logout: what was asked is so already.
   var failed = refused || (exitCode !== 0 && !(isSet && /is already set to/i.test(text)) && !(isLogout && /not logged in/i.test(text)))
   return {
-    error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
+    error: failed ? (reason(err) || reason(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
     landed: isConnect && !failed && !/canceled/i.test(text),
     rereadSettings: isSet,
     // `set defaults` puts the protocol back to NordLynx.

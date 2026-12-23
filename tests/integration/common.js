@@ -12,6 +12,18 @@ var LTR = function(s) { return "⁦" + s + "⁩" }
 // The head's line, lead and text together.
 function hero(t) { var h = t.panel.heroLine; return (h.via ? h.via + " " : "") + (h.lead ? h.lead + " " : "") + h.text }
 
+// The longest reason the head has to hold, for CONNECT_LIMIT=0.
+var TOO_MANY = "Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer."
+
+// Waits for an error in the head and checks its words, and that none is cut.
+function error(t, text, ms) {
+  t.until(function() { return t.vpn.lastError !== "" }, ms || 4000)
+  t.eq(hero(t), text, "head")
+  t.wait(50)
+  var line = textItem(t, text)
+  t.check(line && !line.truncated, "cut after " + (line ? line.lineCount : 0) + " lines")
+}
+
 // Finds a shown QML Text, inside an item when one is given.
 function textItem(t, text, owner) {
   return t.find(function(i) {

@@ -54,6 +54,8 @@ The `SIGN-13-<code>` case checks that the consent step's link and buttons keep o
 
 The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause fits over the buttons, in every language.
 
+The `L10N-19-<code>` case checks in every language that the longest reason for a failed connect is whole beside the Update button.
+
 The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 
 DATA-67 and DATA-68 check the scrollbar gutter and equal cursor insets on all four tabs and in search, in English and Arabic. DATA-69 checks that lists that fit hide the scrollbar and keep the same row width.
