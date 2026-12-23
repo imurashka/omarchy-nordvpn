@@ -172,7 +172,7 @@ ColumnLayout {
     iconText: "\u{F0306}"
     hasCursor: signin.hasCursor("tokens")
     onHovered: function(on) { if (on) signin.point("tokens") }
-    onClicked: panel.openTokens()
+    onClicked: panel.openPage(panel.vpn.tokensUrl)
   }
 
   component TextButton: Button {

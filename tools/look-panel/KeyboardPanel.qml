@@ -31,6 +31,8 @@ Item {
   readonly property real loadedContentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
   readonly property real verticalContentInset: padding * 2 + Border.top(borderSpec) + Border.bottom(borderSpec)
 
+  // Built with the first open and kept after a close, out of sight.
+  onOpenChanged: if (open && content) contentRequested = true
   function ensureContent() {
     if (content) contentRequested = true
     return contentLoader.item
@@ -51,6 +53,7 @@ Item {
     id: card
     // What the harness grabs.
     objectName: "lookPanelCard"
+    visible: root.open
     width: root.contentWidth
     height: root.contentHeight
     color: Commons.Color.popups.background

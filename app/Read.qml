@@ -13,7 +13,8 @@ Process {
   // It was stopped at its limit.
   property bool late: false
   property bool _asked: false
-  property bool _again: false
+  // One more read follows this one (askAfter).
+  property bool again: false
   // 127 when the client did not start (it was uninstalled).
   signal ended(int code)
 
@@ -31,7 +32,7 @@ Process {
   // the change it must see (a sign-out ends in 0.3 s, `account` takes up to
   // 1.4 s): one more follows it.
   function askAfter() {
-    if (running) _again = true
+    if (running) again = true
     else ask()
   }
 
@@ -39,8 +40,8 @@ Process {
     _asked = false
     limit.stop()
     ended(code)
-    if (!_again) return
-    _again = false
+    if (!again) return
+    again = false
     ask()
   }
 

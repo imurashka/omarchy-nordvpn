@@ -371,6 +371,17 @@ var cases = [
     t.eq(C.hero(t), "The specified server is not available at the moment or does not support your connection settings.", "head")
     t.eq(t.settings.recent, before, "recent")
   } },
+  { id: "ACT-64", state: "off", vars: ["CONNECT_SECONDS=1"], title: "A connect goes from Connecting to the server at once, with no Not protected and no Quick connect between them", run: function(t) {
+    // The last status is from before the connect, as with one shorter than a poll.
+    C.pollSlowly(t)
+    C.clickRow(t, "Germany")
+    t.check(t.until(function() { return t.vpn.connecting }, 1500), "the connect did not start")
+    var heads = C.seen(t, function() { return C.hero(t).replace(/#.*/, "#") + " " + t.vpn.connecting }, function() { return t.vpn.connected }, 5000)
+    t.eq(heads.length, 2, "heads " + JSON.stringify(heads))
+    t.check(C.hero(t).indexOf("🇩🇪 ") === 0 && !t.vpn.connecting, "head after: " + C.hero(t))
+    press(t, "Disconnect")
+    t.check(C.state(t, "disconnected") && C.hero(t) === "Not protected", "head after a disconnect: " + C.hero(t))
+  } },
   { id: "ACT-55", state: "off", vars: ["CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "A connect that finds no way through: NordVPN's reason, not its line \"Connecting to Germany #1234\"", run: function(t) {
     C.clickRow(t, "Germany")
     C.error(t, "We couldn't connect you to the VPN. Please check your internet connection and try again.")

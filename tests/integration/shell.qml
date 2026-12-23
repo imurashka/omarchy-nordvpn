@@ -286,6 +286,9 @@ ShellRoot {
     // Open: the content is built and the first focus has landed.
     until(function() { return widget.keyCatcher && widget.keyCatcher.visible }, 2000)
     qt.wait(60)
+    // A hover of a case comes from a pointer that moved there, not from one
+    // that rested where the panel opened (KEY-175).
+    widget.pointerUnseen = false
     // The groups come with the open.
     if (widget.ready) until(function() { return widget.vpn.groups.length > 0 }, 1500)
     return true

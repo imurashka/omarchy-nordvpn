@@ -168,7 +168,7 @@ RowLayout {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: updateBox.restart ? panel.vpn.restartShell() : panel.vpn.update()
+        onClicked: updateBox.restart ? panel.vpn.restartShell() : panel.update()
       }
     }
 
@@ -198,7 +198,7 @@ RowLayout {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: panel.vpn.openPage(panel.vpn.updateUrl)
+        onClicked: panel.openPage(panel.vpn.updateUrl)
       }
     }
   }
@@ -251,7 +251,7 @@ RowLayout {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: panel.vpn.openPage(panel.vpn.supportUrl)
+        onClicked: panel.openPage(panel.vpn.supportUrl)
       }
     }
   }

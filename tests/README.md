@@ -46,6 +46,8 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | SIGN-32 | the real layer shell's keyboard and clipboard, and a real Nord Account token |
 | SIGN-33 | the real firewall and Nord's token check |
 | MON-14 | the real shell starts and ends the service, and builds a panel for each monitor |
+| MON-15 | the real client's cancel, and the real windows of two monitors with the clicks on them |
+| MON-16 | Omarchy gives the plugin's service only to its own bar; a real clone of it has none |
 | BAR-29 | where the panel opens beside a vertical bar is laid out by the real bar's windows on a real monitor |
 
 Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) (`consent` is signed out with the analytics consent not given, so a `login` asks the question first); `not-installed` is the option `installed: false`. A case plays the browser and NordVPN's `nordvpn://` handler with `t.fake("browser-continue")`, which prints the Continue link of the last `login`, passed to `t.fake("login --callback ...")`. A case pastes a token into the sign-in's field with the field's `insert`, as Ctrl+V does. A pasted token never goes into a check's message: the cases name where it showed, not what it was.

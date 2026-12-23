@@ -427,9 +427,10 @@ var cases = [
     })
     t.eq(bad, [], "cards")
   } },
-  { id: "ST-75", state: "off", installed: false, title: "The setup card runs the installer; once it works, the normal blocks without a restart", run: function(t) {
+  { id: "ST-75", state: "off", installed: false, title: "The setup card runs the installer and closes the panel; once it works, the normal blocks without a restart", run: function(t) {
     t.click(t.card("Set up NordVPN"))
     t.check(terminalRan(t, "omarchy-install-service-nordvpn"), "no installer in a terminal")
+    C.closedFor(t, "the terminal")
     // The installer ends: nordvpn is on the PATH.
     t.sh("mv -f \"$FAKE_NORDVPN_DIR/../bin/nordvpn.off\" \"$FAKE_NORDVPN_DIR/../bin/nordvpn\"")
     t.check(t.until(function() { return t.vpn.installed && t.panel.ready && !t.card("Set up NordVPN") }, 5000), "still the setup card")
@@ -438,6 +439,7 @@ var cases = [
   { id: "ST-76", state: "no-access", title: "No access: after the setup card and no reboot, still No access", run: function(t) {
     t.click(t.card("Set up NordVPN"))
     t.check(terminalRan(t, "omarchy-install-service-nordvpn"), "no installer in a terminal")
+    C.closedFor(t, "the terminal")
     t.clearCalls()
     t.until(function() { return count(t, "nordvpn status") >= 2 }, 3000)
     t.eq(C.hero(t), "No access to the service", "line")

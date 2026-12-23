@@ -73,7 +73,7 @@ Uptime: 44 minutes 57 seconds
 
 - `Protocol:` is `NordLynx`, `OpenVPN (UDP)`, `OpenVPN (TCP)` or `NordWhisper`, in `status`, `settings` and every sentence.
 - `Post-quantum VPN:` shows with every protocol. Both lines tell about the tunnel that is up, not about the settings: after a `set` they keep the old value until the next connect.
-- `ECH:` shows with NordWhisper, `Transfer:` only once it is not zero (source).
+- `ECH: Enabled` shows with NordWhisper, after `Post-quantum VPN:`; `Transfer:` only once it is not zero (source).
 - `Group:` is Double VPN, Onion Over VPN, Dedicated IP or Obfuscated (the name for `connect`, with spaces), and it is the group that was **asked for** last, not the group of the server (source: `client/status.go`, `RequestedConnParams` in `daemon/rpc_connect.go`):
   - A connect to a server by its name (`connect uk-nl10`) has no `Group:` line, also when the server is a Double VPN, Onion Over VPN or dedicated IP server.
   - A refused `connect` leaves the VPN up but changes the line: after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP`, and after a refused `connect Nowhere` a Double VPN connection says nothing.
@@ -104,7 +104,7 @@ ARP Ignore: enabled
 ```
 
 - `User Consent: enabled|disabled|undefined` is always line 5. The daemon keeps consent as undefined, granted or denied.
-- `Post-quantum VPN:` shows only with NordLynx, `ECH:` only with NordWhisper, `Allowlisted ports:` and `Allowlisted subnets:` only when not empty (source).
+- `Post-quantum VPN:` shows only with NordLynx, `ECH: enabled` only with NordWhisper, before `ARP Ignore:`; `Allowlisted ports:` and `Allowlisted subnets:` only when not empty (source).
 - With DNS servers of the user's own (three at most, IPv4 only) and subnets on the allowlist, these lines say so; the subnets come last, each after a tab:
 
   ```
@@ -468,5 +468,4 @@ All of this on 6.1.1.
 - The real text for MFA turned off and for an account with no subscription.
 - The region auto-grant live, and Kill Switch on at daemon start with consent undefined.
 - Dedicated IP and Dedicated Server on an account that has them, and Meshnet.
-- NordWhisper: its only connect came when the servers refused more connects.
 - What makes the servers' limit on connects start and end.

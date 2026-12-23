@@ -789,6 +789,17 @@ var cases = [
     t.check(t.until(function() { return C.groupItem(t, "Last Group") && C.groupItem(t, "Last Group").hasCursor }, 1000), "cursor moved")
   } },
 
+  { id: "KEY-175", state: "off", title: "A pointer that rests where the panel opens leaves the cursor on Quick connect; it takes the cursor when it moves", run: function(t) {
+    var row = t.row("Netherlands")
+    t.hover(row)
+    t.eq(cur(t), "content:Netherlands", "hover")
+    t.panel.close(); t.wait(100); t.panel.open(); t.wait(300)
+    t.eq(cur(t), "main:0", "at the open")
+    row = t.row("Netherlands")
+    t.move(row, row.width / 2 + 3, row.height / 2)
+    t.check(t.until(function() { return cur(t) === "content:Netherlands" }, 500), "after a move: " + cur(t))
+  } },
+
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "KEY-01", p: 1, bar: "State `connected`, favorites saved; open the panel, press `Enter`, open it again and type `ger`",
     expected: "The Favorites tab shows. The cursor is on `Reconnect`. The search field has the focus (its caret blinks). `Enter` presses `Reconnect`; `ger` goes to the search field",

@@ -64,7 +64,7 @@ Rectangle {
       fontSize: Style.font.bodySmall
       hasCursor: consent.hot && panel.consentIndex === Cursor.POLICY
       onHovered: function(on) { if (on) panel.pointAt("consent", { consentIndex: Cursor.POLICY }) }
-      onClicked: panel.vpn.openPage(panel.vpn.privacyUrl)
+      onClicked: panel.openPage(panel.vpn.privacyUrl)
     }
 
     // The answer failed (`nordvpn set analytics`): the client's words.

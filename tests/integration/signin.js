@@ -164,16 +164,18 @@ var cases = [
     t.check(C.called(t, "nordvpn set analytics on"), "Enter on Allow: " + t.calls())
     t.check(t.until(function() { return t.card("Sign in to NordVPN") !== null }, 3000), "no sign-in card")
   } },
-  { id: "SIGN-09", state: "consent", title: "Privacy Policy: a click and Enter on it open Nord's page; no answer is given", run: function(t) {
+  { id: "SIGN-09", state: "consent", title: "Privacy Policy: a click and Enter on it open Nord's page and close the panel; no answer is given", run: function(t) {
     consentShown(t)
     t.clearCalls()
     t.click(t.button("Privacy Policy"))
     t.check(C.called(t, "open " + POLICY_URL), "click: " + t.calls())
+    C.closedFor(t, "the browser")
     t.clearCalls()
     t.key(Qt.Key_Up)
     t.check(cursorOn(t, -1), "cursor not on the link")
     t.key(Qt.Key_Return)
     t.check(C.called(t, "open " + POLICY_URL), "Enter: " + t.calls())
+    C.closedFor(t, "the browser")
     t.eq(sets(t), [], "sets")
     t.check(t.panel.screen === "consent", "the step went")
   } },
@@ -626,6 +628,15 @@ var cases = [
     t.fake("set killswitch off")
     t.check(t.until(function() { return t.card("Sign in to NordVPN").enabled }, 3000), "the card is still off")
     t.eq([t.shows("Kill Switch is"), t.button("Turn on Kill Switch")], [false, null], "a line about what the panel did not do")
+  } },
+  { id: "SIGN-54", state: "signed-out", vars: ["ACCOUNT_SECONDS=1"], title: "A token sign-in says Signing in… until the normal panel shows", run: function(t) {
+    t.check(signinShown(t), "no sign-in card")
+    paste(t, TOKEN)
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return caption(t) === "Signing in…" }, 1000), "caption " + caption(t))
+    var captions = C.seen(t, function() { return t.panel.ready && t.vpn.loggedIn ? "normal" : caption(t) }, function() { return t.panel.ready && t.vpn.loggedIn === true }, 5000)
+    t.eq(captions, ["Signing in…", "normal"], "captions")
+    t.check(!t.vpn.signingIn, "still signing in")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
