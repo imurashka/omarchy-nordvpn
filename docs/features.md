@@ -4,6 +4,8 @@
 
 The panel shows the VPN protocol, city, country, and server number. Double VPN shows the flags of both countries. While connected, you can see your IP address, uptime, traffic in both directions, and server load.
 
+With more than one monitor, each bar has the shield and the panel, and all show the same: a connect you start on one monitor can be cancelled on another.
+
 The route on the map grows toward the server while NordVPN connects. A dot marks the server and rings mark your favorites. The panel uses your system time zone to find your home city in NordVPN's city list. If it finds no match, the map shows the server alone.
 
 When you open the panel, `Enter` presses the first action. Depending on the state, it can connect, cancel, reconnect, or resume. When you pause, you can choose 5, 15, or 30 minutes, or 1 hour. The panel highlights the length you used last.

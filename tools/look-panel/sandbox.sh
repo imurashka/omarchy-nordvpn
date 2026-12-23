@@ -1,6 +1,7 @@
 # The sandbox tools/look-panel.sh and tests/integration/run.sh run the panel in:
 # a quickshell config of the shell's own modules, KeyboardPanel swapped for
-# the stub beside this file, and a bin folder that goes first on the PATH.
+# the stub beside this file, SandboxBar.qml for the bar and the shell, and a
+# bin folder that goes first on the PATH.
 # Nothing in it reaches the real client, the screen or the network.
 #
 #   source tools/look-panel/sandbox.sh
@@ -30,6 +31,7 @@ sandbox() {
     [[ $(basename "$item") == KeyboardPanel.qml ]] || ln -s "$item" "$work/config/Ui/"
   done
   cp "$repo/tools/look-panel/KeyboardPanel.qml" "$work/config/Ui/"
+  cp "$repo/tools/look-panel/SandboxBar.qml" "$work/config/"
   cp "$shell" "$work/config/shell.qml"
 
   export FAKE_NORDVPN_DIR="$work/fake"

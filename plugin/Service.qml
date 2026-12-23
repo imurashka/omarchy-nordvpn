@@ -9,15 +9,34 @@ import "logic/Cli.js" as Cli
 import "logic/Queue.js" as Queue
 import "logic/Release.js" as Release
 
-// Everything the panel knows about NordVPN, read from the nordvpn CLI, plus
+// Everything the panels know about NordVPN, read from the nordvpn CLI, plus
 // the server catalog from Nord's public API. Every command runs as an argv
 // list, never through a shell with interpolated values.
+//
+// Omarchy's shell runs one of these for the panels of all monitors
+// (manifest.json).
 Item {
   id: root
 
-  property var settings: ({})
-  // The panel is open: poll every second, so uptime and transfer move.
-  property bool panelOpen: false
+  // The panels that show this service, the oldest first. With none it rests:
+  // it starts nothing by itself. A panel has `opened`, `settings` and close(),
+  // and the first one also does what must happen once: rememberPlace() and
+  // tellUpdate().
+  property var panels: []
+  function attach(panel) { if (panels.indexOf(panel) === -1) panels = panels.concat([panel]) }
+  function detach(panel) { panels = panels.filter(function(p) { return p !== panel }) }
+  readonly property bool awake: panels.length > 0
+  onAwakeChanged: if (awake) {
+    // The cached catalog shows at once; a fresh one replaces it when it lands.
+    cacheFile.path = cachePath
+    whichProcess.running = true
+    zoneProcess.running = true
+  }
+  // The widget's entry in shell.json, the same for every panel.
+  readonly property var settings: awake ? panels[0].settings : null
+  // A panel is open, on any monitor: poll every second, so uptime and
+  // transfer move.
+  property bool panelOpen: panels.some(function(p) { return p.opened })
 
   property bool installed: true
   // Whether NordVPN answers, and what `nordvpn status` said last (Answer.js).
@@ -55,10 +74,10 @@ Item {
   // The first line of the last failed command; the panel's head shows it.
   property string lastError: ""
   // The last sign-out left the access token valid: the sign-in says so
-  // until the panel closes or a sign-in starts.
+  // until no panel is open or a sign-in starts.
   property bool tokenNote: false
   // A changed setting waits for a reconnect: the head says so until the next
-  // press, another tunnel or none, or until the panel closes.
+  // press, another tunnel or none, or until no panel is open.
   property bool reconnectNote: false
   property string _stateBefore: ""
   onConnectionStateChanged: {
@@ -102,9 +121,16 @@ Item {
   property var latestRelease: null
   readonly property string updateVersion: latestRelease && Release.isNewer(latestRelease.version, pluginVersion) ? latestRelease.version : ""
   readonly property string updateUrl: updateVersion !== "" ? latestRelease.url : ""
-  // A newer release was found; the panel tells the desktop once per version (notifyUpdate).
-  signal updateFound(string version)
-  onUpdateVersionChanged: if (updateVersion !== "") updateFound(updateVersion)
+  // A newer release was found: the first panel tells the desktop, once per
+  // version (notifyUpdate). It may be found before there is a panel.
+  property string _toldVersion: ""
+  function _tellUpdate() {
+    if (!awake || updateVersion === "" || updateVersion === _toldVersion) return
+    _toldVersion = updateVersion
+    panels[0].tellUpdate(updateVersion)
+  }
+  onUpdateVersionChanged: _tellUpdate()
+  onPanelsChanged: _tellUpdate()
 
   // One poll: what is read again and again, with the panel closed too, since
   // NordVPN's command tells nobody of a change made elsewhere (its app gets
@@ -269,8 +295,9 @@ Item {
   function restoreDefaults() { _press(["set", "defaults"]) }
 
   // Sign in in the browser: `nordvpn login` prints a page and exits; the
-  // page opens, browserOpened() tells the panel to make room for it, and the
-  // poll sees the sign-in NordVPN's nordvpn:// handler finishes.
+  // page opens, the panel closes, since it would cover the page and take its
+  // first click, and the poll sees the sign-in NordVPN's nordvpn:// handler
+  // finishes.
   // Never while the consent is not given (or not known yet): every `login`
   // asks it first.
   function signInBrowser() {
@@ -307,8 +334,6 @@ Item {
     signinWatchdog.restart()
   }
 
-  signal browserOpened()
-
   function _signinLine(line) {
     _signinLines += 1
     _signinOut += line + "\n"
@@ -329,7 +354,7 @@ Item {
       settingsRead.askAfter()
     } else if (r.url) {
       openPage(r.url)
-      browserOpened()
+      panels.forEach(function(p) { p.close() })
       browserWait.restart()
     } else {
       lastError = r.error
@@ -366,7 +391,7 @@ Item {
     if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
     if (done.name === "connect") {
       if (done.landed) _landingKey = done.key
-      connectedTarget(done.key, done.landed)
+      if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     }
     if (done.rereadSettings) settingsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
@@ -374,8 +399,6 @@ Item {
     if (done.name === "logout") tokenNote = panelOpen && done.tokenStillValid
     statusRead.askAfter()
   }
-
-  signal connectedTarget(string key, bool ok)
 
   // After each answer: the way in lands, holds or ends (see wayInKey). A
   // status that fails says nothing about it.
@@ -399,17 +422,10 @@ Item {
     }
   }
 
-  Component.onCompleted: {
-    // The cached catalog shows at once; a fresh one replaces it when it lands.
-    applyCatalogText(cacheFile.text)
-    whichProcess.running = true
-  }
-
   // The system time zone, so the map can put home on it.
   property string zonePath: ""
   Process {
     id: zoneProcess
-    running: true
     command: ["readlink", "/etc/localtime"]
     stdout: StdioCollector { onStreamFinished: root.zonePath = String(text || "").trim().slice(0, 200) }
   }
@@ -449,8 +465,16 @@ Item {
     if (panelOpen) fetchLoad()
   }
   onPanelOpenChanged: {
-    if (panelOpen) fetchLoad()
-    else if (!layoutProcess.running) layoutKeys = null
+    if (panelOpen) {
+      fetchLoad()
+      return
+    }
+    if (!layoutProcess.running) layoutKeys = null
+    // An error is about an action of this opening; it is stale at the next.
+    // So are the notes of a sign-out and of a changed setting.
+    lastError = ""
+    tokenNote = false
+    reconnectNote = false
   }
 
   function fetchLoad() {
@@ -502,13 +526,13 @@ Item {
   // the network comes back. HTTPS only, 10 seconds, 200 KB at most.
   Timer {
     interval: 21600000
-    running: true
+    running: root.awake
     repeat: true
     triggeredOnStart: true
     onTriggered: root.checkRelease()
   }
   readonly property bool online: Networking.connectivity === NetworkConnectivity.Full
-  onOnlineChanged: if (online) root.checkRelease()
+  onOnlineChanged: if (online && awake) root.checkRelease()
 
   Process {
     id: releaseProcess
@@ -547,7 +571,6 @@ Item {
 
   WatchedFile {
     id: cacheFile
-    path: root.cachePath
     onTextChanged: root.applyCatalogText(text)
   }
 
@@ -555,7 +578,7 @@ Item {
     id: statusTimer
     interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy || root.answer.soon, root.settings ? root.settings.refreshIntervalSec : undefined)
     repeat: true
-    running: true
+    running: root.awake
     onTriggered: root.refresh()
   }
 
@@ -599,61 +622,6 @@ Item {
 
   // NordVPN's app also gives the daemon 5 s for a question; a case shortens it.
   property int answerLimitMs: 5000
-
-  // A `nordvpn` command that only reads: one at a time, stopped at its limit.
-  component Read: Process {
-    id: read
-    property int limitMs: 10000
-    property string out: ""
-    property string err: ""
-    // It was stopped at its limit.
-    property bool late: false
-    property bool _asked: false
-    property bool _again: false
-    // 127 when the client did not start (it was uninstalled).
-    signal ended(int code)
-
-    function ask() {
-      if (running) return
-      out = ""
-      err = ""
-      late = false
-      _asked = true
-      running = true
-      limit.restart()
-    }
-
-    // Reads after a change. A read that already runs may have started before
-    // the change it must see (a sign-out ends in 0.3 s, `account` takes up to
-    // 1.4 s): one more follows it.
-    function askAfter() {
-      if (running) _again = true
-      else ask()
-    }
-
-    function _end(code) {
-      _asked = false
-      limit.stop()
-      ended(code)
-      if (!_again) return
-      _again = false
-      ask()
-    }
-
-    function _notStarted() { if (_asked && !running) _end(127) }
-
-    readonly property Timer limit: Timer {
-      interval: read.limitMs
-      onTriggered: {
-        read.late = true
-        read.running = false
-      }
-    }
-    stdout: StdioCollector { onStreamFinished: read.out = text }
-    stderr: StdioCollector { onStreamFinished: read.err = text }
-    onExited: function(exitCode) { _end(exitCode) }
-    onRunningChanged: if (!running) Qt.callLater(_notStarted)
-  }
 
   Read {
     id: statusRead

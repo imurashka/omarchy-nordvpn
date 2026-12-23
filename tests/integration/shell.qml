@@ -1,3 +1,6 @@
+//@ pragma OmarchyLoadPatch
+// The pragma is in the shell.qml of Omarchy too: its Quickshell then loads QML
+// files in another way.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -16,6 +19,7 @@ import "bar.js" as Bar
 import "language.js" as Language
 import "update.js" as Update
 import "signin.js" as Signin
+import "monitors.js" as Monitors
 
 // tests/integration/run.sh runs this in the sandbox (tools/look-panel/sandbox.sh):
 // for each scripted case of tests/integration/*.js in the language CASES_LANGUAGE whose ID
@@ -26,7 +30,10 @@ import "signin.js" as Signin
 //   CASE <id> fail: <what was wrong>
 ShellRoot {
   id: root
+  // The panel a case works with, and the panels of all monitors: null for one
+  // that was unplugged.
   property var widget: null
+  property var widgets: []
   property var settingsNow: ({})
   property int switched: 0
   property string failure: ""
@@ -46,35 +53,24 @@ ShellRoot {
     implicitHeight: 1600
     color: Commons.Color.background
     Item { id: winContent; anchors.fill: parent }
-    Item { id: host; width: 400; height: Style.bar.sizeHorizontal }
+    // The bars of two monitors, one under the other: a click misses its item
+    // in a window wider than the offscreen screen (800).
+    Repeater {
+      id: hosts
+      model: 2
+      Item { required property int index; y: index * 800; width: 400; height: Style.bar.sizeHorizontal }
+    }
     TestCase { id: qt; when: false; name: "cases" }
   }
 
-  // What the panel needs of the bar: its colors, font, the shell that saves
-  // the widget's settings, and the switch to the next panel.
-  QtObject {
+  // Omarchy's bar and shell, one for all monitors.
+  SandboxBar {
     id: fakeBar
-    property color foreground: Commons.Color.foreground
-    property color barForeground: Commons.Color.foreground
-    property color urgent: Commons.Color.urgent
-    property string fontFamily: Style.font.family
-    property int iconSize: Style.space(16)
-    property int sizeHorizontal: Style.bar.sizeHorizontal
-    property int barSize: Style.bar.sizeHorizontal
-    property bool vertical: false
-    property string position: "top"
-    property bool foregroundAnimationEnabled: false
-    property QtObject shell: QtObject {
-      function updateEntryInline(name, entry) {
-        root.settingsNow = entry
-        if (root.widget) root.widget.settings = entry
-      }
+    onEntrySaved: function(entry) {
+      root.settingsNow = entry
+      root.widgets.forEach(function(w) { if (w) w.settings = entry })
     }
-    function switchPanelFrom(panel, direction) { root.switched = direction; return true }
-    // The text the bar's tooltip would show now ("" when hidden).
-    property string tooltip: ""
-    function showTooltip(item, text) { tooltip = text }
-    function hideTooltip() { tooltip = "" }
+    onPanelSwitched: function(direction) { root.switched = direction }
   }
 
   Process {
@@ -103,6 +99,17 @@ ShellRoot {
     start: function(preset, opts) { return root.start(preset, opts || {}) },
     // Builds the panel again with the fake as it is now (a reopen of the shell).
     rebuild: function(opts) { return root.build(opts || {}) },
+    // The panel of monitor `n` is the one the case works with from here on
+    // (`t.panel`, `t.button` and the rest); the first one is 0.
+    monitor: function(n) { root.widget = root.widgets[n] },
+    // Takes monitor `n` away with its panel, and goes on with the other;
+    // plug() brings it back.
+    unplug: function(n) { root.unplug(n) },
+    plug: function(n) { root.plug(n) },
+    // What Omarchy does when a plugin is reloaded or turned off: the service
+    // goes first, then the panels. build() starts them again.
+    unload: function() { root.unload() },
+    get service() { return fakeBar.service },
     // A Qt.Key_ code; a string goes through type(), which keeps QTest off non-ASCII.
     key: function(key, modifiers) {
       if (typeof key !== "number") { root.fail("key() takes a Qt.Key_ code, got " + JSON.stringify(key)); return }
@@ -238,6 +245,8 @@ ShellRoot {
   //   opts.load       the server load the API answers, "fail" or "other"
   //   opts.layouts    the keyboard layouts, "us,ru"
   //   opts.closed     true: build it, but leave it closed
+  //   opts.monitors   2: a panel on each of two monitors, only the first one opened
+  //   opts.ownService true: a bar from a third party, which gets no service
   //   opts.unanswered true: do not wait for the first answer of `nordvpn`
   //   opts.release    the version of the plugin's latest GitHub release (none: a 404)
   //   opts.keepNotified  true: keep the version the last panel told the desktop about
@@ -256,15 +265,15 @@ ShellRoot {
   }
 
   function build(opts) {
-    if (widget) { widget.close(); widget.destroy(); widget = null; qt.wait(50) }
+    if (widget) { widget.close(); unload(); qt.wait(50) }
     switched = 0
     fakeBar.tooltip = ""
     var settings = opts.settings !== undefined ? opts.settings : Common.DEFAULT_SETTINGS
     settingsNow = settings
-    var component = Qt.createComponent(env("CASES_PANEL_URL", ""))
-    if (component.status !== Component.Ready) { fail(component.errorString()); return false }
-    widget = component.createObject(host, { moduleName: "imurashka.nordvpn", settings: settings, bar: fakeBar })
-    if (!widget) { fail("could not build the panel"); return false }
+    var problem = opts.ownService ? "" : fakeBar.startService(env("CASES_PANEL_URL", ""))
+    if (problem !== "") { fail(problem); return false }
+    for (var i = 0; i < (opts.monitors || 1); i++) if (!plug(i)) return false
+    widget = widgets[0]
     // The first poll: installed or not, the state, the settings, the account.
     if (!opts.unanswered) until(function() {
       var v = widget.vpn
@@ -282,6 +291,33 @@ ShellRoot {
     return true
   }
 
+  // Builds the panel of monitor `n`.
+  function plug(n) {
+    var component = Qt.createComponent(env("CASES_PANEL_URL", ""))
+    var built = component.status === Component.Ready ? component.createObject(hosts.itemAt(n)) : null
+    if (!built) { fail("could not build the panel " + component.errorString()); return false }
+    var all = widgets.slice()
+    all[n] = built
+    widgets = all
+    if (!widget) widget = built
+    fakeBar.inject(built, settingsNow)
+    return true
+  }
+
+  function unplug(n) {
+    var gone = widgets[n]
+    widgets = widgets.map(function(w) { return w === gone ? null : w })
+    if (widget === gone) widget = widgets.filter(function(w) { return w !== null })[0] || null
+    gone.destroy()
+  }
+
+  function unload() {
+    fakeBar.stopService()
+    widgets.forEach(function(w) { if (w) w.destroy() })
+    widgets = []
+    widget = null
+  }
+
   Timer {
     interval: 300
     running: true
@@ -291,7 +327,7 @@ ShellRoot {
   function runAll() {
     var language = env("CASES_LANGUAGE", "en")
     var only = env("CASES_ONLY", "").split(/[ ,]+/).filter(function(s) { return s !== "" })
-    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Update.cases, Signin.cases, Language.cases, Language.languageCases(language), Signin.languageCases(language))
+    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Update.cases, Signin.cases, Monitors.cases, Language.cases, Language.languageCases(language), Signin.languageCases(language))
     var list = all.filter(function(c) {
       // A bar case is done by hand (run.sh --bar lists them).
       if (!c.run) return false
@@ -318,7 +354,7 @@ ShellRoot {
       }
       console.log("CASE " + c.id + (failure !== "" ? " fail: " + failure : " pass"))
     }
-    if (widget) { widget.close(); widget.destroy() }
+    unload()
     console.log("CASES_DONE")
     Qt.quit()
   }

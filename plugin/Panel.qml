@@ -25,7 +25,8 @@ Panel {
   // What the view files (LocationsView.qml and the rest) read through their
   // `panel` property.
   property alias strings: translations
-  property alias vpn: service
+  // The one service of all monitors, or this panel's own (below); never null.
+  readonly property var vpn: sharedService || ownService
   property alias metrics: layoutMetrics
   // The card's padding, for blocks that reach into it (the Support box).
   readonly property int cardPadding: panel.padding
@@ -464,11 +465,6 @@ Panel {
       expandedCode = ""
       endQuestion()
       pauseOpen = false
-      // An error is about an action of this opening; it is stale at the next.
-      // So are the notes of a sign-out and of a changed setting.
-      vpn.lastError = ""
-      vpn.tokenNote = false
-      vpn.reconnectNote = false
     }
   }
 
@@ -519,21 +515,36 @@ Panel {
     enterScreen()
   }
 
-  Service {
-    id: service
-    settings: root.settings
-    panelOpen: root.opened
-    onConnectedTarget: function(key, ok) {
-      if (!ok || key === "") return
-      root.saveSettings({ lastTarget: key, recent: Rows.pushRecent(root.recents, key, 6) })
-    }
-    // The sign-in page is in the browser now; an open panel would cover it
-    // and take its first click.
-    onBrowserOpened: root.close()
-    onUpdateFound: function(version) {
-      service.notifyUpdate(version, root.tr.t("update.toastTitle", version),
-        root.tr.t("update.toastBody", service.pluginVersion), root.tr.t("update.action"))
-    }
+  // Omarchy builds a panel for each monitor and runs one Service for all of
+  // them (manifest.json). Its bar hands that one over; a bar from a third
+  // party gets none from the shell.
+  readonly property var sharedService: bar && bar.shell && typeof bar.shell.serviceFor === "function" ? bar.shell.serviceFor(ipcTarget) : null
+  onSharedServiceChanged: if (sharedService) attachTo(sharedService)
+
+  // This panel's own service rests until the bar is there and gives none.
+  Service { id: ownService }
+  // Not at once: a plugin that is reloaded or turned off loses its service a
+  // moment before its panels.
+  Timer {
+    interval: 500
+    running: root.bar !== null && !root.sharedService
+    onTriggered: root.attachTo(ownService)
+  }
+
+  // The service that knows this panel.
+  property var attachedService: null
+  function attachTo(service) {
+    if (attachedService === service) return
+    if (attachedService) attachedService.detach(root)
+    attachedService = service
+    if (service) service.attach(root)
+  }
+  Component.onDestruction: attachTo(null)
+
+  // What the service asks of the first panel only.
+  function rememberPlace(key) { saveSettings({ lastTarget: key, recent: Rows.pushRecent(recents, key, 6) }) }
+  function tellUpdate(version) {
+    vpn.notifyUpdate(version, tr.t("update.toastTitle", version), tr.t("update.toastBody", vpn.pluginVersion), tr.t("update.action"))
   }
 
   ShellIpc {

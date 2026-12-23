@@ -12,7 +12,8 @@
 # The cases run in several sandboxes at once (CASES_JOBS, the number of
 # CPUs up to 6 by default), each with its own fake, cache and quickshell.
 # Prints one line per case (pass, or fail with what was wrong), then the
-# counts. Exits 1 when a case failed.
+# counts. A QML warning of the plugin fails the case it came in. Exits 1 when
+# a case failed.
 # --language runs only the cases of one language (Omarchy's code, as in
 # texts/), --part only every n-th of them: a PR runs the English ones in
 # parts, one CI job each (.github/workflows/tests.yml).
@@ -76,7 +77,20 @@ shard() {
       CASES_WORK="$work" CASES_FAKE="$repo/tools/fake-nordvpn.sh" CASES_PANEL_URL="$url" \
       CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" CASES_PART="$part" CASES_SHARD="$index/$count" \
       env --default-signal=INT timeout 1800 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
-    grep -oE 'CASE (\S+) (pass|fail).*' "$work/log" | sed 's/^CASE //' >>"$results"
+    # A TypeError counts in any file: the shell's own ones throw on what the
+    # plugin gives them. Not a list that is destroyed while Qt still builds its
+    # rows ("during incubation"): a case can end at any moment.
+    awk -v plugin="$repo/plugin/" '
+      /CASE_START / { warning = "" }
+      /WARN|ERROR/ && /\.(qml|js)[:[]/ && !/during incubation/ && (index($0, plugin) || /TypeError/) && warning == "" {
+        at = index($0, plugin)
+        warning = substr($0, at ? at + length(plugin) : 1)
+      }
+      match($0, /CASE [^ ]+ (pass|fail).*/) {
+        line = substr($0, RSTART + 5)
+        if (warning != "" && sub(/ pass$/, "", line)) line = line " fail: QML warning: " warning
+        print line
+      }' "$work/log" >>"$results"
     grep "CASE_LOG" "$work/log" | sed 's/^.*CASE_LOG /  log: /' >>"$work/notes"
     grep -q CASES_DONE "$work/log" && break
     after=$(grep -oE 'CASE_START \S+' "$work/log" | tail -1 | cut -d' ' -f2)
