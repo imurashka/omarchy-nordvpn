@@ -20,7 +20,6 @@
   "main.resume": "Halda áfram",
   "main.disconnect": "Aftengja",
   "main.ip": "IP-talan þín %1",
-  "main.offHelp": "IP-talan þín sést",
   "main.connectingHelp": "Leitar að þjóni",
   "main.cancelWaits": "Aftengist þegar þessari tilraun lýkur",
   "main.pausedHelp": "Kveikir sjálft á sér þegar tíminn er búinn",

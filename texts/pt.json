@@ -20,7 +20,6 @@
   "main.resume": "Retomar já",
   "main.disconnect": "Desligar",
   "main.ip": "O teu IP %1",
-  "main.offHelp": "O teu IP está visível",
   "main.connectingHelp": "A procurar o servidor",
   "main.cancelWaits": "Desliga quando esta tentativa terminar",
   "main.pausedHelp": "Volta a ligar sozinha quando o tempo acabar",

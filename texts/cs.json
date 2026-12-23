@@ -20,7 +20,6 @@
   "main.resume": "Obnovit",
   "main.disconnect": "Odpojit",
   "main.ip": "Vaše IP %1",
-  "main.offHelp": "Vaše IP je viditelná",
   "main.connectingHelp": "Hledání serveru",
   "main.cancelWaits": "Odpojí se, až tento pokus skončí",
   "main.pausedHelp": "Po uplynutí času se zapne samo",

@@ -20,7 +20,6 @@
   "main.resume": "ดำเนินการต่อทันที",
   "main.disconnect": "ตัดการเชื่อมต่อ",
   "main.ip": "IP ของคุณ %1",
-  "main.offHelp": "IP ของคุณมองเห็นได้",
   "main.connectingHelp": "กำลังหาเซิร์ฟเวอร์",
   "main.cancelWaits": "จะตัดการเชื่อมต่อเมื่อความพยายามนี้สิ้นสุด",
   "main.pausedHelp": "จะกลับมาเองเมื่อหมดเวลา",

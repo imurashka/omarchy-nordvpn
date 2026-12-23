@@ -10,6 +10,8 @@ The route on the map grows toward the server while NordVPN connects. A dot marks
 
 When you open the panel, `Enter` presses the first action. Depending on the state, it can connect, cancel, reconnect, or resume. When you pause, you can choose 5, 15, or 30 minutes, or 1 hour. The panel highlights the length you used last.
 
+**Quick connect** lets NordVPN pick the server, as the button in NordVPN's own app does, and the line over it says so: **Fastest server**. `c`, a right click on the shield and the [shell commands](#shell-commands-ipc) `connect ""` and `toggleVpn` do the same. In a pause they all do what **Resume now** does: they connect you to the place you paused. To go back to a place you used before, press it on **Favorites**, which lists your recent places.
+
 While NordVPN connects, **Cancel** is the only VPN button, as in NordVPN's own app. Places and protocols are dimmed until it is done. **Cancel** stops a connect you started in the panel at once. The `nordvpn` command cannot cancel a connect started elsewhere (in a terminal, or by auto-connect), so there the panel disconnects as soon as it has ended, 30 seconds at most. If you cancel while switching places, the VPN stays off. A setting is dimmed while NordVPN saves it; everything else keeps working.
 
 When NordVPN does not answer for 5 seconds, the panel says so and shows neither the state of the VPN nor its buttons: your VPN may still be on. It keeps asking and comes back by itself. This is also what you see for a moment while NordVPN's service restarts. If nothing changes, restart the computer.
@@ -49,15 +51,15 @@ After `omarchy plugin update` in a terminal of your own, the old version still r
 | Where | Keys |
 |---|---|
 | Search field | Type to **search**. Move with `↑` and `↓`. Pressing `↑` from the first row leaves the field. `Enter` acts when the cursor shows.<br>**Open a country's cities** with `→` at the end of the query. Use `←` to close them on the open country or its cities. The arrows move the caret elsewhere.<br>**Save favorites** with `Ctrl+S` and remove them with `Delete` when the field is empty.<br>**Exit** with `Esc` to close the pause lengths, clear the search, then close the panel. |
-| Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then the panel.<br>**Connect** with `c`, disconnect with `d`, and refresh with `r`. On the setup and consent screens, of these letter shortcuts only `r` works. On the sign-in screen the keyboard is in the paste field: `Ctrl+V` pastes, letters are typed, `↑` `↓` move the cursor, and the cursor moves to the field's row while it has text, so `Enter` signs in with it; `Esc` empties the field, then closes the panel. |
+| Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then the panel.<br>**Quick connect** with `c`, disconnect with `d`, and refresh with `r`. On the setup and consent screens, of these letter shortcuts only `r` works. On the sign-in screen the keyboard is in the paste field: `Ctrl+V` pastes, letters are typed, `↑` `↓` move the cursor, and the cursor moves to the field's row while it has text, so `Enter` signs in with it; `Esc` empties the field, then closes the panel. |
 
-In the bar: left click opens the panel, right click turns the VPN on or off (while NordVPN does not answer it only asks again), middle click refreshes.
+In the bar: left click opens the panel, right click disconnects when the VPN is on and is Quick connect when it is off (while NordVPN does not answer it only asks again), middle click refreshes.
 
 ## Shell commands (IPC)
 
 ```sh
 omarchy-shell imurashka.nordvpn toggle
-omarchy-shell imurashka.nordvpn connect c:DE        # "" for the last place used
+omarchy-shell imurashka.nordvpn connect c:DE        # "" for Quick connect
 omarchy-shell imurashka.nordvpn connect t:US:New\ York
 omarchy-shell imurashka.nordvpn connect g:Double_VPN
 omarchy-shell imurashka.nordvpn disconnect

@@ -99,8 +99,7 @@ test("the buttons under the map, for each state", () => {
   assert.equal(Labels.protocolQuestion("openvpn_tcp", "Dedicated_Server", tr), "protocol.confirmWithout|Dedicated Server|OpenVPN (TCP)")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n"), false, tr), "main.connectingHelp")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n", { cancelWaits: true }), false, tr), "main.cancelWaits")
-  assert.equal(Labels.mainCaption(vpn(""), false, tr), "main.offHelp")
-  assert.equal(Labels.mainCaption(vpn("", { blocked: true }), false, tr), "")
+  assert.equal(Labels.mainCaption(vpn(""), false, tr), "quick.title")
 })
 
 test("the numbers: the same four columns in every state", () => {
@@ -132,8 +131,8 @@ test("the icon, the tooltip, the head, the caption and the buttons say the same 
     ["access", vpn("", { problem: "access" }), "\u{F0BC5}", true, "state.noAccess", "", "", []],
     ["signed out", vpn("", { loggedIn: false }), "\u{F099C}", false, "state.signedOut", "", "", []],
     ["signed out, blocked", vpn("", { loggedIn: false, blocked: true }), "\u{F099C}", true, "state.signedOut", "\nstate.blocked", "", []],
-    ["off", vpn("Status: Disconnected\n"), "\u{F099C}", false, "state.disconnected", "", "main.offHelp", ["quick"]],
-    ["blocked", vpn("Status: Disconnected\n", { blocked: true }), "\u{F0ECC}", true, "state.blocked", "", "", ["quick"]],
+    ["off", vpn("Status: Disconnected\n"), "\u{F099C}", false, "state.disconnected", "", "quick.title", ["quick"]],
+    ["blocked", vpn("Status: Disconnected\n", { blocked: true }), "\u{F0ECC}", true, "state.blocked", "", "quick.title", ["quick"]],
     ["connecting", vpn("Status: Connecting\n"), "\u{F11A2}", false, "state.connecting", "", "main.connectingHelp", ["cancel"]],
     ["paused", vpn(paused), "\u{F199B}", false, "state.pausedLeft|4:59", "", "main.resumeTo|quick.title", ["resume", "disconnect"]],
     ["paused, blocked", vpn(paused, { blocked: true }), "\u{F199B}", true, "state.pausedLeft|4:59", "\nstate.blocked", "state.blocked", ["resume", "disconnect"]]

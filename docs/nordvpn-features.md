@@ -8,7 +8,7 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Connect to the recommended server | `nordvpn connect` | Yes | **Quick connect**, or **Fastest server** on Favorites |
+| Connect to the recommended server | `nordvpn connect` | Yes | **Quick connect**, `c`, a right click on the bar icon, or **Fastest server** on Favorites |
 | Connect to a country | `nordvpn connect <country>` | Yes | Locations tab or search: by name, ISO code (`UK` finds `GB`) or translated name |
 | Connect to a city | `nordvpn connect <country> <city>` | Yes | Open a country with `→` or a click |
 | Connect to a server group | `nordvpn connect <group>` | Yes | Specialty tab: Double VPN, Onion Over VPN, Dedicated IP and more |

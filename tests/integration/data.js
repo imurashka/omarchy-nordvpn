@@ -355,13 +355,10 @@ var cases = [
     t.click(t.button("Pause"))
     t.check(t.find(function(i) { return i.text === "5m" && i.selected === true && i.visible }), "5m not lit")
   } },
-  { id: "DATA-53", state: "off", settings: { favorites: [], recent: [], lastTarget: "c:XX" }, title: "An unknown lastTarget connects to the fastest server", run: function(t) {
-    C.setView(t, "settings"); t.wait(100); t.clearCalls(); t.key(Qt.Key_C)
-    var a = C.called(t, "nordvpn connect") && t.calls().indexOf("nordvpn connect") !== -1
-    C.state(t, "connected")
-    t.fake("pause 5m"); C.state(t, "paused"); t.clearCalls(); t.click(t.button("Resume now"))
-    var b = C.called(t, "nordvpn connect") && t.calls().indexOf("nordvpn connect") !== -1
-    t.eq([a, b], [true, true], "c, Resume")
+  { id: "DATA-53", state: "paused", settings: { favorites: [], recent: [], lastTarget: "c:XX" }, title: "Paused before the panel started, with an unknown lastTarget: Resume now goes to the fastest server", run: function(t) {
+    t.clearCalls(); t.click(t.button("Resume now"))
+    C.called(t, "nordvpn connect")
+    t.eq(C.switches(t), ["nordvpn connect"], "commands")
   } },
 
   // Panel layout

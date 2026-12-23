@@ -20,7 +20,6 @@
   "main.resume": "Nu hervatten",
   "main.disconnect": "Verbreken",
   "main.ip": "Je IP %1",
-  "main.offHelp": "Je IP is zichtbaar",
   "main.connectingHelp": "Server zoeken",
   "main.cancelWaits": "Verbreekt zodra deze poging klaar is",
   "main.pausedHelp": "Gaat vanzelf weer aan als de tijd om is",

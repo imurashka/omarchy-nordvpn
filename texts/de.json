@@ -20,7 +20,6 @@
   "main.resume": "Fortsetzen",
   "main.disconnect": "Trennen",
   "main.ip": "Deine IP %1",
-  "main.offHelp": "Deine IP ist sichtbar",
   "main.connectingHelp": "Server wird gesucht",
   "main.cancelWaits": "Trennt, sobald dieser Versuch endet",
   "main.pausedHelp": "Schaltet sich nach Ablauf selbst wieder ein",

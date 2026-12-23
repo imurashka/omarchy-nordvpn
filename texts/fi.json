@@ -20,7 +20,6 @@
   "main.resume": "Jatka nyt",
   "main.disconnect": "Katkaise",
   "main.ip": "IP-osoitteesi %1",
-  "main.offHelp": "IP-osoitteesi näkyy",
   "main.connectingHelp": "Etsitään palvelinta",
   "main.cancelWaits": "Katkaisee, kun tämä yritys päättyy",
   "main.pausedHelp": "Palaa itsestään, kun aika loppuu",

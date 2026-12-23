@@ -20,7 +20,6 @@
   "main.resume": "استئناف الآن",
   "main.disconnect": "قطع الاتصال",
   "main.ip": "عنوان IP: %1",
-  "main.offHelp": "عنوان IP الخاص بك مكشوف",
   "main.connectingHelp": "جارٍ البحث عن خادم",
   "main.cancelWaits": "سيُقطع الاتصال عند انتهاء هذه المحاولة",
   "main.pausedHelp": "يعود تلقائيًا عند انتهاء المدة",

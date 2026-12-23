@@ -20,7 +20,6 @@
   "main.resume": "Genoptag nu",
   "main.disconnect": "Afbryd",
   "main.ip": "Din IP %1",
-  "main.offHelp": "Din IP er synlig",
   "main.connectingHelp": "Finder serveren",
   "main.cancelWaits": "Afbryder, når dette forsøg er slut",
   "main.pausedHelp": "Slår selv til igen, når tiden er gået",

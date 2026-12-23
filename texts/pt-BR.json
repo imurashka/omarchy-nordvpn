@@ -20,7 +20,6 @@
   "main.resume": "Retomar agora",
   "main.disconnect": "Desconectar",
   "main.ip": "Seu IP %1",
-  "main.offHelp": "Seu IP está visível",
   "main.connectingHelp": "Procurando o servidor",
   "main.cancelWaits": "Desconecta quando esta tentativa acabar",
   "main.pausedHelp": "Volta sozinho quando o tempo acabar",

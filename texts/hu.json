@@ -20,7 +20,6 @@
   "main.resume": "Folytatás most",
   "main.disconnect": "Leválasztás",
   "main.ip": "Az IP-címed: %1",
-  "main.offHelp": "Az IP-címed látható",
   "main.connectingHelp": "Szerver keresése",
   "main.cancelWaits": "Leválaszt, amint ez a kísérlet véget ér",
   "main.pausedHelp": "Magától visszakapcsol, ha lejár az idő",
