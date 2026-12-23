@@ -26,7 +26,7 @@ var cases = [
     t.sh("echo " + t.vpn.pluginVersion + " >\"$FAKE_NORDVPN_DIR/release\"")
     t.clearCalls()
     t.vpn.checkRelease()
-    t.check(C.called(t, "curl -sfL --proto =https --max-time 10 --max-filesize 200000 -H Accept: application/vnd.github+json https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"), "no request " + t.calls().filter(function(c) { return c.indexOf("curl") === 0 }))
+    t.check(C.called(t, "curl -sf --proto =https --max-time 10 --max-filesize 200000 -H Accept: application/vnd.github+json https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest"), "no request " + t.calls().filter(function(c) { return c.indexOf("curl") === 0 }))
     t.wait(500)
     t.eq([t.vpn.updateVersion, shown(t, "updateButton"), shown(t, "updateDot"), notifies(t).length], ["", false, false, 0], "version, button, dot, notifications")
   } },
@@ -59,6 +59,13 @@ var cases = [
     t.check(found(t), "not found after the restart")
     t.wait(500)
     t.eq(notifies(t).length, 0, "notifications after a second check and a restart")
+  } },
+  { id: "UPD-14", state: "connected", closed: true, title: "A link in the place of the file with the version told: the file takes its place, nothing is written through it, and the notification comes once", run: function(t) {
+    var dir = "\"$CASES_WORK/cache/imurashka.nordvpn\""
+    t.sh("cd " + dir + " && echo mine >../mine && ln -sf ../mine notified-version; echo 99.0.0 >\"$FAKE_NORDVPN_DIR/release\"")
+    t.vpn.checkRelease()
+    t.check(t.until(function() { return notifies(t).length === 1 }, 3000), "no notification")
+    t.eq(t.sh("cd " + dir + " && cat ../mine && find . -name 'notified*' -printf '%P %y\\n' && cat notified-version").trim().split("\n"), ["mine", "notified-version f", "99.0.0"], "the file behind the link, the cache, the version")
   } },
   { id: "UPD-06", state: "connected", release: "99.0.0", title: "Update opens the update in a terminal, What's new opens the release page; both close the panel", run: function(t) {
     t.check(found(t), "no update found")

@@ -6,6 +6,12 @@
 // the data comes from and when: docs/how-it-works.md.
 
 function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
+// The runs of `nordvpn <name>` in this sandbox that have not ended.
+function running(t, name) {
+  return Number(t.sh("grep -lszxF \"FAKE_NORDVPN_DIR=$FAKE_NORDVPN_DIR\" /proc/[0-9]*/environ | while IFS=/ read -r _ _ pid _; do "
+    + "tr '\\0' ' ' 2>/dev/null </proc/$pid/cmdline | grep -q '[f]ake-nordvpn.sh " + name + "' && echo; done | wc -l"))
+}
+
 function countries(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 }).length }
 
 function loadText(t, text) {
@@ -235,6 +241,27 @@ var cases = [
     t.fake("init connected")
     t.check(t.until(function() { return t.vpn.connected }, 7500), "polling stopped")
   } },
+  { id: "DATA-78", state: "connected", title: "A client that prints without end is stopped at once: a reading command counts as failed and the last values stay, a status is no answer, a change says that it failed; then all goes on", run: function(t) {
+    function stopped(name) {
+      t.clearCalls()
+      t.setVar("FLOOD=" + name)
+      t.check(C.called(t, "nordvpn " + name, 3000), name + " did not run")
+      t.check(t.until(function() { return running(t, name) === 0 }, 1500), name + " still runs")
+      t.setVar("FLOOD=")
+    }
+    stopped("settings")
+    t.eq([t.vpn.vpnSettings.known, t.vpn.vpnSettings.lanDiscovery, t.vpn.problem], [true, true, ""], "settings known, LAN discovery, problem")
+    stopped("account")
+    t.eq([t.vpn.loggedIn, t.panel.ready], [true, true], "logged in, normal panel")
+    t.setVar("FLOOD=status")
+    t.check(t.until(function() { return t.vpn.problem === "silent" }, 3000), "a flood is an answer: " + t.vpn.problem)
+    t.setVar("FLOOD=")
+    t.check(t.until(function() { return t.vpn.connected }, 3000), "no answer after the flood")
+    t.setVar("FLOOD=set")
+    t.vpn.setOption("notify", true)
+    t.check(t.until(function() { return t.vpn.lastError !== "" && !t.vpn.busy }, 1500), "the change still runs")
+    t.check(/^nordvpn exited with \d+$/.test(t.vpn.lastError), "error " + t.vpn.lastError.slice(0, 60))
+  } },
   { id: "DATA-06", state: "off", title: "Every command is an argument list, not a shell line", run: function(t) {
     C.clickRow(t, "Germany"); C.state(t, "connected"); t.vpn.disconnect(); t.wait(800)
     var parents = t.sh("sort -u \"$FAKE_NORDVPN_DIR/parents\"").split("\n").filter(function(s) { return s !== "" })
@@ -273,9 +300,23 @@ var cases = [
     t.panel.open()
     t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
     var get = t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 })
-    t.check(get.length === 1 && /^curl -sfL --proto =https --max-time 20 --max-filesize 2000000 -o \S+\.part /.test(get[0]), "request " + get)
-    t.eq(t.sh("test -e \"$CASES_WORK/cache/imurashka.nordvpn/countries.json\" && echo cache").trim(), "", "cache file")
+    t.check(get.length === 1 && /^curl -sf --proto =https --max-time 20 --max-filesize 2000000 -o \S+\.part /.test(get[0]), "request " + get)
+    t.eq(t.sh("ls \"$CASES_WORK/cache/imurashka.nordvpn\" | grep countries").trim(), "", "cache files")
     t.check(!t.vpn.catalogFromApi && t.vpn.catalog.every(function(c) { return c.code === "" }), "not the names")
+  } },
+  { id: "DATA-79", state: "off", catalog: "download", closed: true, title: "Links in the place of the cache's files: the catalog takes their place and nothing is written through them; no part of a download stays", run: function(t) {
+    var dir = "\"$CASES_WORK/cache/imurashka.nordvpn\""
+    t.sh("cd " + dir + " && echo mine >../mine && ln -sf ../mine countries.json && ln -sf ../mine countries.json.part && touch -hd '1 hour ago' countries.json.part")
+    t.panel.open()
+    t.check(t.until(function() { return t.vpn.catalogFromApi }, 4000), "no catalog")
+    t.eq(t.sh("cd " + dir + " && cat ../mine && find . -name 'countries*' -printf '%P %y\\n'").trim().split("\n"), ["mine", "countries.json f"], "the file behind the links, the cache")
+    // Not a folder that is a link either.
+    t.start("off", { catalog: "download", closed: true })
+    t.sh("cd " + dir + "/.. && mkdir -p elsewhere && mv imurashka.nordvpn aside && ln -s elsewhere imurashka.nordvpn")
+    t.panel.open()
+    t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
+    t.eq([t.vpn.catalogFromApi, t.sh("ls " + dir + "/../elsewhere").trim()], [false, ""], "a catalog, files behind the link")
+    t.sh("cd " + dir + "/.. && rm imurashka.nordvpn && mv aside imurashka.nordvpn")
   } },
   { id: "DATA-28", state: "off", catalog: "names", closed: true, title: "A failed download is tried again at the next open, and not at every poll", run: function(t) {
     t.panel.open()
@@ -292,7 +333,7 @@ var cases = [
   { id: "DATA-27", state: "blocked", catalog: "names", title: "Kill Switch on, no cache, the API out of reach: the names from nordvpn countries", run: function(t) {
     t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
     t.check(C.called(t, "nordvpn countries", 100), "no countries")
-    t.check(t.calls().some(function(c) { return c.indexOf("curl -sfL --proto =https --max-time 20 ") === 0 }), "no time limit")
+    t.check(t.calls().some(function(c) { return c.indexOf("curl -sf --proto =https --max-time 20 ") === 0 }), "no time limit")
     t.check(t.panel.ready, "panel not ready")
   } },
 

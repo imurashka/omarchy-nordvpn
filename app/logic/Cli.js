@@ -171,8 +171,14 @@ function parseList(text) {
   return out
 }
 
+// The lines of an answer. None is so long that a search in it stops the shell:
+// some of them take the square of its length.
+function linesOf(text) {
+  return stripAnsi(text).split(/\r?\n/).map(function(line) { return line.slice(0, 1000) })
+}
+
 function firstLine(text) {
-  var lines = stripAnsi(text).split(/\r?\n/)
+  var lines = linesOf(text)
   for (var i = 0; i < lines.length; i++) {
     var s = clean(lines[i])
     if (s !== "") return s
@@ -189,7 +195,7 @@ var ASIDES = /(If the issue persists,|Enjoy your own IP with|Use it with port fo
 // it. No link comes through: those for a subscription hold a pass for the
 // user's Nord Account.
 function reason(text) {
-  var lines = stripAnsi(text).split(/\r?\n/)
+  var lines = linesOf(text)
   for (var i = 0; i < lines.length; i++) {
     if (/^\s*Connecting to /.test(lines[i]) && !/already in progress/i.test(lines[i])) continue
     var s = lines[i].replace(/\S+:\/\/\S*/g, "").trim().replace(/\s*:$/, ".")
@@ -404,8 +410,8 @@ function signinResult(exitCode, out, consentAsked, secret) {
   }
   // The client writes a typographic apostrophe here, and a read can end in it.
   if (/you.{1,3}re offline/i.test(s)) return { error: "signin.offline" }
-  var line = firstLine(s)
-  // The client never repeats what was pasted; if one did, it must not show.
-  if (secret && line.indexOf(secret) !== -1) line = ""
+  // The client never repeats what was pasted; if one did, no part of it must
+  // show, also where the line is cut.
+  var line = secret && s.indexOf(secret) !== -1 ? "" : firstLine(s)
   return { error: line || "nordvpn exited with " + exitCode }  // i18n: ignore
 }

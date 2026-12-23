@@ -1,15 +1,16 @@
 import QtQuick
 import Quickshell.Io
 
-// A `nordvpn` command that only reads: one at a time, stopped at its limit.
+// A `nordvpn` command that only reads: one at a time, stopped at its limit of
+// time or of output (Output.qml).
 // A file of its own, not a component inside Service.qml: Omarchy's shell loads
 // that file as the service and again as a part of the panel, and the second
 // time finds no component in it ("Read is not a type").
 Process {
   id: read
   property int limitMs: 10000
-  property string out: ""
-  property string err: ""
+  property alias out: outText.text
+  property alias err: errText.text
   // It was stopped at its limit.
   property bool late: false
   property bool _asked: false
@@ -20,8 +21,8 @@ Process {
 
   function ask() {
     if (running) return
-    out = ""
-    err = ""
+    outText.reset()
+    errText.reset()
     late = false
     _asked = true
     running = true
@@ -54,8 +55,8 @@ Process {
       read.running = false
     }
   }
-  stdout: StdioCollector { onStreamFinished: read.out = text }
-  stderr: StdioCollector { onStreamFinished: read.err = text }
+  stdout: Output { id: outText; onFlooded: read.running = false }
+  stderr: Output { id: errText; onFlooded: read.running = false }
   onExited: function(exitCode) { _end(exitCode) }
   onRunningChanged: if (!running) Qt.callLater(_notStarted)
 }

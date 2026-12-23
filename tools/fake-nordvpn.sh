@@ -83,6 +83,8 @@
 #                    for the state when it started, as a slow read does
 #   ACCOUNT_FAIL     the error `account` prints while signed in, exit 1: Nord's
 #                    API gives the daemon no answer
+#   FLOOD            a command (`settings`, `set`) that prints a million characters
+#                    with no line break and then hangs
 #   LATEST           a newer version of the client, which every command names
 #                    first when it runs in a terminal
 #   CONSENT          enabled, disabled (default) or undefined. Undefined: every
@@ -105,7 +107,7 @@ VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
   TUNNEL_PROTOCOL TUNNEL_PQ STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
   PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
-  LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
+  FLOOD LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
   GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
 
@@ -754,6 +756,7 @@ case $PROBLEM in
     echo "Permission denied. Please grant necessary permissions before using the application by executing the following commands:"
     exit 1 ;;
 esac
+if [[ -n $FLOOD && $1 == "$FLOOD" ]]; then printf '%01000000d' 0; nap 999; fi
 starts=$STARTS
 if [[ -n $LATEST && -t 1 ]]; then
   echo "NordVPN $LATEST is available."
