@@ -134,10 +134,12 @@ Panel {
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // The target the panel last turned auto-connect on with, or null.
   readonly property var autoConnectTarget: Catalog.targetFromKey(String(setting("autoConnectTarget", "")), vpn.catalog)
-  // Where Resume now goes, and the reconnect for a new protocol: the way the
-  // connection was made, or the place it is or was in (the status names none
-  // while paused), or the last place.
-  readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog) || root.lastTarget
+  // Where Reconnect and Resume now go, and the reconnect for a new protocol:
+  // the way the connection was made, or its server group and the place it is or
+  // was in (the status names none while paused), or the last place.
+  readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog, vpn.apiServer) || root.lastTarget
+  // The server group the reconnect for the protocol asked about cannot keep, or "".
+  readonly property string lostGroup: Catalog.groupLostWith(confirmingProtocol, resumeTarget)
   readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
 
   // One layout in every state: only the words, glyphs and values change.
@@ -147,7 +149,7 @@ Panel {
   readonly property var stateActions: Labels.mainActions(vpn, false)
   readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
-  readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr)
+  readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr, resumeTarget)
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
   readonly property bool urgentState: Labels.urgent(vpn)
@@ -205,8 +207,12 @@ Panel {
       vpn.pause(id)
     } else if (id === "pause") pauseOpen = true
     else if (id === "quick") vpn.connectTo({ kind: "recommended" })
-    else if (id === "reconnect") vpn.connectTo(Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.status, vpn.catalog))
-    else if (id === "resume") vpn.connectTo(root.resumeTarget)
+    else if (id === "reconnect" || id === "resume") {
+      // The protocol was changed elsewhere and does not have the group: NordVPN
+      // would refuse the connect, and that also ends a pause. So it asks first.
+      if (Catalog.groupLostWith(vpn.vpnSettings.protocol, root.resumeTarget) !== "") confirmingProtocol = vpn.vpnSettings.protocol
+      else vpn.connectTo(root.resumeTarget)
+    }
     else if (id === "cancel") vpn.cancel()
     else vpn.disconnect()
   }
@@ -234,6 +240,14 @@ Panel {
     if (settingOff("protocol") || value === vpn.vpnSettings.protocol) return
     if (vpn.connected || vpn.paused) confirmingProtocol = value
     else vpn.setProtocol(value)
+  }
+
+  // The yes to the question about a protocol: to the same place, without a
+  // server group that the protocol does not have.
+  function reconnectWithProtocol() {
+    var target = lostGroup !== "" ? Catalog.statusPlace(vpn.lastConnected, vpn.catalog) : resumeTarget
+    if (confirmingProtocol === vpn.vpnSettings.protocol) vpn.connectTo(target)
+    else vpn.setProtocol(confirmingProtocol, target)
   }
 
   function endQuestion() {
@@ -546,7 +560,10 @@ Panel {
   Component.onDestruction: attachTo(null)
 
   // What the service asks of the first panel only.
-  function rememberPlace(key) { saveSettings({ lastTarget: key, recent: Rows.pushRecent(recents, key, 6) }) }
+  function rememberPlace(key) {
+    var saved = Catalog.savedKey(key)
+    saveSettings({ lastTarget: saved, recent: Rows.pushRecent(recents, saved, 6) })
+  }
   function tellUpdate(version) {
     vpn.notifyUpdate(version, tr.t("update.toastTitle", version), tr.t("update.toastBody", vpn.installedVersion), tr.t("update.action"))
   }
@@ -708,8 +725,8 @@ Panel {
         // Kill Switch stays on after a sign-out and after the defaults, and
         // both drop the VPN: the computer is offline until the next connect,
         // or after a sign-out the next sign-in.
-        message: root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirm"
-          : root.confirmingProtocol !== "" ? "protocol.confirm"
+        message: root.confirmingProtocol !== "" ? Labels.protocolQuestion(root.confirmingProtocol, root.lostGroup, root.tr)
+          : root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirm"
           : (root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
         confirmText: root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirmYes"
           : root.confirmingProtocol !== "" ? "protocol.reconnect"
@@ -730,7 +747,7 @@ Panel {
         onCanceled: root.endQuestion()
         onConfirmed: {
           if (root.confirmingSetting !== "") vpn.setOption(root.confirmingSetting, true)
-          else if (root.confirmingProtocol !== "") vpn.setProtocol(root.confirmingProtocol, root.resumeTarget)
+          else if (root.confirmingProtocol !== "") root.reconnectWithProtocol()
           else if (root.confirmingDefaults) vpn.restoreDefaults()
           else vpn.logout()
           root.endQuestion()

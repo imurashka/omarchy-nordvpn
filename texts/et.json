@@ -24,6 +24,7 @@
   "main.connectingHelp": "Serveri otsimine",
   "main.cancelWaits": "Katkestab, kui see ühendamine lõpeb",
   "main.pausedHelp": "Lülitub aja lõppedes ise uuesti sisse",
+  "main.resumeTo": "Jätka kohe: %1",
   "main.pauseHow": "Kui kauaks peatada?",
 
   "stat.uptime": "Aeg",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN üle TCP, võrkudele, mis blokeerivad UDP",
   "protocol.whisper": "NordWhisper, võrkudele, mis blokeerivad VPN-e",
   "protocol.confirm": "Kas ühendada protokolli vahetamiseks uuesti? Muudatuse rakendamiseks ühendame su uuesti VPN-iga",
+  "protocol.confirmWithout": "Kas ühendada protokolli vahetamiseks uuesti? %1 pole protokolliga %2 saadaval, seega ühendame su uuesti ilma selleta",
   "protocol.reconnect": "Ühenda uuesti",
   "protocol.postQuantumOn": "See säte ei ühildu kvantkindla krüpteerimisega. Selle kasutamiseks lülita esmalt kvantkindel krüpteerimine välja",
 

@@ -24,6 +24,7 @@
   "main.connectingHelp": "Hľadá sa server",
   "main.cancelWaits": "Odpojí sa, keď sa tento pokus skončí",
   "main.pausedHelp": "Po uplynutí času sa zapne samo",
+  "main.resumeTo": "Obnoviť teraz: %1",
   "main.pauseHow": "Na ako dlho pozastaviť?",
 
   "stat.uptime": "Čas",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN cez TCP, pre siete, ktoré blokujú UDP",
   "protocol.whisper": "NordWhisper, pre siete, ktoré blokujú VPN",
   "protocol.confirm": "Znova pripojiť a zmeniť protokol? Aby sa zmena prejavila, znova vás pripojíme k VPN",
+  "protocol.confirmWithout": "Znova pripojiť a zmeniť protokol? %1 nie je s %2 k dispozícii, preto vás znova pripojíme bez neho",
   "protocol.reconnect": "Znova pripojiť",
   "protocol.postQuantumOn": "Toto nastavenie nie je kompatibilné s postkvantovým šifrovaním. Ak ho chcete použiť, najprv vypnite postkvantové šifrovanie",
 

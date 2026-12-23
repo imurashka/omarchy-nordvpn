@@ -26,6 +26,7 @@
   "main.connectingHelp": "Finding the server",
   "main.cancelWaits": "Disconnects once this connect has ended",
   "main.pausedHelp": "Back on by itself when the time is up",
+  "main.resumeTo": "Resume now: %1",
   "main.pauseHow": "Pause for how long?",
 
   "stat.uptime": "Uptime",
@@ -103,6 +104,7 @@
   "protocol.tcp": "OpenVPN over TCP, for networks that block UDP",
   "protocol.whisper": "NordWhisper, for networks that block VPNs",
   "protocol.confirm": "Reconnect to change protocol? To apply this change, we'll reconnect you to the VPN",
+  "protocol.confirmWithout": "Reconnect to change protocol? %1 is not available with %2, so we'll reconnect you without it",
   "protocol.reconnect": "Reconnect now",
   "protocol.postQuantumOn": "This setting is not compatible with post-quantum encryption. To use it, turn off post-quantum encryption first",
 

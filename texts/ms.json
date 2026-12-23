@@ -24,6 +24,7 @@
   "main.connectingHelp": "Mencari pelayan",
   "main.cancelWaits": "Diputuskan selepas percubaan ini tamat",
   "main.pausedHelp": "Hidup semula sendiri apabila masa tamat",
+  "main.resumeTo": "Sambung semula: %1",
   "main.pauseHow": "Jeda berapa lama?",
 
   "stat.uptime": "Masa aktif",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN melalui TCP, untuk rangkaian yang menyekat UDP",
   "protocol.whisper": "NordWhisper, untuk rangkaian yang menyekat VPN",
   "protocol.confirm": "Sambung semula untuk menukar protokol? Untuk menggunakan perubahan ini, kami akan menyambungkan anda semula ke VPN",
+  "protocol.confirmWithout": "Sambung semula untuk menukar protokol? %1 tidak tersedia dengan %2, jadi kami akan menyambungkan anda semula tanpanya",
   "protocol.reconnect": "Sambung semula",
   "protocol.postQuantumOn": "Tetapan ini tidak serasi dengan penyulitan pasca-kuantum. Untuk menggunakannya, matikan penyulitan pasca-kuantum dahulu",
 

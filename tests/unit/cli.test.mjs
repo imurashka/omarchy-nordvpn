@@ -8,7 +8,7 @@ const Cli = load("Cli.js")
 
 test("parses a connected status", () => {
   assert.deepEqual(Cli.parseStatus(connectedText), {
-    known: true, state: "connected", server: "Germany #1234", ip: "185.130.184.20",
+    known: true, state: "connected", server: "Germany #1234", host: "de1234.nordvpn.com", ip: "185.130.184.20",
     country: "Germany", city: "Frankfurt", group: "", received: "1.25 MiB", sent: "312.40 KiB",
     uptime: 3903, pauseLeft: -1
   })
@@ -36,7 +36,7 @@ test("parses connecting, paused and disconnected status", () => {
     ["Status: Disconnected\n", "disconnected", -1]
   ]) {
     assert.deepEqual(Cli.parseStatus(out), {
-      known: true, state, pauseLeft, uptime: -1, server: "", ip: "", country: "", city: "",
+      known: true, state, pauseLeft, uptime: -1, server: "", host: "", ip: "", country: "", city: "",
       group: "", received: "", sent: ""
     })
   }

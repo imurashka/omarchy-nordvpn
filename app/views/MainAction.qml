@@ -29,7 +29,7 @@ ColumnLayout {
     visible: false
     textFormat: Text.PlainText
     font: caption.font
-    text: ["offHelp", "connectingHelp", "cancelWaits", "pausedHelp", "pauseHow"].map(function(key) {
+    text: ["offHelp", "connectingHelp", "cancelWaits", "pausedHelp", "resumeTo", "pauseHow"].map(function(key) {
       return panel.tr.t("main." + key)
     }).join(" ") + " " + panel.tr.t("main.ip", "2001:db8::1")
   }

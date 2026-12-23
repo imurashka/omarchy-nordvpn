@@ -24,6 +24,7 @@
   "main.connectingHelp": "Traženje poslužitelja",
   "main.cancelWaits": "Odspaja se čim ovaj pokušaj završi",
   "main.pausedHelp": "Uključuje se samo kad vrijeme istekne",
+  "main.resumeTo": "Nastavi sada: %1",
   "main.pauseHow": "Pauza na koliko dugo?",
 
   "stat.uptime": "Vrijeme",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN preko TCP-a, za mreže koje blokiraju UDP",
   "protocol.whisper": "NordWhisper, za mreže koje blokiraju VPN",
   "protocol.confirm": "Ponovno povezati radi promjene protokola? Da bismo primijenili promjenu, ponovno ćemo te povezati s VPN-om",
+  "protocol.confirmWithout": "Ponovno povezati radi promjene protokola? %1 nije dostupno uz %2, pa ćemo te ponovno povezati bez toga",
   "protocol.reconnect": "Ponovno poveži",
   "protocol.postQuantumOn": "Ova postavka nije kompatibilna s postkvantnim šifriranjem. Za njezino korištenje prvo isključi postkvantno šifriranje",
 

@@ -24,6 +24,7 @@
   "main.connectingHelp": "Đang tìm máy chủ",
   "main.cancelWaits": "Ngắt kết nối khi lần thử này kết thúc",
   "main.pausedHelp": "Tự bật lại khi hết thời gian",
+  "main.resumeTo": "Tiếp tục ngay: %1",
   "main.pauseHow": "Tạm dừng trong bao lâu?",
 
   "stat.uptime": "Thời gian",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN qua TCP, cho mạng chặn UDP",
   "protocol.whisper": "NordWhisper, cho mạng chặn VPN",
   "protocol.confirm": "Kết nối lại để đổi giao thức? Để áp dụng thay đổi này, chúng tôi sẽ kết nối lại bạn với VPN",
+  "protocol.confirmWithout": "Kết nối lại để đổi giao thức? %1 không dùng được với %2, nên chúng tôi sẽ kết nối lại bạn mà không có tính năng này",
   "protocol.reconnect": "Kết nối lại",
   "protocol.postQuantumOn": "Cài đặt này không tương thích với mã hóa hậu lượng tử. Để dùng, hãy tắt mã hóa hậu lượng tử trước",
 

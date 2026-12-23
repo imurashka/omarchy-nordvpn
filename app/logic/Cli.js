@@ -81,6 +81,7 @@ function parseStatus(text) {
     known: known,
     state: known ? raw : "unknown",
     server: clean(kv["Server"] || "", MAX_NAME),
+    host: clean(kv["Hostname"] || "", MAX_NAME),
     ip: clean(kv["IP"] || "", 64),
     country: clean(kv["Country"] || "", MAX_NAME),
     city: clean(kv["City"] || "", MAX_NAME),

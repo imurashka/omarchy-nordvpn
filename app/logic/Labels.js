@@ -20,12 +20,12 @@ function fill(s, values) {
   })
 }
 
-// Each of Cli.PROTOCOLS: its short name and the key of its tooltip.
+// Each of Cli.PROTOCOLS: its short name, NordVPN's name and the key of its tooltip.
 var PROTOCOL_LABELS = {
-  nordlynx: { label: "NordLynx", tip: "protocol.nordlynx" },
-  openvpn_udp: { label: "UDP", tip: "protocol.udp" },
-  openvpn_tcp: { label: "TCP", tip: "protocol.tcp" },
-  nordwhisper: { label: "Whisper", tip: "protocol.whisper" }
+  nordlynx: { label: "NordLynx", full: "NordLynx", tip: "protocol.nordlynx" },
+  openvpn_udp: { label: "UDP", full: "OpenVPN (UDP)", tip: "protocol.udp" },
+  openvpn_tcp: { label: "TCP", full: "OpenVPN (TCP)", tip: "protocol.tcp" },
+  nordwhisper: { label: "Whisper", full: "NordWhisper", tip: "protocol.whisper" }
 }
 
 function protocols(tr) {
@@ -165,6 +165,12 @@ function heroLine(vpn, pendingTarget, tr) {
   return { via: "", lead: "", text: stateText(vpn, tr) }
 }
 
+// The question before a new protocol while the VPN is up or paused. `lost` is
+// the server group that protocol does not have (Catalog.groupLostWith).
+function protocolQuestion(protocol, lost, tr) {
+  return lost ? tr.t("protocol.confirmWithout", Catalog.groupLabel(lost), PROTOCOL_LABELS[protocol].full) : tr.t("protocol.confirm")
+}
+
 // The buttons under the map, as ids, for the state. While the pause lengths
 // are open (`pauseOpen`), the lengths (Cli.PAUSES) instead.
 //   off          quick                 connect to the fastest server
@@ -189,12 +195,15 @@ function mainAction(id, tr) {
   return { text: tr.t("main." + id), icon: MAIN_ICONS[id] || "", primary: id === "quick" || id === "resume" }
 }
 
-// The line over the buttons.
-function mainCaption(vpn, pauseOpen, tr) {
+// The line over the buttons. In a pause that began before the panel did,
+// NordVPN does not say what was paused, so it names where Resume now goes
+// (`resumeTarget`).
+function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
   var id = stateId(vpn)
   if (id === "connecting") return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
   if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
+  if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", targetLabel(resumeTarget, tr))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
   // Blocked: no address is visible, and the head says why.
   return id === "disconnected" ? tr.t("main.offHelp") : ""

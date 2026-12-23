@@ -24,6 +24,7 @@
   "main.connectingHelp": "Szerver keresése",
   "main.cancelWaits": "Leválaszt, amint ez a kísérlet véget ér",
   "main.pausedHelp": "Magától visszakapcsol, ha lejár az idő",
+  "main.resumeTo": "Folytatás most: %1",
   "main.pauseHow": "Mennyi időre?",
 
   "stat.uptime": "Üzemidő",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN TCP-n, ha a hálózat tiltja az UDP-t",
   "protocol.whisper": "NordWhisper, ha a hálózat tiltja a VPN-t",
   "protocol.confirm": "Újracsatlakozol a protokoll módosításához? A módosítás alkalmazásához újra csatlakoztatunk a VPN-hez",
+  "protocol.confirmWithout": "Újracsatlakozol a protokoll módosításához? A(z) %1 nem érhető el ezzel: %2, ezért nélküle csatlakoztatunk újra",
   "protocol.reconnect": "Csatlakozás",
   "protocol.postQuantumOn": "Ez a beállítás nem kompatibilis a posztkvantum titkosítással. A használatához előbb kapcsold ki a posztkvantum titkosítást",
 

@@ -24,6 +24,7 @@
   "main.connectingHelp": "Mencari server",
   "main.cancelWaits": "Diputuskan setelah upaya ini selesai",
   "main.pausedHelp": "Aktif lagi sendiri saat waktu habis",
+  "main.resumeTo": "Lanjutkan: %1",
   "main.pauseHow": "Jeda berapa lama?",
 
   "stat.uptime": "Durasi",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN melalui TCP, untuk jaringan yang memblokir UDP",
   "protocol.whisper": "NordWhisper, untuk jaringan yang memblokir VPN",
   "protocol.confirm": "Hubungkan ulang untuk mengganti protokol? Untuk menerapkan perubahan ini, kami akan menghubungkanmu lagi ke VPN",
+  "protocol.confirmWithout": "Hubungkan ulang untuk mengganti protokol? %1 tidak tersedia dengan %2, jadi kami akan menghubungkanmu lagi tanpa itu",
   "protocol.reconnect": "Hubungkan lagi",
   "protocol.postQuantumOn": "Pengaturan ini tidak kompatibel dengan enkripsi pasca-kuantum. Untuk menggunakannya, matikan enkripsi pasca-kuantum dulu",
 

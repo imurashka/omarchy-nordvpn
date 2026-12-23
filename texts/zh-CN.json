@@ -24,6 +24,7 @@
   "main.connectingHelp": "正在寻找服务器",
   "main.cancelWaits": "本次连接尝试结束后断开",
   "main.pausedHelp": "时间到后会自动恢复",
+  "main.resumeTo": "立即恢复：%1",
   "main.pauseHow": "暂停多久？",
 
   "stat.uptime": "时长",
@@ -101,6 +102,7 @@
   "protocol.tcp": "基于 TCP 的 OpenVPN，用于屏蔽 UDP 的网络",
   "protocol.whisper": "NordWhisper，用于屏蔽 VPN 的网络",
   "protocol.confirm": "要重新连接以更改协议吗？为应用此更改，我们将重新连接 VPN",
+  "protocol.confirmWithout": "要重新连接以更改协议吗？%1 不能与 %2 一起使用，因此我们将在不使用它的情况下重新连接",
   "protocol.reconnect": "立即重新连接",
   "protocol.postQuantumOn": "此设置与后量子加密不兼容。要使用它，请先关闭后量子加密",
 

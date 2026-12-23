@@ -24,6 +24,7 @@
   "main.connectingHelp": "Szukanie serwera",
   "main.cancelWaits": "Rozłączy, gdy ta próba się skończy",
   "main.pausedHelp": "Włączy się sam, gdy minie czas",
+  "main.resumeTo": "Wznów teraz: %1",
   "main.pauseHow": "Wstrzymać na jak długo?",
 
   "stat.uptime": "Czas",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN przez TCP, dla sieci, które blokują UDP",
   "protocol.whisper": "NordWhisper, dla sieci, które blokują VPN",
   "protocol.confirm": "Połączyć ponownie, aby zmienić protokół? Aby zastosować tę zmianę, połączymy Cię ponownie z VPN",
+  "protocol.confirmWithout": "Połączyć ponownie, aby zmienić protokół? %1 nie działa z %2, więc połączymy Cię ponownie bez tego",
   "protocol.reconnect": "Połącz teraz",
   "protocol.postQuantumOn": "To ustawienie nie jest zgodne z szyfrowaniem postkwantowym. Aby go użyć, najpierw wyłącz szyfrowanie postkwantowe",
 

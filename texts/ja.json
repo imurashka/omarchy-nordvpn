@@ -24,6 +24,7 @@
   "main.connectingHelp": "サーバーを検索中",
   "main.cancelWaits": "この接続処理が終わりしだい切断します",
   "main.pausedHelp": "時間が来ると自動で再開します",
+  "main.resumeTo": "今すぐ再開：%1",
   "main.pauseHow": "一時停止する時間は？",
 
   "stat.uptime": "接続時間",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN（TCP）。UDP をブロックするネットワーク向け",
   "protocol.whisper": "NordWhisper。VPN をブロックするネットワーク向け",
   "protocol.confirm": "プロトコルを変更するために再接続しますか？変更を適用するため、VPN に再接続します",
+  "protocol.confirmWithout": "プロトコルを変更するために再接続しますか？%1 は %2 では利用できないため、使わずに再接続します",
   "protocol.reconnect": "今すぐ再接続",
   "protocol.postQuantumOn": "この設定は耐量子暗号と併用できません。使用するには、先に耐量子暗号をオフにしてください",
 

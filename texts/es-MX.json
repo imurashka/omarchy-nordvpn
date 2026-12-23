@@ -24,6 +24,7 @@
   "main.connectingHelp": "Buscando el servidor",
   "main.cancelWaits": "Se desconecta al terminar este intento",
   "main.pausedHelp": "Vuelve sola cuando se acabe el tiempo",
+  "main.resumeTo": "Reanudar ya: %1",
   "main.pauseHow": "¿Pausar por cuánto tiempo?",
 
   "stat.uptime": "Tiempo",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN sobre TCP, para redes que bloquean UDP",
   "protocol.whisper": "NordWhisper, para redes que bloquean VPN",
   "protocol.confirm": "¿Reconectar para cambiar el protocolo? Para aplicar este cambio, te reconectaremos a la VPN",
+  "protocol.confirmWithout": "¿Reconectar para cambiar el protocolo? %1 no está disponible con %2, así que te reconectaremos sin esa opción",
   "protocol.reconnect": "Reconectar ya",
   "protocol.postQuantumOn": "Esta configuración no es compatible con el cifrado poscuántico. Para usarla, primero desactiva el cifrado poscuántico",
 

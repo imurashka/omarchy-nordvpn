@@ -24,6 +24,7 @@
   "main.connectingHelp": "正在尋找伺服器",
   "main.cancelWaits": "這次連線嘗試結束後中斷連線",
   "main.pausedHelp": "時間到後會自動恢復",
+  "main.resumeTo": "立即恢復：%1",
   "main.pauseHow": "要暫停多久？",
 
   "stat.uptime": "連線時間",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN over TCP，用於封鎖 UDP 的網路",
   "protocol.whisper": "NordWhisper，用於封鎖 VPN 的網路",
   "protocol.confirm": "要重新連線以變更通訊協定嗎？為套用此變更，我們會重新連線至 VPN",
+  "protocol.confirmWithout": "要重新連線以變更通訊協定嗎？%1 無法搭配 %2 使用，因此我們會在不使用它的情況下重新連線",
   "protocol.reconnect": "立即重新連線",
   "protocol.postQuantumOn": "此設定與後量子加密不相容。若要使用，請先關閉後量子加密",
 

@@ -24,6 +24,7 @@
   "main.connectingHelp": "Sunucu aranıyor",
   "main.cancelWaits": "Bu deneme bitince bağlantı kesilir",
   "main.pausedHelp": "Süre dolunca kendiliğinden açılır",
+  "main.resumeTo": "Şimdi sürdür: %1",
   "main.pauseHow": "Ne kadar süre duraklatılsın?",
 
   "stat.uptime": "Süre",
@@ -101,6 +102,7 @@
   "protocol.tcp": "TCP üzerinden OpenVPN, UDP'yi engelleyen ağlar için",
   "protocol.whisper": "NordWhisper, VPN'leri engelleyen ağlar için",
   "protocol.confirm": "Protokolü değiştirmek için yeniden bağlanılsın mı? Bu değişikliği uygulamak için seni VPN'e yeniden bağlayacağız",
+  "protocol.confirmWithout": "Protokolü değiştirmek için yeniden bağlanılsın mı? %1, %2 ile kullanılamıyor, bu yüzden seni onsuz yeniden bağlayacağız",
   "protocol.reconnect": "Yeniden bağlan",
   "protocol.postQuantumOn": "Bu ayar kuantum sonrası şifrelemeyle uyumlu değil. Kullanmak için önce kuantum sonrası şifrelemeyi kapat",
 

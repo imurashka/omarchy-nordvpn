@@ -24,6 +24,7 @@
   "main.connectingHelp": "Etsitään palvelinta",
   "main.cancelWaits": "Katkaisee, kun tämä yritys päättyy",
   "main.pausedHelp": "Palaa itsestään, kun aika loppuu",
+  "main.resumeTo": "Jatka nyt: %1",
   "main.pauseHow": "Kuinka pitkä tauko?",
 
   "stat.uptime": "Kesto",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN TCP:n yli, verkkoihin, jotka estävät UDP:n",
   "protocol.whisper": "NordWhisper, verkkoihin, jotka estävät VPN:t",
   "protocol.confirm": "Yhdistetäänkö uudelleen protokollan vaihtamiseksi? Muutoksen käyttöönottoa varten yhdistämme sinut VPN:ään uudelleen",
+  "protocol.confirmWithout": "Yhdistetäänkö uudelleen protokollan vaihtamiseksi? %1 ei ole käytettävissä, kun protokolla on %2, joten yhdistämme sinut uudelleen ilman sitä",
   "protocol.reconnect": "Yhdistä nyt",
   "protocol.postQuantumOn": "Tämä asetus ei ole yhteensopiva kvanttiturvallisen salauksen kanssa. Jos haluat käyttää sitä, sammuta ensin kvanttiturvallinen salaus",
 

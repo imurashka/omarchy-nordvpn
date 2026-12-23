@@ -24,6 +24,7 @@
   "main.connectingHelp": "Finner serveren",
   "main.cancelWaits": "Kobler fra når dette forsøket er over",
   "main.pausedHelp": "Slås på igjen når tiden er ute",
+  "main.resumeTo": "Fortsett nå: %1",
   "main.pauseHow": "Pause hvor lenge?",
 
   "stat.uptime": "Oppetid",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN over TCP, for nettverk som blokkerer UDP",
   "protocol.whisper": "NordWhisper, for nettverk som blokkerer VPN",
   "protocol.confirm": "Koble til igjen for å bytte protokoll? For å ta i bruk endringen kobler vi deg til VPN-en igjen",
+  "protocol.confirmWithout": "Koble til igjen for å bytte protokoll? %1 er ikke tilgjengelig med %2, så vi kobler deg til igjen uten",
   "protocol.reconnect": "Koble til nå",
   "protocol.postQuantumOn": "Denne innstillingen er ikke kompatibel med post-kvantekryptering. Slå av post-kvantekryptering først for å bruke den",
 

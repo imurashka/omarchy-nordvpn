@@ -73,7 +73,12 @@ Uptime: 44 minutes 57 seconds
 
 - `Protocol:` is `NordLynx`, `OpenVPN (UDP)`, `OpenVPN (TCP)` or `NordWhisper`, in `status`, `settings` and every sentence.
 - `Post-quantum VPN:` shows with every protocol. Both lines tell about the tunnel that is up, not about the settings: after a `set` they keep the old value until the next connect.
-- `Group:` shows for a special group, `ECH:` with NordWhisper, `Transfer:` only once it is not zero (source).
+- `ECH:` shows with NordWhisper, `Transfer:` only once it is not zero (source).
+- `Group:` is `Double VPN`, `Onion Over VPN`, `Dedicated IP` or `Obfuscated`, and it is the group that was **asked for** last, not the group of the server (source: `client/status.go`, `RequestedConnParams` in `daemon/rpc_connect.go`):
+  - A connect to a server by its name (`connect uk-nl10`) has no `Group:` line, also when the server is a Double VPN, Onion Over VPN or dedicated IP server.
+  - A refused `connect` leaves the VPN up but changes the line: after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP`, and after a refused `connect Nowhere` a Double VPN connection says nothing.
+  - `Standard_VPN_Servers` and `Dedicated_Server` never have the line. A dedicated server is the only one with no `Hostname:` line.
+- The server's own name says two of the groups: `United Kingdom - Netherlands #10` (`uk-nl10`) is Double VPN, `Switzerland Onion #2` (`ch-onion2`) is Onion Over VPN. So it was for all 141 and 5 of them in Nord's public API on 2026-12-23. The 1543 dedicated IP servers there have ordinary names; only the API tells them apart (group 9).
 - It answers at once also while a connect runs.
 
 ## `settings`
@@ -126,6 +131,10 @@ The first line comes after 0.12-0.22 s, when the server is chosen. The whole com
 
 - With no place it asks NordVPN for the recommended server. That can be another country: once it was the United States from Europe.
 - The place where the VPN already is connects again, to another server of it.
+- `connect --group <group> <country> [<city>]` connects to a group in one place (source: `cli/cli.go`, `daemon/serverpicker/`). NordVPN's app sends the same for a country or a city under a specialty server, and its Reconnect sends the group, the country and the city of the last request again.
+  - `Double_VPN` and `Onion_Over_VPN` have servers in few places (12 cities and 3 on 2026-12-23, API). Another place is refused as "not available". The place of a Double VPN server is where it ends.
+  - `Obfuscated` with NordWhisper takes every place: it is the ordinary servers over that protocol.
+  - `Dedicated_IP` and `Dedicated_Server` come from the account and ignore the place. With several dedicated IPs the daemon takes one at random.
 
 | `connect` ... | Output | rc |
 |---|---|---|
@@ -450,7 +459,7 @@ All of this on 6.1.1.
 - **The consent loop** stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. The account is created on `Jan 3, 2020`.
 - **`set defaults`** takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
-- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name or with `--group`, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set dns` and `allowlist` (the panel runs neither: a case sets `DNS` and `SUBNETS`), `Allowlisted ports:`, `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
+- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set dns` and `allowlist` (the panel runs neither: a case sets `DNS` and `SUBNETS`), `Allowlisted ports:`, `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
 
 ## Not checked
 
