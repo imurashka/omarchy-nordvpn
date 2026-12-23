@@ -265,7 +265,9 @@ test("loginUrl: the page after 'Continue in the browser:', https on Nord's two h
   assert.equal(Cli.loginUrl(""), "")
 })
 
-test("isConsentLine: the first lines of NordVPN's consent question", () => {
+test("isConsentLine: the first line of NordVPN's consent question and its prompt, 6.2 and 6.1.1", () => {
+  assert.equal(Cli.isConsentLine("Before you log in, choose whether to help improve NordVPN."), true)
+  assert.equal(Cli.isConsentLine("Your choice: [y/n]Invalid response. Please answer with yes/no."), true)
   assert.equal(Cli.isConsentLine("We value your privacy."), true)
   assert.equal(Cli.isConsentLine("Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no."), true)
   assert.equal(Cli.isConsentLine(`Continue in the browser: ${attempt}`), false)

@@ -207,7 +207,7 @@ var cases = [
     t.eq([count(t, "nordvpn settings"), count(t, "nordvpn groups"), count(t, "nordvpn account")], [1, 1, 1], "settings, groups, account")
   } },
   { id: "DATA-05", state: "off", title: "A hung command is stopped after 10 s; polling goes on", run: function(t) {
-    t.setVar("STATUS_HANG=1"); t.wait(1500); t.setVar("STATUS_HANG=")
+    t.setVar("FROZEN=1"); t.wait(1500); t.setVar("FROZEN=")
     t.fake("init connected")
     t.check(t.until(function() { return t.vpn.connected }, 12000), "polling stopped")
   } },

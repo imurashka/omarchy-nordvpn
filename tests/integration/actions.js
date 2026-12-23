@@ -209,13 +209,13 @@ var cases = [
     t.wait(200)
     t.eq(C.mainTexts(t), ["Reconnect", "Pause", "Disconnect"], "buttons")
   } },
-  { id: "ACT-28", state: "connected", title: "The pause ends by itself on the same server", run: function(t) {
+  { id: "ACT-28", state: "connected", title: "The pause ends by itself: the same place, another server", run: function(t) {
     press(t, "Pause")
     lengths(t, "5m")
     C.state(t, "paused")
     t.setVar("PAUSE_END=" + Math.floor(Date.now() / 1000))
     t.check(t.until(function() { return t.vpn.connected }, 3000), "not back")
-    t.check(C.hero(t).indexOf("Warsaw · " + C.LTR("#282")) !== -1, "head " + C.hero(t))
+    t.check(C.hero(t).indexOf("Warsaw · " + C.LTR("#283")) !== -1, "head " + C.hero(t))
   } },
   { id: "ACT-29", state: "off", title: "Resume now goes back to the place paused", run: function(t) {
     C.clickRow(t, "Germany")
