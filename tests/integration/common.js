@@ -102,6 +102,10 @@ function groupItem(t, title) {
   return list.itemAtIndex(index)
 }
 
+// Polls every 10 s from here on, as with the panel closed, so a press comes
+// before the poll that sees what was done elsewhere.
+function pollSlowly(t) { t.vpn.panelOpen = false }
+
 // Two colors within a rounding step of each other.
 function sameColor(a, b) {
   return !!a && !!b && Math.abs(a.r - b.r) < 0.01 && Math.abs(a.g - b.g) < 0.01 && Math.abs(a.b - b.b) < 0.01 && Math.abs(a.a - b.a) < 0.01

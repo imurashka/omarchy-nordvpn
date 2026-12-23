@@ -74,6 +74,7 @@ Item {
   readonly property string catalogUrl: "https://api.nordvpn.com/v1/servers/countries"
   readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/imurashka.nordvpn"
   readonly property string cachePath: cacheDir + "/countries.json"
+  // When the last download that worked ended.
   property double catalogFetchedAt: 0
 
   // Nord's privacy policy, linked from the consent step.
@@ -96,18 +97,29 @@ Item {
   signal updateFound(string version)
   onUpdateVersionChanged: if (updateVersion !== "") updateFound(updateVersion)
 
-  // One poll: what is read again and again, with the panel closed too.
+  // One poll: what is read again and again, with the panel closed too, since
+  // NordVPN's command tells nobody of a change made elsewhere (its app gets
+  // each one from the daemon).
   function refresh() {
     // Not installed: look again, so the panel comes up once setup installs it.
-    if (!installed) whichProcess.running = true
-    else statusRead.ask()
+    if (!installed) {
+      whichProcess.running = true
+      return
+    }
+    statusRead.ask()
+    // Until NordVPN answers there is no more to ask; then onProblemChanged does.
+    if (problem !== "") return
+    settingsRead.ask()
+    // Signed in, `account` makes the daemon ask Nord's API once a minute, so a
+    // closed panel asks only while signed out, and in the poll after a new
+    // state: a sign-out takes the VPN down first, and ends 0.5 s later.
+    if (panelOpen || loggedIn !== true || answer.soon) accountRead.ask()
   }
 
-  // What the panel needs when it opens: settings, groups, login state, and
+  // What the panel needs when it opens: a poll, the groups, the account, and
   // the catalog when it is a day old.
   function refreshDetails() {
     refresh()
-    settingsRead.ask()
     groupsRead.ask()
     accountRead.ask()
     if (Date.now() - catalogFetchedAt > 24 * 3600 * 1000) fetchCatalog()
@@ -116,7 +128,6 @@ Item {
   function fetchCatalog() {
     if (catalogProcess.running) return
     catalogLoading = true
-    catalogFetchedAt = Date.now()
     catalogProcess.running = true
   }
 
@@ -217,7 +228,12 @@ Item {
   }
   readonly property bool killSwitch: vpnSettings.killSwitch
   onKillSwitchChanged: if (killSwitch) killSwitchOffHere = false
-  onLoggedInChanged: if (loggedIn === true) killSwitchOffHere = false
+  // Only a sign-in ends the wait for the browser: a daemon that blips says
+  // "not logged in" while the browser is still out.
+  onLoggedInChanged: if (loggedIn === true) {
+    killSwitchOffHere = false
+    browserWait.stop()
+  }
 
   function setAutoConnect(enabled, target) {
     return _press(enabled ? ["set", "autoconnect", "on"].concat(Catalog.autoConnectArgs(target)) : ["set", "autoconnect", "off"])
@@ -225,13 +241,17 @@ Item {
 
   function setProtocol(value) { _press(Cli.protocolArgs(value)) }
 
+  // The server groups follow the protocol, whoever changed it.
+  readonly property string protocol: vpnSettings.protocol
+  onProtocolChanged: groupsRead.askAfter()
+
   // Every setting back to NordVPN's own; the client drops the VPN. Kill
   // Switch, the sign-in and the analytics consent stay (docs/nordvpn-cli.md).
   function restoreDefaults() { _press(["set", "defaults"]) }
 
   // Sign in in the browser: `nordvpn login` prints a page and exits; the
-  // page opens, browserOpened() tells the panel to make room for it, and
-  // loginWatch sees the sign-in NordVPN's nordvpn:// handler finishes.
+  // page opens, browserOpened() tells the panel to make room for it, and the
+  // poll sees the sign-in NordVPN's nordvpn:// handler finishes.
   // Never while the consent is not given (or not known yet): every `login`
   // asks it first.
   function signInBrowser() {
@@ -291,8 +311,7 @@ Item {
     } else if (r.url) {
       openPage(r.url)
       browserOpened()
-      loginWatch.ticks = 0
-      loginWatch.restart()
+      browserWait.restart()
     } else {
       lastError = r.error
       // A sign-in stopped or refused may still have reached the daemon.
@@ -328,7 +347,6 @@ Item {
       connectedTarget(done.key, done.landed)
     }
     if (done.rereadSettings) settingsRead.askAfter()
-    if (done.rereadGroups) groupsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.
     if (done.name === "logout") tokenNote = panelOpen && done.tokenStillValid
@@ -519,22 +537,10 @@ Item {
     onTriggered: root.refresh()
   }
 
-  // After the sign-in page opens, check the account every 3 s for 10
-  // minutes: time for a password and MFA.
-  // While signed out the answer takes about 0.02 s.
-  readonly property bool waitingForBrowser: loginWatch.running
-  Timer {
-    id: loginWatch
-    property int ticks: 0
-    property int limit: 200
-    interval: 3000
-    repeat: true
-    onTriggered: {
-      ticks += 1
-      accountRead.ask()
-      if (ticks >= limit) stop()
-    }
-  }
+  // The sign-in says for 10 minutes that the browser has its page: time for a
+  // password and MFA.
+  readonly property bool waitingForBrowser: browserWait.running
+  Timer { id: browserWait; interval: 600000 }
 
   // `nordvpn login` and `login --token`, run in the background. stdin stays
   // open and is never written: a consent question then waits instead of
@@ -656,12 +662,6 @@ Item {
       root.loggedIn = parsed.loggedIn
       root.email = parsed.email
       root.subscription = parsed.subscription
-      // Only a sign-in ends the wait: a daemon that blips says "not logged
-      // in" while the browser is still out.
-      if (parsed.loggedIn && loginWatch.running) {
-        loginWatch.stop()
-        settingsRead.askAfter()
-      }
     }
   }
 
@@ -689,8 +689,11 @@ Item {
     command: ["sh", "-c", "mkdir -p \"$1\" && { [ -n \"$(find \"$2\" -mmin -1440 2>/dev/null)\" ] || { curl -sfL --proto =https --max-time 20 --max-filesize 2000000 -o \"$2.part\" \"$3\" && mv \"$2.part\" \"$2\"; }; }", "sh", root.cacheDir, root.cachePath, root.catalogUrl]
     onExited: function(exitCode) {
       root.catalogLoading = false
-      if (exitCode === 0) cacheFile.reread()
-      else if (root.catalog.length === 0) countriesRead.ask()
+      // One that failed is tried again when the panel opens next.
+      if (exitCode === 0) {
+        root.catalogFetchedAt = Date.now()
+        cacheFile.reread()
+      } else if (root.catalog.length === 0) countriesRead.ask()
     }
   }
 }

@@ -154,6 +154,27 @@ var cases = [
     t.click(t.button("UDP"))
     t.check(C.called(t, "nordvpn set protocol openvpn_udp"), "the protocol cannot be set after the connect")
   } },
+  { id: "SET-16", state: "off", vars: ["PQ=disabled"], title: "Changed in a terminal while Settings is open: the switches, the protocol and the server groups follow", run: function(t) {
+    open(t)
+    t.fake("set killswitch on"); t.fake("set notify on"); t.fake("set lan-discovery off"); t.fake("set protocol nordwhisper")
+    t.check(t.until(function() { return toggle(t, "Kill Switch").checked && toggle(t, "Notifications").checked && !toggle(t, "LAN discovery").checked }, 3000), "switches")
+    t.check(t.until(function() { return t.find(function(i) { return i.options !== undefined && i.value === "nordwhisper" && i.visible }) }, 3000), "protocol")
+    t.check(t.until(function() { return t.vpn.groups[0] === "Obfuscated" }, 3000), "groups " + t.vpn.groups)
+    t.eq(C.hero(t), "Kill Switch is blocking the internet", "head")
+  } },
+  { id: "SET-17", state: "off", vars: ["SET_SECONDS=2.5"], title: "Polls while a switch is being saved: it goes over once, and never back", run: function(t) {
+    open(t); t.clearCalls(); click(t, "Kill Switch")
+    var seen = []
+    function note() {
+      var now = toggle(t, "Kill Switch").checked
+      if (seen[seen.length - 1] !== now) seen.push(now)
+      return false
+    }
+    t.until(note, 2000)
+    t.check(t.vpn.saving("killswitch") && t.calls().filter(function(c) { return c === "nordvpn settings" }).length >= 1, "no poll while it is saved: " + t.calls())
+    t.until(note, 2500)
+    t.eq([seen, t.vpn.saving("killswitch")], [[false, true], false], "the switch, being saved")
+  } },
 
   // Auto-connect
   { id: "SET-20", state: "off", settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, title: "Off: the line names the last place", run: function(t) {

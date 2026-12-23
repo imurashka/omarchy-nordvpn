@@ -452,25 +452,17 @@ var cases = [
     t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready && !t.card("Sign in to NordVPN") }, 3500), "still the sign-in card")
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
   } },
-  { id: "ST-78", state: "signed-out", title: "The browser left without a sign-in: the card stays; the account checks stop after 10 minutes", run: function(t) {
+  { id: "ST-78", state: "signed-out", title: "The browser left without a sign-in: the card stays, and after 10 minutes it no longer says to finish there", run: function(t) {
     t.click(t.card("Sign in to NordVPN"))
     t.check(t.until(function() { return !t.panel.opened }, 3000), "the panel stayed open")
     t.panel.open()
-    t.clearCalls()
-    t.check(t.until(function() { return count(t, "nordvpn account") >= 1 }, 4000), "the account is not checked")
-    t.check(t.card("Sign in to NordVPN"), "the sign-in card went")
-    // The watch checks every 3 s, `limit` times (200, 10 minutes): let it reach the last one.
-    var watch = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.ticks !== undefined && o.interval === 3000 })[0]
-    t.check(watch && watch.running && watch.limit === 200, "no account watch of 10 minutes")
-    if (!watch) return
-    watch.ticks = watch.limit - 1
-    t.check(t.until(function() { return !watch.running }, 4000), "still checks after the last time")
-    // The last tick may start a check that a slow machine logs late: let it end first.
-    var account = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.command && String(o.command) === "nordvpn,account" })[0]
-    t.check(account && t.until(function() { return !account.running }, 4000), "the last account check never ends")
-    t.clearCalls()
-    t.wait(3500)
-    t.eq(count(t, "nordvpn account"), 0, "account checks after the watch stopped")
+    t.check(t.until(function() { return t.shows("Finish in the browser.") }, 2000), "no waiting words")
+    var wait = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.interval === 600000 })[0]
+    t.check(wait && wait.running, "no wait of 10 minutes")
+    if (!wait) return
+    wait.interval = 200
+    t.check(t.until(function() { return t.shows("Opens the sign-in page in your browser.") }, 2000), "still says to finish in the browser")
+    t.check(t.card("Sign in to NordVPN") && !t.card("Sign in to NordVPN").pulsing, "no card, or it still pulses")
   } },
   { id: "ST-79", state: "connected", title: "nordvpnd stops and starts while open: Service not running, then normal, details read again", run: function(t) {
     t.setVar("PROBLEM=daemon")
