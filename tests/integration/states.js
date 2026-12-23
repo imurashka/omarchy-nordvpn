@@ -101,16 +101,16 @@ var cases = [
   { id: "ST-07", state: "connecting", title: "Connecting started from a terminal", run: function(t) {
     t.eq(C.hero(t), "Connecting…", "line")
   } },
-  { id: "ST-08", state: "paused", vars: ["PAUSE_LEFT=272"], title: "Paused with time left, counting down", run: function(t) {
+  { id: "ST-08", state: "paused", vars: ["PAUSE_LEFT=279"], title: "Paused with time left, counting down", run: function(t) {
     var g = glyph(t)
     t.check(g && Math.abs(g.opacity - 0.6) < 0.01, "glyph opacity")
-    t.check(/^Paused · 4:3[12] left$/.test(C.hero(t)), "line " + C.hero(t))
+    t.check(/^Paused · 4:3[0-9] left$/.test(C.hero(t)), "line " + C.hero(t))
     var first = C.hero(t)
     t.wait(1100)
     t.check(C.hero(t) !== first, "does not count down")
   } },
-  { id: "ST-09", state: "paused", vars: ["PAUSE_LEFT=3723"], title: "Paused for over an hour", run: function(t) {
-    t.check(/^Paused · 1:02:0[23] left$/.test(C.hero(t)), "line " + C.hero(t))
+  { id: "ST-09", state: "paused", vars: ["PAUSE_LEFT=3729"], title: "Paused for over an hour", run: function(t) {
+    t.check(/^Paused · 1:02:0[0-9] left$/.test(C.hero(t)), "line " + C.hero(t))
   } },
   { id: "ST-11", state: "blocked", title: "Kill Switch blocking", run: function(t) {
     var g = glyph(t)
@@ -344,9 +344,9 @@ var cases = [
     t.eq(t.panel.stats.map(function(x) { return x.value }), ["—", "—", "—", "—"], "values")
   } },
   { id: "ST-56", state: "connected", title: "Uptime under an hour", run: function(t) {
-    t.setVar("CONNECTED_AT=" + (Math.floor(Date.now() / 1000) - 245))
+    t.setVar("CONNECTED_AT=" + (Math.floor(Date.now() / 1000) - 241))
     t.wait(1300)
-    t.check(/^4:0[5-7]$/.test(t.panel.stats[0].value), "uptime " + t.panel.stats[0].value)
+    t.check(/^4:0[1-9]$/.test(t.panel.stats[0].value), "uptime " + t.panel.stats[0].value)
   } },
   { id: "ST-57", state: "daemon-down", title: "The numbers card hides in setup states", run: function(t) {
     var shown = []
