@@ -1,3 +1,6 @@
+//@ pragma OmarchyLoadPatch
+// The pragma is in the shell.qml of Omarchy too: its Quickshell then loads QML
+// files in another way.
 import QtQuick
 import Quickshell
 import qs.Commons as Commons
@@ -26,6 +29,8 @@ ShellRoot {
     return null
   }
 
+  SandboxBar { id: bar }
+
   FloatingWindow {
     implicitWidth: 800
     implicitHeight: 1600
@@ -46,12 +51,14 @@ ShellRoot {
           Qt.quit()
           return
         }
-        root.widget = component.createObject(host, { moduleName: "imurashka.nordvpn", settings: JSON.parse(root.env("LOOK_PANEL_SETTINGS", "{}")) })
-        if (!root.widget) {
-          console.log("LOOK_ERROR could not create the panel: " + component.errorString())
+        var problem = bar.startService(root.env("LOOK_PANEL_URL", ""))
+        root.widget = component.createObject(host)
+        if (problem !== "" || !root.widget) {
+          console.log("LOOK_ERROR could not create the panel: " + (problem || component.errorString()))
           Qt.quit()
           return
         }
+        bar.inject(root.widget, JSON.parse(root.env("LOOK_PANEL_SETTINGS", "{}")))
         root.widget.open()
       } else if (root.step === 2) {
         // After open: the panel resets its cursor when it opens.

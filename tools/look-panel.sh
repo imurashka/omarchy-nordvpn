@@ -98,7 +98,8 @@ env "${language_env[@]}" "${sandbox_env[@]}" \
   LOOK_PANEL_URL="$url" LOOK_PANEL_OUT="$work/shot.png" LOOK_PANEL_SETS="$sets" LOOK_PANEL_SETTINGS="$settings" \
   timeout 30 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
 
-problems=$( (grep -E "WARN|ERROR" "$work/log" | grep -F -e "$repo/plugin" -e "$repo/texts" -e "Ui/KeyboardPanel.qml"
+# Quickshell notes every plugin folder as outside of its config: not a problem.
+problems=$( (grep -E "WARN|ERROR" "$work/log" | grep -v qmlscanner | grep -F -e "$repo/plugin" -e "$repo/texts" -e "Ui/KeyboardPanel.qml"
   grep "LOOK_ERROR" "$work/log" | sed 's/^.*LOOK_ERROR //') | sed -E 's/^ *(WARN|ERROR)[^:]*: //' | sort -u | head -20)
 if [[ ! -s $work/shot.png ]]; then
   echo "The panel did not render." >&2

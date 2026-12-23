@@ -1,6 +1,6 @@
 # omarchy-nordvpn
 
-NordVPN as a bar widget of the Omarchy shell: a QML plugin over the `nordvpn` CLI. The plugin is `plugin/`; the rest of the repo is for development. `omarchy plugin add` clones the whole repo, and only the manifest's entry point is loaded. [README.md](README.md) is for users. [docs/how-it-works.md](docs/how-it-works.md) says which file holds what and where the data comes from, and holds the rule every change follows: [NordVPN decides](docs/how-it-works.md#nordvpn-decides).
+NordVPN as a bar widget of the Omarchy shell: a QML plugin over the `nordvpn` CLI. The plugin is `plugin/`; the rest of the repo is for development. `omarchy plugin add` clones the whole repo, and only the manifest's two entry points are loaded: the service and the panel. [README.md](README.md) is for users. [docs/how-it-works.md](docs/how-it-works.md) says which file holds what and where the data comes from, and holds the rule every change follows: [NordVPN decides](docs/how-it-works.md#nordvpn-decides).
 
 ## Language
 
