@@ -217,7 +217,7 @@ var cases = [
   } },
   { id: "DATA-77", state: "connected", title: "While Nord's API gives no answer the open panel does not ask for the account with every poll; a change of the VPN and an opening ask at once, and one good answer ends it", run: function(t) {
     function asked() { return count(t, "nordvpn account") }
-    t.setVar("ACCOUNT_FAIL=We couldn't load your account data. Check your internet connection and try again. If the issue persists, please contact our customer support.")
+    t.setVar("ACCOUNT_FAIL=Something went wrong. Please try again. If the problem persists, contact our customer support.")
     t.wait(1500); t.clearCalls(); t.wait(3200)
     t.eq([count(t, "nordvpn status") >= 3, asked()], [true, 0], "status read, account reads in 3.2 s")
     t.fake("disconnect")
