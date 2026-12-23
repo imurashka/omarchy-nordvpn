@@ -1,10 +1,10 @@
 name: integration
 
-# The integration cases of tests/integration/ on every push to main and develop,
-# and the README's badges and pictures from main only. Not on PRs and not a
-# required check: a run takes a few minutes. A push that lands while a run on
-# the same branch is going cancels it, so the badges always speak for the
-# latest main.
+# The integration cases of tests/integration/ in every language on every push to
+# main and develop, and the README's badges and pictures from main only. Not on
+# PRs: a run takes about 10 minutes, so a PR runs the English cases only
+# (tests.yml). A push that lands while a run on the same branch is going cancels
+# it, so the badges always speak for the latest main.
 on:
   push:
     branches: [main, develop]

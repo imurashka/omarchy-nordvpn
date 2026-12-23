@@ -6,12 +6,15 @@
 # real client, terminal and network are never touched.
 #
 #   tests/integration/run.sh [ID or prefix-]...    tests/integration/run.sh KEY-01 ACT-
+#   tests/integration/run.sh --language en [ID or prefix-]...
 #   tests/integration/run.sh --bar [ID or prefix-]...
 #
 # The cases run in several sandboxes at once (CASES_JOBS, the number of
 # CPUs up to 6 by default), each with its own fake, cache and quickshell.
 # Prints one line per case (pass, or fail with what was wrong), then the
 # counts. Exits 1 when a case failed.
+# --language runs only the cases of one language (Omarchy's code, as in
+# texts/); a PR runs the English ones (.github/workflows/tests.yml).
 # --bar prints the cases done by hand in the real bar instead, as a list.
 
 set -uo pipefail
@@ -23,11 +26,18 @@ if [[ ${1:-} == --bar ]]; then
   exec node "$repo/tests/integration/cases.mjs" bar "$@"
 fi
 
+language=""
+if [[ ${1:-} == --language ]]; then
+  language=${2:?--language needs a code, like en}
+  shift 2
+fi
+
 only="$*"
 jobs=${CASES_JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
 languages=$(node "$repo/tests/integration/cases.mjs" languages "$@") || exit 1
+[[ -z $language ]] || languages=$(grep -xF -- "$language" <<<"$languages")
 if [[ -z $languages ]]; then
-  echo "No scripted cases match: $only" >&2
+  echo "No scripted cases match: ${language:+--language $language }$only" >&2
   exit 1
 fi
 
