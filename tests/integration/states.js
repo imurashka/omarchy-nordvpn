@@ -42,6 +42,17 @@ function buttonsFit(t) {
   t.check(row && Math.abs(right - row.width) < 1, "the row is not full: " + right + " of " + (row ? row.width : 0))
 }
 
+// What must be so while NordVPN does not answer: nothing that says how the
+// VPN is, and nothing to press.
+function checkNoAnswer(t) {
+  var g = glyph(t), m = map(t)
+  t.check(g && g.text === "\u{F0ECD}" && C.sameColor(g.color, t.panel.urgent), "glyph")
+  t.check(t.shows("Your VPN may still be on"), "no help")
+  t.eq([t.vpn.connectionState, m.mode, m.serverShown, C.mainTexts(t)], ["unknown", "off", false, []], "state, map, server, buttons")
+  t.check(!t.shows("Not protected") && !t.shows("Your IP") && !t.shows("NORDLYNX"), "a VPN state shows")
+  t.check(!t.panel.searchField.visible && !t.shows("Favorites") && !t.card("Set up NordVPN"), "search, tabs or setup show")
+}
+
 var cases = [
   { id: "ST-01", state: "connected", title: "The head while connected", run: function(t) {
     var g = glyph(t)
@@ -469,5 +480,86 @@ var cases = [
     t.check(t.until(function() { return t.vpn.connected && t.vpn.problem === "" }, 1500), "not back")
     t.eq(C.hero(t), "🇵🇱 Warsaw · " + C.LTR("#282"), "line")
     t.check(C.called(t, "nordvpn settings") && C.called(t, "nordvpn groups") && C.called(t, "nordvpn account"), "not read again: " + JSON.stringify(t.calls()))
+  } },
+
+  // NordVPN does not answer: never "Not protected", as nobody knows (#177)
+  { id: "ST-80", state: "off", title: "NordVPN freezes while connected: the last state for 5 s, then that it does not answer, with no VPN state and no buttons; the next answer brings all back, the way in too", run: function(t) {
+    quickConnect(t)
+    C.state(t, "connected")
+    var line = C.hero(t)
+    t.check(line.indexOf("Fastest server › ") !== -1, "line " + line)
+    t.setVar("FROZEN=1")
+    t.wait(3000)
+    t.eq(C.hero(t), line, "line while the question waits")
+    t.check(t.until(function() { return C.hero(t) === "NordVPN does not answer" }, 5000), "line " + C.hero(t))
+    checkNoAnswer(t)
+    t.clearCalls()
+    t.check(t.until(function() { return count(t, "nordvpn status") >= 1 }, 2000), "does not ask again")
+    t.setVar("FROZEN=")
+    t.check(t.until(function() { return C.hero(t) === line }, 2000), "line after the freeze: " + C.hero(t))
+    t.eq([C.mainTexts(t), map(t).mode, t.settings.lastTarget], [["Reconnect", "Pause", "Disconnect"], "on", "r"], "buttons, map, last place")
+  } },
+  { id: "ST-81", state: "connected", vars: ["FROZEN=1"], unanswered: true, title: "Before the first answer: Connecting to the service, with no VPN state; after 5 s NordVPN does not answer", run: function(t) {
+    var g = glyph(t)
+    t.eq([C.hero(t), g ? g.text : ""], ["Connecting to the service…", "\u{F0499}"], "line, glyph")
+    t.check(g && C.sameColor(g.color, t.panel.foreground), "glyph urgent")
+    t.eq([C.mainTexts(t), t.panel.ready, t.vpn.connectionState], [[], false, "unknown"], "buttons, ready, state")
+    t.check(t.until(function() { return C.hero(t) === "NordVPN does not answer" }, 6500), "line " + C.hero(t))
+    t.setVar("FROZEN=")
+    t.check(t.until(function() { return C.hero(t) === "🇵🇱 Warsaw · " + C.LTR("#282") }, 2500), "line after: " + C.hero(t))
+    t.check(t.until(function() { return t.vpn.vpnSettings.known && t.vpn.loggedIn === true && t.vpn.groups.length > 0 }, 2000), "settings, account or groups not read")
+  } },
+  { id: "ST-82", state: "connected", vars: ["AUTOCONNECT=enabled"], title: "nordvpnd restarts: its Permission denied never reads as No access; then what NordVPN says", run: function(t) {
+    t.fake("restart 0.85")
+    t.vpn.refresh()
+    var seen = []
+    t.until(function() {
+      var line = C.hero(t)
+      if (seen.indexOf(line) === -1) seen.push(line)
+      return false
+    }, 3500)
+    t.check(seen.indexOf("NordVPN does not answer") !== -1, "not seen: " + JSON.stringify(seen))
+    t.check(seen.indexOf("No access to the service") === -1 && seen.indexOf("Service not running") === -1, "a wrong reason: " + JSON.stringify(seen))
+    t.check(t.vpn.connected && C.mainTexts(t).length === 3, "auto-connect not seen: " + C.hero(t))
+  } },
+  { id: "ST-83", state: "off", vars: ["CONNECT_SECONDS=3"], title: "NordVPN freezes while the panel connects: it does not answer; after it the connect goes on, and its way in shows", run: function(t) {
+    t.vpn.answerLimitMs = 800
+    quickConnect(t)
+    t.check(C.connectStarted(t), "the connect did not start")
+    t.setVar("FROZEN=1")
+    t.check(t.until(function() { return C.hero(t) === "NordVPN does not answer" }, 4000), "line " + C.hero(t))
+    checkNoAnswer(t)
+    t.setVar("FROZEN=")
+    t.check(C.state(t, "connected"), "not connected: " + t.vpn.connectionState)
+    t.check(t.until(function() { return C.hero(t).indexOf("Fastest server › ") !== -1 }, 1500), "line " + C.hero(t))
+    t.eq(t.vpn.lastError, "", "error")
+  } },
+  { id: "ST-84", state: "connected", title: "The client says that it cannot reach the service: NordVPN does not answer, not Service not running", run: function(t) {
+    t.setVar("FROZEN_SECONDS=0", "FROZEN=1")
+    t.check(t.until(function() { return C.hero(t) === "NordVPN does not answer" }, 2500), "line " + C.hero(t))
+    checkNoAnswer(t)
+  } },
+  { id: "ST-85", state: "paused", vars: ["KILLSWITCH=enabled"], title: "Paused with Kill Switch on: Paused, urgent, and the line that nothing gets out", run: function(t) {
+    var g = glyph(t)
+    t.check(g && g.text === "\u{F199B}" && C.sameColor(g.color, t.panel.urgent), "glyph")
+    t.check(/^Paused · /.test(C.hero(t)), "line " + C.hero(t))
+    t.eq([t.panel.mainCaption, C.mainTexts(t)], ["Kill Switch is blocking the internet", ["Resume now", "Disconnect"]], "caption, buttons")
+  } },
+  { id: "ST-86", state: "connected", title: "The client is removed while connected: Not installed, never the old state; back once it is there", run: function(t) {
+    var bin = JSON.stringify(t.work + "/bin/nordvpn")
+    t.sh("mv " + bin + " " + bin + ".off")
+    t.check(t.until(function() { return C.hero(t) === "Not installed" }, 3000), "line " + C.hero(t))
+    t.sh("mv " + bin + ".off " + bin)
+    t.check(t.until(function() { return C.hero(t) === "🇵🇱 Warsaw · " + C.LTR("#282") }, 3000), "line after: " + C.hero(t))
+  } },
+  { id: "ST-87", state: "connected", title: "A question on the screen goes when NordVPN stops answering", run: function(t) {
+    C.setView(t, "settings")
+    t.panel.activateSetting("account")
+    t.check(t.panel.confirmingSignOut, "no question")
+    t.setVar("FROZEN_SECONDS=0", "FROZEN=1")
+    t.check(t.until(function() { return !t.panel.ready }, 2500), "still the normal panel")
+    t.setVar("FROZEN=")
+    t.check(t.until(function() { return t.panel.ready }, 2500), "not back")
+    t.eq(t.panel.confirmingSignOut, false, "the question is back")
   } },
 ]

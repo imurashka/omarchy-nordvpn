@@ -2,7 +2,7 @@
 .import "Rows.js" as Rows
 
 // The panel's keyboard cursor. It sits in one area of the page at a time
-// (setup, consent, sign-in, main, tabs, content) and, inside it, on one
+// (setup, waiting, consent, sign-in, main, tabs, content) and, inside it, on one
 // item. Every function takes the cursor and the page and returns a new
 // cursor or what to do; the panel applies it, scrolls and focuses.
 //
@@ -26,12 +26,14 @@
 
 var POLICY = -1
 
-// The areas of the page, top to bottom. A search hides the tabs. Signed
+// The areas of the page, top to bottom. While NordVPN does not answer there is
+// "waiting" alone, with nothing to press. A search hides the tabs. Signed
 // out, NordVPN's analytics consent is asked before the sign-in, so no
 // `login` asks it in a hidden process (it would print the question again
 // and again).
 function areas(vpn, searching) {
-  if (!vpn.installed || vpn.problem) return ["setup"]
+  if (!vpn.installed || vpn.problem === "daemon" || vpn.problem === "access") return ["setup"]
+  if (vpn.problem) return ["waiting"]
   if (vpn.loggedIn === false && vpn.vpnSettings && vpn.vpnSettings.known && vpn.vpnSettings.consent === "undefined") return ["consent"]
   if (vpn.loggedIn === false) return ["signin"]
   return searching ? ["main", "content"] : ["main", "tabs", "content"]

@@ -238,6 +238,7 @@ ShellRoot {
   //   opts.load       the server load the API answers, "fail" or "other"
   //   opts.layouts    the keyboard layouts, "us,ru"
   //   opts.closed     true: build it, but leave it closed
+  //   opts.unanswered true: do not wait for the first answer of `nordvpn`
   //   opts.release    the version of the plugin's latest GitHub release (none: a 404)
   //   opts.keepNotified  true: keep the version the last panel told the desktop about
   function start(preset, opts) {
@@ -265,9 +266,9 @@ ShellRoot {
     widget = component.createObject(host, { moduleName: "imurashka.nordvpn", settings: settings, bar: fakeBar })
     if (!widget) { fail("could not build the panel"); return false }
     // The first poll: installed or not, the state, the settings, the account.
-    until(function() {
+    if (!opts.unanswered) until(function() {
       var v = widget.vpn
-      return !v.installed || v.problem !== "" || (v.status.known && v.vpnSettings.known && v.loggedIn !== null) || v.loggedIn === false
+      return !v.installed || (v.problem !== "" && v.problem !== "starting") || (v.status.known && v.vpnSettings.known && v.loggedIn !== null) || v.loggedIn === false
     }, 4000)
     if (opts.closed) return true
     widget.open()

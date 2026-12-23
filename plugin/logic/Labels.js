@@ -87,26 +87,44 @@ function targetFlag(t, catalog) {
   return c ? Catalog.flag(c.code) || GLOBE : GLOBE
 }
 
+// Service.problem, as a state.
+var PROBLEMS = { starting: "starting", silent: "noAnswer", daemon: "daemonDown", access: "noAccess" }
+
+// The state of NordVPN, in one word. The bar icon, the tooltip, the head, the
+// buttons and the caption all start from it, so they say the same.
+//   notInstalled, starting, noAnswer, daemonDown, noAccess   nobody knows how the VPN is
+//   signedOut
+//   connecting, paused, connected, disconnected
+//   blocked   off, with Kill Switch on: no internet
+function stateId(vpn) {
+  if (!vpn.installed) return "notInstalled"
+  if (vpn.problem) return PROBLEMS[vpn.problem]
+  if (vpn.loggedIn === false) return "signedOut"
+  if (vpn.connecting) return "connecting"
+  if (vpn.paused) return "paused"
+  if (vpn.connected) return "connected"
+  return vpn.blocked ? "blocked" : "disconnected"
+}
+
+var GLYPHS = {
+  starting: "\u{F0499}", noAnswer: "\u{F0ECD}", daemonDown: "\u{F0ADD}", noAccess: "\u{F0BC5}",
+  connecting: "\u{F11A2}", paused: "\u{F199B}", connected: "\u{F099D}", blocked: "\u{F0ECC}"
+}
+
 function barGlyph(vpn) {
-  if (vpn.installed && vpn.problem === "daemon") return "\u{F0ADD}"
-  if (vpn.installed && vpn.problem === "access") return "\u{F0BC5}"
-  if (vpn.blocked) return "\u{F0ECC}"
-  if (vpn.connecting) return "\u{F11A2}"
-  if (vpn.paused) return "\u{F199B}"
-  if (vpn.connected) return "\u{F099D}"
-  return "\u{F099C}"
+  return GLYPHS[stateId(vpn)] || "\u{F099C}"
+}
+
+// Does the state need the user: the icon is in the urgent color then. Kill
+// Switch blocks the internet in a pause and signed out too.
+function urgent(vpn) {
+  return ["noAnswer", "daemonDown", "noAccess"].indexOf(stateId(vpn)) !== -1 || !!vpn.blocked
 }
 
 function stateText(vpn, tr) {
-  if (!vpn.installed) return tr.t("state.notInstalled")
-  if (vpn.problem === "daemon") return tr.t("state.daemonDown")
-  if (vpn.problem === "access") return tr.t("state.noAccess")
-  if (vpn.loggedIn === false) return tr.t("state.signedOut")
-  if (vpn.connecting) return tr.t("state.connecting")
-  if (vpn.paused) return vpn.status.pauseLeft >= 0 ? tr.t("state.pausedLeft", clock(vpn.status.pauseLeft, tr)) : tr.t("state.paused")
-  if (vpn.connected) return tr.t("state.connected")
-  if (vpn.blocked) return tr.t("state.blocked")
-  return tr.t("state.disconnected")
+  var id = stateId(vpn)
+  if (id === "paused" && vpn.status.pauseLeft >= 0) return tr.t("state.pausedLeft", clock(vpn.status.pauseLeft, tr))
+  return tr.t("state." + id)
 }
 
 // Where the connection is, in words: "Warsaw, Poland" or "Poland", or ""
@@ -151,11 +169,13 @@ function heroLine(vpn, pendingTarget, tr) {
 //   connecting   cancel
 //   connected    reconnect, pause, disconnect   pause opens the lengths
 //   paused       resume, disconnect
+//   signed out, or nobody knows how the VPN is   none
 function mainActions(vpn, pauseOpen) {
-  if (vpn.connecting) return ["cancel"]
-  if (vpn.connected) return pauseOpen ? Cli.PAUSES.slice() : ["reconnect", "pause", "disconnect"]
-  if (vpn.paused) return ["resume", "disconnect"]
-  return ["quick"]
+  var id = stateId(vpn)
+  if (id === "connecting") return ["cancel"]
+  if (id === "connected") return pauseOpen ? Cli.PAUSES.slice() : ["reconnect", "pause", "disconnect"]
+  if (id === "paused") return ["resume", "disconnect"]
+  return id === "disconnected" || id === "blocked" ? ["quick"] : []
 }
 
 var MAIN_ICONS = { quick: Catalog.QUICK, reconnect: "\u{F0450}", cancel: "\u{F0156}", pause: "\u{F03E4}", disconnect: "\u{F0425}", resume: "\u{F040A}" }
@@ -169,12 +189,13 @@ function mainAction(id, tr) {
 
 // The line over the buttons.
 function mainCaption(vpn, pauseOpen, tr) {
-  if (vpn.connecting) return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
-  if (vpn.connected) return pauseOpen ? tr.t("main.pauseHow") : (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
-  if (vpn.paused) return tr.t("main.pausedHelp")
-  // Kill Switch lets nothing out, so no address is visible; the head says why.
-  if (vpn.blocked) return ""
-  return tr.t("main.offHelp")
+  var id = stateId(vpn)
+  if (id === "connecting") return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
+  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
+  // The head says how long the pause is; with Kill Switch on nothing gets out until then.
+  if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
+  // Blocked: no address is visible, and the head says why.
+  return id === "disconnected" ? tr.t("main.offHelp") : ""
 }
 
 // The numbers: uptime, traffic and load, "—" while there is no connection,
@@ -192,7 +213,8 @@ function stats(vpn, tr) {
 }
 
 function tooltip(vpn, tr) {
-  if (!vpn.connected) return stateText(vpn, tr)
+  var id = stateId(vpn)
+  if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "")
   var via = Catalog.viaTarget(vpn)
   return tr.t("tooltip.connected", (via ? targetLabel(via, tr) + " › " : "") + (placeName(vpn, tr) || vpn.status.server))
 }
@@ -215,10 +237,14 @@ function autoConnectText(settings, lastTarget, tr, chosen) {
 // The setup tile's line: what is wrong and what the installer does about it,
 // or "" when nothing needs setting up.
 function setupHelp(vpn, tr) {
-  if (!vpn.installed) return tr.t("setup.notInstalled")
-  if (vpn.problem === "daemon") return tr.t("setup.daemonDown")
-  if (vpn.problem === "access") return tr.t("setup.noAccess")
-  return ""
+  var id = stateId(vpn)
+  return ["notInstalled", "daemonDown", "noAccess"].indexOf(id) !== -1 ? tr.t("setup." + id) : ""
+}
+
+// The line under the map while NordVPN does not answer, or "": what it means
+// and what to do. Setup would not help: the service does run.
+function noAnswerHelp(vpn, tr) {
+  return stateId(vpn) === "noAnswer" ? tr.t("state.noAnswerHelp") : ""
 }
 
 // An error of the consent step or the sign-in (Service.lastError): a key

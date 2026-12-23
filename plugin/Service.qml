@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import qs.Commons
+import "logic/Answer.js" as Answer
 import "logic/Catalog.js" as Catalog
 import "logic/Cli.js" as Cli
 import "logic/Queue.js" as Queue
@@ -19,11 +20,15 @@ Item {
   property bool panelOpen: false
 
   property bool installed: true
-  // Why `nordvpn status` fails: "daemon", "access" or "" (Cli.statusProblem).
-  property string problem: ""
-  property var status: Cli.parseStatus("")
+  // Whether NordVPN answers, and what `nordvpn status` said last (Answer.js).
+  property var answer: Answer.none()
+  // Why nobody knows how the VPN is: "starting", "silent", "daemon",
+  // "access", or "" while NordVPN answers.
+  readonly property string problem: answer.problem
+  readonly property var status: answer.status
   property var vpnSettings: Cli.parseSettings("")
-  // true, false, or null while unknown (daemon down, no network).
+  // true, false, or null until `nordvpn account` has said it once. A read that
+  // fails changes nothing.
   property var loggedIn: null
   // In memory only: never saved.
   property string email: ""
@@ -53,16 +58,18 @@ Item {
   // until the panel closes or a sign-in starts.
   property bool tokenNote: false
 
+  // "connected", "paused", "connecting", "disconnected", or "unknown" while
+  // there is a problem. Nothing below is true then.
   readonly property string connectionState: status.state
   readonly property bool connected: connectionState === "connected"
   readonly property bool paused: connectionState === "paused"
-  readonly property bool connecting: connectionState === "connecting" || Queue.pending(queue, "connect")
+  readonly property bool connecting: problem === "" && (connectionState === "connecting" || Queue.pending(queue, "connect"))
   // Cancel was pressed on a connect that is not the panel's: `nordvpn
   // disconnect` waits for its end.
   readonly property bool cancelWaits: connecting && !Queue.pending(queue, "connect") && Queue.pending(queue, "disconnect")
   readonly property bool busy: queue.commands.length > 0
   // Kill Switch with no tunnel up: the machine is offline on purpose.
-  readonly property bool blocked: vpnSettings.killSwitch && !connected && !connecting
+  readonly property bool blocked: problem === "" && vpnSettings.killSwitch && !connected && !connecting
 
   readonly property string catalogUrl: "https://api.nordvpn.com/v1/servers/countries"
   readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/imurashka.nordvpn"
@@ -89,39 +96,20 @@ Item {
   signal updateFound(string version)
   onUpdateVersionChanged: if (updateVersion !== "") updateFound(updateVersion)
 
-  property string _statusOut: ""
-  property string _settingsOut: ""
-  property string _accountOut: ""
-  property string _groupsOut: ""
-  property string _countriesOut: ""
-
+  // One poll: what is read again and again, with the panel closed too.
   function refresh() {
     // Not installed: look again, so the panel comes up once setup installs it.
     if (!installed) whichProcess.running = true
-    else if (!statusProcess.running) statusProcess.running = true
-  }
-
-  // Reads again after a change. A read that already runs may have started
-  // before the change it must see (a sign-out ends in 0.3 s, `account` takes
-  // up to 1.4 s): one more follows it (_readAgain, at its end).
-  function _readAfter(process) {
-    if (process.running) process.again = true
-    else process.running = true
-  }
-
-  function _readAgain(process) {
-    if (!process.again) return
-    process.again = false
-    process.running = true
+    else statusRead.ask()
   }
 
   // What the panel needs when it opens: settings, groups, login state, and
   // the catalog when it is a day old.
   function refreshDetails() {
     refresh()
-    if (!settingsProcess.running) settingsProcess.running = true
-    if (!groupsProcess.running) groupsProcess.running = true
-    if (!accountProcess.running) accountProcess.running = true
+    settingsRead.ask()
+    groupsRead.ask()
+    accountRead.ask()
     if (Date.now() - catalogFetchedAt > 24 * 3600 * 1000) fetchCatalog()
   }
 
@@ -266,7 +254,7 @@ Item {
     // say so, rather than drop the press (or a pasted secret) silently.
     if (!vpnSettings.known) {
       lastError = "signin.timeout"
-      if (!settingsProcess.running) settingsProcess.running = true
+      settingsRead.ask()
       return
     }
     lastError = ""
@@ -296,10 +284,10 @@ Item {
     signinWatchdog.stop()
     var r = _signinTimedOut ? { error: "signin.timeout" } : Cli.signinResult(exitCode, _signinOut, _consentAsked, secret)
     _signinOut = ""
-    if (r.consent) settingsProcess.running = true
+    if (r.consent) settingsRead.askAfter()
     else if (r.signedIn) {
-      _readAfter(accountProcess)
-      settingsProcess.running = true
+      accountRead.askAfter()
+      settingsRead.askAfter()
     } else if (r.url) {
       openPage(r.url)
       browserOpened()
@@ -308,7 +296,7 @@ Item {
     } else {
       lastError = r.error
       // A sign-in stopped or refused may still have reached the daemon.
-      _readAfter(accountProcess)
+      accountRead.askAfter()
     }
   }
 
@@ -324,12 +312,12 @@ Item {
     Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "omarchy-install-service-nordvpn"])
   }
 
-  // The daemon answers again: what was read while it was down is stale.
+  // NordVPN answers for the first time, or again: what was read before is stale.
   onProblemChanged: {
     if (problem !== "") return
-    if (!settingsProcess.running) settingsProcess.running = true
-    _readAfter(accountProcess)
-    if (!groupsProcess.running) groupsProcess.running = true
+    settingsRead.askAfter()
+    accountRead.askAfter()
+    groupsRead.askAfter()
   }
 
   // A command of the queue ended (Queue.finish).
@@ -339,17 +327,18 @@ Item {
       if (done.landed) _landingKey = done.key
       connectedTarget(done.key, done.landed)
     }
-    if (done.rereadSettings) _readAfter(settingsProcess)
-    if (done.rereadGroups) _readAfter(groupsProcess)
-    if (done.rereadAccount) _readAfter(accountProcess)
+    if (done.rereadSettings) settingsRead.askAfter()
+    if (done.rereadGroups) groupsRead.askAfter()
+    if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.
     if (done.name === "logout") tokenNote = panelOpen && done.tokenStillValid
-    _readAfter(statusProcess)
+    statusRead.askAfter()
   }
 
   signal connectedTarget(string key, bool ok)
 
-  // After each status: the way in lands, holds or ends (see wayInKey).
+  // After each answer: the way in lands, holds or ends (see wayInKey). A
+  // status that fails says nothing about it.
   function followWayIn() {
     var s = status
     if (s.state === "connected") {
@@ -454,11 +443,13 @@ Item {
     command: ["sh", "-c", "command -v nordvpn >/dev/null"]
     onExited: function(exitCode) {
       root.installed = exitCode === 0
-      if (!root.installed) return
+      if (!root.installed) {
+        root.answer = Answer.none()
+        return
+      }
+      // The first answer reads the rest (onProblemChanged).
       root.refresh()
-      accountProcess.running = true
-      settingsProcess.running = true
-      if (root.catalog.length === 0) countriesProcess.running = true
+      if (root.catalog.length === 0) countriesRead.ask()
     }
   }
 
@@ -522,23 +513,10 @@ Item {
 
   Timer {
     id: statusTimer
-    interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy, root.settings ? root.settings.refreshIntervalSec : undefined)
+    interval: Cli.pollInterval(root.panelOpen, root.connecting || root.busy || root.answer.soon, root.settings ? root.settings.refreshIntervalSec : undefined)
     repeat: true
     running: true
     onTriggered: root.refresh()
-  }
-
-  Timer {
-    id: pollWatchdog
-    interval: 10000
-    running: statusProcess.running || settingsProcess.running || accountProcess.running || groupsProcess.running || countriesProcess.running
-    onTriggered: {
-      statusProcess.running = false
-      settingsProcess.running = false
-      accountProcess.running = false
-      groupsProcess.running = false
-      countriesProcess.running = false
-    }
   }
 
   // After the sign-in page opens, check the account every 3 s for 10
@@ -553,7 +531,7 @@ Item {
     repeat: true
     onTriggered: {
       ticks += 1
-      if (!accountProcess.running) accountProcess.running = true
+      accountRead.ask()
       if (ticks >= limit) stop()
     }
   }
@@ -591,77 +569,114 @@ Item {
     }
   }
 
-  Process {
-    id: statusProcess
-    property bool again: false
+  // NordVPN's app also gives the daemon 5 s for a question; a case shortens it.
+  property int answerLimitMs: 5000
+
+  // A `nordvpn` command that only reads: one at a time, stopped at its limit.
+  component Read: Process {
+    id: read
+    property int limitMs: 10000
+    property string out: ""
+    property string err: ""
+    // It was stopped at its limit.
+    property bool late: false
+    property bool _asked: false
+    property bool _again: false
+    // 127 when the client did not start (it was uninstalled).
+    signal ended(int code)
+
+    function ask() {
+      if (running) return
+      out = ""
+      err = ""
+      late = false
+      _asked = true
+      running = true
+      limit.restart()
+    }
+
+    // Reads after a change. A read that already runs may have started before
+    // the change it must see (a sign-out ends in 0.3 s, `account` takes up to
+    // 1.4 s): one more follows it.
+    function askAfter() {
+      if (running) _again = true
+      else ask()
+    }
+
+    function _end(code) {
+      _asked = false
+      limit.stop()
+      ended(code)
+      if (!_again) return
+      _again = false
+      ask()
+    }
+
+    function _notStarted() { if (_asked && !running) _end(127) }
+
+    readonly property Timer limit: Timer {
+      interval: read.limitMs
+      onTriggered: {
+        read.late = true
+        read.running = false
+      }
+    }
+    stdout: StdioCollector { onStreamFinished: read.out = text }
+    stderr: StdioCollector { onStreamFinished: read.err = text }
+    onExited: function(exitCode) { _end(exitCode) }
+    onRunningChanged: if (!running) Qt.callLater(_notStarted)
+  }
+
+  Read {
+    id: statusRead
     command: ["nordvpn", "status"]
-    stdout: StdioCollector { onStreamFinished: root._statusOut += text }
-    stderr: StdioCollector { onStreamFinished: root._statusOut += "\n" + text }
-    onExited: function(exitCode) {
-      root.problem = exitCode !== 0 ? Cli.statusProblem(root._statusOut) : ""
-      var parsed = Cli.parseStatus(root._statusOut)
-      if (parsed.known) root.status = parsed
-      else if (exitCode !== 0) root.status = Cli.parseStatus("")
-      root.followWayIn()
-      root._readAgain(statusProcess)
+    limitMs: root.answerLimitMs
+    onEnded: function(code) {
+      root.answer = Answer.next(root.answer, { code: code, out: out + "\n" + err, late: late }, clock.elapsedMs())
+      if (root.problem === "") root.followWayIn()
+      if (code === 127) whichProcess.running = true
     }
-    onRunningChanged: if (running) root._statusOut = ""
   }
 
-  Process {
-    id: settingsProcess
-    property bool again: false
+  Read {
+    id: settingsRead
     command: ["nordvpn", "settings"]
-    stdout: StdioCollector { onStreamFinished: root._settingsOut = text }
-    onExited: function(exitCode) {
-      var parsed = Cli.parseSettings(root._settingsOut)
+    onEnded: {
+      var parsed = Cli.parseSettings(out)
       if (parsed.known) root.vpnSettings = parsed
-      root._readAgain(settingsProcess)
     }
-    onRunningChanged: if (running) root._settingsOut = ""
   }
 
-  Process {
-    id: accountProcess
-    property bool again: false
+  Read {
+    id: accountRead
     command: ["nordvpn", "account"]
-    stdout: StdioCollector { onStreamFinished: root._accountOut = text }
-    stderr: StdioCollector { onStreamFinished: if (text !== "") root._accountOut += "\n" + text }
-    onExited: function(exitCode) {
-      var parsed = Cli.parseAccount(root._accountOut, exitCode)
+    onEnded: function(code) {
+      var parsed = Cli.parseAccount(out + "\n" + err, code)
+      if (parsed.loggedIn === null) return
       root.loggedIn = parsed.loggedIn
       root.email = parsed.email
       root.subscription = parsed.subscription
-      // Only a sign-in ends the wait: a daemon that blips answers null, then
-      // "not logged in", while the browser is still out.
-      if (parsed.loggedIn === true && loginWatch.running) {
+      // Only a sign-in ends the wait: a daemon that blips says "not logged
+      // in" while the browser is still out.
+      if (parsed.loggedIn && loginWatch.running) {
         loginWatch.stop()
-        settingsProcess.running = true
+        settingsRead.askAfter()
       }
-      root._readAgain(accountProcess)
     }
-    onRunningChanged: if (running) root._accountOut = ""
   }
 
-  Process {
-    id: groupsProcess
-    property bool again: false
+  Read {
+    id: groupsRead
     command: ["nordvpn", "groups"]
-    stdout: StdioCollector { onStreamFinished: root._groupsOut = text }
-    onExited: function(exitCode) {
-      if (exitCode === 0) root.groups = Cli.parseList(root._groupsOut)
-      root._readAgain(groupsProcess)
-    }
-    onRunningChanged: if (running) root._groupsOut = ""
+    onEnded: function(code) { if (code === 0) root.groups = Cli.parseList(out) }
   }
 
   // Names only, for when the API catalog has never loaded.
-  Process {
-    id: countriesProcess
+  Read {
+    id: countriesRead
     command: ["nordvpn", "countries"]
-    stdout: StdioCollector { onStreamFinished: root._countriesOut = text }
-    onExited: function(exitCode) {
-      if (exitCode === 0 && !root.catalogFromApi) root.catalog = Catalog.catalogFromNames(Cli.parseList(root._countriesOut))
+    onEnded: function(code) {
+      if (code === 0 && !root.catalogFromApi) root.catalog = Catalog.catalogFromNames(Cli.parseList(out))
     }
   }
 
@@ -675,7 +690,7 @@ Item {
     onExited: function(exitCode) {
       root.catalogLoading = false
       if (exitCode === 0) cacheFile.reread()
-      else if (root.catalog.length === 0) countriesProcess.running = true
+      else if (root.catalog.length === 0) countriesRead.ask()
     }
   }
 }

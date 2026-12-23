@@ -269,6 +269,7 @@ A connect holds the daemon's network code until it ends: it succeeds, fails afte
 - The daemon forgets the connection: after any restart `status` says `Disconnected`, also when the VPN was up. With auto-connect on, it connects again by itself (`Connected` 0.6-0.8 s after the first answer); with it off, the user stays without a VPN.
 - Auto-connect that fails tries again and again by itself, first after 5-10 s, then every 10-60 s, later up to every 10 minutes (source; the waits seen were 8, 41 and 47 s). `status` says `Connecting` during each try. Turning auto-connect off stops it.
 - Kill Switch stays on through `restart` and a new start. `systemctl stop` turns its rules off until the daemon is back (source).
+- `We couldn't reach System Daemon.` is the client's text for every failed ping that is neither a missing socket nor a refused access (source, `cli/cli_ping.go`). It does not say that the service is not running.
 - **Frozen**, the VPN goes on: the internet worked, and `status` said the same place after the freeze. Every command asks the daemon for a sign of life first, so a command that is given up during the freeze is never carried out: a `connect`, a `disconnect` and a `set` stopped after 8 s changed nothing. A command that had already started before the freeze (a `connect`) waits longer than 20 s; a SIGINT sent to it in the freeze works once the daemon is back.
 
 ## `set analytics on|off`

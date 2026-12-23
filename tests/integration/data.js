@@ -206,10 +206,10 @@ var cases = [
     t.wait(500); t.clearCalls(); t.panel.open(); t.wait(1500)
     t.eq([count(t, "nordvpn settings"), count(t, "nordvpn groups"), count(t, "nordvpn account")], [1, 1, 1], "settings, groups, account")
   } },
-  { id: "DATA-05", state: "off", title: "A hung command is stopped after 10 s; polling goes on", run: function(t) {
+  { id: "DATA-05", state: "off", title: "A hung status is stopped after 5 s; polling goes on", run: function(t) {
     t.setVar("FROZEN=1"); t.wait(1500); t.setVar("FROZEN=")
     t.fake("init connected")
-    t.check(t.until(function() { return t.vpn.connected }, 12000), "polling stopped")
+    t.check(t.until(function() { return t.vpn.connected }, 7500), "polling stopped")
   } },
   { id: "DATA-06", state: "off", title: "Every command is an argument list, not a shell line", run: function(t) {
     C.clickRow(t, "Germany"); C.state(t, "connected"); t.vpn.disconnect(); t.wait(800)

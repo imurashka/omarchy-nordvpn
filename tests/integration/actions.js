@@ -380,7 +380,8 @@ var cases = [
     var bin = JSON.stringify(t.work + "/bin/nordvpn")
     t.sh("mv " + bin + " " + bin + ".off")
     t.vpn.connectTo({ kind: "recommended" })
-    t.check(t.until(function() { return !t.vpn.busy && t.vpn.lastError !== "" }, 2000), "the connect never ends")
+    // The error of the press, or the next poll was faster: Not installed takes its place.
+    t.check(t.until(function() { return !t.vpn.busy && (t.vpn.lastError !== "" || C.hero(t) === "Not installed") }, 2000), "the connect never ends, or says nothing")
     t.sh("mv " + bin + ".off " + bin)
     t.vpn.connectTo({ kind: "recommended" })
     t.check(C.state(t, "connected"), "not connected")
