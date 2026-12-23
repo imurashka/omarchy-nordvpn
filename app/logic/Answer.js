@@ -40,10 +40,10 @@ function next(before, read, now) {
   return { problem: problem, status: Cli.parseStatus(""), denied: denied, soon: unsure || problem !== before.problem }
 }
 
-// Did the VPN change between two statuses, one read after the other: another
-// state, or another tunnel? A connect can be over before a poll sees it; then
-// the server is another one, or the same one is up for a shorter time. The end
-// of a connect that was seen is not a new change.
+// Did the VPN change between two statuses that NordVPN gave, one after the
+// other: another state, or another tunnel? A connect can be over before a poll
+// sees it; then the server is another one, or the same one is up for a shorter
+// time. The end of a connect that was seen is not a new change.
 function changed(before, status) {
   if (before.state === "connecting") return false
   return status.state !== before.state || status.server !== before.server || status.uptime < before.uptime

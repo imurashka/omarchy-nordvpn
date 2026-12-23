@@ -339,8 +339,8 @@ var cases = [
     t.check(t.panel.signinItems[t.panel.signinIndex] === "login" && t.card("Sign in to NordVPN").hasCursor, "cursor not back on the card")
   } },
   { id: "SIGN-47", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Sign-out with Kill Switch on: the question says the computer has no internet until the next connect", run: function(t) {
-    t.panel.view = "settings"
-    t.panel.confirmingSignOut = true
+    C.setView(t, "settings")
+    t.panel.activateSetting("account")
     t.check(t.until(function() { return t.shows("Sign out of NordVPN on this computer? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again") }, 2000), "texts: " + JSON.stringify(t.texts()))
   } },
 

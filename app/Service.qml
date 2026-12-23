@@ -93,18 +93,22 @@ Item {
   // The error and the note are about the VPN as the first status after their
   // command finds it (`_headRead`: that one is read). Once the VPN changes
   // after that, wherever the change was made, the note is old. So is an error
-  // that no open panel has shown yet; an open one keeps it to be read.
+  // that no open panel has shown yet; an open one keeps it to be read. A
+  // status with no answer says nothing of a change: the next one is compared
+  // with the last that NordVPN gave.
   property bool _headRead: false
+  property var _headStatus: null
   property bool _wasOpen: false
   onLastErrorChanged: _headRead = false
   onReconnectNoteChanged: _headRead = false
-  function followHead(before) {
-    if (_headRead && Answer.changed(before, status)) {
+  function followHead() {
+    if (_headRead && Answer.changed(_headStatus, status)) {
       reconnectNote = false
       if (!_wasOpen) lastError = ""
     }
     // With one more read to follow, this one began before the command ended.
     if (!statusRead.again) _headRead = true
+    _headStatus = status
     _wasOpen = panelOpen
   }
 
@@ -666,9 +670,9 @@ Item {
     command: ["nordvpn", "status"]
     limitMs: root.answerLimitMs
     onEnded: function(code) {
-      var now = clock.elapsedMs(), before = root.status
+      var now = clock.elapsedMs()
       root.answer = Answer.next(root.answer, { code: code, out: out + "\n" + err, late: late }, now)
-      root.followHead(before)
+      if (root.problem === "") root.followHead()
       root.pauseWatch = Pause.next(root.pauseWatch, root.answer.status, now)
       if (root.problem === "") root.followWayIn()
       if (code === 127) whichProcess.running = true

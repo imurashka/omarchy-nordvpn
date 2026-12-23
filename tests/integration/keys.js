@@ -32,6 +32,35 @@ function checkCurrentCursor(t, row, where) {
   t.check(row.borderTop > 0 && Qt.color(row.borderSpec.color).a > 0, where + ": cursor outline is missing")
 }
 
+// Every question of the panel, in Double VPN after NordWhisper was set in a
+// terminal: the setting that asks it (none: Reconnect), what is pressed, its
+// yes, and the commands of that yes that switch the VPN.
+var ASKS = ["PQ=disabled", "DNS=1.1.1.1", "LAN=disabled", "SUBNETS=10.0.0.0/8", "CONNECT_SECONDS=0"]
+var QUESTIONS = {
+  reconnect: { button: "Reconnect", yes: "Reconnect now", runs: ["nordvpn connect Netherlands Amsterdam"] },
+  protocol: { setting: "protocol", button: "TCP", yes: "Reconnect now", runs: ["nordvpn connect --group Double_VPN Netherlands Amsterdam"] },
+  protection: { setting: "protection", toggle: "Real-time protection", yes: "Turn off", runs: [] },
+  "lan-discovery": { setting: "lan-discovery", toggle: "LAN discovery", yes: "Continue", runs: [] },
+  defaults: { setting: "defaults", button: "Restore", yes: "Restore", runs: [] },
+  account: { setting: "account", button: "Sign out", yes: "Sign out", runs: [] }
+}
+function whisper(t) {
+  t.fake("set protocol nordwhisper"); t.vpn.refresh()
+  t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), "the protocol is not seen")
+  t.wait(200); t.clearCalls()
+}
+// Opens a question while the search field has the keyboard: on Settings it
+// takes it with /.
+function askFromSearch(t, id) {
+  var q = QUESTIONS[id]
+  C.setView(t, q.setting ? "settings" : "locations")
+  if (!searchFocused(t)) t.key(Qt.Key_Slash)
+  t.check(t.until(function() { return searchFocused(t) }, 1000), id + ": the search has no keyboard")
+  if (q.setting) { t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf(q.setting)); t.wait(100) }
+  t.click(q.button ? t.button(q.button) : t.find(function(i) { return i.title === q.toggle && i.checked !== undefined && i.visible }))
+  t.check(t.panel.confirming && C.dialog(t).confirmText === q.yes, id + ": no question")
+}
+
 var cases = [
   // Opening and closing
   { id: "KEY-01", state: "connected", title: "Open: Favorites, cursor on Reconnect, focus in the search field", run: function(t) {
@@ -547,7 +576,7 @@ var cases = [
   } },
   { id: "KEY-118", state: "connected", title: "Enter on Account opens the sign-out dialog", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
-    t.check(t.panel.confirmingSignOut, "no dialog")
+    t.check(t.panel.confirming, "no dialog")
   } },
   { id: "KEY-119", state: "connected", title: "j on Plan, the last setting, stays", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("plan") }); t.key(Qt.Key_J)
@@ -630,7 +659,7 @@ var cases = [
   } },
   { id: "KEY-131", state: "connected", title: "Esc closes the dialog only", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.esc)
-    t.check(!t.panel.confirmingSignOut && t.panel.opened, "dialog or panel")
+    t.check(!t.panel.confirming && t.panel.opened, "dialog or panel")
     t.check(C.notCalled(t, "nordvpn logout"), "ran")
   } },
   { id: "KEY-132", state: "connected", title: "Arrow to Cancel, Enter: nothing runs", run: function(t) {
@@ -638,7 +667,7 @@ var cases = [
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
     if (dialog.selectedIndex !== 0) t.key(K.left)
     t.clearCalls(); t.key(K.enter)
-    t.check(!t.panel.confirmingSignOut && C.notCalled(t, "nordvpn logout"), "signed out or still open")
+    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn logout"), "signed out or still open")
   } },
   { id: "KEY-133", state: "connected", title: "Sign out, Enter: nordvpn logout in the background, then the sign-in with the keyboard in the paste field", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
@@ -647,7 +676,7 @@ var cases = [
     t.eq(dialog.selectedIndex, 1, "Sign out not selected")
     t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn logout"), "calls " + t.calls())
-    t.check(!t.panel.confirmingSignOut, "dialog still open")
+    t.check(!t.panel.confirming, "dialog still open")
     t.check(t.until(function() { return t.panel.screen === "signin" && t.card("Sign in to NordVPN") !== null }, 3000), "no sign-in card: " + JSON.stringify(t.texts().slice(0, 8)))
     t.check(t.until(function() { return t.panel.pasteField && t.panel.pasteField.activeFocus }, 1000), "the keyboard is not in the paste field")
     t.check(t.panel.opened && !t.vpn.waitingForBrowser, "the panel closed, or it waits for a browser")
@@ -658,11 +687,32 @@ var cases = [
   { id: "KEY-134", state: "connected", title: "The dialog does not survive the panel", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
-    t.check(!t.panel.confirmingSignOut, "dialog")
+    t.check(!t.panel.confirming, "dialog")
   } },
   { id: "KEY-135", state: "connected", title: "Enter at once on the dialog cancels", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
     t.check(C.notCalled(t, "nordvpn logout"), "signed out")
+  } },
+  { id: "KEY-176", state: "double", vars: ASKS, title: "Every question gives the keyboard back to the search it took it from, after Cancel by Enter, Esc or mouse: letters are typed there, and c, d and r run nothing", run: function(t) {
+    var cancels = [function() { t.key(K.enter) }, function() { t.key(K.esc) }, function() { C.answer(t, "Cancel") }]
+    whisper(t)
+    Object.keys(QUESTIONS).forEach(function(id, i) {
+      askFromSearch(t, id); cancels[i % 3]()
+      t.type("cdr")
+      t.eq([t.panel.confirming, t.panel.query], [false, "cdr"], id + ": question, query")
+      t.key(K.esc)
+    })
+    t.wait(300)
+    t.eq(t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|logout|groups)/.test(c) }), [], "commands")
+  } },
+  { id: "KEY-179", state: "double", vars: ASKS, title: "After the yes of every question the letters c, d and r run nothing either: only what the yes asks for runs", run: function(t) {
+    Object.keys(QUESTIONS).forEach(function(id, i) {
+      if (i > 0) t.start("double", { vars: ASKS })
+      whisper(t)
+      askFromSearch(t, id); C.answer(t, QUESTIONS[id].yes)
+      t.type("cdr"); t.wait(400)
+      t.eq([t.panel.confirming, C.switches(t)], [false, QUESTIONS[id].runs], id + ": question, commands")
+    })
   } },
 
   // The mouse
@@ -798,6 +848,34 @@ var cases = [
     row = t.row("Netherlands")
     t.move(row, row.width / 2 + 3, row.height / 2)
     t.check(t.until(function() { return cur(t) === "content:Netherlands" }, 500), "after a move: " + cur(t))
+  } },
+  { id: "KEY-177", state: "off", vars: ["CONNECT_LIMIT=0", "CONNECT_SECONDS=0"], title: "The link under an error comes and goes under a resting pointer: a small move then leaves the cursor on the row the keys put it on", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 0 })
+    t.key(Qt.Key_C)
+    C.error(t, C.TOO_MANY)
+    var link = C.errorLink(t), page = t.panel.keyCatcher
+    var at = link.mapToItem(page, link.width / 2, link.height / 2)
+    t.vpn.lastError = ""; t.wait(100)
+    t.move(page, at.x, at.y); t.wait(50)
+    t.key(Qt.Key_J)
+    var row = cur(t)
+    t.key(Qt.Key_C)
+    t.check(t.until(function() { return C.errorLink(t) !== null }, 3000), "no link")
+    t.wait(200)
+    t.eq(cur(t), row, "the cursor while the link is under the pointer")
+    t.setVar("CONNECT_LIMIT=")
+    t.key(Qt.Key_C)
+    t.check(C.state(t, "connected") && C.errorLink(t) === null, "not connected, or the link stayed")
+    t.move(page, at.x + 2, at.y + 1); t.wait(100)
+    t.eq(cur(t), row, "the cursor after a move")
+  } },
+  { id: "KEY-178", state: "off", title: "/ on Settings, then Enter with nothing typed, presses the switch the cursor is on, not the first place of Locations", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("tabs", {}); t.key(Qt.Key_J)
+    t.key(Qt.Key_Slash); t.wait(50)
+    t.eq([cur(t), searchFocused(t)], ["content:killswitch", true], "cursor, the search has the keyboard")
+    t.clearCalls(); t.key(K.enter)
+    t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
+    t.eq(C.switches(t), [], "commands that switch the VPN")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

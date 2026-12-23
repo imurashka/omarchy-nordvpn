@@ -10,8 +10,6 @@ function connects(t) { return t.calls().filter(function(c) { return /^nordvpn co
 function disconnects(t) { return t.calls().filter(function(c) { return c === "nordvpn disconnect" }).length }
 // The text of each place row on show, which dims while it cannot be pressed.
 function places(t) { return t.findAll(function(i) { return i.objectName === "rowPlace" && i.visible && i.parent.visible }) }
-// A button of the open question.
-function answer(t, text) { t.click(t.find(function(i) { return i.modelData === text && i.destructive !== undefined && i.visible })) }
 function lengths(t, text) { t.click(t.find(function(i) { return i.text === text && i.selected !== undefined && i.visible && i.width > 0 })) }
 
 var REFUSED = "The specified server is not available at the moment or does not support your connection settings."
@@ -312,17 +310,47 @@ var cases = [
     t.clearCalls()
     press(t, "Reconnect")
     t.check(t.shows(question), "Reconnect: no question")
-    answer(t, "Cancel"); t.wait(300)
+    C.answer(t, "Cancel"); t.wait(300)
     t.eq([connects(t), t.vpn.connectionState, t.vpn.status.group], [[], "connected", "Double VPN"], "after Cancel")
     t.fake("pause 5m")
     t.check(C.state(t, "paused"), "not paused")
     press(t, "Resume now")
     t.check(t.shows(question), "Resume now: no question")
     t.eq([connects(t), t.vpn.connectionState], [[], "paused"], "before the yes")
-    answer(t, "Reconnect now")
+    C.answer(t, "Reconnect now")
     t.check(C.called(t, "nordvpn connect Netherlands Amsterdam"), "calls " + t.calls())
     t.check(C.state(t, "connected"), "the VPN is " + t.vpn.connectionState)
     t.eq([connects(t).length, t.vpn.lastError], [1, ""], "connects, error")
+  } },
+  { id: "ACT-74", state: "double", vars: ["PQ=disabled", "CONNECT_SECONDS=0"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "The question of Reconnect goes when its reason does: the protocol set back, another connection or none, all made elsewhere; nothing runs", run: function(t) {
+    ;[["set protocol nordlynx", "connected"], ["connect se", "connected"], ["disconnect", "disconnected"]].forEach(function(way, i) {
+      if (i > 0) t.start("double", { vars: ["PQ=disabled", "CONNECT_SECONDS=0"], settings: { favorites: [], recent: [], lastTarget: "c:DE" } })
+      t.fake("set protocol nordwhisper"); t.vpn.refresh()
+      t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), "the protocol is not seen")
+      press(t, "Reconnect")
+      t.check(t.shows("Double VPN is not available with NordWhisper"), way[0] + ": no question")
+      t.clearCalls()
+      t.fake(way[0])
+      t.check(t.until(function() { return !t.panel.confirming }, 3000), way[0] + ": the question stayed")
+      t.wait(300)
+      t.eq([t.vpn.connectionState, t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect)/.test(c) })], [way[1], ["nordvpn " + way[0]]], way[0] + ": state, commands")
+    })
+  } },
+  { id: "ACT-76", state: "double", vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "c again while the connect after the yes of Resume now runs asks nothing, then or later", run: function(t) {
+    t.fake("set protocol nordwhisper"); t.fake("pause 5m"); t.vpn.refresh()
+    t.check(C.state(t, "paused") && t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), "not paused with NordWhisper")
+    t.setVar("CONNECT_SECONDS=2")
+    C.setView(t, "settings"); t.clearCalls()
+    t.key(Qt.Key_C); t.wait(50)
+    t.check(t.shows("Double VPN is not available with NordWhisper"), "no question")
+    t.key(Qt.Key_Right); t.key(Qt.Key_Return)
+    t.eq([t.vpn.connecting, t.panel.confirming], [true, false], "after the yes: connecting, question")
+    t.key(Qt.Key_C); t.wait(50)
+    t.eq(t.panel.confirming, false, "question while it connects")
+    t.eq(C.ipc(t, "connect").connect(""), "Connecting to NordVPN is already in progress.", "answer of the call")
+    t.check(t.until(function() { return t.vpn.connected }, 5000), "not connected")
+    t.wait(200)
+    t.eq([t.panel.confirming, connects(t)], [false, ["nordvpn connect Netherlands Amsterdam"]], "at the end: question, connects")
   } },
   { id: "ACT-46", state: "connected", settings: { lastTarget: "r" }, title: "Resume uses the paused city after a connect outside the panel", run: function(t) {
     press(t, "Pause")
@@ -421,6 +449,28 @@ var cases = [
     t.panel.close()
     fails()
     t.fake("connect nl")
+    t.panel.open()
+    t.check(t.until(function() { return C.hero(t).indexOf("🇳🇱 ") === 0 }, 2000), "an old error over a new connection: " + C.hero(t))
+  } },
+
+  { id: "ACT-75", state: "paused", closed: true, vars: ["PAUSE_LEFT=1", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "One status with no answer while the panel is closed does not lose why the pause or the connect failed; a change of the VPN after it still does", run: function(t) {
+    t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "the pause did not fail")
+    t.wait(300)
+    C.silentOnce(t)
+    t.panel.open()
+    C.error(t, C.NOT_BACK)
+    function fails() {
+      t.start("connected", { closed: true, vars: ["CONNECT_FAIL=" + REFUSED], settings: { favorites: [], recent: [], refreshIntervalSec: 600 } })
+      t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
+      t.check(t.until(function() { return t.vpn.lastError !== "" }, 3000), "the connect did not fail")
+      t.wait(300)
+      C.silentOnce(t)
+    }
+    fails()
+    t.panel.open()
+    C.error(t, REFUSED)
+    fails()
+    t.setVar("CONNECT_FAIL=", "CONNECT_SECONDS=0"); t.fake("connect nl")
     t.panel.open()
     t.check(t.until(function() { return C.hero(t).indexOf("🇳🇱 ") === 0 }, 2000), "an old error over a new connection: " + C.hero(t))
   } },

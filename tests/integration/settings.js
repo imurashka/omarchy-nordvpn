@@ -13,7 +13,7 @@ function click(t, label) { show(t, LABELS.indexOf(label)); t.click(toggle(t, lab
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
 function pick(t, protocol) { show(t, at(t, "protocol")); t.click(t.button(protocol)) }
 function selected(t) { return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }).value }
-function dialog(t) { return t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined }) }
+var dialog = C.dialog
 function dialogButton(t, label) { return t.find(function(i) { return i.modelData === label && i.destructive !== undefined && i.visible }) }
 // The commands that change something.
 function ran(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause)/.test(c) }) }
@@ -442,7 +442,7 @@ var cases = [
   } },
   { id: "SET-43", state: "off", title: "Sign out asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "account")); t.click(t.button("Sign out"))
-    t.check(t.panel.confirmingSignOut && C.notCalled(t, "nordvpn logout"), "no dialog, or it ran")
+    t.check(t.panel.confirming && C.notCalled(t, "nordvpn logout"), "no dialog, or it ran")
   } },
   { id: "SET-44", state: "off", vars: ["SUBSCRIPTION=Active %1 until %2"], title: "A subscription text with %1 shows as is", run: function(t) {
     open(t); t.check(t.shows("Active %1 until %2"), "text " + t.vpn.subscription)
@@ -494,7 +494,7 @@ var cases = [
     var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "email does not fit")
     t.click(t.button("Sign out"))
-    t.check(t.panel.confirmingSignOut, "no dialog")
+    t.check(t.panel.confirming, "no dialog")
   } },
   { id: "SET-54", state: "off", vars: ["EMAIL="], title: "No email line: Account reads Email unknown, Sign out stays", run: function(t) {
     open(t); show(t, at(t, "plan"))
@@ -507,7 +507,7 @@ var cases = [
     open(t); t.clearCalls(); show(t, at(t, "defaults"))
     t.check(t.shows("Default settings") && t.shows("Kill Switch and sign-in stay"), "row texts")
     t.click(t.button("Restore"))
-    t.check(t.panel.confirmingDefaults && t.shows("Restore NordVPN's default settings? Kill Switch and your sign-in stay as they are"), "no dialog")
+    t.check(t.panel.confirming && t.shows("Restore NordVPN's default settings? Kill Switch and your sign-in stay as they are"), "no dialog")
     t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Restore"], "Cancel selected, the confirm button")
     t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
   } },
@@ -515,10 +515,10 @@ var cases = [
     title: "Restore by keys: Enter at once cancels; → and Enter run set defaults, the switches show the defaults, Kill Switch stays", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") }); t.clearCalls()
     t.key(Qt.Key_Return); t.key(Qt.Key_Return)
-    t.check(!t.panel.confirmingDefaults && C.notCalled(t, "nordvpn set defaults"), "Enter at once ran it, or the dialog stayed")
+    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn set defaults"), "Enter at once ran it, or the dialog stayed")
     t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn set defaults") && t.calls().indexOf("nordvpn set defaults") !== -1, "not the plain command: " + t.calls())
-    t.check(!t.panel.confirmingDefaults, "dialog still open")
+    t.check(!t.panel.confirming, "dialog still open")
     t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordlynx" && !toggle(t, "LAN discovery").checked }, 3000), "switches did not follow")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [true, false, false, false, true, true, true, false], "values")
     t.check(C.state(t, "disconnected"), "the VPN stayed up: " + t.vpn.connectionState)
@@ -528,7 +528,7 @@ var cases = [
     open(t); show(t, at(t, "defaults")); t.clearCalls()
     t.click(t.button("Restore")); t.click(dialogButton(t, "Cancel"))
     t.click(t.button("Restore")); t.key(Qt.Key_Escape)
-    t.check(!t.panel.confirmingDefaults && t.panel.opened && C.notCalled(t, "nordvpn set defaults"), "dialog, panel, or it ran")
+    t.check(!t.panel.confirming && t.panel.opened && C.notCalled(t, "nordvpn set defaults"), "dialog, panel, or it ran")
     t.click(t.button("Restore")); t.click(dialogButton(t, "Restore"))
     t.check(C.called(t, "nordvpn set defaults"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Notifications").checked }, 3000), "Notifications did not follow")
@@ -561,7 +561,7 @@ var cases = [
   { id: "SET-51", state: "off", title: "The restore dialog does not survive the panel", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
-    t.check(!t.panel.confirmingDefaults, "dialog")
+    t.check(!t.panel.confirming, "dialog")
   } },
   { id: "SET-50", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed restore shows the client's error, urgent", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
@@ -579,11 +579,11 @@ var cases = [
     t.key(Qt.Key_Escape)
     t.clearCalls()
     t.key(Qt.Key_Return); t.wait(200)
-    t.eq([t.panel.confirmingDefaults, dialog(t).selectedIndex], [true, 0], "the question, its button")
+    t.eq([t.panel.confirming, dialog(t).selectedIndex], [true, 0], "the question, its button")
     t.key(Qt.Key_Right)
     t.eq(dialog(t).selectedIndex, 1, "the arrow under a resting pointer")
     t.key(Qt.Key_Left); t.key(Qt.Key_Return)
-    t.check(!t.panel.confirmingDefaults && C.notCalled(t, "nordvpn set defaults"), "the question stayed, or it ran")
+    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn set defaults"), "the question stayed, or it ran")
   } },
   { id: "SET-64", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group Last_Group"], title: "Settings and Specialty open at their first row, however far they were scrolled", run: function(t) {
     open(t); show(t, at(t, "plan"))
@@ -636,6 +636,36 @@ var cases = [
     t.click(dialogButton(t, "Reconnect now"))
     t.check(t.until(function() { return ran(t).length === 2 }, 3000), "commands " + ran(t))
     t.eq([t.panel.confirming, ran(t)], [false, ["nordvpn set protocol openvpn_tcp", "nordvpn connect Sweden Stockholm"]], "question open, commands")
+  } },
+  { id: "SET-71", state: "connected", vars: ["PQ=disabled"], title: "The question about a protocol goes when the VPN goes off elsewhere, at the end of a pause too, and when the protocol is changed elsewhere; nothing runs", run: function(t) {
+    function goes(what, change) {
+      open(t); pick(t, "TCP")
+      t.eq(dialog(t).message, ASK, what + ": question")
+      t.clearCalls()
+      change()
+      t.check(t.until(function() { return !t.panel.confirming }, 9000), what + ": the question stayed")
+      t.wait(300)
+    }
+    goes("disconnect", function() { t.fake("disconnect") })
+    t.eq([t.vpn.connectionState, ran(t)], ["disconnected", ["nordvpn disconnect"]], "disconnect: state, commands")
+    ;["openvpn_tcp", "openvpn_udp"].forEach(function(protocol) {
+      t.start("connected", { vars: ["PQ=disabled"] })
+      goes(protocol, function() { t.fake("set protocol " + protocol) })
+      t.eq([selected(t), ran(t)], [protocol, ["nordvpn set protocol " + protocol]], protocol + ": the setting, commands")
+    })
+    t.start("paused", { vars: ["PQ=disabled", "PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"] })
+    goes("pause", function() {})
+    t.eq([t.vpn.connectionState, C.hero(t), ran(t)], ["disconnected", C.NOT_BACK, []], "the end of the pause: state, head, commands")
+  } },
+  { id: "SET-72", state: "connected", vars: ["CONNECT_SECONDS=0"], title: "The note to reconnect stays over one status with no answer, and goes with the next tunnel", run: function(t) {
+    open(t); click(t, PQ)
+    t.check(t.until(function() { return C.hero(t) === RECONNECT }, 3000), "no note: " + C.hero(t))
+    t.wait(1200)
+    C.silentOnce(t)
+    t.wait(1200)
+    t.eq(C.hero(t), RECONNECT, "after no answer")
+    t.fake("connect de")
+    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 }, 2500), "after another server: " + C.hero(t))
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

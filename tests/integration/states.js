@@ -549,12 +549,12 @@ var cases = [
   { id: "ST-87", state: "connected", title: "A question on the screen goes when NordVPN stops answering", run: function(t) {
     C.setView(t, "settings")
     t.panel.activateSetting("account")
-    t.check(t.panel.confirmingSignOut, "no question")
+    t.check(t.panel.confirming, "no question")
     t.setVar("FROZEN_SECONDS=0", "FROZEN=1")
     t.check(t.until(function() { return !t.panel.ready }, 2500), "still the normal panel")
     t.setVar("FROZEN=")
     t.check(t.until(function() { return t.panel.ready }, 2500), "not back")
-    t.eq(t.panel.confirmingSignOut, false, "the question is back")
+    t.eq(t.panel.confirming, false, "the question is back")
   } },
   { id: "ST-88", state: "connected", vars: ["PQ=disabled"], title: "Another protocol set in a terminal while connected: the head keeps the one the VPN runs on until the reconnect", run: function(t) {
     var head = function() { return protocolText(t) ? protocolText(t).text : "" }

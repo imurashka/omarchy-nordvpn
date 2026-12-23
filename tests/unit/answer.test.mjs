@@ -72,5 +72,4 @@ test("another tunnel, or another state, than in the status before", () => {
   assert.equal(changed(state("connecting"), up("Germany #1234", 0)), false, "the end of a connect that was seen")
   assert.equal(changed(state("disconnected"), up("Germany #1234", 0)), true, "a connect that was not seen")
   assert.equal(changed(state("paused"), state("paused")), false)
-  assert.equal(changed(up("Poland #282", 100), state("unknown")), true)
 })

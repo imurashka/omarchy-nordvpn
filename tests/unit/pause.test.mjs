@@ -28,10 +28,17 @@ test("a pause that ends without the VPN: at once, or after the daemon's try of 3
 test("it stays so while the VPN is off, and ends with any other state", () => {
   const start = [[0, last], [1, off], [2, off], [600, off]]
   assert.equal(failed(...start), true)
-  for (const state of [connecting, connected, paused(300), silent]) {
+  for (const state of [connecting, connected, paused(300)]) {
     assert.equal(failed(...start, [601, state]), false, state.state)
     assert.equal(failed(...start, [601, state], [602, off]), false, state.state + ", then off")
+    assert.equal(failed(...start, [601, silent], [602, state]), false, "no answer, then " + state.state)
   }
+})
+
+test("a status with no answer does not end it", () => {
+  assert.equal(failed([0, last], [1, off], [2, silent]), true)
+  assert.equal(failed([0, last], [1, off], [2, silent], [3, silent], [4, off]), true)
+  assert.equal(failed([0, last], [1, off], [2, silent], [3, WISH], [4, off]), false)
 })
 
 test("a pause that ends well is no error, nor is a disconnect after it", () => {
