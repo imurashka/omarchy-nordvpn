@@ -84,6 +84,7 @@
   "setting.protection.help": "詐欺・フィッシングサイトとほとんどの広告をブロック",
   "setting.post-quantum": "耐量子暗号",
   "setting.post-quantum.help": "NordLynx プロトコルでのみ利用できます",
+  "setting.reconnect": "変更を適用するには再接続してください",
   "setting.notify": "通知",
   "setting.notify.help": "接続・切断時の NordVPN の通知",
   "setting.tray": "トレイアイコン",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN（UDP）",
   "protocol.tcp": "OpenVPN（TCP）。UDP をブロックするネットワーク向け",
   "protocol.whisper": "NordWhisper。VPN をブロックするネットワーク向け",
+  "protocol.confirm": "プロトコルを変更するために再接続しますか？変更を適用するため、VPN に再接続します",
+  "protocol.reconnect": "今すぐ再接続",
+  "protocol.postQuantumOn": "この設定は耐量子暗号と併用できません。使用するには、先に耐量子暗号をオフにしてください",
 
   "defaults.title": "デフォルト設定",
   "defaults.help": "Kill Switch とサインインはそのまま",

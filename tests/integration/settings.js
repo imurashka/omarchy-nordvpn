@@ -11,6 +11,19 @@ function show(t, index) { t.panel.scrollSettingIntoView(index); t.wait(150) }
 function at(t, id) { return t.panel.settingIds.indexOf(id) }
 function click(t, label) { show(t, LABELS.indexOf(label)); t.click(toggle(t, label)) }
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
+function pick(t, protocol) { show(t, at(t, "protocol")); t.click(t.button(protocol)) }
+function selected(t) { return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }).value }
+function dialog(t) { return t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined }) }
+function dialogButton(t, label) { return t.find(function(i) { return i.modelData === label && i.destructive !== undefined && i.visible }) }
+// The commands that change something.
+function ran(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause)/.test(c) }) }
+function look(t, label) {
+  return t.findAll(function(i) { return i.trackHeight !== undefined && i.visible }).filter(function(i) { for (var p = i.parent; p; p = p.parent) if (p.title === label) return true; return false })[0].opacity
+}
+var PQ = "Post-quantum encryption"
+var PQ_ON = "This setting is not compatible with post-quantum encryption. To use it, turn off post-quantum encryption first"
+var ASK = "Reconnect to change protocol? To apply this change, we'll reconnect you to the VPN"
+var RECONNECT = "Reconnect to apply changes"
 var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Threat Protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
 
 var cases = [
@@ -92,15 +105,20 @@ var cases = [
     t.check(C.called(t, "nordvpn set post-quantum on"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Post-quantum encryption").checked }, 3000), "switch")
   } },
-  { id: "SET-10", state: "off", vars: ["PROTOCOL=openvpn_udp", "PQ=enabled"], title: "Post-quantum on OpenVPN (UDP) or NordWhisper: off, and the client's error", run: function(t) {
+  { id: "SET-10", state: "off", vars: ["PROTOCOL=openvpn_udp"], title: "Post-quantum with OpenVPN or NordWhisper: off, dimmed, and takes no press; with NordLynx it works", run: function(t) {
     open(t)
-    t.eq(toggle(t, "Post-quantum encryption").checked, false, "switch")
-    click(t, "Post-quantum encryption")
-    t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    t.check(t.shows("Post-quantum encryption is not compatible with OpenVPN (UDP). Switch to NordLynx to use this encryption."), "error " + t.vpn.lastError)
-    t.setVar("PROTOCOL=nordwhisper"); t.vpn.refreshDetails()
-    t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000)
-    t.eq(toggle(t, "Post-quantum encryption").checked, false, "switch on NordWhisper")
+    ;["openvpn_udp", "nordwhisper"].forEach(function(p) {
+      t.setVar("PROTOCOL=" + p); t.vpn.refreshDetails()
+      t.until(function() { return t.vpn.vpnSettings.protocol === p }, 3000)
+      t.eq([toggle(t, PQ).checked, look(t, PQ) < 0.7, look(t, "Notifications")], [false, true, 1], p + ": switch, dimmed, another one")
+      t.clearCalls(); click(t, PQ); t.key(Qt.Key_Return)
+      t.check(C.notCalled(t, "nordvpn set ", 300), p + ": ran " + t.calls())
+    })
+    t.check(t.shows("Only available with the NordLynx protocol"), "the line does not say why")
+    t.setVar("PROTOCOL=nordlynx"); t.setVar("PQ=disabled"); t.vpn.refreshDetails()
+    t.check(t.until(function() { return look(t, PQ) === 1 }, 3000), "still dimmed with NordLynx")
+    click(t, PQ)
+    t.check(t.until(function() { return toggle(t, PQ).checked }, 3000), "switch")
   } },
   { id: "SET-11", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set: urgent line, switch as the client has it", run: function(t) {
     open(t); click(t, "Kill Switch")
@@ -116,14 +134,13 @@ var cases = [
     t.eq([t.vpn.vpnSettings.killSwitch, t.panel.heroLine.text], [true, "Service not running"], "switch, head")
   } },
   { id: "SET-13", state: "off", vars: ["SET_SECONDS=1.5"], title: "Two switches fast: both are saved; the one being saved cannot be pressed again and looks so", run: function(t) {
-    function look(l) { return t.findAll(function(i) { return i.trackHeight !== undefined && i.visible }).filter(function(i) { for (var p = i.parent; p; p = p.parent) if (p.title === l) return true; return false })[0].opacity }
     open(t); t.clearCalls(); click(t, "Kill Switch")
-    t.eq([look("Kill Switch") < 0.7, look("Notifications")], [true, 1], "Kill Switch dimmed, Notifications not")
+    t.eq([look(t, "Kill Switch") < 0.7, look(t, "Notifications")], [true, 1], "Kill Switch dimmed, Notifications not")
     click(t, "Kill Switch"); click(t, "Notifications")
     t.check(C.called(t, "nordvpn set notify on", 800), "Notifications waits: " + t.calls())
     t.check(t.until(function() { return toggle(t, "Kill Switch").checked && toggle(t, "Notifications").checked }, 4000), "switches")
     t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn set ") === 0 }), ["nordvpn set killswitch on", "nordvpn set notify on"], "sets")
-    t.check(t.until(function() { return look("Kill Switch") === 1 }, 1000), "still dimmed")
+    t.check(t.until(function() { return look(t, "Kill Switch") === 1 }, 1000), "still dimmed")
   } },
   { id: "SET-14", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set analytics: urgent line, switch as the client has it", run: function(t) {
     open(t); t.clearCalls(); click(t, "App performance data")
@@ -152,7 +169,7 @@ var cases = [
     t.check(t.until(function() { return toggle(t, "Kill Switch").checked }, 1000), "Kill Switch not saved after the connect")
     t.check(t.until(function() { return group().opacity === 1 }, 1000), "still dimmed")
     t.click(t.button("UDP"))
-    t.check(C.called(t, "nordvpn set protocol openvpn_udp"), "the protocol cannot be set after the connect")
+    t.check(t.panel.confirming, "the protocol cannot be pressed after the connect")
   } },
   { id: "SET-16", state: "off", vars: ["PQ=disabled"], title: "Changed in a terminal while Settings is open: the switches, the protocol and the server groups follow", run: function(t) {
     open(t)
@@ -226,21 +243,101 @@ var cases = [
     t.check(C.called(t, "nordvpn groups"), "groups not read again")
     t.check(t.shows("TCP") && t.find(function(i) { return i.options !== undefined && i.value === "openvpn_tcp" }), "selected or title")
   } },
-  { id: "SET-32", state: "connected", vars: ["PQ=disabled"], title: "Connected, switch the protocol: the head stays, Reconnect applies it", run: function(t) {
-    open(t); t.clearCalls(); show(t, at(t, "protocol"))
-    t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
-    t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
-    t.until(function() { return t.vpn.vpnSettings.protocol === "openvpn_tcp" }, 3000)
-    t.eq([t.vpn.connectionState, C.hero(t)], ["connected", "🇵🇱 Warsaw · " + C.LTR("#282")], "state, head")
-    t.clearCalls(); t.click(t.button("Reconnect"))
-    t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
-    t.check(C.state(t, "connected"), "not connected again")
+  { id: "SET-34", state: "off", title: "Post-quantum on, click UDP, TCP or Whisper: refused, the head says why, NordLynx and post-quantum stay", run: function(t) {
+    open(t)
+    ;[["UDP", "openvpn_udp"], ["TCP", "openvpn_tcp"], ["Whisper", "nordwhisper"]].forEach(function(p) {
+      t.vpn.lastError = ""; t.clearCalls(); pick(t, p[0])
+      C.error(t, PQ_ON)
+      t.until(function() { return !t.vpn.busy }, 2000); t.wait(300)
+      t.eq(ran(t), ["nordvpn set protocol " + p[1]], p[0] + ": commands")
+      t.eq([selected(t), toggle(t, PQ).checked], ["nordlynx", true], p[0] + ": protocol, post-quantum")
+    })
   } },
-  { id: "SET-33", state: "off", title: "Click the protocol in use", run: function(t) {
-    open(t); show(t, at(t, "protocol"))
-    t.click(t.find(function(i) { return i.text === "NordLynx" && i.visible && i.width > 0 && i.lineCount !== undefined }))
+  { id: "SET-32", state: "connected", vars: ["PQ=disabled"], title: "Connected, click TCP: asks first with Cancel selected; Cancel and Esc change nothing, Reconnect now sets it and connects to the same place", run: function(t) {
+    open(t); t.clearCalls(); pick(t, "TCP")
+    t.check(t.panel.confirming && t.shows(ASK), "no dialog")
+    t.eq([dialog(t).selectedIndex, dialog(t).confirmText, selected(t)], [0, "Reconnect now", "nordlynx"], "Cancel selected, the confirm button, the protocol")
+    t.click(dialogButton(t, "Cancel"))
+    pick(t, "TCP"); t.key(Qt.Key_Escape)
+    t.check(!t.panel.confirming && t.panel.opened, "dialog or panel")
+    t.wait(500); t.eq(ran(t), [], "ran before the yes")
+    pick(t, "TCP"); t.click(dialogButton(t, "Reconnect now"))
+    t.check(!t.panel.confirming, "dialog still open")
+    t.check(C.called(t, "nordvpn connect"), "no reconnect: " + t.calls())
+    t.check(C.state(t, "connected"), "not connected again")
+    t.eq(ran(t), ["nordvpn set protocol openvpn_tcp", "nordvpn connect Poland Warsaw"], "commands")
+    t.check(t.until(function() { return selected(t) === "openvpn_tcp" }, 3000), "protocol " + selected(t))
+    t.eq([t.vpn.lastError, t.shows(RECONNECT)], ["", false], "error, note")
+  } },
+  { id: "SET-35", state: "off", vars: ["PQ=disabled"], title: "The reconnect for a new protocol goes to the same city, group, specialty server or fastest server", run: function(t) {
+    open(t)
+    ;[["t:US:New York", "connect United_States New_York", "TCP"], ["g:Double_VPN", "connect Double_VPN", "UDP"], ["g:Onion_Over_VPN", "connect Onion_Over_VPN", "TCP"], ["r", "connect", "UDP"]].forEach(function(p) {
+      C.ipc(t, "connect").connect(p[0])
+      t.check(C.called(t, "nordvpn " + p[1]) && C.state(t, "connected"), p[0] + ": not connected")
+      t.clearCalls(); pick(t, p[2]); t.click(dialogButton(t, "Reconnect now"))
+      t.check(C.called(t, "nordvpn connect") && C.state(t, "connected"), p[0] + ": no reconnect")
+      t.eq(ran(t).slice(1), ["nordvpn " + p[1]], p[0] + ": reconnect")
+      t.vpn.disconnect(); C.state(t, "disconnected")
+    })
+  } },
+  { id: "SET-36", state: "connected", title: "Connected with post-quantum on, Reconnect now for UDP: refused, no reconnect, the VPN stays", run: function(t) {
+    open(t); t.clearCalls(); pick(t, "UDP"); t.click(dialogButton(t, "Reconnect now"))
+    C.error(t, PQ_ON)
     t.wait(800)
-    t.eq([t.vpn.lastError, t.vpn.vpnSettings.protocol], ["", "nordlynx"], "error, protocol")
+    t.eq(ran(t), ["nordvpn set protocol openvpn_udp"], "commands")
+    t.eq([t.vpn.connectionState, C.mainTexts(t)[0], selected(t), toggle(t, PQ).checked], ["connected", "Reconnect", "nordlynx", true], "state, button, protocol, post-quantum")
+  } },
+  { id: "SET-37", state: "connected", vars: ["PQ=disabled", "AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=Onion_Over_VPN"], title: "Auto-connect refuses the protocol: NordVPN's sentence whole in the head, no reconnect", run: function(t) {
+    open(t); t.clearCalls(); pick(t, "Whisper"); t.click(dialogButton(t, "Reconnect now"))
+    C.error(t, "NordWhisper is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again.")
+    t.wait(800)
+    t.eq(ran(t), ["nordvpn set protocol nordwhisper"], "commands")
+    t.eq([t.vpn.connectionState, selected(t)], ["connected", "nordlynx"], "state, protocol")
+  } },
+  { id: "SET-38", state: "off", vars: ["PQ=disabled"], title: "Paused, click TCP: asks too; Cancel leaves the pause, Reconnect now ends it at the same place", run: function(t) {
+    C.ipc(t, "connect").connect("g:Double_VPN"); C.state(t, "connected")
+    t.vpn.pause("5m"); C.state(t, "paused")
+    open(t); t.clearCalls(); pick(t, "TCP")
+    t.check(t.shows(ASK), "no dialog")
+    t.key(Qt.Key_Return); t.wait(500)
+    t.eq([t.vpn.connectionState, ran(t)], ["paused", []], "after Cancel")
+    pick(t, "TCP"); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect") && C.state(t, "connected"), "not connected")
+    t.eq(ran(t), ["nordvpn set protocol openvpn_tcp", "nordvpn connect Double_VPN"], "commands")
+  } },
+  { id: "SET-39", state: "connected", title: "Post-quantum off while connected or paused: the head says Reconnect to apply changes, not as an error, until the reconnect", run: function(t) {
+    function note() { return C.textItem(t, RECONNECT) }
+    open(t); click(t, PQ)
+    t.check(t.until(function() { return note() !== null }, 3000), "no note: " + C.hero(t))
+    t.check(C.sameColor(note().color, t.panel.foreground) && !note().truncated, "color, or cut")
+    t.eq([t.vpn.connectionState, t.vpn.lastError, toggle(t, PQ).checked], ["connected", "", false], "state, error, switch")
+    t.click(t.button("Reconnect"))
+    t.check(C.connectStarted(t) || t.vpn.connected, "no reconnect")
+    C.state(t, "connected")
+    t.check(note() === null && C.hero(t).indexOf("Warsaw") !== -1, "still there: " + C.hero(t))
+    t.vpn.pause("5m"); C.state(t, "paused"); click(t, PQ)
+    t.check(t.until(function() { return note() !== null }, 3000), "paused, no note: " + C.hero(t))
+    t.vpn.disconnect(); C.state(t, "disconnected")
+    t.eq(C.hero(t), "Not protected", "disconnected")
+    click(t, PQ); t.until(function() { return !toggle(t, PQ).checked }, 3000); t.wait(300)
+    t.eq(C.hero(t), "Not protected", "changed while off")
+  } },
+  { id: "SET-55", state: "connected", vars: ["PQ=disabled"], title: "The protocol question and the note to reconnect do not survive the panel", run: function(t) {
+    open(t); pick(t, "TCP")
+    t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
+    t.check(!t.panel.confirming, "dialog")
+    open(t); click(t, PQ)
+    t.check(t.until(function() { return t.shows(RECONNECT) }, 3000), "no note")
+    t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
+    t.check(!t.shows(RECONNECT), "note")
+  } },
+  { id: "SET-33", state: "off", title: "Click the protocol in use, off and connected: nothing runs, nothing asks", run: function(t) {
+    ;["off", "connected"].forEach(function(s) {
+      if (s !== "off") t.start(s)
+      open(t); t.clearCalls(); pick(t, "NordLynx")
+      t.wait(500)
+      t.eq([ran(t), t.panel.confirming, t.vpn.lastError, selected(t)], [[], false, "", "nordlynx"], s + ": commands, dialog, error, protocol")
+    })
   } },
 
   // Account
@@ -325,8 +422,7 @@ var cases = [
     t.check(t.shows("Default settings") && t.shows("Kill Switch and sign-in stay"), "row texts")
     t.click(t.button("Restore"))
     t.check(t.panel.confirmingDefaults && t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch and your sign-in stay as they are"), "no dialog")
-    var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
-    t.eq([dialog.selectedIndex, dialog.confirmText], [0, "Restore"], "Cancel selected, the confirm button")
+    t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Restore"], "Cancel selected, the confirm button")
     t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
   } },
   { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled"],
@@ -344,11 +440,10 @@ var cases = [
   } },
   { id: "SET-49", state: "off", vars: ["NOTIFY=disabled"], title: "Restore by mouse: the dialog's Restore runs it; its Cancel and Esc do not", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.clearCalls()
-    function dialogButton(label) { return t.find(function(i) { return i.modelData === label && i.destructive !== undefined && i.visible }) }
-    t.click(t.button("Restore")); t.click(dialogButton("Cancel"))
+    t.click(t.button("Restore")); t.click(dialogButton(t, "Cancel"))
     t.click(t.button("Restore")); t.key(Qt.Key_Escape)
     t.check(!t.panel.confirmingDefaults && t.panel.opened && C.notCalled(t, "nordvpn set defaults"), "dialog, panel, or it ran")
-    t.click(t.button("Restore")); t.click(dialogButton("Restore"))
+    t.click(t.button("Restore")); t.click(dialogButton(t, "Restore"))
     t.check(C.called(t, "nordvpn set defaults"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Notifications").checked }, 3000), "Notifications did not follow")
   } },

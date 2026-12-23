@@ -86,6 +86,7 @@
   "setting.protection.help": "Block scam and phishing sites and most ads",
   "setting.post-quantum": "Post-quantum encryption",
   "setting.post-quantum.help": "Only available with the NordLynx protocol",
+  "setting.reconnect": "Reconnect to apply changes",
   "setting.notify": "Notifications",
   "setting.notify.help": "NordVPN alerts on connect and disconnect",
   "setting.tray": "Tray icon",
@@ -97,6 +98,9 @@
   "protocol.udp": "OpenVPN over UDP",
   "protocol.tcp": "OpenVPN over TCP, for networks that block UDP",
   "protocol.whisper": "NordWhisper, for networks that block VPNs",
+  "protocol.confirm": "Reconnect to change protocol? To apply this change, we'll reconnect you to the VPN",
+  "protocol.reconnect": "Reconnect now",
+  "protocol.postQuantumOn": "This setting is not compatible with post-quantum encryption. To use it, turn off post-quantum encryption first",
 
   "defaults.title": "Default settings",
   "defaults.help": "Kill Switch and sign-in stay",

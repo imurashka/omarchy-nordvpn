@@ -84,6 +84,7 @@
   "setting.protection.help": "Blokovat podvody, phishing a většinu reklam",
   "setting.post-quantum": "Postkvantové šifrování",
   "setting.post-quantum.help": "Dostupné jen s protokolem NordLynx",
+  "setting.reconnect": "Znovu se připojte, aby se změny projevily",
   "setting.notify": "Oznámení",
   "setting.notify.help": "Oznámení NordVPN při připojení a odpojení",
   "setting.tray": "Ikona v liště",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN přes UDP",
   "protocol.tcp": "OpenVPN přes TCP, pro sítě, které blokují UDP",
   "protocol.whisper": "NordWhisper, pro sítě, které blokují VPN",
+  "protocol.confirm": "Znovu připojit kvůli změně protokolu? Aby se změna projevila, znovu vás připojíme k VPN",
+  "protocol.reconnect": "Znovu připojit",
+  "protocol.postQuantumOn": "Toto nastavení není kompatibilní s postkvantovým šifrováním. Chcete-li ho použít, nejdřív vypněte postkvantové šifrování",
 
   "defaults.title": "Výchozí nastavení",
   "defaults.help": "Kill Switch a přihlášení zůstanou",

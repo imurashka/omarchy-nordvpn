@@ -84,6 +84,7 @@
   "setting.protection.help": "Csalás, adathalászat és a legtöbb reklám ellen",
   "setting.post-quantum": "Posztkvantum titkosítás",
   "setting.post-quantum.help": "Csak a NordLynx protokollal érhető el",
+  "setting.reconnect": "Csatlakozz újra a módosítások alkalmazásához",
   "setting.notify": "Értesítések",
   "setting.notify.help": "NordVPN-jelzés a kapcsolat elején és végén",
   "setting.tray": "Tálcaikon",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN UDP-n",
   "protocol.tcp": "OpenVPN TCP-n, ha a hálózat tiltja az UDP-t",
   "protocol.whisper": "NordWhisper, ha a hálózat tiltja a VPN-t",
+  "protocol.confirm": "Újracsatlakozol a protokoll módosításához? A módosítás alkalmazásához újra csatlakoztatunk a VPN-hez",
+  "protocol.reconnect": "Csatlakozás",
+  "protocol.postQuantumOn": "Ez a beállítás nem kompatibilis a posztkvantum titkosítással. A használatához előbb kapcsold ki a posztkvantum titkosítást",
 
   "defaults.title": "Alapértelmezett beállítások",
   "defaults.help": "Kill Switch és belépés marad",

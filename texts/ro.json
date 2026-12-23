@@ -84,6 +84,7 @@
   "setting.protection.help": "Oprește frauda, phishing și mai toate reclamele",
   "setting.post-quantum": "Criptare post-cuantică",
   "setting.post-quantum.help": "Disponibilă doar cu protocolul NordLynx",
+  "setting.reconnect": "Reconectează-te pentru a aplica modificările",
   "setting.notify": "Notificări",
   "setting.notify.help": "Alerte NordVPN la conectare și deconectare",
   "setting.tray": "Pictogramă în bara de sistem",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN prin UDP",
   "protocol.tcp": "OpenVPN prin TCP, pentru rețele care blochează UDP",
   "protocol.whisper": "NordWhisper, pentru rețele care blochează VPN-uri",
+  "protocol.confirm": "Te reconectezi pentru a schimba protocolul? Pentru a aplica modificarea, te vom reconecta la VPN",
+  "protocol.reconnect": "Reconectează",
+  "protocol.postQuantumOn": "Această setare nu este compatibilă cu criptarea post-cuantică. Pentru a o folosi, dezactivează mai întâi criptarea post-cuantică",
 
   "defaults.title": "Setări implicite",
   "defaults.help": "Kill Switch și autentificarea rămân",

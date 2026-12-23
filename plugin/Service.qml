@@ -57,6 +57,15 @@ Item {
   // The last sign-out left the access token valid: the sign-in says so
   // until the panel closes or a sign-in starts.
   property bool tokenNote: false
+  // A changed setting waits for a reconnect: the head says so until the next
+  // press, another tunnel or none, or until the panel closes.
+  property bool reconnectNote: false
+  property string _stateBefore: ""
+  onConnectionStateChanged: {
+    // A connect that ran while the setting was saved still has the old one.
+    if (!connected || _stateBefore !== "connecting") reconnectNote = false
+    _stateBefore = connectionState
+  }
 
   // "connected", "paused", "connecting", "disconnected", or "unknown" while
   // there is a problem. Nothing below is true then.
@@ -141,10 +150,14 @@ Item {
 
   // Every command the user asks for goes through the queue: Queue.step says
   // what to start and what to signal. False when it cannot be pressed now.
-  function _press(args, key) {
+  // `then` is a second command of the same press (Queue.step).
+  function _press(args, key, then) {
     if (!args) return false
-    var accepted = _step({ press: args, key: key || "", connecting: connectionState === "connecting", limit: commandLimitMs })
-    if (accepted) lastError = ""
+    var accepted = _step({ press: args, key: key || "", then: then, connecting: connectionState === "connecting", limit: commandLimitMs })
+    if (accepted) {
+      lastError = ""
+      reconnectNote = false
+    }
     return accepted
   }
 
@@ -204,6 +217,7 @@ Item {
   // `nordvpn disconnect`, which waits for its end.
   function cancel() {
     lastError = ""
+    reconnectNote = false
     _step({ cancel: true, limit: commandLimitMs })
   }
 
@@ -239,7 +253,12 @@ Item {
     return _press(enabled ? ["set", "autoconnect", "on"].concat(Catalog.autoConnectArgs(target)) : ["set", "autoconnect", "off"])
   }
 
-  function setProtocol(value) { _press(Cli.protocolArgs(value)) }
+  // With a target the VPN reconnects to it once NordVPN has taken the
+  // protocol, and stays as it is when NordVPN refuses.
+  function setProtocol(value, target) {
+    var then = target ? { args: Catalog.connectArgs(target), key: Catalog.targetKey(target) } : null
+    if (_press(Cli.protocolArgs(value), "", then) && target) _landingKey = ""
+  }
 
   // The server groups follow the protocol, whoever changed it.
   readonly property string protocol: vpnSettings.protocol
@@ -342,6 +361,9 @@ Item {
   // A command of the queue ended (Queue.finish).
   function _finished(done) {
     if (done.error !== "") lastError = done.error
+    // The command says it of a VPN that is up, NordVPN's app of a paused one
+    // too. Not when the reconnect is on its way.
+    if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
     if (done.name === "connect") {
       if (done.landed) _landingKey = done.key
       connectedTarget(done.key, done.landed)

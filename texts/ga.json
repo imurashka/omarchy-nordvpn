@@ -84,6 +84,7 @@
   "setting.protection.help": "Bac calaois, fioscaireacht is formhór fógraí",
   "setting.post-quantum": "Criptiú iarchandamach",
   "setting.post-quantum.help": "Ar fáil leis an bprótacal NordLynx amháin",
+  "setting.reconnect": "Athcheangail chun na hathruithe a chur i bhfeidhm",
   "setting.notify": "Fógraí",
   "setting.notify.help": "Foláirimh NordVPN ar nascadh is ar dhínascadh",
   "setting.tray": "Íocón tráidire",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN thar UDP",
   "protocol.tcp": "OpenVPN thar TCP, do líonraí a chuireann bac ar UDP",
   "protocol.whisper": "NordWhisper, do líonraí a chuireann bac ar VPNanna",
+  "protocol.confirm": "Athcheangail chun an prótacal a athrú? Chun an t-athrú seo a chur i bhfeidhm, athcheanglóimid leis an VPN thú",
+  "protocol.reconnect": "Athcheangail",
+  "protocol.postQuantumOn": "Níl an socrú seo comhoiriúnach le criptiú iarchandamach. Chun é a úsáid, cas criptiú iarchandamach as ar dtús",
 
   "defaults.title": "Socruithe réamhshocraithe",
   "defaults.help": "Fanann Kill Switch agus síniú isteach",

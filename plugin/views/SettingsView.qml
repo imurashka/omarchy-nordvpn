@@ -87,7 +87,7 @@ ScrollBox {
           fontSize: Style.font.bodySmall
           cursorIndex: protocolRow.hasCursor ? panel.protocolIndex : -1
           onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); panel.protocolIndex = index } }
-          onChanged: function(value) { panel.vpn.setProtocol(value) }
+          onChanged: function(value) { panel.pickProtocol(value) }
         }
       }
     }

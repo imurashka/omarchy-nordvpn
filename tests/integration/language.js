@@ -163,18 +163,33 @@ function noAnswerFitCase(language) {
   }
 }
 
-function errorFitsCase(language) {
-  return { id: "L10N-19-" + language, language: language, state: "off", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
-    title: "NordVPN's reason for a failed connect is whole beside the Update button",
+function messagesFitCase(language) {
+  return { id: "L10N-19-" + language, language: language, state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
+    title: "NordVPN's longest reason, the refused protocol and the note to reconnect are whole beside the Update button; the question about a new protocol fits its buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
+      t.vpn.setProtocol("openvpn_udp")
+      C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
+      t.vpn.lastError = ""
+      t.vpn.reconnectNote = true
+      t.wait(50)
+      var note = C.textItem(t, t.panel.strings.t("setting.reconnect"))
+      t.check(note && !note.truncated, "the note to reconnect is cut or does not show")
+      t.panel.pickProtocol("openvpn_udp")
+      t.wait(50)
+      ;[t.panel.strings.t("main.cancel"), t.panel.strings.t("protocol.reconnect")].forEach(function(text, index) {
+        var label = t.find(function(i) { return i.lineCount !== undefined && i.visible && i.parent && i.parent.destructive === (index === 1) })
+        t.check(label && label.implicitWidth <= label.parent.width, "button: " + text + " " + (label ? label.implicitWidth + " of " + label.parent.width : "none"))
+        if (index === 1) t.eq(label.text, text, "the yes")
+      })
+      t.panel.endQuestion()
       t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
       C.error(t, C.TOO_MANY)
     }
   }
 }
 
-function languageCases(language) { return [layoutCase(language), settingsFitCase(language), noAnswerFitCase(language), errorFitsCase(language)] }
+function languageCases(language) { return [layoutCase(language), settingsFitCase(language), noAnswerFitCase(language), messagesFitCase(language)] }
 
 // Every state, every tab: no string key shows in place of a text.
 function noKeys(t) {

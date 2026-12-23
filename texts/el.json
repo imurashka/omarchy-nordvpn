@@ -84,6 +84,7 @@
   "setting.protection.help": "Φραγή απάτης, phishing και των πιο πολλών διαφ.",
   "setting.post-quantum": "Μετακβαντική κρυπτογράφηση",
   "setting.post-quantum.help": "Διαθέσιμη μόνο με το πρωτόκολλο NordLynx",
+  "setting.reconnect": "Συνδέσου ξανά για να εφαρμοστούν οι αλλαγές",
   "setting.notify": "Ειδοποιήσεις",
   "setting.notify.help": "Ειδοποιήσεις NordVPN σε σύνδεση/αποσύνδεση",
   "setting.tray": "Εικονίδιο στο tray",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN μέσω UDP",
   "protocol.tcp": "OpenVPN μέσω TCP, για δίκτυα που μπλοκάρουν το UDP",
   "protocol.whisper": "NordWhisper, για δίκτυα που μπλοκάρουν VPN",
+  "protocol.confirm": "Επανασύνδεση για αλλαγή πρωτοκόλλου; Για να εφαρμοστεί η αλλαγή, θα σε συνδέσουμε ξανά στο VPN",
+  "protocol.reconnect": "Επανασύνδεση",
+  "protocol.postQuantumOn": "Αυτή η ρύθμιση δεν είναι συμβατή με τη μετακβαντική κρυπτογράφηση. Για να τη χρησιμοποιήσεις, απενεργοποίησε πρώτα τη μετακβαντική κρυπτογράφηση",
 
   "defaults.title": "Προεπιλεγμένες ρυθμίσεις",
   "defaults.help": "Kill Switch και σύνδεση μένουν",

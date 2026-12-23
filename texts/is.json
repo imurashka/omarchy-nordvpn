@@ -84,6 +84,7 @@
   "setting.protection.help": "Loka á svik, vefveiðar og flestar auglýsingar",
   "setting.post-quantum": "Skammtaþolin dulkóðun",
   "setting.post-quantum.help": "Aðeins í boði með NordLynx-samskiptareglu",
+  "setting.reconnect": "Tengstu aftur til að breytingarnar taki gildi",
   "setting.notify": "Tilkynningar",
   "setting.notify.help": "Tilkynningar NordVPN við tengingu og aftengingu",
   "setting.tray": "Bakkatákn",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN yfir UDP",
   "protocol.tcp": "OpenVPN yfir TCP, fyrir net sem loka á UDP",
   "protocol.whisper": "NordWhisper, fyrir net sem loka á VPN",
+  "protocol.confirm": "Tengjast aftur til að skipta um samskiptareglu? Til að breytingin taki gildi tengjum við þig aftur við VPN",
+  "protocol.reconnect": "Tengja aftur",
+  "protocol.postQuantumOn": "Þessi stilling er ekki samhæf skammtaþolinni dulkóðun. Til að nota hana skaltu fyrst slökkva á skammtaþolinni dulkóðun",
 
   "defaults.title": "Sjálfgefnar stillingar",
   "defaults.help": "Kill Switch og innskráning haldast",

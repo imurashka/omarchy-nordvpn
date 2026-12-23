@@ -84,6 +84,7 @@
   "setting.protection.help": "Sperrt Betrug, Phishing und die meiste Werbung",
   "setting.post-quantum": "Post-Quanten-Verschlüsselung",
   "setting.post-quantum.help": "Nur mit dem Protokoll NordLynx verfügbar",
+  "setting.reconnect": "Neu verbinden, um Änderungen zu übernehmen",
   "setting.notify": "Benachrichtigungen",
   "setting.notify.help": "NordVPN-Hinweise beim Verbinden und Trennen",
   "setting.tray": "Tray-Symbol",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN über UDP",
   "protocol.tcp": "OpenVPN über TCP, für Netze, die UDP sperren",
   "protocol.whisper": "NordWhisper, für Netze, die VPNs sperren",
+  "protocol.confirm": "Neu verbinden, um das Protokoll zu wechseln? Um die Änderung zu übernehmen, verbinden wir dich neu mit dem VPN",
+  "protocol.reconnect": "Neu verbinden",
+  "protocol.postQuantumOn": "Diese Einstellung ist nicht mit der Post-Quanten-Verschlüsselung kompatibel. Um sie zu nutzen, schalte zuerst die Post-Quanten-Verschlüsselung aus",
 
   "defaults.title": "Standardeinstellungen",
   "defaults.help": "Kill Switch und Anmeldung bleiben",

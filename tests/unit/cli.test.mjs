@@ -180,15 +180,15 @@ test("a finished action: its error, what to read again", () => {
     "\n \n\u001b[31mThe specified server is not available at the moment or does not support your connection settings.\u001b[0m\nMore detail.\n")
   assert.deepEqual(failed, {
     error: "The specified server is not available at the moment or does not support your connection settings.",
-    landed: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
+    landed: false, changed: false, needsReconnect: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
   })
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
-  assert.deepEqual(set, { error: "", landed: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
+  assert.deepEqual(set, { error: "", landed: false, changed: true, needsReconnect: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const defaults = Cli.actionResult(["set", "defaults"], 0, "Settings were successfully restored to defaults.\n", "")
-  assert.deepEqual(defaults, { error: "", landed: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
+  assert.deepEqual(defaults, { error: "", landed: false, changed: true, needsReconnect: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
-  assert.equal(lan.error, "")
+  assert.deepEqual([lan.error, lan.changed], ["", false])
   // Refused, with exit code 0.
   const firewall = Cli.actionResult(["set", "killswitch", "on"], 0, "Firewall must be enabled to use 'Kill Switch'.\n", "")
   assert.deepEqual([firewall.error, firewall.rereadSettings], ["Firewall must be enabled to use 'Kill Switch'.", true])
@@ -202,8 +202,28 @@ test("action errors use the CLI's first line with a reason from stdout if stderr
     [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN (TCP). Switch to NordLynx to use this encryption.", true, false]
   ]) {
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
-      { error, landed: false, rereadSettings, rereadAccount, tokenStillValid: false })
+      { error, landed: false, changed: false, needsReconnect: false, rereadSettings, rereadAccount, tokenStillValid: false })
   }
+})
+
+test("a new protocol or post-quantum value: refused, changed, and whether the VPN needs a reconnect", () => {
+  const reconnect = "\nYou're connected to the VPN. Please reconnect to apply the setting."
+  const result = (line, code, out) => {
+    const r = Cli.actionResult(line.split(" "), code, out + "\n", "")
+    return [r.error, r.changed, r.needsReconnect]
+  }
+  for (const [value, name] of [["openvpn_udp", "OpenVPN (UDP)"], ["openvpn_tcp", "OpenVPN (TCP)"], ["nordwhisper", "NordWhisper"]]) {
+    const refused = `This setting is not compatible with post-quantum encryption. To use ${name}, turn off post-quantum encryption first.`
+    assert.deepEqual(result("set protocol " + value, 1, refused), ["protocol.postQuantumOn", false, false])
+    assert.deepEqual(result("set protocol " + value, 0, `VPN Protocol has been successfully set to '${name}'.` + reconnect), ["", true, true])
+    assert.deepEqual(result("set protocol " + value, 0, `VPN Protocol is already set to '${name}'.`), ["", false, false])
+  }
+  // Auto-connect refuses a protocol too, in NordVPN's own words.
+  const autoConnect = "NordWhisper is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again."
+  assert.deepEqual(result("set protocol nordwhisper", 1, autoConnect), [autoConnect, false, false])
+  assert.deepEqual(result("set post-quantum off", 0, "Post-quantum VPN has been successfully set to 'disabled'." + reconnect), ["", true, true])
+  assert.deepEqual(result("set post-quantum off", 0, "Post-quantum VPN has been successfully set to 'disabled'."), ["", true, false])
+  assert.deepEqual(result("set post-quantum on", 0, "Post-quantum VPN is already set to 'enabled'."), ["", false, false])
 })
 
 // The texts of docs/nordvpn-cli.md, and those of cli/messages.go in

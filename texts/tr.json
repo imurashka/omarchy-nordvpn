@@ -84,6 +84,7 @@
   "setting.protection.help": "Dolandırıcılık, oltalama ve çoğu reklamı önle",
   "setting.post-quantum": "Kuantum sonrası şifreleme",
   "setting.post-quantum.help": "Yalnızca NordLynx protokolüyle kullanılabilir",
+  "setting.reconnect": "Değişiklikleri uygulamak için yeniden bağlan",
   "setting.notify": "Bildirimler",
   "setting.notify.help": "Bağlanınca ve kesilince NordVPN uyarıları",
   "setting.tray": "Tepsi simgesi",
@@ -95,6 +96,9 @@
   "protocol.udp": "UDP üzerinden OpenVPN",
   "protocol.tcp": "TCP üzerinden OpenVPN, UDP'yi engelleyen ağlar için",
   "protocol.whisper": "NordWhisper, VPN'leri engelleyen ağlar için",
+  "protocol.confirm": "Protokolü değiştirmek için yeniden bağlanılsın mı? Bu değişikliği uygulamak için seni VPN'e yeniden bağlayacağız",
+  "protocol.reconnect": "Yeniden bağlan",
+  "protocol.postQuantumOn": "Bu ayar kuantum sonrası şifrelemeyle uyumlu değil. Kullanmak için önce kuantum sonrası şifrelemeyi kapat",
 
   "defaults.title": "Varsayılan ayarlar",
   "defaults.help": "Kill Switch ve oturum kalır",

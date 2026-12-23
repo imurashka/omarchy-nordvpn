@@ -84,6 +84,7 @@
   "setting.protection.help": "فراڈ اور فشنگ سائٹس اور زیادہ تر اشتہارات روکیں",
   "setting.post-quantum": "پوسٹ کوانٹم انکرپشن",
   "setting.post-quantum.help": "صرف NordLynx پروٹوکول کے ساتھ دستیاب",
+  "setting.reconnect": "تبدیلیاں لاگو کرنے کے لیے دوبارہ جڑیں",
   "setting.notify": "اطلاعات",
   "setting.notify.help": "جڑنے اور منقطع ہونے پر NordVPN کی اطلاعات",
   "setting.tray": "ٹرے آئیکن",
@@ -95,6 +96,9 @@
   "protocol.udp": "UDP پر OpenVPN",
   "protocol.tcp": "TCP پر OpenVPN، ان نیٹ ورکس کے لیے جو UDP روکتے ہیں",
   "protocol.whisper": "NordWhisper، ان نیٹ ورکس کے لیے جو VPN روکتے ہیں",
+  "protocol.confirm": "پروٹوکول بدلنے کے لیے دوبارہ جڑیں؟ یہ تبدیلی لاگو کرنے کے لیے ہم آپ کو VPN سے دوبارہ جوڑیں گے",
+  "protocol.reconnect": "ابھی دوبارہ جڑیں",
+  "protocol.postQuantumOn": "یہ سیٹنگ پوسٹ کوانٹم انکرپشن کے ساتھ مطابقت نہیں رکھتی۔ اسے استعمال کرنے کے لیے پہلے پوسٹ کوانٹم انکرپشن بند کریں",
 
   "defaults.title": "ڈیفالٹ سیٹنگز",
   "defaults.help": "Kill Switch اور سائن اِن برقرار",

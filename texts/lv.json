@@ -84,6 +84,7 @@
   "setting.protection.help": "Bloķē krāpšanu, pikšķerēšanu un vairumu reklāmu",
   "setting.post-quantum": "Postkvantu šifrēšana",
   "setting.post-quantum.help": "Pieejama tikai ar NordLynx protokolu",
+  "setting.reconnect": "Savienojies vēlreiz, lai lietotu izmaiņas",
   "setting.notify": "Paziņojumi",
   "setting.notify.help": "NordVPN ziņo, kad pieslēdzas vai atslēdzas",
   "setting.tray": "Ikona teknē",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN caur UDP",
   "protocol.tcp": "OpenVPN caur TCP, tīkliem, kas bloķē UDP",
   "protocol.whisper": "NordWhisper, tīkliem, kas bloķē VPN",
+  "protocol.confirm": "Savienot vēlreiz, lai mainītu protokolu? Lai lietotu šīs izmaiņas, mēs tevi vēlreiz savienosim ar VPN",
+  "protocol.reconnect": "Savienot atkal",
+  "protocol.postQuantumOn": "Šis iestatījums nav saderīgs ar postkvantu šifrēšanu. Lai to izmantotu, vispirms izslēdz postkvantu šifrēšanu",
 
   "defaults.title": "Noklusējuma iestatījumi",
   "defaults.help": "Kill Switch un pieteikšanās paliek",

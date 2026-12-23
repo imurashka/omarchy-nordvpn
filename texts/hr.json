@@ -84,6 +84,7 @@
   "setting.protection.help": "Blokiraj prevare, phishing i većinu oglasa",
   "setting.post-quantum": "Postkvantno šifriranje",
   "setting.post-quantum.help": "Dostupno samo s protokolom NordLynx",
+  "setting.reconnect": "Ponovno se poveži za primjenu promjena",
   "setting.notify": "Obavijesti",
   "setting.notify.help": "Obavijesti NordVPN-a pri spajanju i odspajanju",
   "setting.tray": "Ikona u traci",
@@ -95,6 +96,9 @@
   "protocol.udp": "OpenVPN preko UDP-a",
   "protocol.tcp": "OpenVPN preko TCP-a, za mreže koje blokiraju UDP",
   "protocol.whisper": "NordWhisper, za mreže koje blokiraju VPN",
+  "protocol.confirm": "Ponovno povezati radi promjene protokola? Da bismo primijenili promjenu, ponovno ćemo te povezati s VPN-om",
+  "protocol.reconnect": "Ponovno poveži",
+  "protocol.postQuantumOn": "Ova postavka nije kompatibilna s postkvantnim šifriranjem. Za njezino korištenje prvo isključi postkvantno šifriranje",
 
   "defaults.title": "Zadane postavke",
   "defaults.help": "Kill Switch i prijava ostaju",

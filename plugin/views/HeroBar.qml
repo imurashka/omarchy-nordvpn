@@ -6,7 +6,8 @@ import "../logic/Coffee.js" as Coffee
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
 // it, small and grey; under it a small flag and where you are, the state,
-// or the last action's error in the urgent color. There is no power switch: the buttons under the map (MainAction)
+// the last action's error in the urgent color, or that a new setting needs a
+// reconnect. There is no power switch: the buttons under the map (MainAction)
 // connect, pause and disconnect.
 RowLayout {
   id: hero
@@ -69,7 +70,7 @@ RowLayout {
     RowLayout {
       Layout.fillWidth: true
       Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight,
-        panel.heroError ? statusText.implicitHeight : 0)
+        statusText.wraps ? statusText.implicitHeight : 0)
       spacing: 0
       Text {
         // The way in, before the flag: "Fastest server ›" (Labels.heroLine).
@@ -102,6 +103,8 @@ RowLayout {
       }
       Text {
         id: statusText
+        // An error and a note are read whole; a place stays on one line.
+        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote
         Layout.fillWidth: true
         textFormat: Text.PlainText
         // Set, so a right-to-left language mirrors it to the right; unset, it
@@ -111,11 +114,10 @@ RowLayout {
         color: panel.heroError ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
-        // An error is read whole; a place stays on one line. NordVPN's reasons
-        // take three lines, or up to five beside the Update button.
-        wrapMode: panel.heroError ? Text.WordWrap : Text.NoWrap
+        // NordVPN's reasons take three lines, or up to five beside the Update button.
+        wrapMode: wraps ? Text.WordWrap : Text.NoWrap
         maximumLineCount: 6
-        elide: panel.vpn.connected || panel.vpn.connecting || panel.heroError ? Text.ElideRight : Text.ElideNone
+        elide: panel.vpn.connected || panel.vpn.connecting || wraps ? Text.ElideRight : Text.ElideNone
       }
     }
   }

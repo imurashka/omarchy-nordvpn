@@ -84,6 +84,7 @@
   "setting.protection.help": "धोखाधड़ी और फ़िशिंग साइटें और ज़्यादातर विज्ञापन रोकें",
   "setting.post-quantum": "पोस्ट-क्वांटम एन्क्रिप्शन",
   "setting.post-quantum.help": "केवल NordLynx प्रोटोकॉल के साथ उपलब्ध",
+  "setting.reconnect": "बदलाव लागू करने के लिए रीकनेक्ट करें",
   "setting.notify": "सूचनाएँ",
   "setting.notify.help": "जुड़ने और कटने पर NordVPN की सूचनाएँ",
   "setting.tray": "ट्रे आइकन",
@@ -95,6 +96,9 @@
   "protocol.udp": "UDP पर OpenVPN",
   "protocol.tcp": "TCP पर OpenVPN, उन नेटवर्क के लिए जो UDP रोकते हैं",
   "protocol.whisper": "NordWhisper, उन नेटवर्क के लिए जो VPN रोकते हैं",
+  "protocol.confirm": "प्रोटोकॉल बदलने के लिए रीकनेक्ट करें? यह बदलाव लागू करने के लिए हम आपको VPN से रीकनेक्ट करेंगे",
+  "protocol.reconnect": "अभी रीकनेक्ट करें",
+  "protocol.postQuantumOn": "यह सेटिंग पोस्ट-क्वांटम एन्क्रिप्शन के साथ काम नहीं करती। इसका इस्तेमाल करने के लिए पहले पोस्ट-क्वांटम एन्क्रिप्शन बंद करें",
 
   "defaults.title": "डिफ़ॉल्ट सेटिंग्स",
   "defaults.help": "Kill Switch और साइन-इन रहेंगे",
