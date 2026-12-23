@@ -149,7 +149,7 @@ var cases = [
     t.eq(C.hero(t), "Signed out", "line")
     t.eq(protocolText(t) ? protocolText(t).text : "", "", "protocol")
   } },
-  { id: "ST-16", state: "off", title: "The protocol beside the title follows the setting", run: function(t) {
+  { id: "ST-16", state: "off", title: "The protocol beside the title follows the setting while the VPN is off", run: function(t) {
     var seen = []
     ;["openvpn_udp", "openvpn_tcp", "nordwhisper"].forEach(function(p) {
       t.setVar("PROTOCOL=" + p)
@@ -555,5 +555,13 @@ var cases = [
     t.setVar("FROZEN=")
     t.check(t.until(function() { return t.panel.ready }, 2500), "not back")
     t.eq(t.panel.confirmingSignOut, false, "the question is back")
+  } },
+  { id: "ST-88", state: "connected", vars: ["PQ=disabled"], title: "Another protocol set in a terminal while connected: the head keeps the one the VPN runs on until the reconnect", run: function(t) {
+    var head = function() { return protocolText(t) ? protocolText(t).text : "" }
+    t.fake("set protocol openvpn_tcp")
+    t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "openvpn_tcp" }, 2500), "the setting was not read")
+    t.eq(head(), "NORDLYNX", "protocol before the reconnect")
+    t.fake("connect Poland")
+    t.check(t.until(function() { return head() === "TCP" }, 2500), "protocol after the reconnect: " + head())
   } },
 ]
