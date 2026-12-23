@@ -73,7 +73,9 @@ Item {
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onEntered: panel.pointAt("tabs")
-          onClicked: if (!panel.listSwapped) panel.setView(tab.modelData.value)
+          property bool secondClick: false
+          onPressed: secondClick = panel.secondClick()
+          onClicked: if (!secondClick) panel.setView(tab.modelData.value)
         }
       }
     }

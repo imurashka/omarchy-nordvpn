@@ -343,6 +343,28 @@ test("fit: the cursor stays close to a place removed from Favorites", () => {
   assert.equal(after(5, favorites, []), 3)
 })
 
+test("fit: the cursor stays on its place when the list changes under it, and goes with the place", () => {
+  const groups = names => names.map(g => Rows.groupRow(g, []))
+  const five = groups(["Dedicated_IP", "Double_VPN", "P2P"]), one = groups(["P2P"])
+  const before = { rows: Rows.autoConnectRows(catalog, five, ""), groups: five }
+  const now = page({ rows: Rows.autoConnectRows(catalog, one, ""), groups: one })
+  const on = (rows, title) => rows.findIndex(r => r.title === title)
+  const fitted = (over, b = before, p = now) => Cursor.fit({ ...start, active: true, ...over }, p, false, b)
+  const germany = fitted({ locIndex: on(before.rows, "Germany") })
+  assert.deepEqual(Cursor.activate(germany, now).row.title, "Germany")
+  const gone = { locIndex: on(before.rows, "Double VPN") }
+  assert.equal(Cursor.activate(fitted(gone), now), null)
+  // The Specialty tab counts its rows by itself.
+  const tab = { ...now, list: false }
+  assert.equal(Cursor.activate(fitted({ view: "specialty", groupIndex: 2 }, before, tab), tab).row.title, "P2P")
+  assert.equal(Cursor.activate(fitted({ view: "specialty", groupIndex: 1 }, before, tab), tab), null)
+  // The cursor is on a button: it stays there, whatever the lists do.
+  assert.equal(fitted({ ...gone, area: "main" }).active, true)
+  // Another list, and a place that the user has just taken out: the number stays.
+  assert.equal(fitted(gone, null).active, true)
+  assert.equal(fitted(gone, { ...before, taken: "g:Double_VPN" }).active, true)
+})
+
 test("fit: Enter presses Resume now when Pause gives way to the paused buttons", () => {
   const c = { ...start, active: true, area: "main", mainIndex: 1 }
   const paused = page({ main: ["resume", "disconnect"] })

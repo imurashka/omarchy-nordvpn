@@ -57,6 +57,9 @@ CursorSurface {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onEntered: panel.pointAt("back")
-    onClicked: panel.picking = false
+    onClicked: {
+      panel.picking = false
+      panel.clickSwapped()
+    }
   }
 }

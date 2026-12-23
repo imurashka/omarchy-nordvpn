@@ -89,6 +89,25 @@ test("first, last and next selectable rows skip headers at both ends", () => {
   assert.equal(Rows.lastSelectable([]), -1)
 })
 
+test("a row is found again in a newer list by its place, not by its number", () => {
+  const at = (rows, title, nested) => rows.findIndex(r => r.title === title && !!r.nested === !!nested)
+  const five = Rows.autoConnectRows(catalog, ["Dedicated_IP", "Double_VPN", "P2P"].map(g => Rows.groupRow(g, [])), "")
+  const one = Rows.autoConnectRows(catalog, [Rows.groupRow("P2P", [])], "")
+  assert.equal(Rows.follow(one, five, at(five, "Germany")), at(one, "Germany"))
+  assert.notEqual(at(one, "Germany"), at(five, "Germany"))
+  assert.equal(Rows.follow(one, five, at(five, "Double VPN")), -1)
+  // On Favorites a city can be a favorite and stand under its country too.
+  const both = Rows.favoritesTab(catalog, ["t:DE:Berlin", "c:DE"], [], "DE")
+  const more = Rows.favoritesTab(catalog, ["c:US", "t:DE:Berlin", "c:DE"], [], "DE")
+  for (const nested of [false, true]) assert.equal(Rows.follow(more, both, at(both, "Berlin", nested)), at(more, "Berlin", nested))
+  // The names of the first start get their codes from the API's catalog.
+  const names = Rows.locationRows(Catalog.catalogFromNames(["Andorra", "Germany"]), "", [], "")
+  const full = Rows.locationRows(catalog, "", [], "")
+  assert.equal(Rows.follow(full, names, at(names, "Germany")), at(full, "Germany"))
+  // No place at that number: the number stays.
+  assert.deepEqual([Rows.follow(one, five, 1), Rows.follow(one, [], 0), Rows.follow(one, five, 9999)], [1, 0, 9999])
+})
+
 test("favorites toggle and recents stay short", () => {
   assert.deepEqual(Rows.toggleKey(["c:DE"], "c:US"), ["c:DE", "c:US"])
   assert.deepEqual(Rows.toggleKey(["c:DE", "c:US"], "c:DE"), ["c:US"])

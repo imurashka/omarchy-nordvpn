@@ -103,6 +103,24 @@ var cases = [
     C.cursorTo(t, "P2P"); t.key(Qt.Key_Delete)
     t.eq(t.settings.favorites, [], "favorites")
   } },
+  { id: "SPC-12", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal: the cursor stays on its group, and goes when the group is gone, so Enter connects to no other one", run: function(t) {
+    open(t)
+    function onGroup(title) {
+      t.panel.pointAt("content", { groupIndex: C.groupTitles(t).indexOf(title) })
+      t.eq(shown(t), title, "cursor")
+    }
+    function shown(t) { return t.panel.cursorActive ? C.groupTitles(t)[t.panel.groupIndex] : "none" }
+    onGroup("Standard VPN Servers")
+    C.whisperGroups(t)
+    t.eq(shown(t), "Standard VPN Servers", "the group that stays")
+    t.fake("set protocol nordlynx"); t.vpn.refresh()
+    t.check(t.until(function() { return t.panel.groupRows.length === 5 }, 4000), "the groups are not back"); t.wait(100)
+    onGroup("Double VPN")
+    C.whisperGroups(t)
+    t.eq(shown(t), "none", "the group that is gone")
+    t.clearCalls(); t.key(Qt.Key_Return); t.wait(300)
+    t.eq(C.changes(t), [], "commands")
+  } },
   { id: "SPC-21", state: "double", title: "Double VPN row current", run: function(t) {
     open(t)
     var c = C.groupItem(t, "Double VPN")

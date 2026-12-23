@@ -242,9 +242,21 @@ function followPaste(cursor, page, hasText) {
 }
 
 // Fit the cursor to the new page. A new set of VPN buttons starts at the
-// first button.
-function fit(cursor, page, resetMain) {
+// first button. `before` is { rows, groups }, what the lists held until now, or
+// null for another list (a new query, another tab). The cursor stays on its
+// place when the lists change under it (other server groups after a new
+// protocol, a new catalog, a new recent place), and goes away with the place:
+// Enter must act on no other one. A place that the user has just taken out
+// (`before.taken`, its key) leaves the cursor where it was, on the next one.
+function fit(cursor, page, resetMain, before) {
   var c = copy(cursor)
+  if (before) {
+    var row = Rows.follow(page.rows, before.rows, c.locIndex)
+    var group = Rows.follow(page.groups, before.groups, c.groupIndex)
+    if (c.area === "content" && (page.list ? row < 0 && before.rows[c.locIndex].key !== before.taken : c.view === "specialty" && group < 0)) c.active = false
+    if (row >= 0) c.locIndex = row
+    c.groupIndex = clampIndex(group >= 0 ? group : c.groupIndex, page.groups.length)
+  }
   if (page.areas.indexOf(c.area) < 0) c.area = page.areas.length > 0 ? page.areas[page.areas.length - 1] : "content"
   if (!Rows.isSelectable(page.rows[c.locIndex])) {
     if (c.view === "favorites" && page.areas.indexOf("tabs") !== -1) {
