@@ -184,7 +184,7 @@ Item {
   }
 
   function pause(duration) {
-    run("pause", Cli.pauseArgs(duration))
+    run("pause", Cli.pauseArgs("5m"))
   }
 
   function setOption(name, enabled) {
