@@ -107,6 +107,11 @@ function saving(queue, name) {
   return pending(queue, name) || (name !== "logout" && pending(queue, "defaults"))
 }
 
+// Does this command change what the VPN does, so that a pause ends with it?
+function movesVpn(args) {
+  return touches({ name: args[0] === "set" ? args[1] : args[0], args: args }).indexOf("vpn") !== -1
+}
+
 // --- behind step() -------------------------------------------------------
 
 function copy(c) {

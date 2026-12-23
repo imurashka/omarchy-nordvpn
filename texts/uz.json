@@ -38,6 +38,7 @@
   "pause.15m": "15daq",
   "pause.30m": "30daq",
   "pause.1h": "1s",
+  "pause.failed": "Sizni VPN ga ulab boʻlmadi. Internet aloqangizni tekshiring va qayta urinib koʻring",
 
   "header.countries": { "one": "%1 ta mamlakat", "other": "%1 ta mamlakat" },
   "header.recent": "Soʻnggilar",

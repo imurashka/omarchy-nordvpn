@@ -38,6 +38,7 @@
   "pause.15m": "15m",
   "pause.30m": "30m",
   "pause.1h": "1j",
+  "pause.failed": "Kami tidak dapat menyambungkan anda ke VPN. Semak sambungan internet anda dan cuba lagi",
 
   "header.countries": { "other": "%1 negara" },
   "header.recent": "Terkini",

@@ -38,6 +38,7 @@
   "pause.15m": "15min",
   "pause.30m": "30min",
   "pause.1h": "1tim",
+  "pause.failed": "Vi kunde inte ansluta dig till VPN:en. Kontrollera din internetanslutning och försök igen",
 
   "header.countries": { "one": "%1 land", "other": "%1 länder" },
   "header.recent": "Senaste",

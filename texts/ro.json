@@ -38,6 +38,7 @@
   "pause.15m": "15min",
   "pause.30m": "30min",
   "pause.1h": "1h",
+  "pause.failed": "Nu te-am putut conecta la VPN. Verifică conexiunea la internet și încearcă din nou",
 
   "header.countries": { "one": "%1 țară", "few": "%1 țări", "other": "%1 de țări" },
   "header.recent": "Recente",

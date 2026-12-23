@@ -329,3 +329,8 @@ test("the end of a command that is not in the queue changes nothing", () => {
   assert.equal(s.done, null)
   assert.equal(Queue.pending(s.queue, "connect"), true)
 })
+
+test("which commands change what the VPN does", () => {
+  for (const args of [["connect"], ["connect", "de"], ["disconnect"], ["logout"], ["set", "defaults"], ["pause", "5m"]]) assert.equal(Queue.movesVpn(args), true, args.join(" "))
+  for (const args of [["set", "protocol", "nordlynx"], ["set", "autoconnect", "on", "de"], ["set", "killswitch", "on"], ["set", "notify", "off"]]) assert.equal(Queue.movesVpn(args), false, args.join(" "))
+})

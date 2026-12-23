@@ -179,6 +179,16 @@ test("polls every second while open, faster while busy, else as set", () => {
   assert.equal(Cli.pollInterval(false, false, 99999), 600000)
 })
 
+test("a closed panel looks just before a pause ends, and then every 1.5 s", () => {
+  assert.equal(Cli.pollInterval(false, false, 600, 300), 298000)
+  assert.equal(Cli.pollInterval(false, false, 10, 300), 10000)
+  assert.equal(Cli.pollInterval(false, false, 10, 12), 10000)
+  assert.equal(Cli.pollInterval(false, false, 10, 11), 9000)
+  assert.deepEqual([3, 2, 1, 0].map(left => Cli.pollInterval(false, false, 600, left)), [1500, 1500, 1500, 1500])
+  assert.equal(Cli.pollInterval(false, false, 600, -1), 600000)
+  assert.equal(Cli.pollInterval(true, false, 600, 2), 1000)
+})
+
 test("only known values reach `nordvpn set` and `pause`", () => {
   assert.deepEqual(Cli.optionArgs("killswitch", true), ["set", "killswitch", "on"])
   assert.deepEqual(Cli.optionArgs("tray", false), ["set", "tray", "off"])

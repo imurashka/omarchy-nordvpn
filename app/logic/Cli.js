@@ -198,12 +198,15 @@ function reason(text) {
 // The status poll's interval in milliseconds: every second while the panel
 // is open, so uptime and transfer move; every 1.5 s while a connect or
 // disconnect runs; otherwise the widget's `refreshIntervalSec` setting,
-// 3 to 600 seconds, 10 when it is unset or not a number.
-function pollInterval(panelOpen, busy, setting) {
+// 3 to 600 seconds, 10 when it is unset or not a number. In a pause
+// (`pauseLeft`, its seconds, else -1) not later than 2 s before its end, and
+// then every 1.5 s: only the moment of the end tells how it ended (Pause.js).
+function pollInterval(panelOpen, busy, setting, pauseLeft) {
   if (panelOpen) return 1000
   if (busy) return 1500
   var n = parseInt(String(setting === undefined || setting === null ? 10 : setting), 10)
-  return (isFinite(n) ? Math.max(3, Math.min(600, n)) : 10) * 1000
+  var ms = (isFinite(n) ? Math.max(3, Math.min(600, n)) : 10) * 1000
+  return pauseLeft >= 0 ? Math.min(ms, Math.max(1500, (pauseLeft - 2) * 1000)) : ms
 }
 
 // The switches of `nordvpn set`, by the name the CLI takes, and the field of

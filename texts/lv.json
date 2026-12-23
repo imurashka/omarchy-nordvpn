@@ -38,6 +38,7 @@
   "pause.15m": "15min",
   "pause.30m": "30min",
   "pause.1h": "1h",
+  "pause.failed": "Neizdevās tevi savienot ar VPN. Pārbaudi interneta savienojumu un mēģini vēlreiz",
 
   "header.countries": { "zero": "%1 valstu", "one": "%1 valsts", "other": "%1 valstis" },
   "header.recent": "Nesenie",

@@ -34,6 +34,9 @@ function seen(t, read, done, ms) {
   return out
 }
 
+// The head after a pause that ended without the VPN: NordVPN's sentence.
+var NOT_BACK = "We couldn't connect you to the VPN. Please check your internet connection and try again"
+
 // Waits for an error in the head and checks its words, and that none is cut.
 function error(t, text, ms) {
   t.until(function() { return t.vpn.lastError !== "" }, ms || 4000)

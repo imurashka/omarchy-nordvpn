@@ -38,6 +38,7 @@
   "pause.15m": "15分钟",
   "pause.30m": "30分钟",
   "pause.1h": "1小时",
+  "pause.failed": "无法将你连接到 VPN。请检查网络连接，然后重试",
 
   "header.countries": { "other": "%1 个国家/地区" },
   "header.recent": "最近",

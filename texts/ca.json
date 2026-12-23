@@ -38,6 +38,7 @@
   "pause.15m": "15m",
   "pause.30m": "30m",
   "pause.1h": "1h",
+  "pause.failed": "No t'hem pogut connectar a la VPN. Comprova la connexió a internet i torna-ho a provar",
 
   "header.countries": { "one": "%1 país", "many": "%1 països", "other": "%1 països" },
   "header.recent": "Recents",
