@@ -2,6 +2,19 @@
 
 This guide covers where the panel gets its data, how it handles that data, and where to find the code. See the [panel guide](features.md) for what users can see and do.
 
+## NordVPN decides
+
+NordVPN holds the state; the panel is a view of it (the maintainer, 2026-12-23). The panel does not invent, redesign or improve how NordVPN works. For every change, first ask how NordVPN itself does it:
+
+1. **What the client or its daemon does by itself, the panel leaves to it.** The panel keeps no second copy of the state and makes no promise the client does not make.
+2. **What they do not do, the panel does as NordVPN's own Linux app does.** The source is [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux) at the tag of the installed version: `gui/` is the app, `cli/` the command, `daemon/` the service. Then see it on the real client.
+3. **Where NordVPN is silent**, follow a published guideline, and name it with a link in the ticket or the PR.
+4. **Never a guess and never our own idea.** "It seemed better this way" is not a reason.
+
+The rule covers what is already built and released. When the panel differs from NordVPN, the panel changes, and so do the doc and the test case that say otherwise. For the shell's side (the bar, the plugin, its update) Omarchy stands in NordVPN's place: do as its shell, its docs and its built-in plugins do.
+
+The rule does not touch the panel's look and layout, or what only shows and finds things and changes nothing in how NordVPN works: the map, the search, the favorites and the recent places.
+
 ## Where the data comes from
 
 | Data | Source | When |
