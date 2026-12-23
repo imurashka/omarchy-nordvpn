@@ -148,6 +148,9 @@
   "update.notes": "تازه‌های %1",
   "update.toastTitle": "افزونهٔ NordVPN نسخهٔ %1 منتشر شد",
   "update.toastBody": "نسخهٔ شما %1 است. به‌روزرسانی پیش از نصب، تغییراتش را نشان می‌دهد",
+  "update.restart": "راه‌اندازی مجدد پوسته",
+  "update.installed": "%1 نصب شد",
+  "update.installedTip": "افزونهٔ NordVPN نسخهٔ %1 نصب شد. برای استفاده از آن، پوسته را دوباره راه‌اندازی کنید",
   "keys.favorites": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره · ⁦Delete⁩ حذف",
 
   "keys.locations": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره",

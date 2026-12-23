@@ -148,6 +148,9 @@
   "update.notes": "%1 の新機能",
   "update.toastTitle": "NordVPN プラグイン %1 が公開されました",
   "update.toastBody": "現在は %1 です。更新はインストール前に変更内容を表示します",
+  "update.restart": "シェルを再起動",
+  "update.installed": "%1 をインストール済み",
+  "update.installedTip": "NordVPN プラグイン %1 をインストールしました。使用するにはシェルを再起動してください",
   "keys.favorites": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り · Delete 削除",
 
   "keys.locations": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",

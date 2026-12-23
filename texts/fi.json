@@ -148,6 +148,9 @@
   "update.notes": "Uutta versiossa %1",
   "update.toastTitle": "NordVPN-laajennus %1 on julkaistu",
   "update.toastBody": "Sinulla on %1. Päivitys näyttää muutoksensa ennen asennusta",
+  "update.restart": "Käynnistä shell uudelleen",
+  "update.installed": "%1 on asennettu",
+  "update.installedTip": "NordVPN-laajennus %1 on asennettu. Ota se käyttöön käynnistämällä shell uudelleen",
   "keys.favorites": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti · Delete poista",
 
   "keys.locations": "↑↓ siirry · Enter yhdistä · Ctrl+S tähti",

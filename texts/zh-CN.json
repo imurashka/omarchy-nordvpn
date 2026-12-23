@@ -148,6 +148,9 @@
   "update.notes": "%1 更新内容",
   "update.toastTitle": "NordVPN 插件 %1 已发布",
   "update.toastBody": "你当前是 %1。更新会在安装前显示其变更",
+  "update.restart": "重启 shell",
+  "update.installed": "已安装 %1",
+  "update.installedTip": "NordVPN 插件 %1 已安装。重启 shell 后生效",
   "keys.favorites": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏 · Delete 移除",
 
   "keys.locations": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏",

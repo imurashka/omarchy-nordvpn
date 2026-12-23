@@ -1,7 +1,20 @@
 .pragma library
 
-// The plugin's own updates: GitHub's latest release against the version in
-// manifest.json.
+// The plugin's own updates: GitHub's latest release against the files on the
+// disk (manifest.json), and those files against the code that runs.
+
+// The version of this code. Omarchy's shell keeps every QML and JS file it
+// has loaded until it restarts, so after an update this code still runs, and
+// manifest.json is of the new version. tools/check.mjs keeps the two equal.
+var VERSION = "1.1.1"
+
+// The version of the files on the disk, "" when manifest.json cannot be read.
+function manifestVersion(text) {
+  try {
+    var version = JSON.parse(text).version
+    return typeof version === "string" ? version : ""
+  } catch (e) { return "" }
+}
 
 // The answer of api.github.com/repos/<repo>/releases/latest:
 // { version: "1.0.1", url: "https://github.com/.../releases/tag/v1.0.1" },

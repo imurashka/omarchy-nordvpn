@@ -148,6 +148,9 @@
   "update.notes": "Có gì mới trong %1",
   "update.toastTitle": "Đã có plugin NordVPN %1",
   "update.toastBody": "Bạn đang dùng %1. Bản cập nhật hiển thị các thay đổi trước khi cài đặt",
+  "update.restart": "Khởi động lại shell",
+  "update.installed": "Đã cài đặt %1",
+  "update.installedTip": "Đã cài đặt plugin NordVPN %1. Khởi động lại shell để dùng",
   "keys.favorites": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao · Delete xóa",
 
   "keys.locations": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",

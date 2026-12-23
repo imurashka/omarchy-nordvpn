@@ -148,6 +148,9 @@
   "update.notes": "Neu in %1",
   "update.toastTitle": "NordVPN-Plugin %1 ist da",
   "update.toastBody": "Du hast %1. Das Update zeigt seine Änderungen, bevor es sie installiert",
+  "update.restart": "Shell neu starten",
+  "update.installed": "%1 ist installiert",
+  "update.installedTip": "NordVPN-Plugin %1 ist installiert. Starte die Shell neu, um es zu nutzen",
   "keys.favorites": "↑↓ wählen · Enter verbinden · Ctrl+S Stern · Delete entfernen",
 
   "keys.locations": "↑↓ wählen · Enter verbinden · Ctrl+S Stern",

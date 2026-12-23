@@ -148,6 +148,9 @@
   "update.notes": "Bago sa %1",
   "update.toastTitle": "Labas na ang NordVPN plugin %1",
   "update.toastBody": "Nasa %1 ka. Ipinapakita ng update ang mga pagbabago nito bago i-install",
+  "update.restart": "I-restart ang shell",
+  "update.installed": "Naka-install na ang %1",
+  "update.installedTip": "Naka-install na ang NordVPN plugin %1. I-restart ang shell para magamit ito",
   "keys.favorites": "↑↓ lumipat · Enter kumonekta · Ctrl+S star · Delete alisin",
 
   "keys.locations": "↑↓ lumipat · Enter kumonekta · Ctrl+S star",

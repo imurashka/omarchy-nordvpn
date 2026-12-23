@@ -4,7 +4,7 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `plugin/logic/*.js` modules, the badge parser, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
+| [unit/](unit/) | The `app/logic/*.js` modules, the badge parser, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
 | [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh ACT-05` or `ACT-` for the cases of your area, `--language en` before the IDs for one language, `--part 1/12` for every twelfth case, and `tests/integration/run.sh --bar` for the list done by hand. CI runs the English cases on every PR that changes more than docs, and all of them on every push to `main` and `develop` (only `main` writes the badges) |
 
 ## A regression case
@@ -22,7 +22,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
 | SIGN | [signin.js](integration/signin.js) | Signed out: NordVPN's analytics consent step, the sign-in and the sign-out |
-| UPD | [update.js](integration/update.js) | A newer release of the plugin: the Update button, the What's new link, the dot, the notification; the cup and Support when there is none |
+| UPD | [update.js](integration/update.js) | A newer release of the plugin: the Update button, the What's new link, the dot, the notification; Restart shell while the old code still runs; the cup and Support when there is none |
 | MON | [monitors.js](integration/monitors.js) | Two monitors: one service for both panels, an unplugged monitor, a plugin that is reloaded, a bar that gives no service |
 | L10N | [language.js](integration/language.js) | Languages, plural forms, digits, right-to-left, layout and text fit |
 
@@ -31,7 +31,7 @@ An entry in a case file is one of:
 - **A script**: `id`, `title` (what it checks), the fake's `state` and the options `start()` in [integration/shell.qml](integration/shell.qml) takes (settings, fake variables, catalog, language, closed, monitors), and `run(t)`, the steps and checks. `t` presses keys (`t.key`, `t.type`), clicks (`t.click(t.button("Pause"))`), reads the panel (`t.panel`, `t.vpn`, `t.texts()`), the `nordvpn` calls the fake logged (`t.calls()`) and the saved widget settings (`t.settings`), and checks (`t.check`, `t.eq`). [integration/common.js](integration/common.js) has the steps cases share.
 - **In the real bar**: `id`, `p` (priority: 1 the panel is broken without it, run before every release; 2 a feature works wrong; 3 a detail of wording or look), `bar` (the state to start from, then the steps), `expected` (every part of it is checked) and `why` (why the cloud cannot run it). Only what needs the real machine: the layer-shell window and its keyboard focus, the other windows of the real bar, the real tunnel, a reboot. A case that changes the connection is run by the maintainer or with them at the machine. One ID can have a script and a bar entry: the script checks the panel's side, the bar entry the real bar's.
 
-A case that only checks what a `plugin/logic/*.js` module returns is a test in [unit/cases.test.mjs](unit/cases.test.mjs), not a script: node runs it faster, and on every PR. A case that a script cannot check is a bar entry or is not kept; there is no case that is skipped.
+A case that only checks what an `app/logic/*.js` module returns is a test in [unit/cases.test.mjs](unit/cases.test.mjs), not a script: node runs it faster, and on every PR. A case that a script cannot check is a bar entry or is not kept; there is no case that is skipped.
 
 The cases left for the real bar (`tests/integration/run.sh --bar` prints them with their steps):
 
@@ -56,7 +56,7 @@ The `SIGN-13-<code>` case checks that the consent step's link and buttons keep o
 
 The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause fits over the buttons, in every language.
 
-The `L10N-19-<code>` case checks in every language that the longest reason for a failed connect, the refused protocol and the note to reconnect are whole beside the Update button, and that the question about a new protocol fits its buttons.
+The `L10N-19-<code>` case checks in every language that the longest reason for a failed connect, the refused protocol and the note to reconnect are whole beside the Update button, the reason beside Restart shell too, and that the question about a new protocol fits its buttons.
 
 The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 
@@ -91,13 +91,13 @@ The card shows test counts, code coverage, NordVPN feature support as a percenta
 | version | the `version` of `manifest.json` |
 | unit | the tests of `node --test tests/`: how many, green when all pass, else how many fail |
 | integration | the cases of `run.sh`: how many, green when all pass, else how many fail |
-| coverage | the line coverage of `plugin/logic/*.js` by the unit tests (`--experimental-test-coverage`, the `all files` row of the TAP report). `tests/unit/load.mjs` runs each module in node under its own file URL, so the lines are counted in the real file. QML is not measured (the integration cases run it, with no coverage tool), and `WorldMask.js`, a generated table with no logic, is not loaded by any test, so it is not in the number |
+| coverage | the line coverage of `app/logic/*.js` by the unit tests (`--experimental-test-coverage`, the `all files` row of the TAP report). `tests/unit/load.mjs` runs each module in node under its own file URL, so the lines are counted in the real file. QML is not measured (the integration cases run it, with no coverage tool), and `WorldMask.js`, a generated table with no logic, is not loaded by any test, so it is not in the number |
 
 ### The weekly run
 
 It finds what changed outside this repository before a user does.
 
-- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `plugin/logic/Cli.js` (with `Answer.js` for a daemon that hangs). It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, signed out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints signed out (the text and the exit code), a service that is stopped or hangs, a user without access, and each switch, protocol and pause length the panel asks for, read back by the panel's own parser. The texts that only a signed-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
+- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `app/logic/Cli.js` (with `Answer.js` for a daemon that hangs). It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, signed out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints signed out (the text and the exit code), a service that is stopped or hangs, a user without access, and each switch, protocol and pause length the panel asks for, read back by the panel's own parser. The texts that only a signed-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
 - **`panel`**: `integration.yml` again, so a new Omarchy that breaks the panel shows too.
 
 What it cannot see: a sign-in that works, a connect, and what a command does while the VPN is up. A one-word name of a `status` line that some library in the client also has could change unseen. When NordVPN's API refuses a call, the three failed sign-ins are left out with a warning.
@@ -122,7 +122,7 @@ CI records every run on `main` in its log. Before a run of the bar cases, restar
 
 Decided in the review of the tests (issue 11); a mutation check (break one line of a module or of the panel, see which case fails) found the weak cases, which were strengthened, merged or dropped.
 
-- **Unit tests** cover every `plugin/logic/*.js` module: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
+- **Unit tests** cover every `app/logic/*.js` module: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
 - **Markup-shaped input** (`<b>x</b>`, `<img src=x>`) is a case in every place where a server, place, error or account text reaches a `Text` item: the place, group, IP, error, email and plan (DATA-60, DATA-65, DATA-66), and the bar tooltip (DATA-64); the other strings are checked as plain strings in the unit tests.
 - **Right-to-left alignment** of the `Text` items that set `horizontalAlignment: Text.AlignLeft` is L10N-16 (Arabic).
 - **Not tested, on purpose**: a stale translation (an English string changes and the 49 other files do not). Nothing can tell a stale text from a good one, and the placeholders, keys and plural forms are checked. The English change is reviewed in its PR. The words the Marketplace security baseline flags are not checked either, because a check that names them would be scanned itself.

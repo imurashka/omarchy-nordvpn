@@ -148,6 +148,9 @@
   "update.notes": "Какво ново в %1",
   "update.toastTitle": "Излезе плъгинът NordVPN %1",
   "update.toastBody": "Имаш %1. Обновлението показва промените си, преди да ги инсталира",
+  "update.restart": "Рестартирай обвивката",
+  "update.installed": "%1 е инсталирана",
+  "update.installedTip": "Плъгинът NordVPN %1 е инсталиран. Рестартирай обвивката, за да го използваш",
   "keys.favorites": "↑↓ избор · Enter свържи · Ctrl+S звезда · Delete премахни",
 
   "keys.locations": "↑↓ избор · Enter свържи · Ctrl+S звезда",

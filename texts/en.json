@@ -151,6 +151,9 @@
   "update.notes": "What's new in %1",
   "update.toastTitle": "NordVPN plugin %1 is out",
   "update.toastBody": "You have %1. The update shows its changes before it installs them",
+  "update.restart": "Restart shell",
+  "update.installed": "%1 is installed",
+  "update.installedTip": "NordVPN plugin %1 is installed. Restart the shell to run it",
 
   "keys.favorites": "↑↓ move · Enter connect · Ctrl+S star · Delete remove",
   "keys.locations": "↑↓ move · Enter connect · Ctrl+S star",

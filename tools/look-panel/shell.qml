@@ -78,7 +78,7 @@ ShellRoot {
       } else if (root.step === 8) {
         var card = root.findCard(root.widget)
         if (!card) {
-          console.log("LOOK_ERROR no panel card: is plugin/Panel.qml still built on KeyboardPanel?")
+          console.log("LOOK_ERROR no panel card: is app/Panel.qml still built on KeyboardPanel?")
           Qt.quit()
           return
         }

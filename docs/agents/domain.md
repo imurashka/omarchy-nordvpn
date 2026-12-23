@@ -19,7 +19,7 @@ If a file is not there, go on without it. The `/domain-modeling` skill creates `
 │   ├── adr/
 │   │   └── 0001-<decision>.md
 │   └── agents/
-└── plugin/
+└── app/
     ├── Panel.qml
     ├── views/
     └── logic/Cli.js, Catalog.js, ...

@@ -148,6 +148,9 @@
   "update.notes": "Nyt i %1",
   "update.toastTitle": "NordVPN-plugin %1 er ude",
   "update.toastBody": "Du har %1. Opdateringen viser sine ændringer, før den installerer dem",
+  "update.restart": "Genstart shellen",
+  "update.installed": "%1 er installeret",
+  "update.installedTip": "NordVPN-plugin %1 er installeret. Genstart shellen for at bruge det",
   "keys.favorites": "↑↓ flyt · Enter forbind · Ctrl+S stjerne · Delete fjern",
 
   "keys.locations": "↑↓ flyt · Enter forbind · Ctrl+S stjerne",

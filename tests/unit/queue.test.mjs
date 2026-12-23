@@ -1,4 +1,4 @@
-// plugin/logic/Queue.js: which `nordvpn` command starts, waits, is taken back or stopped.
+// app/logic/Queue.js: which `nordvpn` command starts, waits, is taken back or stopped.
 // Run: node --test tests/
 import { test } from "node:test"
 import assert from "node:assert/strict"

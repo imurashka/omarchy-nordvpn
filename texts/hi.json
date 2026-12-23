@@ -148,6 +148,9 @@
   "update.notes": "%1 में नया क्या है",
   "update.toastTitle": "NordVPN प्लगइन %1 आ गया है",
   "update.toastBody": "आपके पास %1 है। अपडेट इंस्टॉल होने से पहले अपने बदलाव दिखाता है",
+  "update.restart": "शेल पुनः आरंभ करें",
+  "update.installed": "%1 इंस्टॉल हो गया है",
+  "update.installedTip": "NordVPN प्लगइन %1 इंस्टॉल हो गया है। इसे इस्तेमाल करने के लिए शेल पुनः आरंभ करें",
   "keys.favorites": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार · Delete हटाएँ",
 
   "keys.locations": "↑↓ चुनें · Enter कनेक्ट · Ctrl+S स्टार",

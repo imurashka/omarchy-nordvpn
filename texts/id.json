@@ -148,6 +148,9 @@
   "update.notes": "Yang baru di %1",
   "update.toastTitle": "Plugin NordVPN %1 sudah rilis",
   "update.toastBody": "Anda memakai %1. Pembaruan menampilkan perubahannya sebelum memasangnya",
+  "update.restart": "Mulai ulang shell",
+  "update.installed": "%1 sudah terpasang",
+  "update.installedTip": "Plugin NordVPN %1 sudah terpasang. Mulai ulang shell untuk memakainya",
   "keys.favorites": "↑↓ geser · Enter hubungkan · Ctrl+S bintang · Delete hapus",
 
   "keys.locations": "↑↓ geser · Enter hubungkan · Ctrl+S bintang",

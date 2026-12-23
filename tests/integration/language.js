@@ -165,7 +165,7 @@ function noAnswerFitCase(language) {
 
 function messagesFitCase(language) {
   return { id: "L10N-19-" + language, language: language, state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
-    title: "NordVPN's longest reason, the refused protocol and the note to reconnect are whole beside the Update button; the question about a new protocol fits its buttons",
+    title: "NordVPN's longest reason, the refused protocol and the note to reconnect are whole beside the Update button, the reason beside Restart shell too; the question about a new protocol fits its buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
       t.vpn.setProtocol("openvpn_udp")
@@ -184,6 +184,9 @@ function messagesFitCase(language) {
       })
       t.panel.endQuestion()
       t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
+      C.error(t, C.TOO_MANY)
+      C.installFiles(t, "99.0.0")
+      t.check(t.until(function() { return C.textItem(t, t.panel.strings.t("update.restart")) !== null }, 2000), "no Restart shell")
       C.error(t, C.TOO_MANY)
     }
   }

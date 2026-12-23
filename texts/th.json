@@ -148,6 +148,9 @@
   "update.notes": "มีอะไรใหม่ใน %1",
   "update.toastTitle": "ปลั๊กอิน NordVPN %1 ออกแล้ว",
   "update.toastBody": "คุณใช้ %1 อยู่ การอัปเดตจะแสดงการเปลี่ยนแปลงก่อนติดตั้ง",
+  "update.restart": "รีสตาร์ทเชลล์",
+  "update.installed": "ติดตั้ง %1 แล้ว",
+  "update.installedTip": "ติดตั้งปลั๊กอิน NordVPN %1 แล้ว รีสตาร์ทเชลล์เพื่อใช้งาน",
   "keys.favorites": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว · Delete ลบ",
 
   "keys.locations": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",

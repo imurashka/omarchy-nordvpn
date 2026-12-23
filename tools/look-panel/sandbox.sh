@@ -10,7 +10,8 @@
 # It leaves:
 #   $work/config               the quickshell config, with <shell.qml> as its shell.qml
 #   $work/bin                  nordvpn (tools/fake-nordvpn.sh), and stand-ins for
-#                              the floating terminal, curl and hyprctl
+#                              the floating terminal, the restart of the shell,
+#                              curl and hyprctl
 #   $work/fake                 the fake's state and the calls every command logs
 #   $work/cache                the server catalog (countries.json beside this file)
 #   sandbox_env                the environment quickshell runs with (an array)
@@ -38,6 +39,8 @@ sandbox() {
   printf '#!/bin/bash\nexec bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
   # The terminal the setup card opens: logged, never opened.
   printf '#!/bin/bash\necho "terminal $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
+  # The restart of the shell: logged, never done.
+  printf '#!/bin/bash\necho "restart-shell $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-restart-shell"
   # Omarchy's notifications and the browser: logged, never shown.
   printf '#!/bin/bash\necho "notify $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-notification-send"
   printf '#!/bin/bash\necho "open $*" >>%q\n' "$work/fake/calls" >"$work/bin/xdg-open"

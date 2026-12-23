@@ -148,6 +148,9 @@
   "update.notes": "%1 da nima yangi",
   "update.toastTitle": "NordVPN plagini %1 chiqdi",
   "update.toastBody": "Sizda %1. Yangilanish oʻrnatishdan oldin oʻzgarishlarini koʻrsatadi",
+  "update.restart": "Shellni qayta boshlash",
+  "update.installed": "%1 oʻrnatildi",
+  "update.installedTip": "NordVPN plagini %1 oʻrnatildi. Undan foydalanish uchun shellni qayta boshlang",
   "keys.favorites": "↑↓ yurish · Enter ulanish · Ctrl+S yulduz · Delete oʻchirish",
 
   "keys.locations": "↑↓ yurish · Enter ulanish · Ctrl+S yulduz",

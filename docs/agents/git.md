@@ -30,7 +30,7 @@ The session that opens a PR merges it, with no review asked: `gh pr merge <n> --
 
 A release takes two steps, only on the maintainer's word:
 
-1. A PR into `develop` raises `version` in `manifest.json` (`X.Y.Z`, semantic versioning) and commits a new `preview.png` (below).
+1. A PR into `develop` raises `version` in `manifest.json` and `VERSION` in `app/logic/Release.js` to the same number (`X.Y.Z`, semantic versioning; `tools/check.mjs` fails when they differ, and the panel would ask for a restart for ever) and commits a new `preview.png` (below).
 2. Once `test`, the integration cases and `marketplace` are green on that commit of `develop`, `git fetch && git push origin origin/develop:main`. A push that is not a fast-forward is refused; then `main` has a commit `develop` lacks, and that is sorted out by hand, never with force.
 
 When the new version lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.

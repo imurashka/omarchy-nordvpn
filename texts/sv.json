@@ -148,6 +148,9 @@
   "update.notes": "Nyheter i %1",
   "update.toastTitle": "NordVPN-tillägget %1 är ute",
   "update.toastBody": "Du har %1. Uppdateringen visar sina ändringar innan den installerar dem",
+  "update.restart": "Starta om skalet",
+  "update.installed": "%1 är installerad",
+  "update.installedTip": "NordVPN-tillägget %1 är installerat. Starta om skalet för att använda det",
   "keys.favorites": "↑↓ flytta · Enter anslut · Ctrl+S stjärnmärk · Delete ta bort",
 
   "keys.locations": "↑↓ flytta · Enter anslut · Ctrl+S stjärnmärk",

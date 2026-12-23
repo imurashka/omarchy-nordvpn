@@ -56,7 +56,7 @@ trap 'rm -rf "$top"' EXIT
 
 # shellcheck source=tools/look-panel/sandbox.sh
 source "$repo/tools/look-panel/sandbox.sh"
-url=$(jq -Rrn --arg path "$repo/plugin/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
+url=$(jq -Rrn --arg path "$repo/app/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
 
 # One shard of the cases of one language, in a sandbox of its own: the
 # shell reads the language once. A shard whose quickshell dies goes on
@@ -68,7 +68,7 @@ shard() {
   sandbox "$work" "$repo/tests/integration/shell.qml"
   cp "$repo"/tests/integration/*.js "$work/config/"
   # The plugin's own modules, for the cases that ask what a row says.
-  mkdir -p "$work/config/plugin" && cp -r "$repo"/plugin/logic "$repo"/plugin/animations "$work/config/plugin/"
+  mkdir -p "$work/config/app" && cp -r "$repo"/app/logic "$repo"/app/animations "$work/config/app/"
   echo "$language" >"$work/language"
   local after="" results="$work/results"
   : >"$results"
@@ -80,7 +80,7 @@ shard() {
     # A TypeError counts in any file: the shell's own ones throw on what the
     # plugin gives them. Not a list that is destroyed while Qt still builds its
     # rows ("during incubation"): a case can end at any moment.
-    awk -v plugin="$repo/plugin/" '
+    awk -v plugin="$repo/app/" '
       /CASE_START / { warning = "" }
       /WARN|ERROR/ && /\.(qml|js)[:[]/ && !/during incubation/ && (index($0, plugin) || /TypeError/) && warning == "" {
         at = index($0, plugin)

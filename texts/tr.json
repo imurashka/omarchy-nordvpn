@@ -148,6 +148,9 @@
   "update.notes": "%1 sürümündeki yenilikler",
   "update.toastTitle": "NordVPN eklentisi %1 çıktı",
   "update.toastBody": "Sizde %1 var. Güncelleme, değişikliklerini yüklemeden önce gösterir",
+  "update.restart": "Kabuğu yeniden başlat",
+  "update.installed": "%1 yüklendi",
+  "update.installedTip": "NordVPN eklentisi %1 yüklendi. Kullanmak için kabuğu yeniden başlatın",
   "keys.favorites": "↑↓ gezin · Enter bağlan · Ctrl+S yıldız · Delete kaldır",
 
   "keys.locations": "↑↓ gezin · Enter bağlan · Ctrl+S yıldız",

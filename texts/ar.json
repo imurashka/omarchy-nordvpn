@@ -148,6 +148,9 @@
   "update.notes": "ما الجديد في %1",
   "update.toastTitle": "صدر الإصدار %1 من إضافة NordVPN",
   "update.toastBody": "لديك %1. يعرض التحديث تغييراته قبل تثبيتها",
+  "update.restart": "إعادة تشغيل الصدفة",
+  "update.installed": "تم تثبيت %1",
+  "update.installedTip": "تم تثبيت الإصدار %1 من إضافة NordVPN. أعد تشغيل الصدفة لاستخدامه",
   "keys.favorites": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز · ⁦Delete⁩ إزالة",
 
   "keys.locations": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز",

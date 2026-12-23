@@ -22,7 +22,7 @@ const LINE = "#2a2e30", LABEL = "#adb3b6", TRACK = "#33383b"
 // The NordVPN app icon, as the nordvpn package installs it (nordvpn.svg, 512 x 512).
 const LOGO = `<rect width="512" height="512" rx="100" fill="#3E5FFF"/><path fill="#fff" fill-rule="evenodd" d="M121.168 366.52C101.271 339.161 89.6001 305.393 89.6001 268.754C89.6001 176.872 163.929 102.4 255.668 102.4C347.407 102.4 421.735 176.872 421.735 268.898C421.735 305.393 410.017 339.161 390.167 366.664L310.386 236.756L302.637 249.814L310.386 286.021L255.524 192.13L221.756 249.431L229.648 286.069L200.902 236.947L121.168 366.52Z"/>`
 
-// Land as dots, the way plugin/views/WorldMap.qml draws it.
+// Land as dots, the way app/views/WorldMap.qml draws it.
 function worldDots(x0, y0, width, cols) {
   const Mask = load("WorldMask.js")
   const north = 74, south = -56, height = width * (north - south) / 360, s = width / cols

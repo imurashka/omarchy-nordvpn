@@ -148,6 +148,9 @@
   "update.notes": "Τι νέο φέρνει η %1",
   "update.toastTitle": "Κυκλοφόρησε το πρόσθετο NordVPN %1",
   "update.toastBody": "Έχεις την %1. Η ενημέρωση δείχνει τις αλλαγές της πριν τις εγκαταστήσει",
+  "update.restart": "Επανεκκίνηση κελύφους",
+  "update.installed": "Η %1 εγκαταστάθηκε",
+  "update.installedTip": "Το πρόσθετο NordVPN %1 εγκαταστάθηκε. Κάνε επανεκκίνηση του κελύφους για να το χρησιμοποιήσεις",
   "keys.favorites": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι · Delete αφαίρεση",
 
   "keys.locations": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι",

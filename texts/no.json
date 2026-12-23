@@ -148,6 +148,9 @@
   "update.notes": "Nytt i %1",
   "update.toastTitle": "NordVPN-tillegget %1 er ute",
   "update.toastBody": "Du har %1. Oppdateringen viser endringene sine før den installerer dem",
+  "update.restart": "Start skallet på nytt",
+  "update.installed": "%1 er installert",
+  "update.installedTip": "NordVPN-tillegget %1 er installert. Start skallet på nytt for å bruke det",
   "keys.favorites": "↑↓ flytt · Enter koble til · Ctrl+S stjerne · Delete fjern",
 
   "keys.locations": "↑↓ flytt · Enter koble til · Ctrl+S stjerne",

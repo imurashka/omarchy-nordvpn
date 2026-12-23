@@ -148,6 +148,9 @@
   "update.notes": "Novo u %1",
   "update.toastTitle": "Izašao je dodatak NordVPN %1",
   "update.toastBody": "Imate %1. Ažuriranje prije instalacije pokazuje svoje promjene",
+  "update.restart": "Ponovno pokreni ljusku",
+  "update.installed": "%1 je instalirana",
+  "update.installedTip": "Dodatak NordVPN %1 je instaliran. Ponovno pokrenite ljusku da biste ga koristili",
   "keys.favorites": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica · Delete ukloni",
 
   "keys.locations": "↑↓ pomak · Enter poveži · Ctrl+S zvjezdica",

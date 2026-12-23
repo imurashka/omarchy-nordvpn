@@ -148,6 +148,9 @@
   "update.notes": "Novosti v %1",
   "update.toastTitle": "Izšel je vtičnik NordVPN %1",
   "update.toastBody": "Imate %1. Posodobitev pred namestitvijo pokaže svoje spremembe",
+  "update.restart": "Znova zaženi lupino",
+  "update.installed": "%1 je nameščena",
+  "update.installedTip": "Vtičnik NordVPN %1 je nameščen. Za uporabo znova zaženite lupino",
   "keys.favorites": "↑↓ premik · Enter poveži · Ctrl+S zvezdica · Delete odstrani",
 
   "keys.locations": "↑↓ premik · Enter poveži · Ctrl+S zvezdica",
