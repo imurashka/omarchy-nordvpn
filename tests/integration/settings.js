@@ -23,7 +23,7 @@ var cases = [
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
     open(t)
     var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach devices on your home network",
-      "Threat Protection": "Block scam and phishing sites and most ads", "Post-quantum encryption": "NordLynx only; off for dedicated IP and Meshnet",
+      "Threat Protection": "Block scam and phishing sites and most ads", "Post-quantum encryption": "Only available with the NordLynx protocol",
       "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one",
       "App performance data": "Share it with NordVPN to improve the app" }
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
@@ -92,7 +92,7 @@ var cases = [
     t.check(C.called(t, "nordvpn set post-quantum on"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Post-quantum encryption").checked }, 3000), "switch")
   } },
-  { id: "SET-10", state: "off", vars: ["PROTOCOL=openvpn_udp", "PQ=enabled"], title: "Post-quantum on OpenVPN UDP or NordWhisper: off, and the client's error", run: function(t) {
+  { id: "SET-10", state: "off", vars: ["PROTOCOL=openvpn_udp", "PQ=enabled"], title: "Post-quantum on OpenVPN (UDP) or NordWhisper: off, and the client's error", run: function(t) {
     open(t)
     t.eq(toggle(t, "Post-quantum encryption").checked, false, "switch")
     click(t, "Post-quantum encryption")

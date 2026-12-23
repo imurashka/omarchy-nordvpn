@@ -59,7 +59,7 @@ test("tells why `nordvpn status` failed", () => {
   assert.equal(Cli.statusProblem("Status: Disconnected\n"), "")
 })
 
-test("parses settings as nordvpn 6.1.1 prints them", () => {
+test("parses settings as nordvpn 6.2.1 prints them", () => {
   const s = Cli.parseSettings(`Protocol: NordLynx
 Firewall: enabled
 Firewall Mark: 0xe1f1
@@ -84,8 +84,8 @@ ARP Ignore: enabled
   assert.equal(Cli.optionOn(s, "protection"), true)
   assert.equal(Cli.optionOn(s, "killswitch"), false)
   assert.equal(Cli.optionOn(s, "constructor"), false)
-  assert.equal(Cli.protocolValue("OpenVPN TCP"), "openvpn_tcp")
-  assert.equal(Cli.protocolValue("OpenVPN UDP"), "openvpn_udp")
+  assert.equal(Cli.protocolValue("OpenVPN (TCP)"), "openvpn_tcp")
+  assert.equal(Cli.protocolValue("OpenVPN (UDP)"), "openvpn_udp")
   assert.equal(Cli.protocolValue("NordWhisper"), "nordwhisper")
   assert.equal(Cli.parseSettings("We couldn't reach System Daemon.\n").known, false)
 })
@@ -103,7 +103,7 @@ test("settings: the consent line gives the Analytics switch and the raw consent"
 })
 
 test("settings keep older protection and auto-connect target lines", () => {
-  const s = Cli.parseSettings(`Protocol: OpenVPN TCP
+  const s = Cli.parseSettings(`Protocol: OpenVPN (TCP)
 Threat Protection Lite: enabled
 Auto-connect: enabled
 Auto-connect country: United States
@@ -189,7 +189,7 @@ test("action errors use the CLI's first nonempty line from stdout if stderr is e
     [["connect"], "You're not logged in.", false, true],
     [["connect", "de"], "The specified server does not exist.", false, false],
     [["pause", "5m"], "You are not connected to the VPN.", false, false],
-    [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN TCP. Switch to NordLynx to use this encryption.", true, false]
+    [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN (TCP). Switch to NordLynx to use this encryption.", true, false]
   ]) {
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
       { error, rereadSettings, rereadGroups: false, rereadAccount, tokenStillValid: false })
@@ -288,7 +288,7 @@ test("signinResult: consent asked, already signed in, a page to open, or an erro
   assert.deepEqual(Cli.signinResult(143, "", false), { error: "nordvpn exited with 143" })
 })
 
-// A 6.1.1 access token (the fake's default).
+// An access token (the fake's default).
 const token = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 test("signinArgs: an access token, as its own argument", () => {

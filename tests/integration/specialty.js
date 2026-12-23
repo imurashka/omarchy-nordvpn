@@ -2,10 +2,10 @@
 .import "common.js" as C
 
 // The Specialty tab: a row for each group `nordvpn groups` prints, and a
-// row connects with `nordvpn connect <group>`. What 6.1.1 does (research
-// https://github.com/imurashka/omarchy-nordvpn/issues/55; the lists come from
-// Nord's live server list and can change without a new client):
-//   NordLynx, OpenVPN UDP, TCP  Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server
+// row connects with `nordvpn connect <group>`. What 6.2.1 does
+// (docs/nordvpn-cli.md; the lists come from Nord's live server list and can
+// change without a new client):
+//   NordLynx, OpenVPN           Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server
 //   NordWhisper                 Obfuscated Standard_VPN_Servers Dedicated_Server
 // P2P is no group any more (`connect p2p` fails), the OpenVPN Obfuscated_Servers
 // are gone. `nordvpn status` prints a `Group` line only while connected, only

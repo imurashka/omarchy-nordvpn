@@ -5,7 +5,7 @@ const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
 
 // What `nordvpn status` prints while connected, in the format of
-// cli/cli_status.go in nordvpn-linux 6.1.1.
+// cli/cli_status.go in nordvpn-linux 6.2.1.
 export const connectedText = `Status: Connected
 Server: Germany #1234
 Hostname: de1234.nordvpn.com

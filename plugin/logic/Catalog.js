@@ -152,7 +152,7 @@ function groupLabel(group) {
 }
 
 // A group's name on a one-line tile.
-// The groups nordvpn 6.1.1 lists (research #55); Obfuscated is short already.
+// The groups nordvpn 6.2.1 lists (docs/nordvpn-cli.md); Obfuscated is short already.
 var GROUP_SHORT = {
   Double_VPN: "Double", Onion_Over_VPN: "Onion", Standard_VPN_Servers: "Standard",
   Dedicated_IP: "Dedicated IP", Dedicated_Server: "Dedicated"
