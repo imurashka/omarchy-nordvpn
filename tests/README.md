@@ -5,7 +5,7 @@ Every test and regression case of the plugin lives here, in two folders.
 | Folder | What | Run |
 |---|---|---|
 | [unit/](unit/) | The `plugin/logic/*.js` modules, the badge parser, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
-| [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh`, which CI runs on every push to `main` and `develop` (only `main` writes the badges), and `tests/integration/run.sh --bar` for the list done by hand |
+| [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh ACT-05` or `ACT-` for the cases of your area, `--language en` before the IDs for one language, and `tests/integration/run.sh --bar` for the list done by hand. CI runs the English cases on every PR that changes more than docs, and all of them on every push to `main` and `develop` (only `main` writes the badges) |
 
 ## A regression case
 
@@ -62,13 +62,15 @@ DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and
 
 ## The sandbox
 
-`tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, and the server catalog [tools/look-panel/countries.json](../tools/look-panel/countries.json), a saved answer of the NordVPN API; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in six sandboxes at once (`CASES_JOBS`). A full run with all 50 languages takes about two and a half minutes on the maintainer's machine.
+`tests/integration/run.sh` builds the panel afresh for each case in an offscreen quickshell ([tools/look-panel/sandbox.sh](../tools/look-panel/sandbox.sh)), with [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) as `nordvpn`, stand-ins for the floating terminal, `curl` and `hyprctl`, and the server catalog [tools/look-panel/countries.json](../tools/look-panel/countries.json), a saved answer of the NordVPN API; the PATH holds no real `nordvpn`. QtTest presses the keys and clicks. Nothing shows on screen and no keyboard focus moves. The cases run in several sandboxes at once: as many as the machine has CPUs, up to six (`CASES_JOBS`).
+
+How long it takes: one case about 5 seconds and a whole area like `ACT-` about 20 on the maintainer's machine; in CI the English cases about 5 minutes, and the cases in all 50 languages 7 to 10 minutes. Locally, run the cases of your area; the full suite runs in CI.
 
 ## CI and the badges
 
 | Workflow | When | What |
 |---|---|---|
-| [tests.yml](../.github/workflows/tests.yml), check `test` | every PR, required for a merge | `node tools/check.mjs` and `node --test tests/` |
+| [tests.yml](../.github/workflows/tests.yml), check `test` | every PR, required for a merge; every push to `main` and `develop` | `node tools/check.mjs` and `node --test tests/`. On a PR, then the lint and `tests/integration/run.sh --language en`, in the same container as below; the first failure stops the job. A PR that changes only Markdown, `LICENSE` or `docs/` skips the lint and the cases |
 | [integration.yml](../.github/workflows/integration.yml) | every push to `main` and `develop`; a push during a run cancels it and starts again | in an `archlinux` container set up by [.github/ci/arch-setup.sh](../.github/ci/arch-setup.sh): [.github/ci/lint.sh](../.github/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), the unit tests with coverage, `tests/integration/run.sh`; then the badges, on `main` only. Each step after the setup runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c '.github/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
