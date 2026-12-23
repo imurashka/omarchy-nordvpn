@@ -10,6 +10,10 @@ When you open the panel, `Enter` presses the first action. Depending on the stat
 
 While NordVPN connects, **Cancel** is the only VPN button, as in NordVPN's own app. Places and protocols are dimmed until it is done. **Cancel** stops a connect you started in the panel at once. The `nordvpn` command cannot cancel a connect started elsewhere (in a terminal, or by auto-connect), so there the panel disconnects as soon as it has ended, 30 seconds at most. If you cancel while switching places, the VPN stays off. A setting is dimmed while NordVPN saves it; everything else keeps working.
 
+When NordVPN does not answer for 5 seconds, the panel says so and shows neither the state of the VPN nor its buttons: your VPN may still be on. It keeps asking and comes back by itself. This is also what you see for a moment while NordVPN's service restarts. If nothing changes, restart the computer.
+
+With Kill Switch on, a pause leaves the computer with no internet. The icon is then in the warning color, and the line over the buttons says why.
+
 ## Search and saved places
 
 - **Search** finds countries by their local or English name, or by country code, including `UK`. It also finds cities and specialty servers. Exact matches come first, followed by matches at the start of the name, at the start of a word, and anywhere else. Accents are optional. If nothing matches what you typed, search tries the same keys on your other keyboard layouts.
@@ -39,7 +43,7 @@ The plugin checks for a new release every six hours and when the network comes b
 | Search field | Type to **search**. Move with `↑` and `↓`. Pressing `↑` from the first row leaves the field. `Enter` acts when the cursor shows.<br>**Open a country's cities** with `→` at the end of the query. Use `←` to close them on the open country or its cities. The arrows move the caret elsewhere.<br>**Save favorites** with `Ctrl+S` and remove them with `Delete` when the field is empty.<br>**Exit** with `Esc` to close the pause lengths, clear the search, then close the panel. |
 | Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then the panel.<br>**Connect** with `c`, disconnect with `d`, and refresh with `r`. On the setup and consent screens, of these letter shortcuts only `r` works. On the sign-in screen the keyboard is in the paste field: `Ctrl+V` pastes, letters are typed, `↑` `↓` move the cursor, and the cursor moves to the field's row while it has text, so `Enter` signs in with it; `Esc` empties the field, then closes the panel. |
 
-In the bar: left click opens the panel, right click turns the VPN on or off, middle click refreshes.
+In the bar: left click opens the panel, right click turns the VPN on or off (while NordVPN does not answer it only asks again), middle click refreshes.
 
 ## Shell commands (IPC)
 
@@ -51,7 +55,7 @@ omarchy-shell imurashka.nordvpn connect g:Double_VPN
 omarchy-shell imurashka.nordvpn disconnect
 omarchy-shell imurashka.nordvpn toggleVpn
 omarchy-shell imurashka.nordvpn openView settings   # favorites, locations, specialty, settings
-omarchy-shell imurashka.nordvpn status              # disconnected, connecting, connected, paused
+omarchy-shell imurashka.nordvpn status              # disconnected, connecting, connected, paused, unknown
 ```
 
-Use `r` for the fastest server, `c:<ISO code>` for a country, `t:<ISO code>:<city>` for a city, or `g:<group>` for a server group. While NordVPN connects, `connect` answers "Connecting to NordVPN is already in progress." and changes nothing.
+Use `r` for the fastest server, `c:<ISO code>` for a country, `t:<ISO code>:<city>` for a city, or `g:<group>` for a server group. While NordVPN connects, `connect` answers "Connecting to NordVPN is already in progress." and changes nothing. While NordVPN does not answer, `status` is `unknown`, and `toggleVpn` says why and changes nothing.

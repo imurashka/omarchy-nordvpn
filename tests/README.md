@@ -52,6 +52,8 @@ The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks pa
 
 The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the sign-in's Turn off Kill Switch and Turn on Kill Switch, Sign in beside the paste field and Get an access token.
 
+The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause fits over the buttons, in every language.
+
 The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 
 DATA-67 and DATA-68 check the scrollbar gutter and equal cursor insets on all four tabs and in search, in English and Arabic. DATA-69 checks that lists that fit hide the scrollbar and keep the same row width.
@@ -91,7 +93,7 @@ The card shows test counts, code coverage, NordVPN feature support as a percenta
 
 It finds what changed outside this repository before a user does.
 
-- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `plugin/logic/Cli.js`. It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, signed out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints signed out (the text and the exit code), a service that is stopped or hangs, a user without access, and each switch, protocol and pause length the panel asks for, read back by the panel's own parser. The texts that only a signed-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
+- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `plugin/logic/Cli.js` (with `Answer.js` for a daemon that hangs). It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, signed out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints signed out (the text and the exit code), a service that is stopped or hangs, a user without access, and each switch, protocol and pause length the panel asks for, read back by the panel's own parser. The texts that only a signed-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
 - **`panel`**: `integration.yml` again, so a new Omarchy that breaks the panel shows too.
 
 What it cannot see: a sign-in that works, a connect, and what a command does while the VPN is up. A one-word name of a `status` line that some library in the client also has could change unseen. When NordVPN's API refuses a call, the three failed sign-ins are left out with a warning.

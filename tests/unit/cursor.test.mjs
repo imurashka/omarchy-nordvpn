@@ -38,6 +38,9 @@ test("areas follow what the panel shows; a search hides the tabs", () => {
   assert.deepEqual(Cursor.areas({ installed: false }, false), ["setup"])
   assert.deepEqual(Cursor.areas({ installed: true, problem: "daemon", loggedIn: null }, false), ["setup"])
   assert.deepEqual(Cursor.areas({ installed: true, problem: "access", loggedIn: false }, false), ["setup"])
+  // NordVPN does not answer, or not yet: nothing to press.
+  assert.deepEqual(Cursor.areas({ installed: true, problem: "silent", loggedIn: false }, false), ["waiting"])
+  assert.deepEqual(Cursor.areas({ installed: true, problem: "starting", loggedIn: null }, true), ["waiting"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false), ["signin"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, false), ["main", "tabs", "content"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, true), ["main", "content"])

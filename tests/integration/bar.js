@@ -7,7 +7,7 @@
 // with the panel closed, as the icon is used.
 
 var ON = "\u{F099D}", OFF = "\u{F099C}", CONNECTING = "\u{F11A2}", PAUSED = "\u{F199B}"
-var BLOCKING = "\u{F0ECC}", DAEMON = "\u{F0ADD}", NO_ACCESS = "\u{F0BC5}"
+var BLOCKING = "\u{F0ECC}", DAEMON = "\u{F0ADD}", NO_ACCESS = "\u{F0BC5}", SILENT = "\u{F0ECD}"
 var CLOSED = { settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, closed: true }
 
 function icon(t) { return t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }) }
@@ -74,6 +74,22 @@ var cases = [
       blocked: "Kill Switch is blocking the internet", "daemon-down": "Service not running", "no-access": "No access to the service",
       "off not installed": "Not installed", "signed-out": "Signed out"
     }, "tooltips")
+  } },
+  { id: "BAR-30", state: "connected", settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, closed: true, title: "NordVPN freezes: an urgent icon and tooltip that say so; a right click asks again and presses nothing", run: function(t) {
+    t.vpn.answerLimitMs = 800
+    t.setVar("FROZEN=1")
+    t.check(glyphIs(t, SILENT), "icon " + icon(t).text)
+    t.eq([look(t), hoverText(t)], [[SILENT, "urgent"], "NordVPN does not answer"], "glyph, color, tooltip")
+    t.clearCalls()
+    t.click(icon(t), Qt.RightButton)
+    t.check(C.called(t, "nordvpn status", 1500), "does not ask")
+    t.check(C.notCalled(t, "nordvpn connect") && C.notCalled(t, "nordvpn disconnect", 0), "pressed: " + JSON.stringify(t.calls()))
+    t.setVar("FROZEN=")
+    t.check(glyphIs(t, ON), "icon after: " + icon(t).text)
+  } },
+  { id: "BAR-31", state: "paused", vars: ["KILLSWITCH=enabled"], closed: true, title: "Paused with Kill Switch on: the paused icon, urgent, and both in the tooltip", run: function(t) {
+    t.eq(look(t), [PAUSED, "urgent"], "glyph, color")
+    t.check(/^Paused · 4:\d\d left\nKill Switch is blocking the internet$/.test(hoverText(t)), "tooltip " + hoverText(t))
   } },
   { id: "BAR-15", state: "off", title: "Tooltip after a connect through Fastest server", run: function(t) {
     t.click(t.button("Quick connect"))
@@ -273,7 +289,13 @@ var cases = [
   { id: "IPC-16", state: "daemon-down", title: "status in daemon-down and not installed", run: function(t) {
     var a = C.ipc(t, "status").status()
     t.start("off", { installed: false })
-    t.eq([a, C.ipc(t, "status").status()], ["disconnected", "disconnected"], "answers")
+    t.eq([a, C.ipc(t, "status").status()], ["unknown", "unknown"], "answers")
+  } },
+  { id: "IPC-18", state: "connected", vars: ["FROZEN_SECONDS=0", "FROZEN=1"], closed: true, title: "NordVPN does not answer: status is unknown, toggleVpn says why and presses nothing", run: function(t) {
+    t.check(glyphIs(t, SILENT), "icon " + icon(t).text)
+    t.clearCalls()
+    t.eq([ipcOut(t, "status"), ipcOut(t, "toggleVpn")], ["unknown", "NordVPN does not answer"], "answers")
+    t.check(C.notCalled(t, "nordvpn connect") && C.notCalled(t, "nordvpn disconnect", 0), "pressed: " + JSON.stringify(t.calls()))
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

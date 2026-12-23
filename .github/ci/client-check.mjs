@@ -13,6 +13,7 @@ import { load } from "../../tests/unit/load.mjs"
 import { block, doc, outputPattern, pattern, quoted, rows, said, section, table } from "../../tests/unit/page.mjs"
 
 const Cli = load("Cli.js")
+const Answer = load("Answer.js")
 const PAGE = "docs/nordvpn-cli.md"
 const API = "api.nordvpn.com"
 const LOG = "/tmp/nordvpnd.log"
@@ -281,7 +282,7 @@ const seconds = Number(/([\d.]+) s/.exec(hangs[2])[1])
 daemon.kill("SIGSTOP")
 r = nordvpn("status")
 printsCell(r, hangs[1], 1)
-reads("a daemon that hangs", Cli.statusProblem(r.out), "daemon")
+reads("a daemon that hangs", Answer.next(Answer.none(), { code: r.rc, out: r.out }, 0).problem, "silent")
 compare(r.name + ", a daemon that hangs: the wait", Math.abs(r.ms / 1000 - seconds) < 5, seconds + " s", r.ms / 1000 + " s")
 daemon.kill("SIGKILL")
 

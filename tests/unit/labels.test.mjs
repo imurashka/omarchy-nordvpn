@@ -45,6 +45,8 @@ test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn("", { installed: false }), tr), "state.notInstalled")
   assert.equal(Labels.stateText(vpn("", { problem: "daemon", loggedIn: false }), tr), "state.daemonDown")
   assert.equal(Labels.stateText(vpn("", { problem: "access", blocked: true }), tr), "state.noAccess")
+  assert.equal(Labels.stateText(vpn("", { problem: "starting" }), tr), "state.starting")
+  assert.equal(Labels.stateText(vpn("", { problem: "silent", loggedIn: false }), tr), "state.noAnswer")
   assert.equal(Labels.stateText(vpn("", { loggedIn: false }), tr), "state.signedOut")
   assert.equal(Labels.stateText(vpn("Status: Connecting\n"), tr), "state.connecting")
   assert.equal(Labels.stateText(vpn("Status: Paused\nPause time left: 04:59\n"), tr), "state.pausedLeft|4:59")
@@ -103,12 +105,33 @@ test("the numbers: the same four columns in every state", () => {
 })
 
 test("the bar icon and its tooltip", () => {
-  assert.equal(Labels.barGlyph(vpn("", { blocked: true, connecting: true })), "\u{F0ECC}")
+  assert.equal(Labels.barGlyph(vpn("", { blocked: true })), "\u{F0ECC}")
   assert.equal(Labels.barGlyph(vpn(connectedText)), "\u{F099D}")
   assert.equal(Labels.barGlyph(vpn("", { problem: "daemon", blocked: true })), "\u{F0ADD}")
   assert.equal(Labels.barGlyph(vpn("", { problem: "access" })), "\u{F0BC5}")
   assert.equal(Labels.tooltip(vpn(connectedText), tr), "tooltip.connected|cityInCountry|Frankfurt|Germany")
   assert.equal(Labels.tooltip(vpn(""), tr), "state.disconnected")
+})
+
+test("the icon, the tooltip, the head, the caption and the buttons say the same in every state", () => {
+  const paused = "Status: Paused\nPause time left: 04:59\n"
+  for (const [what, service, glyph, urgent, text, tip, caption, buttons] of [
+    ["not installed", vpn("", { installed: false }), "\u{F099C}", false, "state.notInstalled", "", "", []],
+    ["starting", vpn("", { problem: "starting" }), "\u{F0499}", false, "state.starting", "", "", []],
+    ["silent", vpn("", { problem: "silent" }), "\u{F0ECD}", true, "state.noAnswer", "", "", []],
+    ["daemon", vpn("", { problem: "daemon" }), "\u{F0ADD}", true, "state.daemonDown", "", "", []],
+    ["access", vpn("", { problem: "access" }), "\u{F0BC5}", true, "state.noAccess", "", "", []],
+    ["signed out", vpn("", { loggedIn: false }), "\u{F099C}", false, "state.signedOut", "", "", []],
+    ["signed out, blocked", vpn("", { loggedIn: false, blocked: true }), "\u{F099C}", true, "state.signedOut", "\nstate.blocked", "", []],
+    ["off", vpn("Status: Disconnected\n"), "\u{F099C}", false, "state.disconnected", "", "main.offHelp", ["quick"]],
+    ["blocked", vpn("Status: Disconnected\n", { blocked: true }), "\u{F0ECC}", true, "state.blocked", "", "", ["quick"]],
+    ["connecting", vpn("Status: Connecting\n"), "\u{F11A2}", false, "state.connecting", "", "main.connectingHelp", ["cancel"]],
+    ["paused", vpn(paused), "\u{F199B}", false, "state.pausedLeft|4:59", "", "main.pausedHelp", ["resume", "disconnect"]],
+    ["paused, blocked", vpn(paused, { blocked: true }), "\u{F199B}", true, "state.pausedLeft|4:59", "\nstate.blocked", "state.blocked", ["resume", "disconnect"]]
+  ]) {
+    assert.deepEqual([Labels.barGlyph(service), Labels.urgent(service), Labels.stateText(service, tr), Labels.tooltip(service, tr),
+      Labels.mainCaption(service, false, tr), Labels.mainActions(service, false)], [glyph, urgent, text, text + tip, caption, buttons], what)
+  }
 })
 
 test("auto-connect says where it goes", () => {
@@ -133,6 +156,11 @@ test("the setup card: what is wrong, or nothing", () => {
   assert.equal(Labels.setupHelp(vpn("", { problem: "daemon" }), tr), "setup.daemonDown")
   assert.equal(Labels.setupHelp(vpn("", { problem: "access" }), tr), "setup.noAccess")
   assert.equal(Labels.setupHelp(vpn("", { loggedIn: false }), tr), "")
+  // The service runs, so setup would not help; before the first answer nothing is wrong yet.
+  assert.equal(Labels.setupHelp(vpn("", { problem: "silent" }), tr), "")
+  assert.equal(Labels.noAnswerHelp(vpn("", { problem: "silent" }), tr), "state.noAnswerHelp")
+  assert.equal(Labels.noAnswerHelp(vpn("", { problem: "starting" }), tr), "")
+  assert.equal(Labels.noAnswerHelp(vpn(""), tr), "")
 })
 
 test("countries in the UI language where a string exists", () => {

@@ -66,18 +66,20 @@ function parseClock(text) {
   return total
 }
 
+// The four words `nordvpn status` has for the state.
+var STATES = ["connected", "connecting", "paused", "disconnected"]
+
+// `known` is false for a text with no state, or with a word that is new here:
+// the state is "unknown" then, never "disconnected".
 function parseStatus(text) {
   var kv = parseKeyValues(text)
   var raw = String(kv["Status"] || "").toLowerCase()
-  var state = "disconnected"
-  if (raw === "connected") state = "connected"
-  else if (raw === "connecting") state = "connecting"
-  else if (raw === "paused") state = "paused"
+  var known = STATES.indexOf(raw) !== -1
   var transfer = String(kv["Transfer"] || "")
   var tm = /^(.+?) received, (.+?) sent$/.exec(transfer)
   return {
-    known: raw !== "",
-    state: state,
+    known: known,
+    state: known ? raw : "unknown",
     server: clean(kv["Server"] || "", MAX_NAME),
     ip: clean(kv["IP"] || "", 64),
     country: clean(kv["Country"] || "", MAX_NAME),
@@ -94,10 +96,12 @@ function parseStatus(text) {
 // these to stdout; stderr is read too): "daemon" when nordvpnd is not
 // running, "access" when the user may not use its socket (not in the
 // `nordvpn` group, or not logged in again since), else "". The texts are
-// those of nordvpn-linux 6.2.1, cli/cli.go and cli/messages.go.
+// those of nordvpn-linux 6.2.1, cli/cli.go and cli/messages.go. "We couldn't
+// reach System Daemon." is "": the client says it of any other failure, a
+// frozen daemon first of all, which does run.
 function statusProblem(text) {
   var s = stripAnsi(text)
-  if (/couldn't reach system daemon|couldn't find \S*nordvpnd\.sock|background service isn't running/i.test(s)) return "daemon"
+  if (/couldn't find \S*nordvpnd\.sock|background service isn't running/i.test(s)) return "daemon"
   if (/permission denied|couldn't access \S*nordvpnd\.sock/i.test(s)) return "access"
   return ""
 }

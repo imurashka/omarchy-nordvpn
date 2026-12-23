@@ -42,10 +42,18 @@ test("parses connecting, paused and disconnected status", () => {
   }
 })
 
+test("a word after Status: that is new here is unknown, never disconnected", () => {
+  for (const word of ["Reconnecting", "Unknown", markup, ""]) {
+    const status = Cli.parseStatus(`Status: ${word}\n`)
+    assert.deepEqual([status.known, status.state], [false, "unknown"], word)
+  }
+})
+
 test("tells why `nordvpn status` failed", () => {
   const red = s => `\u001b[31m${s}\u001b[0m\n`
   for (const [out, problem] of [
-    ["We couldn't reach System Daemon.\n", "daemon"],
+    // The client's word for any other failure, a frozen daemon first of all.
+    ["We couldn't reach System Daemon.\n", ""],
     ["Permission denied. Please grant necessary permissions to access NordVPN.\n", "access"],
     [red("Couldn't find /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app."), "daemon"],
     [red("The NordVPN background service isn't running."), "daemon"],
@@ -55,6 +63,7 @@ test("tells why `nordvpn status` failed", () => {
   ]) {
     assert.equal(Cli.statusProblem(out), problem, out)
     assert.equal(Cli.parseStatus(out).known, false, out)
+    assert.equal(Cli.parseStatus(out).state, "unknown", out)
   }
   assert.equal(Cli.statusProblem("Status: Disconnected\n"), "")
 })

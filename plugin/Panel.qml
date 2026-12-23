@@ -89,7 +89,9 @@ Panel {
   readonly property string pauseLast: Cli.PAUSES.indexOf(String(setting("pauseLast", ""))) !== -1 ? String(setting("pauseLast", "")) : Cli.PAUSES[0]
 
   readonly property string setupHelp: Labels.setupHelp(vpn, tr)
-  readonly property bool ready: setupHelp === "" && vpn.loggedIn !== false
+  readonly property string noAnswerHelp: Labels.noAnswerHelp(vpn, tr)
+  // The normal panel: NordVPN answers and the user is signed in.
+  readonly property bool ready: screen === "main"
   // The catalog with the countries named and sorted in the UI language.
   readonly property var catalog: Catalog.localize(vpn.catalog, function(c) { return Labels.countryName(c.code, c.name, root.tr) })
   readonly property var favRows: Rows.favoriteRows(catalog, favorites)
@@ -114,7 +116,7 @@ Panel {
   readonly property var pauseOptions: Labels.pauseOptions(tr)
   readonly property var tabOptions: Labels.tabs(tr)
   readonly property var areas: Cursor.areas(vpn, searching)
-  // The screen on show: setup, consent, signin, or main (the normal panel).
+  // The screen on show: setup, waiting, consent, signin, or main (the normal panel).
   readonly property string screen: areas.length > 0 ? areas[0] : "main"
   // The sign-in screen's items, top to bottom (Cursor.signinItems). When
   // Kill Switch changes, the cursor goes back to where it starts; every
@@ -136,11 +138,12 @@ Panel {
   // The head shows an error on the normal panel only; the other screens show theirs in place.
   readonly property bool heroError: ready && vpn.lastError !== ""
   readonly property var stateActions: Labels.mainActions(vpn, false)
-  readonly property string firstStateAction: stateActions[0]
+  readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
   readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr)
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
+  readonly property bool urgentState: Labels.urgent(vpn)
   readonly property string tooltip: Labels.tooltip(vpn, tr) + (vpn.updateVersion !== "" ? "\n" + tr.t("update.toastTitle", vpn.updateVersion) : "")
 
   function arrayOf(value) { return value instanceof Array ? value : [] }
@@ -179,9 +182,10 @@ Panel {
   }
 
   // The bar icon's right click and the IPC call: off when on, else back to
-  // the last place.
+  // the last place. While nobody knows which, it only asks NordVPN again.
   function powerToggle() {
-    if (vpn.connected || vpn.connecting) vpn.disconnect()
+    if (vpn.connectionState === "unknown") vpn.refresh()
+    else if (vpn.connected || vpn.connecting) vpn.disconnect()
     else vpn.connectTo(root.lastTarget)
   }
 
@@ -473,7 +477,7 @@ Panel {
   onAreasChanged: fitCursor()
 
   // At the open, and when the screen changes under an open panel (the
-  // consent answered, a sign-in or sign-out, NordVPN stopped or back): the
+  // consent answered, a sign-in or sign-out, NordVPN silent, stopped or back): the
   // cursor on the first area's first item (Don't allow on the consent
   // step), and the keyboard where that screen takes it: the search field,
   // the sign-in's paste field (Ctrl+V works at once), or the panel.
@@ -489,9 +493,11 @@ Panel {
       else if (keyCatcher) keyCatcher.forceActiveFocus()
     })
   }
-  // An error belongs to the screen it was made on.
+  // An error and a question belong to the screen they were made on.
   onScreenChanged: if (opened) {
     vpn.lastError = ""
+    confirmingSignOut = false
+    confirmingDefaults = false
     enterScreen()
   }
 
@@ -526,7 +532,10 @@ Panel {
       return vpn.connectTo(t) ? "ok" : "Connecting to NordVPN is already in progress."
     }
     function disconnect(): string { vpn.disconnect(); return "ok" }
-    function toggleVpn(): string { root.powerToggle(); return "ok" }
+    function toggleVpn(): string {
+      root.powerToggle()
+      return vpn.connectionState === "unknown" ? Labels.stateText(vpn, root.tr) : "ok"
+    }
     // Opens the panel on a tab: favorites, locations, specialty or settings.
     function openView(name: string): string {
       if (["favorites", "locations", "specialty", "settings"].indexOf(name) === -1) return "unknown view"
@@ -543,7 +552,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.barGlyph
-    active: vpn.blocked || vpn.problem !== ""
+    active: root.urgentState
     tooltipText: root.tooltip
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) root.powerToggle()
@@ -614,6 +623,7 @@ Panel {
   //     MapCard       the map, and MainAction under it: the buttons of the state
   //     StatsCard     the numbers
   //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
+  //     no answer     a line while NordVPN does not answer; there is nothing to press
   //     ConsentView   signed out, NordVPN's analytics consent not given: its question
   //     SignInView    signed out, consent given: sign in in the browser, or paste an access token
   //     SearchBox     one search over places and specialty servers
@@ -697,7 +707,7 @@ Panel {
       onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
-        // Setup and sign-in screens: only r; c there would run connect.
+        // Every other screen: only r; c there would run connect.
         if (!root.ready && t !== "r" && t !== "R") return
         if (t === "/") root.focusSearch()
         else if (t === "f" || t === "F") root.favoriteCursor()
@@ -748,6 +758,20 @@ Panel {
             hasCursor: root.hot("setup")
             onHovered: root.pointAt("setup")
             onClicked: vpn.setup()
+          }
+
+          // NordVPN does not answer: no state of the VPN and nothing to
+          // press, as in NordVPN's app. The panel goes on asking.
+          Text {
+            Layout.fillWidth: true
+            visible: root.noAnswerHelp !== ""
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignLeft
+            wrapMode: Text.WordWrap
+            text: root.noAnswerHelp
+            color: root.label
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.bodySmall
           }
 
           // Signed out, NordVPN's analytics consent not given: the question,

@@ -18,7 +18,7 @@ RowLayout {
     Layout.alignment: Qt.AlignVCenter
     textFormat: Text.PlainText
     text: panel.barGlyph
-    color: panel.vpn.blocked || panel.vpn.problem !== "" ? panel.urgent : (panel.vpn.connected ? panel.accent : panel.foreground)
+    color: panel.urgentState ? panel.urgent : (panel.vpn.connected ? panel.accent : panel.foreground)
     opacity: panel.vpn.connected ? 1.0 : 0.6
     font.family: panel.fontFamily
     font.pixelSize: Style.font.display

@@ -9,6 +9,9 @@
   "state.pausedLeft": "Paused · %1 left",
   "state.blocked": "Kill Switch is blocking the internet",
   "state.disconnected": "Not protected",
+  "state.starting": "Connecting to the service…",
+  "state.noAnswer": "NordVPN does not answer",
+  "state.noAnswerHelp": "Your VPN may still be on. The panel keeps asking. If nothing changes, restart the computer",
 
   "hero.connectingTo": "Connecting to %1…",
 

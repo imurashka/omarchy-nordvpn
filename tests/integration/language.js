@@ -4,7 +4,7 @@
 // Languages: 50 files in texts/, English the source. tools/check.mjs checks
 // keys, plural forms and placeholders; these check the panel in a language.
 
-var STATES = [["connected", {}], ["double", {}], ["off", {}], ["connecting", {}], ["paused", {}], ["blocked", {}], ["signed-out", {}], ["consent", {}], ["daemon-down", {}], ["no-access", {}], ["off", { installed: false }]]
+var STATES = [["connected", {}], ["double", {}], ["off", {}], ["connecting", {}], ["paused", {}], ["blocked", {}], ["signed-out", {}], ["consent", {}], ["daemon-down", {}], ["no-access", {}], ["connected", { vars: ["FROZEN_SECONDS=0", "FROZEN=1"] }], ["off", { installed: false }]]
 var VIEWS = ["favorites", "locations", "specialty", "settings"]
 var LAYOUT_STATES = ["connected", "off", "paused", "double", "connecting"]
 var HEIGHT_BLOCKS = ["HeroBar", "MapCard", "MainAction", "StatsCard", "SearchBox", "Tabs"]
@@ -142,7 +142,28 @@ function settingsFitCase(language) {
   }
 }
 
-function languageCases(language) { return [layoutCase(language), settingsFitCase(language)] }
+function noAnswerFitCase(language) {
+  return { id: "L10N-18-" + language, language: language, state: "connected", vars: ["FROZEN=1"], unanswered: true,
+    title: "The head's line fits before the first answer and while NordVPN does not answer; Kill Switch in a pause fits over the buttons",
+    run: function(t) {
+      var bad = []
+      function fits(key) {
+        var text = t.panel.strings.t(key)
+        t.check(t.until(function() { return C.textItem(t, text) !== null }, 2500), "no " + key)
+        var line = C.textItem(t, text)
+        if (line && (line.truncated || line.lineCount !== 1 || line.implicitWidth > line.width + 0.01)) bad.push(key + " " + line.implicitWidth + " of " + line.width + " px")
+      }
+      fits("state.starting")
+      t.vpn.answerLimitMs = 300
+      fits("state.noAnswer")
+      t.start("paused", { vars: ["KILLSWITCH=enabled"] })
+      fits("state.blocked")
+      t.eq(bad, [], "text that does not fit")
+    }
+  }
+}
+
+function languageCases(language) { return [layoutCase(language), settingsFitCase(language), noAnswerFitCase(language)] }
 
 // Every state, every tab: no string key shows in place of a text.
 function noKeys(t) {
