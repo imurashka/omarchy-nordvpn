@@ -72,6 +72,7 @@ How long it takes: one case about 5 seconds and a whole area like `ACT-` about 2
 |---|---|---|
 | [tests.yml](../.github/workflows/tests.yml), check `test` | every PR, required for a merge; every push to `main` and `develop` | The job `fast`: `node tools/check.mjs` and `node --test tests/`. On a PR also twelve jobs `panel`, each in the same container as below: the lint (in the first) and `tests/integration/run.sh --language en --part <i>/12`. They all run to the end, so one run shows every failure. The job `test` passes only when all of them passed. A PR that changes only Markdown, `LICENSE` or `docs/` skips the lint and the cases |
 | [integration.yml](../.github/workflows/integration.yml) | every push to `main` and `develop`; a push during a run cancels it and starts again | in an `archlinux` container set up by [.github/ci/arch-setup.sh](../.github/ci/arch-setup.sh): [.github/ci/lint.sh](../.github/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), the unit tests with coverage, `tests/integration/run.sh`; then the badges, on `main` only. Each step after the setup runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
+| [weekly.yml](../.github/workflows/weekly.yml) | every Monday, and by hand; its job `client` also on a PR that changes the page or the check | the real NordVPN client and the integration cases again ([below](#the-weekly-run)) |
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c '.github/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
@@ -85,6 +86,27 @@ The card shows test counts, code coverage, NordVPN feature support as a percenta
 | unit | the tests of `node --test tests/`: how many, green when all pass, else how many fail |
 | integration | the cases of `run.sh`: how many, green when all pass, else how many fail |
 | coverage | the line coverage of `plugin/logic/*.js` by the unit tests (`--experimental-test-coverage`, the `all files` row of the TAP report). `tests/unit/load.mjs` runs each module in node under its own file URL, so the lines are counted in the real file. QML is not measured (the integration cases run it, with no coverage tool), and `WorldMask.js`, a generated table with no logic, is not loaded by any test, so it is not in the number |
+
+### The weekly run
+
+It finds what changed outside this repository before a user does.
+
+- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `plugin/logic/Cli.js`. It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, signed out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints signed out (the text and the exit code), a service that is stopped or hangs, a user without access, and each switch, protocol and pause length the panel asks for, read back by the panel's own parser. The texts that only a signed-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
+- **`panel`**: `integration.yml` again, so a new Omarchy that breaks the panel shows too.
+
+What it cannot see: a sign-in that works, a connect, and what a command does while the VPN is up. A one-word name of a `status` line that some library in the client also has could change unseen. When NordVPN's API refuses a call, the three failed sign-ins are left out with a warning.
+
+**The branch.** The weekly `client` takes `develop`: the page is brought up to a new client there, and the run is green again. The weekly `panel` takes `main`, what users have: every push to `develop` runs those cases anyway. A run by hand takes the branch it is started on. GitHub reads the schedule from `main` only, so the weekly run starts with the release that brings `weekly.yml` there.
+
+**When `client` is red**, the run's page names each difference with both sides, and a new version with a link to its changes. A new version alone is red too, until the page names it: try it signed in, then bring the page up to it, its version included. `fake.test.mjs` then fails until the fake follows, and the parser, the texts and the cases change in the same PR. Users get it with the next release.
+
+GitHub mails a failed weekly run to the person who last changed its `cron` line, and turns the schedule off after 60 days with no activity in the repository.
+
+```sh
+gh workflow run weekly.yml --ref develop                      # by hand
+gh workflow run weekly.yml --ref develop -f client=6.1.1-1    # an older client: red
+podman run --rm --cap-add NET_ADMIN -v "$PWD:/repo:ro" -w /repo archlinux bash -c '.github/ci/client-setup.sh && node .github/ci/client-check.mjs'
+```
 
 ## A run
 

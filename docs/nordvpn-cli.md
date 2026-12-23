@@ -10,6 +10,8 @@ How each fact was found:
 
 The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
 
+Every week CI compares this page with the client of the day and names what changed ([tests/README.md](../tests/README.md#the-weekly-run)). It runs the client signed out, so it cannot see a sign-in, a connect or a time.
+
 ## What 6.2 changed
 
 - The consent question has new words ([below](#the-consent-question)).
@@ -188,7 +190,7 @@ Connection to Germany #1675 (de1675.nordvpn.com) canceled.
 
 ## `set`
 
-Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect on` (`You're not logged in.`, rc 1). On is `1 true enable enabled on`, off is `0 false disable disabled off`, in any case.
+Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect`, `on` and `off` (`You're not logged in.`, rc 1). On is `1 true enable enabled on`, off is `0 false disable disabled off`, in any case.
 
 | `set` ... | A new value, rc 0 | The value it has |
 |---|---|---|
@@ -201,7 +203,7 @@ Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect on` (`You'
 | `protocol` | `VPN Protocol has been successfully set to 'OpenVPN (UDP)'.` | `VPN Protocol is already set to 'NordLynx'.` rc 0 |
 | `notify` | `Notifications are set to 'disabled' successfully.` | `Notifications are already set to 'disabled'.` rc 0 |
 | `tray` | `Tray set to 'enabled' successfully.` | `Tray is already set to 'enabled'.` rc 0 |
-| `firewall` | `Firewall has been successfully set to 'disabled'.` | `Firewall is already set to 'disabled'.` rc 0 (source) |
+| `firewall` | `Firewall has been successfully set to 'disabled'.` | `Firewall is already set to 'disabled'.` rc 0 |
 | `analytics` | [below](#set-analytics-onoff) | |
 
 - While connected, a new protocol or post-quantum value prints a second line, `You're connected to the VPN. Please reconnect to apply the setting.` The tunnel stays as it is. Paused or disconnected, there is no second line.
@@ -321,6 +323,7 @@ Then the prompt, with no newline and no space after it: `Your choice: [y/n]`. `s
 | signed out, Kill Switch on or off | `Continue in the browser: https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=<uuid v4>` | 0 | 0.22-0.26 s |
 | signed in | `You're already logged in.` | 1 | 0.08 s |
 
+- After about 40 calls in 25 minutes from one address NordVPN's API answered HTTP 429 for a while, and `login` printed `Something went wrong. Please try again. If the problem persists, contact our customer support.` rc 1.
 - Every call makes a new `attempt`. The CLI opens no browser and does not wait: it exits at once. Extra arguments are ignored.
 - `register` is the same with the sign-up type: the same line, and its Continue link carries `action=signup` (6.1.1).
 - In the browser (6.1.1), the URL leads to Nord Account's sign-in, then to the success page `https://nordaccount.com/product/nordvpn/login/success?exchange_token=<base64>&redirect_upon_open=1&return=1`. Its **Continue** link is `nordvpn://login?action=login&exchange_token=<base64, = as %3D>&status=done`.

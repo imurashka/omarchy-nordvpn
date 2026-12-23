@@ -453,11 +453,11 @@ do_set() {
     tray) set_switch TRAY "Tray set to '%s' successfully." "Tray is already set to '%s'." ;;
     analytics) set_switch CONSENT "Analytics has been successfully set to '%s'." "Analytics is already set to '%s'." ;;
     autoconnect)
+      if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
       if [[ $want == disabled ]]; then
         set_switch AUTOCONNECT "Auto-connect has been successfully set to '%s'." "Auto-connect is already set to '%s'."
         exit 0
       fi
-      if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
       why=$(refusal Auto-connect "$3" "$4")
       if [[ -n $why ]]; then echo "$why"; exit 1; fi
       AUTOCONNECT=enabled AUTOCONNECT_PLACE="$3${4:+ $4}"
