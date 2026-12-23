@@ -341,7 +341,7 @@ var cases = [
     t.clearCalls(); t.panel.open()
     t.check(t.until(function() { return countries(t) === 1 }, 3000), "no download")
     t.wait(500)
-    t.eq([t.sh("cmp " + file + " \"$CASES_WORK/catalog.json\" && echo same").trim(), t.vpn.catalogFromApi], ["same", true], "the cache, the catalog")
+    t.eq([t.sh("[ \"$(sha256sum <" + file + ")\" = \"$(sha256sum <\"$CASES_WORK/catalog.json\")\" ] && echo same").trim(), t.vpn.catalogFromApi], ["same", true], "the cache, the catalog")
   } },
   { id: "DATA-83", state: "off", catalog: "names", closed: true, title: "A cache of more than 2 MB is not read whole: names only", run: function(t) {
     t.sh("{ head -c 2500000 /dev/zero | tr '\\0' ' '; cat \"$CASES_WORK/catalog.json\"; } >\"$CASES_WORK/cache/imurashka.nordvpn/countries.json\"")
