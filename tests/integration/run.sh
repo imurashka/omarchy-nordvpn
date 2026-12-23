@@ -6,7 +6,7 @@
 # real client, terminal and network are never touched.
 #
 #   tests/integration/run.sh [ID or prefix-]...    tests/integration/run.sh KEY-01 ACT-
-#   tests/integration/run.sh [--language en] [--part 1/8] [ID or prefix-]...
+#   tests/integration/run.sh [--language en] [--part 1/12] [ID or prefix-]...
 #   tests/integration/run.sh --bar [ID or prefix-]...
 #
 # The cases run in several sandboxes at once (CASES_JOBS, the number of
@@ -31,13 +31,13 @@ language="" part=1/1
 while [[ ${1:-} == --* ]]; do
   case $1 in
     --language) language=${2:?--language needs a code, like en} ;;
-    --part) part=${2:?--part needs a part and a count, like 1/8} ;;
+    --part) part=${2:?--part needs a part and a count, like 1/12} ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
   shift 2
 done
 if [[ ! $part =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || (( BASH_REMATCH[1] > BASH_REMATCH[2] )); then
-  echo "--part needs a part and a count, like 1/8, not $part" >&2
+  echo "--part needs a part and a count, like 1/12, not $part" >&2
   exit 1
 fi
 

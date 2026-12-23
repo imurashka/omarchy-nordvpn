@@ -3,7 +3,7 @@ name: tests
 # The gate of `develop`: a PR merges only with the check `test` green. `fast`
 # runs the checks and the unit tests on every PR, because some of them read the
 # docs. `panel` lints the QML and opens the panel for the English integration
-# cases, split over parallel jobs so a PR waits about a minute and a half; a PR
+# cases, split over parallel jobs so a PR waits less than two minutes; a PR
 # that changes only docs skips its steps. On a push, integration.yml runs the
 # panel in every language, so only `fast` runs here.
 on:
@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       # A moved file counts under both its names.
       - name: Whether the PR touches more than docs

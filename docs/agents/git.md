@@ -4,9 +4,9 @@ How work leaves a session: the commit, the branch, the PR and the merge.
 
 ## `develop` and `main`
 
-Every PR targets `develop` (`gh pr create --base develop`): changes only through a PR, the check `test` green, admins included. On a PR `test` also lints the QML and runs the integration cases in English, unless the PR changes only docs ([tests/README.md](../../tests/README.md#ci-and-the-badges)). A push to `develop` runs the fast part of `test`, and the integration cases in every language.
+Every PR targets `develop` (`gh pr create --base develop`): changes only through a PR, the check `test` green, admins included. On a PR `test` stands for the fast tests, the lint of the QML and the integration cases in English; the last two are skipped when the PR changes only docs ([tests/README.md](../../tests/README.md#ci-and-the-badges)). A push to `develop` runs the fast tests, and the integration cases in every language.
 
-The branch protection of `develop` requires the check by its name. A new check goes into the job `test` of `.github/workflows/tests.yml`, so the protection stays as it is.
+The branch protection of `develop` requires the check by its name, and `test` passes only when every job it `needs` in `.github/workflows/tests.yml` passed. A new check is a new job in that list, so the protection stays as it is.
 
 `main` is what users install, and it only catches up with `develop` by a fast-forward push at a release (the maintainer, 2026-12-09). Two rulesets guard `main`: `main: only an admin updates it` (admins bypass it), and `main: fast-forward only, never deleted`, which has no bypass, so even an admin cannot force-push. No PR merges into `main`: GitHub's merge button never fast-forwards. A rule cannot say where a commit comes from, so `.github/workflows/main-guard.yml` fails a push to `main` whose commit is not on `develop`.
 
