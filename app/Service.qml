@@ -463,6 +463,9 @@ Item {
   property int serverLoad: -1
   // How often the load is read again; a case shortens it.
   property int loadIntervalMs: 60000
+  // Whether the server the load was read for is a dedicated IP
+  // (Catalog.connectionGroup). Kept through a pause.
+  property var apiServer: ({ name: "", dedicatedIp: null })
   property string _loadName: ""
   property string _loadOut: ""
   readonly property string loadName: connected && Catalog.validServerName(status.server) ? status.server : ""
@@ -497,7 +500,9 @@ Item {
     id: loadProcess
     stdout: StdioCollector { onStreamFinished: root._loadOut = text }
     onExited: function(exitCode) {
-      if (exitCode === 0 && root._loadName === root.loadName) root.serverLoad = Catalog.parseServerLoad(root._loadOut, root._loadName)
+      if (exitCode !== 0 || root._loadName !== root.loadName) return
+      root.serverLoad = Catalog.parseServerLoad(root._loadOut, root._loadName)
+      root.apiServer = { name: root._loadName, dedicatedIp: Catalog.parseDedicatedIp(root._loadOut, root._loadName) }
     }
   }
 

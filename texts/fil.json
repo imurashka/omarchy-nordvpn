@@ -24,6 +24,7 @@
   "main.connectingHelp": "Hinahanap ang server",
   "main.cancelWaits": "Ididiskonekta pagkatapos ng pagsubok na ito",
   "main.pausedHelp": "Kusang babalik kapag tapos na ang oras",
+  "main.resumeTo": "Ituloy na: %1",
   "main.pauseHow": "Gaano katagal ang pause?",
 
   "stat.uptime": "Tagal",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN sa TCP, para sa mga network na nagba-block ng UDP",
   "protocol.whisper": "NordWhisper, para sa mga network na nagba-block ng VPN",
   "protocol.confirm": "Kumonekta muli para palitan ang protocol? Para mailapat ang pagbabagong ito, ikokonekta ka namin ulit sa VPN",
+  "protocol.confirmWithout": "Kumonekta muli para palitan ang protocol? Hindi available ang %1 sa %2, kaya ikokonekta ka namin ulit nang wala ito",
   "protocol.reconnect": "Kumonekta muli",
   "protocol.postQuantumOn": "Hindi compatible ang setting na ito sa post-quantum encryption. Para magamit ito, i-off muna ang post-quantum encryption",
 

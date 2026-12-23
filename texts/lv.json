@@ -24,6 +24,7 @@
   "main.connectingHelp": "Meklē serveri",
   "main.cancelWaits": "Atvienos, tiklīdz šis mēģinājums beigsies",
   "main.pausedHelp": "Ieslēgsies pati, kad laiks beigsies",
+  "main.resumeTo": "Atsākt tagad: %1",
   "main.pauseHow": "Cik ilgi pauzēt?",
 
   "stat.uptime": "Laiks",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN caur TCP, tīkliem, kas bloķē UDP",
   "protocol.whisper": "NordWhisper, tīkliem, kas bloķē VPN",
   "protocol.confirm": "Savienot vēlreiz, lai mainītu protokolu? Lai lietotu šīs izmaiņas, mēs tevi vēlreiz savienosim ar VPN",
+  "protocol.confirmWithout": "Savienot vēlreiz, lai mainītu protokolu? %1 nav pieejams ar %2, tāpēc mēs tevi vēlreiz savienosim bez tā",
   "protocol.reconnect": "Savienot atkal",
   "protocol.postQuantumOn": "Šis iestatījums nav saderīgs ar postkvantu šifrēšanu. Lai to izmantotu, vispirms izslēdz postkvantu šifrēšanu",
 

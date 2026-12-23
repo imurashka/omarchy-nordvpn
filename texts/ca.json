@@ -24,6 +24,7 @@
   "main.connectingHelp": "S'està cercant el servidor",
   "main.cancelWaits": "Es desconnectarà quan acabi aquest intent",
   "main.pausedHelp": "Es reactiva sola quan s'acaba el temps",
+  "main.resumeTo": "Reprèn ara: %1",
   "main.pauseHow": "Pausa per quant de temps?",
 
   "stat.uptime": "Temps",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN per TCP, per a xarxes que bloquegen UDP",
   "protocol.whisper": "NordWhisper, per a xarxes que bloquegen les VPN",
   "protocol.confirm": "Vols reconnectar per canviar el protocol? Per aplicar aquest canvi, et reconnectarem a la VPN",
+  "protocol.confirmWithout": "Vols reconnectar per canviar el protocol? %1 no està disponible amb %2, així que et reconnectarem sense",
   "protocol.reconnect": "Reconnecta ara",
   "protocol.postQuantumOn": "Aquesta opció no és compatible amb el xifratge postquàntic. Per fer-la servir, primer desactiva el xifratge postquàntic",
 

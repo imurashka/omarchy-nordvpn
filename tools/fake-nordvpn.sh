@@ -171,9 +171,20 @@ network() {
   done
 }
 
-# The server a place lands on: server name, host, country, city, group.
+# The server a place lands on: server name, host, country, city, group. $3 is
+# the group of `--group`.
 place() {
-  local a=${1,,} b=${2,,}
+  local a=${1,,} b=${2,,} g=${3,,}
+  if [[ -n $g && -n $a ]]; then
+    case "$g $a $b" in
+      "double_vpn nl "|"double_vpn netherlands "|"double_vpn netherlands amsterdam") a=double_vpn ;;
+      "double_vpn us "|"double_vpn united_states "|"double_vpn united_states new_york") echo "Canada - United States #70|ca-us70|United States|New York|Double VPN"; return ;;
+      "onion_over_vpn ch "|"onion_over_vpn switzerland "|"onion_over_vpn switzerland zurich") a=onion_over_vpn ;;
+      obfuscated*) g=$(place "$a" "$b") && echo "${g}Obfuscated"; return ;;
+      *) return 1 ;;
+    esac
+  elif [[ -n $g ]]; then a=$g
+  fi
   case "$a" in
     ""|standard_vpn_servers) echo "Poland #318|pl318|Poland|Warsaw|" ;;
     pl|poland) [[ $b == krakow ]] && echo "Poland #250|pl250|Poland|Krakow|" || echo "Poland #282|pl282|Poland|Warsaw|" ;;
@@ -208,6 +219,13 @@ lacks() {
 # auto-connect ($1 is how its sentence starts); nothing when it does not.
 refusal() {
   local what=$1 to=${2,,}
+  if [[ -n $4 ]]; then
+    to=${4,,}
+    if [[ ! $to =~ ^(double_vpn|onion_over_vpn|obfuscated|dedicated_ip|dedicated_server|standard_vpn_servers|p2p)$ ]]; then
+      echo "The specified group does not exist."
+      return
+    fi
+  fi
   if [[ $to == *p2p* ]]; then
     echo "P2P group is no longer available. All servers now support P2P."
   elif [[ $to == dedicated_server && $PROTOCOL != nordlynx ]]; then
@@ -221,13 +239,25 @@ refusal() {
     echo "https://nordvpn.com/?trusted_pass_token=fake-pass&owner_id=nordvpn."
   elif lacks "$PROTOCOL" "$to"; then
     echo "The specified server is not available at the moment or does not support your connection settings."
-  elif ! place "$2" "$3" >/dev/null; then
+  elif ! place "$2" "$3" "$4" >/dev/null; then
+    [[ -n $4 ]] && place "$2" "$3" >/dev/null && echo "The specified server is not available at the moment or does not support your connection settings." && return
     echo "The specified server does not exist."
   fi
 }
 
-# The daemon's side of `connect`: refused at once, or `Connecting to` and then
-# how it ended. The VPN that was up is down from the start.
+# The name `status` gives a group; none for the two it never names.
+group_name() {
+  case "${1,,}" in
+    double_vpn) echo "Double VPN" ;;
+    onion_over_vpn) echo "Onion Over VPN" ;;
+    dedicated_ip) echo "Dedicated IP" ;;
+    obfuscated) echo "Obfuscated" ;;
+  esac
+}
+
+# The daemon's side of `connect` (country, city, group): refused at once, or
+# `Connecting to` and then how it ended. The VPN that was up is down from the
+# start; one that is refused leaves it up, with the refused group in `status`.
 do_connect() {
   local id=$BASHPID why name host country city group end left limited="" protocol pq takes
   lock
@@ -239,10 +269,14 @@ do_connect() {
   # Any connect ends a pause, before the daemon looks at the place.
   if [[ $STATUS == paused ]]; then STATUS=disconnected PAUSE_END=0; save; fi
   if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
-  why=${CONNECT_FAIL:-$(refusal Connection "$1" "$2")}
-  if [[ -n $why ]]; then echo "$why"; exit 1; fi
+  why=${CONNECT_FAIL:-$(refusal Connection "$1" "$2" "$3")}
+  if [[ -n $why ]]; then
+    [[ ${1,,} == p2p ]] || { GROUP=$(group_name "${3:-$1}"); save; }
+    echo "$why"
+    exit 1
+  fi
 
-  IFS='|' read -r name host country city group <<<"$(place "$1" "$2")"
+  IFS='|' read -r name host country city group <<<"$(place "$1" "$2" "$3")"
   [[ $name == "$SERVER" ]] && other_server
   protocol=$PROTOCOL pq=$PQ takes=$CONNECT_SECONDS
   [[ -n $CONNECT_LIMIT ]] && (( CONNECTS >= CONNECT_LIMIT )) && limited=1
@@ -714,7 +748,7 @@ case "$1" in
     fi
     if [[ $STATUS == connected ]]; then
       echo "Server: $SERVER"
-      echo "Hostname: $HOST"
+      [[ -n $HOST ]] && echo "Hostname: $HOST"
       [[ -z $NO_IP ]] && echo "IP: $IP"
       if [[ -z $NO_COUNTRY ]]; then
         echo "Country: $COUNTRY"
@@ -729,7 +763,8 @@ case "$1" in
     fi ;;
   connect|c)
     trap cancel INT
-    daemon do_connect "$2" "$3" ;;
+    if [[ $2 == --group ]]; then daemon do_connect "$4" "$5" "$3"
+    else daemon do_connect "$2" "$3"; fi ;;
   disconnect|d) daemon do_disconnect ;;
   pause)
     case $2 in 5m) s=300 ;; 15m) s=900 ;; 30m) s=1800 ;; 1h) s=3600 ;; 24h) s=86400 ;;

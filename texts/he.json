@@ -24,6 +24,7 @@
   "main.connectingHelp": "מחפש שרת",
   "main.cancelWaits": "יתנתק כשניסיון החיבור הזה יסתיים",
   "main.pausedHelp": "יחזור לפעול מעצמו כשהזמן ייגמר",
+  "main.resumeTo": "המשך עכשיו: %1",
   "main.pauseHow": "להשהות לכמה זמן?",
 
   "stat.uptime": "זמן חיבור",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN על TCP, לרשתות שחוסמות UDP",
   "protocol.whisper": "NordWhisper, לרשתות שחוסמות VPN",
   "protocol.confirm": "להתחבר מחדש כדי לשנות את הפרוטוקול? כדי להחיל את השינוי, נחבר אתכם מחדש ל-VPN",
+  "protocol.confirmWithout": "להתחבר מחדש כדי לשנות את הפרוטוקול? %1 לא זמין עם %2, ולכן נחבר אתכם מחדש בלעדיו",
   "protocol.reconnect": "התחברות מחדש",
   "protocol.postQuantumOn": "ההגדרה הזו אינה תואמת להצפנה פוסט-קוונטית. כדי להשתמש בה, כבו קודם את ההצפנה הפוסט-קוונטית",
 

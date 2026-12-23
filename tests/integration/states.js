@@ -271,8 +271,8 @@ var cases = [
     t.eq(C.mainTexts(t), ["Reconnect", "Pause", "Disconnect"], "buttons")
     t.check(!["Reconnect", "Pause", "Disconnect"].some(function(s) { var b = t.button(s); return b && b.selected }), "a button is filled")
   } },
-  { id: "ST-33", state: "paused", title: "Paused: Resume now filled and Disconnect", run: function(t) {
-    t.check(t.shows("Back on by itself when the time is up"), "caption")
+  { id: "ST-33", state: "paused", settings: { favorites: [], recent: [], lastTarget: "c:PL" }, title: "Paused before the panel started: Resume now filled and Disconnect, and where Resume now goes", run: function(t) {
+    t.check(t.shows("Resume now: Poland"), "caption: " + t.panel.mainCaption)
     t.eq(C.mainTexts(t), ["Resume now", "Disconnect"], "buttons")
     t.check(t.button("Resume now") && t.button("Resume now").selected, "Resume now not filled")
   } },

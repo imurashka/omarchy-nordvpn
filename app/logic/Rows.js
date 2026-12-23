@@ -203,11 +203,11 @@ function groupRow(group, favorites) {
 // otherwise the one `nordvpn status` describes. `vpn` is the Service.
 function isCurrent(row, vpn) {
   if (!row || !row.target) return false
-  if (vpn.connecting) return row.key === vpn.pendingKey
+  if (vpn.connecting) return row.key === Catalog.savedKey(vpn.pendingKey)
   // Through the fastest server or a group, that way in is the connection,
   // not the country it landed in.
   var via = Catalog.wayInTarget(vpn)
-  if (via && (via.kind === "recommended" || via.kind === "group")) return vpn.connected && row.key === Catalog.targetKey(via)
+  if (via && (via.kind === "recommended" || via.kind === "group")) return vpn.connected && row.key === Catalog.savedKey(vpn.wayInKey)
   return Catalog.targetMatchesStatus(row.target, vpn.status)
 }
 

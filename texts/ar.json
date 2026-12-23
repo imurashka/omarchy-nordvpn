@@ -24,6 +24,7 @@
   "main.connectingHelp": "جارٍ البحث عن خادم",
   "main.cancelWaits": "سيُقطع الاتصال عند انتهاء هذه المحاولة",
   "main.pausedHelp": "يعود تلقائيًا عند انتهاء المدة",
+  "main.resumeTo": "استئناف الآن: %1",
   "main.pauseHow": "الإيقاف المؤقت لأي مدة؟",
 
   "stat.uptime": "المدة",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN عبر TCP، للشبكات التي تحظر UDP",
   "protocol.whisper": "NordWhisper، للشبكات التي تحظر الـ VPN",
   "protocol.confirm": "إعادة الاتصال لتغيير البروتوكول؟ لتطبيق هذا التغيير، سنعيد اتصالك بشبكة VPN",
+  "protocol.confirmWithout": "إعادة الاتصال لتغيير البروتوكول؟ لا يتوفر %1 مع %2، لذا سنعيد اتصالك من دونه",
   "protocol.reconnect": "أعد الاتصال الآن",
   "protocol.postQuantumOn": "هذا الإعداد غير متوافق مع تشفير ما بعد الكم. لاستخدامه، أوقف تشفير ما بعد الكم أولًا",
 

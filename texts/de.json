@@ -24,6 +24,7 @@
   "main.connectingHelp": "Server wird gesucht",
   "main.cancelWaits": "Trennt, sobald dieser Versuch endet",
   "main.pausedHelp": "Schaltet sich nach Ablauf selbst wieder ein",
+  "main.resumeTo": "Fortsetzen: %1",
   "main.pauseHow": "Wie lange pausieren?",
 
   "stat.uptime": "Dauer",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN über TCP, für Netze, die UDP sperren",
   "protocol.whisper": "NordWhisper, für Netze, die VPNs sperren",
   "protocol.confirm": "Neu verbinden, um das Protokoll zu wechseln? Um die Änderung zu übernehmen, verbinden wir dich neu mit dem VPN",
+  "protocol.confirmWithout": "Neu verbinden, um das Protokoll zu wechseln? %1 ist mit %2 nicht verfügbar, deshalb verbinden wir dich ohne neu",
   "protocol.reconnect": "Neu verbinden",
   "protocol.postQuantumOn": "Diese Einstellung ist nicht mit der Post-Quanten-Verschlüsselung kompatibel. Um sie zu nutzen, schalte zuerst die Post-Quanten-Verschlüsselung aus",
 

@@ -24,6 +24,7 @@
   "main.connectingHelp": "Se caută serverul",
   "main.cancelWaits": "Se deconectează când se încheie încercarea",
   "main.pausedHelp": "Revine singur când expiră timpul",
+  "main.resumeTo": "Reia acum: %1",
   "main.pauseHow": "Pauză pentru cât timp?",
 
   "stat.uptime": "Durată",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN prin TCP, pentru rețele care blochează UDP",
   "protocol.whisper": "NordWhisper, pentru rețele care blochează VPN-uri",
   "protocol.confirm": "Te reconectezi pentru a schimba protocolul? Pentru a aplica modificarea, te vom reconecta la VPN",
+  "protocol.confirmWithout": "Te reconectezi pentru a schimba protocolul? %1 nu este disponibil cu %2, așa că te vom reconecta fără",
   "protocol.reconnect": "Reconectează",
   "protocol.postQuantumOn": "Această setare nu este compatibilă cu criptarea post-cuantică. Pentru a o folosi, dezactivează mai întâi criptarea post-cuantică",
 

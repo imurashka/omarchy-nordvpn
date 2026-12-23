@@ -24,6 +24,7 @@
   "main.connectingHelp": "Recherche du serveur",
   "main.cancelWaits": "Déconnexion dès la fin de cette tentative",
   "main.pausedHelp": "Se réactive seul à la fin du délai",
+  "main.resumeTo": "Reprendre : %1",
   "main.pauseHow": "Pause de combien de temps ?",
 
   "stat.uptime": "Durée",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN sur TCP, pour les réseaux qui bloquent UDP",
   "protocol.whisper": "NordWhisper, pour les réseaux qui bloquent les VPN",
   "protocol.confirm": "Reconnecter pour changer de protocole ? Pour appliquer ce changement, le VPN va se reconnecter",
+  "protocol.confirmWithout": "Reconnecter pour changer de protocole ? %1 n'est pas disponible avec %2, le VPN va donc se reconnecter sans",
   "protocol.reconnect": "Reconnecter",
   "protocol.postQuantumOn": "Ce réglage n'est pas compatible avec le chiffrement post-quantique. Pour l'utiliser, il faut d'abord désactiver le chiffrement post-quantique",
 

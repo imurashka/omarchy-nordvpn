@@ -24,6 +24,7 @@
   "main.connectingHelp": "Leitar að þjóni",
   "main.cancelWaits": "Aftengist þegar þessari tilraun lýkur",
   "main.pausedHelp": "Kveikir sjálft á sér þegar tíminn er búinn",
+  "main.resumeTo": "Halda áfram: %1",
   "main.pauseHow": "Hlé í hve langan tíma?",
 
   "stat.uptime": "Tengitími",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN yfir TCP, fyrir net sem loka á UDP",
   "protocol.whisper": "NordWhisper, fyrir net sem loka á VPN",
   "protocol.confirm": "Tengjast aftur til að skipta um samskiptareglu? Til að breytingin taki gildi tengjum við þig aftur við VPN",
+  "protocol.confirmWithout": "Tengjast aftur til að skipta um samskiptareglu? %1 er ekki í boði með %2, svo við tengjum þig aftur án þess",
   "protocol.reconnect": "Tengja aftur",
   "protocol.postQuantumOn": "Þessi stilling er ekki samhæf skammtaþolinni dulkóðun. Til að nota hana skaltu fyrst slökkva á skammtaþolinni dulkóðun",
 

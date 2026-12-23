@@ -24,6 +24,7 @@
   "main.connectingHelp": "Ieškomas serveris",
   "main.cancelWaits": "Atsijungs, kai šis bandymas baigsis",
   "main.pausedHelp": "Įsijungs pats, kai baigsis laikas",
+  "main.resumeTo": "Tęsti dabar: %1",
   "main.pauseHow": "Kiek laiko pristabdyti?",
 
   "stat.uptime": "Veikia",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN per TCP, tinklams, kurie blokuoja UDP",
   "protocol.whisper": "NordWhisper, tinklams, kurie blokuoja VPN",
   "protocol.confirm": "Prisijungti iš naujo ir pakeisti protokolą? Kad pakeitimas įsigaliotų, iš naujo prijungsime tave prie VPN",
+  "protocol.confirmWithout": "Prisijungti iš naujo ir pakeisti protokolą? %1 neveikia su %2, todėl iš naujo prijungsime tave be jo",
   "protocol.reconnect": "Jungtis vėl",
   "protocol.postQuantumOn": "Šis nustatymas nesuderinamas su postkvantiniu šifravimu. Kad galėtum jį naudoti, pirmiausia išjunk postkvantinį šifravimą",
 

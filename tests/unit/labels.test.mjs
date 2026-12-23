@@ -93,6 +93,13 @@ test("the buttons under the map, for each state", () => {
   assert.deepEqual(Labels.mainAction("15m", tr), { text: "pause.15m", icon: "", primary: false })
   assert.equal(Labels.mainCaption(vpn(connectedText), false, tr), "main.ip|185.130.184.20")
   assert.equal(Labels.mainCaption(vpn(connectedText), true, tr), "main.pauseHow")
+  // What was paused is known, or it began before the panel did.
+  const before = { lastConnected: vpn(connectedText).status }
+  assert.equal(Labels.mainCaption(vpn("Status: Paused\n", before), false, tr), "main.pausedHelp")
+  assert.equal(Labels.mainCaption(vpn("Status: Paused\n"), false, tr, { kind: "group", group: "Double_VPN" }), "main.resumeTo|Double VPN")
+  assert.equal(Labels.mainCaption(vpn("Status: Paused\n", { blocked: true }), false, tr), "state.blocked")
+  assert.equal(Labels.protocolQuestion("openvpn_tcp", "", tr), "protocol.confirm")
+  assert.equal(Labels.protocolQuestion("openvpn_tcp", "Dedicated_Server", tr), "protocol.confirmWithout|Dedicated Server|OpenVPN (TCP)")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n"), false, tr), "main.connectingHelp")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n", { cancelWaits: true }), false, tr), "main.cancelWaits")
   assert.equal(Labels.mainCaption(vpn(""), false, tr), "main.offHelp")
@@ -131,7 +138,7 @@ test("the icon, the tooltip, the head, the caption and the buttons say the same 
     ["off", vpn("Status: Disconnected\n"), "\u{F099C}", false, "state.disconnected", "", "main.offHelp", ["quick"]],
     ["blocked", vpn("Status: Disconnected\n", { blocked: true }), "\u{F0ECC}", true, "state.blocked", "", "", ["quick"]],
     ["connecting", vpn("Status: Connecting\n"), "\u{F11A2}", false, "state.connecting", "", "main.connectingHelp", ["cancel"]],
-    ["paused", vpn(paused), "\u{F199B}", false, "state.pausedLeft|4:59", "", "main.pausedHelp", ["resume", "disconnect"]],
+    ["paused", vpn(paused), "\u{F199B}", false, "state.pausedLeft|4:59", "", "main.resumeTo|quick.title", ["resume", "disconnect"]],
     ["paused, blocked", vpn(paused, { blocked: true }), "\u{F199B}", true, "state.pausedLeft|4:59", "\nstate.blocked", "state.blocked", ["resume", "disconnect"]]
   ]) {
     assert.deepEqual([Labels.barGlyph(service), Labels.urgent(service), Labels.stateText(service, tr), Labels.tooltip(service, tr),

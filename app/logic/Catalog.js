@@ -87,13 +87,19 @@ function fold(text) {
 //   "c:DE"           a country, by ISO code (or "n:Name" without a code)
 //   "t:DE:Berlin"    a city
 //   "g:Double_VPN"   a server group
+// The way in of a reconnect can be a group in a place, "g:Double_VPN:NL" or
+// "g:Double_VPN:NL:Amsterdam"; savedKey is what is stored of it.
 function targetKey(t) {
   if (!t) return ""
   if (t.kind === "recommended") return "r"
   if (t.kind === "country") return t.code ? "c:" + t.code : "n:" + t.name
   if (t.kind === "city") return "t:" + t.code + ":" + t.city
-  if (t.kind === "group") return "g:" + t.group
+  if (t.kind === "group") return "g:" + t.group + (t.name ? ":" + t.code + (t.city ? ":" + t.city : "") : "")
   return ""
+}
+
+function savedKey(key) {
+  return key.replace(/^(g:[^:]+):.*$/, "$1")
 }
 
 function findCountry(catalog, code) {
@@ -128,17 +134,25 @@ function targetFromKey(key, catalog) {
       if (country.cities[i].name === m[2]) return { kind: "city", code: country.code, name: country.name, city: m[2] }
     return null
   }
-  if ((m = /^g:([A-Za-z][A-Za-z0-9_]{0,60})$/.exec(k))) return { kind: "group", group: m[1] }
+  if ((m = /^g:([A-Za-z][A-Za-z0-9_]{0,60})(?::([A-Z]{2}(?::.{1,80})?))?$/.exec(k))) {
+    if (!m[2]) return { kind: "group", group: m[1] }
+    var place = targetFromKey((m[2].length > 2 ? "t:" : "c:") + m[2], catalog)
+    return place ? inGroup(m[1], place) : null
+  }
   return null
+}
+
+// A server group in one country or city.
+function inGroup(group, place) {
+  return Object.assign({}, place, { kind: "group", group: group })
 }
 
 // The arguments after `nordvpn` that connect to a target.
 function connectArgs(t) {
   if (!t || t.kind === "recommended") return ["connect"]
-  if (t.kind === "country") return ["connect", t.code ? t.code.toLowerCase() : tagName(t.name)]
-  if (t.kind === "city") return ["connect", tagName(t.name), tagName(t.city)]
-  if (t.kind === "group") return ["connect", t.group]
-  return ["connect"]
+  if (t.kind === "group" && !t.name) return ["connect", t.group]
+  var place = t.city ? [tagName(t.name), tagName(t.city)] : [t.code ? t.code.toLowerCase() : tagName(t.name)]
+  return (t.kind === "group" ? ["connect", "--group", t.group] : ["connect"]).concat(place)
 }
 
 // Arguments after `nordvpn set autoconnect on`.
@@ -178,7 +192,7 @@ function targetMatchesStatus(t, status) {
   if (!t || !status || (status.state !== "connected" && status.state !== "connecting")) return false
   var country = fold(status.country)
   if (t.kind === "country") return country !== "" && fold(t.name) === country && status.group === ""
-  if (t.kind === "city") return country !== "" && fold(t.name) === country && fold(t.city) === fold(status.city)
+  if (t.kind === "city") return country !== "" && fold(t.name) === country && fold(t.city) === fold(status.city) && status.group === ""
   if (t.kind === "group") return fold(groupLabel(t.group)) === fold(status.group)
   return false
 }
@@ -252,28 +266,70 @@ function validServerName(name) {
 // The load of one server, from api.nordvpn.com/v1/servers?filters[servers.name]=...
 // Only an answer about that very server counts.
 function parseServerLoad(text, name) {
-  var data
-  try { data = JSON.parse(String(text || "")) } catch (e) { return -1 }
-  if (!(data instanceof Array)) return -1
-  for (var i = 0; i < data.length && i < 5; i++) {
-    var s = data[i]
-    if (s && s.name === name) {
-      var n = Number(s.load)
-      return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : -1
-    }
-  }
-  return -1
+  var s = serverIn(text, name)
+  var n = s ? Number(s.load) : -1
+  return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : -1
 }
 
-// The fallback for Reconnect and Resume when the panel has no way in.
-// Keep the last target if the status matches it, or use the place the
-// status names. Null without a connection.
-function reconnectTarget(last, status, catalog) {
-  if (!status || status.state !== "connected") return null
-  if (targetMatchesStatus(last, status)) return last
-  var c = findCountryByName(catalog, status.country)
+// Whether that server is one of the dedicated IPs, from the same answer; null
+// when it does not say.
+var DEDICATED_IP_ID = 9
+function parseDedicatedIp(text, name) {
+  var s = serverIn(text, name)
+  if (!s || !(s.groups instanceof Array) || s.groups.length === 0) return null
+  return s.groups.some(function(g) { return !!g && g.id === DEDICATED_IP_ID })
+}
+
+function serverIn(text, name) {
+  var data
+  try { data = JSON.parse(String(text || "")) } catch (e) { return null }
+  if (!(data instanceof Array)) return null
+  for (var i = 0; i < data.length && i < 5; i++) if (data[i] && data[i].name === name) return data[i]
+  return null
+}
+
+// The server group of a connection, as `nordvpn connect` takes it, or "".
+// The server says it first: `nordvpn status` names the group that was asked
+// for last, so there is none after a connect by server name, and after a
+// refused connect it is the refused one (docs/nordvpn-cli.md). `api` is what
+// Nord's API said of a server: { name, dedicatedIp } (Service.apiServer).
+function connectionGroup(status, api) {
+  if (/ - .+ #\d+$/.test(status.server)) return "Double_VPN"
+  if (/ Onion #\d+$/.test(status.server)) return "Onion_Over_VPN"
+  // Only a dedicated server has no host name.
+  if (status.server !== "" && status.host === "" && status.country !== "") return "Dedicated_Server"
+  var group = status.group.replace(/ /g, "_")
+  if (api && api.name === status.server && api.dedicatedIp !== null && (api.dedicatedIp || group === "Dedicated_IP")) return api.dedicatedIp ? "Dedicated_IP" : ""
+  return group === "Obfuscated" || group === "Dedicated_IP" ? group : ""
+}
+
+// The place a status names.
+function statusPlace(status, catalog) {
+  var c = status ? findCountryByName(catalog, status.country) : null
   if (!c) return { kind: "recommended" }
   return status.city !== "" ? { kind: "city", code: c.code, name: c.name, city: status.city } : { kind: "country", code: c.code, name: c.name }
+}
+
+// Where Reconnect and Resume go when the panel has no way in: the server
+// group of the connection and the place the status names, or the last target
+// if the status matches it. Null without a connection.
+function reconnectTarget(last, status, catalog, api) {
+  if (!status || status.state !== "connected") return null
+  var group = connectionGroup(status, api)
+  var place = statusPlace(status, catalog)
+  if (group === "") return targetMatchesStatus(last, status) ? last : place
+  // NordVPN takes these two from the account, whatever the place.
+  if (group === "Dedicated_IP" || group === "Dedicated_Server" || place.kind === "recommended") return { kind: "group", group: group }
+  return inGroup(group, place)
+}
+
+// The group of a target that a protocol has no servers for, or ""
+// (`nordvpn groups` and `connect` in docs/nordvpn-cli.md).
+function groupLostWith(protocol, t) {
+  if (!t || t.kind !== "group" || !protocol) return ""
+  var whisper = protocol === "nordwhisper"
+  var has = { Double_VPN: !whisper, Onion_Over_VPN: !whisper, Dedicated_IP: !whisper, Obfuscated: whisper, Dedicated_Server: protocol === "nordlynx" }
+  return has[t.group] === false ? t.group : ""
 }
 
 // The way the connection was made, when it was the panel's own connect and

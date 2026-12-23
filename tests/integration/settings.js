@@ -336,6 +336,42 @@ var cases = [
       t.vpn.disconnect(); C.state(t, "disconnected")
     })
   } },
+  { id: "SET-60", state: "double", vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "The reconnect for a new protocol keeps the Double VPN of a connection made outside the panel", run: function(t) {
+    open(t); t.clearCalls(); pick(t, "TCP")
+    t.check(t.shows(ASK), "question: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.click(dialogButton(t, "Reconnect now"))
+    t.check(C.called(t, "nordvpn connect") && C.state(t, "connected"), "no reconnect")
+    t.eq(ran(t), ["nordvpn set protocol openvpn_tcp", "nordvpn connect --group Double_VPN Netherlands Amsterdam"], "commands")
+  } },
+  { id: "SET-61", state: "double", vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "A protocol that has no servers of the group: the question says so, Cancel changes nothing, Reconnect now goes to the same place without the group", run: function(t) {
+    var without = "Reconnect to change protocol? Double VPN is not available with NordWhisper, so we'll reconnect you without it"
+    open(t); t.clearCalls(); pick(t, "Whisper")
+    t.check(t.shows(without), "question: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.click(dialogButton(t, "Cancel")); t.wait(300)
+    t.eq([ran(t), t.vpn.status.group], [[], "Double VPN"], "after Cancel")
+    pick(t, "Whisper"); t.click(dialogButton(t, "Reconnect now"))
+    t.check(C.called(t, "nordvpn connect") && C.state(t, "connected"), "no reconnect")
+    t.eq(ran(t), ["nordvpn set protocol nordwhisper", "nordvpn connect Netherlands Amsterdam"], "commands")
+    t.eq([t.vpn.lastError, t.vpn.status.city], ["", "Amsterdam"], "error, city")
+    // The panel's own connect to a group is asked about in the same way.
+    C.ipc(t, "connect").connect("g:Obfuscated")
+    t.check(t.until(function() { return t.vpn.status.group === "Obfuscated" }, 4000), "not Obfuscated")
+    pick(t, "NordLynx")
+    t.check(t.shows("Reconnect to change protocol? Obfuscated is not available with NordLynx, so we'll reconnect you without it"), "Obfuscated: " + JSON.stringify(t.texts().slice(0, 8)))
+  } },
+  { id: "SET-62", state: "off", vars: ["PQ=disabled"], title: "Paused in Double VPN of the panel's own, a protocol without it: the question says so, Cancel leaves the pause, Reconnect now ends with the VPN on at the same place", run: function(t) {
+    C.ipc(t, "connect").connect("g:Double_VPN"); C.state(t, "connected")
+    t.vpn.pause("5m"); C.state(t, "paused")
+    open(t); t.clearCalls(); pick(t, "Whisper")
+    t.check(t.shows("Reconnect to change protocol? Double VPN is not available with NordWhisper, so we'll reconnect you without it"), "question: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.click(dialogButton(t, "Cancel")); t.wait(300)
+    t.eq([t.vpn.connectionState, ran(t)], ["paused", []], "after Cancel")
+    pick(t, "Whisper"); t.click(dialogButton(t, "Reconnect now"))
+    t.check(C.called(t, "nordvpn connect"), "no reconnect: " + t.calls())
+    t.until(function() { return !t.vpn.busy }, 3000)
+    t.check(C.state(t, "connected"), "the VPN is " + t.vpn.connectionState + ": " + C.hero(t))
+    t.eq([ran(t), t.vpn.lastError], [["nordvpn set protocol nordwhisper", "nordvpn connect Netherlands Amsterdam"], ""], "commands, error")
+  } },
   { id: "SET-36", state: "connected", title: "Connected with post-quantum on, Reconnect now for UDP: refused, no reconnect, the VPN stays", run: function(t) {
     open(t); t.clearCalls(); pick(t, "UDP"); t.click(dialogButton(t, "Reconnect now"))
     C.error(t, PQ_ON)

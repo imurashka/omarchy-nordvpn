@@ -24,6 +24,7 @@
   "main.connectingHelp": "A procurar o servidor",
   "main.cancelWaits": "Desliga quando esta tentativa terminar",
   "main.pausedHelp": "Volta a ligar sozinha quando o tempo acabar",
+  "main.resumeTo": "Retomar já: %1",
   "main.pauseHow": "Pausar durante quanto tempo?",
 
   "stat.uptime": "Tempo",
@@ -101,6 +102,7 @@
   "protocol.tcp": "OpenVPN sobre TCP, para redes que bloqueiam UDP",
   "protocol.whisper": "NordWhisper, para redes que bloqueiam VPNs",
   "protocol.confirm": "Religar para mudar o protocolo? Para aplicar esta alteração, vamos voltar a ligar-te à VPN",
+  "protocol.confirmWithout": "Religar para mudar o protocolo? %1 não está disponível com %2, por isso vamos voltar a ligar-te sem isso",
   "protocol.reconnect": "Religar já",
   "protocol.postQuantumOn": "Esta definição não é compatível com a encriptação pós-quântica. Para a usares, desativa primeiro a encriptação pós-quântica",
 

@@ -24,6 +24,7 @@
   "main.connectingHelp": "Server qidirilmoqda",
   "main.cancelWaits": "Bu urinish tugagach uziladi",
   "main.pausedHelp": "Vaqt tugagach oʻzi yoqiladi",
+  "main.resumeTo": "Davom ettirish: %1",
   "main.pauseHow": "Qancha vaqtga pauza?",
 
   "stat.uptime": "Vaqt",
@@ -101,6 +102,7 @@
   "protocol.tcp": "TCP orqali OpenVPN: UDP bloklangan tarmoqlar uchun",
   "protocol.whisper": "NordWhisper: VPN bloklangan tarmoqlar uchun",
   "protocol.confirm": "Protokolni o‘zgartirish uchun qayta ulanilsinmi? O‘zgarishni qo‘llash uchun sizni VPN'ga qayta ulaymiz",
+  "protocol.confirmWithout": "Protokolni o‘zgartirish uchun qayta ulanilsinmi? %1 %2 bilan ishlamaydi, shuning uchun sizni usiz qayta ulaymiz",
   "protocol.reconnect": "Qayta ulash",
   "protocol.postQuantumOn": "Bu sozlama postkvant shifrlash bilan mos kelmaydi. Undan foydalanish uchun avval postkvant shifrlashni o‘chiring",
 

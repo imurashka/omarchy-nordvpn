@@ -11,6 +11,8 @@ function connects(t) { return t.calls().filter(function(c) { return /^nordvpn co
 function disconnects(t) { return t.calls().filter(function(c) { return c === "nordvpn disconnect" }).length }
 // The text of each place row on show, which dims while it cannot be pressed.
 function places(t) { return t.findAll(function(i) { return i.objectName === "rowPlace" && i.visible && i.parent.visible }) }
+// A button of the open question.
+function answer(t, text) { t.click(t.find(function(i) { return i.modelData === text && i.destructive !== undefined && i.visible })) }
 function lengths(t, text) { t.click(t.find(function(i) { return i.text === text && i.selected !== undefined && i.visible && i.width > 0 })) }
 
 var cases = [
@@ -122,6 +124,53 @@ var cases = [
     t.check(C.called(t, "nordvpn connect Poland Warsaw"), "calls " + t.calls())
   } },
   { id: "ACT-16", state: "connected", vars: ["SERVER=Poland #318"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a connect by server name goes to its city", run: function(t) {
+    t.clearCalls()
+    press(t, "Reconnect")
+    t.check(C.called(t, "nordvpn connect Poland Warsaw"), "calls " + t.calls())
+  } },
+  { id: "ACT-57", state: "double", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a Double VPN connect outside the panel keeps the group and the place, each time; the group is the recent place", run: function(t) {
+    for (var i = 0; i < 2; i++) {
+      t.clearCalls()
+      press(t, "Reconnect")
+      t.check(C.called(t, "nordvpn connect --group Double_VPN Netherlands Amsterdam"), i + ": calls " + t.calls())
+      t.check(C.state(t, "connected") && t.until(function() { return !t.vpn.busy && t.vpn.wayInKey !== "" }, 2000), i + ": not connected")
+      t.eq([t.vpn.status.group, t.vpn.status.city], ["Double VPN", "Amsterdam"], i + ": group, city")
+    }
+    t.eq([t.settings.recent, t.settings.lastTarget], [["g:Double_VPN"], "g:Double_VPN"], "recent, last")
+    C.setView(t, "specialty")
+    t.check(t.until(function() { return C.groupItem(t, "Double VPN").isCurrent }, 2000), "the group's row is not current")
+  } },
+  { id: "ACT-58", state: "connected", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect keeps Onion Over VPN, Obfuscated, Dedicated IP and Dedicated Server of a connection made outside the panel", run: function(t) {
+    ;[["SERVER=Switzerland Onion #2", "HOST=ch-onion2.nordvpn.com", "COUNTRY=Switzerland", "CITY=Zurich", "GROUP=Onion Over VPN", "--group Onion_Over_VPN Switzerland Zurich"],
+      ["SERVER=Poland #282", "HOST=pl282.nordvpn.com", "COUNTRY=Poland", "CITY=Warsaw", "GROUP=Obfuscated", "--group Obfuscated Poland Warsaw", "nordwhisper"],
+      ["SERVER=Germany #1100", "HOST=de1100.nordvpn.com", "COUNTRY=Germany", "CITY=Berlin", "GROUP=Dedicated IP", "Dedicated_IP"],
+      ["SERVER=My server", "HOST=", "COUNTRY=Germany", "CITY=Frankfurt", "GROUP=", "Dedicated_Server"]].forEach(function(p) {
+      var protocol = p[6] || "nordlynx"
+      t.setVar.apply(null, p.slice(0, 5).concat("PROTOCOL=" + protocol))
+      t.check(t.until(function() { return "SERVER=" + t.vpn.status.server === p[0] && t.vpn.vpnSettings.protocol === protocol }, 3000), p[0] + ": not seen")
+      t.clearCalls()
+      t.setVar("CONNECT_FAIL=Something went wrong.")
+      press(t, "Reconnect")
+      t.check(C.called(t, "nordvpn connect " + p[5]), p[0] + ": calls " + t.calls())
+      t.until(function() { return !t.vpn.busy }, 2000)
+      t.setVar("CONNECT_FAIL=")
+    })
+  } },
+  { id: "ACT-59", state: "double", vars: ["GROUP="], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a connect to a Double VPN server by its name, which has no Group line, keeps Double VPN", run: function(t) {
+    t.clearCalls()
+    press(t, "Reconnect")
+    t.check(C.called(t, "nordvpn connect --group Double_VPN Netherlands Amsterdam"), "calls " + t.calls())
+  } },
+  { id: "ACT-60", state: "connected", load: "7,\"groups\":[{\"id\":9}]", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a connect to a dedicated IP by its server name keeps Dedicated IP", run: function(t) {
+    t.check(t.until(function() { return t.vpn.serverLoad === 7 }, 3000), "no answer of the API")
+    t.clearCalls()
+    press(t, "Reconnect")
+    t.check(C.called(t, "nordvpn connect Dedicated_IP"), "calls " + t.calls())
+  } },
+  { id: "ACT-61", state: "connected", load: "7,\"groups\":[{\"id\":11}]", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a refused connect to Dedicated IP goes to the place that is still up", run: function(t) {
+    C.setView(t, "specialty")
+    t.click(C.groupItem(t, "Dedicated IP"))
+    t.check(t.until(function() { return t.vpn.lastError !== "" && t.vpn.status.group === "Dedicated IP" }, 3000), "not refused, or no group: " + t.vpn.status.group)
     t.clearCalls()
     press(t, "Reconnect")
     t.check(C.called(t, "nordvpn connect Poland Warsaw"), "calls " + t.calls())
@@ -244,6 +293,35 @@ var cases = [
     t.clearCalls()
     press(t, "Resume now")
     t.check(C.called(t, "nordvpn connect Sweden Stockholm") || C.called(t, "nordvpn connect se", 300), "calls " + t.calls())
+  } },
+  { id: "ACT-62", state: "double", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Resume now after a pause of a Double VPN connection made outside the panel keeps the group and the place", run: function(t) {
+    t.fake("pause 5m")
+    t.check(C.state(t, "paused"), "not paused")
+    t.check(t.shows("Back on by itself when the time is up"), "caption: " + t.panel.mainCaption)
+    t.clearCalls()
+    press(t, "Resume now")
+    t.check(C.called(t, "nordvpn connect --group Double_VPN Netherlands Amsterdam"), "calls " + t.calls())
+    t.check(C.state(t, "connected"), "not resumed")
+    t.eq(t.vpn.status.group, "Double VPN", "group")
+  } },
+  { id: "ACT-63", state: "double", vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Double VPN, and the protocol was changed in a terminal to one without it: Resume now and Reconnect ask first, Cancel changes nothing, the yes goes to the same place without the group", run: function(t) {
+    var question = "Reconnect to change protocol? Double VPN is not available with NordWhisper, so we'll reconnect you without it"
+    t.fake("set protocol nordwhisper")
+    t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), "the protocol is not seen")
+    t.clearCalls()
+    press(t, "Reconnect")
+    t.check(t.shows(question), "Reconnect: no question")
+    answer(t, "Cancel"); t.wait(300)
+    t.eq([connects(t), t.vpn.connectionState, t.vpn.status.group], [[], "connected", "Double VPN"], "after Cancel")
+    t.fake("pause 5m")
+    t.check(C.state(t, "paused"), "not paused")
+    press(t, "Resume now")
+    t.check(t.shows(question), "Resume now: no question")
+    t.eq([connects(t), t.vpn.connectionState], [[], "paused"], "before the yes")
+    answer(t, "Reconnect now")
+    t.check(C.called(t, "nordvpn connect Netherlands Amsterdam"), "calls " + t.calls())
+    t.check(C.state(t, "connected"), "the VPN is " + t.vpn.connectionState)
+    t.eq([connects(t).length, t.vpn.lastError], [1, ""], "connects, error")
   } },
   { id: "ACT-46", state: "connected", settings: { lastTarget: "r" }, title: "Resume uses the paused city after a connect outside the panel", run: function(t) {
     press(t, "Pause")
