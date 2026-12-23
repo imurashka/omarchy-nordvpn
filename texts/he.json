@@ -125,6 +125,8 @@
   "account.signOut": "התנתקות מהחשבון",
   "account.signOutConfirm": "להתנתק מ-NordVPN במחשב הזה? ה-VPN יתנתק",
   "account.signOutConfirmKillSwitch": "להתנתק מ-NordVPN במחשב הזה? ה-VPN יתנתק. Kill Switch נשאר פועל, ולכן לא יהיה אינטרנט עד שתתחברו שוב ל-VPN",
+  "account.signOutConfirmOff": "להתנתק מ-NordVPN במחשב הזה?",
+  "account.signOutConfirmOffKillSwitch": "להתנתק מ-NordVPN במחשב הזה? Kill Switch נשאר פועל, ולכן לא יהיה אינטרנט עד שתתחברו שוב ל-VPN",
   "account.tokenValid": "התנתקתם. אסימון הגישה שלכם עובד עד שתבטלו אותו ב-Nord Account",
 
   "signin.title": "התחברות ל-NordVPN",

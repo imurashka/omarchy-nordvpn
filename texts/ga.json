@@ -125,6 +125,8 @@
   "account.signOut": "Sínigh amach",
   "account.signOutConfirm": "Sínigh amach as NordVPN ar an ríomhaire seo? Dícheanglófar an VPN",
   "account.signOutConfirmKillSwitch": "Sínigh amach as NordVPN ar an ríomhaire seo? Dícheanglófar an VPN. Fanfaidh Kill Switch ar siúl, mar sin ní bheidh idirlíon ann go dtí go gceanglóidh tú leis an VPN arís",
+  "account.signOutConfirmOff": "Sínigh amach as NordVPN ar an ríomhaire seo?",
+  "account.signOutConfirmOffKillSwitch": "Sínigh amach as NordVPN ar an ríomhaire seo? Fanfaidh Kill Switch ar siúl, mar sin ní bheidh idirlíon ann go dtí go gceanglóidh tú leis an VPN arís",
   "account.tokenValid": "Sínithe amach. Oibríonn do chomhartha rochtana go dtí go gcúlghairfidh tú é in Nord Account",
 
   "signin.title": "Sínigh isteach i NordVPN",

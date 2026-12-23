@@ -125,6 +125,8 @@
   "account.signOut": "Одјави се",
   "account.signOutConfirm": "Одјавити се са NordVPN-а на овом рачунару? VPN се прекида",
   "account.signOutConfirmKillSwitch": "Одјавити се са NordVPN-а на овом рачунару? VPN се прекида. Kill Switch остаје укључен, па нема интернета док се поново не повежете са VPN-ом",
+  "account.signOutConfirmOff": "Одјавити се са NordVPN-а на овом рачунару?",
+  "account.signOutConfirmOffKillSwitch": "Одјавити се са NordVPN-а на овом рачунару? Kill Switch остаје укључен, па нема интернета док се поново не повежете са VPN-ом",
   "account.tokenValid": "Одјављени сте. Ваш приступни токен ради док га не опозовете у Nord Account",
 
   "signin.title": "Пријави се на NordVPN",

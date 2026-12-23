@@ -125,6 +125,8 @@
   "account.signOut": "Esci",
   "account.signOutConfirm": "Uscire da NordVPN su questo computer? La VPN si disconnette",
   "account.signOutConfirmKillSwitch": "Uscire da NordVPN su questo computer? La VPN si disconnette. Kill Switch resta attivo, quindi non ci sarà internet finché non ti riconnetti alla VPN",
+  "account.signOutConfirmOff": "Uscire da NordVPN su questo computer?",
+  "account.signOutConfirmOffKillSwitch": "Uscire da NordVPN su questo computer? Kill Switch resta attivo, quindi non ci sarà internet finché non ti riconnetti alla VPN",
   "account.tokenValid": "Disconnesso. Il tuo token di accesso funziona finché non lo revochi in Nord Account",
 
   "signin.title": "Accedi a NordVPN",

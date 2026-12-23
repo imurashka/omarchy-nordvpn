@@ -125,6 +125,8 @@
   "account.signOut": "サインアウト",
   "account.signOutConfirm": "このコンピューターで NordVPN からサインアウトしますか？VPN は切断されます",
   "account.signOutConfirmKillSwitch": "このコンピューターで NordVPN からサインアウトしますか？VPN は切断されます。Kill Switch はオンのままなので、VPN に再接続するまでインターネットは使えません",
+  "account.signOutConfirmOff": "このコンピューターで NordVPN からサインアウトしますか？",
+  "account.signOutConfirmOffKillSwitch": "このコンピューターで NordVPN からサインアウトしますか？Kill Switch はオンのままなので、VPN に再接続するまでインターネットは使えません",
   "account.tokenValid": "サインアウトしました。アクセストークンは Nord Account で取り消すまで有効です",
 
   "signin.title": "NordVPN にサインイン",

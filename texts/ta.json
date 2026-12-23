@@ -125,6 +125,8 @@
   "account.signOut": "வெளியேறு",
   "account.signOutConfirm": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா? VPN துண்டிக்கப்படும்",
   "account.signOutConfirmKillSwitch": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா? VPN துண்டிக்கப்படும். Kill Switch இயக்கத்திலேயே இருக்கும், அதனால் மீண்டும் VPN உடன் இணைக்கும் வரை இணையம் இருக்காது",
+  "account.signOutConfirmOff": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா?",
+  "account.signOutConfirmOffKillSwitch": "இந்தக் கணினியில் NordVPN இலிருந்து வெளியேறவா? Kill Switch இயக்கத்திலேயே இருக்கும், அதனால் மீண்டும் VPN உடன் இணைக்கும் வரை இணையம் இருக்காது",
   "account.tokenValid": "வெளியேறிவிட்டீர்கள். Nord Account இல் திரும்பப் பெறும் வரை உங்கள் அணுகல் டோக்கன் செயல்படும்",
 
   "signin.title": "NordVPN இல் உள்நுழை",

@@ -125,6 +125,8 @@
   "account.signOut": "Mag-sign out",
   "account.signOutConfirm": "Mag-sign out sa NordVPN sa computer na ito? Madidiskonekta ang VPN",
   "account.signOutConfirmKillSwitch": "Mag-sign out sa NordVPN sa computer na ito? Madidiskonekta ang VPN. Mananatiling naka-on ang Kill Switch, kaya walang internet hanggang kumonekta ka ulit sa VPN",
+  "account.signOutConfirmOff": "Mag-sign out sa NordVPN sa computer na ito?",
+  "account.signOutConfirmOffKillSwitch": "Mag-sign out sa NordVPN sa computer na ito? Mananatiling naka-on ang Kill Switch, kaya walang internet hanggang kumonekta ka ulit sa VPN",
   "account.tokenValid": "Naka-sign out na. Gumagana pa ang iyong access token hanggang bawiin mo ito sa Nord Account",
 
   "signin.title": "Mag-sign in sa NordVPN",

@@ -125,6 +125,8 @@
   "account.signOut": "로그아웃",
   "account.signOutConfirm": "이 컴퓨터에서 NordVPN에서 로그아웃할까요? VPN 연결이 끊어집니다",
   "account.signOutConfirmKillSwitch": "이 컴퓨터에서 NordVPN에서 로그아웃할까요? VPN 연결이 끊어집니다. Kill Switch가 켜진 채로 남아 VPN에 다시 연결할 때까지 인터넷을 쓸 수 없습니다",
+  "account.signOutConfirmOff": "이 컴퓨터에서 NordVPN에서 로그아웃할까요?",
+  "account.signOutConfirmOffKillSwitch": "이 컴퓨터에서 NordVPN에서 로그아웃할까요? Kill Switch가 켜진 채로 남아 VPN에 다시 연결할 때까지 인터넷을 쓸 수 없습니다",
   "account.tokenValid": "로그아웃했습니다. 액세스 토큰은 Nord Account에서 취소할 때까지 계속 유효합니다",
 
   "signin.title": "NordVPN에 로그인",

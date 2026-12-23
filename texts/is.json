@@ -125,6 +125,8 @@
   "account.signOut": "Skrá út",
   "account.signOutConfirm": "Skrá út af NordVPN á þessari tölvu? VPN-tengingin rofnar",
   "account.signOutConfirmKillSwitch": "Skrá út af NordVPN á þessari tölvu? VPN-tengingin rofnar. Kill Switch er áfram virkur, svo ekkert net er fyrr en þú tengist VPN aftur",
+  "account.signOutConfirmOff": "Skrá út af NordVPN á þessari tölvu?",
+  "account.signOutConfirmOffKillSwitch": "Skrá út af NordVPN á þessari tölvu? Kill Switch er áfram virkur, svo ekkert net er fyrr en þú tengist VPN aftur",
   "account.tokenValid": "Skráð út. Aðgangslykillinn þinn virkar þar til þú afturkallar hann í Nord Account",
 
   "signin.title": "Skrá inn á NordVPN",

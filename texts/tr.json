@@ -125,6 +125,8 @@
   "account.signOut": "Oturumu kapat",
   "account.signOutConfirm": "Bu bilgisayarda NordVPN oturumu kapatılsın mı? VPN bağlantısı kesilir",
   "account.signOutConfirmKillSwitch": "Bu bilgisayarda NordVPN oturumu kapatılsın mı? VPN bağlantısı kesilir. Kill Switch açık kalır, bu yüzden VPN'e yeniden bağlanana kadar internet olmaz",
+  "account.signOutConfirmOff": "Bu bilgisayarda NordVPN oturumu kapatılsın mı?",
+  "account.signOutConfirmOffKillSwitch": "Bu bilgisayarda NordVPN oturumu kapatılsın mı? Kill Switch açık kalır, bu yüzden VPN'e yeniden bağlanana kadar internet olmaz",
   "account.tokenValid": "Oturum kapatıldı. Erişim belirteciniz, Nord Account'ta iptal edene kadar çalışır",
 
   "signin.title": "NordVPN'e giriş yap",

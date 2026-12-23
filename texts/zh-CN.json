@@ -125,6 +125,8 @@
   "account.signOut": "退出登录",
   "account.signOutConfirm": "要在此电脑上退出 NordVPN 吗？VPN 将断开",
   "account.signOutConfirmKillSwitch": "要在此电脑上退出 NordVPN 吗？VPN 将断开。Kill Switch 仍保持开启，因此重新连接 VPN 前无法上网",
+  "account.signOutConfirmOff": "要在此电脑上退出 NordVPN 吗？",
+  "account.signOutConfirmOffKillSwitch": "要在此电脑上退出 NordVPN 吗？Kill Switch 仍保持开启，因此重新连接 VPN 前无法上网",
   "account.tokenValid": "已退出。在 Nord Account 中撤销之前，你的访问令牌仍然有效",
 
   "signin.title": "登录 NordVPN",

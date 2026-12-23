@@ -125,6 +125,8 @@
   "account.signOut": "تسجيل الخروج",
   "account.signOutConfirm": "تسجيل الخروج من NordVPN على هذا الحاسوب؟ ينقطع اتصال VPN",
   "account.signOutConfirmKillSwitch": "تسجيل الخروج من NordVPN على هذا الحاسوب؟ ينقطع اتصال VPN. يبقى Kill Switch قيد التشغيل، فلا يوجد إنترنت حتى تتصل بـ VPN مجددًا",
+  "account.signOutConfirmOff": "تسجيل الخروج من NordVPN على هذا الحاسوب؟",
+  "account.signOutConfirmOffKillSwitch": "تسجيل الخروج من NordVPN على هذا الحاسوب؟ يبقى Kill Switch قيد التشغيل، فلا يوجد إنترنت حتى تتصل بـ VPN مجددًا",
   "account.tokenValid": "تم تسجيل الخروج. يبقى رمز الوصول صالحًا حتى تلغيه في Nord Account",
 
   "signin.title": "تسجيل الدخول إلى NordVPN",

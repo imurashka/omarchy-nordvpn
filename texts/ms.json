@@ -125,6 +125,8 @@
   "account.signOut": "Log keluar",
   "account.signOutConfirm": "Log keluar daripada NordVPN pada komputer ini? VPN akan diputuskan",
   "account.signOutConfirmKillSwitch": "Log keluar daripada NordVPN pada komputer ini? VPN akan diputuskan. Kill Switch kekal hidup, jadi tiada internet sehingga anda bersambung ke VPN semula",
+  "account.signOutConfirmOff": "Log keluar daripada NordVPN pada komputer ini?",
+  "account.signOutConfirmOffKillSwitch": "Log keluar daripada NordVPN pada komputer ini? Kill Switch kekal hidup, jadi tiada internet sehingga anda bersambung ke VPN semula",
   "account.tokenValid": "Telah log keluar. Token akses anda masih berfungsi sehingga anda membatalkannya dalam Nord Account",
 
   "signin.title": "Log masuk ke NordVPN",

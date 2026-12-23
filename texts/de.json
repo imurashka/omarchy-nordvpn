@@ -106,7 +106,7 @@
   "protocol.tcp": "OpenVPN über TCP, für Netze, die UDP sperren",
   "protocol.whisper": "NordWhisper, für Netze, die VPNs sperren",
   "protocol.confirm": "Neu verbinden, um das Protokoll zu wechseln? Um die Änderung zu übernehmen, verbinden wir dich neu mit dem VPN",
-  "protocol.confirmWithout": "Neu verbinden, um das Protokoll zu wechseln? %1 ist mit %2 nicht verfügbar, deshalb verbinden wir dich ohne neu",
+  "protocol.confirmWithout": "Neu verbinden, um das Protokoll zu wechseln? %1 ist mit %2 nicht verfügbar, deshalb verbinden wir dich neu, aber ohne",
   "protocol.reconnect": "Neu verbinden",
   "protocol.postQuantumOn": "Diese Einstellung ist nicht mit der Post-Quanten-Verschlüsselung kompatibel. Um sie zu nutzen, schalte zuerst die Post-Quanten-Verschlüsselung aus",
 
@@ -125,6 +125,8 @@
   "account.signOut": "Abmelden",
   "account.signOutConfirm": "Auf diesem Computer von NordVPN abmelden? Das VPN wird getrennt",
   "account.signOutConfirmKillSwitch": "Auf diesem Computer von NordVPN abmelden? Das VPN wird getrennt. Kill Switch bleibt an, also gibt es bis zur nächsten VPN-Verbindung kein Internet",
+  "account.signOutConfirmOff": "Auf diesem Computer von NordVPN abmelden?",
+  "account.signOutConfirmOffKillSwitch": "Auf diesem Computer von NordVPN abmelden? Kill Switch bleibt an, also gibt es bis zur nächsten VPN-Verbindung kein Internet",
   "account.tokenValid": "Abgemeldet. Dein Zugriffstoken gilt weiter, bis du es in Nord Account widerrufst",
 
   "signin.title": "Bei NordVPN anmelden",

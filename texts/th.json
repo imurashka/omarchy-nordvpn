@@ -125,6 +125,8 @@
   "account.signOut": "ออกจากระบบ",
   "account.signOutConfirm": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม? VPN จะถูกตัดการเชื่อมต่อ",
   "account.signOutConfirmKillSwitch": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม? VPN จะถูกตัดการเชื่อมต่อ Kill Switch ยังเปิดอยู่ จึงไม่มีอินเทอร์เน็ตจนกว่าจะเชื่อมต่อ VPN อีกครั้ง",
+  "account.signOutConfirmOff": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม?",
+  "account.signOutConfirmOffKillSwitch": "ออกจากระบบ NordVPN บนคอมพิวเตอร์นี้ไหม? Kill Switch ยังเปิดอยู่ จึงไม่มีอินเทอร์เน็ตจนกว่าจะเชื่อมต่อ VPN อีกครั้ง",
   "account.tokenValid": "ออกจากระบบแล้ว โทเค็นการเข้าถึงของคุณยังใช้ได้จนกว่าจะเพิกถอนใน Nord Account",
 
   "signin.title": "เข้าสู่ระบบ NordVPN",

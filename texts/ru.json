@@ -125,6 +125,8 @@
   "account.signOut": "Выйти",
   "account.signOutConfirm": "Выйти из NordVPN на этом компьютере? VPN отключится",
   "account.signOutConfirmKillSwitch": "Выйти из NordVPN на этом компьютере? VPN отключится. Kill Switch останется включённым, и интернета не будет до следующего подключения к VPN",
+  "account.signOutConfirmOff": "Выйти из NordVPN на этом компьютере?",
+  "account.signOutConfirmOffKillSwitch": "Выйти из NordVPN на этом компьютере? Kill Switch останется включённым, и интернета не будет до следующего подключения к VPN",
   "account.tokenValid": "Выход выполнен. Твой токен доступа работает, пока ты не отзовёшь его в Nord Account",
 
   "signin.title": "Войти в NordVPN",

@@ -125,6 +125,8 @@
   "account.signOut": "Αποσύνδεση",
   "account.signOutConfirm": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή; Το VPN αποσυνδέεται",
   "account.signOutConfirmKillSwitch": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή; Το VPN αποσυνδέεται. Το Kill Switch μένει ενεργό, οπότε δεν θα υπάρχει internet μέχρι να συνδεθείς ξανά στο VPN",
+  "account.signOutConfirmOff": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή;",
+  "account.signOutConfirmOffKillSwitch": "Αποσύνδεση από το NordVPN σε αυτόν τον υπολογιστή; Το Kill Switch μένει ενεργό, οπότε δεν θα υπάρχει internet μέχρι να συνδεθείς ξανά στο VPN",
   "account.tokenValid": "Αποσυνδέθηκες. Το διακριτικό πρόσβασής σου ισχύει μέχρι να το ανακαλέσεις στο Nord Account",
 
   "signin.title": "Σύνδεση στο NordVPN",

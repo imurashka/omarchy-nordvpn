@@ -125,6 +125,8 @@
   "account.signOut": "Logi välja",
   "account.signOutConfirm": "Kas logida selles arvutis NordVPN-ist välja? VPN katkestatakse",
   "account.signOutConfirmKillSwitch": "Kas logida selles arvutis NordVPN-ist välja? VPN katkestatakse. Kill Switch jääb sisse, seega pole internetti enne, kui VPN-iga uuesti ühendad",
+  "account.signOutConfirmOff": "Kas logida selles arvutis NordVPN-ist välja?",
+  "account.signOutConfirmOffKillSwitch": "Kas logida selles arvutis NordVPN-ist välja? Kill Switch jääb sisse, seega pole internetti enne, kui VPN-iga uuesti ühendad",
   "account.tokenValid": "Välja logitud. Sinu juurdepääsuluba töötab, kuni tühistad selle Nord Accountis",
 
   "signin.title": "Logi NordVPN-i sisse",

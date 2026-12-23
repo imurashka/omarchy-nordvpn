@@ -754,8 +754,8 @@ Panel {
         opened: root.confirming
         // Kill Switch stays on after a sign-out and after the defaults, and
         // both drop the VPN: the computer is offline until the next connect.
-        // The defaults with no VPN up drop nothing (NordVPN's app says it
-        // only when connected).
+        // With no VPN up they drop nothing, so the question does not say it
+        // (NordVPN's app does the same for the defaults).
         // While a connect from elsewhere runs NordVPN takes no other, so the
         // question about a protocol waits for its end and says so.
         readonly property bool waits: root.confirmingProtocol !== "" && vpn.connecting
@@ -763,7 +763,7 @@ Panel {
           : root.confirmingProtocol !== "" ? Labels.protocolQuestion(root.confirmingProtocol, root.lostGroup, root.tr)
           : root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirm"
           : root.confirmingDefaults && !vpn.connected ? "defaults.confirmOff"
-          : (root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
+          : (root.confirmingDefaults ? "defaults.confirm" : vpn.connected ? "account.signOutConfirm" : "account.signOutConfirmOff") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
         confirmText: root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirmYes"
           : root.confirmingProtocol !== "" ? "protocol.reconnect"
           : root.confirmingDefaults ? "defaults.restore" : "account.signOut")

@@ -125,6 +125,8 @@
   "account.signOut": "Chiqish",
   "account.signOutConfirm": "Ushbu kompyuterda NordVPN dan chiqilsinmi? VPN uziladi",
   "account.signOutConfirmKillSwitch": "Ushbu kompyuterda NordVPN dan chiqilsinmi? VPN uziladi. Kill Switch yoqilgan holda qoladi, shuning uchun VPN ga qayta ulanmaguningizcha internet boʻlmaydi",
+  "account.signOutConfirmOff": "Ushbu kompyuterda NordVPN dan chiqilsinmi?",
+  "account.signOutConfirmOffKillSwitch": "Ushbu kompyuterda NordVPN dan chiqilsinmi? Kill Switch yoqilgan holda qoladi, shuning uchun VPN ga qayta ulanmaguningizcha internet boʻlmaydi",
   "account.tokenValid": "Chiqildi. Kirish tokeningiz Nord Accountʼda bekor qilmaguningizcha ishlaydi",
 
   "signin.title": "NordVPN ga kirish",
