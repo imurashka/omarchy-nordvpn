@@ -146,6 +146,9 @@ function groupItem(t, title) {
   return list.itemAtIndex(index)
 }
 
+// A command from a terminal, which the case does not wait for.
+function elsewhere(t, args) { t.sh("setsid -f env bash " + JSON.stringify(t.fakeScript) + " " + args + " >/dev/null 2>&1 </dev/null") }
+
 // Polls every 10 s from here on, as with the panel closed, so a press comes
 // before the poll that sees what was done elsewhere.
 function pollSlowly(t) { t.vpn.panelOpen = false }

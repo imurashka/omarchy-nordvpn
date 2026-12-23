@@ -179,6 +179,10 @@ test("polls every second while open, faster while busy, else as set", () => {
   assert.equal(Cli.pollInterval(false, false, 99999), 600000)
 })
 
+test("an account that fails is left alone for 10 s, from the fourth time in a row for a minute", () => {
+  assert.deepEqual([1, 2, 3, 4, 50].map(Cli.accountWait), [10000, 10000, 10000, 60000, 60000])
+})
+
 test("a closed panel looks just before a pause ends, and then every 1.5 s", () => {
   assert.equal(Cli.pollInterval(false, false, 600, 300), 298000)
   assert.equal(Cli.pollInterval(false, false, 10, 300), 10000)

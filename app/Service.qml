@@ -87,13 +87,25 @@ Item {
   // until no panel is open or a sign-in starts.
   property bool tokenNote: false
   // A changed setting waits for a reconnect: the head says so until the next
-  // press, another tunnel or none, or until no panel is open.
+  // press, another tunnel or none, or until the panel that shows it closes.
   property bool reconnectNote: false
-  property string _stateBefore: ""
-  onConnectionStateChanged: {
-    // A connect that ran while the setting was saved still has the old one.
-    if (!connected || _stateBefore !== "connecting") reconnectNote = false
-    _stateBefore = connectionState
+
+  // The error and the note are about the VPN as the first status after their
+  // command finds it (`_headRead`: that one is read). Once the VPN changes
+  // after that, wherever the change was made, the note is old. So is an error
+  // that no open panel has shown yet; an open one keeps it to be read.
+  property bool _headRead: false
+  property bool _wasOpen: false
+  onLastErrorChanged: _headRead = false
+  onReconnectNoteChanged: _headRead = false
+  function followHead(before) {
+    if (_headRead && Answer.changed(before, status)) {
+      reconnectNote = false
+      if (!_wasOpen) lastError = ""
+    }
+    // With one more read to follow, this one began before the command ended.
+    if (!statusRead.again) _headRead = true
+    _wasOpen = panelOpen
   }
 
   // "connected", "paused", "connecting", "disconnected", or "unknown" while
@@ -166,7 +178,7 @@ Item {
     // Signed in, `account` makes the daemon ask Nord's API once a minute, so a
     // closed panel asks only while signed out, and in the poll after a new
     // state: a sign-out takes the VPN down first, and ends 0.5 s later.
-    if (panelOpen || loggedIn !== true || answer.soon) accountRead.ask()
+    if (answer.soon || ((panelOpen || loggedIn !== true) && clock.elapsedMs() >= accountAt)) accountRead.ask()
   }
 
   // What the panel needs when it opens: a poll, the groups, the account, and
@@ -489,8 +501,7 @@ Item {
       return
     }
     if (!layoutProcess.running) layoutKeys = null
-    // An error is about an action of this opening; it is stale at the next.
-    // So are the notes of a sign-out and of a changed setting.
+    // The error and the notes this opening has shown are stale at the next.
     lastError = ""
     tokenNote = false
     reconnectNote = false
@@ -584,10 +595,11 @@ Item {
   // A web page in the default browser.
   function openPage(url) { if (url !== "") Quickshell.execDetached(["xdg-open", url]) }
 
-  // `omarchy plugin update` for a terminal: it shows the changes and asks.
-  // After an update the shell restarts, as at the end of `omarchy update`:
-  // nothing else makes it run the new files.
-  readonly property string updateCommand: "omarchy-plugin-update imurashka.nordvpn && { [[ $(jq -r .version ~/.config/omarchy/plugins/imurashka.nordvpn/manifest.json) == " + pluginVersion + " ]] || omarchy-restart-shell; }"
+  // `omarchy plugin update` for a terminal: it shows the changes and asks. When
+  // it has brought another version the shell restarts, as at the end of
+  // `omarchy update`: nothing else makes it run the new files. After a no it
+  // ends well too, so the version on the disk tells the two apart.
+  readonly property string updateCommand: "installed() { jq -r .version ~/.config/omarchy/plugins/imurashka.nordvpn/manifest.json; }; before=$(installed); omarchy-plugin-update imurashka.nordvpn && { [[ $(installed) == \"$before\" ]] || omarchy-restart-shell; }"
   function update() {
     Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", updateCommand])
   }
@@ -654,8 +666,9 @@ Item {
     command: ["nordvpn", "status"]
     limitMs: root.answerLimitMs
     onEnded: function(code) {
-      var now = clock.elapsedMs()
+      var now = clock.elapsedMs(), before = root.status
       root.answer = Answer.next(root.answer, { code: code, out: out + "\n" + err, late: late }, now)
+      root.followHead(before)
       root.pauseWatch = Pause.next(root.pauseWatch, root.answer.status, now)
       if (root.problem === "") root.followWayIn()
       if (code === 127) whichProcess.running = true
@@ -671,12 +684,19 @@ Item {
     }
   }
 
+  // When the polls may ask for the account again after it has failed, and how
+  // often it has failed in a row (Cli.accountWait). What has a reason of its
+  // own asks at once: an opening, a new state of the VPN, a sign-in.
+  property real accountAt: 0
+  property int _accountFails: 0
   Read {
     id: accountRead
     command: ["nordvpn", "account"]
     onEnded: function(code) {
       if (!again) root._signinLands = false
       var parsed = Cli.parseAccount(out + "\n" + err, code)
+      root._accountFails = parsed.loggedIn === null ? root._accountFails + 1 : 0
+      root.accountAt = parsed.loggedIn === null ? clock.elapsedMs() + Cli.accountWait(root._accountFails) : 0
       if (parsed.loggedIn === null) return
       root.loggedIn = parsed.loggedIn
       root.email = parsed.email

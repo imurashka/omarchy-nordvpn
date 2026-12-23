@@ -30,6 +30,10 @@ jobs:
         run: .github/ci/arch-setup.sh
       - name: Lint
         run: .github/ci/lint.sh
+      # check.test.mjs compares a copy of the plugin with a commit of it.
+      - name: git, for the unit tests
+        if: ${{ !cancelled() }}
+        run: pacman -S --noconfirm --needed git >/dev/null
       - name: Unit tests and JS coverage
         if: ${{ !cancelled() }}
         shell: bash

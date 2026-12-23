@@ -215,6 +215,21 @@ var cases = [
     t.check(n >= 2 && n <= 3, "settings ran " + n + " times in 6.5 s at 3 s")
     t.eq([count(t, "nordvpn groups"), count(t, "nordvpn account"), countries(t)], [0, 0, 0], "groups, account, catalog")
   } },
+  { id: "DATA-77", state: "connected", title: "While Nord's API gives no answer the open panel does not ask for the account with every poll; a change of the VPN and an opening ask at once, and one good answer ends it", run: function(t) {
+    function asked() { return count(t, "nordvpn account") }
+    t.setVar("ACCOUNT_FAIL=We couldn't load your account data. Check your internet connection and try again. If the issue persists, please contact our customer support.")
+    t.wait(1500); t.clearCalls(); t.wait(3200)
+    t.eq([count(t, "nordvpn status") >= 3, asked()], [true, 0], "status read, account reads in 3.2 s")
+    t.fake("disconnect")
+    t.check(C.called(t, "nordvpn account", 2500), "not asked after the disconnect")
+    t.wait(300); t.panel.close(); t.clearCalls(); t.panel.open()
+    t.check(C.called(t, "nordvpn account", 1000), "not asked at the open")
+    t.wait(300); t.setVar("ACCOUNT_FAIL="); t.clearCalls(); t.wait(1500)
+    t.eq(asked(), 0, "account reads before the wait is over")
+    t.vpn.accountAt = 0
+    t.wait(3200)
+    t.check(asked() >= 2, "account reads after a good answer: " + asked())
+  } },
   { id: "DATA-05", state: "off", title: "A hung status is stopped after 5 s; polling goes on", run: function(t) {
     t.setVar("FROZEN=1"); t.wait(1500); t.setVar("FROZEN=")
     t.fake("init connected")

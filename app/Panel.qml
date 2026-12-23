@@ -756,7 +756,11 @@ Panel {
         // both drop the VPN: the computer is offline until the next connect.
         // The defaults with no VPN up drop nothing (NordVPN's app says it
         // only when connected).
-        message: root.confirmingProtocol !== "" ? Labels.protocolQuestion(root.confirmingProtocol, root.lostGroup, root.tr)
+        // While a connect from elsewhere runs NordVPN takes no other, so the
+        // question about a protocol waits for its end and says so.
+        readonly property bool waits: root.confirmingProtocol !== "" && vpn.connecting
+        message: waits ? root.strings.t("state.connecting")
+          : root.confirmingProtocol !== "" ? Labels.protocolQuestion(root.confirmingProtocol, root.lostGroup, root.tr)
           : root.strings.t(root.confirmingSetting !== "" ? "setting." + root.confirmingSetting + ".confirm"
           : root.confirmingDefaults && !vpn.connected ? "defaults.confirmOff"
           : (root.confirmingDefaults ? "defaults.confirm" : "account.signOutConfirm") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
@@ -785,6 +789,7 @@ Panel {
         }
         onCanceled: root.endQuestion()
         onConfirmed: {
+          if (waits) return
           if (root.confirmingSetting !== "") vpn.setOption(root.confirmingSetting, true)
           else if (root.confirmingProtocol !== "") root.reconnectWithProtocol()
           else if (root.confirmingDefaults) vpn.restoreDefaults()

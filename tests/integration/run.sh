@@ -13,7 +13,7 @@
 # CPUs up to 6 by default), each with its own fake, cache and quickshell.
 # Prints one line per case (pass, or fail with what was wrong), then the
 # counts. A QML warning of the plugin fails the case it came in. Exits 1 when
-# a case failed.
+# a case failed, when one did not run (cases.mjs counts them), and when none ran.
 # --language runs only the cases of one language (Omarchy's code, as in
 # texts/), --part only every n-th of them: a PR runs the English ones in
 # parts, one CI job each (.github/workflows/tests.yml).
@@ -48,6 +48,11 @@ languages=$(node "$repo/tests/integration/cases.mjs" languages "$@") || exit 1
 [[ -z $language ]] || languages=$(grep -xF -- "$language" <<<"$languages")
 if [[ -z $languages ]]; then
   echo "No scripted cases match: ${language:+--language $language }$only" >&2
+  exit 1
+fi
+expected=$(node "$repo/tests/integration/cases.mjs" count "$part" "$languages" "$@") || exit 1
+if (( expected == 0 )); then
+  echo "No case to run in part $part${only:+ of $only}" >&2
   exit 1
 fi
 
@@ -128,4 +133,8 @@ cat "$top/results"
 pass=$(grep -c ' pass$' "$top/results")
 fail=$(grep -c ' fail' "$top/results")
 echo "passed $pass, failed $fail"
+if (( pass + fail != expected )); then
+  echo "Only $((pass + fail)) of $expected cases ran. Is every case file in the list of tests/integration/shell.qml?" >&2
+  exit 1
+fi
 (( fail == 0 ))

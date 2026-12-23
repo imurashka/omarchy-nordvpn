@@ -419,7 +419,7 @@ Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
 
 ## `account`
 
-Signed out: `You're not logged in.` rc 1, 0.07 s. Signed in, rc 0, 0.6-0.9 s (1.1-1.4 s on 6.1.1); for a minute after that the daemon answers from memory in 0.08 s, with no internet too. Then it asks Nord's API again (source; seen as 0.55 s after 62 s). Signed out, it does not ask the API (source):
+Signed out: `You're not logged in.` rc 1, 0.07 s. Signed in, rc 0, 0.6-0.9 s (1.1-1.4 s on 6.1.1); for a minute after that the daemon answers from memory in 0.08 s, with no internet too. Then it asks Nord's API again (source; seen as 0.55 s after 62 s). Signed out, it does not ask the API (source). When the API fails, the daemon does not keep that: `We couldn't load your account data. Check your internet connection and try again. If the issue persists, please contact our customer support.`, rc 1, and the next `account` asks the API again (source: `daemon/rpc_account.go`; not seen). A good answer:
 
 ```
 Account information

@@ -581,6 +581,51 @@ var cases = [
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(150)
     t.eq([Math.round(t.panel.settingsFlick.contentY), Math.round(t.panel.specialtyFlick.contentY)], [0, 0], "at the open")
   } },
+  { id: "SET-67", state: "connected", vars: ["CONNECT_SECONDS=0"], title: "The note to reconnect goes with a reconnect made elsewhere that no poll saw, to another server and to the same one; without one it stays", run: function(t) {
+    function note() { return C.hero(t) === RECONNECT }
+    function germany() { return C.hero(t).indexOf("🇩🇪 ") === 0 }
+    open(t); click(t, PQ)
+    t.check(t.until(note, 3000), "no note: " + C.hero(t))
+    t.wait(2500)
+    t.check(note(), "gone by itself: " + C.hero(t))
+    t.fake("connect de")
+    t.check(t.until(germany, 2500), "after another server: " + C.hero(t))
+    t.wait(2200)
+    click(t, PQ)
+    t.check(t.until(note, 3000), "no second note: " + C.hero(t))
+    t.wait(1200)
+    t.setVar("CONNECTED_AT=" + Math.floor(Date.now() / 1000))
+    t.check(t.until(germany, 2500), "after the same server: " + C.hero(t))
+  } },
+  { id: "SET-68", state: "connected", vars: ["SET_SECONDS=1", "CONNECT_SECONDS=0"], title: "Post-quantum saved after the panel closed: the next opening says Reconnect to apply changes, but not once the VPN has reconnected", run: function(t) {
+    function savedClosed() {
+      open(t); click(t, PQ); t.panel.close()
+      t.check(t.vpn.busy && t.until(function() { return !t.vpn.busy }, 3000), "saved before the panel closed, or never")
+      t.wait(300)
+    }
+    savedClosed()
+    t.panel.open(); t.wait(1300)
+    t.eq(C.hero(t), RECONNECT, "head at the next opening")
+    savedClosed()
+    t.fake("connect de")
+    t.panel.open()
+    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 }, 2000), "an old note over a new connection: " + C.hero(t))
+  } },
+  { id: "SET-69", state: "connected", vars: ["PQ=disabled", "CONNECT_SECONDS=2"], title: "A connect made elsewhere while the panel asks about a protocol: the question says Connecting and takes no yes until it has ended, then reconnects to the new place", run: function(t) {
+    open(t); pick(t, "TCP")
+    t.eq(dialog(t).message, ASK, "question")
+    C.elsewhere(t, "connect se")
+    t.check(C.connectStarted(t), "no connecting")
+    t.eq(dialog(t).message, "Connecting…", "question while it connects")
+    t.clearCalls()
+    t.click(dialogButton(t, "Reconnect now"))
+    t.eq([t.panel.confirming, ran(t), t.vpn.connecting], [true, [], true], "question open, commands, connecting")
+    t.check(t.until(function() { return t.vpn.connected }, 5000), "not connected")
+    t.eq(dialog(t).message, ASK, "question after it")
+    t.click(dialogButton(t, "Reconnect now"))
+    t.check(t.until(function() { return ran(t).length === 2 }, 3000), "commands " + ran(t))
+    t.eq([t.panel.confirming, ran(t)], [false, ["nordvpn set protocol openvpn_tcp", "nordvpn connect Sweden Stockholm"]], "question open, commands")
+  } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "SET-26", p: 1, bar: "In a terminal: nordvpn set autoconnect on Poland; reboot",

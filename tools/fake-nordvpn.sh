@@ -79,6 +79,8 @@
 #   SET_SECONDS      how long a `set` takes (default at once)
 #   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
 #                    for the state when it started, as a slow read does
+#   ACCOUNT_FAIL     the error `account` prints while signed in, exit 1: Nord's
+#                    API gives the daemon no answer
 #   CONSENT          enabled, disabled (default) or undefined. Undefined: every
 #                    `login` first asks the consent question and
 #                    reads one character from stdin. It waits on an open stdin;
@@ -101,7 +103,7 @@ VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
   CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
-  GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS"
+  GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
 
 defaults() {
   local v
@@ -802,6 +804,7 @@ case "$1" in
   account)
     [[ -n $ACCOUNT_SECONDS ]] && nap "$ACCOUNT_SECONDS"
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
+    [[ -n $ACCOUNT_FAIL ]] && { echo "$ACCOUNT_FAIL"; exit 1; }
     echo "Account information"
     [[ -n $EMAIL ]] && echo "Email address: $EMAIL"
     echo "Account created: Jan 3, 2020"
