@@ -18,7 +18,7 @@ var cases = [
     open(t)
     var order = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     t.eq(order, LABELS.concat(["Protocol", "Default settings", "Account", "Plan"]), "order")
-    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, false, false, false, false], "values")
+    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
     open(t)
@@ -87,7 +87,7 @@ var cases = [
     t.check(t.until(function() { return toggle(t, "Threat Protection").checked && t.vpn.vpnSettings.protection }, 3000), "switch")
     t.eq(t.vpn.connectionState, "connected", "state")
   } },
-  { id: "SET-09", state: "off", title: "Post-quantum on", run: function(t) {
+  { id: "SET-09", state: "off", vars: ["PQ=disabled"], title: "Post-quantum on", run: function(t) {
     open(t); t.clearCalls(); click(t, "Post-quantum encryption")
     t.check(C.called(t, "nordvpn set post-quantum on"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Post-quantum encryption").checked }, 3000), "switch")
@@ -97,7 +97,7 @@ var cases = [
     t.eq(toggle(t, "Post-quantum encryption").checked, false, "switch")
     click(t, "Post-quantum encryption")
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    t.check(t.shows("Post-quantum encryption is not compatible with OpenVPN UDP. Switch to NordLynx to use this encryption."), "error " + t.vpn.lastError)
+    t.check(t.shows("Post-quantum encryption is not compatible with OpenVPN (UDP). Switch to NordLynx to use this encryption."), "error " + t.vpn.lastError)
     t.setVar("PROTOCOL=nordwhisper"); t.vpn.refreshDetails()
     t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000)
     t.eq(toggle(t, "Post-quantum encryption").checked, false, "switch on NordWhisper")
@@ -171,7 +171,7 @@ var cases = [
     t.eq(group ? group.options.map(function(o) { return o.label + ": " + o.tooltip }) : [], ["NordLynx: NordLynx: WireGuard, the fastest", "UDP: OpenVPN over UDP", "TCP: OpenVPN over TCP, for networks that block UDP", "Whisper: NordWhisper, for networks that block VPNs"], "buttons")
     t.eq(group ? group.value : "", "nordlynx", "selected")
   } },
-  { id: "SET-31", state: "off", title: "Click TCP", run: function(t) {
+  { id: "SET-31", state: "off", vars: ["PQ=disabled"], title: "Click TCP", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "protocol"))
     t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
@@ -179,7 +179,7 @@ var cases = [
     t.check(C.called(t, "nordvpn groups"), "groups not read again")
     t.check(t.shows("TCP") && t.find(function(i) { return i.options !== undefined && i.value === "openvpn_tcp" }), "selected or title")
   } },
-  { id: "SET-32", state: "connected", title: "Connected, switch the protocol: the head stays, Reconnect applies it", run: function(t) {
+  { id: "SET-32", state: "connected", vars: ["PQ=disabled"], title: "Connected, switch the protocol: the head stays, Reconnect applies it", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "protocol"))
     t.click(t.find(function(i) { return i.text === "TCP" && i.visible && i.width > 0 }))
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
@@ -282,7 +282,7 @@ var cases = [
     t.eq([dialog.selectedIndex, dialog.confirmText], [0, "Restore"], "Cancel selected, the confirm button")
     t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
   } },
-  { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=enabled"],
+  { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled"],
     title: "Restore by keys: Enter at once cancels; → and Enter run set defaults, the switches show the defaults, Kill Switch stays", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") }); t.clearCalls()
     t.key(Qt.Key_Return); t.key(Qt.Key_Return)
@@ -291,7 +291,7 @@ var cases = [
     t.check(C.called(t, "nordvpn set defaults") && t.calls().indexOf("nordvpn set defaults") !== -1, "not the plain command: " + t.calls())
     t.check(!t.panel.confirmingDefaults, "dialog still open")
     t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordlynx" && !toggle(t, "LAN discovery").checked }, 3000), "switches did not follow")
-    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [true, false, false, false, false, true, true, false], "values")
+    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [true, false, false, false, true, true, true, false], "values")
     t.check(C.state(t, "disconnected"), "the VPN stayed up: " + t.vpn.connectionState)
     t.eq(t.vpn.lastError, "", "error")
   } },

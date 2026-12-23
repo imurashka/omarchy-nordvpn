@@ -128,12 +128,12 @@ var cases = [
     C.setView(t, "locations")
     t.eq(C.isCurrent(t, "Switzerland"), false, "Switzerland current")
   } },
-  { id: "SPC-06", state: "off", title: "NordWhisper in Settings: the rows follow at once", run: function(t) {
+  { id: "SPC-06", state: "off", vars: ["PQ=disabled"], title: "NordWhisper in Settings: the rows follow at once", run: function(t) {
     pickProtocol(t, "Whisper", "nordwhisper")
     open(t)
     t.check(t.until(function() { return C.groupTitles(t).join() === "Obfuscated,Standard VPN Servers,Dedicated Server" }, 3000), "rows " + C.groupTitles(t))
   } },
-  { id: "SPC-07", state: "off", title: "UDP, TCP, then NordLynx: the groups are read again each time", run: function(t) {
+  { id: "SPC-07", state: "off", vars: ["PQ=disabled"], title: "UDP, TCP, then NordLynx: the groups are read again each time", run: function(t) {
     ;[["UDP", "openvpn_udp"], ["TCP", "openvpn_tcp"], ["NordLynx", "nordlynx"]].forEach(function(p) {
       t.clearCalls()
       pickProtocol(t, p[0], p[1])
@@ -195,6 +195,6 @@ var cases = [
     open(t); t.clearCalls(); t.click(C.groupItem(t, "Dedicated Server"))
     t.check(C.called(t, "nordvpn connect Dedicated_Server"), "calls " + t.calls())
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    t.check(t.shows("The specified server is not available at the moment or does not support your connection settings."), "error " + t.vpn.lastError)
+    t.check(t.shows("Post-quantum encryption is not compatible with Dedicated Server."), "error " + t.vpn.lastError)
   } }
 ]

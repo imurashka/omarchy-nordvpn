@@ -201,7 +201,7 @@ Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect on` (`You'
 | `protocol` | `VPN Protocol has been successfully set to 'OpenVPN (UDP)'.` | `VPN Protocol is already set to 'NordLynx'.` rc 0 |
 | `notify` | `Notifications are set to 'disabled' successfully.` | `Notifications are already set to 'disabled'.` rc 0 |
 | `tray` | `Tray set to 'enabled' successfully.` | `Tray is already set to 'enabled'.` rc 0 |
-| `firewall` | `Firewall has been successfully set to 'disabled'.` | not seen |
+| `firewall` | `Firewall has been successfully set to 'disabled'.` | `Firewall is already set to 'disabled'.` rc 0 (source) |
 | `analytics` | [below](#set-analytics-onoff) | |
 
 - While connected, a new protocol or post-quantum value prints a second line, `You're connected to the VPN. Please reconnect to apply the setting.` The tunnel stays as it is. Paused or disconnected, there is no second line.
@@ -247,6 +247,7 @@ A connect holds the daemon's network code until it ends: it succeeds, fails afte
 | `disconnect` | waits. After a connect that failed or was cancelled: `You are not connected to NordVPN.`, rc 0. After one that got through it takes the new VPN down: `You are disconnected from NordVPN.` |
 | `disconnect` in the first 0.1 s of a connect | comes back at once with `You are not connected to NordVPN.`, and the connect goes on |
 | `logout` | waits, then signs out as always. `account` shows the user as signed in until then |
+| `set defaults` | waits (source) |
 
 - Everything that waits is let go at the same moment, in no fixed order. A cancel (SIGINT) frees it too: a `disconnect` that waited came back 0.13 s after the signal.
 - **A command that waits is not taken back when it is stopped** (SIGTERM). `set lan-discovery off`, stopped after 1 s, was carried out when the connect ended. So after a time limit the change can still come: read `settings` and `status` again.
@@ -412,26 +413,17 @@ All of this on 6.1.1.
 
 ## The fake's deviations
 
-**Still the client of 6.1.1**, until [#173](https://github.com/imurashka/omarchy-nordvpn/issues/173) brings the fake to this page:
+[tests/unit/fake.test.mjs](../tests/unit/fake.test.mjs) reads the texts and exit codes from this page and holds the fake to them. What a case can set (`CONNECT_FAIL_LATE`, `LOOKUP_SECONDS`, `FROZEN`, `restart` and others) is in the head of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh). Where the fake differs, it is on purpose:
 
-- It asks the consent question of 6.1.1.
-- Post-quantum encryption is off at the start and after `set defaults`.
-- `Protocol:` is `OpenVPN UDP` and `OpenVPN TCP`, without the brackets.
-- `status` leaves out `Post-quantum VPN:` with another protocol than NordLynx.
-- The sentences of `set protocol`, `notify`, `tray`, `protection` and `lan-discovery`, of a wrong value and of a wrong `pause`, are not the real ones, and `set post-quantum off` with another protocol is an error.
-- `connect Dedicated_Server` with post-quantum on or another protocol says that the server is not available; the real client has a text for each.
-- `set killswitch`, `lan-discovery`, `protection` and `logout` do not wait for a connect, a refused `connect` leaves a pause as it is, and `set autoconnect on` works signed out.
-- `CONNECT_FAIL` prints the reason alone, as for a place that is refused. A connect that fails later prints its `Connecting to` line first.
-- There is no limit on connects, no text for a daemon that stops or hangs (`STATUS_HANG` waits 30 s and then answers), and no fifth `disconnect` that asks for a rating.
-
-**On purpose:**
-
-- The problem texts are short paraphrases (`We couldn't reach System Daemon.`, `Permission denied. Please grant necessary permissions to access NordVPN.`), so `tools/` holds no command that asks for root; the panel's parser matches both forms.
-- The consent loop stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
-- An exchange token comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`.
-- Every sign-in is at once (the real `--callback` takes 3.5 s, `--token` 0.7 s), and so is `account` unless `ACCOUNT_SECONDS` is set. The account is created on `Jan 3, 2020`.
-- `set defaults` takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
-- No regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), no `click`, no `register` (the panel does not run it), no `--revoke-token` (plain logout), no `set analytics` without a value, no argument-count error, no `--callback`/`--token` precedence, no offline or server texts. Kill Switch is only a setting: it blocks nothing.
+- **The start of a state**: signed in, consent answered, LAN discovery on, notifications and the tray icon off. The rest is as in [a fresh install](#settings), so post-quantum is on.
+- **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, so `tools/` holds no command that asks for root. The links for a subscription are `https://nordvpn.com/`.
+- **Times**: every answer comes at once, a connect takes 0.2 s, and a lookup of the server takes no time, so no SIGINT is lost, unless a case sets the time. The sign-ins are at once too (the real `--callback` takes 3.5 s, `--token` 0.7 s).
+- **The limit on connects** is off unless `CONNECT_LIMIT` is set, and only `CONNECTS=0` ends it.
+- **The daemon**: `restart` does not wait for a running connect, it ends it. Auto-connect tries once after it. The preset `connecting` connects for good.
+- **The consent loop** stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
+- **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. The account is created on `Jan 3, 2020`.
+- **`set defaults`** takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
+- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name or with `--group`, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
 
 ## Not checked
 

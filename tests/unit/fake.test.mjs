@@ -1,205 +1,371 @@
-// The fake `nordvpn` (tools/fake-nordvpn.sh) against the texts and exit codes
-// of the real NordVPN CLI 6.1.1 that docs/nordvpn-cli.md records: sign-in,
-// sign-out, account and the analytics consent. Run: node --test tests/
+// The fake `nordvpn` (tools/fake-nordvpn.sh) against docs/nordvpn-cli.md. The
+// texts and exit codes are read from the tables and code blocks of the page, so
+// a change there fails here until the fake follows, and a new row of a table
+// fails until it has a line below. Run: node --test tests/
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const fake = fileURLToPath(new URL("../../tools/fake-nordvpn.sh", import.meta.url))
 const TOKEN = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+const LINK = "nordvpn://login?action=login&exchange_token=abc&status=done"
 
-const CONSENT_TEXT = `We value your privacy.
+// --- the document ----------------------------------------------------------
 
-That's why we want to be transparent about what data you agree to give us. We only collect the bare minimum of information required to offer a smooth and stable VPN experience.
+const doc = readFileSync(new URL("../../docs/nordvpn-cli.md", import.meta.url), "utf8")
 
-By pressing "y" (yes), you allow us to collect and use limited app performance data. This helps us keep our features relevant to your needs and fix issues faster, as explained in our Privacy Policy.
-https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=settings_account-privacy_policy&nm=app&ns=nordvpn-linux-cli&nc=settings-privacy_policy
-
-Press "n" (no) to send only the essential data our app needs to work.
-
-Your browsing activities remain private, regardless of your choice.
-
-`
-const PROMPT = "Do you allow us to collect and use limited app performance data? (y/n)"
-const INVALID = PROMPT + "Invalid response. Please answer with yes/no.\n"
-const WELCOME = `Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'.
-
-NOTE: By default, all users who are members of the 'nordvpn' group have permission to control the NordVPN application.
-To limit access exclusively to the root user, remove all users from the 'nordvpn' group.
-`
-const URL_LINE = /^Continue in the browser: https:\/\/api\.nordvpn\.com\/v1\/users\/oauth\/login-redirect\?attempt=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}\n$/
-const ALREADY = "You're already logged in.\n"
-const BAD_EXCHANGE = "[Code 905159] Invalid exchange token: Bad Request.\n"
-const BAD_TOKEN = "We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support.\n"
-const TOKEN_LOGOUT = `You are logged out. Your access token is still valid and can be used to log in again.
-To revoke it: log in with the same token, then run \`nordvpn logout --revoke-token\`
-Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
-`
-
-// The question, the line of the answer, then what the command prints after it.
-function afterAnswer(consent, then) {
-  const head = (CONSENT_TEXT + PROMPT + `Analytics has been successfully set to '${consent}'.\n`).replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")
-  return new RegExp("^" + head + then.source.slice(1))
+// The text under a heading, up to the next heading.
+function section(title) {
+  const lines = doc.split("\n")
+  const start = lines.findIndex(l => /^#+ /.test(l) && l.replace(/^#+ /, "") === title)
+  assert.notEqual(start, -1, `no section "${title}"`)
+  const end = lines.findIndex((l, i) => i > start && /^#+ /.test(l))
+  return lines.slice(start + 1, end === -1 ? undefined : end).join("\n")
 }
 
+// The n-th code block of a section.
+function block(title, n = 0) {
+  const found = [...section(title).matchAll(/^```\n([\s\S]*?)^```$/gm)][n]
+  assert.ok(found, `no code block ${n} in "${title}"`)
+  return found[1]
+}
+
+// The rows of a section's table, each a list of cells.
+function table(title) {
+  const lines = section(title).split("\n").filter(l => l.startsWith("|"))
+  assert.ok(lines.length > 2, `no table in "${title}"`)
+  return lines.slice(2).map(l => l.slice(1, -1).split(" | ").map(c => c.trim()))
+}
+
+const quoted = cell => [...cell.matchAll(/``(.+?)``|`([^`]+)`/g)].map(m => m[1] || m[2])
+const code = cell => Number(/^\**(\d)/.exec(cell)[1])
+const escaped = s => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")
+
+// A text of the page as a pattern: `[...]` and a last `...` stand for what is
+// left out, `<value>` and `<uuid v4>` for what changes.
+function pattern(text) {
+  return escaped(text.trimEnd())
+    .replace(/\\\[\\\.\\\.\\\.\\\]/g, ".*")
+    .replace(/ \\\.\\\.\\\.$/, "")
+    .replace("<value>", "(enabled|disabled)")
+    .replace("<uuid v4>", "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$")
+}
+
+// A sentence a behaviour below checks: it must stand on the page.
+function said(text) {
+  assert.ok(doc.includes(text), `not in docs/nordvpn-cli.md: ${text}`)
+  return text
+}
+
+// Every quoted text of `cell`, in its order and each at the start of a line.
+function prints(r, cell, rc, what) {
+  const texts = quoted(cell)
+  assert.ok(texts.length > 0, what + ": the row quotes no text")
+  assert.match(r.stdout, new RegExp(texts.map(t => "^" + pattern(t)).join("[\\s\\S]*?"), "m"), what)
+  assert.equal(r.status, rc, what + ": rc")
+}
+
+const CONSENT_TEXT = block("The consent question")
+const PROMPT = quoted(/Then the prompt.*/.exec(section("The consent question"))[0])[0]
+const INVALID = PROMPT + "Invalid response. Please answer with yes/no.\n"
+const WELCOME = block("`login --token <token>`")
+const TOKEN_LOGOUT = block("`logout`")
+const answered = value => `Analytics has been successfully set to '${value}'.\n`
+
+// --- the fake --------------------------------------------------------------
+
 // A fake in its own folder, started with `init <preset> [vars]`. `run` gives
-// stdin `input`, or closes it at once (EOF) when there is none.
-function fresh(t, preset, vars = []) {
+// stdin `input`, or closes it at once (EOF) when there is none; `start` lets it
+// run beside others and resolves `ended` with what it printed.
+function fresh(t, preset, ...vars) {
   const dir = mkdtempSync(join(tmpdir(), "fake-nordvpn-"))
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
   const env = { PATH: process.env.PATH, FAKE_NORDVPN_DIR: dir }
   const run = (args, input = "") => {
     const r = spawnSync("bash", [fake, ...args], { env, input, encoding: "utf8", timeout: 5000 })
     assert.ifError(r.error)
     return r
   }
+  t.after(() => { run(["init", "off"]); rmSync(dir, { recursive: true, force: true }) })
   assert.equal(run(["init", preset, ...vars]).status, 0)
-  return { dir, env, run }
+  const start = (...args) => {
+    const child = spawn("bash", [fake, ...args], { env, stdio: ["ignore", "pipe", "inherit"] })
+    const began = Date.now()
+    let stdout = ""
+    child.stdout.on("data", d => { stdout += d })
+    const ended = new Promise(resolve => child.on("close", (status, signal) => resolve({ stdout, status, signal, ms: Date.now() - began })))
+    return { child, ended, get stdout() { return stdout } }
+  }
+  const set = (...lines) => appendFileSync(join(dir, "state"), lines.join("\n") + "\n")
+  const value = (command, key) => (new RegExp(`^${key}: (.*)$`, "m").exec(run([command]).stdout) || [])[1]
+  return { dir, env, run, start, set, status: () => value("status", "Status"), setting: key => value("settings", key) }
 }
 
-function expect(r, stdout, rc, what) {
-  if (stdout instanceof RegExp) assert.match(r.stdout, stdout, what)
-  else assert.equal(r.stdout, stdout, what)
-  assert.equal(r.status, rc, what + ": rc")
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function until(fn, what) {
+  for (let waited = 0; waited < 3000; waited += 10) { if (fn()) return; await sleep(10) }
+  assert.fail("never: " + what)
+}
+// A connect that has printed its first line and runs on.
+async function connecting(f, ...args) {
+  const c = f.start("connect", ...args)
+  await until(() => c.stdout.startsWith("Connecting to "), "Connecting to")
+  return c
 }
 
-// [title, preset, vars, calls before, args, stdin, stdout, rc]
-const rows = [
-  ["set analytics off from undefined", "consent", [], [], ["set", "analytics", "off"], "", "Analytics has been successfully set to 'disabled'.\n", 0],
-  ["set analytics on from undefined", "consent", [], [], ["set", "analytics", "on"], "", "Analytics has been successfully set to 'enabled'.\n", 0],
-  ["set analytics OFF when off", "off", [], [], ["set", "analytics", "OFF"], "", "Analytics is already set to 'disabled'.\n", 0],
-  ["set analytics 0 when off", "off", [], [], ["set", "analytics", "0"], "", "Analytics is already set to 'disabled'.\n", 0],
-  ["set analytics disable when off", "off", [], [], ["set", "analytics", "disable"], "", "Analytics is already set to 'disabled'.\n", 0],
-  ["set analytics on when off", "off", [], [], ["set", "analytics", "on"], "", "Analytics has been successfully set to 'enabled'.\n", 0],
-  ["set analytics off when on", "off", ["CONSENT=enabled"], [], ["set", "analytics", "off"], "", "Analytics has been successfully set to 'disabled'.\n", 0],
-  ["set analytics yes is no value", "off", [], [], ["set", "analytics", "yes"], "", "The command you entered is not valid. Run 'nordvpn set analytics --help' to view available options.\n", 1],
-  ["set analytics with SET_FAIL", "consent", ["SET_FAIL=It failed."], [], ["set", "analytics", "on"], "", "It failed.\n", 1],
+// --- the tables, row by row --------------------------------------------------
 
-  ["login signed out: the browser URL", "signed-out", [], [], ["login"], "", URL_LINE, 0],
-  ["login signed in", "off", [], [], ["login"], "", ALREADY, 1],
-  ["login with LOGIN_FAIL", "signed-out", ["LOGIN_FAIL=You’re offline."], [], ["login"], "", "You’re offline.\n", 1],
-
-  ["--callback with no link", "signed-out", [], [], ["login", "--callback"], "", "Expected a url.\n", 1],
-  ["--callback with an https link", "signed-out", [], [], ["login", "--callback", "https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"], "", "Expected a url with nordvpn scheme.\n", 1],
-  ["--callback with no exchange token", "signed-out", [], [], ["login", "--callback", "nordvpn://login?action=login&status=done"], "", "The exchange token is missing. Please try logging in again. If the issue persists, contact our customer support.\n", 1],
-  ["--callback with an unknown exchange token", "signed-out", [], [["login"]], ["login", "--callback", "nordvpn://login?action=login&exchange_token=abc&status=done"], "", BAD_EXCHANGE, 1],
-  ["--callback signed in", "off", [], [], ["login", "--callback", "nordvpn://login?action=login&exchange_token=abc&status=done"], "", ALREADY, 1],
-
-  ["--token with no token", "signed-out", [], [], ["login", "--token"], "", "We couldn't prompt for a login token, because the command is not running in a terminal. For non-interactive mode, provide the token as an argument using the 'nordvpn login --token <TOKEN>' command.\n", 1],
-  ["--token with an empty token", "signed-out", [], [], ["login", "--token", ""], "", "We couldn't prompt for a login token, because the command is not running in a terminal. For non-interactive mode, provide the token as an argument using the 'nordvpn login --token <TOKEN>' command.\n", 1],
-  ["--token with only spaces", "signed-out", [], [], ["login", "--token", "   "], "", "Token parameter value is missing.\n", 1],
-  ["--token with a wrong token", "signed-out", [], [], ["login", "--token", "abc"], "", BAD_TOKEN, 1],
-  ["--token with two tokens in one argument", "signed-out", [], [], ["login", "--token", TOKEN + " " + TOKEN], "", BAD_TOKEN, 1],
-  ["--token with the valid token, spaces around", "signed-out", [], [], ["login", "--token", `  ${TOKEN} `], "", WELCOME, 0],
-  ["--token with a token of VALID_TOKENS", "signed-out", ["VALID_TOKENS=aaa bbb"], [], ["login", "--token", "bbb"], "", WELCOME, 0],
-  ["--token signed in", "off", [], [], ["login", "--token", TOKEN], "", ALREADY, 1],
-
-  ["logout after a browser sign-in", "connected", [], [], ["logout"], "", "You're logged out.\n", 0],
-  ["logout after a token sign-in", "signed-out", [], [["login", "--token", TOKEN]], ["logout"], "", TOKEN_LOGOUT, 0],
-  ["logout with LOGIN_BY=token", "off", ["LOGIN_BY=token"], [], ["logout"], "", TOKEN_LOGOUT, 0],
-  ["logout signed out", "signed-out", [], [], ["logout"], "", "You're not logged in.\n", 1],
-  ["logout disconnects", "connected", [], [["logout"]], ["status"], "", "Status: Disconnected\n", 0],
-  ["logout keeps consent", "off", ["CONSENT=enabled"], [["logout"]], ["settings"], "", /^User Consent: enabled$/m, 0],
-  ["logout with LOGOUT_FAIL", "connected", ["LOGOUT_FAIL=It failed."], [], ["logout"], "", "It failed.\n", 1],
-  ["logout with LOGOUT_FAIL stays signed in", "connected", ["LOGOUT_FAIL=It failed."], [["logout"]], ["account"], "", /^Account information$/m, 0],
-  ["set defaults", "connected", [], [], ["set", "defaults"], "", "Settings were successfully restored to defaults.\n", 0],
-  ["set defaults disconnects", "connected", [], [["set", "defaults"]], ["status"], "", "Status: Disconnected\n", 0],
-  ["set defaults keeps Kill Switch, consent and the sign-in", "off",
-    ["KILLSWITCH=enabled", "CONSENT=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "NOTIFY=disabled", "TRAY=disabled"],
-    [["set", "defaults"]], ["settings"], "", `Protocol: NordLynx
-Firewall: enabled
-Firewall Mark: 0xe1f1
-Routing: enabled
-User Consent: enabled
-Kill Switch: enabled
-Real-time protection: disabled
-Notify: enabled
-Tray: enabled
-Auto-connect: disabled
-Meshnet: disabled
-DNS: disabled
-LAN Discovery: disabled
-Post-quantum VPN: disabled
-ARP Ignore: enabled
-`, 0],
-  ["set defaults keeps the sign-in", "off", [], [["set", "defaults"]], ["account"], "", /^Account information$/m, 0],
-  ["set defaults with SET_FAIL", "off", ["SET_FAIL=It failed."], [], ["set", "defaults"], "", "It failed.\n", 1],
-  ["logout with LOGOUT_FAIL signed out", "signed-out", ["LOGOUT_FAIL=It failed."], [], ["logout"], "", "You're not logged in.\n", 1],
-
-  ["account signed out", "consent", [], [], ["account"], "", "You're not logged in.\n", 1],
-  ["account signed in", "off", [], [], ["account"], "", `Account information
-Email address: someone@example.com
-Account created: Jan 3, 2020
-Subscription: Active until Aug 14, 2027
-Dedicated IP: Inactive
-Dedicated Server: Inactive
-Multi-factor authentication (MFA): Turned on
-
-Terms of Service - https://my.nordaccount.com/legal/terms-of-service/?utm_medium=app&utm_source=nordvpn-linux-cli
-Auto-renewal terms - https://my.nordaccount.com/legal/terms-of-service/subscription/?utm_medium=app&utm_source=nordvpn-linux-cli
-Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli
-`, 0],
-  ["connect in the consent preset", "consent", [], [], ["connect"], "", "You're not logged in.\n", 1],
-
-  ["the question, answered n: login goes on", "consent", [], [], ["login"], "n\n", afterAnswer("disabled", URL_LINE), 0],
-  ["the question, answered Y: login goes on", "consent", [], [], ["login"], "Y", afterAnswer("enabled", URL_LINE), 0],
-  ["the question, answered no: the first letter counts", "consent", [], [], ["login", "--token", TOKEN], "no\n", CONSENT_TEXT + PROMPT + "Analytics has been successfully set to 'disabled'.\n" + WELCOME, 0],
-  ["the question, then a wrong token", "consent", [], [], ["login", "--token", "abc"], "n\n", CONSENT_TEXT + PROMPT + "Analytics has been successfully set to 'disabled'.\n" + BAD_TOKEN, 1],
-  ["no question when consent is set", "off", ["LOGIN=no"], [], ["login"], "", URL_LINE, 0]
+// [section, { first cell(s) of the row: how the fake gets there }]. A line is
+// [preset, [vars], [calls before], the call]; a text is why the fake does not
+// do it, or which test below does.
+const tables = [
+  ["`connect`", 1, 2, {
+    "the servers do not answer, or the network drops the protocol": ["off", ["CONNECT_SECONDS=9", "CONNECT_TIMEOUT=0.1"], [], "connect de"],
+    "a second one while a connect runs": ["connecting", [], [], "connect de"],
+    "signed out": ["signed-out", [], [], "connect de"],
+    "an unknown place": ["off", [], [], "connect Nowhere"],
+    "an unknown server, or a group the protocol does not have (Double VPN with NordWhisper)": ["off", ["PROTOCOL=nordwhisper"], [], "connect Double_VPN"],
+    "`--group` with an unknown group": "the panel never runs --group",
+    "`P2P`": ["off", [], [], "connect P2P"],
+    "`Dedicated_IP`, no subscription": ["off", [], [], "connect Dedicated_IP"],
+    "`Dedicated_Server`, no subscription, NordLynx, post-quantum off": ["off", ["PQ=disabled"], [], "connect Dedicated_Server"],
+    "`Dedicated_Server`, post-quantum on": ["off", [], [], "connect Dedicated_Server"],
+    "`Dedicated_Server`, another protocol": ["off", ["PROTOCOL=openvpn_tcp"], [], "connect Dedicated_Server"],
+    "too many in a short time": "too many connects, below"
+  }],
+  ["`disconnect`", 1, 2, {
+    "connected": ["connected", [], [], "disconnect"],
+    "connected, every fifth time since the daemon started": ["connected", ["DISCONNECTS=4"], [], "disconnect"],
+    "paused": ["paused", [], [], "disconnect"],
+    "disconnected, signed out too": ["signed-out", [], [], "disconnect"],
+    "a connect runs": "what waits for a connect, below"
+  }],
+  ["`pause`", 1, 2, {
+    "connected": ["connected", [], [], "pause 5m"],
+    "disconnected, or paused already": ["paused", [], [], "pause 5m"],
+    "no duration or another one": ["connected", [], [], "pause 10m"]
+  }],
+  ["The protocol and post-quantum encryption", 2, 3, {
+    "post-quantum on: `set protocol openvpn_udp`": ["off", [], [], "set protocol openvpn_udp"],
+    "post-quantum on: `set protocol openvpn_tcp`": ["off", [], [], "set protocol openvpn_tcp"],
+    "post-quantum on: `set protocol nordwhisper`": ["off", [], [], "set protocol nordwhisper"],
+    "OpenVPN or NordWhisper: `set post-quantum on`": ["off", ["PROTOCOL=openvpn_udp"], [], "set post-quantum on"],
+    "OpenVPN or NordWhisper: `set post-quantum off`": ["off", ["PROTOCOL=nordwhisper"], [], "set post-quantum off"],
+    "post-quantum on: `set autoconnect on Dedicated_Server`": ["off", [], [], "set autoconnect on Dedicated_Server"],
+    "auto-connect to a place the new protocol does not have (`Onion_Over_VPN`): `set protocol nordwhisper`": ["off", ["PQ=disabled"], ["set autoconnect on Onion_Over_VPN"], "set protocol nordwhisper"],
+    "Meshnet on (source): `set post-quantum on`": "the fake has no Meshnet"
+  }],
+  ["`set analytics on|off`", 1, 2, {
+    "undefined, either value": ["consent", [], [], "set analytics on"],
+    "the other value": ["off", [], [], "set analytics TRUE"],
+    "the same value": ["off", [], [], "set analytics 0"],
+    "any, a value not in the lists": ["off", [], [], "set analytics yes"],
+    "any, two values": ["off", [], [], "set analytics on off"]
+  }],
+  ["`login` (browser) and `register`", 1, 2, {
+    "signed out, Kill Switch on or off": ["signed-out", ["KILLSWITCH=enabled"], [], "login"],
+    "signed in": ["off", [], [], "login"]
+  }],
+  ["`login --callback <link>`", 1, 2, {
+    "no argument": ["signed-out", [], [], "login --callback"],
+    "a scheme other than `nordvpn`": ["signed-out", [], [], "login --callback https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"],
+    "a `nordvpn://` link without `exchange_token`": ["signed-out", [], [], "login --callback nordvpn://login?action=login&status=done"],
+    "an unknown or used exchange token": ["signed-out", [], ["login"], `login --callback ${LINK}`],
+    "a real Continue link (6.1.1)": "browser-continue, below",
+    "signed in, any link": ["off", [], [], `login --callback ${LINK}`]
+  }],
+  ["`login --token <token>`", 1, 2, {
+    "no argument or `\"\"`": ["signed-out", [], [], "login --token"],
+    "only spaces": ["signed-out", [], [], ["login", "--token", "   "]],
+    "wrong, revoked or too long": ["signed-out", [], [], "login --token abc"],
+    "valid (64 hex characters); spaces around it are trimmed": "the Welcome text, below",
+    "signed in": ["off", [], [], `login --token ${TOKEN}`]
+  }],
+  ["`logout`", 1, 2, {
+    "signed in through the browser (6.1.1)": ["connected", [], [], "logout"],
+    "signed in with a token, Kill Switch on or off": "the three lines, below",
+    "a token, `--revoke-token` (6.1.1)": "the panel never revokes a token",
+    "a connect runs": "what waits for a connect, below",
+    "signed out": ["signed-out", [], [], "logout"]
+  }]
 ]
 
-for (const [title, preset, vars, before, args, input, stdout, rc] of rows) {
-  test(`fake: ${title}`, t => {
-    const f = fresh(t, preset, vars)
-    for (const call of before) f.run(call)
-    expect(f.run(args, input), stdout, rc, args.join(" "))
+const words = call => typeof call === "string" ? call.split(" ") : call
+for (const [title, keys, rcColumn, rows] of tables) {
+  test(`fake: every row of the table ${title}`, t => {
+    // "the same with `X`" and "the same, and on the next line": the text above.
+    let above = ""
+    const seen = []
+    for (const cells of table(title)) {
+      const key = cells.slice(0, keys).join(": ")
+      seen.push(key)
+      assert.ok(key in rows, `the row "${key}" has no line here`)
+      let output = cells[keys]
+      if (/^the same with /.test(output)) output = above.replace(/OpenVPN \(UDP\)/, quoted(output)[0])
+      else if (/^the same, and /.test(output)) output = above + output
+      else above = output
+      if (typeof rows[key] === "string") continue
+      const [preset, vars, before, call] = rows[key]
+      const f = fresh(t, preset, ...vars)
+      for (const c of before) f.run(words(c))
+      // Of two values in a cell (`'enabled'` or `'disabled'`) the first is the text.
+      if (/^undefined/.test(key)) output = "`" + quoted(output)[0] + "`"
+      prints(f.run(words(call)), output, code(cells[rcColumn]), key)
+    }
+    assert.deepEqual(Object.keys(rows).filter(k => !seen.includes(k)), [], "lines here with no row in the document")
   })
 }
 
-test("fake: consent stays set after a sign-in that failed", t => {
-  const f = fresh(t, "consent")
-  f.run(["login", "--token", "abc"], "n\n")
-  assert.match(f.run(["settings"]).stdout, /^User Consent: disabled$/m)
+test("fake: every row of the table `set`, a new value and the one it has", t => {
+  // name of the row: [vars, the set that gives its first text, the set after it that gives its second]
+  const rows = {
+    "`killswitch`": [[], "killswitch on", "killswitch on"],
+    "`autoconnect on [<place>]`": [[], "autoconnect on de", ""],
+    "`autoconnect off`": [["AUTOCONNECT=enabled"], "autoconnect off", "autoconnect off"],
+    "`lan-discovery`": [[], "lan-discovery off", "lan-discovery off"],
+    "`protection`": [["PROTECTION=enabled"], "protection off", "protection off"],
+    "`post-quantum`": [["PQ=disabled"], "post-quantum on", "post-quantum on"],
+    "`protocol`": [["PQ=disabled"], "protocol openvpn_udp", ""],
+    "`notify`": [["NOTIFY=enabled"], "notify off", "notify off"],
+    "`tray`": [[], "tray on", "tray on"],
+    "`firewall`": [[], "firewall off", "firewall off"],
+    "`analytics`": [[], "", ""]
+  }
+  for (const [name, fresh_, has] of table("`set`")) {
+    assert.ok(name in rows, `the row ${name} has no line here`)
+    const [vars, first, second] = rows[name]
+    if (first === "") continue
+    const f = fresh(t, "off", ...vars)
+    prints(f.run(words("set " + first)), fresh_, 0, name)
+    if (second !== "") prints(f.run(words("set " + second)), has, Number(/rc (\d)/.exec(has)[1]), name + " again")
+  }
+  const f = fresh(t, "off")
+  prints(f.run(["set", "protocol", "nordlynx"]), table("`set`").find(r => r[0] === "`protocol`")[2], 0, "protocol again")
+  assert.equal(f.run(["set", "autoconnect", "on"]).stdout, f.run(["set", "autoconnect", "on"]).stdout, "autoconnect on again")
 })
 
-test("fake: settings print the 6.1.1 lines, User Consent as line 5", t => {
-  for (const consent of ["enabled", "disabled", "undefined"]) {
-    const f = fresh(t, "off", [`CONSENT=${consent}`])
-    expect(f.run(["settings"]), `Protocol: NordLynx
-Firewall: enabled
-Firewall Mark: 0xe1f1
-Routing: enabled
-User Consent: ${consent}
-Kill Switch: disabled
-Real-time protection: disabled
-Notify: disabled
-Tray: disabled
-Auto-connect: disabled
-Meshnet: disabled
-DNS: disabled
-LAN Discovery: enabled
-Post-quantum VPN: disabled
-ARP Ignore: enabled
-`, 0, consent)
+// --- texts outside the tables --------------------------------------------------
+
+test("fake: set, what the tables do not say", t => {
+  const reconnect = said("You're connected to the VPN. Please reconnect to apply the setting.") + "\n"
+  let f = fresh(t, "connected")
+  assert.equal(f.run(["set", "post-quantum", "off"]).stdout.split("\n").slice(1).join("\n"), reconnect)
+  assert.equal(f.run(["set", "protocol", "openvpn_tcp"]).stdout.split("\n").slice(1).join("\n"), reconnect)
+  assert.match(f.run(["status"]).stdout, /^Protocol: NordLynx\nPost-quantum VPN: Enabled$/m, "the tunnel keeps the old values")
+  f.run(["connect", "de"])
+  assert.match(f.run(["status"]).stdout, /^Protocol: OpenVPN \(TCP\)\nPost-quantum VPN: Disabled$/m, "the next connect takes the new ones")
+
+  f = fresh(t, "off", "FIREWALL=disabled")
+  assert.deepEqual([f.run(["set", "killswitch", "on"]).stdout, f.setting("Kill Switch")], [said("Firewall must be enabled to use 'Kill Switch'.") + "\n", "disabled"])
+  f = fresh(t, "blocked")
+  assert.deepEqual([f.run(["set", "firewall", "off"]).stdout, f.setting("Firewall")], [said("Firewall is currently used by Kill Switch. Disable it first.") + "\n", "enabled"])
+
+  f = fresh(t, "off")
+  let r = f.run(["set", "autoconnect", "on", "Nowhere"])
+  assert.deepEqual([r.stdout, r.status, f.setting("Auto-connect")], ["The specified server does not exist.\n", 1, "disabled"])
+  r = f.run(["set", "killswitch", "maybe"])
+  assert.deepEqual([r.stdout, r.status], [said("The command you entered is not valid. Run 'nordvpn set <name> --help' to view available options.").replace("<name>", "killswitch") + "\n", 1])
+
+  f = fresh(t, "signed-out")
+  assert.equal(f.run(["set", "tray", "on"]).status, 0, "signed out")
+  r = f.run(["set", "autoconnect", "on"])
+  assert.deepEqual([r.stdout, r.status], ["You're not logged in.\n", 1])
+  f.set("SET_FAIL='It failed.'")
+  r = f.run(["set", "analytics", "on"])
+  assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
+})
+
+test("fake: set defaults gives the settings of a fresh install, but keeps Kill Switch, the consent and the sign-in", t => {
+  const f = fresh(t, "connected", "KILLSWITCH=enabled", "CONSENT=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled", "NOTIFY=disabled", "TRAY=disabled")
+  assert.equal(f.run(["set", "defaults"]).stdout, said("Settings were successfully restored to defaults.") + "\n")
+  assert.equal(f.run(["settings"]).stdout, block("`settings`").replace("User Consent: undefined", "User Consent: enabled").replace("Kill Switch: disabled", "Kill Switch: enabled"))
+  assert.equal(f.status(), "Disconnected")
+  assert.match(f.run(["account"]).stdout, /^Account information$/m)
+})
+
+test("fake: status, connected and paused", t => {
+  const names = text => text.trimEnd().split("\n").map(l => l.split(":")[0])
+  const f = fresh(t, "connected")
+  assert.deepEqual(names(f.run(["status"]).stdout), names(block("`status`", 1)))
+  assert.deepEqual(names(fresh(t, "paused").run(["status"]).stdout), names(block("`status`", 0)))
+  assert.equal(fresh(t, "connecting").run(["status"]).stdout, "Status: Connecting\n")
+  // The last moment of a pause has no time; then the same place, another server.
+  f.run(["pause", "5m"])
+  f.set(`PAUSE_END=${Math.floor(Date.now() / 1000)}`)
+  assert.match(f.run(["status"]).stdout, /^Status: (Paused\n$|Connected)/)
+  f.set("PAUSE_END=1")
+  assert.match(f.run(["status"]).stdout, /^Server: Poland #283\n[\s\S]*^City: Warsaw$/m)
+})
+
+test("fake: account", t => {
+  const page = block("`account`").replace("Apr 15, 2026", "Jan 3, 2020")
+  assert.equal(fresh(t, "off").run(["account"]).stdout, page)
+  const r = fresh(t, "consent").run(["account"])
+  assert.deepEqual([r.stdout, r.status], ["You're not logged in.\n", 1])
+})
+
+test("fake: a token sign-in, and the sign-out after it", t => {
+  const f = fresh(t, "connected", "LOGIN=no", "VALID_TOKENS=aaa bbb")
+  let r = f.run(["login", "--token", "  bbb "])
+  assert.deepEqual([r.stdout, r.status], [WELCOME, 0])
+  f.set("LOGOUT_FAIL='It failed.'")
+  r = f.run(["logout"])
+  assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
+  assert.match(f.run(["account"]).stdout, /^Account information$/m, "still signed in")
+  f.set("LOGOUT_FAIL=")
+  r = f.run(["logout"])
+  assert.deepEqual([r.stdout, r.status, f.status(), f.setting("User Consent")], [TOKEN_LOGOUT, 0, "Disconnected", "disabled"])
+  f.set("LOGIN_FAIL='You’re offline.'")
+  r = f.run(["login"])
+  assert.deepEqual([r.stdout, r.status], ["You’re offline.\n", 1])
+})
+
+test("fake: browser-continue gives a Continue link that signs in once", t => {
+  const f = fresh(t, "signed-out")
+  const none = f.run(["browser-continue"])
+  assert.deepEqual([none.status, none.stdout], [1, ""])
+  assert.match(none.stderr, /no login ran/)
+
+  assert.notEqual(f.run(["login"]).stdout, f.run(["login"]).stdout, "every login makes a new attempt")
+  const link = f.run(["browser-continue"]).stdout
+  assert.match(link, /^nordvpn:\/\/login\?action=login&exchange_token=[0-9a-f]{32}&status=done\n$/)
+  const other = f.run(["browser-continue"]).stdout.trim()
+  assert.equal(f.run(["login", "--callback", link.trim()]).stdout, WELCOME, "first use")
+  f.run(["logout"])
+  assert.match(f.run(["login", "--callback", link.trim()]).stdout, /Invalid exchange token/, "second use")
+  // No "latest attempt only" rule: an older token still works.
+  assert.equal(f.run(["login", "--callback", other]).stdout, WELCOME, "the other token")
+  assert.doesNotMatch(readFileSync(join(f.dir, "calls"), "utf8"), /browser-continue/)
+})
+
+// --- the consent question ------------------------------------------------------
+
+test("fake: the consent question, answered, and then the login goes on", t => {
+  for (const [input, value, args] of [["n\n", "disabled", []], ["Y", "enabled", []], ["no\n", "disabled", ["--token", TOKEN]], ["n\n", "disabled", ["--token", "abc"]]]) {
+    const f = fresh(t, "consent")
+    const r = f.run(["login", ...args], input)
+    const head = CONSENT_TEXT + PROMPT + answered(value)
+    assert.equal(r.stdout.slice(0, head.length), head, input)
+    assert.match(r.stdout.slice(head.length), args[1] === TOKEN ? /^Welcome to NordVPN!/ : args[1] ? /^We couldn't log you in/ : /^Continue in the browser: /)
+    // It stays set, also after a sign-in that failed.
+    assert.equal(f.setting("User Consent"), value)
   }
-  const f = fresh(t, "consent")
-  assert.match(f.run(["settings"]).stdout, /^User Consent: undefined$/m, "the consent preset")
-  f.run(["set", "analytics", "on"])
-  assert.match(f.run(["settings"]).stdout, /^User Consent: enabled$/m, "after set analytics on")
+  assert.match(fresh(t, "signed-out").run(["login"]).stdout, /^Continue in the browser: /, "no question when it is set")
+  assert.equal(fresh(t, "consent").setting("User Consent"), "undefined")
 })
 
 test("fake: the question loops at EOF, capped at 2000 lines, exit 124, before any other check", t => {
+  said(INVALID.trimEnd())
   for (const args of [["login"], ["login", "--token"], ["login", "--token", TOKEN], ["login", "--callback", "x"]]) {
     const f = fresh(t, "consent")
-    const start = Date.now()
+    const began = Date.now()
     const r = f.run(args)
-    assert.ok(Date.now() - start < 2000, "took " + (Date.now() - start) + " ms")
-    expect(r, CONSENT_TEXT + INVALID.repeat(2000), 124, args.join(" "))
-    assert.match(f.run(["settings"]).stdout, /^User Consent: undefined$/m)
+    assert.ok(Date.now() - began < 2000, "took " + (Date.now() - began) + " ms")
+    assert.deepEqual([r.stdout === CONSENT_TEXT + INVALID.repeat(2000), r.status], [true, 124], args.join(" "))
+    assert.equal(f.setting("User Consent"), "undefined")
   }
 })
 
@@ -209,40 +375,199 @@ test("fake: the question waits on an open stdin, then takes the answer", async t
   let out = ""
   child.stdout.on("data", d => { out += d })
   const exited = new Promise(resolve => child.on("close", resolve))
-  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-  for (let waited = 0; !out.endsWith(PROMPT) && waited < 3000; waited += 50) await sleep(50)
-  await sleep(300)
+  await until(() => out.endsWith(PROMPT), "the prompt")
+  await sleep(200)
   assert.equal(child.exitCode, null, "it did not wait")
   assert.equal(out, CONSENT_TEXT + PROMPT, "printed more than the question")
   child.stdin.end("y")
   assert.equal(await exited, 0)
-  assert.match(out, afterAnswer("enabled", URL_LINE))
+  assert.equal(out.indexOf(CONSENT_TEXT + PROMPT + answered("enabled") + "Continue in the browser: "), 0)
 })
 
-test("fake: every login makes a new attempt", t => {
-  const f = fresh(t, "signed-out")
-  assert.notEqual(f.run(["login"]).stdout, f.run(["login"]).stdout)
+// --- connects, and what meets them ---------------------------------------------
+
+test("fake: connect prints two lines; the same place is another server; a refusal leaves the VPN", t => {
+  const shape = s => s.replace(/#\d+/g, "#N").replace(/[a-z]+\d+\.nordvpn/g, "HOST.nordvpn")
+  const f = fresh(t, "off", "CONNECT_SECONDS=0")
+  const first = f.run(["connect", "de"])
+  assert.deepEqual([shape(first.stdout), first.status], [shape(block("`connect`")), 0])
+  assert.notEqual(f.run(["connect", "de"]).stdout, first.stdout)
+  assert.equal(f.run(["connect", "Nowhere"]).status, 1)
+  assert.equal(f.status(), "Connected")
+  // But a pause ends with any connect, also a refused one.
+  f.run(["pause", "5m"])
+  f.run(["connect", "Nowhere"])
+  assert.equal(f.status(), "Disconnected")
 })
 
-test("fake: browser-continue gives a Continue link that signs in once", t => {
-  const f = fresh(t, "signed-out")
-  const none = f.run(["browser-continue"])
-  assert.equal(none.status, 1)
-  assert.equal(none.stdout, "")
-  assert.match(none.stderr, /no login ran/)
+test("fake: a connect that fails late says so after its first line, and the old VPN is gone", t => {
+  for (const vars of [["CONNECT_SECONDS=9", "CONNECT_TIMEOUT=0.1"], ["CONNECT_FAIL_LATE=We couldn't connect you to the VPN."], ["CONNECT_LIMIT=0"]]) {
+    const f = fresh(t, "connected", ...vars)
+    const r = f.run(["connect", "se"])
+    const reason = vars[0] === "CONNECT_LIMIT=0" ? block("Too many connects").trimEnd() : "We couldn't connect you to the VPN."
+    assert.match(r.stdout, new RegExp("^Connecting to Sweden #400 \\(se400\\.nordvpn\\.com\\)\n" + escaped(reason)))
+    assert.deepEqual([r.status, f.status()], [1, "Disconnected"])
+  }
+  const f = fresh(t, "off", "CONNECT_LIMIT=1", "CONNECT_SECONDS=0")
+  assert.deepEqual([f.run(["connect", "se"]).status, f.run(["connect", "de"]).status], [0, 1])
+  f.set("CONNECTS=0")
+  assert.equal(f.run(["connect", "de"]).status, 0, "forgiven")
+  const g = fresh(t, "connected", "CONNECT_FAIL=It failed.")
+  const r = g.run(["connect", "se"])
+  assert.deepEqual([r.stdout, r.status, g.status()], ["It failed.\n", 1, "Connected"], "refused before it starts")
+})
 
-  f.run(["login"])
-  const link = f.run(["browser-continue"])
-  expect(link, /^nordvpn:\/\/login\?action=login&exchange_token=[0-9a-f]{32}&status=done\n$/, 0, "link")
-  const other = f.run(["browser-continue"]).stdout.trim()
-  expect(f.run(["login", "--callback", link.stdout.trim()]), WELCOME, 0, "first use")
-  expect(f.run(["account"]), /^Account information\n/, 0, "account")
-  f.run(["logout"])
-  expect(f.run(["login", "--callback", link.stdout.trim()]), BAD_EXCHANGE, 1, "second use")
-  // No "latest attempt only" rule: an older token still works.
-  expect(f.run(["login", "--callback", other]), WELCOME, 0, "the other token")
-  expect(f.run(["logout"]), "You're logged out.\n", 0, "logout after the browser")
+test("fake: SIGINT cancels a connect, exit 0, and the old VPN does not come back", async t => {
+  const f = fresh(t, "connected", "CONNECT_SECONDS=9")
+  const c = await connecting(f, "de")
+  c.child.kill("SIGINT")
+  const r = await c.ended
+  const shape = s => s.replace(/#\d+/g, "#N").replace(/de\d+/g, "deN")
+  assert.deepEqual([shape(r.stdout), r.status, f.status()], [shape(block("Cancel a connect")), 0, "Disconnected"])
+})
 
-  const calls = readFileSync(join(f.dir, "calls"), "utf8")
-  assert.doesNotMatch(calls, /browser-continue/)
+test("fake: LOOKUP_SECONDS: a SIGINT and a disconnect before the server is chosen do nothing", async t => {
+  const f = fresh(t, "off", "CONNECT_SECONDS=0.1", "LOOKUP_SECONDS=0.8")
+  let c = f.start("connect", "de")
+  await until(() => f.status() === "Connecting", "Connecting")
+  assert.equal(c.stdout, "")
+  c.child.kill("SIGINT")
+  assert.equal(f.run(["disconnect"]).stdout, "You are not connected to NordVPN.\n")
+  let r = await c.ended
+  assert.match(r.stdout, /^Connecting to .*\nYou are connected to /)
+  assert.deepEqual([r.status, f.status()], [0, "Connected"])
+  // A second SIGINT, later, works.
+  f.set("CONNECT_SECONDS=9", "LOOKUP_SECONDS=0.2")
+  c = f.start("connect", "de")
+  await until(() => f.status() === "Connecting", "Connecting")
+  c.child.kill("SIGINT")
+  await until(() => c.stdout !== "", "the server")
+  c.child.kill("SIGINT")
+  assert.match((await c.ended).stdout, /canceled\.\n$/)
+})
+
+test("fake: a stopped connect goes on in the daemon", async t => {
+  const f = fresh(t, "off", "CONNECT_SECONDS=0.8")
+  for (const signal of ["SIGTERM", "SIGKILL"]) {
+    f.run(["disconnect"])
+    const c = await connecting(f, "de")
+    c.child.kill(signal)
+    assert.equal((await c.ended).signal, signal)
+    assert.equal(f.status(), "Connecting")
+    assert.equal(f.run(["connect", "se"]).stdout, "Connecting to NordVPN is already in progress.\n")
+    await until(() => f.status() === "Connected", "Connected")
+  }
+})
+
+test("fake: what waits for a connect, and what does not", async t => {
+  const f = fresh(t, "off", "CONNECT_SECONDS=9", "CONNECT_TIMEOUT=2", "PQ=disabled")
+  const c = await connecting(f, "de")
+  for (const args of [["status"], ["settings"], ["groups"], ["account"], ["set", "notify", "on"], ["set", "tray", "on"], ["set", "analytics", "on"], ["set", "autoconnect", "on"]]) assert.equal(f.run(args).status, 0)
+  const waiting = [["set", "killswitch", "on"], ["set", "protection", "on"], ["set", "protocol", "openvpn_udp"], ["pause", "5m"], ["disconnect"], ["logout"]].map(args => f.start(...args))
+  // Stopped while it waits, and carried out all the same.
+  const stopped = f.start("set", "lan-discovery", "off")
+  await sleep(150)
+  stopped.child.kill("SIGTERM")
+  assert.equal(f.status(), "Connecting", "the cases above took too long")
+  const during = f.run(["settings"]).stdout
+  for (const line of ["Notify: enabled", "Auto-connect: enabled", "Protocol: OpenVPN (UDP)", "Kill Switch: disabled", "Real-time protection: disabled", "LAN Discovery: enabled"]) assert.ok(during.includes(line), "during: " + line)
+  assert.deepEqual(waiting.map(w => w.stdout), ["", "", "", "", "", ""])
+  assert.match(f.run(["account"]).stdout, /^Account information/)
+  assert.equal((await c.ended).status, 1)
+  const ended = await Promise.all(waiting.map(w => w.ended))
+  assert.deepEqual(ended.map(r => r.status), [0, 0, 0, 1, 0, 0])
+  assert.equal(ended[4].stdout, "You are not connected to NordVPN.\n")
+  await until(() => f.setting("LAN Discovery") === "disabled", "the stopped set")
+  // Side by side, and none lost the change of another.
+  assert.deepEqual(["Kill Switch", "Real-time protection", "Protocol", "Notify"].map(f.setting), ["enabled", "enabled", "OpenVPN (UDP)", "enabled"])
+  assert.equal(f.run(["account"]).status, 1)
+})
+
+test("fake: a disconnect that waits takes the new VPN down", async t => {
+  const f = fresh(t, "off", "CONNECT_SECONDS=0.6")
+  const c = await connecting(f, "de")
+  assert.equal(f.run(["disconnect"]).stdout, "You are disconnected from NordVPN.\n")
+  assert.deepEqual([(await c.ended).status, f.status()], [0, "Disconnected"])
+})
+
+test("fake: slow sets side by side keep each other's change; DISCONNECT_SECONDS", async t => {
+  const f = fresh(t, "connected", "SET_SECONDS=0.2", "DISCONNECT_SECONDS=0.2")
+  await Promise.all([["killswitch", "on"], ["notify", "on"], ["tray", "on"], ["protection", "on"]].map(args => f.start("set", ...args).ended))
+  assert.deepEqual(["Kill Switch", "Notify", "Tray", "Real-time protection"].map(f.setting), ["enabled", "enabled", "enabled", "enabled"])
+  const d = f.start("disconnect")
+  await sleep(60)
+  assert.equal(f.status(), "Connected")
+  await d.ended
+  assert.equal(f.status(), "Disconnected")
+})
+
+// --- the daemon ------------------------------------------------------------------
+
+test("fake: the daemon stopped, no access, frozen", async t => {
+  const rows = Object.fromEntries(table("When the daemon does not answer").map(r => [r[0], r]))
+  for (const args of [["status"], ["connect"], ["disconnect"], ["login"], ["set", "tray", "on"]]) {
+    prints(fresh(t, "daemon-down").run(args), rows["stopped"][1], 1, args[0])
+    prints(fresh(t, "no-access").run(args), "`Permission denied. Please grant necessary permissions ...`", 1, args[0])
+  }
+  said("Permission denied. Please grant necessary permissions before using the application by executing the following commands:")
+
+  const f = fresh(t, "connected", "FROZEN=1", "FROZEN_SECONDS=0.3")
+  const status = f.start("status")
+  // Given up in the freeze: it changes nothing.
+  const given = f.start("disconnect")
+  await sleep(100)
+  given.child.kill("SIGTERM")
+  const r = await status.ended
+  prints(r, rows["frozen (SIGSTOP)"][1], 1, "frozen")
+  assert.ok(r.ms >= 300, "after " + r.ms + " ms")
+  f.set("FROZEN_SECONDS=9")
+  const patient = f.start("status")
+  await sleep(100)
+  assert.equal(patient.stdout, "")
+  f.set("FROZEN=")
+  assert.match((await patient.ended).stdout, /^Status: Connected\n/)
+})
+
+test("fake: a cancel sent to a frozen daemon works once it is back", async t => {
+  const f = fresh(t, "off", "CONNECT_SECONDS=9")
+  const c = await connecting(f, "de")
+  f.set("FROZEN=1")
+  await sleep(80)
+  c.child.kill("SIGINT")
+  await sleep(150)
+  assert.equal(c.child.exitCode, null)
+  f.set("FROZEN=")
+  assert.match((await c.ended).stdout, /canceled\.\n$/)
+})
+
+test("fake: a restart and a crash forget the connection; auto-connect connects again", async t => {
+  let f = fresh(t, "off", "CONNECT_SECONDS=9")
+  const c = await connecting(f, "de")
+  const waiting = f.start("disconnect")
+  await sleep(50)
+  f.run(["restart", "0.6"])
+  for (const w of [c, waiting]) {
+    const r = await w.ended
+    assert.deepEqual([r.stdout.trimEnd().split("\n").pop(), r.status], [said("Error reading from server: EOF."), 1])
+  }
+  assert.match(f.run(["status"]).stdout, /^Permission denied\. /)
+  await until(() => f.status() === "Disconnected", "Disconnected")
+
+  f = fresh(t, "connected", "AUTOCONNECT=enabled")
+  f.run(["crash", "0.5"])
+  assert.match(f.run(["status"]).stdout, /^Couldn't find \/run\/nordvpn\/nordvpnd\.sock\./)
+  await until(() => f.status() === "Connected", "Connected")
+  assert.doesNotMatch(readFileSync(join(f.dir, "calls"), "utf8"), /restart|crash/)
+})
+
+test("fake: init stops what still runs on the state before", async t => {
+  const f = fresh(t, "off", "CONNECT_SECONDS=0.5")
+  const c = await connecting(f, "de")
+  const began = Date.now()
+  f.run(["init", "off"])
+  assert.ok(Date.now() - began < 500, "init took " + (Date.now() - began) + " ms")
+  await c.ended
+  await sleep(500)
+  assert.equal(f.status(), "Disconnected")
+  assert.equal(existsSync(join(f.dir, "state")), true)
 })

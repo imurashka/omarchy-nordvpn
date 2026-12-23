@@ -1,28 +1,60 @@
 #!/bin/bash
-# A stand-in for `nordvpn` that prints what nordvpn-linux 6.1.1 prints and
-# keeps its state between calls, so the sandbox (tools/look-panel.sh,
+# A stand-in for `nordvpn` that prints and does what nordvpn-linux 6.2.1 does
+# and keeps its state between calls, so the sandbox (tools/look-panel.sh,
 # tests/integration/run.sh) can connect, pause and change settings without the
 # real client. The texts, exit codes and where the fake differs are in
-# docs/nordvpn-cli.md.
+# docs/nordvpn-cli.md; tests/unit/fake.test.mjs holds the fake to it.
 #
 #   fake-nordvpn.sh init <preset> [VAR=value...]   start a state
 #   fake-nordvpn.sh <nordvpn arguments...>          what `nordvpn` does
 #   fake-nordvpn.sh browser-continue                what the browser gives back
 #     after the last `login`: a new exchange token, printed in the Continue
 #     link (nordvpn://login?...) that NordVPN's nordvpn:// handler passes to
-#     `login --callback`. Not logged as a call, like init.
+#     `login --callback`.
+#   fake-nordvpn.sh restart [seconds]               the daemon restarts: every
+#     command says "Permission denied" for that long (0.7), then the VPN is
+#     off, or connects when auto-connect is on. A command that waits ends with
+#     "Error reading from server: EOF."
+#   fake-nordvpn.sh crash [seconds]                 the same, but the socket is
+#     missing for that long (5.2)
+# The last three are not logged as calls, like init.
 #
 # The state lives in $FAKE_NORDVPN_DIR/state, a file of shell variables;
 # every call is added to $FAKE_NORDVPN_DIR/calls, one line each.
 # Presets: connected (Warsaw, Poland #282), double (Double VPN, United
-# Kingdom to Netherlands #10), off, connecting, paused, signed-out,
-# daemon-down, no-access, blocked (off with Kill Switch on), consent (signed
-# out with analytics consent undefined: a fresh install, or the "light
-# logout" after a NordVPN update; the fake has no regions, so it never grants
-# consent by itself as the daemon does in the US, Canada, Japan and Australia).
-# Variables a case may set after the preset:
+# Kingdom to Netherlands #10), off, connecting (for good, with no command
+# behind it), paused, signed-out, daemon-down, no-access, blocked (off with
+# Kill Switch on), consent (signed out with analytics consent undefined: a
+# fresh install, or the "light logout" after a NordVPN update; the fake has no
+# regions, so it never grants consent by itself as the daemon does in the US,
+# Canada, Japan and Australia).
+#
+# As in the real daemon, a change goes on when the command that asked for it is
+# stopped (SIGTERM, SIGKILL), and a running connect holds back `disconnect`,
+# `pause`, `logout`, `set defaults`, `set killswitch`, `lan-discovery` and
+# `protection`; `set protocol` and `post-quantum` save at once and answer at
+# the end of the connect. A second `connect` is refused with exit 0. Only
+# SIGINT to the `connect` itself cancels it.
+#
+# Variables a case may set after the preset, or later:
 #   CONNECT_SECONDS  how long a connect takes (default 0.2 s)
-#   CONNECT_FAIL     the error a connect prints, exit 1
+#   CONNECT_TIMEOUT  when the daemon gives a connect up (default 30 s). A connect
+#                    that gets nowhere: CONNECT_SECONDS=99 CONNECT_TIMEOUT=2
+#   LOOKUP_SECONDS   how long the daemon looks for a server at the start of a
+#                    connect (default at once; the real one 0.1 s). Until then
+#                    the command prints nothing, a SIGINT is lost, and
+#                    `disconnect` says there is no VPN while the connect goes on
+#   CONNECT_FAIL     the error of a connect that is refused before it starts, exit 1
+#   CONNECT_FAIL_LATE the error of a connect that fails after its `Connecting
+#                    to` line, exit 1; a VPN that was up is gone
+#   CONNECT_LIMIT    how many connects get through before NordVPN's servers say
+#                    "Too many connection attempts" (default no limit; the real
+#                    one was 7). CONNECTS=0 forgives
+#   DISCONNECT_SECONDS how long a `disconnect` takes (default at once); 999: it hangs
+#   FROZEN           1: the daemon hangs. Every new command prints nothing for
+#                    FROZEN_SECONDS (default 20) and then fails; one given up
+#                    before changes nothing. Empty again: all goes on
+#   FIREWALL         disabled: `set killswitch` changes nothing and exits 0
 #   GROUPS_FAIL      1: `groups` exits 1
 #   COUNTRIES_FAIL   1: `countries` exits 1
 #   SET_FAIL         the error every `set` prints, exit 1
@@ -35,7 +67,6 @@
 #   EMAIL            the text after `Email address:`, or "" for no line
 #   SUBSCRIPTION     the text after `Subscription:`, or "" for no line
 #   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
-#   STATUS_HANG      1: `status` hangs
 #   SET_SECONDS      how long a `set` takes (default at once)
 #   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
 #                    for the state when it started, as a slow read does
@@ -48,37 +79,91 @@
 #   LOGIN_BY         browser (default) or token: how the user signed in, for
 #                    what `logout` prints
 
-# A SIGINT before a connect starts cancels nothing and changes nothing.
-trap 'exit 0' INT
+# SIGINT ends a command, also while bash runs a program for it.
+trap 'trap - INT; kill -INT $$' INT
+# A dot in decimals, whatever the language of the machine.
+export LC_ALL=C
 dir=${FAKE_NORDVPN_DIR:?FAKE_NORDVPN_DIR is not set}
 state_file=$dir/state
 
+VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
+  LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
+  TUNNEL_PROTOCOL TUNNEL_PQ STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
+  PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
+  CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
+  CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
+  GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS"
+
 defaults() {
-  STATUS=disconnected SERVER="" HOST="" IP="" COUNTRY="" CITY="" GROUP="" PAUSE_END=0 PAUSE_LEFT=""
-  LAST_SERVER="" LAST_HOST="" LAST_COUNTRY="" LAST_CITY="" LAST_GROUP="" CONNECTED_AT=0
-  PROTOCOL=nordlynx KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=disabled NOTIFY=disabled TRAY=disabled
-  LOGIN=yes PROBLEM="" EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027"
-  CONSENT=disabled LOGIN_BY=browser ATTEMPT="" EXCHANGE_TOKENS=""
+  local v
+  for v in $VARIABLES; do printf -v "$v" ''; done
+  STATUS=disconnected PAUSE_END=0 CONNECTED_AT=0 CHOSEN_AT=0 CONNECTS=0 DISCONNECTS=0 STARTS=0 DOWN_UNTIL=0
+  PROTOCOL=nordlynx FIREWALL=enabled KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=enabled NOTIFY=disabled TRAY=disabled
+  LOGIN=yes EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027" CONSENT=disabled LOGIN_BY=browser
   VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  CONNECT_SECONDS=0.2 CONNECT_FAIL="" GROUPS_FAIL="" SET_FAIL="" LOGIN_FAIL="" LOGOUT_FAIL="" COUNTRIES_FAIL="" NO_IP="" NO_COUNTRY="" GROUP_LIST="" STATUS_HANG="" SET_SECONDS="" ACCOUNT_SECONDS=""
+  CONNECT_SECONDS=0.2 CONNECT_TIMEOUT=30 FROZEN_SECONDS=20
 }
 
 save() {
   local v
-  {
-    for v in STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT \
-      PROTOCOL KILLSWITCH AUTOCONNECT LAN PROTECTION PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION \
-      CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS \
-      CONNECT_SECONDS CONNECT_FAIL GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST STATUS_HANG SET_SECONDS ACCOUNT_SECONDS; do
-      printf '%s=%q\n' "$v" "${!v}"
-    done
-  } >"$state_file.$$" && mv "$state_file.$$" "$state_file"
+  for v in $VARIABLES; do printf '%s=%q\n' "$v" "${!v}"; done >"$state_file.$BASHPID" && mv "$state_file.$BASHPID" "$state_file"
 }
 
 load() {
   defaults
   # shellcheck source=/dev/null
   [[ -f $state_file ]] && source "$state_file"
+}
+
+# One change of the state at a time. It reads the state again first.
+lock() { exec {lock_fd}>"$dir/lock"; flock "$lock_fd"; load; }
+unlock() { exec {lock_fd}>&-; }
+
+# Sleeps without a program of its own, so a stopped command leaves none behind.
+nap() {
+  [[ -n $nap_fd ]] || exec {nap_fd}<> <(:)
+  read -rt "$1" -u "$nap_fd"
+}
+
+# Milliseconds: the time now in $now, and "1.5" seconds in $ms.
+now() { now=$((${EPOCHREALTIME/./} / 1000)); }
+ms() { printf -v ms '%.3f' "${1:-0}"; ms=$((10#${ms/./})); }
+
+# Runs a change as the daemon does: it goes on when the command that asked for
+# it is stopped. The command prints what the daemon says, line by line, and
+# ends with its exit code.
+daemon() {
+  local line said
+  exec {said}< <(exec </dev/null 2>/dev/null; trap '' INT TERM HUP PIPE; trap 'echo "rc $?"' EXIT; "$@")
+  job=$!
+  [[ -n $canceled ]] && cancel
+  while IFS= read -ru "$said" line; do
+    [[ $line == "rc "* ]] && exit "${line#rc }"
+    echo "$line"
+  done
+  exit 1
+}
+
+# SIGINT to a `connect` asks the daemon to cancel it.
+cancel() { canceled=1; [[ -z $job ]] || : >"$dir/cancel.$job"; }
+
+# A command that waits for the daemon while it restarts gets this.
+same_daemon() {
+  [[ $STARTS == "$starts" ]] && return
+  echo "Error reading from server: EOF."
+  exit 1
+}
+
+# The daemon's network code, which a running connect holds to its end: what
+# needs it waits here, and goes on with the state locked.
+network() {
+  while :; do
+    lock
+    same_daemon
+    [[ $STATUS != connecting && -z $FROZEN ]] && return
+    unlock
+    nap 0.05
+  done
 }
 
 # The server a place lands on: server name, host, country, city, group.
@@ -97,64 +182,142 @@ place() {
     double_vpn) echo "United Kingdom - Netherlands #10|uk-nl10|Netherlands|Amsterdam|Double VPN" ;;
     onion_over_vpn) echo "Switzerland Onion #2|ch-onion2|Switzerland|Zurich|Onion Over VPN" ;;
     obfuscated) echo "Poland #318|pl318|Poland|Warsaw|Obfuscated" ;;
-    dedicated_server) echo "Poland #318|pl318|Poland|Warsaw|" ;;
     *) return 1 ;;
   esac
 }
 
-connect() {
+# The groups a protocol has.
+groups_of() {
+  if [[ $1 == nordwhisper ]]; then echo Obfuscated Standard_VPN_Servers Dedicated_Server
+  else echo Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server; fi
+}
+
+# Whether a place is a special group that a protocol does not have.
+lacks() {
+  local groups
+  groups=" $(groups_of "$1") "
+  [[ ${2,,} =~ ^(double_vpn|onion_over_vpn|obfuscated)$ && ${groups,,} != *" ${2,,} "* ]]
+}
+
+# Why the daemon refuses a place, before it connects to it or saves it for
+# auto-connect ($1 is how its sentence starts); nothing when it does not.
+refusal() {
+  local what=$1 to=${2,,}
+  if [[ $to == *p2p* ]]; then
+    echo "P2P group is no longer available. All servers now support P2P."
+  elif [[ $to == dedicated_server && $PROTOCOL != nordlynx ]]; then
+    echo "$what to Dedicated Server requires NordLynx protocol."
+  elif [[ $to == dedicated_server && $PQ == enabled ]]; then
+    echo "Post-quantum encryption is not compatible with Dedicated Server."
+  elif [[ $to == dedicated_server ]]; then
+    echo "Get a server that's exclusively yours. Enjoy your own IP with resources and speed reserved entirely for you. Use it with port forwarding to host services and access devices remotely. To get a personal dedicated server, continue in the browser: https://nordvpn.com/"
+  elif [[ $to == dedicated_ip ]]; then
+    echo "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser: "
+    echo "https://nordvpn.com/"
+  elif lacks "$PROTOCOL" "$to"; then
+    echo "The specified server is not available at the moment or does not support your connection settings."
+  elif ! place "$2" "$3" >/dev/null; then
+    echo "The specified server does not exist."
+  fi
+}
+
+# The daemon's side of `connect`: refused at once, or `Connecting to` and then
+# how it ended. The VPN that was up is down from the start.
+do_connect() {
+  local id=$BASHPID why name host country city group end left limited="" protocol pq takes
+  lock
+  same_daemon
   if [[ $STATUS == connecting ]]; then
     echo "Connecting to NordVPN is already in progress."
     exit 0
   fi
-  local a=${1,,}
-  if [[ $a == *p2p* ]]; then
-    echo "P2P group is no longer available. All servers now support P2P."
-    exit 1
-  fi
-  local fail=$CONNECT_FAIL
-  if [[ -z $fail ]]; then
-    case "$a" in
-      dedicated_ip) fail="You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser: https://nordvpn.com/" ;;
-      double_vpn|onion_over_vpn) [[ $PROTOCOL == nordwhisper ]] && fail="The specified server is not available at the moment or does not support your connection settings." ;;
-      obfuscated) [[ $PROTOCOL != nordwhisper ]] && fail="The specified server is not available at the moment or does not support your connection settings." ;;
-      dedicated_server) [[ $PQ == enabled || $PROTOCOL != nordlynx ]] && fail="The specified server is not available at the moment or does not support your connection settings." ;;
-    esac
-  fi
-  local found
-  if [[ -z $fail ]] && ! found=$(place "$1" "$2"); then
-    fail="The specified server does not exist."
-  fi
-  # The client refuses a place it cannot reach before it starts connecting.
-  if [[ -n $fail ]]; then
-    echo "$fail"
-    exit 1
-  fi
-  local before name=${found%%|*}
-  before=$(cat "$state_file")
-  # SIGINT cancels, as the CLI does: the state goes back to what it was.
-  trap 'printf "%s\n" "$before" >"$state_file"; echo "Connection to $name canceled."; exit 0' INT
-  STATUS=connecting PAUSE_END=0
+  # Any connect ends a pause, before the daemon looks at the place.
+  if [[ $STATUS == paused ]]; then STATUS=disconnected PAUSE_END=0; save; fi
+  if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
+  why=${CONNECT_FAIL:-$(refusal Connection "$1" "$2")}
+  if [[ -n $why ]]; then echo "$why"; exit 1; fi
+
+  IFS='|' read -r name host country city group <<<"$(place "$1" "$2")"
+  [[ $name == "$SERVER" ]] && other_server
+  protocol=$PROTOCOL pq=$PQ takes=$CONNECT_SECONDS
+  [[ -n $CONNECT_LIMIT ]] && (( CONNECTS >= CONNECT_LIMIT )) && limited=1
+  # Over the limit NordWhisper says nothing: it gets nowhere.
+  [[ -n $limited && $PROTOCOL == nordwhisper ]] && limited="" takes=1$CONNECT_TIMEOUT
+  now; ms "$LOOKUP_SECONDS"
+  STATUS=connecting CONNECT_ID=$id CHOSEN_AT=$((now + ms))
+  forget
   save
-  echo "Connecting to $name"
-  sleep "$CONNECT_SECONDS" & wait $!
-  trap - INT
-  load
-  IFS='|' read -r SERVER HOST COUNTRY CITY GROUP <<<"$found"
-  HOST=$HOST.nordvpn.com IP=187.15.162.116 STATUS=connected CONNECTED_AT=$(date +%s)
+  unlock
+  if (( ms > 0 )); then
+    nap "$LOOKUP_SECONDS"
+    rm -f "$dir/cancel.$id"
+  fi
+  echo "Connecting to $name ($host.nordvpn.com)"
+
+  local failed=""
+  now; ms "$CONNECT_TIMEOUT"; end=$ms; ms "$takes"
+  if (( ms > end )); then failed="We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support."
+  else end=$ms; fi
+  end=$((now + end))
+  [[ -n $limited ]] && failed="Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer. If the issue persists, check our help guide for other possible causes: https://support.nordvpn.com/hc/en-us/articles/47181405478417-I-get-the-Session-Limit-Reached-error-on-NordVPN?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=ens_error-session_limit&nm=app&ns=nordvpn-linux-cli&nc=ens_error-session_limit."
+
+  # Until the end, a cancel, or somebody else changed the state. A frozen
+  # daemon does none of it before it wakes up.
+  while :; do
+    load
+    same_daemon
+    [[ $STATUS == connecting && $CONNECT_ID == "$id" ]] || break
+    now
+    [[ -z $FROZEN ]] && { [[ -e $dir/cancel.$id ]] || (( now >= end )); } && break
+    left=$((end - now))
+    (( left < 1 || left > 50 )) && left=50
+    printf -v left '0.%03d' "$left"
+    nap "$left"
+  done
+  lock
+  same_daemon
+  if [[ $STATUS != connecting || $CONNECT_ID != "$id" || -e $dir/cancel.$id ]]; then
+    [[ $CONNECT_ID == "$id" && $STATUS == connecting ]] && { STATUS=disconnected; save; }
+    rm -f "$dir/cancel.$id"
+    echo "Connection to $name ($host.nordvpn.com) canceled."
+    exit 0
+  fi
+  failed=${CONNECT_FAIL_LATE:-$failed}
+  if [[ -n $failed ]]; then
+    STATUS=disconnected
+    save
+    echo "$failed"
+    exit 1
+  fi
+  STATUS=connected SERVER=$name HOST=$host.nordvpn.com COUNTRY=$country CITY=$city GROUP=$group IP=187.15.162.116
+  CONNECTED_AT=$(date +%s) CONNECTS=$((CONNECTS + 1)) TUNNEL_PROTOCOL=$protocol TUNNEL_PQ=$pq
   save
   echo "You are connected to $SERVER ($HOST)!"
+}
+
+# The next server of the same place, in $name and $host.
+other_server() {
+  local n=${name##*#}
+  host=${host%"$n"}$((n + 1)) name=${name%#*}#$((n + 1))
 }
 
 remember() { LAST_SERVER=$SERVER LAST_HOST=$HOST LAST_COUNTRY=$COUNTRY LAST_CITY=$CITY LAST_GROUP=$GROUP; }
 forget() { SERVER="" HOST="" IP="" COUNTRY="" CITY="" GROUP=""; }
 
-# A pause whose time is up connects again to the server it left.
+# A pause whose time is up connects again to the place it left, on another
+# server. In its last second `status` says Paused with no time.
 settle() {
-  if [[ $STATUS == paused && $PAUSE_END -le $(date +%s) ]]; then
-    STATUS=connected SERVER=$LAST_SERVER HOST=$LAST_HOST COUNTRY=$LAST_COUNTRY CITY=$LAST_CITY GROUP=$LAST_GROUP IP=187.15.162.116 CONNECTED_AT=$(date +%s)
+  local name host
+  [[ $STATUS == paused ]] && (( PAUSE_END < $(date +%s) )) || return
+  lock
+  if [[ $STATUS == paused ]]; then
+    name=$LAST_SERVER host=${LAST_HOST%.nordvpn.com}
+    other_server
+    STATUS=connected SERVER=$name HOST=$host.nordvpn.com COUNTRY=$LAST_COUNTRY CITY=$LAST_CITY GROUP=$LAST_GROUP IP=187.15.162.116
+    CONNECTED_AT=$(date +%s) TUNNEL_PROTOCOL=$PROTOCOL TUNNEL_PQ=$PQ
     save
   fi
+  unlock
 }
 
 clock() {
@@ -171,30 +334,167 @@ duration() {
 }
 
 protocol_name() {
-  case $PROTOCOL in
-    nordlynx) echo NordLynx ;; openvpn_udp) echo "OpenVPN UDP" ;; openvpn_tcp) echo "OpenVPN TCP" ;; nordwhisper) echo NordWhisper ;;
+  case $1 in
+    nordlynx) echo NordLynx ;; openvpn_udp) echo "OpenVPN (UDP)" ;; openvpn_tcp) echo "OpenVPN (TCP)" ;; nordwhisper) echo NordWhisper ;;
   esac
 }
 
-# `set <name> on|off` for a switch held in variable $1, named $2 in the texts.
-set_switch() {
-  local var=$1 label=$2 value=$3 want
-  case ${value,,} in
-    on|enabled|enable|true|1) want=enabled ;;
-    off|disabled|disable|false|0) want=disabled ;;
-    *) echo "Invalid value."; exit 1 ;;
+do_disconnect() {
+  lock
+  same_daemon
+  now
+  if [[ $STATUS == connecting ]] && (( now < CHOSEN_AT )); then
+    echo "You are not connected to NordVPN."
+    exit 0
+  fi
+  unlock
+  [[ -n $DISCONNECT_SECONDS ]] && nap "$DISCONNECT_SECONDS"
+  network
+  case $STATUS in
+    paused) STATUS=disconnected PAUSE_END=0; save; echo "Pause canceled. You are disconnected from the VPN." ;;
+    connected)
+      STATUS=disconnected DISCONNECTS=$((DISCONNECTS + 1))
+      forget
+      save
+      echo "You are disconnected from NordVPN."
+      (( DISCONNECTS % 5 )) || echo "How satisfied are you with your VPN connection? Rate from 1 (very dissatisfied) to 5 (very satisfied). Type 'nordvpn rate [1-5]'" ;;
+    *) echo "You are not connected to NordVPN." ;;
   esac
+}
+
+do_pause() {
+  network
+  if [[ $STATUS != connected ]]; then echo "You are not connected to the VPN."; exit 1; fi
+  remember
+  forget
+  STATUS=paused PAUSE_END=$(($(date +%s) + $1))
+  save
+  echo "Connection paused for $2."
+}
+
+do_logout() {
+  network
+  LOGIN=no STATUS=disconnected PAUSE_END=0
+  forget
+  save
+  if [[ $LOGIN_BY == token ]]; then
+    echo "You are logged out. Your access token is still valid and can be used to log in again."
+    echo "To revoke it: log in with the same token, then run \`nordvpn logout --revoke-token\`"
+    echo "Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
+  else
+    echo "You're logged out."
+  fi
+}
+
+# A switch held in variable $1 becomes $want: what it prints for a new value,
+# and for the value it has.
+set_switch() {
+  local var=$1 done=$2 already=$3
   if [[ ${!var} == "$want" ]]; then
-    if [[ $var == LAN ]]; then
-      echo "LAN discovery is already set to $want."
-      exit 1
-    fi
-    echo "$label is already set to '$want'."
+    # shellcheck disable=SC2059
+    printf "$already\n" "$want"
+    [[ $var == LAN ]] && exit 1
     exit 0
   fi
   printf -v "$var" '%s' "$want"
   save
-  echo "$label has been successfully set to '$want'."
+  # shellcheck disable=SC2059
+  printf "$done\n" "$want"
+}
+
+# After a new protocol or post-quantum value is saved: the answer comes only
+# when no connect runs any more.
+applied() {
+  unlock
+  network
+  echo "$1"
+  [[ $STATUS == connected ]] && echo "You're connected to the VPN. Please reconnect to apply the setting."
+  exit 0
+}
+
+# The daemon's side of `set`: do_set <name> <value> [<more>].
+do_set() {
+  local name=$1 value=$2 want="" to why
+  [[ -n $SET_SECONDS ]] && nap "$SET_SECONDS"
+  if [[ -n $SET_FAIL ]]; then echo "$SET_FAIL"; exit 1; fi
+  case ${value,,} in
+    1|true|enable|enabled|on) want=enabled ;;
+    0|false|disable|disabled|off) want=disabled ;;
+  esac
+  case $name in
+    protocol|technology) [[ ${value,,} =~ ^(nordlynx|openvpn_udp|openvpn_tcp|nordwhisper)$ ]] && want=${value,,} || want="" ;;
+    defaults) want=defaults ;;
+    killswitch|autoconnect|lan-discovery|protection|threatprotectionlite|tplite|post-quantum|pq|notify|tray|firewall|analytics) ;;
+    *) want="" ;;
+  esac
+  if [[ $name != autoconnect && $# -gt 2 ]]; then
+    echo "The command you entered has an incorrect number of arguments. Run 'nordvpn set $name --help' to view available options."
+    exit 1
+  fi
+  if [[ -z $want ]]; then
+    echo "The command you entered is not valid. Run 'nordvpn set $name --help' to view available options."
+    exit 1
+  fi
+  case $name in
+    killswitch|lan-discovery|protection|threatprotectionlite|tplite|defaults|firewall) network ;;
+    *) lock; same_daemon ;;
+  esac
+  case $name in
+    killswitch)
+      if [[ $FIREWALL != enabled ]]; then echo "Firewall must be enabled to use 'Kill Switch'."; exit 0; fi
+      set_switch KILLSWITCH "Kill Switch has been successfully set to '%s'." "Kill Switch is already set to '%s'." ;;
+    firewall)
+      if [[ $want == disabled && $KILLSWITCH == enabled ]]; then echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; fi
+      set_switch FIREWALL "Firewall has been successfully set to '%s'." "Firewall is already set to '%s'." ;;
+    lan-discovery) set_switch LAN "LAN Discovery has been successfully set to '%s'." "LAN discovery is already set to %s." ;;
+    protection|threatprotectionlite|tplite)
+      set_switch PROTECTION "Real-time protection has been successfully set to '%s'." "Real-time protection is already set to \`%s\`." ;;
+    notify) set_switch NOTIFY "Notifications are set to '%s' successfully." "Notifications are already set to '%s'." ;;
+    tray) set_switch TRAY "Tray set to '%s' successfully." "Tray is already set to '%s'." ;;
+    analytics) set_switch CONSENT "Analytics has been successfully set to '%s'." "Analytics is already set to '%s'." ;;
+    autoconnect)
+      if [[ $want == disabled ]]; then
+        set_switch AUTOCONNECT "Auto-connect has been successfully set to '%s'." "Auto-connect is already set to '%s'."
+        exit 0
+      fi
+      if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
+      why=$(refusal Auto-connect "$3" "$4")
+      if [[ -n $why ]]; then echo "$why"; exit 1; fi
+      AUTOCONNECT=enabled AUTOCONNECT_PLACE="$3${4:+ $4}"
+      save
+      echo "Auto-connect has been successfully set to 'enabled'." ;;
+    post-quantum|pq)
+      if [[ $PROTOCOL != nordlynx && $want == enabled ]]; then
+        echo "Post-quantum encryption is not compatible with $(protocol_name "$PROTOCOL"). Switch to NordLynx to use this encryption."
+        exit 1
+      fi
+      if [[ $PROTOCOL != nordlynx || $PQ == "$want" ]]; then echo "Post-quantum VPN is already set to '$want'."; exit 0; fi
+      PQ=$want
+      save
+      applied "Post-quantum VPN has been successfully set to '$want'." ;;
+    protocol|technology)
+      to=$(protocol_name "$want")
+      if [[ $PROTOCOL == "$want" ]]; then echo "VPN Protocol is already set to '$to'."; exit 0; fi
+      if [[ $PROTOCOL == nordlynx && $PQ == enabled ]]; then
+        echo "This setting is not compatible with post-quantum encryption. To use $to, turn off post-quantum encryption first."
+        exit 1
+      fi
+      if [[ $AUTOCONNECT == enabled ]] && lacks "$want" "$AUTOCONNECT_PLACE"; then
+        echo "$to is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again."
+        exit 1
+      fi
+      PROTOCOL=$want
+      save
+      applied "VPN Protocol has been successfully set to '$to'." ;;
+    defaults)
+      # Drops the VPN; Kill Switch, the sign-in and the consent stay
+      # (docs/nordvpn-cli.md).
+      STATUS=disconnected PAUSE_END=0
+      forget
+      PROTOCOL=nordlynx FIREWALL=enabled AUTOCONNECT=disabled AUTOCONNECT_PLACE="" LAN=disabled PROTECTION=disabled PQ=enabled NOTIFY=enabled TRAY=enabled
+      save
+      echo "Settings were successfully restored to defaults." ;;
+  esac
 }
 
 # The consent question every `login` asks first while consent is
@@ -202,21 +502,22 @@ set_switch() {
 ask_consent() {
   [[ $CONSENT == undefined ]] || return 0
   cat <<'TEXT'
-We value your privacy.
+Before you log in, choose whether to help improve NordVPN.
 
-That's why we want to be transparent about what data you agree to give us. We only collect the bare minimum of information required to offer a smooth and stable VPN experience.
+NordVPN can collect limited app performance data, such as app stability and feature usage information. This helps us find issues faster and improve the Linux app.
 
-By pressing "y" (yes), you allow us to collect and use limited app performance data. This helps us keep our features relevant to your needs and fix issues faster, as explained in our Privacy Policy.
-https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=settings_account-privacy_policy&nm=app&ns=nordvpn-linux-cli&nc=settings-privacy_policy
+This does not include your browsing activity. Your VPN traffic remains private regardless of your choice.
 
-Press "n" (no) to send only the essential data our app needs to work.
+Privacy Policy: https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=settings_account-privacy_policy&nm=app&ns=nordvpn-linux-cli&nc=settings-privacy_policy
 
-Your browsing activities remain private, regardless of your choice.
+Allow limited app performance data collection?
+  y - Yes, share limited app performance data
+  n - No, send only the essential data, required for the app to work
 
 TEXT
   local tries answer want
   for ((tries = 0; tries < 2000; tries++)); do
-    printf 'Do you allow us to collect and use limited app performance data? (y/n)'
+    printf 'Your choice: [y/n]'
     answer=""
     read -r -n1 answer
     case $answer in
@@ -225,9 +526,10 @@ TEXT
       *) echo "Invalid response. Please answer with yes/no."; continue ;;
     esac
     # The state may have changed while the question waited.
-    load
+    lock
     CONSENT=$want
     save
+    unlock
     echo "Analytics has been successfully set to '$CONSENT'."
     return 0
   done
@@ -298,15 +600,17 @@ fi
 
 if [[ $1 == init ]]; then
   mkdir -p "$dir"
-  # A connect or disconnect still running on the state before must not
-  # land in this one: stop every fake call on this folder.
-  for proc in /proc/[0-9]*; do
-    pid=${proc#/proc/}
-    [[ $pid == "$$" || $pid == "$PPID" ]] && continue
-    grep -qa fake-nordvpn "$proc/cmdline" 2>/dev/null && grep -qaF "FAKE_NORDVPN_DIR=$dir" "$proc/environ" 2>/dev/null || continue
-    pkill -P "$pid" 2>/dev/null
-    kill "$pid" 2>/dev/null
-  done
+  # What still runs on the state before (a connect, a command that waits) must
+  # not land in this one: stop every fake call on this folder. One grep looks at
+  # all processes; one for each took 1.6 s.
+  mapfile -t running < <(grep -lsaF fake-nordvpn /proc/[0-9]*/cmdline)
+  if (( ${#running[@]} )); then
+    grep -lszxF -- "FAKE_NORDVPN_DIR=$dir" "${running[@]/%cmdline/environ}" | while IFS=/ read -r _ _ pid _; do
+      [[ $pid == "$$" || $pid == "$PPID" || $pid == "$BASHPID" ]] || kill -KILL "$pid" 2>/dev/null
+    done
+  fi
+  lock
+  rm -f "$dir"/cancel.*
   defaults
   preset=$2
   shift 2
@@ -327,9 +631,26 @@ if [[ $1 == init ]]; then
     printf -v "${assignment%%=*}" '%s' "${assignment#*=}"
   done
   [[ -n $PAUSE_LEFT ]] && PAUSE_END=$(($(date +%s) + PAUSE_LEFT))
+  TUNNEL_PROTOCOL=${TUNNEL_PROTOCOL:-$PROTOCOL} TUNNEL_PQ=${TUNNEL_PQ:-$PQ}
   save
   : >"$dir/calls"
   : >"$dir/parents"
+  exit 0
+fi
+
+if [[ $1 == restart || $1 == crash ]]; then
+  if [[ $1 == restart ]]; then down=access seconds=${2:-0.7}; else down=daemon seconds=${2:-5.2}; fi
+  lock
+  now; ms "$seconds"
+  STARTS=$((STARTS + 1)) DOWN=$down DOWN_UNTIL=$((now + ms)) FROZEN="" STATUS=disconnected PAUSE_END=0 DISCONNECTS=0
+  forget
+  save
+  unlock
+  if [[ $AUTOCONNECT == enabled && $LOGIN == yes ]]; then
+    starts=$STARTS
+    # shellcheck disable=SC2086
+    (trap '' INT TERM HUP; nap "$seconds"; do_connect $AUTOCONNECT_PLACE) >/dev/null 2>&1 </dev/null &
+  fi
   exit 0
 fi
 
@@ -338,23 +659,38 @@ echo "nordvpn $*" >>"$dir/calls"
 cat "/proc/$PPID/comm" >>"$dir/parents" 2>/dev/null
 load
 
+# Every command asks the daemon for a sign of life first. While it is frozen
+# there is none, so a command given up here changes nothing.
+if [[ -n $FROZEN ]]; then
+  now; ms "$FROZEN_SECONDS"
+  give_up=$((now + ms))
+  while [[ -n $FROZEN ]]; do
+    if (( now >= give_up )); then echo "We couldn't reach System Daemon."; exit 1; fi
+    nap 0.05
+    load
+    now
+  done
+fi
+now
+(( now < DOWN_UNTIL )) && PROBLEM=$DOWN
 case $PROBLEM in
   daemon)
-    echo "We couldn't reach System Daemon."
+    echo "Couldn't find /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app."
+    echo "The NordVPN background service isn't running."
     exit 1 ;;
   access)
-    echo "Permission denied. Please grant necessary permissions to access NordVPN."
+    echo "Permission denied. Please grant necessary permissions before using the application by executing the following commands:"
     exit 1 ;;
 esac
+starts=$STARTS
 
 settle
 case "$1" in
   status)
-    [[ -n $STATUS_HANG ]] && sleep 30
     echo "Status: ${STATUS^}"
     if [[ $STATUS == paused ]]; then
       left=$((PAUSE_END - $(date +%s)))
-      echo "Pause time left: $(clock $((left < 0 ? 0 : left)))"
+      (( left > 0 )) && echo "Pause time left: $(clock "$left")"
     fi
     if [[ $STATUS == connected ]]; then
       echo "Server: $SERVER"
@@ -365,83 +701,28 @@ case "$1" in
         echo "City: $CITY"
       fi
       [[ -n $GROUP ]] && echo "Group: $GROUP"
-      echo "Protocol: $(protocol_name)"
-      [[ $PROTOCOL == nordlynx ]] && echo "Post-quantum VPN: ${PQ^}"
+      echo "Protocol: $(protocol_name "$TUNNEL_PROTOCOL")"
+      [[ $TUNNEL_PROTOCOL == nordlynx ]] || TUNNEL_PQ=disabled
+      echo "Post-quantum VPN: ${TUNNEL_PQ^}"
       echo "Transfer: 1.81 GiB received, 3.26 GiB sent"
       echo "Uptime: $(duration $(($(date +%s) - CONNECTED_AT)))"
     fi ;;
   connect|c)
-    if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
-    connect "$2" "$3" ;;
-  disconnect|d)
-    # A disconnect waits for a connect to finish, then takes it down.
-    while [[ $STATUS == connecting ]]; do sleep 0.1; load; done
-    case $STATUS in
-      paused) STATUS=disconnected PAUSE_END=0; forget; save; echo "Pause canceled. You are disconnected from the VPN." ;;
-      connected) STATUS=disconnected; forget; save; echo "You are disconnected from NordVPN." ;;
-      *) echo "You are not connected to NordVPN." ;;
-    esac ;;
+    trap cancel INT
+    daemon do_connect "$2" "$3" ;;
+  disconnect|d) daemon do_disconnect ;;
   pause)
-    case $2 in 5m) s=300 ;; 15m) s=900 ;; 30m) s=1800 ;; 1h) s=3600 ;; 24h) s=86400 ;; *) echo "Usage: nordvpn pause <5m|15m|30m|1h|24h>"; exit 1 ;; esac
-    if [[ $STATUS != connected ]]; then echo "You are not connected to the VPN."; exit 1; fi
-    remember
-    forget
-    STATUS=paused PAUSE_END=$(($(date +%s) + s))
-    save
-    echo "Connection paused for $2." ;;
-  set)
-    [[ -n $SET_SECONDS ]] && sleep "$SET_SECONDS"
-    [[ -n $SET_FAIL ]] && { echo "$SET_FAIL"; exit 1; }
-    case $2 in
-      killswitch) set_switch KILLSWITCH "Kill Switch" "$3" ;;
-      lan-discovery) set_switch LAN "LAN discovery" "$3" ;;
-      protection|threatprotectionlite|tplite) set_switch PROTECTION "Real-time protection" "$3" ;;
-      notify) set_switch NOTIFY "Notifications" "$3" ;;
-      tray) set_switch TRAY "Tray" "$3" ;;
-      analytics)
-        case ${3,,} in
-          on|enabled|enable|true|1|off|disabled|disable|false|0) set_switch CONSENT "Analytics" "$3" ;;
-          *) echo "The command you entered is not valid. Run 'nordvpn set analytics --help' to view available options."; exit 1 ;;
-        esac ;;
-      post-quantum|pq)
-        if [[ $PROTOCOL != nordlynx ]]; then
-          echo "Post-quantum encryption is not compatible with $(protocol_name). Switch to NordLynx to use this encryption."
-          exit 1
-        fi
-        set_switch PQ "Post-quantum VPN" "$3"
-        [[ $STATUS == connected ]] && echo "You're connected to the VPN. Please reconnect to apply the setting." ;;
-      autoconnect)
-        if [[ ${3,,} == on ]]; then
-          AUTOCONNECT=enabled
-          save
-          echo "Auto-connect has been successfully set to 'enabled'."
-        else
-          set_switch AUTOCONNECT "Auto-connect" "$3"
-        fi ;;
-      protocol|technology)
-        case ${3,,} in nordlynx|openvpn_udp|openvpn_tcp|nordwhisper) ;; *) echo "Invalid value."; exit 1 ;; esac
-        if [[ $PROTOCOL == "${3,,}" ]]; then echo "Protocol is already set to '$(protocol_name)'."; exit 0; fi
-        if [[ $PQ == enabled && ${3,,} != nordlynx ]]; then
-          echo "This setting is not compatible with post-quantum encryption. To use ${3}, turn off post-quantum encryption first."
-          exit 1
-        fi
-        PROTOCOL=${3,,}
-        save
-        echo "Protocol is set to '$(protocol_name)' successfully."
-        [[ $STATUS == connected ]] && echo "You're connected to the VPN. Please reconnect to apply the setting." ;;
-      defaults)
-        # Drops the VPN; Kill Switch, the sign-in and the consent stay
-        # (docs/nordvpn-cli.md).
-        STATUS=disconnected PAUSE_END=0
-        forget
-        PROTOCOL=nordlynx AUTOCONNECT=disabled LAN=disabled PROTECTION=disabled PQ=disabled NOTIFY=enabled TRAY=enabled
-        save
-        echo "Settings were successfully restored to defaults." ;;
-      *) echo "Invalid setting."; exit 1 ;;
-    esac ;;
+    case $2 in 5m) s=300 ;; 15m) s=900 ;; 30m) s=1800 ;; 1h) s=3600 ;; 24h) s=86400 ;;
+      *)
+        echo "Provide a <duration> argument to specify how long you want to pause your connection."
+        echo "Available durations are 5m, 15m, 30m, 1h, and 24h. For example: nordvpn pause 15m."
+        exit 1 ;;
+    esac
+    daemon do_pause "$s" "$2" ;;
+  set) daemon do_set "${@:2}" ;;
   settings)
-    echo "Protocol: $(protocol_name)"
-    echo "Firewall: enabled"
+    echo "Protocol: $(protocol_name "$PROTOCOL")"
+    echo "Firewall: $FIREWALL"
     echo "Firewall Mark: 0xe1f1"
     echo "Routing: enabled"
     echo "User Consent: $CONSENT"
@@ -457,14 +738,10 @@ case "$1" in
     echo "ARP Ignore: enabled" ;;
   groups)
     [[ -n $GROUPS_FAIL ]] && { echo "Something went wrong."; exit 1; }
-    [[ -n $GROUP_LIST ]] && { printf "%s\n" $GROUP_LIST; exit 0; }
-    if [[ $PROTOCOL == nordwhisper ]]; then
-      printf '%s\n' Obfuscated Standard_VPN_Servers Dedicated_Server
-    else
-      printf '%s\n' Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server
-    fi ;;
+    # shellcheck disable=SC2046
+    printf '%s\n' ${GROUP_LIST:-$(groups_of "$PROTOCOL")} ;;
   account)
-    [[ -n $ACCOUNT_SECONDS ]] && sleep "$ACCOUNT_SECONDS"
+    [[ -n $ACCOUNT_SECONDS ]] && nap "$ACCOUNT_SECONDS"
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
     echo "Account information"
     [[ -n $EMAIL ]] && echo "Email address: $EMAIL"
@@ -483,16 +760,7 @@ case "$1" in
   logout)
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
     [[ -n $LOGOUT_FAIL ]] && { echo "$LOGOUT_FAIL"; exit 1; }
-    LOGIN=no STATUS=disconnected PAUSE_END=0
-    forget
-    save
-    if [[ $LOGIN_BY == token ]]; then
-      echo "You are logged out. Your access token is still valid and can be used to log in again."
-      echo "To revoke it: log in with the same token, then run \`nordvpn logout --revoke-token\`"
-      echo "Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
-    else
-      echo "You're logged out."
-    fi ;;
+    daemon do_logout ;;
   login)
     # Consent comes before every other check, then the sign-in.
     ask_consent
@@ -507,3 +775,5 @@ case "$1" in
     echo "fake-nordvpn: 'nordvpn $*' is not faked."
     exit 1 ;;
 esac
+# A line that was left out must not be the command's exit code.
+exit 0

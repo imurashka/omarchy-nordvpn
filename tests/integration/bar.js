@@ -31,6 +31,9 @@ function look(t) {
 }
 
 function hoverText(t) {
+  // The pointer may rest on the icon since before the state was read: hover anew.
+  t.move(icon(t), -20, -20)
+  t.until(function() { return t.tooltip === "" }, 1000)
   t.hover(icon(t))
   t.until(function() { return t.tooltip !== "" }, 1000)
   return t.tooltip

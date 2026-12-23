@@ -152,13 +152,14 @@ ShellRoot {
     calls: function() { return root.t.sh("cat \"$FAKE_NORDVPN_DIR/calls\" 2>/dev/null").split("\n").filter(function(l) { return l !== "" }) },
     clearCalls: function() { root.t.sh(": >\"$FAKE_NORDVPN_DIR/calls\"") },
     fake: function(args) { return root.t.sh("bash " + JSON.stringify(root.fakeScript) + " " + args) },
-    // Changes the fake's state: setVar("STATUS=disconnected", ...).
+    // Changes the fake's state: setVar("STATUS=disconnected", ...). Under the
+    // fake's own lock, so a command that saves at the same time keeps it.
     setVar: function() {
       var lines = Array.prototype.slice.call(arguments).map(function(a) {
         var at = a.indexOf("=")
         return "printf '%s=%q\\n' " + JSON.stringify(a.slice(0, at)) + " " + JSON.stringify(a.slice(at + 1)) + " >>\"$FAKE_NORDVPN_DIR/state\""
       })
-      root.t.sh(lines.join("; "))
+      root.t.sh("{ flock 9; " + lines.join("; ") + "; } 9>\"$FAKE_NORDVPN_DIR/lock\"")
     },
     texts: function() { return root.texts(root.widget) },
     shows: function(text) { return root.texts(root.widget).some(function(s) { return s.indexOf(text) !== -1 }) },

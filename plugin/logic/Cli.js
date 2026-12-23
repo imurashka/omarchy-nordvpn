@@ -253,10 +253,11 @@ function httpsHost(url) {
   return m ? m[1] : ""
 }
 
-// The first line of NordVPN's analytics consent question, which every
-// `login` form asks first while the consent is undefined.
+// The first line of NordVPN's analytics consent question, or its prompt, in
+// the words of 6.2 or of 6.1.1. Every `login` form asks it first while the
+// consent is undefined.
 function isConsentLine(line) {
-  return /We value your privacy|Do you allow us to collect/i.test(stripAnsi(line))
+  return /choose whether to help improve NordVPN|Your choice: \[y\/n\]|We value your privacy|Do you allow us to collect/i.test(stripAnsi(line))
 }
 
 // The paste field's access token, checked before anything runs: the
