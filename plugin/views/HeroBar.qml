@@ -111,9 +111,10 @@ RowLayout {
         color: panel.heroError ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
-        // An error is read whole; a place stays on one line.
+        // An error is read whole; a place stays on one line. NordVPN's reasons
+        // take three lines, or up to five beside the Update button.
         wrapMode: panel.heroError ? Text.WordWrap : Text.NoWrap
-        maximumLineCount: 3
+        maximumLineCount: 6
         elide: panel.vpn.connected || panel.vpn.connecting || panel.heroError ? Text.ElideRight : Text.ElideNone
       }
     }

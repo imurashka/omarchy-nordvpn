@@ -163,7 +163,18 @@ function noAnswerFitCase(language) {
   }
 }
 
-function languageCases(language) { return [layoutCase(language), settingsFitCase(language), noAnswerFitCase(language)] }
+function errorFitsCase(language) {
+  return { id: "L10N-19-" + language, language: language, state: "off", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
+    title: "NordVPN's reason for a failed connect is whole beside the Update button",
+    run: function(t) {
+      t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
+      t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
+      C.error(t, C.TOO_MANY)
+    }
+  }
+}
+
+function languageCases(language) { return [layoutCase(language), settingsFitCase(language), noAnswerFitCase(language), errorFitsCase(language)] }
 
 // Every state, every tab: no string key shows in place of a text.
 function noKeys(t) {

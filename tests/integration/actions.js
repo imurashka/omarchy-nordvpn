@@ -293,6 +293,20 @@ var cases = [
     t.eq(C.hero(t), "The specified server is not available at the moment or does not support your connection settings.", "head")
     t.eq(t.settings.recent, before, "recent")
   } },
+  { id: "ACT-55", state: "off", vars: ["CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "A connect that finds no way through: NordVPN's reason, not its line \"Connecting to Germany #1234\"", run: function(t) {
+    C.clickRow(t, "Germany")
+    C.error(t, "We couldn't connect you to the VPN. Please check your internet connection and try again.")
+  } },
+  { id: "ACT-56", state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0", title: "Too many connects: the head says to wait, whole beside the Update button, and the panel does not connect again by itself", run: function(t) {
+    t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
+    var before = t.settings.recent.slice()
+    C.clickRow(t, "Germany")
+    C.error(t, C.TOO_MANY)
+    t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
+    t.wait(2500)
+    t.eq(connects(t), ["nordvpn connect de"], "connects")
+    t.eq(t.settings.recent, before, "recent")
+  } },
   { id: "ACT-43", state: "off", vars: ["CONNECT_SECONDS=0"], settings: { favorites: [], recent: [] }, title: "Seven places: the last six, newest first", run: function(t) {
     C.setView(t, "locations")
     ;["Poland", "Germany", "Netherlands", "Sweden", "France", "Japan", "Germany"].forEach(function(name) {

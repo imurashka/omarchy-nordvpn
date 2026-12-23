@@ -210,10 +210,10 @@ refusal() {
   elif [[ $to == dedicated_server && $PQ == enabled ]]; then
     echo "Post-quantum encryption is not compatible with Dedicated Server."
   elif [[ $to == dedicated_server ]]; then
-    echo "Get a server that's exclusively yours. Enjoy your own IP with resources and speed reserved entirely for you. Use it with port forwarding to host services and access devices remotely. To get a personal dedicated server, continue in the browser: https://nordvpn.com/"
+    echo "Get a server that's exclusively yours. Enjoy your own IP with resources and speed reserved entirely for you. Use it with port forwarding to host services and access devices remotely. To get a personal dedicated server, continue in the browser: https://nordvpn.com/?trusted_pass_token=fake-pass&owner_id=nordvpn."
   elif [[ $to == dedicated_ip ]]; then
     echo "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser: "
-    echo "https://nordvpn.com/"
+    echo "https://nordvpn.com/?trusted_pass_token=fake-pass&owner_id=nordvpn."
   elif lacks "$PROTOCOL" "$to"; then
     echo "The specified server is not available at the moment or does not support your connection settings."
   elif ! place "$2" "$3" >/dev/null; then

@@ -196,7 +196,7 @@ test("a finished action: its error, what to read again", () => {
   assert.deepEqual([firewall.error, firewall.rereadSettings], ["Firewall must be enabled to use 'Kill Switch'.", true])
 })
 
-test("action errors use the CLI's first nonempty line from stdout if stderr is empty; \"not logged in\" reads the account again", () => {
+test("action errors use the CLI's first line with a reason from stdout if stderr is empty; \"not logged in\" reads the account again", () => {
   for (const [args, error, rereadSettings, rereadAccount] of [
     [["connect"], "You're not logged in.", false, true],
     [["connect", "de"], "The specified server does not exist.", false, false],
@@ -206,6 +206,35 @@ test("action errors use the CLI's first nonempty line from stdout if stderr is e
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
       { error, landed: false, rereadSettings, rereadGroups: false, rereadAccount, tokenStillValid: false })
   }
+})
+
+// The texts of docs/nordvpn-cli.md, and those of cli/messages.go in
+// nordvpn-linux 6.2.1 that an account of another kind gets.
+test("a failed connect: NordVPN's reason, not the line before it, and never a link", () => {
+  const start = "Connecting to Poland #1281 (pl1281.nordvpn.com)\n"
+  const pass = "https://my.nordaccount.com/plans/?nm=app&trusted_pass_token=0a1b2c&owner_id=nordvpn"
+  for (const [out, error] of [
+    [start + "We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support.",
+      "We couldn't connect you to the VPN. Please check your internet connection and try again."],
+    [start + "Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer. If the issue persists, check our help guide for other possible causes: https://support.nordvpn.com/hc/en-us/articles/47181405478417?nm=app&nc=ens_error-session_limit.",
+      "Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer."],
+    [start + "Error reading from server: EOF.", "Error reading from server: EOF."],
+    ["Connecting to Poland\nCouldn't connect. Please try again.", "Couldn't connect. Please try again."],
+    ["\u001b[32m" + start + "\u001b[0m\u001b[31mCouldn't connect. Please try again.\u001b[0m", "Couldn't connect. Please try again."],
+    ["Connecting to NordVPN is already in progress.", "Connecting to NordVPN is already in progress."],
+    [`You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser: \n${pass}.`,
+      "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser."],
+    [`Get a server that's exclusively yours. Enjoy your own IP with resources and speed reserved entirely for you. Use it with port forwarding to host services and access devices remotely. To get a personal dedicated server, continue in the browser: ${pass}.`,
+      "Get a server that's exclusively yours. To get a personal dedicated server, continue in the browser."],
+    [`Setup your dedicated server. One last step - pick a server location.\n${pass}.`, "Setup your dedicated server. One last step - pick a server location."],
+    [`Your account has expired. Renew your subscription now to continue enjoying the ultimate privacy and security with NordVPN. ${pass}.`,
+      "Your account has expired. Renew your subscription now to continue enjoying the ultimate privacy and security with NordVPN."],
+    [`${pass}\nCouldn't connect. Please try again.`, "Couldn't connect. Please try again."],
+    ["x".repeat(190) + ` ${pass}`, "x".repeat(190)]
+  ]) assert.equal(Cli.actionResult(["connect", "pl"], 1, out + "\n", "").error, error)
+  // Nothing after the first line: the client was stopped from outside.
+  for (const out of [start, pass]) assert.equal(Cli.actionResult(["connect", "pl"], 9, out, "").error, "nordvpn exited with 9")
+  assert.equal(Cli.actionResult(["set", "autoconnect", "on", "Dedicated_IP"], 1, `Continue in the browser: ${pass}.\n`, "").error, "Continue in the browser.", "a setting too")
 })
 
 // The texts of `nordvpn logout` in docs/nordvpn-cli.md.

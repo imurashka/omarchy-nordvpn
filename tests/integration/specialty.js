@@ -22,6 +22,15 @@ function pickProtocol(t, label, value) {
   t.click(t.find(function(i) { return i.text === label && i.visible && i.width > 0 && i.lineCount !== undefined }))
   t.check(t.until(function() { return t.vpn.vpnSettings.protocol === value && !t.vpn.busy }, 3000), "protocol " + t.vpn.vpnSettings.protocol)
 }
+// The fake's subscription links hold the pass "fake-pass", as the real ones
+// hold one for the user's Nord Account: not in a text of the panel, in a
+// command (a notification, a browser) or in the shell's log.
+function passKept(t) {
+  var pass = /fake-pass|trusted_pass/
+  t.eq(t.findAll(function(i) { return typeof i.text === "string" && pass.test(i.text) }).length, 0, "texts with the pass")
+  t.eq(t.calls().filter(function(c) { return pass.test(c) }).length, 0, "commands with the pass")
+  t.eq(t.sh("grep -cE 'fake-pass|trusted_pass' " + JSON.stringify(t.work + "/log")).trim(), "0", "log lines with the pass")
+}
 
 var cases = [
   { id: "SPC-01", state: "off", title: "The list starts with the first group in the client's order", run: function(t) {
@@ -180,9 +189,15 @@ var cases = [
   } },
   { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text in the head, back to off, nothing pulsing", run: function(t) {
     open(t); t.click(C.groupItem(t, "Dedicated IP"))
-    t.until(function() { return t.vpn.lastError !== "" }, 3000)
+    C.error(t, "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser.")
     t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
-    t.eq([C.hero(t).indexOf("You don’t have a dedicated IP subscription.") === 0, t.findAll(function(i) { return i.pulsing === true && i.visible }).length], [true, 0], "head, pulsing")
+    t.eq(t.findAll(function(i) { return i.pulsing === true && i.visible }).length, 0, "pulsing")
+    passKept(t)
+  } },
+  { id: "SPC-37", state: "off", vars: ["PQ=disabled"], title: "Dedicated Server with no subscription: the client's text in the head, without its link", run: function(t) {
+    open(t); t.click(C.groupItem(t, "Dedicated Server"))
+    C.error(t, "Get a server that's exclusively yours. To get a personal dedicated server, continue in the browser.")
+    passKept(t)
   } },
   { id: "SPC-34", state: "off", title: "Standard VPN Servers: connects, the row current with no Group line", run: function(t) {
     open(t); t.clearCalls(); t.click(C.groupItem(t, "Standard VPN Servers"))

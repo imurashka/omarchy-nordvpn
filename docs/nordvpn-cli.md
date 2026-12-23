@@ -133,7 +133,7 @@ The first line comes after 0.12-0.22 s, when the server is chosen. The whole com
 | `Dedicated_Server`, another protocol | `Connection to Dedicated Server requires NordLynx protocol.` | 1 |
 | too many in a short time | [below](#too-many-connects) | 1 |
 
-These refusals take 0.05-0.13 s and leave a VPN that is up as it is. The two links hold a pass for the user's Nord Account when the daemon has one (source): never log them.
+These refusals take 0.05-0.13 s and leave a VPN that is up as it is. The two links hold a pass for the user's Nord Account when the daemon has one (`trusted_pass_token=`, source), and so does the link of an expired subscription: never show or log them.
 
 ### Too many connects
 
@@ -420,7 +420,7 @@ All of this on 6.1.1.
 [tests/unit/fake.test.mjs](../tests/unit/fake.test.mjs) reads the texts and exit codes from this page and holds the fake to them. What a case can set (`CONNECT_FAIL_LATE`, `LOOKUP_SECONDS`, `FROZEN`, `restart` and others) is in the head of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh). Where the fake differs, it is on purpose:
 
 - **The start of a state**: signed in, consent answered, LAN discovery on, notifications and the tray icon off. The rest is as in [a fresh install](#settings), so post-quantum is on.
-- **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, so `tools/` holds no command that asks for root. The links for a subscription are `https://nordvpn.com/`.
+- **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, so `tools/` holds no command that asks for root. The links for a subscription go to `https://nordvpn.com/` with the pass `fake-pass`.
 - **Times**: every answer comes at once, a connect takes 0.2 s, and a lookup of the server takes no time, so no SIGINT is lost, unless a case sets the time. The sign-ins are at once too (the real `--callback` takes 3.5 s, `--token` 0.7 s).
 - **The limit on connects** is off unless `CONNECT_LIMIT` is set, and only `CONNECTS=0` ends it.
 - **The daemon**: `restart` does not wait for a running connect, it ends it. Auto-connect tries once after it. The preset `connecting` connects for good.
