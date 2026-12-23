@@ -1,0 +1,63 @@
+name: weekly
+
+# What changes outside this repository, before a user meets it (tests/README.md):
+# `client` compares the real NordVPN client of the day, signed out, with
+# docs/nordvpn-cli.md and the parser; `panel` repeats the integration cases on
+# the Omarchy of the day.
+#
+# GitHub starts the schedule and a run by hand only when this file is on the
+# default branch, `main`. The weekly run takes two branches. `client` takes
+# `develop`, where the page follows a new client, so the run is green again once
+# that is done. `panel` takes `main`, what users have: every push to `develop`
+# runs these cases already. A run by hand takes the branch it is given, and an
+# older client, to see the check fail:
+#   gh workflow run weekly.yml --ref develop -f client=6.1.1-1
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      client:
+        description: A version of the package nordvpn-bin, like 6.1.1-1 (empty is the latest)
+        default: ""
+  # A change of the page or of the check meets the real client before the merge.
+  pull_request:
+    paths:
+      - docs/nordvpn-cli.md
+      - tests/unit/page.mjs
+      - .github/ci/client-*
+      - .github/ci/omarchy-repo.sh
+      - .github/workflows/weekly.yml
+
+concurrency:
+  group: weekly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: archlinux:latest
+      # The daemon sets firewall rules.
+      options: --cap-add NET_ADMIN
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+      - name: The real NordVPN client
+        env:
+          CLIENT: ${{ inputs.client }}
+        run: .github/ci/client-setup.sh "$CLIENT"
+      - name: What it prints, and what the panel expects
+        run: node .github/ci/client-check.mjs
+
+  panel:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/integration.yml
+    # For its job `badges`, which runs on `main` only.
+    permissions:
+      contents: write

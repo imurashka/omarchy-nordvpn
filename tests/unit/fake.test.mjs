@@ -9,63 +9,15 @@ import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "n
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { block, escaped, outputPattern, quoted, rows as pageRows, said, section, table } from "./page.mjs"
 
 const fake = fileURLToPath(new URL("../../tools/fake-nordvpn.sh", import.meta.url))
 const TOKEN = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 const LINK = "nordvpn://login?action=login&exchange_token=abc&status=done"
 
-// --- the document ----------------------------------------------------------
-
-const doc = readFileSync(new URL("../../docs/nordvpn-cli.md", import.meta.url), "utf8")
-
-// The text under a heading, up to the next heading.
-function section(title) {
-  const lines = doc.split("\n")
-  const start = lines.findIndex(l => /^#+ /.test(l) && l.replace(/^#+ /, "") === title)
-  assert.notEqual(start, -1, `no section "${title}"`)
-  const end = lines.findIndex((l, i) => i > start && /^#+ /.test(l))
-  return lines.slice(start + 1, end === -1 ? undefined : end).join("\n")
-}
-
-// The n-th code block of a section.
-function block(title, n = 0) {
-  const found = [...section(title).matchAll(/^```\n([\s\S]*?)^```$/gm)][n]
-  assert.ok(found, `no code block ${n} in "${title}"`)
-  return found[1]
-}
-
-// The rows of a section's table, each a list of cells.
-function table(title) {
-  const lines = section(title).split("\n").filter(l => l.startsWith("|"))
-  assert.ok(lines.length > 2, `no table in "${title}"`)
-  return lines.slice(2).map(l => l.slice(1, -1).split(" | ").map(c => c.trim()))
-}
-
-const quoted = cell => [...cell.matchAll(/``(.+?)``|`([^`]+)`/g)].map(m => m[1] || m[2])
-const code = cell => Number(/^\**(\d)/.exec(cell)[1])
-const escaped = s => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")
-
-// A text of the page as a pattern: `[...]` and a last `...` stand for what is
-// left out, `<value>` and `<uuid v4>` for what changes.
-function pattern(text) {
-  return escaped(text.trimEnd())
-    .replace(/\\\[\\\.\\\.\\\.\\\]/g, ".*")
-    .replace(/ \\\.\\\.\\\.$/, "")
-    .replace("<value>", "(enabled|disabled)")
-    .replace("<uuid v4>", "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$")
-}
-
-// A sentence a behaviour below checks: it must stand on the page.
-function said(text) {
-  assert.ok(doc.includes(text), `not in docs/nordvpn-cli.md: ${text}`)
-  return text
-}
-
-// Every quoted text of `cell`, in its order and each at the start of a line.
+// The run printed the texts of `cell`, a cell of the page, and exited with `rc`.
 function prints(r, cell, rc, what) {
-  const texts = quoted(cell)
-  assert.ok(texts.length > 0, what + ": the row quotes no text")
-  assert.match(r.stdout, new RegExp(texts.map(t => "^" + pattern(t)).join("[\\s\\S]*?"), "m"), what)
+  assert.match(r.stdout, outputPattern(cell), what)
   assert.equal(r.status, rc, what + ": rc")
 }
 
@@ -118,11 +70,11 @@ async function connecting(f, ...args) {
 
 // --- the tables, row by row --------------------------------------------------
 
-// [section, { first cell(s) of the row: how the fake gets there }]. A line is
+// [section, { the key of the row: how the fake gets there }]. A line is
 // [preset, [vars], [calls before], the call]; a text is why the fake does not
 // do it, or which test below does.
 const tables = [
-  ["`connect`", 1, 2, {
+  ["`connect`", {
     "the servers do not answer, or the network drops the protocol": ["off", ["CONNECT_SECONDS=9", "CONNECT_TIMEOUT=0.1"], [], "connect de"],
     "a second one while a connect runs": ["connecting", [], [], "connect de"],
     "signed out": ["signed-out", [], [], "connect de"],
@@ -136,19 +88,19 @@ const tables = [
     "`Dedicated_Server`, another protocol": ["off", ["PROTOCOL=openvpn_tcp"], [], "connect Dedicated_Server"],
     "too many in a short time": "too many connects, below"
   }],
-  ["`disconnect`", 1, 2, {
+  ["`disconnect`", {
     "connected": ["connected", [], [], "disconnect"],
     "connected, every fifth time since the daemon started": ["connected", ["DISCONNECTS=4"], [], "disconnect"],
     "paused": ["paused", [], [], "disconnect"],
     "disconnected, signed out too": ["signed-out", [], [], "disconnect"],
     "a connect runs": "what waits for a connect, below"
   }],
-  ["`pause`", 1, 2, {
+  ["`pause`", {
     "connected": ["connected", [], [], "pause 5m"],
     "disconnected, or paused already": ["paused", [], [], "pause 5m"],
     "no duration or another one": ["connected", [], [], "pause 10m"]
   }],
-  ["The protocol and post-quantum encryption", 2, 3, {
+  ["The protocol and post-quantum encryption", {
     "post-quantum on: `set protocol openvpn_udp`": ["off", [], [], "set protocol openvpn_udp"],
     "post-quantum on: `set protocol openvpn_tcp`": ["off", [], [], "set protocol openvpn_tcp"],
     "post-quantum on: `set protocol nordwhisper`": ["off", [], [], "set protocol nordwhisper"],
@@ -158,18 +110,18 @@ const tables = [
     "auto-connect to a place the new protocol does not have (`Onion_Over_VPN`): `set protocol nordwhisper`": ["off", ["PQ=disabled"], ["set autoconnect on Onion_Over_VPN"], "set protocol nordwhisper"],
     "Meshnet on (source): `set post-quantum on`": "the fake has no Meshnet"
   }],
-  ["`set analytics on|off`", 1, 2, {
+  ["`set analytics on|off`", {
     "undefined, either value": ["consent", [], [], "set analytics on"],
     "the other value": ["off", [], [], "set analytics TRUE"],
     "the same value": ["off", [], [], "set analytics 0"],
     "any, a value not in the lists": ["off", [], [], "set analytics yes"],
     "any, two values": ["off", [], [], "set analytics on off"]
   }],
-  ["`login` (browser) and `register`", 1, 2, {
+  ["`login` (browser) and `register`", {
     "signed out, Kill Switch on or off": ["signed-out", ["KILLSWITCH=enabled"], [], "login"],
     "signed in": ["off", [], [], "login"]
   }],
-  ["`login --callback <link>`", 1, 2, {
+  ["`login --callback <link>`", {
     "no argument": ["signed-out", [], [], "login --callback"],
     "a scheme other than `nordvpn`": ["signed-out", [], [], "login --callback https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"],
     "a `nordvpn://` link without `exchange_token`": ["signed-out", [], [], "login --callback nordvpn://login?action=login&status=done"],
@@ -177,14 +129,14 @@ const tables = [
     "a real Continue link (6.1.1)": "browser-continue, below",
     "signed in, any link": ["off", [], [], `login --callback ${LINK}`]
   }],
-  ["`login --token <token>`", 1, 2, {
+  ["`login --token <token>`", {
     "no argument or `\"\"`": ["signed-out", [], [], "login --token"],
     "only spaces": ["signed-out", [], [], ["login", "--token", "   "]],
     "wrong, revoked or too long": ["signed-out", [], [], "login --token abc"],
     "valid (64 hex characters); spaces around it are trimmed": "the Welcome text, below",
     "signed in": ["off", [], [], `login --token ${TOKEN}`]
   }],
-  ["`logout`", 1, 2, {
+  ["`logout`", {
     "signed in through the browser (6.1.1)": ["connected", [], [], "logout"],
     "signed in with a token, Kill Switch on or off": "the three lines, below",
     "a token, `--revoke-token` (6.1.1)": "the panel never revokes a token",
@@ -194,28 +146,18 @@ const tables = [
 ]
 
 const words = call => typeof call === "string" ? call.split(" ") : call
-for (const [title, keys, rcColumn, rows] of tables) {
+for (const [title, rows] of tables) {
   test(`fake: every row of the table ${title}`, t => {
-    // "the same with `X`" and "the same, and on the next line": the text above.
-    let above = ""
-    const seen = []
-    for (const cells of table(title)) {
-      const key = cells.slice(0, keys).join(": ")
-      seen.push(key)
+    const found = pageRows(title)
+    for (const { key, output, rc } of found) {
       assert.ok(key in rows, `the row "${key}" has no line here`)
-      let output = cells[keys]
-      if (/^the same with /.test(output)) output = above.replace(/OpenVPN \(UDP\)/, quoted(output)[0])
-      else if (/^the same, and /.test(output)) output = above + output
-      else above = output
       if (typeof rows[key] === "string") continue
       const [preset, vars, before, call] = rows[key]
       const f = fresh(t, preset, ...vars)
       for (const c of before) f.run(words(c))
-      // Of two values in a cell (`'enabled'` or `'disabled'`) the first is the text.
-      if (/^undefined/.test(key)) output = "`" + quoted(output)[0] + "`"
-      prints(f.run(words(call)), output, code(cells[rcColumn]), key)
+      prints(f.run(words(call)), output, rc, key)
     }
-    assert.deepEqual(Object.keys(rows).filter(k => !seen.includes(k)), [], "lines here with no row in the document")
+    assert.deepEqual(Object.keys(rows).filter(k => !found.some(r => r.key === k)), [], "lines here with no row in the document")
   })
 }
 
@@ -271,8 +213,10 @@ test("fake: set, what the tables do not say", t => {
 
   f = fresh(t, "signed-out")
   assert.equal(f.run(["set", "tray", "on"]).status, 0, "signed out")
-  r = f.run(["set", "autoconnect", "on"])
-  assert.deepEqual([r.stdout, r.status], ["You're not logged in.\n", 1])
+  for (const value of ["on", "off"]) {
+    r = f.run(["set", "autoconnect", value])
+    assert.deepEqual([r.stdout, r.status], ["You're not logged in.\n", 1])
+  }
   f.set("SET_FAIL='It failed.'")
   r = f.run(["set", "analytics", "on"])
   assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
