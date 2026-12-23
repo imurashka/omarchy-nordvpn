@@ -19,6 +19,7 @@
   "main.ip": "내 IP %1",
   "main.offHelp": "IP가 노출되어 있음",
   "main.connectingHelp": "서버 찾는 중",
+  "main.cancelWaits": "이 연결 시도가 끝나면 연결을 해제합니다",
   "main.pausedHelp": "시간이 끝나면 자동으로 다시 연결됨",
   "main.pauseHow": "얼마나 일시정지할까요?",
 

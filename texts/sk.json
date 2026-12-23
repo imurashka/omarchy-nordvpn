@@ -19,6 +19,7 @@
   "main.ip": "Vaša IP %1",
   "main.offHelp": "Vaša IP je viditeľná",
   "main.connectingHelp": "Hľadá sa server",
+  "main.cancelWaits": "Odpojí sa, keď sa tento pokus skončí",
   "main.pausedHelp": "Po uplynutí času sa zapne samo",
   "main.pauseHow": "Na ako dlho pozastaviť?",
 

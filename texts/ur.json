@@ -19,6 +19,7 @@
   "main.ip": "آپ کا IP %1",
   "main.offHelp": "آپ کا IP نظر آ رہا ہے",
   "main.connectingHelp": "سرور تلاش ہو رہا ہے",
+  "main.cancelWaits": "یہ کوشش ختم ہوتے ہی منقطع ہو جائے گا",
   "main.pausedHelp": "وقت پورا ہونے پر خود آن ہو جائے گا",
   "main.pauseHow": "کتنی دیر کے لیے روکیں؟",
 

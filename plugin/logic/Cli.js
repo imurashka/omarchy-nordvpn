@@ -211,19 +211,24 @@ function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }
 
-// What a finished `nordvpn connect`, `pause`, `set` or `logout` means for
-// the panel: the error to show, whether settings, groups and the account
-// need reading again (the groups follow the protocol), and whether a logout
-// left the access token valid.
+// What a finished `nordvpn connect`, `disconnect`, `pause`, `set` or `logout`
+// means for the panel: the error to show, whether a connect got through,
+// whether settings, groups and the account need reading again (the groups
+// follow the protocol), and whether a logout left the access token valid.
 function actionResult(args, exitCode, out, err) {
   var text = stripAnsi(out + " " + err)
   var isSet = args[0] === "set"
   var isLogout = args[0] === "logout"
+  var isConnect = args[0] === "connect"
+  // A second connect while one runs is refused with exit code 0, and a
+  // cancelled one ends with 0 too.
+  var refused = isConnect && /already in progress/i.test(text)
   // "LAN discovery is already set to ..." exits 1 in 6.2.1, and so does
   // "You're not logged in." on a logout: what was asked is so already.
-  var failed = exitCode !== 0 && !(isSet && /is already set to/i.test(text)) && !(isLogout && /not logged in/i.test(text))
+  var failed = refused || (exitCode !== 0 && !(isSet && /is already set to/i.test(text)) && !(isLogout && /not logged in/i.test(text)))
   return {
     error: failed ? (firstLine(err) || firstLine(out) || "nordvpn exited with " + exitCode) : "",  // i18n: ignore
+    landed: isConnect && !failed && !/canceled/i.test(text),
     rereadSettings: isSet,
     // `set defaults` puts the protocol back to NordLynx.
     rereadGroups: isSet && (args[1] === "protocol" || args[1] === "defaults"),

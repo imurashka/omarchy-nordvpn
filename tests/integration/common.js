@@ -32,7 +32,7 @@ function notCalled(t, prefix, ms) {
   return !t.calls().some(function(c) { return c.indexOf(prefix) === 0 })
 }
 
-function state(t, s, ms) { return t.until(function() { return t.vpn.connectionState === s && t.vpn.action === "" }, ms || 5000) }
+function state(t, s, ms) { return t.until(function() { return t.vpn.connectionState === s && !t.vpn.busy }, ms || 5000) }
 
 // The buttons under the map, as their texts.
 function mainTexts(t) {

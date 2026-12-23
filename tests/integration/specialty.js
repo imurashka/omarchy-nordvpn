@@ -20,7 +20,7 @@ function open(t) { C.setView(t, "specialty") }
 function pickProtocol(t, label, value) {
   C.setView(t, "settings"); t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf("protocol")); t.wait(150)
   t.click(t.find(function(i) { return i.text === label && i.visible && i.width > 0 && i.lineCount !== undefined }))
-  t.check(t.until(function() { return t.vpn.vpnSettings.protocol === value && t.vpn.action === "" }, 3000), "protocol " + t.vpn.vpnSettings.protocol)
+  t.check(t.until(function() { return t.vpn.vpnSettings.protocol === value && !t.vpn.busy }, 3000), "protocol " + t.vpn.vpnSettings.protocol)
 }
 
 var cases = [

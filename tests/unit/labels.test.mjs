@@ -86,6 +86,8 @@ test("the buttons under the map, for each state", () => {
   assert.deepEqual(Labels.mainAction("15m", tr), { text: "pause.15m", icon: "", primary: false })
   assert.equal(Labels.mainCaption(vpn(connectedText), false, tr), "main.ip|185.130.184.20")
   assert.equal(Labels.mainCaption(vpn(connectedText), true, tr), "main.pauseHow")
+  assert.equal(Labels.mainCaption(vpn("Status: Connecting\n"), false, tr), "main.connectingHelp")
+  assert.equal(Labels.mainCaption(vpn("Status: Connecting\n", { cancelWaits: true }), false, tr), "main.cancelWaits")
   assert.equal(Labels.mainCaption(vpn(""), false, tr), "main.offHelp")
   assert.equal(Labels.mainCaption(vpn("", { blocked: true }), false, tr), "")
 })

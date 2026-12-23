@@ -19,6 +19,7 @@
   "main.ip": "Ваш IP %1",
   "main.offHelp": "Ваш IP видно",
   "main.connectingHelp": "Пошук сервера",
+  "main.cancelWaits": "Відключиться, коли ця спроба закінчиться",
   "main.pausedHelp": "Увімкнеться сам, коли час мине",
   "main.pauseHow": "На скільки поставити паузу?",
 

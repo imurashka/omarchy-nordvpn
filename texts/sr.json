@@ -19,6 +19,7 @@
   "main.ip": "Ваша IP %1",
   "main.offHelp": "Ваша IP је видљива",
   "main.connectingHelp": "Тражи се сервер",
+  "main.cancelWaits": "Прекида везу чим се овај покушај заврши",
   "main.pausedHelp": "Укључује се само кад време истекне",
   "main.pauseHow": "Колико дуго паузирати?",
 

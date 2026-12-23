@@ -5,6 +5,12 @@
 // client is asked (`nordvpn ...`), and what the panel shows while and after.
 
 function press(t, text) { t.click(t.button(text)) }
+// A command from a terminal, which this one does not wait for.
+function elsewhere(t, args) { t.sh("setsid -f env bash " + JSON.stringify(t.fakeScript) + " " + args + " >/dev/null 2>&1 </dev/null") }
+function connects(t) { return t.calls().filter(function(c) { return /^nordvpn connect( |$)/.test(c) }) }
+function disconnects(t) { return t.calls().filter(function(c) { return c === "nordvpn disconnect" }).length }
+// The text of each place row on show, which dims while it cannot be pressed.
+function places(t) { return t.findAll(function(i) { return i.objectName === "rowPlace" && i.visible && i.parent.visible }) }
 function lengths(t, text) { t.click(t.find(function(i) { return i.text === text && i.selected !== undefined && i.visible && i.width > 0 })) }
 
 var cases = [
@@ -50,14 +56,17 @@ var cases = [
     C.state(t, "disconnected")
     t.eq(t.panel.stats.map(function(x) { return x.value }), ["—", "—", "—", "—"], "numbers")
   } },
-  { id: "ACT-07", state: "off", vars: ["CONNECT_SECONDS=60"], title: "A connect that hangs is stopped after the time limit; the buttons work again", run: function(t) {
-    // 90 s in the plugin; shortened here.
-    t.vpn.actionTimeoutMs = 1500
+  { id: "ACT-07", state: "off", vars: ["CONNECT_SECONDS=60"], title: "A connect that hangs is cancelled at the time limit, and says so; the buttons work again", run: function(t) {
+    // 40 s in the plugin; shortened here.
+    t.vpn.commandLimitMs = 1500
     press(t, "Quick connect")
     C.connectStarted(t)
-    t.check(t.until(function() { return t.vpn.action === "" }, 4000), "the connect still runs")
-    t.setVar("STATUS=disconnected", "CONNECT_SECONDS=0.2")
-    C.state(t, "disconnected")
+    t.check(t.until(function() { return !t.vpn.busy }, 4000), "the connect still runs")
+    t.eq(C.hero(t), "NordVPN did not answer. Try again", "head")
+    // The fake was cancelled, not killed: nothing goes on connecting.
+    t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 2000), "still " + t.vpn.connectionState)
+    t.check(C.notCalled(t, "nordvpn disconnect"), "a disconnect ran")
+    t.setVar("CONNECT_SECONDS=0.2")
     t.clearCalls()
     press(t, "Quick connect")
     t.check(C.called(t, "nordvpn connect"), "no second connect: " + t.calls())
@@ -277,15 +286,6 @@ var cases = [
     t.check(t.until(function() { return t.vpn.connectionState === "connected" && C.hero(t).indexOf("🇩🇪 ") !== -1 }, 6000), "head " + C.hero(t))
     t.check(t.until(function() { return t.settings.recent[0] === "c:DE" }, 2000), "first recent " + t.settings.recent[0])
   } },
-  { id: "ACT-41", state: "off", vars: ["CONNECT_SECONDS=3"], settings: { favorites: [], recent: [] }, title: "A click on Sweden while Germany connects", run: function(t) {
-    C.setView(t, "locations")
-    C.clickRow(t, "Germany")
-    C.connectStarted(t)
-    C.clickRow(t, "Sweden")
-    t.check(t.until(function() { return t.vpn.connected && t.vpn.status.country === "Sweden" }, 4500), "ended on " + t.vpn.status.country + " " + t.vpn.connectionState)
-    t.wait(300)
-    t.eq(t.settings.recent, ["c:SE"], "recent")
-  } },
   { id: "ACT-42", state: "off", vars: ["CONNECT_FAIL=The specified server is not available at the moment or does not support your connection settings."], title: "A failed connect", run: function(t) {
     var before = t.settings.recent.slice()
     C.clickRow(t, "Germany")
@@ -297,9 +297,101 @@ var cases = [
     C.setView(t, "locations")
     ;["Poland", "Germany", "Netherlands", "Sweden", "France", "Japan", "Germany"].forEach(function(name) {
       C.clickRow(t, name)
-      t.until(function() { return t.vpn.action === "" && t.vpn.connected && t.vpn.status.country === name }, 4000)
+      t.until(function() { return !t.vpn.busy && t.vpn.connected && t.vpn.status.country === name }, 4000)
       t.wait(150)
     })
     t.eq(t.settings.recent, ["c:DE", "c:JP", "c:FR", "c:SE", "c:NL", "c:PL"], "recent")
+  } },
+
+  // A press while another command runs
+  { id: "ACT-47", state: "off", vars: ["CONNECT_SECONDS=3"], settings: { favorites: [], recent: [] }, title: "While Germany connects no place can be pressed, and each looks so; its star can", run: function(t) {
+    C.setView(t, "locations")
+    t.check(places(t).every(function(p) { return p.opacity === 1 }), "dimmed before the connect")
+    C.clickRow(t, "Germany")
+    C.connectStarted(t)
+    t.check(t.until(function() { return places(t).length > 3 && places(t).every(function(p) { return p.opacity < 0.7 }) }, 1000), "places not dimmed")
+    C.clickRow(t, "Sweden")
+    t.key(Qt.Key_Return)
+    t.panel.keyCatcher.forceActiveFocus()
+    t.key(Qt.Key_C)
+    t.check(t.panel.recents.length === 0 && t.panel.favorites.length === 0, "saved a place")
+    t.key(Qt.Key_F)
+    t.eq(t.panel.favorites, ["c:SE"], "star")
+    t.check(t.until(function() { return t.vpn.connected }, 5000), "not connected")
+    t.eq(t.vpn.status.country, "Germany", "ended on")
+    t.eq(connects(t), ["nordvpn connect de"], "connects")
+    t.check(C.notCalled(t, "nordvpn disconnect", 0), "disconnected")
+    t.check(t.until(function() { return places(t).every(function(p) { return p.opacity === 1 }) }, 1000), "still dimmed")
+  } },
+  { id: "ACT-48", state: "off", vars: ["SET_SECONDS=3"], title: "A click on Germany while Kill Switch is being saved connects at once", run: function(t) {
+    t.vpn.setOption("killswitch", true)
+    C.clickRow(t, "Germany")
+    t.check(C.called(t, "nordvpn connect de", 1000), "no connect: " + t.calls())
+    t.check(t.until(function() { return t.vpn.connected }, 1500), "not connected before the setting was saved")
+    t.check(t.until(function() { return t.vpn.vpnSettings.killSwitch }, 4000), "Kill Switch not saved")
+  } },
+  { id: "ACT-49", state: "off", vars: ["SET_SECONDS=1.5"], title: "A click on Germany after a new protocol connects once the protocol is saved", run: function(t) {
+    t.vpn.setProtocol("openvpn_udp")
+    C.clickRow(t, "Germany")
+    t.eq(C.hero(t), "🇩🇪 Connecting to Germany…", "head")
+    t.eq(C.mainTexts(t), ["Cancel"], "buttons")
+    t.wait(800)
+    t.eq(connects(t), [], "connected before the protocol was saved")
+    t.check(C.called(t, "nordvpn connect de", 2000), "no connect: " + t.calls())
+    t.check(C.state(t, "connected"), "not connected")
+  } },
+  { id: "ACT-50", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Cancel on a connect from a terminal disconnects when it has ended, says so, and can be pressed again", run: function(t) {
+    elsewhere(t, "connect se")
+    t.check(C.connectStarted(t), "no connecting")
+    t.check(places(t).every(function(p) { return p.opacity < 1 }) || t.until(function() { return places(t).every(function(p) { return p.opacity < 0.7 }) }, 500), "places not dimmed")
+    t.check(t.shows("Finding the server"), "caption before")
+    t.clearCalls()
+    press(t, "Cancel")
+    t.check(C.called(t, "nordvpn disconnect", 1000), "no disconnect")
+    t.check(t.shows("Disconnects once this connect has ended"), "caption: " + t.panel.mainCaption)
+    t.eq(C.mainTexts(t), ["Cancel"], "buttons")
+    press(t, "Cancel")
+    t.check(t.until(function() { return disconnects(t) === 2 }, 1000), "the second press asked for nothing")
+    t.wait(200)
+    t.eq([t.vpn.lastError, t.vpn.queue.commands.length], ["", 1], "error, commands after the second press")
+    t.check(C.state(t, "disconnected", 6000), "not disconnected")
+    t.eq(t.vpn.lastError, "", "error")
+  } },
+  { id: "ACT-53", state: "off", vars: ["CONNECT_SECONDS=99", "LOOKUP_SECONDS=0.5"], title: "Cancel in the first moment of a connect, when NordVPN loses it, is sent again", run: function(t) {
+    t.click(t.button("Quick connect"))
+    t.check(C.called(t, "nordvpn connect", 1000), "no connect")
+    press(t, "Cancel")
+    t.check(t.until(function() { return !t.vpn.busy }, 2500), "the connect still runs")
+    t.check(C.state(t, "disconnected", 2000), "still " + t.vpn.connectionState)
+    t.eq([t.vpn.lastError, disconnects(t)], ["", 0], "error, disconnects")
+  } },
+  { id: "ACT-54", state: "connected", vars: ["DISCONNECT_SECONDS=99"], title: "A disconnect that hangs is stopped at the time limit, and says so; the buttons work again", run: function(t) {
+    t.vpn.commandLimitMs = 1500
+    press(t, "Disconnect")
+    t.check(C.called(t, "nordvpn disconnect", 1000), "no disconnect")
+    t.check(t.until(function() { return !t.vpn.busy }, 4000), "the disconnect still runs")
+    t.eq(C.hero(t), "NordVPN did not answer. Try again", "head")
+    t.setVar("DISCONNECT_SECONDS=")
+    press(t, "Disconnect")
+    t.check(C.state(t, "disconnected"), "not disconnected")
+    t.eq(t.vpn.lastError, "", "error")
+  } },
+  { id: "ACT-52", state: "off", title: "The client is gone: a press says so, and the next one works when it is back", run: function(t) {
+    var bin = JSON.stringify(t.work + "/bin/nordvpn")
+    t.sh("mv " + bin + " " + bin + ".off")
+    t.vpn.connectTo({ kind: "recommended" })
+    t.check(t.until(function() { return !t.vpn.busy && t.vpn.lastError !== "" }, 2000), "the connect never ends")
+    t.sh("mv " + bin + ".off " + bin)
+    t.vpn.connectTo({ kind: "recommended" })
+    t.check(C.state(t, "connected"), "not connected")
+  } },
+  { id: "ACT-51", state: "off", closed: true, vars: ["CONNECT_SECONDS=3"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "A connect that NordVPN refuses because another one runs says so and is no recent place", run: function(t) {
+    // The panel has not seen the other connect yet: it polls rarely here.
+    elsewhere(t, "connect se")
+    t.sh("until grep -q STATUS=connecting \"$FAKE_NORDVPN_DIR/state\"; do sleep 0.02; done")
+    t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
+    t.check(t.until(function() { return t.vpn.lastError !== "" }, 2000), "no error")
+    t.eq(C.hero(t), "Connecting to NordVPN is already in progress.", "head")
+    t.eq([t.settings.recent, t.vpn.pendingKey], [[], ""], "recent, place")
   } },
 ]

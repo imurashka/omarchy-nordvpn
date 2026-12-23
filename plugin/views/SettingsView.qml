@@ -32,6 +32,7 @@ ScrollBox {
     return ({ protocol: protocolRow, defaults: defaultsRow, account: accountRow, plan: planRow })[panel.settingIds[index]] || null
   }
   function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
+  function controlOpacity(id) { return panel.settingOff(id) ? panel.metrics.offOpacity : 1 }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
 
   Column {
@@ -58,6 +59,7 @@ ScrollBox {
         trailing: Component {
           ToggleSwitch {
             checked: toggle.checked
+            opacity: settingsBox.controlOpacity(toggle.modelData)
             foreground: panel.foreground
             interactive: false
           }
@@ -76,6 +78,8 @@ ScrollBox {
       trailing: Component {
         ButtonGroup {
           options: panel.protocols
+          enabled: !panel.settingOff("protocol")
+          opacity: settingsBox.controlOpacity("protocol")
           value: panel.vpn.vpnSettings.protocol
           focusable: false
           foreground: panel.foreground
@@ -100,6 +104,7 @@ ScrollBox {
       trailing: Component {
         Button {
           text: panel.strings.t("defaults.restore")
+          opacity: settingsBox.controlOpacity("defaults")
           foreground: panel.foreground
           fontFamily: panel.fontFamily
           fontSize: Style.font.bodySmall
@@ -121,12 +126,13 @@ ScrollBox {
       trailing: Component {
         Button {
           text: panel.strings.t("account.signOut")
+          opacity: settingsBox.controlOpacity("account")
           iconText: "\u{F0343}"
           foreground: panel.foreground
           fontFamily: panel.fontFamily
           fontSize: Style.font.bodySmall
           bordered: true
-          onClicked: panel.confirmingSignOut = true
+          onClicked: panel.activateSetting("account")
         }
       }
     }

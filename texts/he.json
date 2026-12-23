@@ -19,6 +19,7 @@
   "main.ip": "כתובת ה-IP שלך %1",
   "main.offHelp": "כתובת ה-IP שלך גלויה",
   "main.connectingHelp": "מחפש שרת",
+  "main.cancelWaits": "יתנתק כשניסיון החיבור הזה יסתיים",
   "main.pausedHelp": "יחזור לפעול מעצמו כשהזמן ייגמר",
   "main.pauseHow": "להשהות לכמה זמן?",
 

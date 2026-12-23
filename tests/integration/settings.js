@@ -56,7 +56,7 @@ var cases = [
     open(t); t.clearCalls()
     var want = ["nordvpn set lan-discovery off", "nordvpn set protection on", "nordvpn set notify on", "nordvpn set tray on"]
     ;["LAN discovery", "Threat Protection", "Notifications", "Tray icon"].forEach(function(l, n) {
-      click(t, l); C.called(t, want[n]); t.until(function() { return t.vpn.action === "" }, 3000); t.wait(400)
+      click(t, l); C.called(t, want[n]); t.until(function() { return !t.vpn.busy }, 3000); t.wait(400)
     })
     t.eq(want.filter(function(w) { return t.calls().indexOf(w) === -1 }), [], "missing calls")
     t.eq(["LAN discovery", "Threat Protection", "Notifications", "Tray icon"].map(function(l) { return toggle(t, l).checked }), [false, true, true, true], "switches")
@@ -67,7 +67,7 @@ var cases = [
     t.setVar("LAN=disabled")
     t.clearCalls(); click(t, "LAN discovery")
     t.check(C.called(t, "nordvpn set lan-discovery off"), "no command for the stale switch")
-    t.check(t.until(function() { return t.vpn.action === "" && !toggle(t, "LAN discovery").checked }, 3000), "LAN switch did not follow")
+    t.check(t.until(function() { return !t.vpn.busy && !toggle(t, "LAN discovery").checked }, 3000), "LAN switch did not follow")
     t.eq(t.vpn.lastError, "", "a failure shows")
   } },
   { id: "SET-07", state: "off", vars: ["CONSENT=enabled"], title: "App performance data shows the consent; a click runs set analytics off, then on", run: function(t) {
@@ -75,7 +75,7 @@ var cases = [
     t.check(toggle(t, "App performance data").checked, "consent enabled, switch off")
     t.clearCalls(); click(t, "App performance data")
     t.check(C.called(t, "nordvpn set analytics off"), "calls " + t.calls())
-    t.check(t.until(function() { return t.vpn.action === "" && !toggle(t, "App performance data").checked }, 3000), "switch did not follow")
+    t.check(t.until(function() { return !t.vpn.busy && !toggle(t, "App performance data").checked }, 3000), "switch did not follow")
     t.eq([t.vpn.vpnSettings.consent, t.vpn.lastError], ["disabled", ""], "consent, error")
     t.clearCalls(); click(t, "App performance data")
     t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
@@ -115,9 +115,15 @@ var cases = [
     t.until(function() { return t.vpn.problem === "daemon" }, 3000)
     t.eq([t.vpn.vpnSettings.killSwitch, t.panel.heroLine.text], [true, "Service not running"], "switch, head")
   } },
-  { id: "SET-13", state: "off", vars: ["SET_SECONDS=1"], title: "Two switches fast: one command", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Kill Switch"); click(t, "Notifications"); t.wait(800)
-    t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn set ") === 0 }), ["nordvpn set killswitch on"], "sets")
+  { id: "SET-13", state: "off", vars: ["SET_SECONDS=1.5"], title: "Two switches fast: both are saved; the one being saved cannot be pressed again and looks so", run: function(t) {
+    function look(l) { return t.findAll(function(i) { return i.trackHeight !== undefined && i.visible }).filter(function(i) { for (var p = i.parent; p; p = p.parent) if (p.title === l) return true; return false })[0].opacity }
+    open(t); t.clearCalls(); click(t, "Kill Switch")
+    t.eq([look("Kill Switch") < 0.7, look("Notifications")], [true, 1], "Kill Switch dimmed, Notifications not")
+    click(t, "Kill Switch"); click(t, "Notifications")
+    t.check(C.called(t, "nordvpn set notify on", 800), "Notifications waits: " + t.calls())
+    t.check(t.until(function() { return toggle(t, "Kill Switch").checked && toggle(t, "Notifications").checked }, 4000), "switches")
+    t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn set ") === 0 }), ["nordvpn set killswitch on", "nordvpn set notify on"], "sets")
+    t.check(t.until(function() { return look("Kill Switch") === 1 }, 1000), "still dimmed")
   } },
   { id: "SET-14", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set analytics: urgent line, switch as the client has it", run: function(t) {
     open(t); t.clearCalls(); click(t, "App performance data")
@@ -127,6 +133,26 @@ var cases = [
     t.check(line && C.sameColor(line.color, t.panel.urgent), "no urgent line")
     t.wait(800)
     t.eq(toggle(t, "App performance data").checked, false, "switch")
+  } },
+
+  { id: "SET-15", state: "off", vars: ["CONNECT_SECONDS=2.5"], title: "While it connects, Kill Switch goes to NordVPN at once and the protocol buttons cannot be pressed and look so", run: function(t) {
+    function group() { return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }) }
+    t.click(t.button("Quick connect")); open(t)
+    C.connectStarted(t)
+    t.clearCalls(); click(t, "Kill Switch")
+    t.check(C.called(t, "nordvpn set killswitch on", 800), "Kill Switch waits: " + t.calls())
+    show(t, at(t, "protocol"))
+    t.check(t.vpn.connecting, "the connect ended too early")
+    t.check(group().opacity < 0.7, "protocol buttons not dimmed")
+    t.click(t.button("UDP"))
+    t.panel.settingIndex = at(t, "protocol"); t.panel.protocolIndex = 1; t.panel.area = "content"; t.panel.cursorActive = true
+    t.panel.activateCursor()
+    t.check(C.notCalled(t, "nordvpn set protocol", 300), "the protocol was set")
+    t.check(C.state(t, "connected"), "not connected")
+    t.check(t.until(function() { return toggle(t, "Kill Switch").checked }, 1000), "Kill Switch not saved after the connect")
+    t.check(t.until(function() { return group().opacity === 1 }, 1000), "still dimmed")
+    t.click(t.button("UDP"))
+    t.check(C.called(t, "nordvpn set protocol openvpn_udp"), "the protocol cannot be set after the connect")
   } },
 
   // Auto-connect

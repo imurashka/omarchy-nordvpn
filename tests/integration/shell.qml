@@ -151,6 +151,8 @@ ShellRoot {
     get tooltip() { return fakeBar.tooltip },
     calls: function() { return root.t.sh("cat \"$FAKE_NORDVPN_DIR/calls\" 2>/dev/null").split("\n").filter(function(l) { return l !== "" }) },
     clearCalls: function() { root.t.sh(": >\"$FAKE_NORDVPN_DIR/calls\"") },
+    get fakeScript() { return root.fakeScript },
+    get work() { return root.work },
     fake: function(args) { return root.t.sh("bash " + JSON.stringify(root.fakeScript) + " " + args) },
     // Changes the fake's state: setVar("STATUS=disconnected", ...). Under the
     // fake's own lock, so a command that saves at the same time keeps it.

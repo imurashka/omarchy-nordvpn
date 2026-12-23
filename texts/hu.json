@@ -19,6 +19,7 @@
   "main.ip": "Az IP-címed: %1",
   "main.offHelp": "Az IP-címed látható",
   "main.connectingHelp": "Szerver keresése",
+  "main.cancelWaits": "Leválaszt, amint ez a kísérlet véget ér",
   "main.pausedHelp": "Magától visszakapcsol, ha lejár az idő",
   "main.pauseHow": "Mennyi időre?",
 

@@ -19,6 +19,7 @@
   "main.ip": "IP của bạn %1",
   "main.offHelp": "IP của bạn đang bị lộ",
   "main.connectingHelp": "Đang tìm máy chủ",
+  "main.cancelWaits": "Ngắt kết nối khi lần thử này kết thúc",
   "main.pausedHelp": "Tự bật lại khi hết thời gian",
   "main.pauseHow": "Tạm dừng trong bao lâu?",
 

@@ -19,6 +19,7 @@
   "main.ip": "你的 IP %1",
   "main.offHelp": "你的 IP 對外可見",
   "main.connectingHelp": "正在尋找伺服器",
+  "main.cancelWaits": "這次連線嘗試結束後中斷連線",
   "main.pausedHelp": "時間到後會自動恢復",
   "main.pauseHow": "要暫停多久？",
 

@@ -19,6 +19,7 @@
   "main.ip": "Jūsu IP %1",
   "main.offHelp": "Jūsu IP ir redzama",
   "main.connectingHelp": "Meklē serveri",
+  "main.cancelWaits": "Atvienos, tiklīdz šis mēģinājums beigsies",
   "main.pausedHelp": "Ieslēgsies pati, kad laiks beigsies",
   "main.pauseHow": "Cik ilgi pauzēt?",
 
