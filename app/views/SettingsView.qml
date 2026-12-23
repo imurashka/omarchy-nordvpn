@@ -37,6 +37,10 @@ ScrollBox {
   }
   function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
   function controlOpacity(id) { return panel.settingOff(id) ? panel.metrics.offOpacity : 1 }
+  function click(id) {
+    panel.activateSetting(id)
+    if (id === "autoconnect-place" && panel.picking) panel.clickSwapped()
+  }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
 
   Column {
@@ -63,7 +67,7 @@ ScrollBox {
           : panel.strings.t(modelData === "killswitch" && !panel.vpn.vpnSettings.firewall ? "setting.killswitch.needsFirewall" : "setting." + modelData + ".help")
         hasCursor: settingsBox.cursorOn(modelData)
         onHovered: settingsBox.pointAt(modelData)
-        onClicked: panel.activateSetting(modelData)
+        onClicked: settingsBox.click(modelData)
         trailing: isPlace ? opens : switches
         Component {
           id: switches
@@ -81,7 +85,7 @@ ScrollBox {
             opacity: settingsBox.controlOpacity(toggle.modelData)
             foreground: panel.foreground
             fontFamily: panel.fontFamily
-            onClicked: panel.activateSetting(toggle.modelData)
+            onClicked: settingsBox.click(toggle.modelData)
           }
         }
       }

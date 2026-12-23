@@ -970,6 +970,50 @@ var cases = [
     t.check(t.until(function() { return t.panel.screen === "signin" }, 4000), "screen " + t.panel.screen)
     t.eq([t.panel.picking, t.panel.query], [false, ""], "logged out: open, query")
   } },
+  { id: "KEY-186", state: "connected", vars: PLACE_ON.concat(["PQ=disabled"]), title: "The protocol is changed in a terminal while a place for auto-connect is chosen: the cursor stays on its country, and goes when its group is gone; so does one that the mouse put there", run: function(t) {
+    C.openPlaces(t); C.cursorTo(t, "Germany")
+    C.whisperGroups(t)
+    t.eq(cur(t), "content:Germany", "cursor")
+    var row = t.row("Germany")
+    t.check(row && row.hasCursor && row.mapToItem(t.panel.locationList, 0, 0).y >= 0 && row.mapToItem(t.panel.locationList, 0, row.height).y <= t.panel.locationList.height + 0.01, "Germany is out of sight")
+    t.clearCalls(); t.key(K.enter)
+    t.check(t.until(function() { return C.changes(t).length > 0 }, 2000), "Enter did nothing")
+    t.eq(C.changes(t), ["nordvpn set autoconnect on de"], "commands")
+    t.fake("set protocol nordlynx"); t.vpn.refresh()
+    t.check(t.until(function() { return t.panel.groupRows.length === 5 }, 4000), "the groups are not back"); t.wait(100)
+    t.eq(cur(t), "content:Germany", "cursor, the groups back")
+    t.panel.locationList.positionViewAtBeginning(); t.wait(50)
+    t.hover(t.row("Double VPN"))
+    t.eq(cur(t), "content:Double VPN", "the mouse")
+    C.whisperGroups(t)
+    t.eq(cur(t), "none", "cursor, its group gone")
+    t.clearCalls(); t.key(K.enter); t.wait(300)
+    t.eq(C.changes(t), [], "Enter with the group gone")
+  } },
+  { id: "KEY-187", state: "connected", vars: PLACE_ON, title: "A slow double click on Auto-connect to, its second press held until the time of a double click is over, chooses nothing; the same on the way back opens no tab, and a click on another tab right after it does", run: function(t) {
+    toView(t, "settings")
+    var page = t.panel.keyCatcher
+    function slowly(item, x) {
+      var at = item.mapToItem(page, x, item.height / 2)
+      t.move(page, at.x, at.y); t.wait(50)
+      t.clickAt(page, at.x, at.y); t.wait(230)
+      t.press(page, at.x, at.y); t.wait(300)
+      t.release(page, at.x, at.y); t.wait(200)
+    }
+    t.clearCalls()
+    slowly(C.placeRow(t), C.placeRow(t).width / 3)
+    t.eq([t.panel.picking, C.changes(t)], [true, []], "open, commands")
+    var back = t.find(function(i) { return i.objectName === "autoConnectTitle" })
+    slowly(back, 4)
+    t.eq([t.panel.picking, t.panel.view], [false, "settings"], "back: open, tab")
+    C.openPlaces(t)
+    var at = back.mapToItem(page, 4, back.height / 2)
+    t.move(page, at.x, at.y); t.clickAt(page, at.x, at.y)
+    var other = tab(t, "specialty")
+    at = other.mapToItem(page, other.width / 2, other.height / 2)
+    t.move(page, at.x, at.y); t.clickAt(page, at.x, at.y)
+    t.eq([t.panel.picking, t.panel.view], [false, "specialty"], "a click on another tab at once: open, tab")
+  } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "KEY-01", p: 1, bar: "State `connected`, favorites saved; open the panel, press `Enter`, open it again and type `ger`",

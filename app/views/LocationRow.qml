@@ -62,7 +62,9 @@ CursorSurface {
     hoverEnabled: true
     cursorShape: panel.placesOff ? Qt.ArrowCursor : Qt.PointingHandCursor
     onEntered: panel.pointAt("content", locRow.specialty ? { groupIndex: locRow.rowIndex } : { locIndex: locRow.rowIndex })
-    onClicked: if (!panel.listSwapped) panel.chooseRow(locRow.row)
+    property bool secondClick: false
+    onPressed: secondClick = panel.secondClick()
+    onClicked: if (!secondClick) panel.chooseRow(locRow.row)
   }
 
   RowLayout {

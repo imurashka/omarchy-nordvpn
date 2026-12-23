@@ -87,10 +87,22 @@ Panel {
   // rows and the search of the other lists, where a press saves the place and
   // never connects (chooseRow).
   property bool picking: false
-  // It has just opened or closed under the pointer: the second click of a
-  // double click is meant for no row or tab that has come there.
+  // A click has just opened or closed it, and other things are under the
+  // pointer now: the second click of a double click is meant for none of them.
+  // A row or a tab asks at its press (secondClick), since the second press can
+  // be held for longer than a double click takes. A press at another spot is a
+  // click of its own.
   readonly property bool listSwapped: listSwap.running
+  property point swapPoint: Qt.point(-1, -1)
   Timer { id: listSwap; interval: Qt.styleHints.mouseDoubleClickInterval }
+  function clickSwapped() {
+    swapPoint = pointer.point.scenePosition
+    listSwap.restart()
+  }
+  function secondClick() {
+    var p = pointer.point.scenePosition
+    return listSwapped && Math.max(Math.abs(p.x - swapPoint.x), Math.abs(p.y - swapPoint.y)) <= metrics.rowHeight / 2
+  }
   // The panel is where the user works. In another window the place of
   // auto-connect can be changed, and nothing tells the panel of it.
   readonly property bool hasKeyboard: opened && keyCatcher !== null && keyCatcher.windowActive
@@ -129,9 +141,12 @@ Panel {
   // The content is a list of `rows`: the Favorites or Locations tab, a search,
   // or the places for auto-connect.
   readonly property bool listView: searching || picking || view === "favorites" || view === "locations"
-  readonly property var rows: searching ? Rows.searchRows(catalog, query, favorites, expandedCode, vpn.layoutKeys, groupRows)
-    : picking ? Rows.autoConnectRows(catalog, groupRows, expandedCode)
-    : (view === "favorites" ? Rows.favoritesTab(catalog, favorites, recents, expandedCode) : Rows.locationRows(catalog, "", favorites, expandedCode, vpn.layoutKeys))
+  // `id` says which list it is: another tab or query is another list, a new
+  // catalog or other server groups are not.
+  readonly property var listing: searching ? { id: "search " + query, rows: Rows.searchRows(catalog, query, favorites, expandedCode, vpn.layoutKeys, groupRows) }
+    : picking ? { id: "auto-connect", rows: Rows.autoConnectRows(catalog, groupRows, expandedCode) }
+    : { id: view, rows: view === "favorites" ? Rows.favoritesTab(catalog, favorites, recents, expandedCode) : Rows.locationRows(catalog, "", favorites, expandedCode, vpn.layoutKeys) }
+  readonly property var rows: listing.rows
   // A query that finds nothing may be typed on the wrong layout: read them.
   readonly property bool searchMissed: searching && rows.length === 0
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
@@ -210,6 +225,7 @@ Panel {
   function toggleFavorite(key) {
     if (!key || key === "r" || picking) return
     keepListScroll(listView ? locationList : specialtyFlick)
+    takenKey = key
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
 
@@ -219,7 +235,10 @@ Panel {
     if (!key) return
     keepListScroll()
     if (list === "favorites") toggleFavorite(key)
-    else saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
+    else {
+      takenKey = key
+      saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
+    }
   }
 
   // A press on a place always connects to it, as in NordVPN's app: on the
@@ -397,7 +416,6 @@ Panel {
   // Enter chooses nothing. They close with their query: its first result would
   // be a place to connect to.
   onPickingChanged: {
-    listSwap.restart()
     query = ""
     expandedCode = ""
     keyMoved()
@@ -499,10 +517,11 @@ Panel {
     protocolIndex = c.protocolIndex
     consentIndex = c.consentIndex
     signinIndex = c.signinIndex
+    // Before expandedCode: it is a row of the list as it is now, and the cursor
+    // stays on it when that changes (fitCursor).
+    locIndex = c.locIndex
     if (c.expandedCode !== expandedCode) keepListScroll()
     expandedCode = c.expandedCode
-    // After expandedCode, so the rows are the new ones.
-    locIndex = c.locIndex
     if (c.view !== view) setView(c.view)
     if (areaChanged) scrollAreaIntoView()
     if (area === "content") scrollToCursor()
@@ -646,18 +665,30 @@ Panel {
     cursorActive = query.trim() !== ""
     if (locationList) locationList.positionViewAtBeginning()
   }
+  // The lists the cursor's row numbers are of (`id` as in `listing`).
+  property var fitted: null
+  // The place the user has just starred, unstarred or taken out of a list.
+  property string takenKey: ""
   // After the page changes under the cursor. While the panel is being built,
   // one of these lists can change before the others have a value.
   function fitCursor(resetMain) {
-    if (!areas || !rows || !mainActions) return
-    var c = Cursor.fit(cursorState(), cursorPage(), resetMain)
-    var moved = locIndex !== c.locIndex
+    if (!areas || !rows || !groupRows || !mainActions) return
+    var before = fitted && fitted.id === listing.id ? { rows: fitted.rows, groups: fitted.groups, taken: takenKey } : null
+    var c = Cursor.fit(cursorState(), cursorPage(), resetMain, before)
+    var moved = listView ? locIndex !== c.locIndex : groupIndex !== c.groupIndex
+    if (fitted && fitted.rows !== rows) takenKey = ""
+    fitted = { id: listing.id, rows: rows, groups: groupRows }
+    // A row that comes under a resting pointer does not get the cursor.
+    if (hot("content") && (moved || !c.active)) keyMoved()
+    cursorActive = c.active
     area = c.area
     locIndex = c.locIndex
+    groupIndex = c.groupIndex
     mainIndex = c.mainIndex
-    if (moved && hot("content") && view === "favorites" && !searching) scrollToCursor()
+    if (moved && hot("content")) scrollToCursor()
   }
   onRowsChanged: fitCursor()
+  onGroupRowsChanged: fitCursor()
   onAreasChanged: fitCursor()
 
   // At the open, and when the screen changes under an open panel (the

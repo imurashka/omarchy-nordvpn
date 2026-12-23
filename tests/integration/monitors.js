@@ -169,6 +169,16 @@ var cases = [
     C.setView(t, "settings")
     t.check(t.until(function() { return C.placeSaid(t)[0] === "France" }, 3000), "the first monitor says " + C.placeSaid(t))
   } },
+  { id: "MON-18", state: "connected", monitors: 2, vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], title: "The monitor whose panel has just set the place of auto-connect is unplugged: no other panel names that place, which can be another one by then", run: function(t) {
+    C.openPlaces(t); C.clickRow(t, "Sweden")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
+    t.unplug(0)
+    t.wait(100)
+    t.fake("set autoconnect on pl")
+    t.panel.open(); t.wait(150)
+    C.openPlaces(t)
+    t.eq(C.placeSaid(t), C.NO_PLACE, "the other monitor")
+  } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "MON-14", p: 1, bar: "Make a second monitor (`hyprctl output create headless`), run `omarchy restart shell` and open the panel on it. One after another, wait 20 s after each: remove the monitor with its panel open, add it again, `omarchy-shell shell reloadPlugins`, `omarchy plugin disable imurashka.nordvpn`, `omarchy plugin enable imurashka.nordvpn` (it puts the widget back without its settings: copy `~/.config/omarchy/shell.json` first, and back after it). Then start a connect with a right click on the second monitor's shield and remove that monitor at once",

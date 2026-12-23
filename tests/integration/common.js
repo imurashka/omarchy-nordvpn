@@ -126,6 +126,14 @@ function cursorTo(t, title) {
   return t.panel.locIndex === target
 }
 
+// NordWhisper is set in a terminal: it has other server groups, so the lists
+// that have groups change.
+function whisperGroups(t) {
+  t.fake("set protocol nordwhisper"); t.vpn.refresh()
+  t.check(t.until(function() { return t.vpn.groups.indexOf("Obfuscated") !== -1 }, 4000), "the groups did not change: " + t.vpn.groups)
+  t.wait(150)
+}
+
 // Scrolls the list to the row and clicks it.
 function clickRow(t, title) {
   var index = rowIndex(t, title)

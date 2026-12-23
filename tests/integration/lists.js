@@ -236,6 +236,15 @@ var cases = [
     t.panel.toggleExpand(last.target.code); t.wait(300)
     t.check(list.contentY > y - 3 * 70, "jumped from " + y + " to " + list.contentY)
   } },
+  { id: "LOC-20", state: "off", title: "A country opened with the arrow closes the one open above it: the cursor stays on it, and Enter connects there", run: function(t) {
+    function on() { return t.panel.cursorActive ? C.rowTitles(t)[t.panel.locIndex] : "none" }
+    C.setView(t, "locations")
+    C.cursorTo(t, "Germany"); t.key(Qt.Key_Right)
+    C.cursorTo(t, "United Kingdom"); t.key(Qt.Key_Right)
+    t.eq([t.panel.expandedCode, on()], ["GB", "United Kingdom"], "open, cursor")
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect gb"), "calls " + t.calls())
+  } },
   { id: "LOC-16", state: "off", catalog: "none", title: "Empty and loading", run: function(t) {
     t.sh("echo 3 >\"$FAKE_NORDVPN_DIR/curl-delay\"")
     t.vpn.fetchCatalog(); t.wait(200)
@@ -332,5 +341,34 @@ var cases = [
     var a = t.panel.rows.length
     t.panel.searchField.text = "<b>x</b>"; t.wait(150)
     t.eq([a, t.panel.rows.length, t.panel.searchField.text], [0, 0, "<b>x</b>"], "rows and text")
+  } },
+  { id: "SRC-23", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal during a search: the cursor stays on its result, and Enter connects there", run: function(t) {
+    search(t, "de")
+    C.cursorTo(t, "Denmark")
+    var before = t.panel.locIndex
+    C.whisperGroups(t)
+    t.check(C.rowIndex(t, "Denmark") !== before, "the results did not move: " + C.rowTitles(t))
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect dk"), "calls " + t.calls())
+  } },
+  { id: "FAV-24", state: "off", title: "A connect from elsewhere puts its place on top of the recent ones: the cursor stays on its place, and goes when the place has dropped out; Enter on a recent place keeps it too", run: function(t) {
+    function on() { return t.panel.cursorActive ? C.rowTitles(t)[t.panel.locIndex] : "none" }
+    function elsewhere(key, title) {
+      C.ipc(t, "connect").connect(key)
+      t.check(t.until(function() { return C.rowTitles(t)[C.rowIndex(t, "# recent") + 1] === title && t.vpn.connected && !t.vpn.busy }, 4000), title + " is not the first recent place: " + C.rowTitles(t))
+      t.wait(150)
+    }
+    C.cursorTo(t, "Germany")
+    elsewhere("c:FR", "France")
+    t.eq(on(), "Germany", "cursor")
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect de"), "calls " + t.calls())
+    t.check(t.until(function() { return C.rowTitles(t)[C.rowIndex(t, "# recent") + 1] === "Germany" }, 4000), "Germany is not the first recent place: " + C.rowTitles(t))
+    t.eq(on(), "Germany", "cursor after Enter")
+    var titles = C.rowTitles(t), last = titles[titles.length - 1]
+    C.cursorTo(t, last)
+    elsewhere("c:JP", "Japan")
+    t.check(C.rowIndex(t, last) === -1, last + " is still there: " + C.rowTitles(t))
+    t.eq(on(), "none", "cursor, its place gone")
   } }
 ]

@@ -25,7 +25,11 @@ Item {
   // tellUpdate().
   property var panels: []
   function attach(panel) { if (panels.indexOf(panel) === -1) panels = panels.concat([panel]) }
-  function detach(panel) { panels = panels.filter(function(p) { return p !== panel }) }
+  function detach(panel) {
+    panels = panels.filter(function(p) { return p !== panel })
+    // An unplugged monitor takes its panel away with no word of the keyboard.
+    autoConnectPlace = ""
+  }
   readonly property bool awake: panels.length > 0
   onAwakeChanged: if (awake) {
     // The cached catalog shows at once; a fresh one replaces it when it lands.
@@ -95,8 +99,8 @@ Item {
   // is saved, and nothing tells the panel of a change made elsewhere. So this
   // is only what NordVPN has just taken, and it goes as soon as it can be old:
   // with the next change of auto-connect, and when the panel closes or loses
-  // the keyboard (Panel.hasKeyboard), since the user can then change it in
-  // another window.
+  // the keyboard (Panel.hasKeyboard) or is gone (detach), since the user can
+  // then change it in another window.
   property string autoConnectPlace: ""
   readonly property bool autoConnect: vpnSettings.autoConnect
   onAutoConnectChanged: if (!autoConnect) autoConnectPlace = ""

@@ -155,6 +155,23 @@ function isSelectable(row) {
   return !!row && row.type !== "header"
 }
 
+// Is this the same row in a newer list? Its key alone does not say it: on
+// Favorites a city can be a favorite and stand under its country too. A country
+// has no code before the API's catalog is there, only its name.
+function sameRow(a, b) {
+  if (a.type !== b.type || a.list !== b.list || !!a.nested !== !!b.nested) return false
+  return a.key === b.key || (a.type === "country" && !(a.target.code && b.target.code) && a.target.name === b.target.name)
+}
+
+// Where the row at `index` of the list `before` stands in `rows`: -1 when it
+// is gone, `index` when there was no place at it.
+function follow(rows, before, index) {
+  var row = before[index]
+  if (!isSelectable(row)) return index
+  for (var i = 0; i < rows.length; i++) if (sameRow(row, rows[i])) return i
+  return -1
+}
+
 // The next selectable row from `index` in direction `delta`, or `index`
 // when there is none.
 function stepIndex(rows, index, delta) {
