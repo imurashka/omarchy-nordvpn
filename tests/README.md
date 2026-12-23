@@ -50,7 +50,7 @@ Unless a case says otherwise, it starts with the panel just opened, English, Nor
 
 The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs in five connection states. It also checks the pause lengths and the last Settings rows with a long plan description.
 
-The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the sign-in's Turn off Kill Switch, Sign in beside the paste field and Get an access token.
+The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the sign-in's Turn off Kill Switch and Turn on Kill Switch, Sign in beside the paste field and Get an access token.
 
 The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 

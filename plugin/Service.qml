@@ -218,20 +218,18 @@ Item {
   // saved? Its control is off until then.
   function saving(name) { return Queue.saving(queue, name) }
 
-  // Signed out, Kill Switch blocks the browser. The sign-in turns it off
-  // only until the sign-in: it comes back on once the account reads signed
-  // in, with the panel open or not. Nord's own app leaves it off.
-  // shortcut: kept in memory, so a shell restart before the sign-in leaves
-  // Kill Switch off; keep it in the widget's settings if users hit that.
-  property bool killSwitchBack: false
-  function killSwitchOffForSignIn() {
-    if (setOption("killswitch", false)) killSwitchBack = true
+  // Signed out, Kill Switch blocks the browser, so the sign-in can turn it
+  // off, and on again until the user is signed in. As in NordVPN's own app,
+  // nothing else turns it on again. True after it was turned off there: the
+  // sign-in then says that it stays off. What Kill Switch is now, only
+  // `nordvpn settings` says.
+  property bool killSwitchOffHere: false
+  function setKillSwitchAtSignIn(enabled) {
+    if (setOption("killswitch", enabled) && !enabled) killSwitchOffHere = true
   }
-  onLoggedInChanged: {
-    if (loggedIn !== true || !killSwitchBack) return
-    killSwitchBack = false
-    setOption("killswitch", true)
-  }
+  readonly property bool killSwitch: vpnSettings.killSwitch
+  onKillSwitchChanged: if (killSwitch) killSwitchOffHere = false
+  onLoggedInChanged: if (loggedIn === true) killSwitchOffHere = false
 
   function setAutoConnect(enabled, target) {
     return _press(enabled ? ["set", "autoconnect", "on"].concat(Catalog.autoConnectArgs(target)) : ["set", "autoconnect", "off"])

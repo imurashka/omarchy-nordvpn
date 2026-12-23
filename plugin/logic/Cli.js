@@ -221,8 +221,9 @@ function actionResult(args, exitCode, out, err) {
   var isLogout = args[0] === "logout"
   var isConnect = args[0] === "connect"
   // A second connect while one runs is refused with exit code 0, and a
-  // cancelled one ends with 0 too.
-  var refused = isConnect && /already in progress/i.test(text)
+  // cancelled one ends with 0 too. So does `set killswitch` with NordVPN's
+  // firewall off: "Firewall must be enabled to use 'Kill Switch'."
+  var refused = (isConnect && /already in progress/i.test(text)) || (isSet && /must be enabled to use/i.test(text))
   // "LAN discovery is already set to ..." exits 1 in 6.2.1, and so does
   // "You're not logged in." on a logout: what was asked is so already.
   var failed = refused || (exitCode !== 0 && !(isSet && /is already set to/i.test(text)) && !(isLogout && /not logged in/i.test(text)))

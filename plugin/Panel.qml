@@ -116,15 +116,12 @@ Panel {
   readonly property var areas: Cursor.areas(vpn, searching)
   // The screen on show: setup, consent, signin, or main (the normal panel).
   readonly property string screen: areas.length > 0 ? areas[0] : "main"
-  // The sign-in screen's items, top to bottom (Cursor.js): Turn off Kill
-  // Switch while it is on, else the browser card (Kill Switch leaves the
-  // browser no internet, so the card is off then), the paste field, Get an
-  // access token. When Kill Switch changes, the cursor goes back to the
-  // first item; every settings read makes a new list, and that must not
-  // move it.
-  readonly property bool signinKillSwitch: vpn.vpnSettings.killSwitch
-  readonly property var signinItems: [signinKillSwitch ? "killSwitchOff" : "login", "paste", "tokens"]
-  onSigninKillSwitchChanged: signinIndex = 0
+  // The sign-in screen's items, top to bottom (Cursor.signinItems). When
+  // Kill Switch changes, the cursor goes back to where it starts; every
+  // settings read makes a new list, and that must not move it.
+  readonly property var signinItems: Cursor.signinItems(vpn)
+  readonly property bool signinKillSwitch: vpn.killSwitch
+  onSigninKillSwitchChanged: signinIndex = Cursor.signinStart(Cursor.signinItems(vpn))
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // The target the panel last turned auto-connect on with, or null.
@@ -335,7 +332,8 @@ Panel {
     if (!a) return
     if (a.action === "setup") vpn.setup()
     else if (a.action === "login") vpn.signInBrowser()
-    else if (a.action === "killSwitchOff") vpn.killSwitchOffForSignIn()
+    else if (a.action === "killSwitchOff") vpn.setKillSwitchAtSignIn(false)
+    else if (a.action === "killSwitchOn") vpn.setKillSwitchAtSignIn(true)
     else if (a.action === "paste") submitPaste()
     else if (a.action === "tokens") openTokens()
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
@@ -484,7 +482,7 @@ Panel {
     area = screen
     mainIndex = 0
     consentIndex = 0
-    signinIndex = 0
+    signinIndex = Cursor.signinStart(signinItems)
     Qt.callLater(function() {
       if (listView && ready) focusSearch()
       else if (screen === "signin" && pasteField && pasteField.visible) pasteField.forceActiveFocus()
