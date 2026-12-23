@@ -94,7 +94,7 @@ function parseStatus(text) {
 // these to stdout; stderr is read too): "daemon" when nordvpnd is not
 // running, "access" when the user may not use its socket (not in the
 // `nordvpn` group, or not logged in again since), else "". The texts are
-// those of nordvpn-linux 6.1.1, cli/cli.go and cli/messages.go.
+// those of nordvpn-linux 6.2.1, cli/cli.go and cli/messages.go.
 function statusProblem(text) {
   var s = stripAnsi(text)
   if (/couldn't reach system daemon|couldn't find \S*nordvpnd\.sock|background service isn't running/i.test(s)) return "daemon"
@@ -124,7 +124,7 @@ function parseSettings(text) {
 }
 
 // The value `nordvpn set protocol` takes, from the display name
-// `nordvpn settings` prints ("NordLynx", "OpenVPN UDP", "NordWhisper").
+// `nordvpn settings` prints ("NordLynx", "OpenVPN (UDP)", "NordWhisper").
 function protocolValue(display) {
   var s = String(display || "").toLowerCase()
   if (s.indexOf("lynx") !== -1) return "nordlynx"
@@ -219,7 +219,7 @@ function actionResult(args, exitCode, out, err) {
   var text = stripAnsi(out + " " + err)
   var isSet = args[0] === "set"
   var isLogout = args[0] === "logout"
-  // "LAN discovery is already set to ..." exits 1 in 6.1.1, and so does
+  // "LAN discovery is already set to ..." exits 1 in 6.2.1, and so does
   // "You're not logged in." on a logout: what was asked is so already.
   var failed = exitCode !== 0 && !(isSet && /is already set to/i.test(text)) && !(isLogout && /not logged in/i.test(text))
   return {
@@ -267,7 +267,7 @@ function isConsentLine(line) {
 //   anything else               { error: "signin.notSecret" }
 function signinArgs(text) {
   var s = String(text || "").trim()
-  // 6.1.1 tokens are 64 hex characters; a longer or shorter token of letters and digits passes too.
+  // The tokens of today are 64 hex characters; a longer or shorter token of letters and digits passes too.
   if (/^[A-Za-z0-9]{32,256}$/.test(s)) return { args: ["login", "--token", s] }
   return { error: "signin.notSecret" }
 }
@@ -289,7 +289,7 @@ function signinResult(exitCode, out, consentAsked, secret) {
     var url = exitCode === 0 ? loginUrl(s) : ""
     if (url !== "") return { url: url }
   }
-  // 6.1.1 writes a typographic apostrophe here.
+  // The client writes a typographic apostrophe here.
   if (/you[’']re offline/i.test(s)) return { error: "signin.offline" }
   var line = firstLine(s)
   // The client never repeats what was pasted; if one did, it must not show.

@@ -10,11 +10,13 @@ import "../logic/Cursor.js" as Cursor
 // any sign-in, so the client never asks it in a hidden process. The step is
 // as tall as its text, like the sign-in screen. Don't allow comes first and
 // has the cursor at the start, so an Enter out of habit never opts in;
-// neither button is filled. The rows are Nord's own texts: the browsing line
-// of its consent question, and the split of its app's Customize view, which
-// this step leaves out: its only control is the same on and off.
+// neither button is filled. The texts are Nord's own: the title is the
+// question of its `nordvpn` command, with NordVPN named as the one who asks;
+// the browsing line is its app's, and the two rows are the split of the app's
+// Customize view, which this step leaves out: its only control is the same on
+// and off.
 //
-//   Do you allow NordVPN to collect and use ... data?
+//   Allow NordVPN to collect limited ... data?
 //   [glyph] Browsing activity      private whatever the answer
 //   [glyph] Essential data         always sent ...
 //   [glyph] App performance data   what it is for ...

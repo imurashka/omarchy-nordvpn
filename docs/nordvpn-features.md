@@ -1,6 +1,6 @@
 # NordVPN features
 
-Every feature of the NordVPN Linux client 6.1.1 and whether the panel has it. NordVPN lists the commands in [How to install the NordVPN app on Linux](https://support.nordvpn.com/hc/en-us/articles/20196094470929-How-to-install-the-NordVPN-app-on-Linux-distributions), and `man nordvpn` explains each one.
+Every feature of the NordVPN Linux client 6.2.1 and whether the panel has it. NordVPN lists the commands in [How to install the NordVPN app on Linux](https://support.nordvpn.com/hc/en-us/articles/20196094470929-How-to-install-the-NordVPN-app-on-Linux-distributions), and `man nordvpn` explains each one. `nordvpn gui`, new in 6.2, only opens NordVPN's own app, so it has no row.
 
 This file is the one list. CI draws it as the features picture of the README and counts it for the numbers card (`.github/ci/features-card.mjs`): a Yes row counts as one, a Partly row as half, a Not yet row as zero. When the panel gets a feature, change its status here in the same PR. Each `##` area is one block of the picture; the picture splits the areas into two columns in this order, so keep the two halves about the same length.
 
