@@ -315,7 +315,7 @@ var cases = [
   { id: "DATA-26", state: "off", catalog: "download", closed: true, title: "A download that breaks off: the limits are passed, the half file never lands", run: function(t) {
     t.sh("touch \"$FAKE_NORDVPN_DIR/curl-partial\"")
     t.panel.open()
-    t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
+    t.check(t.until(function() { return countries(t) === 1 && !t.vpn.catalogLoading && t.vpn.catalog.length > 0 }, 4000), "no download that ended, or no names")
     var get = t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 })
     t.check(get.length === 1 && /^curl -sfL --max-redirs 0 --proto =https --max-time 20 --max-filesize 2000000 -o \S+\.part /.test(get[0]), "request " + get)
     t.eq(t.sh("ls \"$CASES_WORK/cache/imurashka.nordvpn\" | grep countries").trim(), "", "cache files")
