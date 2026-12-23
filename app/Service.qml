@@ -281,10 +281,6 @@ Item {
     browserWait.stop()
   }
 
-  function setAutoConnect(enabled, target) {
-    return _press(enabled ? ["set", "autoconnect", "on"].concat(Catalog.autoConnectArgs(target)) : ["set", "autoconnect", "off"])
-  }
-
   // With a target the VPN reconnects to it once NordVPN has taken the
   // protocol, and stays as it is when NordVPN refuses.
   function setProtocol(value, target) {

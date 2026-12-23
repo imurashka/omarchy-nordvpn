@@ -132,8 +132,6 @@ Panel {
   onSigninKillSwitchChanged: signinIndex = Cursor.signinStart(Cursor.signinItems(vpn))
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
-  // The target the panel last turned auto-connect on with, or null.
-  readonly property var autoConnectTarget: Catalog.targetFromKey(String(setting("autoConnectTarget", "")), vpn.catalog)
   // Where Reconnect and Resume now go, and the reconnect for a new protocol:
   // the way the connection was made, or its server group and the place it is or
   // was in (the status names none while paused), or the last place.
@@ -261,12 +259,6 @@ Panel {
     else if (id === "account") confirmingSignOut = true
     else if (id === "plan") openPlans()
     else if (id === "defaults") confirmingDefaults = true
-    else if (id === "autoconnect") {
-      var on = !vpn.vpnSettings.autoConnect
-      // Remembered, since the client never prints the target (Labels.autoConnectText).
-      saveSettings({ autoConnectTarget: on ? Catalog.targetKey(root.lastTarget) : "" })
-      vpn.setAutoConnect(on, root.lastTarget)
-    }
     else if (Cli.deletesOwn(vpn.vpnSettings, id)) confirmingSetting = id
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
