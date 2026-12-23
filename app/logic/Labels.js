@@ -195,7 +195,8 @@ function mainAction(id, tr) {
   return { text: tr.t("main." + id), icon: MAIN_ICONS[id] || "", primary: id === "quick" || id === "resume" }
 }
 
-// The line over the buttons. In a pause that began before the panel did,
+// The line over the buttons. Over Quick connect it says where that goes, as
+// NordVPN's app does over its button. In a pause that began before the panel did,
 // NordVPN does not say what was paused, so it names where Resume now goes
 // (`resumeTarget`).
 function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
@@ -205,8 +206,7 @@ function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
   if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", targetLabel(resumeTarget, tr))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
-  // Blocked: no address is visible, and the head says why.
-  return id === "disconnected" ? tr.t("main.offHelp") : ""
+  return id === "disconnected" || id === "blocked" ? tr.t("quick.title") : ""
 }
 
 // The numbers: uptime, traffic and load, "—" while there is no connection,

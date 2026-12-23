@@ -20,7 +20,6 @@
   "main.resume": "Продължи",
   "main.disconnect": "Прекъсни",
   "main.ip": "Твоят IP %1",
-  "main.offHelp": "Твоят IP се вижда",
   "main.connectingHelp": "Търсене на сървър",
   "main.cancelWaits": "Прекъсва, щом това свързване приключи",
   "main.pausedHelp": "Включва се сам, когато времето изтече",

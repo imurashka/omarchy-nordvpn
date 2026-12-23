@@ -578,9 +578,17 @@ var cases = [
     toView(t, "specialty"); t.wait(100); t.clearCalls(); t.key(Qt.Key_D)
     t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
   } },
-  { id: "KEY-123", state: "off", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "c connects to the last place", run: function(t) {
-    toView(t, "specialty"); t.wait(100); t.clearCalls(); t.key(Qt.Key_C)
-    t.check(C.called(t, "nordvpn connect de"), "calls " + t.calls())
+  { id: "KEY-123", state: "off", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "c is Quick connect, not the last place, off and connected; in a pause it is Resume now", run: function(t) {
+    toView(t, "specialty"); t.wait(100)
+    C.connectsAgain(t, "nordvpn connect", function() { t.key(Qt.Key_C) })
+    t.fake("connect Sweden"); t.vpn.refresh()
+    t.check(t.until(function() { return t.vpn.status.country === "Sweden" }, 3000), "not in Sweden")
+    C.connectsAgain(t, "nordvpn connect", function() { t.key(Qt.Key_C) })
+    t.fake("connect Sweden"); t.vpn.refresh()
+    t.check(t.until(function() { return t.vpn.status.country === "Sweden" }, 3000), "not in Sweden again")
+    var place = "nordvpn connect Sweden " + t.vpn.status.city
+    t.fake("pause 5m"); t.check(C.state(t, "paused"), "not paused")
+    C.connectsAgain(t, place, function() { t.key(Qt.Key_C) })
   } },
   { id: "KEY-124", state: "connected", title: "r reads everything again", run: function(t) {
     toView(t, "settings"); t.wait(1100); t.clearCalls(); t.key(Qt.Key_R)

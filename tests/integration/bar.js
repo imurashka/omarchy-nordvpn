@@ -149,12 +149,11 @@ var cases = [
     t.click(icon(t))
     t.check(opened(t, false), "panel still open")
   } },
-  { id: "BAR-22", state: "off", settings: CLOSED.settings, vars: ["CONNECT_SECONDS=1"], closed: true, title: "Right click when off connects to the last place", run: function(t) {
+  { id: "BAR-22", state: "off", settings: CLOSED.settings, vars: ["CONNECT_SECONDS=1"], closed: true, title: "Right click when off is Quick connect, not the last place", run: function(t) {
     t.click(icon(t), Qt.RightButton)
     t.check(glyphIs(t, CONNECTING, 2000), "no connecting icon")
     t.check(glyphIs(t, ON, 5000), "no connected icon")
-    t.check(t.calls().indexOf("nordvpn connect pl") !== -1, "calls: " + JSON.stringify(t.calls()))
-    t.eq(t.panel.opened, false, "panel opened")
+    t.eq([C.switches(t), t.panel.opened], [["nordvpn connect"], false], "commands, panel open")
   } },
   { id: "BAR-23", state: "connected", closed: true, title: "Right click when connected disconnects", run: function(t) {
     t.click(icon(t), Qt.RightButton)
@@ -170,16 +169,35 @@ var cases = [
     t.wait(1500)
     t.eq(icon(t).text, OFF, "icon later")
   } },
-  { id: "BAR-25", state: "paused", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, closed: true, title: "Right click when paused connects to the last place", run: function(t) {
+  { id: "BAR-25", state: "connected", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, closed: true, title: "Right click in a pause goes back to the paused place, as Resume now, not to the last place", run: function(t) {
+    t.fake("pause 5m"); t.vpn.refresh()
+    t.check(glyphIs(t, PAUSED), "icon not paused")
+    t.clearCalls()
     t.click(icon(t), Qt.RightButton)
     t.check(glyphIs(t, ON), "icon not connected")
-    t.check(t.calls().indexOf("nordvpn connect de") !== -1, "calls: " + JSON.stringify(t.calls()))
+    t.eq([C.switches(t), t.panel.opened], [["nordvpn connect Poland Warsaw"], false], "commands, panel open")
+  } },
+  { id: "BAR-34", state: "double", vars: ["PQ=disabled"], closed: true, title: "Right click in a pause of Double VPN, after the protocol was changed to one without it: the panel opens with the question of Resume now, Enter is Cancel", run: function(t) {
+    t.fake("set protocol nordwhisper"); t.fake("pause 5m"); t.vpn.refresh()
+    t.check(glyphIs(t, PAUSED), "icon not paused")
+    t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), "the protocol is not seen")
+    t.clearCalls()
+    t.click(icon(t), Qt.RightButton)
+    t.check(opened(t, true), "panel not open")
+    t.check(t.until(function() { return t.shows("Reconnect to change protocol? Double VPN is not available with NordWhisper, so we'll reconnect you without it") }, 1000), "no question")
+    t.wait(200)
+    t.key(Qt.Key_Return); t.wait(300)
+    t.eq([t.panel.confirming, t.panel.opened, C.switches(t), t.vpn.connectionState], [false, true, [], "paused"], "after Enter: question, panel, commands, state")
+    // The panel is open now: the call asks there.
+    t.eq(ipcOut(t, "connect", ""), "ok", "answer")
+    t.check(t.until(function() { return t.panel.confirming }, 1000), "connect: no question")
+    t.eq(C.switches(t), [], "commands")
   } },
   { id: "BAR-26", state: "blocked", settings: CLOSED.settings, closed: true, title: "Right click when blocked connects; the icon stops being urgent", run: function(t) {
     t.click(icon(t), Qt.RightButton)
     t.check(glyphIs(t, ON), "icon not connected")
     t.eq([look(t), icon(t).active], [[ON, "foreground"], false], "glyph, color, urgent")
-    t.check(t.calls().indexOf("nordvpn connect pl") !== -1, "calls: " + JSON.stringify(t.calls()))
+    t.eq(C.switches(t), ["nordvpn connect"], "commands")
   } },
   { id: "BAR-27", state: "off", settings: { favorites: [], recent: [] }, closed: true, title: "Right click with no last place connects to the fastest server", run: function(t) {
     t.click(icon(t), Qt.RightButton)
@@ -236,10 +254,13 @@ var cases = [
     t.check(C.state(t, "connected"), "not connected")
     t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn connect") === 0 }), ["nordvpn connect"], "connect calls")
   } },
-  { id: "IPC-07", state: "off", settings: { favorites: [], recent: ["c:SE"], lastTarget: "c:SE" }, closed: true, title: "connect with no key: the last place", run: function(t) {
-    t.eq(ipcOut(t, "connect", ""), "ok", "answer")
-    t.check(C.called(t, "nordvpn connect se"), "calls: " + JSON.stringify(t.calls()))
-    t.check(C.state(t, "connected"), "not connected")
+  { id: "IPC-07", state: "off", settings: { favorites: [], recent: ["c:SE"], lastTarget: "c:SE" }, closed: true, title: "connect with no key: Quick connect, not the last place; in a pause, Resume now", run: function(t) {
+    C.connectsAgain(t, "nordvpn connect", function() { t.eq(ipcOut(t, "connect", ""), "ok", "answer") })
+    t.fake("connect Germany Berlin"); t.vpn.refresh()
+    t.check(t.until(function() { return t.vpn.status.city === "Berlin" }, 3000), "not in Berlin")
+    t.fake("pause 5m"); t.vpn.refresh()
+    t.check(C.state(t, "paused"), "not paused")
+    C.connectsAgain(t, "nordvpn connect Germany Berlin", function() { t.eq(ipcOut(t, "connect", ""), "ok", "answer in a pause") })
   } },
   { id: "IPC-10", state: "connected", closed: true, title: "disconnect", run: function(t) {
     t.eq(ipcOut(t, "disconnect"), "ok", "answer")
@@ -247,10 +268,8 @@ var cases = [
     t.check(t.calls().indexOf("nordvpn disconnect") !== -1, "no disconnect")
   } },
   { id: "IPC-11", state: "off", settings: CLOSED.settings, closed: true, title: "toggleVpn does what the right click does", run: function(t) {
-    // off: connects to the last place
-    t.eq(ipcOut(t, "toggleVpn"), "ok", "answer off")
-    t.check(C.called(t, "nordvpn connect pl"), "off: no connect")
-    t.check(C.state(t, "connected"), "off: not connected")
+    // off: Quick connect
+    C.connectsAgain(t, "nordvpn connect", function() { t.eq(ipcOut(t, "toggleVpn"), "ok", "answer off") })
     // connected: disconnects
     t.clearCalls()
     t.eq(ipcOut(t, "toggleVpn"), "ok", "answer connected")
@@ -261,7 +280,7 @@ var cases = [
     t.check(C.connectStarted(t), "no connecting")
     t.eq(ipcOut(t, "toggleVpn"), "ok", "answer connecting")
     t.check(C.state(t, "disconnected", 3000), "connecting: not off")
-    // paused: connects to the last place
+    // paused before the panel started: Resume now, to the last place
     t.start("paused", CLOSED)
     t.eq(ipcOut(t, "toggleVpn"), "ok", "answer paused")
     t.check(C.called(t, "nordvpn connect pl"), "paused: no connect")

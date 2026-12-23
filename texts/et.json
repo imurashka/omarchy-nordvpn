@@ -20,7 +20,6 @@
   "main.resume": "Jätka kohe",
   "main.disconnect": "Ühenda lahti",
   "main.ip": "Sinu IP %1",
-  "main.offHelp": "Sinu IP on nähtav",
   "main.connectingHelp": "Serveri otsimine",
   "main.cancelWaits": "Katkestab, kui see ühendamine lõpeb",
   "main.pausedHelp": "Lülitub aja lõppedes ise uuesti sisse",

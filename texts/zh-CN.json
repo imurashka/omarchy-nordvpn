@@ -20,7 +20,6 @@
   "main.resume": "立即恢复",
   "main.disconnect": "断开",
   "main.ip": "你的 IP %1",
-  "main.offHelp": "你的 IP 对外可见",
   "main.connectingHelp": "正在寻找服务器",
   "main.cancelWaits": "本次连接尝试结束后断开",
   "main.pausedHelp": "时间到后会自动恢复",

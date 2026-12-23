@@ -29,8 +29,8 @@ ColumnLayout {
     visible: false
     textFormat: Text.PlainText
     font: caption.font
-    text: ["offHelp", "connectingHelp", "cancelWaits", "pausedHelp", "resumeTo", "pauseHow"].map(function(key) {
-      return panel.tr.t("main." + key)
+    text: ["quick.title", "main.connectingHelp", "main.cancelWaits", "main.pausedHelp", "main.resumeTo", "main.pauseHow"].map(function(key) {
+      return panel.tr.t(key)
     }).join(" ") + " " + panel.tr.t("main.ip", "2001:db8::1")
   }
 

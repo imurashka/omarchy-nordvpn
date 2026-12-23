@@ -26,7 +26,7 @@ var cases = [
     C.state(t, "connected")
     t.check(C.hero(t).indexOf("🇵🇱 Warsaw · ") !== -1, "head after: " + C.hero(t))
   } },
-  { id: "ACT-02", state: "off", title: "Quick connect is the last place, not a recent one", run: function(t) {
+  { id: "ACT-02", state: "off", title: "Quick connect is saved as the last place, and is not a recent one", run: function(t) {
     press(t, "Quick connect")
     C.state(t, "connected")
     t.wait(200)

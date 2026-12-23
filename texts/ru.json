@@ -20,7 +20,6 @@
   "main.resume": "Продолжить",
   "main.disconnect": "Отключиться",
   "main.ip": "Ваш IP %1",
-  "main.offHelp": "Ваш IP виден",
   "main.connectingHelp": "Ищу сервер",
   "main.cancelWaits": "Отключится, когда эта попытка закончится",
   "main.pausedHelp": "Включится сам, когда время выйдет",

@@ -16,7 +16,9 @@ _Avoid_: server list.
 
 **Recent**: one of the last targets connected to that is not a favorite. Recents are listed under the favorites on the Favorites tab and can be dropped from it.
 
-**Last target**: the target `c`, the bar icon's right click and the `connect ""` call connect to: the last one connected to, or the recommended server.
+**Quick connect**: a connect with no place, so NordVPN picks the server: the button, `c`, the bar icon's right click and the `connect ""` and `toggleVpn` calls. In a pause each of them is Resume now.
+
+**Last target**: the target the panel connected to last, or the recommended server. Reconnect and Resume now go there when NordVPN names no place, or when it is the place NordVPN names.
 
 **Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state.
 _Avoid_: hero.

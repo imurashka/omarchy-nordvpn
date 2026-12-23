@@ -188,12 +188,30 @@ Panel {
     if (row && row.target && !vpn.connecting) vpn.connectTo(row.target)
   }
 
-  // The bar icon's right click and the IPC call: off when on, else back to
-  // the last place. While nobody knows which, it only asks NordVPN again.
+  // Quick connect, the button and every other connect with no place, as in
+  // NordVPN's app and tray: NordVPN picks the server. In a pause it is Resume
+  // now, so the VPN goes back to where it goes by itself when the time is up.
+  function quickConnect() {
+    return vpn.paused ? reconnect() : vpn.connectTo({ kind: "recommended" })
+  }
+
+  // Reconnect and Resume now.
+  function reconnect() {
+    if (Catalog.groupLostWith(vpn.vpnSettings.protocol, root.resumeTarget) === "") return vpn.connectTo(root.resumeTarget)
+    // The protocol was changed elsewhere and does not have the group: NordVPN
+    // would refuse the connect, and that also ends a pause. So it asks first,
+    // in the panel, once the open has given its keyboard to the search field.
+    open()
+    Qt.callLater(function() { root.confirmingProtocol = vpn.vpnSettings.protocol })
+    return true
+  }
+
+  // The bar icon's right click and the IPC call: off when on, else Quick
+  // connect. While nobody knows which, it only asks NordVPN again.
   function powerToggle() {
     if (vpn.connectionState === "unknown") vpn.refresh()
     else if (vpn.connected || vpn.connecting) vpn.disconnect()
-    else vpn.connectTo(root.lastTarget)
+    else quickConnect()
   }
 
   // A button under the map (Labels.mainActions).
@@ -203,13 +221,8 @@ Panel {
       saveSettings({ pauseLast: id })
       vpn.pause(id)
     } else if (id === "pause") pauseOpen = true
-    else if (id === "quick") vpn.connectTo({ kind: "recommended" })
-    else if (id === "reconnect" || id === "resume") {
-      // The protocol was changed elsewhere and does not have the group: NordVPN
-      // would refuse the connect, and that also ends a pause. So it asks first.
-      if (Catalog.groupLostWith(vpn.vpnSettings.protocol, root.resumeTarget) !== "") confirmingProtocol = vpn.vpnSettings.protocol
-      else vpn.connectTo(root.resumeTarget)
-    }
+    else if (id === "quick") quickConnect()
+    else if (id === "reconnect" || id === "resume") reconnect()
     else if (id === "cancel") vpn.cancel()
     else vpn.disconnect()
   }
@@ -567,10 +580,10 @@ Panel {
     function hide(): void { root.close() }
     function toggle(): void { root.toggle() }
     function connect(key: string): string {
-      var t = key === "" ? root.lastTarget : Catalog.targetFromKey(key, vpn.catalog)
-      if (!t) return "unknown target"
+      var t = Catalog.targetFromKey(key, vpn.catalog)
+      if (key !== "" && !t) return "unknown target"
       // No button to grey out here, so NordVPN's own answer.
-      return vpn.connectTo(t) ? "ok" : "Connecting to NordVPN is already in progress."
+      return (t ? vpn.connectTo(t) : root.quickConnect()) ? "ok" : "Connecting to NordVPN is already in progress."
     }
     function disconnect(): string { vpn.disconnect(); return "ok" }
     function toggleVpn(): string {
@@ -764,7 +777,7 @@ Panel {
         else if (t === "3") root.setView("specialty")
         else if (t === "4") root.setView("settings")
         else if (t === "d" || t === "D") vpn.disconnect()
-        else if (t === "c" || t === "C") vpn.connectTo(root.lastTarget)
+        else if (t === "c" || t === "C") root.quickConnect()
         else if (t === "r" || t === "R") vpn.refreshDetails()
       }
 

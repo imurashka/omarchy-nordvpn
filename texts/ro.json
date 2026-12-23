@@ -20,7 +20,6 @@
   "main.resume": "Reia acum",
   "main.disconnect": "Deconectează",
   "main.ip": "IP-ul tău %1",
-  "main.offHelp": "IP-ul tău este vizibil",
   "main.connectingHelp": "Se caută serverul",
   "main.cancelWaits": "Se deconectează când se încheie încercarea",
   "main.pausedHelp": "Revine singur când expiră timpul",

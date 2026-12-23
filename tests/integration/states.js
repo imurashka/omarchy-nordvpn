@@ -256,8 +256,8 @@ var cases = [
   },
 
   // The caption and the buttons under the map
-  { id: "ST-30", state: "off", title: "Off: Your IP is visible, Quick connect filled", run: function(t) {
-    t.check(t.shows("Your IP is visible"), "caption")
+  { id: "ST-30", state: "off", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "Off, after Germany: the caption says Fastest server, where Quick connect goes; Quick connect filled", run: function(t) {
+    t.eq(t.panel.mainCaption, "Fastest server", "caption")
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
     var b = t.button("Quick connect")
     t.check(b && b.selected, "not filled")
@@ -283,8 +283,8 @@ var cases = [
     var b = t.find(function(i) { return i.text === "5m" && i.selected !== undefined && i.visible })
     t.check(b && b.selected, "5m not lit")
   } },
-  { id: "ST-35", state: "blocked", title: "Blocked: the caption does not say the IP is visible", run: function(t) {
-    t.check(!t.shows("Your IP is visible"), "says Your IP is visible")
+  { id: "ST-35", state: "blocked", title: "Blocked: the caption says where Quick connect goes", run: function(t) {
+    t.eq(t.panel.mainCaption, "Fastest server", "caption")
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
   } },
   { id: "ST-36", state: "connected", vars: ["NO_IP=1"], title: "No IP line: empty caption, same row height", run: function(t) {

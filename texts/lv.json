@@ -20,7 +20,6 @@
   "main.resume": "Atsākt tagad",
   "main.disconnect": "Atvienot",
   "main.ip": "Jūsu IP %1",
-  "main.offHelp": "Jūsu IP ir redzama",
   "main.connectingHelp": "Meklē serveri",
   "main.cancelWaits": "Atvienos, tiklīdz šis mēģinājums beigsies",
   "main.pausedHelp": "Ieslēgsies pati, kad laiks beigsies",

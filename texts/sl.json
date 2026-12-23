@@ -20,7 +20,6 @@
   "main.resume": "Nadaljuj zdaj",
   "main.disconnect": "Prekini povezavo",
   "main.ip": "Vaš IP %1",
-  "main.offHelp": "Vaš IP je viden",
   "main.connectingHelp": "Iskanje strežnika",
   "main.cancelWaits": "Prekine, ko se ta poskus konča",
   "main.pausedHelp": "Ko čas poteče, se vklopi samo",

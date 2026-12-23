@@ -20,7 +20,6 @@
   "main.resume": "अभी फिर शुरू करें",
   "main.disconnect": "डिस्कनेक्ट करें",
   "main.ip": "आपका IP %1",
-  "main.offHelp": "आपका IP दिख रहा है",
   "main.connectingHelp": "सर्वर खोज रहे हैं",
   "main.cancelWaits": "यह प्रयास खत्म होते ही डिस्कनेक्ट होगा",
   "main.pausedHelp": "समय पूरा होने पर अपने-आप फिर चालू होगा",
