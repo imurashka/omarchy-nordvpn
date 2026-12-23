@@ -263,6 +263,9 @@ ShellRoot {
   //   opts.release    the version of the plugin's latest GitHub release (none: a 404)
   //   opts.keepNotified  true: keep the version the last panel told the desktop about
   function start(preset, opts) {
+    // The last case goes first: its service would read the state of this one,
+    // and its calls would be counted here.
+    stop()
     t.fake("init " + preset + " " + (opts.vars || []).map(function(v) { return JSON.stringify(v) }).join(" "))
     var catalog = opts.catalog || "api"
     var bin = JSON.stringify(work + "/bin/nordvpn")
@@ -276,8 +279,12 @@ ShellRoot {
     return build(opts)
   }
 
-  function build(opts) {
+  function stop() {
     if (widget) { widget.close(); unload(); qt.wait(50) }
+  }
+
+  function build(opts) {
+    stop()
     switched = 0
     fakeBar.tooltip = ""
     var settings = opts.settings !== undefined ? opts.settings : Common.DEFAULT_SETTINGS
