@@ -5,9 +5,6 @@ import { load } from "./load.mjs"
 import { connectedText, markup, tr, vpn } from "./fixtures.mjs"
 
 const Labels = load("Labels.js")
-const Cli = load("Cli.js")
-
-const last = { kind: "city", code: "DE", name: "Germany", city: "Berlin" }
 
 test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill("%1 via %2", ["50%2 off", "Paris"]), "50%2 off via Paris")
@@ -146,16 +143,6 @@ test("the icon, the tooltip, the head, the caption and the buttons say the same 
   }
 })
 
-test("auto-connect says where it goes", () => {
-  const on = Cli.parseSettings("Protocol: NordLynx\nAuto-connect: enabled\nAuto-connect country: Germany\n")
-  assert.equal(Labels.autoConnectText(on, last, tr), "setting.autoconnect.to|Germany")
-  const fastest = Cli.parseSettings("Protocol: NordLynx\nAuto-connect: enabled\n")
-  assert.equal(Labels.autoConnectText(fastest, last, tr), "")
-  assert.equal(Labels.autoConnectText(fastest, last, tr, { kind: "recommended" }), "setting.autoconnect.fastest")
-  assert.equal(Labels.autoConnectText(fastest, last, tr, { kind: "country", code: "PL", name: "Poland" }), "setting.autoconnect.to|Poland")
-  assert.equal(Labels.autoConnectText(Cli.parseSettings(""), last, tr), "setting.autoconnect.off|cityInCountry|Berlin|Germany")
-})
-
 test("option lists", () => {
   assert.deepEqual(Labels.pauseOptions(tr).map(o => o.value), ["5m", "15m", "30m", "1h"])
   assert.equal(Labels.protocolName("openvpn_tcp"), "TCP")
@@ -201,17 +188,8 @@ test("the header and tooltip keep markup in errors and place names", () => {
   assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|${markup} › cityInCountry|Frankfurt|Germany`)
 })
 
-test("the caption, traffic and auto-connect text keep markup", () => {
+test("the caption and traffic keep markup", () => {
   const on = vpn(`Status: Connected\nIP: ${markup}\nTransfer: <b>x</b> received, <img src=x> sent\n`)
   assert.equal(Labels.mainCaption(on, false, tr), `main.ip|${markup}`)
   assert.deepEqual(Labels.stats(on, tr).slice(1, 3).map(s => s.value), ["<b>x</b>", "<img src=x>"])
-
-  const city = { kind: "city", code: "", name: markup, city: "<img src=x>" }
-  const settings = Cli.parseSettings(`Protocol: NordLynx\nAuto-connect: enabled\nAuto-connect country: ${markup}\nAuto-connect city: <img src=x>\n`)
-  assert.equal(Labels.autoConnectText(settings, city, tr), `setting.autoconnect.to|cityInCountry|<img src=x>|${markup}`)
-  const group = Cli.parseSettings(`Protocol: NordLynx\nAuto-connect: enabled\nAuto-connect group: ${markup}\n`)
-  assert.equal(Labels.autoConnectText(group, city, tr), `setting.autoconnect.to|${markup}`)
-  assert.equal(Labels.autoConnectText(Cli.parseSettings("Auto-connect: enabled\n"), null, tr, city),
-    `setting.autoconnect.to|cityInCountry|<img src=x>|${markup}`)
-  assert.equal(Labels.autoConnectText(Cli.parseSettings(""), city, tr), `setting.autoconnect.off|cityInCountry|<img src=x>|${markup}`)
 })

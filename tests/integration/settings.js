@@ -24,6 +24,7 @@ var PQ = "Post-quantum encryption"
 var PQ_ON = "This setting is not compatible with post-quantum encryption. To use it, turn off post-quantum encryption first"
 var ASK = "Reconnect to change protocol? To apply this change, we'll reconnect you to the VPN"
 var RECONNECT = "Reconnect to apply changes"
+var AUTO = "At startup: fastest server or chosen place"
 var ASK_DNS = "Turn off custom DNS? Real-time protection works with our default DNS servers only"
 var ASK_LAN = "Enabling LAN discovery will remove any private subnets from allowlist. Continue?"
 // A line of `nordvpn settings`, or the subnets on the allowlist.
@@ -249,39 +250,21 @@ var cases = [
     t.check(t.panel.confirming && ran(t).length === 0, "not asked: " + ran(t))
   } },
 
-  // Auto-connect
-  { id: "SET-20", state: "off", settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, title: "Off: the line names the last place", run: function(t) {
-    open(t); t.eq(autoLine(t), "Off · turning it on picks Poland", "line")
+  // Auto-connect. The switch sends no place, as in NordVPN's app, and the
+  // client never prints the one it has, so the line names none.
+  { id: "SET-20", state: "off", settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, title: "Auto-connect on after Poland was used: no place is sent, and the line names none, off or on", run: function(t) {
+    open(t); t.eq(autoLine(t), AUTO, "line, off")
+    t.clearCalls(); click(t, "Auto-connect")
+    t.check(t.until(function() { return toggle(t, "Auto-connect").checked }, 3000), "switch did not follow")
+    t.eq([ran(t), autoLine(t)], [["nordvpn set autoconnect on"], AUTO], "commands, line")
   } },
-  { id: "SET-21", state: "off", settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, title: "On to Poland: the line says Poland", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Auto-connect")
-    t.check(C.called(t, "nordvpn set autoconnect on pl"), "calls " + t.calls())
-    t.until(function() { return t.vpn.vpnSettings.autoConnect }, 3000)
-    t.eq(autoLine(t), "At startup, to Poland", "line")
-  } },
-  { id: "SET-22", state: "off", settings: { favorites: [], recent: [], lastTarget: "t:US:New York" }, title: "On to New York", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Auto-connect")
-    t.check(C.called(t, "nordvpn set autoconnect on United_States New_York"), "calls " + t.calls())
-    t.until(function() { return t.vpn.vpnSettings.autoConnect }, 3000)
-    t.eq(autoLine(t), "At startup, to New York, United States", "line")
-  } },
-  { id: "SET-23", state: "off", settings: { favorites: [], recent: [], lastTarget: "g:Double_VPN" }, title: "On to Double VPN", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Auto-connect")
-    t.check(C.called(t, "nordvpn set autoconnect on Double_VPN"), "calls " + t.calls())
-    t.until(function() { return t.vpn.vpnSettings.autoConnect }, 3000)
-    t.eq(autoLine(t), "At startup, to Double VPN", "line")
-  } },
-  { id: "SET-24", state: "off", settings: { favorites: [], recent: [], lastTarget: "r" }, title: "On to the fastest server", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Auto-connect")
-    t.check(C.called(t, "nordvpn set autoconnect on") && t.calls().indexOf("nordvpn set autoconnect on") !== -1, "calls " + t.calls())
-    t.until(function() { return t.vpn.vpnSettings.autoConnect }, 3000)
-    t.eq(autoLine(t), "At startup, to the fastest server", "line")
-  } },
-  { id: "SET-25", state: "off", vars: ["AUTOCONNECT=enabled"], settings: { favorites: [], recent: [], lastTarget: "c:PL" }, title: "Auto-connect off", run: function(t) {
-    open(t); t.clearCalls(); click(t, "Auto-connect")
-    t.check(C.called(t, "nordvpn set autoconnect off"), "calls " + t.calls())
-    t.until(function() { return !t.vpn.vpnSettings.autoConnect }, 3000)
-    t.eq(autoLine(t), "Off · turning it on picks Poland", "line")
+  { id: "SET-21", state: "off", vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL", autoConnectTarget: "c:PL" }, title: "On with a place set outside the panel, and another one saved by an older version: the line names neither; off, then on, sends no place", run: function(t) {
+    open(t); t.eq([toggle(t, "Auto-connect").checked, autoLine(t)], [true, AUTO], "switch, line")
+    t.clearCalls(); click(t, "Auto-connect")
+    t.check(t.until(function() { return !toggle(t, "Auto-connect").checked }, 3000), "off: switch did not follow")
+    click(t, "Auto-connect")
+    t.check(t.until(function() { return toggle(t, "Auto-connect").checked }, 3000), "on: switch did not follow")
+    t.eq([ran(t), autoLine(t)], [["nordvpn set autoconnect off", "nordvpn set autoconnect on"], AUTO], "commands, line")
   } },
 
   // Protocol
@@ -557,7 +540,7 @@ var cases = [
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "SET-26", p: 1, bar: "Auto-connect on to Poland; reboot",
+  { id: "SET-26", p: 1, bar: "In a terminal: nordvpn set autoconnect on Poland; reboot",
     why: "it needs a reboot and the real client's daemon connecting at startup",
     expected: "The client connects to Poland at startup; the bar icon shows it" }
 ]

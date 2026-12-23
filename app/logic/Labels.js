@@ -230,21 +230,6 @@ function tooltip(vpn, tr) {
   return tr.t("tooltip.connected", (via ? targetLabel(via, tr) + " › " : "") + (placeName(vpn, tr) || vpn.status.server))
 }
 
-// The Auto-connect card's line: where it connects to, or where it would.
-// The release client prints only "Auto-connect: enabled", never the target
-// (research #55), so the line names the target the panel set (`chosen`),
-// and says nothing of a target set elsewhere.
-function autoConnectText(settings, lastTarget, tr, chosen) {
-  if (settings.autoConnect) {
-    var where = settings.autoConnectCity !== "" ? tr.t("cityInCountry", settings.autoConnectCity, settings.autoConnectCountry)
-      : (settings.autoConnectCountry || settings.autoConnectGroup.replace(/_/g, " "))
-    if (where !== "") return tr.t("setting.autoconnect.to", where)
-    if (!chosen) return ""
-    return chosen.kind === "recommended" ? tr.t("setting.autoconnect.fastest") : tr.t("setting.autoconnect.to", targetLabel(chosen, tr))
-  }
-  return tr.t("setting.autoconnect.off", targetLabel(lastTarget, tr))
-}
-
 // The setup tile's line: what is wrong and what the installer does about it,
 // or "" when nothing needs setting up.
 function setupHelp(vpn, tr) {

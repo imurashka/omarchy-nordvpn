@@ -3,7 +3,6 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "../logic/Labels.js" as Labels
 import "../logic/Cli.js" as Cli
 
 // The Settings tab: the client's switches, the protocol, Restore defaults,
@@ -52,7 +51,7 @@ ScrollBox {
         glyph: settingsBox.toggleGlyphs[modelData]
         clickable: true
         title: panel.strings.t("setting." + modelData)
-        description: modelData === "autoconnect" ? Labels.autoConnectText(panel.vpn.vpnSettings, panel.lastTarget, panel.tr, panel.autoConnectTarget) : panel.strings.t("setting." + modelData + ".help")
+        description: panel.strings.t("setting." + modelData + ".help")
         hasCursor: settingsBox.cursorOn(modelData)
         onHovered: settingsBox.pointAt(modelData)
         onClicked: panel.activateSetting(modelData)

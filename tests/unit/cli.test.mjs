@@ -87,7 +87,7 @@ ARP Ignore: enabled
 `)
   assert.deepEqual(s, {
     known: true, protocol: "nordlynx", killSwitch: false, protection: true, autoConnect: true,
-    autoConnectCountry: "", autoConnectCity: "", autoConnectGroup: "", lanDiscovery: false,
+    lanDiscovery: false,
     postQuantum: true, notify: true, tray: false, analytics: false, consent: "disabled",
     ownDns: false, privateSubnets: false
   })
@@ -135,16 +135,9 @@ test("settings: what a switch deletes, DNS servers of the user's own and private
   assert.deepEqual(asks(Cli.parseSettings("")), [false, false])
 })
 
-test("settings keep older protection and auto-connect target lines", () => {
-  const s = Cli.parseSettings(`Protocol: OpenVPN (TCP)
-Threat Protection Lite: enabled
-Auto-connect: enabled
-Auto-connect country: United States
-Auto-connect city: New York
-Auto-connect group: Standard_VPN_Servers
-`)
-  assert.deepEqual([s.protocol, s.protection, s.autoConnectCountry, s.autoConnectCity, s.autoConnectGroup],
-    ["openvpn_tcp", true, "United States", "New York", "Standard_VPN_Servers"])
+test("settings keep the older protection line", () => {
+  const s = Cli.parseSettings("Protocol: OpenVPN (TCP)\nThreat Protection Lite: enabled\n")
+  assert.deepEqual([s.protocol, s.protection], ["openvpn_tcp", true])
 })
 
 test("account: signed out, unknown, and signed in without a subscription line", () => {
@@ -311,13 +304,6 @@ Transfer: <b>x</b> received, <img src=x> sent
   assert.deepEqual([status.server, status.ip, status.country, status.city, status.group],
     [markup, markup, markup, markup, markup])
   assert.deepEqual([status.received, status.sent], ["<b>x</b>", "<img src=x>"])
-  const settings = Cli.parseSettings(`Protocol: NordLynx
-Auto-connect country: ${markup}
-Auto-connect city: ${markup}
-Auto-connect group: ${markup}
-`)
-  assert.deepEqual([settings.autoConnectCountry, settings.autoConnectCity, settings.autoConnectGroup],
-    [markup, markup, markup])
   assert.deepEqual(Cli.parseAccount(`Account information\nEmail address: ${markup}\nSubscription: ${markup}\n`, 0),
     { loggedIn: true, email: markup, subscription: markup })
   assert.equal(Cli.firstLine(`\n\u001b[31m${markup}\u001b[0m\n`), markup)
