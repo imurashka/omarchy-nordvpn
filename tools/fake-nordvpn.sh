@@ -31,10 +31,11 @@
 #
 # As in the real daemon, a change goes on when the command that asked for it is
 # stopped (SIGTERM, SIGKILL), and a running connect holds back `disconnect`,
-# `pause`, `logout`, `set defaults`, `set killswitch`, `lan-discovery` and
-# `protection`; `set protocol` and `post-quantum` save at once and answer at
-# the end of the connect. A second `connect` is refused with exit 0. Only
-# SIGINT to the `connect` itself cancels it.
+# `pause`, `logout`, `allowlist`, `set defaults`, `set killswitch`,
+# `lan-discovery`, `protection`, `dns`, `firewall` and `arp-ignore`; `set
+# protocol`, `post-quantum`, `routing` and `ech` save at once and answer at the
+# end of the connect. A second `connect` is refused with exit 0. Only SIGINT to
+# the `connect` itself cancels it.
 #
 # When the time of a pause is up the daemon connects once by itself, as any
 # connect does: `status` says Connecting for CONNECT_SECONDS, and the variables
@@ -59,14 +60,21 @@
 #                    FROZEN_SECONDS (default 20) and then fails; one given up
 #                    before changes nothing. Empty again: all goes on
 #   FIREWALL         disabled: `set killswitch` changes nothing and exits 0
+#   FWMARK           the firewall mark, as `settings` prints it (default 0xe1f1)
+#   ROUTING, ARP_IGNORE, ECH  enabled (default) or disabled. The ECH line shows
+#                    with PROTOCOL=nordwhisper only
+#   ECH_BLOCKED      1: NordVPN turned ECH off for everybody
 #   DNS              the user's own DNS servers, as `settings` prints them:
 #                    "1.1.1.1, 8.8.8.8" (default none). `set protection on`
 #                    deletes them
 #   SUBNETS          the subnets on the allowlist, space separated (default
 #                    none). `set lan-discovery on` deletes the private ones
+#   PORTS            the ports on the allowlist, in rising order, each with its
+#                    protocol unless it has both: "22 80/UDP 3000-3010/TCP"
+#                    (default none)
 #   GROUPS_FAIL      1: `groups` exits 1
 #   COUNTRIES_FAIL   1: `countries` exits 1
-#   SET_FAIL         the error every `set` prints, exit 1
+#   SET_FAIL         the error every `set` and `allowlist` prints, exit 1
 #   LOGIN_FAIL       the error every `login` prints after the consent
 #                    question, exit 1
 #   LOGIN_SECONDS    how long the daemon checks a token (default at once; the
@@ -78,7 +86,7 @@
 #   EMAIL            the text after `Email address:`, or "" for no line
 #   SUBSCRIPTION     the text after `Subscription:`, or "" for no line
 #   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
-#   SET_SECONDS      how long a `set` takes (default at once)
+#   SET_SECONDS      how long a `set` or `allowlist` takes (default at once)
 #   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
 #                    for the state when it started, as a slow read does
 #   ACCOUNT_FAIL     the error `account` prints while signed in, exit 1: Nord's
@@ -107,8 +115,8 @@ state_file=$dir/state
 
 VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
-  TUNNEL_PROTOCOL TUNNEL_PQ STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
-  PROTOCOL FIREWALL KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
+  TUNNEL_PROTOCOL TUNNEL_PQ TUNNEL_ECH STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
+  PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
   FLOOD FLOOD_RC SETTINGS_FAIL EMAIL_SPLIT LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
   GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
@@ -118,6 +126,7 @@ defaults() {
   for v in $VARIABLES; do printf -v "$v" ''; done
   STATUS=disconnected PAUSE_END=0 CONNECTED_AT=0 CHOSEN_AT=0 CONNECTS=0 DISCONNECTS=0 STARTS=0 DOWN_UNTIL=0
   PROTOCOL=nordlynx FIREWALL=enabled KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=enabled NOTIFY=disabled TRAY=disabled
+  FWMARK=0xe1f1 ROUTING=enabled ARP_IGNORE=enabled ECH=enabled
   LOGIN=yes EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027" CONSENT=disabled LOGIN_BY=browser
   VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   CONNECT_SECONDS=0.2 CONNECT_TIMEOUT=30 FROZEN_SECONDS=20
@@ -276,7 +285,7 @@ group_name() {
 # The place "paused" is the end of a pause, which only the first command that
 # sees it may start.
 do_connect() {
-  local id=$BASHPID why name host country city group end left limited="" protocol pq takes
+  local id=$BASHPID why name host country city group end left limited="" protocol pq ech takes
   lock
   same_daemon
   [[ $1 == paused && $STATUS != paused ]] && exit 0
@@ -297,7 +306,7 @@ do_connect() {
 
   IFS='|' read -r name host country city group <<<"$(place "$1" "$2" "$3")"
   [[ $1 == paused || $name == "$SERVER" ]] && other_server
-  protocol=$PROTOCOL pq=$PQ takes=$CONNECT_SECONDS
+  protocol=$PROTOCOL pq=$PQ ech=$(ech_now) takes=$CONNECT_SECONDS
   [[ -n $CONNECT_LIMIT ]] && (( CONNECTS >= CONNECT_LIMIT )) && limited=1
   # Over the limit NordWhisper says nothing: it gets nowhere.
   [[ -n $limited && $PROTOCOL == nordwhisper ]] && limited="" takes=1$CONNECT_TIMEOUT
@@ -348,7 +357,7 @@ do_connect() {
     exit 1
   fi
   STATUS=connected SERVER=$name HOST=$host.nordvpn.com COUNTRY=$country CITY=$city GROUP=$group IP=187.15.162.116
-  CONNECTED_AT=$(date +%s) CONNECTS=$((CONNECTS + 1)) TUNNEL_PROTOCOL=$protocol TUNNEL_PQ=$pq
+  CONNECTED_AT=$(date +%s) CONNECTS=$((CONNECTS + 1)) TUNNEL_PROTOCOL=$protocol TUNNEL_PQ=$pq TUNNEL_ECH=$ech
   save
   echo "You are connected to $SERVER ($HOST)!"
 }
@@ -389,6 +398,8 @@ protocol_name() {
     nordlynx) echo NordLynx ;; openvpn_udp) echo "OpenVPN (UDP)" ;; openvpn_tcp) echo "OpenVPN (TCP)" ;; nordwhisper) echo NordWhisper ;;
   esac
 }
+
+ech_now() { [[ -n $ECH_BLOCKED ]] && echo disabled || echo "$ECH"; }
 
 do_disconnect() {
   lock
@@ -453,26 +464,226 @@ set_switch() {
   printf "$done\n" "$want"
 }
 
-# LAN discovery deletes the private and the link-local subnets from the
-# allowlist: the daemon looks at the address only, not at the size.
+# A private or a link-local subnet: the daemon looks at the address only, not at
+# the size.
+private() { [[ $1 =~ ^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|169\.254\.) ]]; }
+
+# LAN discovery deletes the private subnets from the allowlist.
 drop_private_subnets() {
   local subnet kept=""
   for subnet in $SUBNETS; do
-    [[ $subnet =~ ^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|169\.254\.) ]] || kept+="${kept:+ }$subnet"
+    private "$subnet" || kept+="${kept:+ }$subnet"
   done
   [[ $kept == "$SUBNETS" ]] && return
   SUBNETS=$kept
   echo "Turning on local network discovery will remove your private subnets from the allowlist."
 }
 
-# After a new protocol or post-quantum value is saved: the answer comes only
-# when no connect runs any more.
+# After a value is saved that the daemon does not wait with: the answer comes
+# only when no connect runs any more. `reconnect`: a VPN that is up keeps the old
+# value.
 applied() {
   unlock
   network
   echo "$1"
-  [[ $STATUS == connected ]] && echo "You're connected to the VPN. Please reconnect to apply the setting."
+  [[ $2 == reconnect && $STATUS == connected ]] && echo "You're connected to the VPN. Please reconnect to apply the setting."
   exit 0
+}
+
+# An IPv4 address with no leading zeros, as a number in $ip.
+OCTET='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+ipv4() {
+  [[ $1 =~ ^$OCTET\.$OCTET\.$OCTET\.$OCTET$ ]] || return
+  ip=$((BASH_REMATCH[1] << 24 | BASH_REMATCH[2] << 16 | BASH_REMATCH[3] << 8 | BASH_REMATCH[4]))
+}
+
+# `set dns <server>...` or `set dns off`. What it checks, it checks before it
+# waits for a connect.
+set_dns() {
+  local servers="$*" server protection=""
+  servers=${servers// /, }
+  [[ $# == 1 && $want == disabled ]] && servers=""
+  if [[ -n $servers ]] && (( $# > 3 )); then echo "You can add up to 3 DNS addresses only."; exit 1; fi
+  lock
+  same_daemon
+  if [[ $(printf '%s\n' ${servers//,/} | sort) == "$(printf '%s\n' ${DNS//,/} | sort)" ]]; then
+    echo "DNS is already set to ${servers:-disabled}."
+    exit 1
+  fi
+  for server in ${servers//,/}; do
+    ipv4 "$server" || { echo "The provided IP address is invalid."; exit 1; }
+  done
+  [[ -n $servers && $PROTECTION == enabled ]] && protection=1
+  unlock
+  network
+  DNS=$servers
+  [[ -n $protection ]] && PROTECTION=disabled
+  save
+  [[ -n $protection ]] && echo "Turning off Real-time protection"
+  echo "DNS has been successfully set to '${DNS:-disabled}'."
+}
+
+# `set fwmark <hex>`: the client drops every 0 and x at the start and reads the
+# rest as hex. The message repeats what was typed.
+set_fwmark() {
+  local typed=$1 mark=$1
+  while [[ $mark == [0x]* ]]; do mark=${mark:1}; done
+  if [[ ! $mark =~ ^[0-9a-fA-F]+$ ]]; then echo "Strconv.ParseUint: parsing \"$mark\": invalid syntax."; exit 1; fi
+  if (( ${#mark} > 8 )); then echo "Strconv.ParseUint: parsing \"$mark\": value out of range."; exit 1; fi
+  lock
+  same_daemon
+  if [[ $FWMARK == "0x${mark,,}" ]]; then echo "Firewall Mark is already set to '$typed'."; exit 0; fi
+  FWMARK=0x${mark,,}
+  save
+  echo "Restart the daemon to apply this setting."
+  echo "Firewall Mark has been successfully set to '$typed'."
+}
+
+# The ports of PORTS, one by one: bits[port] is 1 for UDP, 2 for TCP, 3 for both.
+read_ports() {
+  local entry range bit n
+  bits=()
+  for entry in $PORTS; do
+    range=${entry%/*} bit=3
+    [[ $entry == */UDP ]] && bit=1
+    [[ $entry == */TCP ]] && bit=2
+    for ((n = ${range%-*}; n <= ${range#*-}; n++)); do bits[n]=$((bits[n] | bit)); done
+  done
+}
+
+# And back, in $ports: neighbours with the same protocols are one range.
+join_ports() {
+  local n from="" to="" bit=0 names=("" /UDP /TCP "")
+  ports=""
+  for n in "${!bits[@]}" ""; do
+    [[ -n $n && $n == $((to + 1)) && ${bits[n]} == "$bit" ]] && { to=$n; continue; }
+    if [[ -n $from ]]; then
+      [[ $from == "$to" ]] || from+=-$to
+      ports+="${ports:+ }$from${names[bit]}"
+    fi
+    [[ -n $n ]] && from=$n to=$n bit=${bits[n]}
+  done
+}
+
+# The lines of `settings`, padded to the longest port.
+print_ports() {
+  local entry range last=${PORTS##* } width protocol
+  last=${last%/*} last=${last#*-} width=${#last}
+  echo "Allowlisted ports:"
+  for entry in $PORTS; do
+    range=${entry%/*} protocol="UDP|TCP"
+    [[ $entry == */* ]] && protocol=${entry#*/}
+    if [[ $range == *-* ]]; then printf '  %*d - %*d (%s)\n' "$width" "${range%-*}" "$width" "${range#*-}" "$protocol"
+    else printf '  %*d (%s)\n' $((width * 2 + 3)) "$range" "$protocol"; fi
+  done
+}
+
+# An IPv4 range `<address>/<bits>`: the length in $size, the network in $net.
+subnet_of() {
+  [[ $1 =~ ^([0-9.]+)/(3[0-2]|[12]?[0-9])$ ]] || return
+  size=${BASH_REMATCH[2]}
+  ipv4 "${BASH_REMATCH[1]}" || return
+  net=$((ip & 0xffffffff << (32 - size) & 0xffffffff))
+}
+
+# Splits the allowlist by the range $1: $covered are the subnets inside it, $rest
+# the others, and $around is set when one of those holds it.
+overlaps() {
+  local subnet mine of
+  covered="" rest="" around=""
+  subnet_of "$1" || return
+  mine=$size of=$net
+  for subnet in $SUBNETS; do
+    subnet_of "$subnet"
+    if (( mine < size && (net & 0xffffffff << (32 - mine) & 0xffffffff) == of )); then covered+="${covered:+ }$subnet"; continue; fi
+    (( mine >= size && (of & 0xffffffff << (32 - size) & 0xffffffff) == net )) && around=1
+    rest+="${rest:+ }$subnet"
+  done
+}
+
+# The question of `allowlist add subnet`, for a range the daemon would take.
+# Only n is a no; the end of stdin is a yes.
+ask_overlap() {
+  [[ " $SUBNETS " == *" $1 "* ]] && return
+  [[ $LAN == enabled ]] && private "$1" && return
+  overlaps "$1"
+  [[ -n $covered ]] || return
+  printf "The range you are trying to add includes previously allowed subnets. To prevent conflicts, we'll delete the redundant ones. Do you want to remove overlapping subnets? [Y/n]"
+  local answer=""
+  read -r -n1 answer
+  [[ $answer == [nN] ]] && exit 0
+}
+
+# The daemon's side of `allowlist`: add|remove port|ports|subnet|all <value>...
+# The new list is made when the command comes and saved whole after the wait for
+# a connect, so of two that wait together one is lost, as in the real daemon.
+do_allowlist() {
+  local op=$1 what=$2 usage="nordvpn allowlist $1 $2" want=3 from to name be="has been" is=is n list said=""
+  shift 2
+  [[ -n $SET_SECONDS ]] && nap "$SET_SECONDS"
+  if [[ -n $SET_FAIL ]]; then echo "$SET_FAIL"; exit 1; fi
+  count() { echo "The command you entered has an incorrect number of arguments. Run '$usage --help' to view available options."; exit 1; }
+  invalid() { echo "The command you entered is not valid. Run '$usage --help' to view available options."; exit 1; }
+  lock
+  same_daemon
+  list=$SUBNETS ports=$PORTS
+  case $what in
+    all)
+      list="" ports=""
+      said="All ports and subnets have been deleted from the allowlist." ;;
+    subnet)
+      [[ $# == 1 ]] || count
+      if subnet_of "$1" && [[ $LAN == enabled ]] && private "$1"; then
+        [[ $op == remove ]] && exit 0
+        echo "Allowlisting a private subnet is not available while local network discovery is turned on."
+        exit 1
+      fi
+      subnet_of "$1" || invalid
+      if [[ $op == remove ]]; then
+        [[ " $list " == *" $1 "* ]] || { echo "Subnet $1 is not on the allowlist."; exit 1; }
+        list=" $list " list=${list/ $1 / } list=${list# } list=${list% }
+        said="Subnet $1 has been deleted from the allowlist."
+      else
+        n=$size
+        overlaps "$1"
+        [[ -n $around ]] && { echo "Subnet $1 is already on the allowlist."; exit 1; }
+        list="$rest${rest:+ }$1"
+        (( n <= 8 )) && said="Adding this subnet range may be unsafe. The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device."$'\n'
+        said+="Subnet $1 has been successfully added to the allowlist."
+      fi ;;
+    port|ports)
+      n=1
+      [[ $what == ports ]] && n=2
+      [[ $# == "$n" || ( $# == $((n + 2)) && ${*:n+1:1} == protocol ) ]] || count
+      from=$1 to=${*:n:1}
+      [[ $from =~ ^[0-9]{1,18}$ && $to =~ ^[0-9]{1,18}$ ]] || invalid
+      from=$((10#$from)) to=$((10#$to))
+      if (( $# > n )); then
+        case ${*:n+2:1} in UDP) want=1 ;; TCP) want=2 ;; *) invalid ;; esac
+      fi
+      name="Port $from"
+      [[ $what == ports ]] && name="Ports $from - $to" be="have been" is=are
+      if (( from < 1 || to > 65535 || to < from )); then echo "$name value is out of range [1 - 65535]."; exit 1; fi
+      case $want in 1) name+=" (UDP)" ;; 2) name+=" (TCP)" ;; 3) name+=" (UDP|TCP)" ;; esac
+      read_ports
+      if [[ $op == add ]]; then
+        [[ $what == port ]] && (( bits[from] & want )) && { echo "$name is already on the allowlist."; exit 1; }
+        for ((n = from; n <= to; n++)); do bits[n]=$((bits[n] | want)); done
+        said="$name $be successfully added to the allowlist."
+      else
+        for ((n = from; n <= to; n++)); do
+          (( (bits[n] & want) == want )) || { echo "$name $is not on the allowlist."; exit 1; }
+          (( bits[n] &= ~want )) || unset "bits[n]"
+        done
+        said="$name $be deleted from the allowlist."
+      fi
+      join_ports ;;
+  esac
+  unlock
+  network
+  PORTS=$ports SUBNETS=$list
+  save
+  echo "$said"
 }
 
 # The daemon's side of `set`: do_set <name> <value> [<more>].
@@ -487,28 +698,53 @@ do_set() {
   case $name in
     protocol|technology) [[ ${value,,} =~ ^(nordlynx|openvpn_udp|openvpn_tcp|nordwhisper)$ ]] && want=${value,,} || want="" ;;
     defaults) want=defaults ;;
-    killswitch|autoconnect|lan-discovery|protection|threatprotectionlite|tplite|post-quantum|pq|notify|tray|firewall|analytics) ;;
+    dns|fwmark) ;;
+    killswitch|autoconnect|lan-discovery|protection|threatprotectionlite|tplite|post-quantum|pq|notify|tray|firewall|routing|arp-ignore|ech|analytics) ;;
     *) want="" ;;
   esac
-  if [[ $name != autoconnect && $# -gt 2 ]]; then
+  if [[ ( $# -gt 2 && ! $name =~ ^(autoconnect|dns)$ ) || ( $# == 1 && ! $name =~ ^(defaults|analytics)$ ) ]]; then
     echo "The command you entered has an incorrect number of arguments. Run 'nordvpn set $name --help' to view available options."
     exit 1
   fi
+  case $name in
+    dns) set_dns "${@:2}"; exit 0 ;;
+    fwmark) set_fwmark "$value"; exit 0 ;;
+  esac
   if [[ -z $want ]]; then
     echo "The command you entered is not valid. Run 'nordvpn set $name --help' to view available options."
     exit 1
   fi
+  lock
+  same_daemon
+  # The daemon looks at these before it waits, so two that wait together both
+  # succeed, although each is refused after the other.
   case $name in
-    killswitch|lan-discovery|protection|threatprotectionlite|tplite|defaults|firewall) network ;;
-    *) lock; same_daemon ;;
+    killswitch) [[ $FIREWALL == enabled ]] || { echo "Firewall must be enabled to use 'Kill Switch'."; exit 0; } ;;
+    firewall) [[ $want == disabled && $KILLSWITCH == enabled ]] && { echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; } ;;
+  esac
+  case $name in
+    killswitch|lan-discovery|protection|threatprotectionlite|tplite|defaults|firewall|arp-ignore) unlock; network ;;
   esac
   case $name in
     killswitch)
-      if [[ $FIREWALL != enabled ]]; then echo "Firewall must be enabled to use 'Kill Switch'."; exit 0; fi
       set_switch KILLSWITCH "Kill Switch has been successfully set to '%s'." "Kill Switch is already set to '%s'." ;;
     firewall)
-      if [[ $want == disabled && $KILLSWITCH == enabled ]]; then echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; fi
       set_switch FIREWALL "Firewall has been successfully set to '%s'." "Firewall is already set to '%s'." ;;
+    routing)
+      if [[ $ROUTING == "$want" ]]; then echo "Routing is already set to '$want'."; exit 0; fi
+      ROUTING=$want
+      save
+      applied "Routing has been successfully set to '$want'." ;;
+    arp-ignore)
+      [[ $want == disabled && $ARP_IGNORE != disabled ]] && echo "You’ve turned off arp-ignore. This is an advanced privacy setting and should only be off if your network setup requires ARP responses."
+      set_switch ARP_IGNORE "ARP ignore set to '%s' successfully." "ARP ignore is already set to '%s'." ;;
+    ech)
+      if [[ $PROTOCOL != nordwhisper ]]; then echo "ECH is only available for the NordWhisper protocol. To turn it on, switch to NordWhisper first."; exit 1; fi
+      if [[ -n $ECH_BLOCKED ]]; then echo "ECH is currently unavailable for all connections."; exit 1; fi
+      if [[ $ECH == "$want" ]]; then echo "ECH is already set to '$want'."; exit 0; fi
+      ECH=$want
+      save
+      applied "ECH has been successfully set to '$want'." reconnect ;;
     lan-discovery)
       [[ $want == enabled && $LAN != enabled ]] && drop_private_subnets
       set_switch LAN "LAN Discovery has been successfully set to '%s'." "LAN discovery is already set to %s." ;;
@@ -537,7 +773,7 @@ do_set() {
       if [[ $PROTOCOL != nordlynx || $PQ == "$want" ]]; then echo "Post-quantum VPN is already set to '$want'."; exit 0; fi
       PQ=$want
       save
-      applied "Post-quantum VPN has been successfully set to '$want'." ;;
+      applied "Post-quantum VPN has been successfully set to '$want'." reconnect ;;
     protocol|technology)
       to=$(protocol_name "$want")
       if [[ $PROTOCOL == "$want" ]]; then echo "VPN Protocol is already set to '$to'."; exit 0; fi
@@ -551,13 +787,14 @@ do_set() {
       fi
       PROTOCOL=$want
       save
-      applied "VPN Protocol has been successfully set to '$to'." ;;
+      applied "VPN Protocol has been successfully set to '$to'." reconnect ;;
     defaults)
       # Drops the VPN; Kill Switch, the sign-in and the consent stay
       # (docs/nordvpn-cli.md).
       STATUS=disconnected PAUSE_END=0
       forget
-      PROTOCOL=nordlynx FIREWALL=enabled AUTOCONNECT=disabled AUTOCONNECT_PLACE="" LAN=disabled SUBNETS="" PROTECTION=disabled DNS="" PQ=enabled NOTIFY=enabled TRAY=enabled
+      PROTOCOL=nordlynx FIREWALL=enabled AUTOCONNECT=disabled AUTOCONNECT_PLACE="" LAN=disabled PORTS="" SUBNETS="" PROTECTION=disabled DNS="" PQ=enabled NOTIFY=enabled TRAY=enabled
+      FWMARK=0xe1f1 ROUTING=enabled ARP_IGNORE=enabled ECH=enabled
       save
       echo "Settings were successfully restored to defaults." ;;
   esac
@@ -707,7 +944,7 @@ if [[ $1 == init ]]; then
     printf -v "${assignment%%=*}" '%s' "${assignment#*=}"
   done
   [[ -n $PAUSE_LEFT ]] && PAUSE_END=$(($(date +%s) + PAUSE_LEFT))
-  TUNNEL_PROTOCOL=${TUNNEL_PROTOCOL:-$PROTOCOL} TUNNEL_PQ=${TUNNEL_PQ:-$PQ}
+  TUNNEL_PROTOCOL=${TUNNEL_PROTOCOL:-$PROTOCOL} TUNNEL_PQ=${TUNNEL_PQ:-$PQ} TUNNEL_ECH=${TUNNEL_ECH:-$(ech_now)}
   save
   : >"$dir/calls"
   : >"$dir/parents"
@@ -789,6 +1026,7 @@ case "$1" in
       echo "Protocol: $(protocol_name "$TUNNEL_PROTOCOL")"
       [[ $TUNNEL_PROTOCOL == nordlynx ]] || TUNNEL_PQ=disabled
       echo "Post-quantum VPN: ${TUNNEL_PQ^}"
+      [[ $TUNNEL_PROTOCOL == nordwhisper ]] && echo "ECH: ${TUNNEL_ECH^}"
       echo "Transfer: 1.81 GiB received, 3.26 GiB sent"
       echo "Uptime: $(duration $(($(date +%s) - CONNECTED_AT)))"
     fi ;;
@@ -806,12 +1044,19 @@ case "$1" in
     esac
     daemon do_pause "$s" "$2" ;;
   set) daemon do_set "${@:2}" ;;
+  allowlist)
+    if [[ ! "$2 $3" =~ ^((add|remove)\ (port|ports|subnet)|remove\ all)$ ]]; then
+      echo "fake-nordvpn: 'nordvpn $*' is not faked."
+      exit 1
+    fi
+    [[ "$2 $3 $#" == "add subnet 4" && -z $SET_FAIL ]] && ask_overlap "$4"
+    daemon do_allowlist "${@:2}" ;;
   settings)
     echo "Protocol: $(protocol_name "$PROTOCOL")"
     echo "Firewall: $FIREWALL"
     [[ -n $SETTINGS_FAIL ]] && exit 1
-    echo "Firewall Mark: 0xe1f1"
-    echo "Routing: enabled"
+    echo "Firewall Mark: $FWMARK"
+    echo "Routing: $ROUTING"
     echo "User Consent: $CONSENT"
     echo "Kill Switch: $KILLSWITCH"
     echo "Real-time protection: $PROTECTION"
@@ -822,7 +1067,9 @@ case "$1" in
     echo "DNS: ${DNS:-disabled}"
     echo "LAN Discovery: $LAN"
     [[ $PROTOCOL == nordlynx ]] && echo "Post-quantum VPN: $PQ"
-    echo "ARP Ignore: enabled"
+    [[ $PROTOCOL == nordwhisper ]] && echo "ECH: $(ech_now)"
+    echo "ARP Ignore: $ARP_IGNORE"
+    [[ -n $PORTS ]] && print_ports
     # shellcheck disable=SC2086
     [[ -n $SUBNETS ]] && { echo "Allowlisted subnets:"; printf '\t%s\n' $SUBNETS; } ;;
   groups)
