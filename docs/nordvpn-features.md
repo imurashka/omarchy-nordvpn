@@ -65,7 +65,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet; logged out, the login can turn it off and on again |
 | Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings, **Security and privacy**; asks before NordVPN removes private subnets from the allowlist |
 | Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings, **Security and privacy**; NordLynx only |
-| Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Custom DNS | `nordvpn set dns` | Yes | Settings, **Security and privacy**, **Custom DNS**; up to three IPv4 servers; asks before NordVPN turns Real-time protection off |
 | Firewall | `nordvpn set firewall` | Yes | Settings, **Security and privacy**; Kill Switch needs it |
 | Firewall mark | `nordvpn set fwmark` | Yes | Settings, **Security and privacy**; a new mark works after a restart of NordVPN's service, which the panel asks for and does not do |
 | Traffic routing | `nordvpn set routing` | Yes | Settings, **Security and privacy**, "Route traffic through the VPN"; the bar icon and the panel warn while the VPN is connected with it off |

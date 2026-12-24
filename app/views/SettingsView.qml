@@ -31,6 +31,9 @@ ScrollBox {
     routing: "\u{F0461}",
     "arp-ignore": "\u{F0209}",
     ech: "\u{F0306}",
+    dns: "\u{F01D6}",
+    "dns-use": "\u{F01D6}",
+    "dns-add": "\u{F0419}",
     security: "\u{F0483}",
     general: "\u{F062E}",
     protocol: "\u{F04E1}",
@@ -46,14 +49,20 @@ ScrollBox {
     plan: { text: panel.strings.t("plan.manage"), icon: "\u{F03CC}" }
   })
 
-  function titleOf(id) { return panel.strings.t(Settings.kind(id) === "button" ? id + ".title" : "setting." + id) }
+  function glyphOf(id) { return Settings.entry(id) ? "\u{F048B}" : glyphs[id] }
+  function titleOf(id) {
+    var entry = Settings.entry(id)
+    if (entry) return entry.value
+    return panel.strings.t(Settings.kind(id) === "button" ? id + ".title" : "setting." + id)
+  }
   function descriptionOf(id) {
-    if (id === "protocol") return ""
+    if (id === "protocol" || Settings.entry(id)) return ""
     if (id === "defaults") return panel.strings.t("defaults.help")
     if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
     if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
     if (id === "autoconnect-place" && panel.autoConnectName !== "") return panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
     var set = panel.vpn.vpnSettings
+    if (id === "dns") return set.dns.length > 0 ? Cli.distinct(set.dns).join(", ") : panel.strings.t("setting.dns-use.help")
     if (id === "killswitch" && !set.firewall) return panel.strings.t("setting.killswitch.turnOnFirewall")
     if (id === "fwmark" && !set.firewall) return panel.strings.t("setting.killswitch.needsFirewall")
     // What off means, also before it is off; NordVPN does not say it.
@@ -67,7 +76,7 @@ ScrollBox {
   // The rows of a page that has just opened may not have their places yet.
   function rowAt(index) {
     settingsColumn.forceLayout()
-    return settingRows.itemAt(index)
+    return index < settingRows.count ? settingRows.itemAt(index) : entryRows.itemAt(index - settingRows.count)
   }
   // Puts the keyboard into the field of a row.
   function edit(index) {
@@ -78,11 +87,12 @@ ScrollBox {
   function click(id) {
     var page = panel.settingsPage
     panel.activateSetting(id)
-    if (panel.picking || panel.settingsPage !== page) panel.clickSwapped()
+    if (panel.picking || panel.settingsPage !== page || Settings.entry(id)) panel.clickSwapped()
   }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
 
-  // Takes the second click of a double click that has opened or closed a page:
+  // Takes the second click of a double click that has opened or closed a page, or
+  // deleted a row:
   // it is meant for nothing that has come under the pointer. Any other press
   // goes to the row under it.
   MouseArea {
@@ -97,16 +107,18 @@ ScrollBox {
     width: settingsBox.contentWidth
     spacing: panel.metrics.row
 
-    Repeater {
-      id: settingRows
-      model: panel.settingIds
+    Repeater { id: settingRows; model: panel.settingRowIds; delegate: settingRow }
+    Repeater { id: entryRows; model: panel.entryIds; delegate: settingRow }
+
+    Component {
+      id: settingRow
       SettingRow {
         id: setting
         panel: settingsBox.panel
         required property string modelData
-        required property int index
+        readonly property int position: panel.settingIds.indexOf(modelData)
         readonly property string kind: Settings.kind(modelData)
-        readonly property bool checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
+        readonly property bool checked: modelData === "dns-use" ? panel.customDns : Cli.optionOn(panel.vpn.vpnSettings, modelData)
         // The switches and the rows that open something are pressed whole.
         clickable: kind === "switch" || kind === "opens"
         off: kind === "opens" && panel.settingOff(modelData)
@@ -116,13 +128,14 @@ ScrollBox {
         // NordVPN does not say whether it is on.
         readonly property bool unknown: modelData === "ech" && panel.vpn.vpnSettings.ech === null
         width: settingsColumn.width
-        glyph: settingsBox.glyphs[modelData]
+        glyph: settingsBox.glyphOf(modelData)
         title: settingsBox.titleOf(modelData)
-        description: wrong ? panel.strings.t("setting." + modelData + ".invalid") : settingsBox.descriptionOf(modelData)
-        hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === index
+        description: wrong ? panel.strings.t(controlItem.error) : settingsBox.descriptionOf(modelData)
+        note: modelData === "dns-add" ? panel.strings.t("setting.dns-add.note") : ""
+        hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === position
         onHovered: settingsBox.pointAt(modelData)
         onClicked: settingsBox.click(modelData)
-        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: field, button: action })[kind]
+        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: modelData === "fwmark" ? mark : dnsServer, entry: bin, button: action })[kind]
 
         Component {
           id: switches
@@ -146,8 +159,24 @@ ScrollBox {
           }
         }
         Component {
-          id: field
+          id: mark
           MarkField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+        }
+        Component {
+          id: dnsServer
+          DnsField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+        }
+        Component {
+          id: bin
+          PanelActionButton {
+            objectName: "entryDelete"
+            iconText: "\u{F0A7A}"
+            opacity: settingsBox.controlOpacity(setting.modelData)
+            foreground: panel.foreground
+            hoverColor: panel.urgent
+            fontFamily: panel.fontFamily
+            onClicked: settingsBox.click(setting.modelData)
+          }
         }
         Component {
           id: opens

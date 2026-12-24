@@ -44,7 +44,10 @@ function textProblems(t) {
       // The label has its natural width. The tab must also fit its icon and gap.
       room = Math.min(room, i.parent.parent.width - (i.parent.width - i.width))
     }
-    if (i.truncated || i.lineCount !== 1 || width > room + 0.01 || i.contentHeight > i.height + 0.01)
+    // The note under a field has whole sentences and room for three lines.
+    var note = i.objectName === "settingNote"
+    if (note) width = i.contentWidth
+    if (i.truncated || (note ? i.lineCount > 3 : i.lineCount !== 1) || width > room + 0.01 || i.contentHeight > i.height + 0.01)
       bad.push(i.objectName + " " + JSON.stringify(i.text) + " (" + i.lineCount + " lines, " + width + " of " + room + " px, height " + i.contentHeight + " of " + i.height + ")")
   })
   return bad
@@ -74,7 +77,7 @@ function firstViewFits(t, view, label) {
 
 function layoutCase(language) {
   return { id: "L10N-13-" + language, language: language, state: "connected",
-    vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon"],
+    vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon", "DNS=1.1.1.1, 9.9.9.9"],
     title: "One panel height, text fits and first rows are whole on every tab and in every connection state",
     run: function(t) {
       var expected = heights(t)
@@ -155,7 +158,7 @@ function settingsFitCase(language) {
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
       // As NordVPN has them at first, and with the other lines that a row can have.
-      ;[[], ["FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper"]].forEach(function(vars) {
+      ;[[], ["FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112"]].forEach(function(vars) {
       if (vars.length > 0) t.start("connected", { vars: vars })
       C.setView(t, "settings")
       ;[].concat.apply([], C.settingsPages().map(C.pageRows)).forEach(function(id) {
@@ -175,12 +178,15 @@ function settingsFitCase(language) {
         })
       })
       })
-      // The lines of the firewall mark, whose field stands under them.
-      var row = t.panel.settingsFlick.rowAt(C.settingAt(t, "fwmark"))
-      ;["setting.killswitch.needsFirewall", "setting.fwmark.invalid"].forEach(function(key) {
-        row.description = t.panel.strings.t(key); t.wait(20)
-        var label = C.textItem(t, row.description, row)
-        if (!label || label.truncated || label.implicitWidth > label.width + 0.01) bad.push(key)
+      // The lines of the rows whose field stands under them.
+      ;[["fwmark", "setting.killswitch.needsFirewall"], ["fwmark", "setting.fwmark.invalid"],
+        ["dns-add", "setting.dns-add.help"], ["dns-add", "setting.dns-add.invalid"], ["dns-add", "setting.dns-add.duplicate"]].forEach(function(line) {
+        var row = t.panel.settingsFlick.rowAt(C.settingAt(t, line[0]))
+        row.description = t.panel.strings.t(line[1]); t.wait(20)
+        ;[row.title, row.description].forEach(function(value) {
+          var label = C.textItem(t, value, row)
+          if (!label || label.truncated || label.implicitWidth > label.width + 0.01) bad.push(line[1] + ": " + value)
+        })
       })
       t.eq(bad, [], "Settings text that reaches a switch or does not fit")
     }

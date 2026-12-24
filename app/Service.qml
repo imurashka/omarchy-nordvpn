@@ -317,13 +317,36 @@ Item {
 
   function setFirewallMark(text) { return _press(Cli.firewallMarkArgs(text)) }
 
+  // One change of the user's own DNS servers (Cli.dnsArgs). The command takes
+  // the whole list, so the settings are read first: a server that was added in
+  // a terminal a moment ago stays. One change at a time, until the settings
+  // that show it are read too. False when it cannot be pressed now.
+  property var _dnsChange: null
+  property bool _dnsLands: false
+  function changeDns(change) {
+    if (saving("dns")) return false
+    _dnsChange = change
+    settingsRead.askAfter()
+    return true
+  }
+  function _sendDns(change, read) {
+    if (!read) {
+      lastError = "signin.timeout"
+      return
+    }
+    // Real-time protection went on elsewhere: a server would turn it off, and
+    // the user was not asked.
+    if (change.add && vpnSettings.protection) return
+    _press(Cli.dnsArgs(vpnSettings.dns, change))
+  }
+
   // Turns auto-connect on, or gives it another place: NordVPN saves the place
   // and connects to it at the next startup, not now.
   function setAutoConnect(target) { return _press(Catalog.autoConnectArgs(target), Catalog.targetKey(target)) }
 
   // Is this setting ("protocol" and "defaults" too) or the "logout" being
   // saved? Its control is off until then.
-  function saving(name) { return Queue.saving(queue, name) }
+  function saving(name) { return Queue.saving(queue, name) || (name === "dns" && (_dnsChange !== null || _dnsLands)) }
 
   // Signed out, Kill Switch blocks the browser, so the sign-in can turn it
   // off, and on again until the user is signed in. As in NordVPN's own app,
@@ -469,6 +492,7 @@ Item {
     if (done.needsRestart && panelOpen) restartNote = true
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
+    if (done.name === "dns") _dnsLands = true
     if (done.rereadSettings) settingsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.
@@ -740,7 +764,14 @@ Item {
     // One that failed can still have printed a part.
     onEnded: function(code) {
       var parsed = Cli.parseSettings(out)
-      if (code === 0 && parsed.known) root.vpnSettings = parsed
+      var read = code === 0 && parsed.known
+      if (read) root.vpnSettings = parsed
+      // With one more read to follow, this one began before the change.
+      if (again) return
+      root._dnsLands = false
+      var change = root._dnsChange
+      root._dnsChange = null
+      if (change) root._sendDns(change, read)
     }
   }
 

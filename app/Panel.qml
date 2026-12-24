@@ -160,7 +160,24 @@ Panel {
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
   // Of the page alone: every settings read makes new values, and the rows must
   // not be built again each second.
-  readonly property var settingIds: Settings.rows(settingsPage)
+  readonly property var settingRowIds: Settings.rows(settingsPage)
+  // And the entries of the page's list, built again only when NordVPN has
+  // another list. They are rows of their own, so a half-typed field stays.
+  readonly property string entryText: Settings.entries(settingsPage, vpn.vpnSettings).join("\n")
+  readonly property var entryIds: entryText === "" ? [] : entryText.split("\n")
+  readonly property var settingIds: settingRowIds.concat(entryIds)
+  onSettingIdsChanged: fitSettings()
+
+  // Custom DNS is on with servers of the user's own. NordVPN knows no more, so
+  // on with none is only here, as in its app: it opens the field for the first
+  // one, until the page closes or Real-time protection goes on.
+  property bool dnsWanted: false
+  readonly property bool customDns: vpn.vpnSettings.dns.length > 0 || (dnsWanted && !protection)
+  readonly property bool protection: vpn.vpnSettings.protection
+  onProtectionChanged: if (protection) dnsWanted = false
+  onCustomDnsChanged: if (customDns && dnsWanted) Qt.callLater(function() {
+    if (root.settingsPage === "dns" && root.customDns && !root.question && root.entryText === "") root.editSetting("dns-add")
+  })
   // The place NordVPN has just saved for auto-connect, or "" while nobody knows it.
   readonly property string autoConnectName: {
     var place = Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog)
@@ -313,9 +330,15 @@ Panel {
   // Is the control of this Settings card off? One that is being saved is, the
   // protocol while it connects, post-quantum encryption with a protocol that
   // does not have it, ECH with one that hides its value, Kill Switch and the
-  // firewall mark with NordVPN's firewall off, and the place of auto-connect
-  // with its switch off.
+  // firewall mark with NordVPN's firewall off, the place of auto-connect with
+  // its switch off, and the field for a DNS server with custom DNS off or no
+  // room for one more.
   function settingOff(id) {
+    if (id === "dns-add" && (!customDns || Cli.distinct(vpn.vpnSettings.dns).length >= Cli.MAX_DNS)) return true
+    // Custom DNS and Real-time protection turn each other off, so while one is
+    // saved nobody knows yet what a press on the other would cost.
+    if (id === "protection" && vpn.saving("dns")) return true
+    if (id === "dns-use" || id === "dns-add" || Settings.entry(id)) return vpn.saving("dns") || vpn.saving("protection")
     return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
       || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
       || (id === "ech" && vpn.vpnSettings.ech === null)
@@ -356,7 +379,10 @@ Panel {
   }
   function askDefaults() {
     ask({
-      text: function() { return strings.t(!vpn.connected ? "defaults.confirmOff" : "defaults.confirm" + (vpn.vpnSettings.killSwitch ? "KillSwitch" : "")) },
+      text: function() {
+        return strings.t(!vpn.connected ? "defaults.confirmOff" : "defaults.confirm" + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
+          + (vpn.vpnSettings.dns.length > 0 ? "\n\n" + strings.t("defaults.dns") : "")
+      },
       button: "defaults.restore",
       yes: function() { vpn.restoreDefaults() }
     })
@@ -369,6 +395,42 @@ Panel {
       yes: function() { vpn.setOption(id, true) }
     })
   }
+  // Custom DNS off deletes the servers, and on it turns Real-time protection
+  // off. NordVPN's app asks before both.
+  function askDnsOff() {
+    ask({
+      text: function() { return strings.t("setting.dns-use.confirmOff") },
+      button: "setting.protection.confirmYes",
+      stands: function() { return vpn.vpnSettings.dns.length > 0 },
+      yes: function() {
+        dnsWanted = false
+        vpn.changeDns({ clear: true })
+      }
+    })
+  }
+  function askDnsOn() {
+    ask({
+      text: function() { return strings.t("setting.dns-use.confirmOn") },
+      button: "setting.lan-discovery.confirmYes",
+      stands: function() { return protection },
+      yes: function() {
+        dnsWanted = true
+        vpn.setOption("protection", false)
+      }
+    })
+  }
+  function switchDns() {
+    if (vpn.vpnSettings.dns.length > 0) askDnsOff()
+    else if (customDns) dnsWanted = false
+    else if (protection) askDnsOn()
+    else dnsWanted = true
+  }
+  // Deletes an entry of a list. The row under it comes in its place, so the
+  // cursor goes (fitSettings), and so does the second click of a double click.
+  function removeEntry(entry) {
+    if (entry.list === "dns") vpn.changeDns({ remove: entry.value })
+  }
+
   // A protocol with the VPN up or paused, or the one that is set already, when
   // it does not have the server group of the connection (reconnect). The yes
   // goes to the same place, without a group that the protocol does not have.
@@ -397,6 +459,8 @@ Panel {
   function activateSetting(id) {
     if (settingOff(id)) return
     if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
+    else if (Settings.entry(id)) removeEntry(Settings.entry(id))
+    else if (id === "dns-use") switchDns()
     else if (id === "account") askSignOut()
     else if (id === "plan") openPage(vpn.subscriptionsUrl)
     else if (id === "defaults") askDefaults()
@@ -456,6 +520,7 @@ Panel {
   // nothing on it. Back on the page before, the cursor is on the row it left by.
   // Settings.rows, not settingIds: that binding may not have caught up yet here.
   onSettingsPageChanged: {
+    if (settingsPage !== "dns") dnsWanted = false
     var left = Settings.rows(settingsPage).indexOf(settingsPageBefore)
     settingsPageBefore = settingsPage
     keyMoved()
@@ -465,6 +530,32 @@ Panel {
     if (settingsFlick) settingsFlick.contentY = 0
     scrollSettingIntoView(settingIndex)
     if (!question && keyCatcher) keyCatcher.forceActiveFocus()
+  }
+
+  // Puts the keyboard into the field of a row, and the cursor on the row.
+  function editSetting(id) {
+    keyMoved()
+    area = "content"
+    settingIndex = settingIds.indexOf(id)
+    cursorActive = true
+    scrollSettingIntoView(settingIndex)
+    settingsFlick.edit(settingIndex)
+  }
+
+  // The list on a page of Settings has changed under the cursor: it stays on
+  // its row, and goes with it. Enter must delete no other entry.
+  property var fittedSettings: ({ page: "", ids: [] })
+  function fitSettings() {
+    if (!settingIds) return
+    var before = fittedSettings
+    fittedSettings = { page: settingsPage, ids: settingIds }
+    if (before.page !== settingsPage) return
+    var at = settingIds.indexOf(before.ids[settingIndex])
+    if (at < 0) {
+      keyMoved()
+      if (area === "content" && view === "settings" && !listView) cursorActive = false
+    }
+    settingIndex = at < 0 ? Math.max(0, Math.min(settingIndex, settingIds.length - 1)) : at
   }
 
   function focusSearch() {
@@ -623,8 +714,13 @@ Panel {
     applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
   }
 
-  // x or Delete on a place of the Favorites tab.
+  // x or Delete on a place of the Favorites tab, or on an entry of a list in Settings.
   function removeCursor() {
+    var at = Cursor.activate(cursorState(), cursorPage())
+    if (at && at.action === "setting" && Settings.entry(at.id)) {
+      activateSetting(at.id)
+      return
+    }
     var r = Cursor.removal(cursorState(), cursorPage())
     if (!r) return
     keyMoved()
@@ -1102,7 +1198,7 @@ Panel {
             visible: false
             textFormat: Text.PlainText
             font: keyHints.font
-            text: ["favorites", "locations", "specialty", "settings", "page", "autoconnect"]
+            text: ["favorites", "locations", "specialty", "settings", "page", "entries", "autoconnect"]
               .map(function(view) { return Labels.keyHints(view, root.tr) }).join(" ")
           }
         }
@@ -1127,7 +1223,7 @@ Panel {
   component KeyHints: Text {
     objectName: "keyHints"
     textFormat: Text.PlainText
-    text: Labels.keyHints(root.picking ? "autoconnect" : root.searching ? "locations" : root.deeper ? "page" : root.view, root.tr)
+    text: Labels.keyHints(root.picking ? "autoconnect" : root.searching ? "locations" : root.deeper ? (root.entryIds.length > 0 ? "entries" : "page") : root.view, root.tr)
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption
