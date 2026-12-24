@@ -390,7 +390,7 @@ daemon.kill("SIGKILL")
 const files = FILES.map(f => readFileSync(f))
 // The client writes the errors of its libraries with a capital letter.
 const held = text => [text, text[0].toLowerCase() + text.slice(1)].some(t => files.some(f => f.includes(t)))
-const VALUES = /^[A-Z][\w -]+(?= (?:has been successfully|is already) set to)|'[^']*'|`[^`]*`|\b\d+m\b|\b[A-Z][a-z]+ #\d+ \([a-z0-9.]+\)|OpenVPN \((?:UDP|TCP)\)|NordWhisper|NordLynx|<[^>]+>|\[\.\.\.\]|\.\.\.$|https?:\S+/
+const VALUES = /^[A-Z][\w -]+(?= (?:(?:has been successfully|is already) set to|is currently used by))|(?<=is currently used by )[\w ]+|'[^']*'|`[^`]*`|\b\d+m\b|\b[A-Z][a-z]+ #\d+ \([a-z0-9.]+\)|OpenVPN \((?:UDP|TCP)\)|NordWhisper|NordLynx|<[^>]+>|\[\.\.\.\]|\.\.\.!?$|https?:\S+/
 const words = text => text.trim().length >= 5
 
 function missing(text) {
