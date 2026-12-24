@@ -6,7 +6,7 @@
 // The version of this code. Omarchy's shell keeps every QML and JS file it
 // has loaded until it restarts, so after an update this code still runs, and
 // manifest.json is of the new version. tools/check.mjs keeps the two equal.
-var VERSION = "1.2.0"
+var VERSION = "1.2.1"
 
 // The version of the files on the disk, "" when manifest.json cannot be read.
 function manifestVersion(text) {
