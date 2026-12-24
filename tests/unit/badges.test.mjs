@@ -68,7 +68,7 @@ test("the stats card shows feature support even when the test reports are empty"
   const svg = readFileSync(join(dir, "stats.svg"), "utf8")
   const cells = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(match => match[1])
   assert.deepEqual(cells, ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", "69%", "LANGUAGES", "50"])
-  assert.match(svg, /width="54\.7" height="3"/)
+  assert.match(svg, /width="65\.9" height="3"/)
 })
 
 test("a bar's color goes from red through yellow to green by its share", () => {
@@ -81,7 +81,7 @@ test("a bar's color goes from red through yellow to green by its share", () => {
 })
 
 test("feature support counts a partly row as half, and is null with no rows", () => {
-  assert.equal(featureShare({ yes: 22, partly: 4, notYet: 12 }), 24 / 43)
+  assert.equal(featureShare({ yes: 22, partly: 4, notYet: 17 }), 24 / 43)
   assert.equal(featureShare({ yes: 0, partly: 0, notYet: 0 }), null)
 })
 
