@@ -6,11 +6,13 @@
 #
 #   watch-secret.sh <dir>
 #
-# <dir>/secret holds the secret, so this script does not show it itself. It
-# leaves in <dir>:
+# <dir>/secret holds a made-up token: an argument would show it by itself.
+# Never a real one: it would stay on the disk. <dir> is for its owner only
+# (`mktemp -d`). The script leaves in <dir>:
 #   looks   how many times it looked
 #   found   a line for each place, "cmdline of nordvpn", never the secret
 dir=${1:?watch-secret.sh needs a folder}
+[[ $(stat -c %a "$dir") == 700 ]] || { echo "watch-secret.sh: $dir must be for its owner only (mktemp -d)" >&2; exit 1; }
 looks=0
 : >"$dir/found"
 until [[ -e $dir/stop ]]; do
