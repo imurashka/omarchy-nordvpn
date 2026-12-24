@@ -1,6 +1,6 @@
 # What the NordVPN CLI does
 
-What NordVPN CLI 6.2.1 (`nordvpn-bin`) prints and does for every command the panel runs: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes (rc), the times a time limit depends on, what happens when two commands meet, and what a user sees while the daemon does not answer. Recorded on 2026-12-23 against the real client and Nord Account, signed in with an access token. Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` open (see [the consent question](#the-consent-question)).
+What NordVPN CLI 6.2.1 (`nordvpn-bin`) prints and does for every command the panel runs: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes (rc), the times a time limit depends on, what happens when two commands meet, and what a user sees while the daemon does not answer. Recorded on 2026-12-23 against the real client and Nord Account, signed in with an access token; the [network settings](#network-settings) and the [allowlist](#allowlist) on 2026-12-24. Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` open (see [the consent question](#the-consent-question)).
 
 How each fact was found:
 
@@ -73,7 +73,7 @@ Uptime: 44 minutes 57 seconds
 
 - `Protocol:` is `NordLynx`, `OpenVPN (UDP)`, `OpenVPN (TCP)` or `NordWhisper`, in `status`, `settings` and every sentence.
 - `Post-quantum VPN:` shows with every protocol. Both lines tell about the tunnel that is up, not about the settings: after a `set` they keep the old value until the next connect.
-- `ECH: Enabled` shows with NordWhisper, after `Post-quantum VPN:`; `Transfer:` only once it is not zero (source).
+- `ECH: Enabled` or `Disabled` shows with NordWhisper, after `Post-quantum VPN:`; `Transfer:` only once it is not zero (source).
 - `Group:` is Double VPN, Onion Over VPN, Dedicated IP or Obfuscated (the name for `connect`, with spaces), and it is the group that was **asked for** last, not the group of the server (source: `client/status.go`, `RequestedConnParams` in `daemon/rpc_connect.go`):
   - A connect to a server by its name (`connect uk-nl10`) has no `Group:` line, also when the server is a Double VPN, Onion Over VPN or dedicated IP server.
   - A refused `connect` leaves the VPN up but changes the line: after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP`, and after a refused `connect Nowhere` a Double VPN connection says nothing (source).
@@ -104,7 +104,7 @@ ARP Ignore: enabled
 ```
 
 - `User Consent: enabled|disabled|undefined` is always line 5. The daemon keeps consent as undefined, granted or denied.
-- `Post-quantum VPN:` shows only with NordLynx, `ECH: enabled` only with NordWhisper, before `ARP Ignore:`; `Allowlisted ports:` and `Allowlisted subnets:` only when not empty (source).
+- `Post-quantum VPN:` shows only with NordLynx, `ECH: enabled` only with NordWhisper, before `ARP Ignore:`; `Allowlisted ports:` and `Allowlisted subnets:` only when not empty.
 - With DNS servers of the user's own (three at most, IPv4 only) and subnets on the allowlist, these lines say so; the subnets come last, each after a tab:
 
   ```
@@ -112,6 +112,16 @@ ARP Ignore: enabled
   Allowlisted subnets:
   	8.8.8.0/24
   	192.168.1.0/24
+  ```
+
+- Ports on the [allowlist](#allowlist) come before the subnets. Neighbours with the same protocols are one range, and the lines are padded to the longest port:
+
+  ```
+  Allowlisted ports:
+             22 (UDP|TCP)
+             80 (UDP)
+    3000 - 3010 (UDP|TCP)
+    3011 - 3020 (TCP)
   ```
 
 - The place of auto-connect is not printed: `Auto-connect country:`, `city:` and `group:` exist only in NordVPN's development builds (source). The daemon has it, and NordVPN's app reads it there (`auto_connect_data` in the answer of its call `Settings`).
@@ -259,14 +269,168 @@ Two switches delete something of the user's when they go on. The daemon does not
 
 - `DNS:` is `disabled` afterwards. Off again, the servers do not come back.
 - The subnets that go are those whose address is in `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` or `169.254.0.0/16` (link-local); the others and the ports stay. NordVPN's app does not ask when only a link-local subnet goes (source).
-- The other way round, `set dns` turns Real-time protection off (`Turning off Real-time protection` before the usual line), and with LAN discovery on a private subnet is refused (source).
-- `set autoconnect off` forgets its place, and `on` replaces it; neither the command nor the app says so (the app: source). No other switch deletes a value of the user's; a change from NordWhisper to another protocol puts ECH that is on back to NordVPN's default (source). `set defaults` deletes all of them.
+- The other way round, `set dns` turns Real-time protection off (`Turning off Real-time protection` before the usual line), and with LAN discovery on a private subnet is refused. A wide subnet deletes the [subnets it covers](#allowlist).
+- `set autoconnect off` forgets its place, and `on` replaces it; neither the command nor the app says so (the app: source). No other switch deletes a value of the user's; a change from NordWhisper to another protocol puts ECH that is on back to NordVPN's default, and leaves ECH that is off ([below](#set-ech)). `set defaults` deletes all of them.
 
 ### `set defaults`
 
-Success prints `Settings were successfully restored to defaults.` rc 0, 0.08 s with no VPN and 0.17 s connected. A connected VPN goes down, with no word about it. The settings are then those of [a fresh install](#settings), so post-quantum is **on**, with three things kept: Kill Switch, the sign-in and the analytics consent. The client's list of recent connections is cleared (source).
+Success prints `Settings were successfully restored to defaults.` rc 0, 0.08 s with no VPN and 0.17 s connected. A connected VPN goes down, with no word about it. The settings are then those of [a fresh install](#settings), so post-quantum is **on**, with three things kept: Kill Switch, the sign-in and the analytics consent. The client's list of recent connections is cleared (source). All the [network settings](#network-settings) are reset and the allowlist is empty; a new firewall mark still needs the restart of the daemon, also the one that this command puts back (source).
 
 `--off-killswitch` also turns Kill Switch off, `--logout` also signs out (source). A setting the network could not apply prints `Some default settings could not be applied. ...` with rc 1 (source).
+
+## Network settings
+
+Six `set` commands and [`allowlist`](#allowlist), all recorded on 2026-12-24.
+
+- They say the same with the VPN up, paused and off, and a value that is set with no VPN is used at the next connect. Only `set ech` has a [second line](#set-ech) while connected.
+- **They work at once** on a VPN that is up, except `fwmark` (after a restart of the daemon) and `ech` (at the next connect).
+- `status` never says anything about them, except ECH.
+- A command with no value (or with one too many, source): `The command you entered has an incorrect number of arguments. Run 'nordvpn set <name> --help' to view available options.` rc 1.
+
+What a connected VPN does with the firewall and the routing on or off, the same with NordLynx, OpenVPN (UDP) and NordWhisper (both off was not tried with OpenVPN, the allowlist only with NordLynx). `status` says `Connected` in all four:
+
+| Firewall | Routing | The traffic | The allowlist |
+|---|---|---|---|
+| on | on | through the VPN | subnets and ports go past the VPN |
+| off | on | through the VPN | subnets go past it, ports do **not** |
+| on | off | **none: the computer has no internet** | subnets and ports go past the VPN, the only ones that work |
+| off | off | **past the VPN: sites see the real address** | makes no difference |
+
+- With routing off the tunnel is up and nothing is sent into it. The rules of the firewall then drop what does not go into the tunnel, so with the firewall on, as NordVPN has it by default, nothing gets out.
+- With no VPN, paused too, neither setting changes the traffic: it goes out as it always does, as long as Kill Switch is off.
+
+### `set dns`
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| any | `set dns 1.1.1.1 1.0.0.1` | `DNS has been successfully set to '1.1.1.1, 1.0.0.1'.` | 0 |
+| any | `set dns off` | `DNS has been successfully set to 'disabled'.` | 0 |
+| Real-time protection on | `set dns 9.9.9.9` | `Turning off Real-time protection` and on the next line `DNS has been successfully set to '9.9.9.9'.` | 0 |
+| the same servers, in any order | `set dns 1.0.0.1 1.1.1.1` | `DNS is already set to 1.0.0.1, 1.1.1.1.` | 1 |
+| no servers | `set dns off` | `DNS is already set to disabled.` | 1 |
+| any | `set dns 1.1.1.1 1.0.0.1 9.9.9.9 8.8.8.8` | `You can add up to 3 DNS addresses only.` | 1 |
+| any | `set dns 2606:4700:4700::1111` | `The provided IP address is invalid.` | 1 |
+
+- The command takes the whole list and replaces the one before. The order stays as given; the same servers in another order change nothing.
+- Also invalid: `abc`, `1.1.1`, `01.1.1.1`, `1.1.1.1,8.8.8.8`, `on`. The client takes the same server twice, `0.0.0.0` and `127.0.0.1`.
+- Off again, Real-time protection does not come back.
+
+**Who answers**, asked with names that say which server looked them up (`whoami.akamai.net`, `o-o.myaddr.l.google.com`), over NordLynx in the Netherlands and in Poland (NextDNS, Level3, Verisign, Yandex and DNS4EU in Poland only):
+
+| The server | Who answers while the VPN is up |
+|---|---|
+| Cloudflare, Google, Quad9, OpenDNS, AdGuard, NextDNS | the server itself |
+| CleanBrowsing, Control D, DNS.Watch, Level3, Verisign, Yandex, DNS4EU | **NordVPN's own DNS** |
+| every other public address that was tried, also one with no DNS server on it (`192.0.2.53`) | **NordVPN's own DNS** |
+| a private address (`192.168.1.1`) | nobody: no name is found |
+
+- It looks as if NordVPN answers port 53 in the tunnel itself for all but a few well-known servers. Nothing says so: `settings` and the system's resolver show the server that was set. CleanBrowsing's family filter blocked a site with no VPN and not through the tunnel. So an answer does not prove that the chosen server gave it.
+- To see who answers: `resolvectl query --cache=no on.quad9.net` gives another address when Quad9 answers than when any other server does, and `resolvectl query --cache=no -t TXT o-o.myaddr.l.google.com` gives the address of the server that asked Google.
+- **A private address** is blocked by the firewall's rules for port 53. It worked with the firewall off, and with it on only with port 53 on the allowlist **and** either LAN discovery on or its subnet on the allowlist. LAN discovery alone or the subnet alone did not help.
+
+### `set firewall`
+
+The texts are in [`set`](#set), the refusal while Kill Switch is on in [Kill Switch](#kill-switch), the traffic [above](#network-settings).
+
+- Off, NordVPN's rules (`table inet nordvpn` of nftables) are gone at once; on, they are back at once. With no VPN and no Kill Switch there are no rules either way.
+- Off, nothing blocks what goes past the tunnel, and the ports on the allowlist do nothing.
+
+### `set fwmark`
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| any | `set fwmark 0x1234` | ``Restart the daemon to apply this setting. For example, use the command `sudo systemctl restart nordvpnd` on systemd distributions.`` and on the next line `Firewall Mark has been successfully set to '0x1234'.` | 0 |
+| the same mark | `set fwmark 0x1234` | `Firewall Mark is already set to '0x1234'.` | 0 |
+| any | `set fwmark 0xzz` | `Strconv.ParseUint: parsing "zz": invalid syntax.` | 1 |
+| any | `set fwmark 0` | `Strconv.ParseUint: parsing "": invalid syntax.` | 1 |
+| any | `set fwmark 0x100000000` | `Strconv.ParseUint: parsing "100000000": value out of range.` | 1 |
+
+- **The number is always read as hex**, with `0x` or without: `4660` is saved as `0x4660`. The message repeats what was typed; `settings` prints small letters and no leading zeros (`0x00ab` is `0xab`). `0X1234` is refused. The largest is `0xffffffff`; zero cannot be set.
+- `settings` shows the new mark at once. The daemon keeps the old one, also through a new connect, until it restarts; the VPN works all the time. After the restart its rules carry the new mark, and a connect worked with it.
+- The daemon does not say which mark it uses, and set back to the old value it asks for a restart again.
+
+### `set routing`
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| on | `set routing off` | `Routing has been successfully set to 'disabled'.` | 0 |
+| off | `set routing on` | `Routing has been successfully set to 'enabled'.` | 0 |
+| off | `set routing off` | `Routing is already set to 'disabled'.` | 0 |
+| Meshnet on (source) | `set routing off` | `Routing is currently used by Meshnet. Disable it first.` | 0 |
+
+- What it does to a connected VPN is [above](#network-settings). `connect` with routing off says `You are connected to ...!`, as always.
+- **On again does not always bring the internet back.** When the daemon started with routing off (a restart of the computer) and connected, `set routing on` left the computer with no internet: the tunnel sent its own packets into itself, gigabytes in seconds, while `status` said `Connected`. Off and on again did not help; `disconnect` did, and a new connect worked. The daemon puts the route into the wrong table then (source: `TableID` in `daemon/routes/`). When the daemon started with routing on, `set routing on` brings the traffic back at once.
+
+### `set arp-ignore`
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| on | `set arp-ignore off` | `You’ve turned off arp-ignore. This is an advanced privacy setting and should only be off if your network setup requires ARP responses.` and on the next line `ARP ignore set to 'disabled' successfully.` | 0 |
+| off | `set arp-ignore on` | `ARP ignore set to 'enabled' successfully.` | 0 |
+| on | `set arp-ignore on` | `ARP ignore is already set to 'enabled'.` | 0 |
+
+It sets `net.ipv4.conf.all.arp_ignore` of the system to 1 while the VPN is up, and puts the old value back on `off`, `pause` and `disconnect`. Where the system has 1 itself, as Omarchy sets it (`/etc/sysctl.d/90-omarchy-arp.conf`), the switch changes nothing.
+
+### `set ech`
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| NordWhisper | `set ech off` | `ECH has been successfully set to 'disabled'.` | 0 |
+| NordWhisper, connected | `set ech off` | `ECH has been successfully set to 'disabled'.` and on the next line `You're connected to the VPN. Please reconnect to apply the setting.` | 0 |
+| NordWhisper, the same value | `set ech on` | `ECH is already set to 'enabled'.` | 0 |
+| NordLynx or OpenVPN | `set ech on` or `off` | `ECH is only available for the NordWhisper protocol. To turn it on, switch to NordWhisper first.` | 1 |
+| NordWhisper, turned off by NordVPN for everybody (source) | `set ech on` or `off` | `ECH is currently unavailable for all connections.` | 1 |
+
+- `nordvpn set --help` lists `ech` with NordWhisper only, and so does `settings` its line.
+- `ECH:` in `status` tells about the tunnel that is up: after a `set` it keeps the old value until the next connect.
+- **A change of protocol** keeps the choice: ECH that was off is off again when NordWhisper is back. ECH that was on goes to NordVPN's default, which was on.
+
+## `allowlist`
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| any | `allowlist add port 53 protocol TCP` | `Port 53 (TCP) has been successfully added to the allowlist.` | 0 |
+| on the list | `allowlist add port 53 protocol TCP` | `Port 53 (TCP) is already on the allowlist.` | 1 |
+| any | `allowlist add port 0` | `Port 0 value is out of range [1 - 65535].` | 1 |
+| any | `allowlist add ports 3000 3010 protocol TCP` | `Ports 3000 - 3010 (TCP) have been successfully added to the allowlist.` | 0 |
+| any | `allowlist add ports 5000 4000` | `Ports 5000 - 4000 value is out of range [1 - 65535].` | 1 |
+| on the list | `allowlist remove port 53 protocol TCP` | `Port 53 (TCP) has been deleted from the allowlist.` | 0 |
+| not on the list | `allowlist remove port 53 protocol TCP` | `Port 53 (TCP) is not on the allowlist.` | 1 |
+| on the list | `allowlist remove ports 3000 3010 protocol TCP` | `Ports 3000 - 3010 (TCP) have been deleted from the allowlist.` | 0 |
+| one of them is not on the list | `allowlist remove ports 3000 3010 protocol TCP` | `Ports 3000 - 3010 (TCP) are not on the allowlist.` | 1 |
+| any | `allowlist add subnet 192.0.2.0/24` | `Subnet 192.0.2.0/24 has been successfully added to the allowlist.` | 0 |
+| on the list, or inside a subnet of the list | `allowlist add subnet 192.0.2.0/24` | `Subnet 192.0.2.0/24 is already on the allowlist.` | 1 |
+| any | `allowlist add subnet 11.0.0.0/8` | `Adding this subnet range may be unsafe. The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device.` and on the next line `Subnet 11.0.0.0/8 has been successfully added to the allowlist.` | 0 |
+| LAN discovery on | `allowlist add subnet 192.168.55.0/24` | `Allowlisting a private subnet is not available while local network discovery is turned on.` | 1 |
+| any | `allowlist add subnet abc` | `The command you entered is not valid. Run 'nordvpn allowlist add subnet --help' to view available options.` | 1 |
+| on the list | `allowlist remove subnet 192.0.2.0/24` | `Subnet 192.0.2.0/24 has been deleted from the allowlist.` | 0 |
+| not on the list | `allowlist remove subnet 192.0.2.0/24` | `Subnet 192.0.2.0/24 is not on the allowlist.` | 1 |
+| any, an empty list too | `allowlist remove all` | `All ports and subnets have been deleted from the allowlist.` | 0 |
+
+Ports:
+
+- With no `protocol` it is both, and the text says `(UDP|TCP)`. The protocol is in capitals: `udp` and `SCTP` get the `is not valid` line, and so does a port that is not a number.
+- `add port` with no protocol is refused as "already on the allowlist" when one of the two is there, and the other is **not** added. `remove port` with no protocol is refused when one of the two is missing, and removes nothing.
+- `add ports` never says "already": a range that is on the list, whole or in part, is a success.
+- The daemon keeps single ports, not ranges, and `settings` puts neighbours with the same protocols together. So a range can come back in pieces, `remove ports 3004 3006` cuts a hole in one, and `add ports 4000 4000` is one port. A line of `settings` can be removed as it stands, with its protocol.
+- **A port is one of this computer**, not of the site: with 443 on the list a web page still went through the VPN, and a connection **from** local port 40000 went past it. By the source, the port then also takes connections from outside.
+
+Subnets:
+
+- IPv4 only, always with `/<bits>`: `198.51.100.7` alone is not valid, `198.51.100.7/32` is.
+- The text stays as typed. `192.0.2.77/24` is saved so, counts as the same range for "already", and is removed only by the same text.
+- The warning about a large range comes for `/8` and wider, `0.0.0.0/0` too, and the range is added all the same. `/9` has no warning.
+- With LAN discovery on, `remove subnet` of a private one prints nothing and exits 0.
+
+**A range that covers subnets of the list** asks, on a line with no end:
+
+```
+The range you are trying to add includes previously allowed subnets. To prevent conflicts, we'll delete the redundant ones. Do you want to remove overlapping subnets? [Y/n]
+```
+
+Only a first letter `n` or `N` is a no: nothing changes, nothing more is printed, rc 0. Anything else is a **yes**, a closed stdin too: the covered subnets are gone, the range is added, and its success text follows the question on the same line. So a program with no terminal deletes them with no question.
+
+**Two at once lose one.** Of an `add port` and an `add subnet` that waited together behind a connect, both said success and only the subnet was on the list afterwards: each saves the whole list as it was when the command came.
 
 ## When two commands meet
 
@@ -278,7 +442,9 @@ A connect holds the daemon's network code until it ends: it succeeds, fails afte
 | another `connect` | refused at once: `Connecting to NordVPN is already in progress.`, rc 0. It is not queued |
 | `set notify`, `tray`, `analytics`, `autoconnect` | done at once |
 | `set protocol`, `set post-quantum` | saved at once: `settings` shows the new value. The command itself comes back only when the connect ends. The running connect keeps the old value |
-| `set killswitch`, `lan-discovery`, `protection` | wait. The value is saved, and `settings` shows it, only when the connect ends |
+| `set fwmark` | done at once |
+| `set routing`, `set ech` | saved at once: `settings` shows the new value. The command itself comes back only when the connect ends |
+| `set killswitch`, `lan-discovery`, `protection`, `dns`, `firewall`, `arp-ignore`, `allowlist` | wait. The value is saved, and `settings` shows it, only when the connect ends |
 | `pause` | waits. After a connect that failed or was cancelled: `You are not connected to the VPN.`, rc 1. After one that got through it pauses the new VPN: `Connection paused for 5m.`, rc 0 |
 | `disconnect` | waits. After a connect that failed or was cancelled: `You are not connected to NordVPN.`, rc 0. After one that got through it takes the new VPN down: `You are disconnected from NordVPN.` |
 | `disconnect` in the first 0.1 s of a connect | comes back at once with `You are not connected to NordVPN.`, and the connect goes on |
@@ -288,6 +454,7 @@ A connect holds the daemon's network code until it ends: it succeeds, fails afte
 - Everything that waits is let go at the same moment, in no fixed order. A cancel (SIGINT) frees it too: a `disconnect` that waited came back 0.13 s after the signal.
 - **A command that waits is not taken back when it is stopped** (SIGTERM). `set lan-discovery off`, stopped after 1 s, was carried out when the connect ended. So after a time limit the change can still come: read `settings` and `status` again.
 - With Kill Switch waiting behind a connect that then fails, the computer has no internet from that moment.
+- **The checks are made before the wait.** `set firewall off` and `set killswitch on` that waited together both succeeded, although each is refused after the other: `settings` said `Firewall: disabled` and `Kill Switch: enabled`. Kill Switch cannot be turned off then until the firewall is on again.
 
 ## When the daemon does not answer
 
@@ -446,7 +613,7 @@ Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app
 
 ## Kill Switch
 
-- Kill Switch is a firewall rule set, on whenever `Kill Switch: enabled`, signed in or not. With no tunnel up, it drops all traffic except loopback, the allowlist and LAN discovery (source). Seen with no VPN: the internet is gone at once, and back within 2 s after `set killswitch off`.
+- Kill Switch is a firewall rule set, on whenever `Kill Switch: enabled`, signed in or not. With no tunnel up, it drops all traffic except loopback, the allowlist (seen for a subnet) and LAN discovery (source). Seen with no VPN: the internet is gone at once, and back within 2 s after `set killswitch off`.
 - `disconnect`, `pause`, `logout`, `set defaults` and a restart of the daemon leave it on, so each of them can leave the computer with no internet.
 - **Signed out**, the VPN cannot come up, so there is no internet, and the browser cannot load Nord's sign-in page. The daemon's own traffic passes: it marks its sockets with the firewall mark (`Firewall Mark: 0xe1f1`) and the rules accept that mark (source). So `login`, `login --token` and `logout` work with Kill Switch on, as fast as without it, and Kill Switch stays on through all three.
 - Nord's own Linux app (`gui/lib/widgets/login_form.dart`) turns off Log in and Create account while Kill Switch is on and shows a "Turn off Kill Switch" checkbox: "Kill Switch is blocking the login. Turn it off for now to continue." It does not turn Kill Switch on again after the sign-in (source).
@@ -471,7 +638,7 @@ All of this on 6.1.1.
 - **The consent loop** stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. In a terminal the texts have no colours, and there is no spinner. The account is created on `Jan 3, 2020`.
 - **`set defaults`** takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
-- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set dns` and `allowlist` (the panel runs neither: a case sets `DNS` and `SUBNETS`), `Allowlisted ports:`, `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
+- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set dns`, `fwmark`, `routing`, `arp-ignore`, `ech` and `allowlist` (the panel runs none of them: a case sets `DNS` and `SUBNETS`), `Allowlisted ports:`, `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
 
 ## Not checked
 
@@ -481,3 +648,5 @@ All of this on 6.1.1.
 - The region auto-grant live, and Kill Switch on at daemon start with consent undefined.
 - Dedicated IP and Dedicated Server on an account that has them, and Meshnet.
 - What makes the servers' limit on connects start and end.
+- ECH that NordVPN turned off for everybody, and routing with Meshnet on.
+- Whether other VPN servers let the same DNS servers answer by themselves as the two that were asked.
