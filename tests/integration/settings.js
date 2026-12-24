@@ -678,7 +678,10 @@ var cases = [
     t.fake("set firewall on"); t.clearCalls()
     t.check(t.until(function() { return field(t).activeFocus }, 3000), "the keyboard is not back")
     t.type("1"); t.eq(field(t).text, "0xd1", "text")
-    t.key(Qt.Key_Escape); t.key(Qt.Key_Down); t.clearCalls(); t.type("d")
+    t.key(Qt.Key_Escape)
+    t.fake("set firewall off"); t.until(function() { return !field(t).enabled }, 3000); t.fake("set firewall on"); t.until(function() { return field(t).enabled }, 3000); t.wait(100)
+    t.check(!field(t).activeFocus, "a field that the user has left takes the keyboard")
+    t.key(Qt.Key_Down); t.clearCalls(); t.type("d")
     t.check(C.called(t, "nordvpn disconnect"), "d on another row is no shortcut any more")
   } },
   { id: "SET-105", state: "off", vars: ["SUBNETS=198.51.100.0/24"], title: "While an entry is being saved the next one can be typed: Enter on the row of a field gives it the keyboard, and no digit leaves the page", run: function(t) {

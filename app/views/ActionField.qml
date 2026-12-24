@@ -80,10 +80,15 @@ Row {
     font.pixelSize: Style.font.bodySmall
     placeholderText: field.placeholder
     enabled: !field.off
-    // Off, it would keep the keyboard and drop every key. It gets it back.
+    // Off, it would keep the keyboard and drop every key. It gets it back, if
+    // it had it then. `focus` does not tell: it stays true in the scroll box
+    // when the user has left the field.
+    property bool held: false
     onEnabledChanged: {
-      if (enabled) Qt.callLater(field.panel.giveBack)
-      else if (focus) {
+      if (enabled) {
+        held = false
+        Qt.callLater(field.panel.giveBack)
+      } else if (held) {
         field.panel.lostField = field.row
         field.leave()
       }
@@ -96,7 +101,11 @@ Row {
     LayoutMirroring.enabled: false
     LayoutMirroring.childrenInherit: true
     onHoveredChanged: if (hovered) field.pointed()
-    onActiveFocusChanged: if (!activeFocus && text === "") field.reset()
+    // Qt takes the keyboard from it before it says that it is off.
+    onActiveFocusChanged: {
+      held = activeFocus || !enabled
+      if (!activeFocus && text === "") field.reset()
+    }
     TextMetrics { id: sample; font: input.font; text: field.longest }
     Keys.onPressed: function(event) {
       if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) field.submit()
