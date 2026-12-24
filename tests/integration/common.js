@@ -190,7 +190,7 @@ function placeSaid(t) {
 var NO_PLACE = ["", "Choose a place. The saved one is not shown", []]
 
 // The commands that change something.
-function changes(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause|logout)/.test(c) }) }
+function changes(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause|logout|allowlist)/.test(c) }) }
 
 // The rows of the Specialty tab, as their titles.
 function groupTitles(t) { return t.panel.groupRows.map(function(g) { return g.title }) }

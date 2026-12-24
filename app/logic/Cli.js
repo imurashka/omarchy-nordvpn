@@ -352,15 +352,112 @@ function dnsArgs(servers, change) {
   return ["set", "dns"].concat(list.length > 0 ? list : ["off"])
 }
 
+// The allowlist: ports and subnets that go past the VPN. Ports are one value,
+// "53/UDP|TCP" or "3000-3010/TCP"; the protocols are written as NordVPN does.
+var PORT_PROTOCOLS = ["UDP|TCP", "TCP", "UDP"]
+function portsValue(ports) {
+  return ports.from + (ports.to > ports.from ? "-" + ports.to : "") + "/" + ports.protocols.join("|")
+}
+function portsOf(value) {
+  var m = /^(\d{1,5})(?:-(\d{1,5}))?\/(UDP\|TCP|UDP|TCP)$/.exec(value)
+  return m ? { from: Number(m[1]), to: Number(m[2] || m[1]), protocols: m[3].split("|") } : null
+}
+
+// The protocols that some of these ports still lack on the list. NordVPN keeps
+// single ports and prints no port twice, so counting them is enough.
+function missingProtocols(ports, list) {
+  return ports.protocols.filter(function(protocol) {
+    var there = 0
+    list.forEach(function(p) {
+      if (p.protocols.indexOf(protocol) !== -1) there += Math.max(0, Math.min(p.to, ports.to) - Math.max(p.from, ports.from) + 1)
+    })
+    return there < ports.to - ports.from + 1
+  })
+}
+
+// What was typed as a port or a range ("53", "3000-3010") for the ports of the
+// list, by the rules of NordVPN's app (gui/lib/settings/allow_list): { value },
+// or { error }, a key of texts/.
+function newPorts(text, protocols, list) {
+  var m = /^(\d{1,5})(?:\s*[-\u2013]\s*(\d{1,5}))?$/.exec(String(text || "").trim())
+  var from = m ? Number(m[1]) : 0, to = m ? Number(m[2] || m[1]) : 0
+  if (from < 1 || to < 1 || from > 65535 || to > 65535) return { error: "setting.allowlist-port.invalid" }
+  if (from > to) return { error: "setting.allowlist-port.order" }
+  var ports = { from: from, to: to, protocols: protocols.split("|") }
+  return missingProtocols(ports, list).length === 0 ? { error: "setting.allowlist.duplicate" } : { value: portsValue(ports) }
+}
+
+// { ip, size } of "192.0.2.0/24", the address as a number, or null.
+function subnetOf(text) {
+  var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/.exec(text)
+  if (!m || /(^|[.\/])0\d/.test(text) || Number(m[5]) > 32) return null
+  var ip = 0
+  for (var i = 1; i < 5; i++) {
+    if (Number(m[i]) > 255) return null
+    ip = ip * 256 + Number(m[i])
+  }
+  return { ip: ip, size: Number(m[5]) }
+}
+// Is the subnet `inner` a part of `outer`, or the same?
+function holds(outer, inner) {
+  if (!outer || !inner || outer.size > inner.size) return false
+  var span = Math.pow(2, 32 - outer.size)
+  return Math.floor(outer.ip / span) === Math.floor(inner.ip / span)
+}
+
+// What was typed as one more subnet, as newPorts. One inside a subnet of the
+// list is on it already.
+function newSubnet(text, list) {
+  var s = String(text || "").trim()
+  var subnet = subnetOf(s)
+  if (!subnet) return { error: "setting.allowlist-subnet.invalid" }
+  return list.some(function(o) { return holds(subnetOf(o), subnet) }) ? { error: "setting.allowlist.duplicate" } : { value: s }
+}
+
+// The subnets of the list inside a new one, which NordVPN deletes.
+function coveredSubnets(value, list) {
+  var subnet = subnetOf(value)
+  return distinct(list).filter(function(o) { return holds(subnet, subnetOf(o)) })
+}
+
+// LAN discovery refuses these, as it deletes them when it goes on.
+function isPrivateSubnet(value) { return PRIVATE_SUBNET.test(value) }
+
+// The command for one change of the allowlist: { add } or { remove }, with
+// `kind` "port" or "subnet", or { clear: true }. `told` are the subnets that
+// the user knows an { add } deletes. null when there is nothing to change, or
+// when it would delete another one.
+function allowlistArgs(settings, change) {
+  if (change.clear) return ["allowlist", "remove", "all"]
+  var value = change.add || change.remove
+  var head = ["allowlist", change.add ? "add" : "remove"]
+  if (change.kind === "subnet") {
+    if (!subnetOf(value)) return null
+    if (change.add && coveredSubnets(value, settings.allowedSubnets).some(function(s) { return (change.told || []).indexOf(s) === -1 })) return null
+    return head.concat("subnet", value)
+  }
+  var ports = portsOf(value)
+  if (!ports) return null
+  var protocols = ports.protocols
+  if (change.add) {
+    // `add port` for both is refused when the list has one of them, and does
+    // not add the other.
+    protocols = missingProtocols(ports, settings.allowedPorts)
+    if (protocols.length === 0) return null
+  }
+  head = head.concat(ports.to > ports.from ? ["ports", String(ports.from), String(ports.to)] : ["port", String(ports.from)])
+  return protocols.length > 1 ? head : head.concat("protocol", protocols[0])
+}
+
 function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }
 
-// What a finished `nordvpn connect`, `disconnect`, `pause`, `set` or `logout`
+// What a finished `nordvpn connect`, `disconnect`, `pause`, `set`, `allowlist` or `logout`
 // means for the panel: the error to show (NordVPN's words, or a key of this
 // panel's texts), whether a connect got through, whether a `set` changed
 // something and whether the VPN that is up needs a reconnect to use it, or
-// NordVPN's service a restart,
+// NordVPN's service a restart, whether it warned of a very large subnet,
 // whether settings and the account need reading again, and whether a logout
 // left the access token valid.
 function actionResult(args, exitCode, out, err) {
@@ -389,7 +486,8 @@ function actionResult(args, exitCode, out, err) {
     changed: isSet && !failed && !already,
     needsReconnect: isSet && !failed && /reconnect to apply/i.test(text),
     needsRestart: isSet && !failed && /restart the daemon to apply/i.test(text),
-    rereadSettings: isSet,
+    largeSubnet: args[0] === "allowlist" && !failed && /range may be unsafe/i.test(text),
+    rereadSettings: isSet || args[0] === "allowlist",
     // Any command that says "not logged in" was signed out behind the panel's back.
     rereadAccount: isLogout || /not logged in/i.test(text),
     // After a token sign-in: "Your access token is still valid ..." (docs/nordvpn-cli.md).

@@ -1108,7 +1108,7 @@ var cases = [
     press(t.panel.settingsFlick.rowAt(C.settingAt(t, "security")), 24)
     t.eq(t.panel.settingsPage, "security", "open")
     t.until(function() { return !t.panel.listSwapped }, 1500); t.clearCalls()
-    press(t.panel.settingsFlick.rowAt(1), 30)
+    press(t.panel.settingsFlick.rowAt(C.settingAt(t, "lan-discovery")), 30)
     t.check(C.called(t, "nordvpn set lan-discovery off"), "calls " + t.calls())
     var glyph = t.find(function(i) { return i.objectName === "rowGlyph" && i.visible && (i.parent === C.pageHead(t).parent || i.parent.parent === C.pageHead(t).parent) })
     t.check(glyph && glyph.mapToItem(page, 0, 0).x > C.pageHead(t).mapToItem(page, 0, 0).x, "the way back is not on the right")

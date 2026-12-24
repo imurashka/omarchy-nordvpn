@@ -52,13 +52,25 @@ What you change most is on **Settings** itself. The rest is one level deeper, on
 ### Security and privacy
 
 - **Post-quantum encryption** works only with NordLynx, and NordVPN turns it on in a new installation. With another protocol its switch is dimmed. After you change it while connected, the panel says that you need to reconnect.
+- **Allowlist** shows the ports and subnets that go past the VPN and opens [their page](#allowlist).
 - **Custom DNS** shows your own DNS servers and opens [their page](#custom-dns).
 - **LAN discovery** works both ways: you reach the devices on your home network, and they can reach this computer. When it goes on, NordVPN removes the private subnets on your allowlist. If you have any, the panel asks first, and **Cancel** changes nothing.
 - **Firewall** lets NordVPN use the firewall of the system. It cannot go off while Kill Switch is on: the panel then says to turn Kill Switch off first.
-- **Firewall mark** is the number that NordVPN puts on its packets, for firewall rules of your own. Type it in hex, such as `0x1234`, and press **Save**. By keyboard, `Enter` on the row puts you in the field, `Enter` there saves, and `Esc` brings the saved mark back. The field shows the mark that NordVPN has saved. A new one works only after a restart of NordVPN's service or of the computer: the panel says so, and does not restart anything. The field is off while **Firewall** is off.
 - **Route traffic through the VPN** is on, and almost everybody should leave it on. Off, the VPN connects but carries nothing, and NordVPN still says that you are connected. With **Firewall** on the computer then has no internet; with **Firewall** off too, sites see your real address. While you are connected like this, the shield in the bar is in the warning color, and its tooltip and the line over the buttons say why. NordVPN refuses to turn routing off while Meshnet is on.
+- **Firewall mark** is the number that NordVPN puts on its packets, for firewall rules of your own. Type it in hex, such as `0x1234`, and press **Save**. By keyboard, `Enter` on the row puts you in the field, `Enter` there saves, and `Esc` brings the saved mark back. The field shows the mark that NordVPN has saved. A new one works only after a restart of NordVPN's service or of the computer: the panel says so, and does not restart anything. The field is off while **Firewall** is off.
 - **Ignore ARP requests** keeps the computer from answering devices on the local network that look for the address of the VPN. Turn it off only when your network needs those answers. Omarchy has the same protection by itself, so there the switch makes no difference.
 - **Encrypted Client Hello** hides the server's name while the VPN connects. It works only with NordWhisper. With another protocol NordVPN does not say whether it is on, so the row has a dash in the place of the switch. After you change it while connected, the panel says that you need to reconnect.
+
+### Allowlist
+
+What is on the allowlist goes past the VPN, at once and without a reconnect. Sites that you reach this way see your real address.
+
+- **Use allowlist** opens the fields. NordVPN itself has no such switch, only the list, so with nothing on it the switch is off again when you leave the page. When you turn it off with entries on the list, the panel asks first, because that deletes them.
+- **Add a port or a range** takes a port, such as `53`, or a range, such as `3000-3010`, for TCP, UDP or both. By keyboard, `←` and `→` on the row choose the protocols, `Enter` puts you in the field, `Enter` there adds the port, and `Esc` leaves the field. A port is one of this computer, not of the site: with 443 on the list, web pages still go through the VPN. NordVPN warns that an allowlisted port may accept connections from outside your network. With **Firewall** off, the ports do nothing.
+- **Add a subnet** takes an IPv4 address with a prefix, such as `198.51.100.0/24`; one address is `198.51.100.7/32`. If it covers subnets that are on the list, NordVPN deletes those: the panel names them and asks first. A very large one (`/8` or wider) is added, and the panel shows NordVPN's warning. A private subnet cannot be added while **LAN discovery** is on: the panel offers to turn that off, and then you press **Add** again.
+- **Each entry** has a button that deletes it. By keyboard it is `Enter`, `Delete` or `x` on its row.
+
+The list is the one NordVPN has saved, also when you change it in a terminal. NordVPN puts neighbouring ports together, so a port next to a range becomes a part of it.
 
 ### Custom DNS
 
@@ -75,7 +87,7 @@ The list is the one NordVPN has saved, also when you change it in a terminal. No
 - **Notifications** are NordVPN's own, on connect and disconnect.
 - **Tray icon** is NordVPN's own icon in the tray.
 - **App performance data** says whether NordVPN gets it (its analytics consent).
-- **Default settings**: **Restore** runs `nordvpn set defaults` after a prompt that selects **Cancel** first: the settings go back to NordVPN's own, and the VPN disconnects; Kill Switch, App performance data and the login stay. The prompt speaks of the disconnect only while you are connected. With Kill Switch on, it also says then that the computer has no internet until the next connect. With DNS servers of your own, it says that they will be removed.
+- **Default settings**: **Restore** runs `nordvpn set defaults` after a prompt that selects **Cancel** first: the settings go back to NordVPN's own, and the VPN disconnects; Kill Switch, App performance data and the login stay. The prompt speaks of the disconnect only while you are connected. With Kill Switch on, it also says then that the computer has no internet until the next connect. With DNS servers of your own or with an allowlist, it says that they will be removed.
 
 ### Login
 

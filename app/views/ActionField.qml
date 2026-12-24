@@ -23,6 +23,8 @@ Row {
   required property string button
   // What a text means: { value } to send, or { error }, a key of texts/.
   required property var read
+  // What stands between the field and the button, or null.
+  property Component middle: null
   // The keyboard stays in it after the button, for the next one.
   property bool stays: false
   signal pointed()
@@ -93,6 +95,10 @@ Row {
       else return
       event.accepted = true
     }
+  }
+  Loader {
+    height: input.height
+    sourceComponent: field.middle
   }
   Button {
     objectName: field.name + "Button"

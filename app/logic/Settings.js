@@ -13,7 +13,8 @@
 // NordVPN's comes after the rows of its page (entries).
 var PAGES = {
   "": ["killswitch", "autoconnect", "autoconnect-place", "protocol", "security", "protection", "general", "account", "plan"],
-  "security": ["post-quantum", "dns", "lan-discovery", "firewall", "fwmark", "routing", "arp-ignore", "ech"],
+  "security": ["post-quantum", "allowlist", "dns", "lan-discovery", "firewall", "routing", "fwmark", "arp-ignore", "ech"],
+  "allowlist": ["allowlist-use", "allowlist-port", "allowlist-subnet"],
   "dns": ["dns-use", "dns-add"],
   "general": ["notify", "tray", "analytics", "defaults"]
 }
@@ -29,8 +30,10 @@ function pageOf(id) {
 
 // The rows after those of the page: one for each entry of the user's own list,
 // as NordVPN has it saved (`settings` is Cli.parseSettings). The id is the list
-// and the entry, "dns:1.1.1.1".
+// and the entry, "dns:1.1.1.1", "port:3000-3010/TCP" or "subnet:192.0.2.0/24".
 function entries(page, settings) {
+  if (page === "allowlist") return settings.allowedPorts.map(function(p) { return "port:" + Cli.portsValue(p) })
+    .concat(Cli.distinct(settings.allowedSubnets).map(function(s) { return "subnet:" + s }))
   if (page !== "dns") return []
   return Cli.distinct(settings.dns).map(function(server) { return "dns:" + server })
 }
@@ -49,7 +52,7 @@ function entry(id) {
 //   "button"    a button of its own: Restore, Log out, Manage
 function kind(id) {
   if (entry(id)) return "entry"
-  if (Cli.OPTIONS.hasOwnProperty(id) || id === "dns-use") return "switch"
+  if (Cli.OPTIONS.hasOwnProperty(id) || id === "dns-use" || id === "allowlist-use") return "switch"
   if (id === "autoconnect-place" || (id !== "" && PAGES.hasOwnProperty(id))) return "opens"
-  return { protocol: "protocol", fwmark: "field", "dns-add": "field" }[id] || "button"
+  return { protocol: "protocol", fwmark: "field", "dns-add": "field", "allowlist-port": "field", "allowlist-subnet": "field" }[id] || "button"
 }

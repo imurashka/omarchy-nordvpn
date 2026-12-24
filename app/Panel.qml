@@ -168,16 +168,23 @@ Panel {
   readonly property var settingIds: settingRowIds.concat(entryIds)
   onSettingIdsChanged: fitSettings()
 
-  // Custom DNS is on with servers of the user's own. NordVPN knows no more, so
-  // on with none is only here, as in its app: it opens the field for the first
-  // one, until the page closes or Real-time protection goes on.
-  property bool dnsWanted: false
-  readonly property bool customDns: vpn.vpnSettings.dns.length > 0 || (dnsWanted && !protection)
+  // Custom DNS is on with servers of the user's own, and the allowlist with
+  // entries. NordVPN knows no more, so on with none is only here, as in its
+  // app: it opens the field for the first one, until the page closes (or for
+  // DNS, until Real-time protection goes on).
+  property bool listWanted: false
+  readonly property bool customDns: vpn.vpnSettings.dns.length > 0 || (listWanted && settingsPage === "dns" && !protection)
+  readonly property bool allowlistOn: vpn.vpnSettings.allowedPorts.length > 0 || vpn.vpnSettings.allowedSubnets.length > 0 || (listWanted && settingsPage === "allowlist")
   readonly property bool protection: vpn.vpnSettings.protection
-  onProtectionChanged: if (protection) dnsWanted = false
-  onCustomDnsChanged: if (customDns && dnsWanted) Qt.callLater(function() {
+  onProtectionChanged: if (protection && settingsPage === "dns") listWanted = false
+  onCustomDnsChanged: if (customDns && listWanted) Qt.callLater(function() {
     if (root.settingsPage === "dns" && root.customDns && !root.question && root.entryText === "") root.editSetting("dns-add")
   })
+  onAllowlistOnChanged: if (allowlistOn && listWanted) Qt.callLater(function() {
+    if (root.settingsPage === "allowlist" && root.allowlistOn && !root.question && root.entryText === "") root.editSetting("allowlist-port")
+  })
+  // The protocols for the next port of the allowlist, one of Cli.PORT_PROTOCOLS.
+  property string portProtocols: Cli.PORT_PROTOCOLS[0]
   // The place NordVPN has just saved for auto-connect, or "" while nobody knows it.
   readonly property string autoConnectName: {
     var place = Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog)
@@ -331,19 +338,31 @@ Panel {
   // protocol while it connects, post-quantum encryption with a protocol that
   // does not have it, ECH with one that hides its value, Kill Switch and the
   // firewall mark with NordVPN's firewall off, the place of auto-connect with
-  // its switch off, and the field for a DNS server with custom DNS off or no
-  // room for one more.
+  // its switch off, the field for a DNS server with custom DNS off or no room
+  // for one more, and those of the allowlist with it off.
   function settingOff(id) {
     if (id === "dns-add" && (!customDns || Cli.distinct(vpn.vpnSettings.dns).length >= Cli.MAX_DNS)) return true
     // Custom DNS and Real-time protection turn each other off, so while one is
     // saved nobody knows yet what a press on the other would cost.
     if (id === "protection" && vpn.saving("dns")) return true
-    if (id === "dns-use" || id === "dns-add" || Settings.entry(id)) return vpn.saving("dns") || vpn.saving("protection")
+    // So do LAN discovery and private subnets on the allowlist.
+    if (id === "lan-discovery" && vpn.saving("allowlist")) return true
+    var list = listOf(id)
+    if (list === "allowlist") return vpn.saving("allowlist") || vpn.saving("lan-discovery") || (id !== "allowlist-use" && !allowlistOn)
+    if (list === "dns") return vpn.saving("dns") || vpn.saving("protection")
     return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
       || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
       || (id === "ech" && vpn.vpnSettings.ech === null)
       || ((id === "killswitch" || id === "fwmark") && !vpn.vpnSettings.firewall)
       || (id === "autoconnect-place" && (!vpn.vpnSettings.autoConnect || vpn.saving("autoconnect")))
+  }
+
+  // The list of the user's own that this row changes, or "".
+  function listOf(id) {
+    var entry = Settings.entry(id)
+    if (entry) return entry.list === "dns" ? "dns" : "allowlist"
+    var page = Settings.pageOf(id)
+    return page === "dns" || page === "allowlist" ? page : ""
   }
 
   // A press on a protocol. The VPN that is up or paused takes a new one only
@@ -382,6 +401,7 @@ Panel {
       text: function() {
         return strings.t(!vpn.connected ? "defaults.confirmOff" : "defaults.confirm" + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
           + (vpn.vpnSettings.dns.length > 0 ? "\n\n" + strings.t("defaults.dns") : "")
+          + (vpn.vpnSettings.allowedPorts.length + vpn.vpnSettings.allowedSubnets.length > 0 ? "\n\n" + strings.t("defaults.allowlist") : "")
       },
       button: "defaults.restore",
       yes: function() { vpn.restoreDefaults() }
@@ -403,8 +423,8 @@ Panel {
       button: "setting.protection.confirmYes",
       stands: function() { return vpn.vpnSettings.dns.length > 0 },
       yes: function() {
-        dnsWanted = false
-        vpn.changeDns({ clear: true })
+        listWanted = false
+        vpn.changeList("dns", { clear: true })
       }
     })
   }
@@ -414,21 +434,75 @@ Panel {
       button: "setting.lan-discovery.confirmYes",
       stands: function() { return protection },
       yes: function() {
-        dnsWanted = true
+        listWanted = true
         vpn.setOption("protection", false)
       }
     })
   }
   function switchDns() {
     if (vpn.vpnSettings.dns.length > 0) askDnsOff()
-    else if (customDns) dnsWanted = false
+    else if (customDns) listWanted = false
     else if (protection) askDnsOn()
-    else dnsWanted = true
+    else listWanted = true
+  }
+  // The allowlist off deletes everything on it; NordVPN's app asks before.
+  function switchAllowlist() {
+    function filled() { return vpn.vpnSettings.allowedPorts.length + vpn.vpnSettings.allowedSubnets.length > 0 }
+    if (!filled()) {
+      listWanted = !listWanted
+      return
+    }
+    ask({
+      text: function() { return strings.t("setting.allowlist-use.confirmOff") },
+      button: "setting.protection.confirmYes",
+      stands: filled,
+      yes: function() {
+        listWanted = false
+        vpn.changeList("allowlist", { clear: true })
+      }
+    })
+  }
+  // One more subnet of the allowlist. NordVPN refuses a private one while LAN
+  // discovery is on, and its app then offers to turn that off and no more. A
+  // subnet deletes those inside it: the app asks before, and so does the panel. The keyboard goes back to the field with the text.
+  function addSubnet(value) {
+    if (vpn.vpnSettings.lanDiscovery && Cli.isPrivateSubnet(value)) {
+      ask({
+        text: function() { return strings.t("setting.allowlist-subnet.confirmPrivate") },
+        button: "setting.protection.confirmYes",
+        stands: function() { return vpn.vpnSettings.lanDiscovery },
+        yes: function() {
+          vpn.setOption("lan-discovery", false)
+          editSetting("allowlist-subnet")
+        }
+      })
+      return
+    }
+    function covered() { return Cli.coveredSubnets(value, vpn.vpnSettings.allowedSubnets) }
+    var told = covered()
+    if (told.length === 0) {
+      vpn.changeList("allowlist", { kind: "subnet", add: value })
+      return
+    }
+    ask({
+      // Many of them would leave no room for the buttons.
+      text: function() {
+        told = covered()
+        return strings.t("setting.allowlist-subnet.confirmOverlap") + "\n\n" + told.slice(0, 6).join(", ") + (told.length > 6 ? " … (" + told.length + ")" : "")
+      },
+      button: "setting.lan-discovery.confirmYes",
+      stands: function() { return covered().length > 0 },
+      yes: function() {
+        vpn.changeList("allowlist", { kind: "subnet", add: value, told: told })
+        editSetting("allowlist-subnet")
+      }
+    })
   }
   // Deletes an entry of a list. The row under it comes in its place, so the
   // cursor goes (fitSettings), and so does the second click of a double click.
   function removeEntry(entry) {
-    if (entry.list === "dns") vpn.changeDns({ remove: entry.value })
+    if (entry.list === "dns") vpn.changeList("dns", { remove: entry.value })
+    else vpn.changeList("allowlist", { kind: entry.list, remove: entry.value })
   }
 
   // A protocol with the VPN up or paused, or the one that is set already, when
@@ -461,6 +535,7 @@ Panel {
     if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
     else if (Settings.entry(id)) removeEntry(Settings.entry(id))
     else if (id === "dns-use") switchDns()
+    else if (id === "allowlist-use") switchAllowlist()
     else if (id === "account") askSignOut()
     else if (id === "plan") openPage(vpn.subscriptionsUrl)
     else if (id === "defaults") askDefaults()
@@ -520,7 +595,8 @@ Panel {
   // nothing on it. Back on the page before, the cursor is on the row it left by.
   // Settings.rows, not settingIds: that binding may not have caught up yet here.
   onSettingsPageChanged: {
-    if (settingsPage !== "dns") dnsWanted = false
+    listWanted = false
+    portProtocols = Cli.PORT_PROTOCOLS[0]
     var left = Settings.rows(settingsPage).indexOf(settingsPageBefore)
     settingsPageBefore = settingsPage
     keyMoved()
@@ -655,7 +731,18 @@ Panel {
     if (area === "content") scrollToCursor()
   }
 
-  function moveCursor(dx, dy) { applyCursor(Cursor.move(cursorState(), cursorPage(), dx, dy)) }
+  function moveCursor(dx, dy) {
+    // Left and right on the row of a port choose its protocols, as they do on
+    // the row of the VPN's protocol.
+    if (dx !== 0 && hot("content") && view === "settings" && !listView && settingIds[settingIndex] === "allowlist-port") {
+      if (settingOff("allowlist-port")) return
+      keyMoved()
+      var at = Cli.PORT_PROTOCOLS.indexOf(portProtocols) + dx
+      portProtocols = Cli.PORT_PROTOCOLS[Math.max(0, Math.min(at, Cli.PORT_PROTOCOLS.length - 1))]
+      return
+    }
+    applyCursor(Cursor.move(cursorState(), cursorPage(), dx, dy))
+  }
 
   function activateCursor() {
     var a = Cursor.activate(cursorState(), cursorPage())

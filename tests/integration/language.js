@@ -158,7 +158,7 @@ function settingsFitCase(language) {
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
       // As NordVPN has them at first, and with the other lines that a row can have.
-      ;[[], ["FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112"]].forEach(function(vars) {
+      ;[[], ["FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112", "PORTS=22 3000-3010/TCP", "SUBNETS=198.51.100.0/24"]].forEach(function(vars) {
       if (vars.length > 0) t.start("connected", { vars: vars })
       C.setView(t, "settings")
       ;[].concat.apply([], C.settingsPages().map(C.pageRows)).forEach(function(id) {
@@ -180,8 +180,11 @@ function settingsFitCase(language) {
       })
       // The lines of the rows whose field stands under them.
       ;[["fwmark", "setting.killswitch.needsFirewall"], ["fwmark", "setting.fwmark.invalid"],
-        ["dns-add", "setting.dns-add.help"], ["dns-add", "setting.dns-add.invalid"], ["dns-add", "setting.dns-add.duplicate"]].forEach(function(line) {
+        ["dns-add", "setting.dns-add.help"], ["dns-add", "setting.dns-add.invalid"], ["dns-add", "setting.dns-add.duplicate"],
+        ["allowlist-port", "setting.allowlist-port.invalid"], ["allowlist-port", "setting.allowlist-port.order"], ["allowlist-port", "setting.allowlist.duplicate"], ["allowlist-subnet", "setting.allowlist-subnet.invalid"]].forEach(function(line) {
         var row = t.panel.settingsFlick.rowAt(C.settingAt(t, line[0]))
+        var room = row.width - 2 * t.panel.metrics.listRowInset
+        if (row.controlItem.width > room) bad.push(line[0] + ": field " + row.controlItem.width + " of " + room)
         row.description = t.panel.strings.t(line[1]); t.wait(20)
         ;[row.title, row.description].forEach(function(value) {
           var label = C.textItem(t, value, row)
@@ -239,6 +242,12 @@ function messagesFitCase(language) {
       t.wait(50)
       var note = C.textItem(t, t.panel.strings.t("setting.reconnect"))
       t.check(note && !note.truncated, "the note to reconnect is cut or does not show")
+      t.vpn.reconnectNote = false
+      t.vpn.subnetNote = true
+      t.wait(50)
+      var large = C.textItem(t, t.panel.strings.t("setting.allowlist-subnet.large"))
+      t.check(large && !large.truncated, "the note about a large subnet is cut or does not show")
+      t.vpn.subnetNote = false
       ;[["protocol.reconnect", function() { t.panel.pickProtocol("openvpn_udp") }],
         ["setting.protection.confirmYes", function() { t.panel.askSwitch("protection") }],
         ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }]].forEach(function(question) {

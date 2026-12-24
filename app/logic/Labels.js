@@ -158,6 +158,7 @@ function heroLine(vpn, pendingTarget, tr) {
   if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
   if (vpn.reconnectNote && (vpn.connected || vpn.paused)) return { via: "", lead: "", text: tr.t("setting.reconnect") }
   if (vpn.restartNote) return { via: "", lead: "", text: tr.t("setting.fwmark.restart") }
+  if (vpn.subnetNote) return { via: "", lead: "", text: tr.t("setting.allowlist-subnet.large") }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var flag = c ? Catalog.flag(c.code) : ""
@@ -217,7 +218,7 @@ function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
   if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", targetLabel(resumeTarget, tr))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
   // The head says that Kill Switch is blocking the internet, unless it has an error or a note to show.
-  if (id === "blocked" && (vpn.lastError || vpn.restartNote)) return tr.t("state.blocked")
+  if (id === "blocked" && (vpn.lastError || vpn.restartNote || vpn.subnetNote)) return tr.t("state.blocked")
   return id === "disconnected" || id === "blocked" ? tr.t("quick.title") : ""
 }
 
@@ -262,6 +263,9 @@ function noAnswerHelp(vpn, tr) {
 function errorText(error, tr) {
   return /^(consent|signin|protocol|pause|firewall|routing)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
 }
+
+// "UDP|TCP", as NordVPN writes it, is "TCP+UDP" here.
+function portProtocols(value) { return value === "UDP|TCP" ? "TCP+UDP" : value }
 
 function keyHints(view, tr) {
   var text = tr.t("keys." + view)

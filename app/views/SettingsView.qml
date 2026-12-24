@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 import "../logic/Cli.js" as Cli
+import "../logic/Labels.js" as Labels
 import "../logic/Settings.js" as Settings
 
 // The Settings tab and its pages: the rows of the panel's settingIds, each with
@@ -34,6 +35,10 @@ ScrollBox {
     dns: "\u{F01D6}",
     "dns-use": "\u{F01D6}",
     "dns-add": "\u{F0419}",
+    allowlist: "\u{F05C7}",
+    "allowlist-use": "\u{F05C7}",
+    "allowlist-port": "\u{F0419}",
+    "allowlist-subnet": "\u{F0419}",
     security: "\u{F0483}",
     general: "\u{F062E}",
     protocol: "\u{F04E1}",
@@ -49,20 +54,31 @@ ScrollBox {
     plan: { text: panel.strings.t("plan.manage"), icon: "\u{F03CC}" }
   })
 
-  function glyphOf(id) { return Settings.entry(id) ? "\u{F048B}" : glyphs[id] }
+  readonly property var entryGlyphs: ({ dns: "\u{F048B}", port: "\u{F0200}", subnet: "\u{F0317}" })
+
+  function glyphOf(id) {
+    var entry = Settings.entry(id)
+    return entry ? entryGlyphs[entry.list] : glyphs[id]
+  }
   function titleOf(id) {
     var entry = Settings.entry(id)
-    if (entry) return entry.value
+    if (entry) return entry.list === "port" ? entry.value.split("/")[0] : entry.value
     return panel.strings.t(Settings.kind(id) === "button" ? id + ".title" : "setting." + id)
   }
   function descriptionOf(id) {
-    if (id === "protocol" || Settings.entry(id)) return ""
+    var entry = Settings.entry(id)
+    if (entry && entry.list === "port") return Labels.portProtocols(entry.value.split("/")[1])
+    if (id === "protocol" || entry) return ""
     if (id === "defaults") return panel.strings.t("defaults.help")
+    // The range and the kind need no word of any language.
+    if (id === "allowlist-port") return "1 - 65535"
+    if (id === "allowlist-subnet") return "IPv4"
     if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
     if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
     if (id === "autoconnect-place" && panel.autoConnectName !== "") return panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
     var set = panel.vpn.vpnSettings
     if (id === "dns") return set.dns.length > 0 ? Cli.distinct(set.dns).join(", ") : panel.strings.t("setting.dns-use.help")
+    if (id === "allowlist") return Settings.entries(id, set).slice(0, 10).map(titleOf).join(", ") || panel.strings.t("setting.allowlist-use.help")
     if (id === "killswitch" && !set.firewall) return panel.strings.t("setting.killswitch.turnOnFirewall")
     if (id === "fwmark" && !set.firewall) return panel.strings.t("setting.killswitch.needsFirewall")
     // What off means, also before it is off; NordVPN does not say it.
@@ -118,7 +134,7 @@ ScrollBox {
         required property string modelData
         readonly property int position: panel.settingIds.indexOf(modelData)
         readonly property string kind: Settings.kind(modelData)
-        readonly property bool checked: modelData === "dns-use" ? panel.customDns : Cli.optionOn(panel.vpn.vpnSettings, modelData)
+        readonly property bool checked: modelData === "dns-use" ? panel.customDns : modelData === "allowlist-use" ? panel.allowlistOn : Cli.optionOn(panel.vpn.vpnSettings, modelData)
         // The switches and the rows that open something are pressed whole.
         clickable: kind === "switch" || kind === "opens"
         off: kind === "opens" && panel.settingOff(modelData)
@@ -131,11 +147,11 @@ ScrollBox {
         glyph: settingsBox.glyphOf(modelData)
         title: settingsBox.titleOf(modelData)
         description: wrong ? panel.strings.t(controlItem.error) : settingsBox.descriptionOf(modelData)
-        note: modelData === "dns-add" ? panel.strings.t("setting.dns-add.note") : ""
+        note: modelData === "dns-add" || modelData === "allowlist-port" ? panel.strings.t("setting." + modelData + ".note") : ""
         hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === position
         onHovered: settingsBox.pointAt(modelData)
         onClicked: settingsBox.click(modelData)
-        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: modelData === "fwmark" ? mark : dnsServer, entry: bin, button: action })[kind]
+        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: { fwmark: mark, "dns-add": dnsServer, "allowlist-port": port, "allowlist-subnet": subnet }[modelData], entry: bin, button: action })[kind]
 
         Component {
           id: switches
@@ -165,6 +181,14 @@ ScrollBox {
         Component {
           id: dnsServer
           DnsField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+        }
+        Component {
+          id: port
+          PortField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+        }
+        Component {
+          id: subnet
+          SubnetField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
         }
         Component {
           id: bin
