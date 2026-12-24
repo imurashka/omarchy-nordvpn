@@ -40,6 +40,8 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | KEY-01 | the keyboard focus of the real layer-shell window; the sandbox swaps the shell's `KeyboardPanel` for a plain item |
 | KEY-147 | a click outside the panel is caught by the shell's real `KeyboardPanel` window |
 | SET-26 | auto-connect needs a reboot and the real daemon connecting at startup |
+| SET-120 | where the traffic goes with routing or the firewall off is decided by the real client's routes and rules |
+| SET-121 | how long the real daemon holds a change of a list behind a connect |
 | SIGN-12 | the real client's consent state needs its settings file removed as root |
 | SIGN-21 | the real browser, the desktop portal's `nordvpn://` handler and a real Nord Account |
 | SIGN-22 | the real firewall of Kill Switch and the real client's login call to Nord |

@@ -1195,6 +1195,12 @@ var cases = [
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "SET-120", p: 1, bar: "Connected, the firewall on. On Security and privacy turn Route traffic through the VPN off, ask a site for your address (`curl https://1.1.1.1/cdn-cgi/trace`), close the panel and look at the shield and its tooltip. Turn the firewall off and do the same. Pause, then resume. Turn both on again",
+    expected: "With the firewall on no site opens, and the line over the buttons and the tooltip say `Routing is off: no internet`. With it off sites see the real address, and both say `Routing is off: traffic goes past the VPN`. The shield is urgent both times, on every monitor, and not in the pause. With both on the traffic goes through the VPN again",
+    why: "where the traffic goes is decided by the real client's routes and firewall rules" },
+  { id: "SET-121", p: 2, bar: "The VPN off and NordVPN's servers out of reach (the `nft` lines of MON-15). Connect to the United Kingdom and, while it connects, add a port on the page of the allowlist or a server on the page of custom DNS. Then make the servers reachable again (`sudo nft delete table inet t`). Do it once more and press `Cancel` in the place of that",
+    expected: "The fields are dimmed until the connect ends. Then the entry is in the panel and in `nordvpn settings`, once, and the VPN is connected (after `Cancel` it is off)",
+    why: "how long the real daemon holds a change of a list behind a connect" },
   { id: "SET-26", p: 1, bar: "In Settings, Auto-connect on and Auto-connect to Poland; reboot",
     why: "it needs a reboot and the real client's daemon connecting at startup",
     expected: "The client connects to Poland at startup; the bar icon shows it" }
