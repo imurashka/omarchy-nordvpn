@@ -647,10 +647,11 @@ Panel {
 
   // Letters and digits are meant for a field, not for the panel: the cursor is
   // on the row of one (also of one that is off or being saved), one has a text
-  // that is not saved, or the switch of a list has just opened its field.
+  // that is not saved or has just lost the keyboard, or the switch of a list
+  // has just opened its field.
   function fieldKeys() {
     if (view !== "settings" || listView) return false
-    return (hot("content") && Settings.kind(settingIds[settingIndex]) === "field") || (listWanted && entryText === "") || settingsFlick.unsaved()
+    return (hot("content") && Settings.kind(settingIds[settingIndex]) === "field") || lostField !== "" || (listWanted && entryText === "") || settingsFlick.unsaved()
   }
 
   // The list on a page of Settings has changed under the cursor: it stays on
@@ -955,7 +956,7 @@ Panel {
   // the sign-in's paste field (Ctrl+V works at once), or the panel.
   // KeyboardPanel applies focusTarget only at the open.
   function enterScreen() {
-    if (screen !== "main" && settingsFlick && settingsFlick.typedIn() !== "") lostField = settingsFlick.typedIn()
+    if (screen !== "main" && settingsPage !== "" && settingsFlick && settingsFlick.typedIn() !== "") lostField = settingsFlick.typedIn()
     area = screen
     // The places for auto-connect and a page of Settings outlive a moment
     // without an answer. Enter is meant for them, not for the first button.

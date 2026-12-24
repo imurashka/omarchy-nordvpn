@@ -61,6 +61,11 @@ Row {
     input.forceActiveFocus()
     if (!unsaved) input.selectAll()
   }
+  // Selects the whole text, or nothing, with the caret at its end.
+  function select(all) {
+    if (all) input.selectAll()
+    else input.cursorPosition = input.text.length
+  }
   function leave() { panel.keyCatcher.forceActiveFocus() }
   function submit() {
     if (invalid || off || busy) return

@@ -75,6 +75,8 @@ This file is the one list. CI draws it as the features picture of the README and
 
 ## Meshnet and file sharing
 
+Left out of the work on Network and security (the maintainer, 2026-12-24). [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) has all of it, the on/off switch too.
+
 | Feature | Command | Status | Notes |
 |---|---|---|---|
 | Turn Meshnet on or off | `nordvpn set meshnet` | Not yet | [#59](https://github.com/imurashka/omarchy-nordvpn/issues/59) |

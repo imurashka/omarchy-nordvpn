@@ -16,6 +16,11 @@ ActionField {
 
   property string sent: ""
   onSubmitted: sent = text.trim()
+  // What is typed while the entry is being saved is the next one: it replaces
+  // the text, or 53 and then 80 would become the port 5380. A refused entry is
+  // not selected any more, so it can be corrected.
+  readonly property bool saving: panel.vpn.saving(panel.listOf(row))
+  onSavingChanged: if (sent !== "" && text.trim() === sent) select(saving)
   // `read` calls an entry of the list a double.
   onEntriesChanged: {
     if (sent === "" || !/\.duplicate$/.test(read(sent).error || "")) return
