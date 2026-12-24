@@ -1,23 +1,23 @@
 .pragma library
 .import "common.js" as C
 
-// The Settings tab: eight switches with the place of auto-connect under its
-// switch, the protocol, Restore defaults, the account and its plan, in that
-// order. A switch runs `nordvpn set <name> on|off` and shows what
+// The Settings tab and its pages, Security and privacy and General. A helper
+// that takes a row shows its page first. A switch runs `nordvpn set <name> on|off` and shows what
 // `nordvpn settings` reads back, not what was clicked.
 
 function open(t) { C.setView(t, "settings") }
-function toggle(t, label) { return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
+function toggle(t, label) { at(t, IDS[label]); return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
 function show(t, index) { t.panel.scrollSettingIntoView(index); t.wait(150) }
-function at(t, id) { return t.panel.settingIds.indexOf(id) }
-function click(t, label) { show(t, ROWS.indexOf(label)); t.click(toggle(t, label)) }
+function at(t, id) { return C.settingAt(t, id) }
+function click(t, label) { show(t, at(t, IDS[label])); t.click(toggle(t, label)) }
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
 function pick(t, protocol) { show(t, at(t, "protocol")); t.click(t.button(protocol)) }
-function selected(t) { return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }).value }
+function selected(t) { at(t, "protocol"); return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }).value }
 var dialog = C.dialog
 function dialogButton(t, label) { return t.find(function(i) { return i.modelData === label && i.destructive !== undefined && i.visible }) }
 var ran = C.changes
 function look(t, label) {
+  at(t, IDS[label])
   return t.findAll(function(i) { return i.trackHeight !== undefined && i.visible }).filter(function(i) { for (var p = i.parent; p; p = p.parent) if (p.title === label) return true; return false })[0].opacity
 }
 var PQ = "Post-quantum encryption"
@@ -30,15 +30,22 @@ var ASK_LAN = "Enabling LAN discovery will remove any private subnets from allow
 // A line of `nordvpn settings`, or the subnets on the allowlist.
 function setting(t, name) { return (new RegExp("^" + name + ": (.*)$", "m").exec(t.fake("settings")) || [])[1] }
 function subnets(t) { return (t.fake("settings").match(/^\t.+$/gm) || []).map(function(l) { return l.trim() }) }
-var LABELS = ["Kill Switch", "Auto-connect", "LAN discovery", "Real-time protection", "Post-quantum encryption", "Notifications", "Tray icon", "App performance data"]
-var ROWS = ["Kill Switch", "Auto-connect", "Auto-connect to"].concat(LABELS.slice(2))
+var IDS = { "Kill Switch": "killswitch", "Auto-connect": "autoconnect", "LAN discovery": "lan-discovery", "Real-time protection": "protection",
+  "Post-quantum encryption": "post-quantum", "Notifications": "notify", "Tray icon": "tray", "App performance data": "analytics" }
+var LABELS = Object.keys(IDS)
 var PLACE_ON = ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"]
 
 var cases = [
-  { id: "SET-01", state: "off", title: "The switches in order, Auto-connect to under Auto-connect, then Protocol, Default settings, Account and Plan, each as the client has it", run: function(t) {
+  { id: "SET-01", state: "off", title: "The rows of the tab and of its pages in order, the switches as the client has them", run: function(t) {
     open(t)
-    var order = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
-    t.eq(order, ROWS.concat(["Protocol", "Default settings", "Account", "Plan"]), "order")
+    var order = {}
+    C.settingsPages().forEach(function(page) {
+      t.panel.settingsPage = page; t.wait(50)
+      order[page] = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
+    })
+    t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan"],
+      security: ["Post-quantum encryption", "LAN discovery"],
+      general: ["Notifications", "Tray icon", "App performance data", "Default settings"] }, "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
@@ -194,6 +201,7 @@ var cases = [
     open(t)
     t.fake("set killswitch on"); t.fake("set notify on"); t.fake("set lan-discovery off"); t.fake("set protocol nordwhisper")
     t.check(t.until(function() { return toggle(t, "Kill Switch").checked && toggle(t, "Notifications").checked && !toggle(t, "LAN discovery").checked }, 3000), "switches")
+    open(t)
     t.check(t.until(function() { return t.find(function(i) { return i.options !== undefined && i.value === "nordwhisper" && i.visible }) }, 3000), "protocol")
     t.check(t.until(function() { return t.vpn.groups[0] === "Obfuscated" }, 3000), "groups " + t.vpn.groups)
     t.eq(C.hero(t), "Kill Switch is blocking the internet", "head")
@@ -261,6 +269,30 @@ var cases = [
     t.setVar("DNS=9.9.9.9"); t.wait(1500)
     t.clearCalls(); click(t, "Real-time protection")
     t.check(t.panel.confirming && ran(t).length === 0, "not asked: " + ran(t))
+  } },
+
+  { id: "SET-81", state: "off", title: "Security and privacy and General: a press on the row, its arrow included, opens the page with its title, the way back and its keys in the place of the tabs, at the same height; a press on its title goes back", run: function(t) {
+    open(t)
+    var height = t.panel.keyCatcher.implicitHeight
+    ;[["security", "Security and privacy", "LAN discovery"], ["general", "General", "Tray icon"]].forEach(function(page) {
+      ;["rowTitle", "settingControl"].forEach(function(part) {
+        show(t, at(t, page[0]))
+        var row = t.panel.settingsFlick.rowAt(at(t, page[0]))
+        t.click(t.find(function(i) {
+          if (i.objectName !== part || !i.visible) return false
+          for (var p = i.parent; p; p = p.parent) if (p === row) return true
+          return false
+        }))
+        t.wait(50)
+        t.eq([t.panel.settingsPage, C.pageHead(t).text, t.shows(page[2]), t.shows("Favorites"), t.shows("Auto-connect")], [page[0], page[1], true, false, false], page[1] + ", " + part)
+        t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068Esc back\u2069"), "hints")
+        t.eq(t.panel.keyCatcher.implicitHeight, height, "height")
+        t.until(function() { return !t.panel.listSwapped }, 1500)
+        t.click(C.pageHead(t)); t.wait(50)
+        t.eq([t.panel.settingsPage, t.shows("Favorites")], ["", true], "back")
+        t.until(function() { return !t.panel.listSwapped }, 1500)
+      })
+    })
   } },
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the
@@ -377,7 +409,7 @@ var cases = [
     t.eq([t.panel.query, t.panel.picking], ["", true], "after Esc: query, open")
     t.key(Qt.Key_Escape)
     t.eq([t.panel.picking, t.panel.view, t.panel.opened], [false, "settings", true], "after a second Esc: open, tab, panel")
-    ;[["the head", function() { t.click(t.find(function(i) { return i.objectName === "autoConnectTitle" })) }, "settings"],
+    ;[["the head", function() { t.click(t.find(function(i) { return i.objectName === "pageTitle" })) }, "settings"],
       ["another tab", function() { C.ipc(t, "openView").openView("locations") }, "locations"],
       ["the same tab", function() { C.ipc(t, "openView").openView("settings") }, "settings"]].forEach(function(way) {
       C.openPlaces(t); t.type("ger"); t.clearCalls()
@@ -580,16 +612,20 @@ var cases = [
     open(t)
     var list = t.panel.settingsFlick
     var metrics = t.panel.metrics
-    t.panel.settingIds.forEach(function(id, index) {
-      var row = list.rowAt(index)
-      t.check(row.glyph !== "" && row.glyph !== undefined, id + ": glyph")
-      t.eq(row.height, metrics.rowHeight, id + ": row height")
-      t.eq(row.y, index * (metrics.rowHeight + metrics.row), id + ": row position")
+    C.settingsPages().forEach(function(page) {
+      t.panel.settingsPage = page; t.wait(50)
+      t.panel.settingIds.forEach(function(id, index) {
+        var row = list.rowAt(index)
+        t.check(row.glyph !== "" && row.glyph !== undefined, id + ": glyph")
+        t.eq(row.height, metrics.rowHeight, id + ": row height")
+        t.eq(row.y, index * (metrics.rowHeight + metrics.row), id + ": row position")
+      })
     })
+    open(t)
     var firstTitle = t.find(function(i) { return i.objectName === "rowTitle" && i.text === "Kill Switch" && i.visible })
     t.eq(firstTitle.mapToItem(null, 0, 0).x, titleX, "title inset")
     show(t, t.panel.settingIds.length - 1)
-    for (var index = at(t, "protocol"); index <= at(t, "plan"); index++) {
+    for (var index = at(t, "general"); index <= at(t, "plan"); index++) {
       var row = list.rowAt(index)
       var y = row.mapToItem(list, 0, 0).y
       t.check(y >= -0.01 && y + row.height <= list.height + 0.01, row.title + " is cut")

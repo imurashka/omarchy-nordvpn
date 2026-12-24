@@ -3,9 +3,9 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 
-// Over the places for auto-connect, where the tabs are: what the list is for,
-// the way back to Settings, and the place that NordVPN has just saved
-// ("Auto-connect to … Poland").
+// Where the tabs are, over a page of Settings and over the places for
+// auto-connect: its title, the way back, and over the places the one that
+// NordVPN has just saved ("Auto-connect to … Poland").
 CursorSurface {
   id: head
   required property var panel
@@ -30,9 +30,9 @@ CursorSurface {
       pixelSize: Style.font.heading
     }
     Text {
-      objectName: "autoConnectTitle"
+      objectName: "pageTitle"
       textFormat: Text.PlainText
-      text: panel.strings.t("setting.autoconnect-place")
+      text: panel.strings.t("setting." + (panel.picking ? "autoconnect-place" : panel.settingsPage))
       color: panel.foreground
       font.family: panel.fontFamily
       font.pixelSize: Style.font.body
@@ -44,7 +44,7 @@ CursorSurface {
       Layout.leftMargin: panel.metrics.group
       textFormat: Text.PlainText
       horizontalAlignment: Text.AlignRight
-      text: panel.autoConnectName
+      text: panel.picking ? panel.autoConnectName : ""
       color: panel.accent
       font.family: panel.fontFamily
       font.pixelSize: Style.font.bodySmall
@@ -57,8 +57,11 @@ CursorSurface {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onEntered: panel.pointAt("back")
-    onClicked: {
-      panel.picking = false
+    // The page behind has a head of its own when it is a page too.
+    property bool secondClick: false
+    onPressed: secondClick = panel.secondClick()
+    onClicked: if (!secondClick) {
+      panel.goBack()
       panel.clickSwapped()
     }
   }
