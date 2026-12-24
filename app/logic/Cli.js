@@ -449,6 +449,15 @@ function allowlistArgs(settings, change) {
   return protocols.length > 1 ? head : head.concat("protocol", protocols[0])
 }
 
+// Is the entry of an { add } (dnsArgs, allowlistArgs) on the list "dns" or
+// "allowlist" already?
+function hasEntry(settings, list, change) {
+  if (list === "dns") return settings.dns.indexOf(change.add) !== -1
+  if (change.kind === "subnet") return settings.allowedSubnets.some(function(s) { return holds(subnetOf(s), subnetOf(change.add)) })
+  var ports = portsOf(change.add)
+  return !!ports && missingProtocols(ports, settings.allowedPorts).length === 0
+}
+
 function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }

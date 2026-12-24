@@ -228,7 +228,7 @@ function messagesFitCase(language) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
       t.vpn.setProtocol("openvpn_udp")
       C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
-      ;["pause.failed", "firewall.killSwitchOn", "routing.meshnetOn"].forEach(function(key) {
+      ;["pause.failed", "firewall.killSwitchOn", "routing.meshnetOn", "list.changed"].forEach(function(key) {
         t.vpn.lastError = key
         C.error(t, t.panel.strings.t(key))
       })
@@ -243,6 +243,11 @@ function messagesFitCase(language) {
       var note = C.textItem(t, t.panel.strings.t("setting.reconnect"))
       t.check(note && !note.truncated, "the note to reconnect is cut or does not show")
       t.vpn.reconnectNote = false
+      t.vpn.routingNote = true
+      t.wait(50)
+      var again = C.textItem(t, t.panel.strings.t("setting.routing.reconnect"))
+      t.check(again && !again.truncated, "the note after routing on is cut or does not show")
+      t.vpn.routingNote = false
       t.vpn.subnetNote = true
       t.wait(50)
       var large = C.textItem(t, t.panel.strings.t("setting.allowlist-subnet.large"))
@@ -250,7 +255,8 @@ function messagesFitCase(language) {
       t.vpn.subnetNote = false
       ;[["protocol.reconnect", function() { t.panel.pickProtocol("openvpn_udp") }],
         ["setting.protection.confirmYes", function() { t.panel.askSwitch("protection") }],
-        ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }]].forEach(function(question) {
+        ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }],
+        ["setting.allowlist-subnet.confirmYes", function() { t.vpn.vpnSettings = Object.assign({}, t.vpn.vpnSettings, { allowedSubnets: ["192.0.2.0/26"], lanDiscovery: false }); t.panel.addSubnet("192.0.2.0/24") }]].forEach(function(question) {
         question[1]()
         t.wait(50)
         ;[t.panel.strings.t("main.cancel"), t.panel.strings.t(question[0])].forEach(function(text, index) {

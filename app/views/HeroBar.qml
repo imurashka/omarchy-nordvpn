@@ -108,14 +108,14 @@ RowLayout {
       Text {
         id: statusText
         // An error and a note are read whole; a place stays on one line.
-        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote || panel.vpn.restartNote || panel.vpn.subnetNote
+        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote || panel.vpn.routingNote || panel.vpn.restartNote || panel.vpn.subnetNote
         Layout.fillWidth: true
         textFormat: Text.PlainText
         // Set, so a right-to-left language mirrors it to the right; unset, it
         // follows the text, and a Latin name like "Warsaw" stays on the left.
         horizontalAlignment: Text.AlignLeft
         text: panel.heroLine.text
-        color: panel.heroError ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
+        color: panel.heroError || panel.heroLine.urgent === true ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
         // NordVPN's reasons take three lines, or up to five beside the Update button.

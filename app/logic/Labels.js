@@ -148,7 +148,7 @@ function placeName(vpn, tr) {
 
 // The line under "NordVPN": the last action's error, or that a new setting
 // needs a reconnect or a restart of NordVPN's service, or a small flag (`lead`) and where you are, or the
-// state. Double VPN's server is "United
+// state. `urgent` is a warning of NordVPN's. Double VPN's server is "United
 // Kingdom - Netherlands #10" and the status names the exit; the lead shows
 // both flags then.
 function heroLine(vpn, pendingTarget, tr) {
@@ -157,8 +157,9 @@ function heroLine(vpn, pendingTarget, tr) {
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
   if (vpn.reconnectNote && (vpn.connected || vpn.paused)) return { via: "", lead: "", text: tr.t("setting.reconnect") }
+  if (vpn.routingNote && vpn.connected) return { via: "", lead: "", text: tr.t("setting.routing.reconnect") }
   if (vpn.restartNote) return { via: "", lead: "", text: tr.t("setting.fwmark.restart") }
-  if (vpn.subnetNote) return { via: "", lead: "", text: tr.t("setting.allowlist-subnet.large") }
+  if (vpn.subnetNote) return { via: "", lead: "", text: tr.t("setting.allowlist-subnet.large"), urgent: true }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var flag = c ? Catalog.flag(c.code) : ""
@@ -261,7 +262,7 @@ function noAnswerHelp(vpn, tr) {
 // ("signin.timeout") in the user's language, else the client's own words as
 // they are.
 function errorText(error, tr) {
-  return /^(consent|signin|protocol|pause|firewall|routing)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
+  return /^(consent|signin|protocol|pause|firewall|routing|list)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
 }
 
 // "UDP|TCP", as NordVPN writes it, is "TCP+UDP" here.

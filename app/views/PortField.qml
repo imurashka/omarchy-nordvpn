@@ -8,11 +8,11 @@ import "../logic/Labels.js" as Labels
 ListField {
   id: port
   name: "port"
+  row: "allowlist-port"
   longest: "65535-65535"
   placeholder: "3000-3010"
-  busy: panel.vpn.saving("allowlist")
-  off: !busy && panel.settingOff("allowlist-port")
-  on: panel.allowlistOn
+  busy: panel.vpn.saving("allowlist") || panel.vpn.saving("lan-discovery")
+  off: !busy && panel.settingOff(row)
   entries: panel.vpn.vpnSettings.allowedPorts.map(Cli.portsValue).join(" ")
   read: function(text) { return Cli.newPorts(text, panel.portProtocols, panel.vpn.vpnSettings.allowedPorts) }
   onSubmitted: function(value) { panel.vpn.changeList("allowlist", { kind: "port", add: value }) }
@@ -20,18 +20,27 @@ ListField {
   onAdded: panel.portProtocols = Cli.PORT_PROTOCOLS[0]
 
   middle: Component {
-    ButtonGroup {
+    // Not the kit's ButtonGroup: its buttons are lower than the field.
+    Row {
+      id: protocols
       objectName: "portProtocols"
-      options: Cli.PORT_PROTOCOLS.map(function(p) { return { value: p, label: Labels.portProtocols(p) } })
       enabled: !port.off && !port.busy
-      value: port.panel.portProtocols
-      focusable: false
-      foreground: port.panel.foreground
-      fontFamily: port.panel.fontFamily
-      fontSize: Style.font.bodySmall
       spacing: Style.space(2)
-      onHovered: function(index, on) { if (on) port.pointed() }
-      onChanged: function(value) { port.panel.portProtocols = value }
+      Repeater {
+        model: Cli.PORT_PROTOCOLS
+        Button {
+          required property string modelData
+          height: protocols.height
+          text: Labels.portProtocols(modelData)
+          selected: modelData === port.panel.portProtocols
+          bordered: true
+          foreground: port.panel.foreground
+          fontFamily: port.panel.fontFamily
+          fontSize: Style.font.bodySmall
+          onHovered: function(on) { if (on) port.pointed() }
+          onClicked: port.panel.portProtocols = modelData
+        }
+      }
     }
   }
 }

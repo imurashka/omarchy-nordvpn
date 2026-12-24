@@ -62,6 +62,7 @@ function hasDns(t, want) {
 // The page of the allowlist: a control by its name, the line of a row, and the
 // entries that NordVPN has and the panel shows.
 var BAD_PORT = "Invalid format. Example: 3000-3010"
+var LARGE = "Adding this subnet range may be unsafe. The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device"
 var DOUBLE = "This is already on the list"
 function item(t, name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
 function line(t, id) { return t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf(id)).description }
@@ -344,7 +345,7 @@ var cases = [
       t.check(t.until(function() { return !toggle(t, s[0]).checked }, 3000), s[0] + ": off did not follow")
       t.eq([ran(t), t.vpn.lastError], [["nordvpn set " + s[1] + " off"], ""], s[0] + ": off")
       if (s[1] === "arp-ignore") t.eq(toggle(t, s[0]).description, "Keep it on unless your network needs ARP", "line")
-      if (s[1] === "firewall") t.eq(toggle(t, "Route traffic through the VPN").description, "When off: traffic goes past the VPN", "the line of routing")
+      if (s[1] === "firewall") t.eq(toggle(t, "Route traffic through the VPN").description, "When off: traffic is not in the VPN", "the line of routing")
       t.until(function() { return !t.vpn.busy }, 1000)
       t.clearCalls(); t.panel.pointAt("content", { settingIndex: at(t, s[1]) }); t.key(Qt.Key_Return)
       t.check(t.until(function() { return toggle(t, s[0]).checked }, 3000), s[0] + ": on did not follow")
@@ -430,11 +431,12 @@ var cases = [
     C.error(t, "ECH is currently unavailable for all connections.")
   } },
   { id: "SET-89", state: "connected", title: "Routing off while connected, from a terminal: the shield, the map, the tooltip and the line over the buttons warn, by the firewall; not in a pause, nor off, nor with routing on again; the closed panel's icon too", run: function(t) {
-    var none = "Routing is off: no internet", past = "Routing is off: traffic goes past the VPN"
+    var none = "Routing is off: no internet", past = "Routing is off: traffic is not in the VPN"
     function icon() { return t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }) }
     function warns(text, what) {
       t.check(t.until(function() { return icon().active === (text !== "") && (text === "" || t.panel.mainCaption === text) }, 3000), what + ": icon " + icon().active + ", " + t.panel.mainCaption)
       var map = t.find(function(i) { return i.serverPoint !== undefined })
+      t.eq(C.sameColor(item(t, "mainCaption").color, t.panel.urgent), text !== "", what + ": the line over the buttons is urgent")
       t.eq([icon().tooltipText.split("\n")[1] || "", C.sameColor(map.accent, text ? t.panel.urgent : t.panel.accent), t.panel.mainCaption.indexOf("Routing") === 0], [text, true, text !== ""], what + ": tooltip, map, caption")
     }
     warns("", "at first")
@@ -595,7 +597,7 @@ var cases = [
     t.panel.pointAt("content", { settingIndex: 3 }); t.key(Qt.Key_Delete); onList(t, [])
     t.eq([toggle(t, "Use allowlist").checked, item(t, "portField").enabled, t.vpn.lastError], [false, false, ""], "the last one: switch, field, error")
   } },
-  { id: "SET-99", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 192.0.2.64/26"], title: "A subnet that covers others asks and names them: Cancel changes nothing, Continue replaces them; one that came from a terminal since the last read is never deleted unasked", run: function(t) {
+  { id: "SET-99", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 192.0.2.64/26"], title: "A subnet that covers others asks and names them: Cancel changes nothing, Remove replaces them; one that came from a terminal since the last read is never deleted unasked", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.clearCalls()
     var add = function(value) { show(t, 2); t.click(item(t, "subnetField")); item(t, "subnetField").text = value; t.click(item(t, "subnetButton")) }
     add("192.0.2.0/24")
@@ -603,9 +605,9 @@ var cases = [
     t.eq(dialog(t).selectedIndex, 0, "Cancel is not first")
     t.key(Qt.Key_Return); t.wait(300)
     t.eq([ran(t), subnets(t).length, item(t, "subnetField").text], [[], 3, "192.0.2.0/24"], "Cancel: commands, subnets, text")
-    t.click(item(t, "subnetButton")); t.click(dialogButton(t, "Continue"))
+    t.click(item(t, "subnetButton")); t.click(dialogButton(t, "Remove"))
     onList(t, ["subnet:198.51.100.0/24", "subnet:192.0.2.0/24"])
-    t.eq([ran(t), item(t, "subnetField").text, item(t, "subnetField").activeFocus], [["nordvpn allowlist add subnet 192.0.2.0/24"], "", true], "Continue: commands, text, keyboard")
+    t.eq([ran(t), item(t, "subnetField").text, item(t, "subnetField").activeFocus], [["nordvpn allowlist add subnet 192.0.2.0/24"], "", true], "Remove: commands, text, keyboard")
     C.pollSlowly(t); t.wait(1200); t.fake("allowlist add subnet 203.0.113.0/26"); t.clearCalls()
     add("203.0.113.0/24"); t.wait(700)
     t.eq([ran(t), subnets(t).indexOf("203.0.113.0/26") !== -1, t.panel.confirming], [[], true, false], "one from a terminal: commands, still there, question")
@@ -623,7 +625,7 @@ var cases = [
     t.panel.settingsPage = "security"; t.wait(100); click(t, "LAN discovery"); t.check(t.panel.confirming && t.shows(ASK_LAN), "LAN discovery on asks nothing")
   } },
   { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet is added and the head warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
-    var large = "The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device"
+    var large = LARGE
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("11.0.0.0/8"); t.key(Qt.Key_Return)
     onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8"]); t.check(t.shows(large), "no warning")
     t.type("203.0.113.0/24"); t.key(Qt.Key_Return); onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8", "subnet:203.0.113.0/24"]); t.check(!t.shows(large), "the warning stays")
@@ -655,6 +657,125 @@ var cases = [
     t.check(t.until(function() { return t.panel.settingIds.length === 303 }, 6000), "not read")
     t.check(Date.now() - before < 5000, "slow: " + (Date.now() - before) + " ms")
     show(t, 302); t.eq(t.panel.settingsFlick.rowAt(302).title, "900", "the last one")
+  } },
+
+  // What the reviews of #256 found: keys meant for a field, lists after a
+  // failed read, and what the head says of a change.
+  { id: "SET-104", state: "connected", title: "Letters and digits on the row of the firewall mark, or while a mark is not saved, are no shortcuts; the field gets the keyboard back after NordVPN did not answer and after the firewall was off for a moment", run: function(t) {
+    function typed(what) {
+      t.type("0xd1c2/f"); t.wait(300)
+      t.eq([ran(t), t.panel.view, t.panel.settingsPage], [[], "settings", "security"], what + ": commands, tab, page")
+    }
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.clearCalls()
+    typed("with no Enter first")
+    t.key(Qt.Key_Return); t.type("0xd"); C.silentOnce(t); t.clearCalls()
+    t.eq([field(t).text, field(t).activeFocus, cursorId(t)], ["0xd", true, "fwmark"], "after no answer: text, keyboard, cursor")
+    t.panel.keyCatcher.forceActiveFocus(); t.panel.cursorActive = false; typed("with a text that is not saved")
+    t.key(Qt.Key_Escape); t.panel.settingsPage = "security"; t.wait(100)
+    t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return); t.type("0xd")
+    t.fake("set firewall off"); t.clearCalls()
+    t.check(t.until(function() { return !field(t).enabled }, 3000), "still on"); t.wait(100); typed("with the firewall off")
+    t.fake("set firewall on"); t.clearCalls()
+    t.check(t.until(function() { return field(t).activeFocus }, 3000), "the keyboard is not back")
+    t.type("1"); t.eq(field(t).text, "0xd1", "text")
+    t.key(Qt.Key_Escape)
+    t.fake("set firewall off"); t.until(function() { return !field(t).enabled }, 3000); t.fake("set firewall on"); t.until(function() { return field(t).enabled }, 3000); t.wait(100)
+    t.check(!field(t).activeFocus, "a field that the user has left takes the keyboard")
+    t.key(Qt.Key_Down); t.clearCalls(); t.type("d")
+    t.check(C.called(t, "nordvpn disconnect"), "d on another row is no shortcut any more")
+  } },
+  { id: "SET-105", state: "off", vars: ["SUBNETS=198.51.100.0/24"], title: "While an entry is being saved the next one can be typed: Enter on the row of a field gives it the keyboard, and no digit leaves the page", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.setVar("SET_SECONDS=1.5"); t.clearCalls()
+    t.panel.editSetting("allowlist-port"); t.type("53"); t.key(Qt.Key_Return); t.key(Qt.Key_Down); t.key(Qt.Key_Return)
+    t.eq([cursorId(t), t.vpn.saving("allowlist"), item(t, "subnetField").activeFocus], ["allowlist-subnet", true, true], "cursor, saving, keyboard")
+    t.type("192.0.2.0/24"); t.wait(100)
+    t.eq([item(t, "subnetField").text, t.panel.view, t.panel.query], ["192.0.2.0/24", "settings", ""], "text, tab, search")
+    t.until(function() { return !t.vpn.saving("allowlist") }, 5000); t.setVar("SET_SECONDS="); t.key(Qt.Key_Return)
+    onList(t, ["port:53/UDP|TCP", "subnet:198.51.100.0/24", "subnet:192.0.2.0/24"])
+  } },
+  { id: "SET-106", state: "off", title: "The settings cannot be read after a server or a subnet was added: Real-time protection, LAN discovery and Restore take no press until they can, and then ask", run: function(t) {
+    ;[["dns", "dns-add", "dns", "9.9.9.9", "protection", "nordvpn set dns 9.9.9.9", ASK_DNS], ["allowlist", "allowlist-subnet", "subnet", "192.168.1.0/24", "lan-discovery", "nordvpn allowlist add subnet 192.168.1.0/24", ASK_LAN]].forEach(function(one) {
+      t.start("off", { vars: ["LAN=disabled"] })
+      open(t); t.panel.settingsPage = one[0]; t.wait(100); t.key(Qt.Key_Down); t.key(Qt.Key_Return); t.wait(100)
+      t.panel.editSetting(one[1]); t.type(one[3]); t.setVar("SET_SECONDS=0.6"); t.clearCalls(); t.key(Qt.Key_Return)
+      t.check(C.called(t, one[5]), one[0] + ": not sent " + t.calls()); t.setVar("SETTINGS_FAIL=1"); t.wait(1500)
+      at(t, one[4]); t.panel.activateSetting(one[4]); t.panel.activateSetting("defaults"); t.wait(300)
+      t.eq([ran(t), t.panel.settingOff(one[4]), t.panel.settingOff("defaults"), t.panel.confirming], [[one[5]], true, true, false], one[0] + " not read: commands, switch off, Restore off, question")
+      t.setVar("SETTINGS_FAIL=")
+      t.check(t.until(function() { return !t.panel.settingOff(one[4]) }, 3000), one[0] + ": still off")
+      t.panel.activateSetting(one[4]); t.check(t.panel.confirming && t.shows(one[6]), one[0] + ": asks nothing")
+      t.key(Qt.Key_Escape)
+    })
+  } },
+  { id: "SET-107", state: "connected", vars: ["ROUTING=disabled"], title: "Routing on while connected: the head says to reconnect if the internet does not come back, until the reconnect; with no VPN it says nothing", run: function(t) {
+    var again = "If the internet does not come back, reconnect"
+    open(t); click(t, "Route traffic through the VPN")
+    t.check(t.until(function() { return C.hero(t) === again }, 3000), "head " + C.hero(t))
+    t.wait(1300); t.eq(C.hero(t), again, "after a poll")
+    t.fake("connect de"); t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 }, 3000), "after a reconnect: " + C.hero(t))
+    t.start("off", { vars: ["ROUTING=disabled"] }); open(t); click(t, "Route traffic through the VPN")
+    t.check(t.until(function() { return t.vpn.vpnSettings.routing }, 3000), "not on"); t.wait(200); t.check(!t.shows(again), "said with no VPN")
+  } },
+  { id: "SET-108", state: "off", vars: ["LAN=enabled"], title: "After Turn off LAN discovery the field keeps the keyboard while the command runs, and digits typed then change nothing else", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.click(toggle(t, "Use allowlist")); t.wait(100); t.setVar("SET_SECONDS=1"); t.clearCalls()
+    t.panel.editSetting("allowlist-subnet"); t.type("192.168.1.0/2"); t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
+    t.eq([t.panel.confirming, item(t, "subnetField").activeFocus], [false, true], "question, keyboard")
+    t.type("4"); t.wait(100)
+    t.eq([t.panel.view, item(t, "subnetField").text], ["settings", "192.168.1.0/24"], "tab, text")
+    t.until(function() { return !t.vpn.saving("lan-discovery") && !t.vpn.vpnSettings.lanDiscovery }, 4000); t.key(Qt.Key_Return)
+    onList(t, ["subnet:192.168.1.0/24"])
+  } },
+  { id: "SET-109", state: "off", vars: ["SUBNETS=192.0.2.0/26"], title: "The question about covered subnets has Remove; its Cancel and Esc give the keyboard back to the field with the text, not selected", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.panel.editSetting("allowlist-subnet"); t.type("192.0.2.0/2"); t.type("4"); t.clearCalls()
+    ;[Qt.Key_Return, Qt.Key_Escape].forEach(function(key) {
+      t.key(Qt.Key_Return); t.check(t.panel.confirming && dialogButton(t, "Remove"), "no question with Remove")
+      t.key(key); t.wait(50)
+      t.eq([item(t, "subnetField").activeFocus, item(t, "subnetField").text, item(t, "subnetField").selectedText, ran(t)], [true, "192.0.2.0/24", "", []], "keyboard, text, selected, commands")
+    })
+  } },
+  { id: "SET-110", state: "off", vars: ["DNS=1.1.1.1", "PORTS=22"], title: "Deleting the only entry keeps a half-typed one: the field is off with its text, and the switch opens it again", run: function(t) {
+    ;[["dns", "dns-add", "dnsField", "9.9.9", "dns:1.1.1.1", "Use custom DNS"], ["allowlist", "allowlist-port", "portField", "300", "port:22/UDP|TCP", "Use allowlist"]].forEach(function(one) {
+      open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[3])
+      t.until(function() { return !t.panel.listSwapped }, 1500); show(t, t.panel.settingIds.indexOf(one[4]))
+      t.click(t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf(one[4])).controlItem)
+      t.check(t.until(function() { return t.panel.entryIds.length === 0 && !item(t, one[2]).enabled }, 3000), one[0] + ": not deleted")
+      t.eq(item(t, one[2]).text, one[3], one[0] + ": text")
+      t.until(function() { return !t.panel.listSwapped }, 1500); show(t, 0); t.click(toggle(t, one[5])); t.wait(150); t.type("1")
+      t.eq([item(t, one[2]).activeFocus, item(t, one[2]).text], [true, one[3] + "1"], one[0] + ": on again, keyboard, text")
+    })
+  } },
+  { id: "SET-111", state: "off", vars: ["PORTS=22", "SET_SECONDS=0.7"], title: "A very large subnet or a new firewall mark saved after the panel closed: the next opening says it, in the color of a warning for the subnet, and the one after it does not", run: function(t) {
+    ;[["allowlist", "allowlist-subnet", "11.0.0.0/8", LARGE], ["security", "fwmark", "0x77", RESTART]].forEach(function(one) {
+      open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[2]); t.clearCalls(); t.key(Qt.Key_Return)
+      t.check(t.until(function() { return ran(t).length > 0 }, 2000), "not sent"); t.panel.close(); t.wait(1500); t.panel.open(); t.wait(200)
+      var text = C.textItem(t, one[3])
+      t.check(text !== null, one[1] + ": head " + C.hero(t))
+      if (text) t.eq(C.sameColor(text.color, t.panel.urgent), one[1] === "allowlist-subnet", one[1] + ": urgent")
+      t.panel.close(); t.wait(100); t.panel.open(); t.wait(150); t.check(C.hero(t) !== one[3], one[1] + ": the note stays for ever")
+    })
+  } },
+  { id: "SET-112", state: "off", vars: ["FWMARK=0x77"], title: "Restore puts back another firewall mark: the head asks for the restart; with NordVPN's own mark it does not", run: function(t) {
+    open(t); t.panel.askDefaults(); t.click(dialogButton(t, "Restore"))
+    t.check(t.until(function() { return C.hero(t) === RESTART }, 3000), "head " + C.hero(t))
+    t.clearCalls(); t.panel.askDefaults(); t.click(dialogButton(t, "Restore")); t.check(C.called(t, "nordvpn set defaults"), "not run")
+    t.wait(1200); t.check(C.hero(t) !== RESTART, "asks for a restart with the same mark")
+  } },
+  { id: "SET-113", state: "off", title: "An entry that is not added, since the list or Real-time protection was changed in a terminal a moment ago: the head says so and the text stays; one that is there already needs no word", run: function(t) {
+    var not = "Not added: NordVPN's settings have just been changed elsewhere. Check them and try again"
+    ;[["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set protection on", not], ["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set dns 1.1.1.1 8.8.8.8 8.8.4.4", not],
+      ["allowlist", "allowlist-subnet", "192.0.2.0/24", "subnetField", ["PORTS=22"], "allowlist add subnet 192.0.2.0/26", not], ["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set dns 1.1.1.1 9.9.9.9", ""]].forEach(function(one) {
+      t.start("off", { vars: one[4] }); open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[2])
+      C.pollSlowly(t); t.wait(1200); t.fake(one[5]); t.clearCalls(); t.key(Qt.Key_Return); t.wait(700)
+      t.eq([ran(t), t.vpn.lastError === "" ? "" : C.hero(t), item(t, one[3]).text], [[], one[6], one[6] === "" ? "" : one[2]], one[5] + ": commands, head, text")
+    })
+  } },
+  { id: "SET-114", state: "off", vars: ["PORTS=22"], title: "The allowlist names the arrows that choose the protocols, and Delete on an entry; the protocol buttons are as high as the field and Add", run: function(t) {
+    function hint() { return item(t, "keyHints").text.replace(/[\u2068\u2069]/g, "") }
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100)
+    t.eq(hint(), "↑↓ move · Enter toggle · ←→ protocol · Esc back", "at first")
+    t.panel.pointAt("content", { settingIndex: 3 }); t.eq(hint(), "↑↓ move · Enter toggle · Delete remove · Esc back", "on an entry")
+    var high = item(t, "portField").height
+    t.eq(["TCP+UDP", "TCP", "UDP"].map(function(p) { return t.button(p).height }).concat(item(t, "portButton").height), [high, high, high, high], "heights")
   } },
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the

@@ -196,7 +196,7 @@ function nextSignal(c) {
   return again < limit + GRACE_MS ? { at: again, signal: INT } : { at: limit + GRACE_MS, signal: TERM }
 }
 
-// A process ended: { name, key } and what Cli.actionResult says of it, or
+// A process ended: { name, key, args } and what Cli.actionResult says of it, or
 // null for an id that is not in the queue. What the user took back is no
 // error. A command stopped at its limit says that NordVPN did not answer;
 // the daemon may still carry it out, so the settings are read again as after
@@ -209,6 +209,7 @@ function finish(q, event) {
   var done = Cli.actionResult(c.args, event.code, event.out, event.err)
   done.name = c.name
   done.key = c.key
+  done.args = c.args
   if (c.canceled) done.error = ""
   else if (c.timedOut && (c.name === "connect" ? !done.landed : event.code !== 0)) done.error = "signin.timeout"
   if (done.error !== "") q.commands = q.commands.filter(function(o) { return o.after !== c.id })

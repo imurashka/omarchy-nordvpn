@@ -261,6 +261,8 @@ printsLine(nordvpn("set tray maybe"), said("The command you entered is not valid
 
 for (const [name, field] of Object.entries(Cli.OPTIONS)) {
   if (name === "autoconnect") continue
+  // `settings` prints it with NordWhisper only, which post-quantum refuses.
+  if (name === "ech") for (const args of ["set post-quantum off", "set protocol nordwhisper"]) nordvpn(args)
   for (const on of [true, false]) {
     nordvpn(Cli.optionArgs(name, on))
     reads(`\`${name}\` after a \`set\``, readSettings()[field], on)

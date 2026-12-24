@@ -51,6 +51,9 @@ Item {
   readonly property string problem: answer.problem
   readonly property var status: answer.status
   property var vpnSettings: Cli.parseSettings("")
+  // The last read of them failed, or none has ended yet: what a switch would
+  // delete now is not known.
+  property bool settingsOld: true
   // true, false, or null until `nordvpn account` has said it once. A read that
   // fails changes nothing.
   property var loggedIn: null
@@ -93,13 +96,27 @@ Item {
   // A changed setting waits for a reconnect: the head says so until the next
   // press, another tunnel or none, or until the panel that shows it closes.
   property bool reconnectNote: false
+  // Routing has gone on under a VPN that is up. When NordVPN's service started
+  // with routing off, nothing gets out before a reconnect, and NordVPN does not
+  // say so (docs/nordvpn-cli.md, "set routing"). Said as long as reconnectNote.
+  property bool routingNote: false
   // NordVPN has saved a firewall mark that its service uses only after a
   // restart: the head says so until the next press, a restart that is seen, or
-  // until no panel is open. NordVPN never says which mark is in use.
+  // until the panel that shows it closes. NordVPN never says which mark is in use.
   property bool restartNote: false
+  // The mark before Restore, which can put back another one, until the settings
+  // after it are read.
+  property string _markBefore: ""
+  property bool _restored: false
   // NordVPN has added a subnet that it calls too large: the head says so until
-  // the next press, or until no panel is open.
+  // the next press, or until the panel that shows it closes.
   property bool subnetNote: false
+  function _clearNotes() {
+    reconnectNote = false
+    routingNote = false
+    restartNote = false
+    subnetNote = false
+  }
 
   // The place the panel has just given auto-connect, as a target's key, or ""
   // (Panel.autoConnectName names it). NordVPN's command never says which place
@@ -123,9 +140,11 @@ Item {
   property bool _wasOpen: false
   onLastErrorChanged: _headRead = false
   onReconnectNoteChanged: _headRead = false
+  onRoutingNoteChanged: _headRead = false
   function followHead() {
     if (_headRead && Answer.changed(_headStatus, status)) {
       reconnectNote = false
+      routingNote = false
       if (!_wasOpen) lastError = ""
     }
     // With one more read to follow, this one began before the command ended.
@@ -241,9 +260,7 @@ Item {
     var accepted = _step({ press: args, key: key || "", then: then, input: input || "", connecting: connectionState === "connecting", limit: commandLimitMs })
     if (accepted) {
       lastError = ""
-      reconnectNote = false
-      restartNote = false
-      subnetNote = false
+      _clearNotes()
       if (args[1] === "autoconnect" || args[1] === "defaults") autoConnectPlace = ""
     }
     return accepted
@@ -313,9 +330,7 @@ Item {
   // `nordvpn disconnect`, which waits for its end.
   function cancel() {
     lastError = ""
-    reconnectNote = false
-    restartNote = false
-    subnetNote = false
+    _clearNotes()
     _step({ cancel: true, limit: commandLimitMs })
   }
 
@@ -352,14 +367,16 @@ Item {
       lastError = "signin.timeout"
       return
     }
+    var sent = false
     // Real-time protection went on elsewhere: a server would turn it off, and
     // the user was not asked.
-    if (list === "dns" && change.add && vpnSettings.protection) return
-    if (list === "dns") _press(Cli.dnsArgs(vpnSettings.dns, change))
+    if (list === "dns") sent = !(change.add && vpnSettings.protection) && _press(Cli.dnsArgs(vpnSettings.dns, change))
     // NordVPN asks before a subnet deletes others. The user has said yes in
     // the panel; without that it is a no, so one that has come to the list
     // since the read stays.
-    else _press(Cli.allowlistArgs(vpnSettings, change), "", undefined, change.kind === "subnet" && change.add ? ((change.told || []).length > 0 ? "y\n" : "n\n") : "")
+    else sent = _press(Cli.allowlistArgs(vpnSettings, change), "", undefined, change.kind === "subnet" && change.add ? ((change.told || []).length > 0 ? "y\n" : "n\n") : "")
+    // An entry that is there already, or gone, is what the user wanted.
+    if (!sent && change.add && !Cli.hasEntry(vpnSettings, list, change)) lastError = "list.changed"
   }
 
   // Turns auto-connect on, or gives it another place: NordVPN saves the place
@@ -403,7 +420,9 @@ Item {
 
   // Every setting back to NordVPN's own; the client drops the VPN. Kill
   // Switch, the sign-in and the analytics consent stay (docs/nordvpn-cli.md).
-  function restoreDefaults() { _press(["set", "defaults"]) }
+  function restoreDefaults() {
+    if (_press(["set", "defaults"])) _markBefore = vpnSettings.firewallMark
+  }
 
   // Sign in in the browser: `nordvpn login` prints a page and exits; the
   // page opens, the panel closes, since it would cover the page and take its
@@ -511,8 +530,10 @@ Item {
     // The command says it of a VPN that is up, NordVPN's app of a paused one
     // too. Not when the reconnect is on its way.
     if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
-    if (done.needsRestart && panelOpen) restartNote = true
-    if (done.largeSubnet && panelOpen) subnetNote = true
+    if (done.name === "routing" && done.changed && connected && done.args[2] === "on" && !Queue.pending(queue, "connect")) routingNote = true
+    if (done.needsRestart) restartNote = true
+    if (done.largeSubnet) subnetNote = true
+    if (done.name === "defaults") _restored = done.error === ""
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
     if (done.name === "dns" || done.name === "allowlist") _listLands = _with(_listLands, done.name, true)
@@ -598,9 +619,7 @@ Item {
     // The error and the notes this opening has shown are stale at the next.
     lastError = ""
     tokenNote = false
-    reconnectNote = false
-    restartNote = false
-    subnetNote = false
+    _clearNotes()
   }
 
   function fetchLoad() {
@@ -790,9 +809,15 @@ Item {
       var parsed = Cli.parseSettings(out)
       var read = code === 0 && parsed.known
       if (read) root.vpnSettings = parsed
+      root.settingsOld = !read
       // With one more read to follow, this one began before the change.
       if (again) return
-      root._listLands = {}
+      // After a failed read the rows still show the list before the change.
+      if (read) root._listLands = {}
+      if (read && root._restored) {
+        root._restored = false
+        if (parsed.firewallMark !== root._markBefore) root.restartNote = true
+      }
       var changes = root._listChanges
       root._listChanges = {}
       for (var list in changes) root._sendChange(list, changes[list], read)

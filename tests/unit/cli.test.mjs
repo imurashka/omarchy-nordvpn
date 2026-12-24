@@ -603,3 +603,10 @@ test("signinResult: a pasted token signs in at rc 0; the client's refusals have 
   // A page printed for a pasted sign-in is never opened.
   assert.deepEqual(Cli.signinResult(1, `Continue in the browser: ${attempt}\n`, false, token), { error: `Continue in the browser: ${attempt}` })
 })
+
+test("is an entry on the list already", () => {
+  const settings = { dns: ["1.1.1.1"], allowedSubnets: ["192.0.2.0/24"], allowedPorts: [{ from: 53, to: 53, protocols: ["UDP"] }] }
+  const has = (list, add, kind) => Cli.hasEntry(settings, list, { add, kind })
+  assert.deepEqual([has("dns", "1.1.1.1"), has("dns", "9.9.9.9"), has("allowlist", "192.0.2.128/25", "subnet"), has("allowlist", "192.0.0.0/16", "subnet"), has("allowlist", "53/UDP", "port"), has("allowlist", "53/UDP|TCP", "port")],
+    [true, false, true, false, true, false])
+})
