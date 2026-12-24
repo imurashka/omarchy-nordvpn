@@ -630,7 +630,7 @@ All of this on 6.1.1.
 [tests/unit/fake.test.mjs](../tests/unit/fake.test.mjs) reads the texts and exit codes from this page and holds the fake to them. What a case can set (`CONNECT_FAIL_LATE`, `LOOKUP_SECONDS`, `FROZEN`, `restart` and others) is in the head of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh). Where the fake differs, it is on purpose:
 
 - **The start of a state**: signed in, consent answered, LAN discovery on, notifications and the tray icon off. The rest is as in [a fresh install](#settings), so post-quantum is on.
-- **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, so `tools/` holds no command that asks for root. The links for a subscription go to `https://nordvpn.com/` with the pass `fake-pass`.
+- **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, and `set fwmark` does not name the command that restarts the daemon, so `tools/` holds no command that asks for root. The links for a subscription go to `https://nordvpn.com/` with the pass `fake-pass`.
 - **Times**: every answer comes at once, a connect takes 0.2 s, and a lookup of the server takes no time, so no SIGINT is lost, unless a case sets the time. The sign-ins are at once too (the real `--callback` takes 3.5 s, `--token` 0.7 s).
 - **The limit on connects** is off unless `CONNECT_LIMIT` is set, and only `CONNECTS=0` ends it.
 - **The end of a pause** shows with the next command: the daemon's try starts then, not at the second the time is up.
@@ -638,7 +638,7 @@ All of this on 6.1.1.
 - **The consent loop** stops after 2000 lines with exit 124. The fake reads one character per try, so a piped `x` then `n` is taken on a later try, where the real client loses it.
 - **An exchange token** comes from `fake-nordvpn.sh browser-continue` (random hex, not base64, always `action=login`) and works once; there is no "latest attempt only" rule. Valid access tokens are `VALID_TOKENS`. In a terminal the texts have no colours, and there is no spinner. The account is created on `Jan 3, 2020`.
 - **`set defaults`** takes no `--off-killswitch` or `--logout` (the panel runs the plain command), has no recent-connections list to clear and never fails in part; `SET_FAIL` makes it fail whole.
-- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, the `ECH:` line, `connect` to a server by name, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `set dns`, `fwmark`, `routing`, `arp-ignore`, `ech` and `allowlist` (the panel runs none of them: a case sets `DNS` and `SUBNETS`), `Allowlisted ports:`, `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch is only a setting: it blocks nothing.
+- **Not there**: regions (no auto-grant, no light logout at start: the preset `consent` is the state after it), Meshnet, `connect` to a server by name, `click`, `register` (the panel does not run it), `--revoke-token` (plain logout), `allowlist` without a full command (the real one prints its help), `set analytics` without a value, `--callback`/`--token` precedence, offline and server texts. Kill Switch and the [network settings](#network-settings) are only settings: they block nothing and move no traffic, and no DNS server is asked.
 
 ## Not checked
 

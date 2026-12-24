@@ -10,7 +10,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { appendFileSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs"
 import { load } from "../../tests/unit/load.mjs"
-import { block, doc, outputPattern, pattern, quoted, rows, said, section, table } from "../../tests/unit/page.mjs"
+import { block, doc, networkCalls, networkValues, outputPattern, pattern, quoted, rows, said, section, table } from "../../tests/unit/page.mjs"
 
 const Cli = load("Cli.js")
 const Answer = load("Answer.js")
@@ -205,7 +205,8 @@ const signedOut = {
     "no argument or `\"\"`": ["login --token"],
     "only spaces": [["login", "--token", "   "]]
   },
-  "`logout`": { "signed out": ["logout"] }
+  "`logout`": { "signed out": ["logout"] },
+  ...networkCalls
 }
 
 function rowOf(title, key) {
@@ -274,9 +275,29 @@ for (const protocol of Cli.PROTOCOLS) {
 for (const duration of Cli.PAUSES) printsLine(nordvpn(Cli.pauseArgs(duration)), said("You are not connected to the VPN."), 1)
 reads("the countries", Cli.parseList(nordvpn("countries").out).includes("Poland"), true)
 
+// The network settings and the allowlist.
+for (const [calls, values] of networkValues) {
+  nordvpn("set defaults")
+  for (const call of calls) nordvpn(call)
+  const read = readSettings()
+  for (const [field, value] of Object.entries(values)) reads(`\`${field}\` after \`${calls.join("`, `")}\``, JSON.stringify(read[field]), JSON.stringify(value))
+}
+nordvpn("set defaults")
+for (const args of ["port 22", "port 80 protocol UDP", "ports 3000 3010", "ports 3011 3020 protocol TCP"]) nordvpn("allowlist add " + args)
+r = nordvpn("settings")
+const ports = block("`settings`", 2)
+compare(r.name + ", ports", r.out.endsWith(ports), ports, r.out)
+// The question about the subnets a range covers: with a closed stdin it is a yes.
+const overlap = block("`allowlist`").trimEnd()
+const wide = ["allowlist", "add", "subnet", "192.0.0.0/16"]
+nordvpn("allowlist add subnet 192.0.2.0/24")
+prints(nordvpn(wide, { input: "n\n" }), overlap, 0)
+reads("the subnets after a no", readSettings().allowedSubnets.join(" "), "192.0.2.0/24")
+prints(nordvpn(wide), overlap + "Subnet 192.0.0.0/16 has been successfully added to the allowlist.\n", 0)
+reads("the subnets after no answer", readSettings().allowedSubnets.join(" "), "192.0.0.0/16")
+
 // What a switch deletes. The panel must know it from `settings` before the press:
 // it asks about the subnets the daemon removes, and about no other.
-const parsed = () => Cli.parseSettings(nordvpn("settings").out)
 const listed = () => (nordvpn("settings").out.match(/^\t.+$/gm) || []).map(l => l.trim())
 const lost = (key, call) => {
   const row = rowOf("What a switch deletes", key)
@@ -288,21 +309,21 @@ for (const subnet of ["8.8.8.0/24", "192.168.1.0/24"]) nordvpn("allowlist add su
 r = nordvpn("settings")
 const own = block("`settings`", 1)
 compare(r.name + ", DNS servers and subnets", own.trimEnd().split("\n").every(l => r.out.split("\n").includes(l)), own, r.out)
-reads("DNS servers of the user's own", Cli.deletesOwn(parsed(), "protection"), true)
-reads("private subnets", Cli.deletesOwn(parsed(), "lan-discovery"), true)
+reads("DNS servers of the user's own", Cli.deletesOwn(readSettings(), "protection"), true)
+reads("private subnets", Cli.deletesOwn(readSettings(), "lan-discovery"), true)
 lost("DNS servers of the user's own: `set protection on`", "set protection on")
-reads("DNS servers that are gone", parsed().ownDns, false)
+reads("DNS servers that are gone", readSettings().dns.length, 0)
 nordvpn("set protection off")
-reads("DNS servers after the switch is off again", parsed().ownDns, false)
+reads("DNS servers after the switch is off again", readSettings().dns.length, 0)
 lost("private subnets on the allowlist: `set lan-discovery on`", "set lan-discovery on")
 reads("the subnets that stay", listed().join(" "), "8.8.8.0/24")
-reads("private subnets that are gone", parsed().privateSubnets, false)
+reads("the subnets that stay, by the parser", readSettings().allowedSubnets.join(" "), "8.8.8.0/24")
 for (const subnet of ["9.255.255.0/24", "10.0.0.0/24", "10.255.255.0/24", "11.0.0.0/24", "100.64.0.0/24", "172.15.255.0/24", "172.16.0.0/24",
   "172.31.255.0/24", "172.32.0.0/24", "192.167.255.0/24", "192.168.0.0/24", "192.169.0.0/24", "169.253.255.0/24", "169.254.1.0/24", "169.255.0.0/24"]) {
   nordvpn("set defaults")
   nordvpn("allowlist add subnet " + subnet)
   reads("the subnet " + subnet, listed().join(" "), subnet)
-  const asks = Cli.deletesOwn(parsed(), "lan-discovery")
+  const asks = Cli.deletesOwn(readSettings(), "lan-discovery")
   nordvpn("set lan-discovery on")
   reads(`\`${subnet}\`: whether LAN discovery deletes it`, asks, listed().length === 0)
 }
@@ -369,7 +390,7 @@ daemon.kill("SIGKILL")
 const files = FILES.map(f => readFileSync(f))
 // The client writes the errors of its libraries with a capital letter.
 const held = text => [text, text[0].toLowerCase() + text.slice(1)].some(t => files.some(f => f.includes(t)))
-const VALUES = /^[A-Z][\w -]+(?= (?:has been successfully|is already) set to)|'[^']*'|`[^`]*`|\b\d+m\b|\b[A-Z][a-z]+ #\d+ \([a-z0-9.]+\)|OpenVPN \((?:UDP|TCP)\)|NordWhisper|NordLynx|<[^>]+>|\[\.\.\.\]|\.\.\.$|https?:\S+/
+const VALUES = /^[A-Z][\w -]+(?= (?:(?:has been successfully|is already) set to|is currently used by))|(?<=is currently used by )[\w ]+|'[^']*'|`[^`]*`|\b\d+m\b|\b[A-Z][a-z]+ #\d+ \([a-z0-9.]+\)|OpenVPN \((?:UDP|TCP)\)|NordWhisper|NordLynx|<[^>]+>|\[\.\.\.\]|\.\.\.!?$|https?:\S+/
 const words = text => text.trim().length >= 5
 
 function missing(text) {

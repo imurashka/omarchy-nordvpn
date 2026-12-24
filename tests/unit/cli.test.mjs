@@ -89,7 +89,7 @@ ARP Ignore: enabled
     known: true, protocol: "nordlynx", killSwitch: false, firewall: true, protection: true, autoConnect: true,
     lanDiscovery: false,
     postQuantum: true, notify: true, tray: false, analytics: false, consent: "disabled",
-    ownDns: false, privateSubnets: false
+    firewallMark: "0xe1f1", routing: true, arpIgnore: true, ech: null, dns: [], allowedPorts: [], allowedSubnets: []
   })
   assert.equal(Cli.optionOn(s, "protection"), true)
   assert.equal(Cli.optionOn(s, "killswitch"), false)
@@ -98,6 +98,38 @@ ARP Ignore: enabled
   assert.equal(Cli.protocolValue("OpenVPN (UDP)"), "openvpn_udp")
   assert.equal(Cli.protocolValue("NordWhisper"), "nordwhisper")
   assert.equal(Cli.parseSettings("We couldn't reach System Daemon.\n").known, false)
+})
+
+test("settings: the network settings and the allowlist, changed", () => {
+  const s = Cli.parseSettings(`Protocol: NordWhisper
+Firewall: disabled
+Firewall Mark: 0xab
+Routing: disabled
+DNS: 9.9.9.9, 1.1.1.1
+ECH: enabled
+ARP Ignore: disabled
+Allowlisted ports:
+             22 (UDP|TCP)
+             80 (UDP)
+    3000 - 3010 (UDP|TCP)
+   40000 - 65535 (TCP)
+Allowlisted subnets:
+\t192.0.2.77/24
+\t0.0.0.0/0
+`)
+  assert.deepEqual([s.firewall, s.firewallMark, s.routing, s.arpIgnore, s.ech, s.dns], [false, "0xab", false, false, true, ["9.9.9.9", "1.1.1.1"]])
+  assert.deepEqual(s.allowedPorts, [
+    { from: 22, to: 22, protocols: ["UDP", "TCP"] }, { from: 80, to: 80, protocols: ["UDP"] },
+    { from: 3000, to: 3010, protocols: ["UDP", "TCP"] }, { from: 40000, to: 65535, protocols: ["TCP"] }
+  ])
+  assert.deepEqual(s.allowedSubnets, ["192.0.2.77/24", "0.0.0.0/0"])
+  assert.equal(Cli.parseSettings("Protocol: NordWhisper\nECH: disabled\n").ech, false)
+  // Nothing known says nothing: no warning about routing, nothing on the lists.
+  const none = Cli.parseSettings("")
+  assert.deepEqual([none.firewallMark, none.routing, none.arpIgnore, none.ech, none.dns, none.allowedPorts, none.allowedSubnets], ["", true, false, null, [], [], []])
+  // A list longer than the other lines of `settings` is read to its end.
+  const many = Array.from({ length: 400 }, (_, i) => `\t10.${i >> 8}.${i & 255}.0/24`)
+  assert.equal(Cli.parseSettings(["Protocol: NordLynx", "Allowlisted subnets:", ...many].join("\n")).allowedSubnets.length, 400)
 })
 
 test("settings: the consent line gives the Analytics switch and the raw consent", () => {

@@ -10,7 +10,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { load } from "./load.mjs"
-import { block, escaped, outputPattern, quoted, rows as pageRows, said, section, table } from "./page.mjs"
+import { block, escaped, networkCalls, networkValues, outputPattern, quoted, rows as pageRows, said, section, table } from "./page.mjs"
 
 const Cli = load("Cli.js")
 const fake = fileURLToPath(new URL("../../tools/fake-nordvpn.sh", import.meta.url))
@@ -78,6 +78,14 @@ async function connecting(f, ...args) {
 
 // --- the tables, row by row --------------------------------------------------
 
+const MARK_ADVICE = / For example, use the command `[^`]+` on systemd distributions\./
+
+// The lines for the shared rows of a table, and those of its own.
+const network = (title, own = {}) => [title, {
+  ...Object.fromEntries(Object.entries(networkCalls[title]).map(([key, calls]) => [key, ["off", [], ["set defaults", ...calls.slice(0, -1)], calls.at(-1)]])),
+  ...own
+}]
+
 // [section, { the key of the row: how the fake gets there }]. A line is
 // [preset, [vars], [calls before], the call]; a text is why the fake does not
 // do it, or which test below does.
@@ -122,6 +130,15 @@ const tables = [
     "DNS servers of the user's own: `set protection on`": ["off", ["DNS=1.1.1.1"], [], "set protection on"],
     "private subnets on the allowlist: `set lan-discovery on`": ["off", ["LAN=disabled", "SUBNETS=10.0.0.0/8"], [], "set lan-discovery on"]
   }],
+  network("`set dns`"),
+  network("`set fwmark`"),
+  network("`set routing`", { "Meshnet on (source): `set routing off`": "the fake has no Meshnet" }),
+  network("`set arp-ignore`"),
+  network("`set ech`", {
+    "NordWhisper, connected: `set ech off`": ["connected", ["PROTOCOL=nordwhisper"], [], "set ech off"],
+    "NordWhisper, turned off by NordVPN for everybody (source): `set ech on` or `off`": ["off", ["PROTOCOL=nordwhisper", "ECH_BLOCKED=1"], [], "set ech off"]
+  }),
+  network("`allowlist`"),
   ["`set analytics on|off`", {
     "undefined, either value": ["consent", [], [], "set analytics on"],
     "the other value": ["off", [], [], "set analytics TRUE"],
@@ -167,7 +184,8 @@ for (const [title, rows] of tables) {
       const [preset, vars, before, call] = rows[key]
       const f = fresh(t, preset, ...vars)
       for (const c of before) f.run(words(c))
-      prints(f.run(words(call)), output, rc, key)
+      // The fake is in tools/, which must hold no command that asks for root.
+      prints(f.run(words(call)), output.replace(MARK_ADVICE, ""), rc, key)
     }
     assert.deepEqual(Object.keys(rows).filter(k => !found.some(r => r.key === k)), [], "lines here with no row in the document")
   })
@@ -234,6 +252,70 @@ test("fake: set, what the tables do not say", t => {
   assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
 })
 
+test("fake: the network settings and the allowlist, as the parser reads them", t => {
+  for (const [calls, values] of networkValues) {
+    const f = fresh(t, "off")
+    for (const call of ["set defaults", ...calls]) f.run(words(call))
+    const s = Cli.parseSettings(f.run(["settings"]).stdout)
+    for (const [field, value] of Object.entries(values)) assert.deepEqual(s[field], value, calls.join("; "))
+  }
+  const f = fresh(t, "off", "LAN=disabled")
+  const count = said("The command you entered has an incorrect number of arguments. Run 'nordvpn set <name> --help' to view available options.") + "\n"
+  for (const name of ["dns", "firewall", "fwmark", "routing", "arp-ignore", "ech"]) {
+    const r = f.run(["set", name])
+    assert.deepEqual([r.stdout, r.status], [count.replace("<name>", name), 1])
+  }
+  for (const args of ["add port", "add port 22 TCP", "add ports 22", "add subnet", "remove subnet 192.0.2.0/24 192.0.2.0/24"]) {
+    const r = f.run(["allowlist", ...words(args)])
+    assert.deepEqual([r.stdout, r.status], [count.replace("set <name>", "allowlist " + words(args).slice(0, 2).join(" ")), 1])
+  }
+  // The daemon's restart changes none of them.
+  f.run(["set", "routing", "off"])
+  f.run(["restart", "0"])
+  assert.equal(f.setting("Routing"), "disabled")
+})
+
+test("fake: ports in settings, from the commands and from PORTS", t => {
+  const ports = f => f.run(["settings"]).stdout.split("ARP Ignore: enabled\n")[1]
+  const f = fresh(t, "off")
+  for (const args of ["port 22", "port 80 protocol UDP", "ports 3000 3010", "ports 3011 3020 protocol TCP"]) f.run(["allowlist", "add", ...words(args)])
+  assert.equal(ports(f), block("`settings`", 2))
+  assert.equal(ports(fresh(t, "off", "PORTS=22 80/UDP 3000-3010 3011-3020/TCP")), block("`settings`", 2))
+  assert.equal(ports(fresh(t, "off", "PORTS=80/TCP", "SUBNETS=192.0.2.0/24")), "Allowlisted ports:\n       80 (TCP)\nAllowlisted subnets:\n\t192.0.2.0/24\n")
+})
+
+test("fake: ECH of the tunnel stays until the next connect, and shows with NordWhisper only", t => {
+  const f = fresh(t, "connected", "PROTOCOL=nordwhisper")
+  const ech = () => [f.setting("ECH"), (/^ECH: (.*)$/m.exec(f.run(["status"]).stdout) || [])[1]]
+  assert.deepEqual(ech(), ["enabled", "Enabled"])
+  f.run(["set", "ech", "off"])
+  assert.deepEqual(ech(), ["disabled", "Enabled"])
+  f.run(["connect", "de"])
+  assert.deepEqual(ech(), ["disabled", "Disabled"])
+  assert.equal(fresh(t, "off", "PROTOCOL=nordwhisper", "ECH_BLOCKED=1").setting("ECH"), "disabled")
+})
+
+test("fake: a range that covers subnets of the allowlist asks, and only n is a no", t => {
+  const question = block("`allowlist`").trimEnd()
+  const wide = "Subnet 192.0.0.0/16 has been successfully added to the allowlist.\n"
+  for (const [input, printed, left] of [
+    ["n\n", question, "198.51.100.0/24 192.0.2.0/24 192.0.3.0/24"], ["No\n", question, "198.51.100.0/24 192.0.2.0/24 192.0.3.0/24"],
+    ["", question + wide, "198.51.100.0/24 192.0.0.0/16"], ["y\n", question + wide, "198.51.100.0/24 192.0.0.0/16"], ["x\n", question + wide, "198.51.100.0/24 192.0.0.0/16"]
+  ]) {
+    const f = fresh(t, "off", "SUBNETS=198.51.100.0/24 192.0.2.0/24 192.0.3.0/24")
+    const r = f.run(["allowlist", "add", "subnet", "192.0.0.0/16"], input)
+    assert.deepEqual([r.stdout, r.status], [printed, 0], input)
+    assert.deepEqual(Cli.parseSettings(f.run(["settings"]).stdout).allowedSubnets, left.split(" "), input)
+  }
+  // With LAN discovery on a private one is refused, not asked about; its removal says nothing.
+  const f = fresh(t, "off", "SUBNETS=10.0.0.0/24")
+  assert.match(f.run(["allowlist", "add", "subnet", "10.0.0.0/16"]).stdout, /^Allowlisting a private subnet is not available/)
+  const r = f.run(["allowlist", "remove", "subnet", "10.0.0.0/24"])
+  assert.deepEqual([r.stdout, r.status], ["", 0])
+  f.set("SET_FAIL='It failed.'")
+  assert.deepEqual([f.run(["allowlist", "remove", "all"]).stdout, f.run(["allowlist", "add", "port", "1"]).status], ["It failed.\n", 1])
+})
+
 test("fake: DNS servers and subnets in settings, and what a switch leaves of them", t => {
   const own = block("`settings`", 1)
   const lines = f => f.run(["settings"]).stdout.split("\n").filter(l => /^(DNS|Allowlisted|\t)/.test(l)).join("\n") + "\n"
@@ -245,13 +327,14 @@ test("fake: DNS servers and subnets in settings, and what a switch leaves of the
   f.run(["set", "protection", "on"])
   f.run(["set", "lan-discovery", "on"])
   assert.equal(lines(f), "DNS: disabled\nAllowlisted subnets:\n\t8.8.8.0/24\n")
-  f.set("DNS=9.9.9.9")
+  f.set("DNS=9.9.9.9", "PORTS=22")
   f.run(["set", "defaults"])
   assert.equal(lines(f), "DNS: disabled\n")
 })
 
 test("fake: set defaults gives the settings of a fresh install, but keeps Kill Switch, the consent and the sign-in", t => {
-  const f = fresh(t, "connected", "KILLSWITCH=enabled", "CONSENT=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled", "NOTIFY=disabled", "TRAY=disabled")
+  const f = fresh(t, "connected", "KILLSWITCH=enabled", "CONSENT=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled", "NOTIFY=disabled", "TRAY=disabled",
+    "FWMARK=0x1", "ROUTING=disabled", "ARP_IGNORE=disabled", "ECH=disabled", "DNS=1.1.1.1", "PORTS=22", "SUBNETS=192.0.2.0/24")
   assert.equal(f.run(["set", "defaults"]).stdout, said("Settings were successfully restored to defaults.") + "\n")
   assert.equal(f.run(["settings"]).stdout, block("`settings`").replace("User Consent: undefined", "User Consent: enabled").replace("Kill Switch: disabled", "Kill Switch: enabled"))
   assert.equal(f.status(), "Disconnected")
@@ -550,6 +633,29 @@ test("fake: what waits for a connect, and what does not", async t => {
   // Side by side, and none lost the change of another.
   assert.deepEqual(["Kill Switch", "Real-time protection", "Protocol", "Notify"].map(f.setting), ["enabled", "enabled", "OpenVPN (UDP)", "enabled"])
   assert.equal(f.run(["account"]).status, 1)
+})
+
+test("fake: the network settings behind a connect: what waits, what is saved at once, and what is lost", async t => {
+  const f = fresh(t, "off", "CONNECT_SECONDS=9", "CONNECT_TIMEOUT=2", "PROTOCOL=nordwhisper")
+  const c = await connecting(f, "de")
+  assert.equal(f.run(["set", "fwmark", "0x1234"]).status, 0)
+  const calls = ["set dns 9.9.9.9", "set arp-ignore off", "set routing off", "set ech off", "set firewall off", "set killswitch on"]
+  const waiting = calls.map(call => f.start(...words(call)))
+  const lists = ["allowlist add port 22", "allowlist add subnet 192.0.2.0/24"].map(call => f.start(...words(call)))
+  await until(() => f.setting("ECH") === "disabled" && f.setting("Routing") === "disabled", "the values that are saved at once")
+  await sleep(300)
+  assert.equal(f.status(), "Connecting", "the steps above took too long")
+  const values = () => ["Firewall Mark", "DNS", "ARP Ignore", "Firewall", "Kill Switch"].map(f.setting)
+  assert.deepEqual(values(), ["0x1234", "disabled", "enabled", "enabled", "disabled"])
+  assert.deepEqual([...waiting, ...lists].map(w => w.stdout).join(""), "")
+  await c.ended
+  const ended = await Promise.all([...waiting, ...lists].map(w => w.ended))
+  assert.deepEqual(ended.map(r => r.status), ended.map(() => 0))
+  // Each of the last two is refused after the other, but not when both wait.
+  assert.deepEqual(values(), ["0x1234", "9.9.9.9", "disabled", "disabled", "enabled"])
+  // Both changes of the allowlist said success, and one is lost.
+  const s = Cli.parseSettings(f.run(["settings"]).stdout)
+  assert.equal(s.allowedPorts.length + s.allowedSubnets.length, 1)
 })
 
 test("fake: a disconnect that waits takes the new VPN down", async t => {

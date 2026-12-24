@@ -109,19 +109,42 @@ function statusProblem(text) {
   return ""
 }
 
-// A line under "Allowlisted subnets:" that LAN discovery deletes. The daemon
-// looks at the address only: a private or a link-local one, IPv4 as all of
-// them (nordvpn-linux 6.2.1, daemon/rpc_set_lan_discovery.go).
-var PRIVATE_SUBNET = /^[ \t]+(10|172\.(1[6-9]|2\d|3[01])|192\.168|169\.254)\.[\d.]+\/\d+/m
+// A subnet of the allowlist that LAN discovery deletes. The daemon looks at the
+// address only: a private or a link-local one, IPv4 as all of them
+// (nordvpn-linux 6.2.1, daemon/rpc_set_lan_discovery.go).
+var PRIVATE_SUBNET = /^(10|172\.(1[6-9]|2\d|3[01])|192\.168|169\.254)\./
+
+// The lines under "Allowlisted ports:" and "Allowlisted subnets:".
+//   ports    { from, to, protocols }, a single port with from === to, and
+//            protocols ["UDP", "TCP"], ["UDP"] or ["TCP"]
+//   subnets  as they were typed, which is how NordVPN removes them
+function parseAllowlist(text) {
+  var out = { ports: [], subnets: [] }
+  linesOf(text).forEach(function(line) {
+    var port = /^\s+(\d{1,5})(?:\s+-\s+(\d{1,5}))?\s+\((UDP\|TCP|UDP|TCP)\)\s*$/.exec(line)
+    var subnet = /^\s+(\d{1,3}(?:\.\d{1,3}){3}\/\d{1,2})\s*$/.exec(line)
+    if (port) out.ports.push({ from: Number(port[1]), to: Number(port[2] || port[1]), protocols: port[3].split("|") })
+    else if (subnet) out.subnets.push(subnet[1])
+  })
+  return out
+}
 
 function parseSettings(text) {
   var kv = parseKeyValues(text)
+  var allowlist = parseAllowlist(text)
   return {
     known: kv["Protocol"] !== undefined,
     protocol: protocolValue(kv["Protocol"]),
     killSwitch: isEnabled(kv["Kill Switch"]),
     // Kill Switch works only with it on.
     firewall: kv["Firewall"] === undefined || isEnabled(kv["Firewall"]),
+    // "0xe1f1", or "" without the line. A new one is here before the daemon uses it.
+    firewallMark: /^0x[0-9a-f]{1,8}$/.test(kv["Firewall Mark"] || "") ? kv["Firewall Mark"] : "",
+    // Off, a connected VPN carries nothing, so only a line that says so counts.
+    routing: kv["Routing"] === undefined || isEnabled(kv["Routing"]),
+    arpIgnore: isEnabled(kv["ARP Ignore"]),
+    // null without the line: NordVPN prints it with NordWhisper only.
+    ech: kv["ECH"] === undefined ? null : isEnabled(kv["ECH"]),
     autoConnect: isEnabled(kv["Auto-connect"]),
     lanDiscovery: isEnabled(kv["LAN Discovery"]),
     protection: isEnabled(kv["Real-time protection"] || kv["Threat Protection Lite"]),
@@ -131,9 +154,10 @@ function parseSettings(text) {
     analytics: isEnabled(kv["User Consent"]),
     // "enabled", "disabled", "undefined" (not asked yet), or "" from a client without the line.
     consent: kv["User Consent"] || "",
-    // DNS servers of the user's own: "1.1.1.1, 8.8.8.8", else "disabled".
-    ownDns: /\d/.test(kv["DNS"] || ""),
-    privateSubnets: PRIVATE_SUBNET.test(stripAnsi(text))
+    // DNS servers of the user's own, in their order: "1.1.1.1, 8.8.8.8", else "disabled".
+    dns: (kv["DNS"] || "").split(/,\s*/).filter(function(s) { return /^\d{1,3}(\.\d{1,3}){3}$/.test(s) }),
+    allowedPorts: allowlist.ports,
+    allowedSubnets: allowlist.subnets
   }
 }
 
@@ -270,7 +294,8 @@ function optionOn(settings, name) {
 // daemon does it without a question; its app asks first, and so does the panel.
 function deletesOwn(settings, name) {
   if (optionOn(settings, name)) return false
-  return (name === "protection" && settings.ownDns) || (name === "lan-discovery" && settings.privateSubnets)
+  return (name === "protection" && settings.dns.length > 0)
+    || (name === "lan-discovery" && settings.allowedSubnets.some(function(s) { return PRIVATE_SUBNET.test(s) }))
 }
 
 // The arguments after `nordvpn` for a change the panel or its IPC asks for,
