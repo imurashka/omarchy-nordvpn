@@ -92,7 +92,7 @@ function tokenLogins(t) { return count(t, "nordvpn login --token") }
 function shownWhile(t, secret, ended) {
   var dir = t.work + "/watch"
   function sh(command) { return t.sh("dir=" + JSON.stringify(dir) + "; " + command).trim() }
-  sh("rm -rf \"$dir\"; mkdir -p \"$dir\"; printf %s " + secret + " >\"$dir/secret\"")
+  sh("rm -rf \"$dir\"; mkdir -m 700 \"$dir\"; printf %s " + secret + " >\"$dir/secret\"")
   sh("setsid bash " + JSON.stringify(t.fakeScript.replace(/tools\/[^/]*$/, "tests/integration/watch-secret.sh")) + " \"$dir\" >/dev/null 2>&1 </dev/null &")
   t.check(t.until(function() { return Number(sh("cat \"$dir/looks\"")) > 0 }, 5000), "the watch did not start")
   var before = Number(sh("cat \"$dir/looks\""))
@@ -771,11 +771,11 @@ var cases = [
   { id: "SIGN-22", p: 2, bar: "Logged out, consent given: `nordvpn set killswitch on`, open the panel, press `Enter` on `Turn off Kill Switch`, then on the card, and log in in the browser",
     expected: "With Kill Switch on, the line `Kill Switch is blocking the login...` and its button show, the card and `Get an access token` are dimmed and a click on them does nothing. `Turn off Kill Switch` runs `nordvpn set killswitch off`, the line `Kill Switch is off, and stays off after you log in` and `Turn on Kill Switch` show, and the card logs in through the browser. After the login, `nordvpn settings` says `Kill Switch: disabled`",
     why: "the real firewall of Kill Switch and the real client's login call to Nord; the fake has neither" },
-  { id: "SIGN-32", p: 2, bar: "Logged out, consent given: make an access token on Nord Account (`Get an access token`) and copy it. Put it into the file `secret` of an empty folder and start `tests/integration/watch-secret.sh <folder>`. Open the panel and press `Ctrl+V` at once, then `Enter`. Then make the file `stop` in the folder",
-    expected: "The field takes `Ctrl+V` with no click and shows dots only; the line under it says `Logging in…`, then the normal panel. The file `found` in the folder is empty. Delete the folder",
+  { id: "SIGN-32", p: 2, bar: "Logged out, consent given. First a made-up token: `dir=$(mktemp -d); od -An -vtx1 -N32 /dev/urandom | tr -d ' \\n' >$dir/secret; wl-copy <$dir/secret`, and start `tests/integration/watch-secret.sh $dir`. Open the panel and press `Ctrl+V` at once, then `Enter`. Then `touch $dir/stop`. Then a real one, which goes into no file: make an access token on Nord Account (`Get an access token`), copy it, and press `Ctrl+V` and `Enter` in the panel",
+    expected: "The field takes `Ctrl+V` with no click and shows dots only; the line under it says `Logging in…`. NordVPN refuses the made-up token, and the file `found` in the folder is empty: delete the folder. The real one brings the normal panel. Take it out of the clipboard history, and revoke it in Nord Account at the end, after SIGN-33 when that runs too",
     why: "the real layer shell's keyboard and clipboard, and a real Nord Account token" },
-  { id: "SIGN-33", p: 3, bar: "Logged out with Kill Switch on (`nordvpn set killswitch on`): paste a valid access token and press `Enter`",
-    expected: "The token logs in with Kill Switch on, and Kill Switch stays on (NordVPN's source lets the daemon's own calls to Nord through Kill Switch). If it fails instead, note the panel's error",
+  { id: "SIGN-33", p: 3, bar: "Logged out with Kill Switch on (`nordvpn set killswitch on`): paste a valid access token, the real one of SIGN-32, and press `Enter`",
+    expected: "The token logs in with Kill Switch on, and Kill Switch stays on (NordVPN's source lets the daemon's own calls to Nord through Kill Switch). If it fails instead, note the panel's error. At the end revoke the token in Nord Account",
     why: "the real firewall and Nord's token check; seen live once, see docs/nordvpn-cli.md" }
 ]
 
