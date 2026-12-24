@@ -66,11 +66,11 @@ This file is the one list. CI draws it as the features picture of the README and
 | Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings, **Security and privacy**; asks before NordVPN removes private subnets from the allowlist |
 | Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings, **Security and privacy**; NordLynx only |
 | Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Firewall | `nordvpn set firewall` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Firewall mark | `nordvpn set fwmark` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Traffic routing | `nordvpn set routing` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Ignore ARP requests | `nordvpn set arp-ignore` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
-| Encrypted Client Hello | `nordvpn set ech` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
+| Firewall | `nordvpn set firewall` | Yes | Settings, **Security and privacy**; Kill Switch needs it |
+| Firewall mark | `nordvpn set fwmark` | Yes | Settings, **Security and privacy**; a new mark works after a restart of NordVPN's service, which the panel asks for and does not do |
+| Traffic routing | `nordvpn set routing` | Yes | Settings, **Security and privacy**, "Route traffic through the VPN"; the bar icon and the panel warn while the VPN is connected with it off |
+| Ignore ARP requests | `nordvpn set arp-ignore` | Yes | Settings, **Security and privacy** |
+| Encrypted Client Hello | `nordvpn set ech` | Yes | Settings, **Security and privacy**; NordWhisper only |
 | Allowlist ports and subnets | `nordvpn allowlist` | Not yet | [#58](https://github.com/imurashka/omarchy-nordvpn/issues/58) |
 
 ## Meshnet and file sharing

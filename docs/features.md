@@ -20,7 +20,7 @@ What you change in a terminal or in NordVPN's app shows here too: after a second
 
 When NordVPN cannot connect you, the head says why in NordVPN's own words. Some errors have a link to a page of NordVPN's under them: **Open help guide** after too many connects, **Get help** (NordVPN's Support Center) after a failed connect, **Renew subscription** when your plan has expired, and **Get dedicated IP** or **Select location** for Dedicated IP. While **Restart shell** shows, there is no room for the link.
 
-With Kill Switch on, a pause leaves the computer with no internet. The icon is then in the warning color, and the line over the buttons says why.
+With Kill Switch on, a pause leaves the computer with no internet. The icon is then in the warning color, and the line over the buttons says why. The same warning comes while you are connected with [Route traffic through the VPN](#security-and-privacy) off.
 
 When the time of a pause is up, NordVPN tries once to connect again. If that fails, the VPN stays off, and the panel says that NordVPN could not connect you. If the panel was closed, it says so the next time you open it.
 
@@ -39,7 +39,7 @@ What you change most is on **Settings** itself. The rest is one level deeper, on
 
 **Settings** has these rows, from top to bottom:
 
-- **Kill Switch** needs NordVPN's firewall: while that is off, the switch is dimmed, as in NordVPN's own app, and its line says why. `nordvpn set firewall on` in a terminal turns the firewall on again.
+- **Kill Switch** needs NordVPN's firewall: while that is off, the switch is dimmed, as in NordVPN's own app, and its line says where to turn the firewall on: **Firewall** in **Security and privacy**.
 - **Auto-connect** works as the switch in NordVPN's own app: when you turn it on, the computer connects to the fastest server at startup. That can be a far one: see [Known issues](../README.md#known-issues). When you turn the switch off and on again, the place you chose is gone and it is the fastest server again.
 - **Auto-connect to** opens a list where you choose the place: the fastest server, a server group, a country or a city, with the search over it. It is dimmed while **Auto-connect** is off. A press on a place saves it and leaves the VPN as it is, and the list stays open. `Esc`, or a press on the line over the list, goes back to **Settings**. The `nordvpn` command does not say which place is saved, so the panel names only the one you have just chosen, until you close the panel or use another window.
 - **Protocol**: while the VPN is connected or paused, a new protocol asks first: **Reconnect now** changes it and connects you to the same place again. To use another protocol than NordLynx, turn post-quantum encryption off first; the panel never does this for you.
@@ -53,6 +53,11 @@ What you change most is on **Settings** itself. The rest is one level deeper, on
 
 - **Post-quantum encryption** works only with NordLynx, and NordVPN turns it on in a new installation. With another protocol its switch is dimmed. After you change it while connected, the panel says that you need to reconnect.
 - **LAN discovery** works both ways: you reach the devices on your home network, and they can reach this computer. When it goes on, NordVPN removes the private subnets on your allowlist. If you have any, the panel asks first, and **Cancel** changes nothing.
+- **Firewall** lets NordVPN use the firewall of the system. It cannot go off while Kill Switch is on: the panel then says to turn Kill Switch off first.
+- **Firewall mark** is the number that NordVPN puts on its packets, for firewall rules of your own. Type it in hex, such as `0x1234`, and press **Save**. By keyboard, `Enter` on the row puts you in the field, `Enter` there saves, and `Esc` brings the saved mark back. The field shows the mark that NordVPN has saved. A new one works only after a restart of NordVPN's service or of the computer: the panel says so, and does not restart anything. The field is off while **Firewall** is off.
+- **Route traffic through the VPN** is on, and almost everybody should leave it on. Off, the VPN connects but carries nothing, and NordVPN still says that you are connected. With **Firewall** on the computer then has no internet; with **Firewall** off too, sites see your real address. While you are connected like this, the shield in the bar is in the warning color, and its tooltip and the line over the buttons say why. NordVPN refuses to turn routing off while Meshnet is on.
+- **Ignore ARP requests** keeps the computer from answering devices on the local network that look for the address of the VPN. Turn it off only when your network needs those answers. Omarchy has the same protection by itself, so there the switch makes no difference.
+- **Encrypted Client Hello** hides the server's name while the VPN connects. It works only with NordWhisper. With another protocol NordVPN does not say whether it is on, so the row has a dash in the place of the switch. After you change it while connected, the panel says that you need to reconnect.
 
 ### General
 

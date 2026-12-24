@@ -125,6 +125,21 @@ test("the bar icon and its tooltip", () => {
   assert.equal(Labels.tooltip(vpn(""), tr), "state.disconnected")
 })
 
+test("connected with NordVPN's routing off: urgent, and the tooltip and the caption say what that means, by the firewall", () => {
+  for (const [firewall, text] of [[true, "state.routingOff"], [false, "state.routingOffNoFirewall"]]) {
+    const service = vpn(connectedText, { notRouted: true, vpnSettings: { firewall } })
+    assert.deepEqual([Labels.urgent(service), Labels.mainCaption(service, false, tr), Labels.tooltip(service, tr), Labels.stateText(service, tr)],
+      [true, text, "tooltip.connected|cityInCountry|Frankfurt|Germany\n" + text, text])
+    assert.equal(Labels.mainCaption(service, true, tr), "main.pauseHow")
+  }
+})
+
+test("a new firewall mark waits for a restart: the head says so in every state, and Kill Switch that blocks goes over the buttons", () => {
+  const note = (text, more) => Labels.heroLine(vpn(text, { restartNote: true, ...more }), null, tr).text
+  assert.deepEqual([note(connectedText), note(""), note("", { lastError: "No." })], ["setting.fwmark.restart", "setting.fwmark.restart", "No."])
+  assert.equal(Labels.mainCaption(vpn("Status: Disconnected\n", { blocked: true, restartNote: true }), false, tr), "state.blocked")
+})
+
 test("the icon, the tooltip, the head, the caption and the buttons say the same in every state", () => {
   const paused = "Status: Paused\nPause time left: 04:59\n"
   for (const [what, service, glyph, urgent, text, tip, caption, buttons] of [

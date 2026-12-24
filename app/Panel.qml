@@ -312,12 +312,14 @@ Panel {
 
   // Is the control of this Settings card off? One that is being saved is, the
   // protocol while it connects, post-quantum encryption with a protocol that
-  // does not have it, Kill Switch with NordVPN's firewall off, and the place
-  // of auto-connect with its switch off.
+  // does not have it, ECH with one that hides its value, Kill Switch and the
+  // firewall mark with NordVPN's firewall off, and the place of auto-connect
+  // with its switch off.
   function settingOff(id) {
     return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
       || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
-      || (id === "killswitch" && !vpn.vpnSettings.firewall)
+      || (id === "ech" && vpn.vpnSettings.ech === null)
+      || ((id === "killswitch" || id === "fwmark") && !vpn.vpnSettings.firewall)
       || (id === "autoconnect-place" && (!vpn.vpnSettings.autoConnect || vpn.saving("autoconnect")))
   }
 
@@ -400,6 +402,7 @@ Panel {
     else if (id === "defaults") askDefaults()
     else if (id === "autoconnect-place") picking = true
     else if (Settings.kind(id) === "opens") settingsPage = id
+    else if (Settings.kind(id) === "field") settingsFlick.edit(settingIds.indexOf(id))
     // On gives no place, as the switch in NordVPN's app: the fastest server.
     else if (id === "autoconnect" && !Cli.optionOn(vpn.vpnSettings, id)) vpn.setAutoConnect({ kind: "recommended" })
     else if (Cli.deletesOwn(vpn.vpnSettings, id)) askSwitch(id)

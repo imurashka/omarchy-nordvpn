@@ -29,7 +29,7 @@ ColumnLayout {
     visible: false
     textFormat: Text.PlainText
     font: caption.font
-    text: ["quick.title", "main.connectingHelp", "main.cancelWaits", "main.pausedHelp", "main.resumeTo", "main.pauseHow"].map(function(key) {
+    text: ["quick.title", "main.connectingHelp", "main.cancelWaits", "main.pausedHelp", "main.resumeTo", "main.pauseHow", "state.routingOff", "state.routingOffNoFirewall"].map(function(key) {
       return panel.tr.t(key)
     }).join(" ") + " " + panel.tr.t("main.ip", "2001:db8::1")
   }

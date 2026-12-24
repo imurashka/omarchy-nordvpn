@@ -9,7 +9,7 @@ import "../logic/Cursor.js" as Cursor
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
 // it, small and grey; under it a small flag and where you are, the state,
 // the last action's error in the urgent color and a link to NordVPN's page for
-// it, or that a new setting needs a reconnect. There is no power switch: the
+// it, or that a new setting needs a reconnect or a restart. There is no power switch: the
 // buttons under the map (MainAction) connect, pause and disconnect.
 RowLayout {
   id: hero
@@ -108,7 +108,7 @@ RowLayout {
       Text {
         id: statusText
         // An error and a note are read whole; a place stays on one line.
-        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote
+        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote || panel.vpn.restartNote
         Layout.fillWidth: true
         textFormat: Text.PlainText
         // Set, so a right-to-left language mirrors it to the right; unset, it

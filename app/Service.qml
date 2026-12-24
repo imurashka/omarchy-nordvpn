@@ -93,6 +93,10 @@ Item {
   // A changed setting waits for a reconnect: the head says so until the next
   // press, another tunnel or none, or until the panel that shows it closes.
   property bool reconnectNote: false
+  // NordVPN has saved a firewall mark that its service uses only after a
+  // restart: the head says so until the next press, a restart that is seen, or
+  // until no panel is open. NordVPN never says which mark is in use.
+  property bool restartNote: false
 
   // The place the panel has just given auto-connect, as a target's key, or ""
   // (Panel.autoConnectName names it). NordVPN's command never says which place
@@ -141,6 +145,8 @@ Item {
   readonly property bool busy: queue.commands.length > 0
   // Kill Switch with no tunnel up: the machine is offline on purpose.
   readonly property bool blocked: problem === "" && vpnSettings.killSwitch && !connected && !connecting
+  // The VPN is up and NordVPN sends no traffic into it (Labels.routingWarning).
+  readonly property bool notRouted: connected && !connecting && !vpnSettings.routing
 
   readonly property string catalogUrl: "https://api.nordvpn.com/v1/servers/countries"
   readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/imurashka.nordvpn"
@@ -232,6 +238,7 @@ Item {
     if (accepted) {
       lastError = ""
       reconnectNote = false
+      restartNote = false
       if (args[1] === "autoconnect" || args[1] === "defaults") autoConnectPlace = ""
     }
     return accepted
@@ -298,6 +305,7 @@ Item {
   function cancel() {
     lastError = ""
     reconnectNote = false
+    restartNote = false
     _step({ cancel: true, limit: commandLimitMs })
   }
 
@@ -306,6 +314,8 @@ Item {
   function pause(duration) { _press(Cli.pauseArgs(duration)) }
 
   function setOption(name, enabled) { return _press(Cli.optionArgs(name, enabled)) }
+
+  function setFirewallMark(text) { return _press(Cli.firewallMarkArgs(text)) }
 
   // Turns auto-connect on, or gives it another place: NordVPN saves the place
   // and connects to it at the next startup, not now.
@@ -443,6 +453,7 @@ Item {
 
   // NordVPN answers for the first time, or again: what was read before is stale.
   onProblemChanged: {
+    if (problem === "daemon" || problem === "access") restartNote = false
     if (problem !== "") return
     settingsRead.askAfter()
     accountRead.askAfter()
@@ -455,6 +466,7 @@ Item {
     // The command says it of a VPN that is up, NordVPN's app of a paused one
     // too. Not when the reconnect is on its way.
     if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
+    if (done.needsRestart && panelOpen) restartNote = true
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
     if (done.rereadSettings) settingsRead.askAfter()
@@ -540,6 +552,7 @@ Item {
     lastError = ""
     tokenNote = false
     reconnectNote = false
+    restartNote = false
   }
 
   function fetchLoad() {

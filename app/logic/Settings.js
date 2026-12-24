@@ -12,7 +12,7 @@
 // same row and a list with its id here.
 var PAGES = {
   "": ["killswitch", "autoconnect", "autoconnect-place", "protocol", "security", "protection", "general", "account", "plan"],
-  "security": ["post-quantum", "lan-discovery"],
+  "security": ["post-quantum", "lan-discovery", "firewall", "fwmark", "routing", "arp-ignore", "ech"],
   "general": ["notify", "tray", "analytics", "defaults"]
 }
 
@@ -29,9 +29,10 @@ function pageOf(id) {
 //   "switch"    turns a setting of Cli.OPTIONS on or off
 //   "opens"     goes one level deeper: a page, or the places for auto-connect
 //   "protocol"  the protocol buttons
+//   "field"     a text field with Save, under the texts
 //   "button"    a button of its own: Restore, Log out, Manage
 function kind(id) {
   if (Cli.OPTIONS.hasOwnProperty(id)) return "switch"
   if (id === "autoconnect-place" || (id !== "" && PAGES.hasOwnProperty(id))) return "opens"
-  return id === "protocol" ? "protocol" : "button"
+  return { protocol: "protocol", fwmark: "field" }[id] || "button"
 }

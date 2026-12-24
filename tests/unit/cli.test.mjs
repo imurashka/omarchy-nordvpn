@@ -230,7 +230,8 @@ test("only known values reach `nordvpn set` and `pause`", () => {
   assert.deepEqual(Cli.optionArgs("tray", false), ["set", "tray", "off"])
   assert.deepEqual(Cli.optionArgs("analytics", true), ["set", "analytics", "on"])
   assert.deepEqual(Cli.optionArgs("analytics", false), ["set", "analytics", "off"])
-  assert.equal(Cli.optionArgs("firewall", true), null)
+  assert.deepEqual(Cli.optionArgs("arp-ignore", false), ["set", "arp-ignore", "off"])
+  assert.equal(Cli.optionArgs("fwmark", true), null)
   assert.equal(Cli.optionArgs("constructor", true), null)
   assert.deepEqual(Cli.protocolArgs("nordwhisper"), ["set", "protocol", "nordwhisper"])
   assert.equal(Cli.protocolArgs("openvpn_udp; rm -rf ~"), null)
@@ -238,18 +239,35 @@ test("only known values reach `nordvpn set` and `pause`", () => {
   assert.equal(Cli.pauseArgs("2h"), null)
 })
 
+test("a firewall mark: hex with 0x, as NordVPN prints it, or nothing", () => {
+  for (const [typed, mark] of [["0x1234", "0x1234"], [" 0x00aB ", "0xab"], ["0xFFFFFFFF", "0xffffffff"], ["0x000000001", "0x1"],
+    ["4660", ""], ["0X12", ""], ["0x", ""], ["0x0", ""], ["0x100000000", ""], ["0xzz", ""], ["0x12 34", ""], ["-0x1", ""], ["", ""]]) {
+    assert.equal(Cli.firewallMark(typed), mark, typed)
+    assert.deepEqual(Cli.firewallMarkArgs(typed), mark ? ["set", "fwmark", mark] : null, typed)
+  }
+})
+
+test("a network setting: refused because something uses it, and a mark that waits for a restart", () => {
+  const result = (line, out) => { const r = Cli.actionResult(line.split(" "), 0, out + "\n", ""); return [r.error, r.changed, r.needsRestart] }
+  assert.deepEqual(result("set firewall off", "Firewall is currently used by Kill Switch. Disable it first."), ["firewall.killSwitchOn", false, false])
+  assert.deepEqual(result("set routing off", "Routing is currently used by Meshnet. Disable it first."), ["routing.meshnetOn", false, false])
+  const restart = "Restart the daemon to apply this setting. For example, use the command `...` on systemd distributions.\n"
+  assert.deepEqual(result("set fwmark 0x1234", restart + "Firewall Mark has been successfully set to '0x1234'."), ["", true, true])
+  assert.deepEqual(result("set fwmark 0x1234", "Firewall Mark is already set to '0x1234'."), ["", false, false])
+})
+
 test("a finished action: its error, what to read again", () => {
   const failed = Cli.actionResult(["connect", "de"], 1, "The specified server does not exist.\n",
     "\n \n\u001b[31mThe specified server is not available at the moment or does not support your connection settings.\u001b[0m\nMore detail.\n")
   assert.deepEqual(failed, {
     error: "The specified server is not available at the moment or does not support your connection settings.",
-    landed: false, changed: false, needsReconnect: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
+    landed: false, changed: false, needsReconnect: false, needsRestart: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
   })
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
-  assert.deepEqual(set, { error: "", landed: false, changed: true, needsReconnect: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
+  assert.deepEqual(set, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const defaults = Cli.actionResult(["set", "defaults"], 0, "Settings were successfully restored to defaults.\n", "")
-  assert.deepEqual(defaults, { error: "", landed: false, changed: true, needsReconnect: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
+  assert.deepEqual(defaults, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
   assert.deepEqual([lan.error, lan.changed], ["", false])
   // Refused, with exit code 0.
@@ -265,7 +283,7 @@ test("action errors use the CLI's first line with a reason from stdout if stderr
     [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN (TCP). Switch to NordLynx to use this encryption.", true, false]
   ]) {
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
-      { error, landed: false, changed: false, needsReconnect: false, rereadSettings, rereadAccount, tokenStillValid: false })
+      { error, landed: false, changed: false, needsReconnect: false, needsRestart: false, rereadSettings, rereadAccount, tokenStillValid: false })
   }
 })
 

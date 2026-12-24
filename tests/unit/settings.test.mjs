@@ -32,7 +32,7 @@ test("a page inside a page goes back one level", () => {
 })
 
 test("what a row does", () => {
-  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", defaults: "button", account: "button", plan: "button" }
+  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", fwmark: "field", defaults: "button", account: "button", plan: "button" }
   for (const id in kinds) assert.equal(Settings.kind(id), kinds[id], id)
 })
 

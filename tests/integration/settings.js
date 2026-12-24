@@ -31,8 +31,16 @@ var ASK_LAN = "Enabling LAN discovery will remove any private subnets from allow
 function setting(t, name) { return (new RegExp("^" + name + ": (.*)$", "m").exec(t.fake("settings")) || [])[1] }
 function subnets(t) { return (t.fake("settings").match(/^\t.+$/gm) || []).map(function(l) { return l.trim() }) }
 var IDS = { "Kill Switch": "killswitch", "Auto-connect": "autoconnect", "LAN discovery": "lan-discovery", "Real-time protection": "protection",
-  "Post-quantum encryption": "post-quantum", "Notifications": "notify", "Tray icon": "tray", "App performance data": "analytics" }
+  "Post-quantum encryption": "post-quantum", "Notifications": "notify", "Tray icon": "tray", "App performance data": "analytics",
+  "Firewall": "firewall", "Route traffic through the VPN": "routing", "Ignore ARP requests": "arp-ignore", "Encrypted Client Hello": "ech" }
 var LABELS = Object.keys(IDS)
+var RESTART = "Restart NordVPN's service or the computer to use the new firewall mark"
+function field(t) { return t.find(function(i) { return i.objectName === "markField" && i.visible }) }
+function markLine(t) {
+  var row = t.panel.settingsFlick.rowAt(at(t, "fwmark"))
+  return C.textItem(t, row.description, row)
+}
+function click2(t, id) { var n = at(t, id); show(t, n); t.click(t.panel.settingsFlick.rowAt(n)) }
 var PLACE_ON = ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"]
 
 var cases = [
@@ -44,16 +52,18 @@ var cases = [
       order[page] = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     })
     t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan"],
-      security: ["Post-quantum encryption", "LAN discovery"],
+      security: ["Post-quantum encryption", "LAN discovery", "Firewall", "Firewall mark", "Route traffic through the VPN", "Ignore ARP requests", "Encrypted Client Hello"],
       general: ["Notifications", "Tray icon", "App performance data", "Default settings"] }, "order")
-    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false], "values")
+    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false, true, true, true, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
     open(t)
     var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach home devices and be visible to them",
       "Real-time protection": "Stop scams and phishing while the VPN is on", "Post-quantum encryption": "Only available with the NordLynx protocol",
       "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one",
-      "App performance data": "Share it with NordVPN to improve the app" }
+      "App performance data": "Share it with NordVPN to improve the app", "Firewall": "Let NordVPN use the system firewall",
+      "Route traffic through the VPN": "When off: no internet while connected", "Ignore ARP requests": "Do not reveal the VPN to the local network",
+      "Encrypted Client Hello": "Only available with the NordWhisper protocol" }
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
     t.eq(bad, [], "lines")
   } },
@@ -69,7 +79,7 @@ var cases = [
     open(t); t.clearCalls(); click(t, "Kill Switch")
     t.panel.pointAt("content", { settingIndex: at(t, "killswitch") }); t.key(Qt.Key_Return)
     t.check(C.notCalled(t, "nordvpn set "), "calls " + t.calls())
-    t.eq([toggle(t, "Kill Switch").description, look(t, "Kill Switch"), t.vpn.lastError], ["Only available with NordVPN's firewall on", t.panel.metrics.offOpacity, ""], "line, opacity, error")
+    t.eq([toggle(t, "Kill Switch").description, look(t, "Kill Switch"), t.vpn.lastError], ["Needs Firewall (Security and privacy)", t.panel.metrics.offOpacity, ""], "line, opacity, error")
     t.setVar("FIREWALL=enabled")
     t.check(t.until(function() { return look(t, "Kill Switch") === 1 }, 3000), "still dimmed")
     t.eq(toggle(t, "Kill Switch").description, "Block the internet whenever the VPN is down", "line")
@@ -293,6 +303,123 @@ var cases = [
         t.until(function() { return !t.panel.listSwapped }, 1500)
       })
     })
+  } },
+
+  // The firewall, its mark, routing, ARP ignore and ECH
+  { id: "SET-82", state: "off", title: "Firewall, routing and ARP ignore by mouse and by keys: each runs its command, the switch follows, and the lines say what off means", run: function(t) {
+    open(t)
+    ;[["Firewall", "firewall"], ["Route traffic through the VPN", "routing"], ["Ignore ARP requests", "arp-ignore"]].forEach(function(s) {
+      t.clearCalls(); click(t, s[0])
+      t.check(t.until(function() { return !toggle(t, s[0]).checked }, 3000), s[0] + ": off did not follow")
+      t.eq([ran(t), t.vpn.lastError], [["nordvpn set " + s[1] + " off"], ""], s[0] + ": off")
+      if (s[1] === "arp-ignore") t.eq(toggle(t, s[0]).description, "Keep it on unless your network needs ARP", "line")
+      if (s[1] === "firewall") t.eq(toggle(t, "Route traffic through the VPN").description, "When off: traffic goes past the VPN", "the line of routing")
+      t.until(function() { return !t.vpn.busy }, 1000)
+      t.clearCalls(); t.panel.pointAt("content", { settingIndex: at(t, s[1]) }); t.key(Qt.Key_Return)
+      t.check(t.until(function() { return toggle(t, s[0]).checked }, 3000), s[0] + ": on did not follow")
+      t.eq(ran(t), ["nordvpn set " + s[1] + " on"], s[0] + ": on")
+    })
+    t.fake("set routing off"); t.fake("set arp-ignore off")
+    t.check(t.until(function() { return !toggle(t, "Route traffic through the VPN").checked && !toggle(t, "Ignore ARP requests").checked }, 3000), "a terminal: switches")
+  } },
+  { id: "SET-83", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Firewall off with Kill Switch on: the head says to turn Kill Switch off first and the switch stays on; Kill Switch off and then Firewall off, fast, works", run: function(t) {
+    open(t); click(t, "Firewall")
+    C.error(t, "Firewall is needed for Kill Switch to work. Turn off Kill Switch first")
+    t.eq(toggle(t, "Firewall").checked, true, "switch")
+    t.setVar("SET_SECONDS=0.5"); t.clearCalls()
+    click(t, "Kill Switch"); click(t, "Firewall")
+    t.check(t.until(function() { return !toggle(t, "Firewall").checked }, 4000), "switch did not follow")
+    t.eq([ran(t), t.vpn.lastError], [["nordvpn set killswitch off", "nordvpn set firewall off"], ""], "commands, error")
+  } },
+  { id: "SET-84", state: "off", vars: ["SET_FAIL=Routing is currently used by Meshnet. Disable it first."], title: "Routing off with Meshnet on: the head says how to turn Meshnet off", run: function(t) {
+    open(t); click(t, "Route traffic through the VPN")
+    C.error(t, "Meshnet uses traffic routing. Turn it off first: nordvpn set meshnet off")
+  } },
+  { id: "SET-85", state: "connected", title: "The firewall mark by keys: Enter puts the keyboard in the field, a wrong mark says so and runs nothing, Esc puts the saved one back and stays on the page, Enter saves; the head asks for a restart until NordVPN's service has restarted", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.clearCalls()
+    t.check(!field(t).activeFocus, "the field has the keyboard at once")
+    t.key(Qt.Key_Return)
+    t.eq([field(t).activeFocus, field(t).text, field(t).selectedText], [true, "0xe1f1", "0xe1f1"], "keyboard, text, selected")
+    ;["4660", "0x0", "0xzz", "0x100000000"].forEach(function(wrong) {
+      field(t).text = wrong; t.key(Qt.Key_Return)
+      t.eq([markLine(t).text, C.sameColor(markLine(t).color, t.panel.urgent), field(t).activeFocus], ["Invalid format. Example: 0x1234", true, true], wrong + ": line, urgent, keyboard")
+    })
+    t.key(Qt.Key_Escape)
+    t.eq([field(t).text, field(t).activeFocus, t.panel.settingsPage, t.panel.opened, markLine(t).text], ["0xe1f1", false, "security", true, "Mark VPN packets for your firewall rules"], "Esc: text, keyboard, page, open, line")
+    t.wait(300); t.eq(ran(t), [], "commands before a good mark")
+    t.key(Qt.Key_Return); field(t).text = "0x00AB"; t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.vpn.vpnSettings.firewallMark === "0xab" && field(t).text === "0xab" }, 3000), "not saved: " + field(t).text)
+    t.eq([ran(t), field(t).activeFocus, C.hero(t)], [["nordvpn set fwmark 0xab"], false, RESTART], "commands, keyboard, head")
+    t.wait(1200); t.eq(C.hero(t), RESTART, "head after a poll")
+    t.key(Qt.Key_Down)
+    t.eq(t.panel.settingIds[t.panel.settingIndex], "routing", "the arrow after the save")
+    t.fake("restart 2")
+    t.check(t.until(function() { return t.vpn.problem !== "" }, 3000), "no restart seen")
+    t.check(t.until(function() { return t.vpn.problem === "" }, 5000), "not back")
+    t.check(C.hero(t) !== RESTART, "still asks for a restart")
+  } },
+  { id: "SET-86", state: "off", title: "The firewall mark by mouse: Save works only with another good mark; a mark set in a terminal shows, but not over one being typed; the note goes with the panel", run: function(t) {
+    open(t); show(t, at(t, "fwmark")); t.clearCalls()
+    function save() { return t.find(function(i) { return i.objectName === "markSave" && i.visible }) }
+    t.eq([save().enabled, save().opacity], [false, t.panel.metrics.offOpacity], "Save at the start")
+    t.fake("set fwmark 0x77"); t.clearCalls()
+    t.check(t.until(function() { return field(t).text === "0x77" }, 3000), "the terminal's mark does not show")
+    t.click(field(t))
+    t.check(field(t).activeFocus, "a click gives no keyboard")
+    field(t).text = "0x1234"
+    t.fake("set fwmark 0x78"); t.clearCalls()
+    t.check(t.until(function() { return t.vpn.vpnSettings.firewallMark === "0x78" }, 3000), "not read")
+    t.eq([field(t).text, save().enabled], ["0x1234", true], "the typed one, Save")
+    t.click(save())
+    t.check(t.until(function() { return C.hero(t) === RESTART }, 3000), "head " + C.hero(t))
+    t.eq([ran(t), setting(t, "Firewall Mark")], [["nordvpn set fwmark 0x1234"], "0x1234"], "commands, mark")
+    t.panel.close(); t.wait(150); t.panel.open(); t.wait(150)
+    t.check(C.hero(t) !== RESTART, "the note outlived the panel")
+  } },
+  { id: "SET-87", state: "off", vars: ["FIREWALL=disabled"], title: "The firewall mark with the firewall off: dimmed, its line says why, and Enter gives it no keyboard; with the firewall on it works", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
+    t.eq([field(t).enabled, field(t).activeFocus, field(t).parent.opacity, markLine(t).text], [false, false, t.panel.metrics.offOpacity, "Only available with NordVPN's firewall on"], "enabled, keyboard, opacity, line")
+    click(t, "Firewall")
+    t.check(t.until(function() { return field(t).enabled }, 3000), "still off")
+  } },
+  { id: "SET-88", state: "connected", vars: ["PQ=disabled"], title: "ECH: with NordLynx no switch and no press, its line says why; with NordWhisper it has the client's value, and a change asks for a reconnect; turned off by NordVPN it says so", run: function(t) {
+    open(t); show(t, at(t, "ech")); t.clearCalls()
+    var row = t.panel.settingsFlick.rowAt(at(t, "ech"))
+    t.eq([row.controlItem.text, row.description], ["—", "Only available with the NordWhisper protocol"], "value, line")
+    t.click(row); t.key(Qt.Key_Return)
+    t.check(C.notCalled(t, "nordvpn set "), "ran " + t.calls())
+    t.fake("set protocol nordwhisper"); t.fake("connect")
+    t.check(t.until(function() { return toggle(t, "Encrypted Client Hello").checked }, 4000), "no value with NordWhisper")
+    t.eq(row.description, "Encrypt the server name as the VPN connects", "line")
+    t.clearCalls(); click(t, "Encrypted Client Hello")
+    t.check(t.until(function() { return !toggle(t, "Encrypted Client Hello").checked && C.hero(t) === RECONNECT }, 3000), "switch or head: " + C.hero(t))
+    t.eq(ran(t), ["nordvpn set ech off"], "commands")
+    t.setVar("ECH_BLOCKED=1"); t.until(function() { return !t.vpn.busy }, 1000)
+    click(t, "Encrypted Client Hello")
+    C.error(t, "ECH is currently unavailable for all connections.")
+  } },
+  { id: "SET-89", state: "connected", title: "Routing off while connected, from a terminal: the shield, the map, the tooltip and the line over the buttons warn, by the firewall; not in a pause, nor off, nor with routing on again; the closed panel's icon too", run: function(t) {
+    var none = "Routing is off: no internet", past = "Routing is off: traffic goes past the VPN"
+    function icon() { return t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }) }
+    function warns(text, what) {
+      t.check(t.until(function() { return icon().active === (text !== "") && (text === "" || t.panel.mainCaption === text) }, 3000), what + ": icon " + icon().active + ", " + t.panel.mainCaption)
+      var map = t.find(function(i) { return i.serverPoint !== undefined })
+      t.eq([icon().tooltipText.split("\n")[1] || "", C.sameColor(map.accent, text ? t.panel.urgent : t.panel.accent), t.panel.mainCaption.indexOf("Routing") === 0], [text, true, text !== ""], what + ": tooltip, map, caption")
+    }
+    warns("", "at first")
+    t.fake("set routing off"); warns(none, "routing off")
+    t.fake("set firewall off"); warns(past, "the firewall off too")
+    t.fake("pause 5m"); C.state(t, "paused"); warns("", "in a pause")
+    t.fake("connect"); C.state(t, "connected"); warns(past, "connected again")
+    t.fake("disconnect"); C.state(t, "disconnected"); warns("", "disconnected")
+    t.fake("connect"); C.state(t, "connected"); t.fake("set firewall on"); warns(none, "the firewall on")
+    t.fake("set routing on"); warns("", "routing on")
+    t.panel.close(); t.fake("set routing off"); t.vpn.refresh()
+    t.check(t.until(function() { return icon().active && icon().tooltipText.split("\n")[1] === none }, 3000), "the closed panel does not warn")
+  } },
+  { id: "SET-90", state: "off", title: "Security and privacy opens at its first row", run: function(t) {
+    open(t); click2(t, "security"); t.wait(200)
+    t.eq([t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY)], ["security", 0], "page, scrolled")
   } },
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the
@@ -617,8 +744,9 @@ var cases = [
       t.panel.settingIds.forEach(function(id, index) {
         var row = list.rowAt(index)
         t.check(row.glyph !== "" && row.glyph !== undefined, id + ": glyph")
-        t.eq(row.height, metrics.rowHeight, id + ": row height")
-        t.eq(row.y, index * (metrics.rowHeight + metrics.row), id + ": row position")
+        // The field of the firewall mark has a line of its own.
+        t.eq(row.height, id === "fwmark" ? 2 * metrics.rowHeight + metrics.row : metrics.rowHeight, id + ": row height")
+        t.eq(row.y, index === 0 ? 0 : list.rowAt(index - 1).y + list.rowAt(index - 1).height + metrics.row, id + ": row position")
       })
     })
     open(t)
@@ -673,7 +801,7 @@ var cases = [
     t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Restore"], "Cancel selected, the confirm button")
     t.check(C.notCalled(t, "nordvpn set defaults"), "it ran")
   } },
-  { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled"],
+  { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled", "ROUTING=disabled", "ARP_IGNORE=disabled"],
     title: "Restore by keys: Enter at once cancels; → and Enter run set defaults, the switches show the defaults, Kill Switch stays", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") }); t.clearCalls()
     t.key(Qt.Key_Return); t.key(Qt.Key_Return)
@@ -682,7 +810,7 @@ var cases = [
     t.check(C.called(t, "nordvpn set defaults") && t.calls().indexOf("nordvpn set defaults") !== -1, "not the plain command: " + t.calls())
     t.check(!t.panel.confirming, "dialog still open")
     t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordlynx" && !toggle(t, "LAN discovery").checked }, 3000), "switches did not follow")
-    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [true, false, false, false, true, true, true, false], "values")
+    t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [true, false, false, false, true, true, true, false, true, true, true, false], "values")
     t.check(C.state(t, "disconnected"), "the VPN stayed up: " + t.vpn.connectionState)
     t.eq(t.vpn.lastError, "", "error")
   } },
