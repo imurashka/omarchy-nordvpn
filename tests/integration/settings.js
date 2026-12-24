@@ -777,6 +777,25 @@ var cases = [
     var high = item(t, "portField").height
     t.eq(["TCP+UDP", "TCP", "UDP"].map(function(p) { return t.button(p).height }).concat(item(t, "portButton").height), [high, high, high, high], "heights")
   } },
+  { id: "SET-116", state: "off", vars: ["PORTS=22"], title: "A port typed right after Enter, while the one before is being saved, is a port of its own; a refused one stays, not selected", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.setVar("SET_SECONDS=1"); t.clearCalls()
+    t.panel.editSetting("allowlist-port"); t.type("53"); t.key(Qt.Key_Return); t.wait(400); t.type("80")
+    t.eq(item(t, "portField").text, "80", "text while saving")
+    onList(t, ["port:22/UDP|TCP", "port:53/UDP|TCP"]); t.eq(item(t, "portField").text, "80", "text after it")
+    t.key(Qt.Key_Return); onList(t, ["port:22/UDP|TCP", "port:53/UDP|TCP", "port:80/UDP|TCP"])
+    t.type("90"); t.setVar("SETTINGS_FAIL=1"); t.key(Qt.Key_Return); t.wait(500); t.setVar("SETTINGS_FAIL=")
+    t.until(function() { return !t.vpn.saving("allowlist") }, 4000)
+    t.eq([item(t, "portField").text, item(t, "portField").selectedText], ["90", ""], "not sent: text, selected")
+  } },
+  { id: "SET-115", state: "connected", title: "The firewall goes off in a terminal under the field of the mark while the mouse rests on another row: what is typed next is no shortcut, until the user moves on", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
+    t.panel.pointAt("content", { settingIndex: at(t, "arp-ignore") }); t.fake("set firewall off"); t.clearCalls()
+    t.check(t.until(function() { return !field(t).enabled }, 3000), "still on"); t.wait(100)
+    t.type("0d1"); t.wait(300)
+    t.eq([ran(t), t.panel.view, cursorId(t)], [[], "settings", "arp-ignore"], "commands, tab, cursor")
+    t.key(Qt.Key_Up); t.key(Qt.Key_Up); t.key(Qt.Key_Up); t.type("d")
+    t.check(C.called(t, "nordvpn disconnect"), "d is no shortcut any more")
+  } },
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the
   // client never prints the one it has, so the line names none.
@@ -1317,7 +1336,7 @@ var cases = [
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "SET-120", p: 1, bar: "Connected, the firewall on. On Security and privacy turn Route traffic through the VPN off, ask a site for your address (`curl https://1.1.1.1/cdn-cgi/trace`), close the panel and look at the shield and its tooltip. Turn the firewall off and do the same. Pause, then resume. Turn both on again",
-    expected: "With the firewall on no site opens, and the line over the buttons and the tooltip say `Routing is off: no internet`. With it off sites see the real address, and both say `Routing is off: traffic goes past the VPN`. The shield is urgent both times, on every monitor, and not in the pause. With both on the traffic goes through the VPN again",
+    expected: "With the firewall on no site opens, and the line over the buttons and the tooltip say `Routing is off: no internet`. With it off sites see the real address, and both say `Routing is off: traffic is not in the VPN`. The shield is urgent both times, on every monitor, and not in the pause. With both on the traffic goes through the VPN again",
     why: "where the traffic goes is decided by the real client's routes and firewall rules" },
   { id: "SET-121", p: 2, bar: "The VPN off and NordVPN's servers out of reach (the `nft` lines of MON-15). Connect to the United Kingdom and, while it connects, add a port on the page of the allowlist or a server on the page of custom DNS. Then make the servers reachable again (`sudo nft delete table inet t`). Do it once more and press `Cancel` in the place of that",
     expected: "The fields are dimmed until the connect ends. Then the entry is in the panel and in `nordvpn settings`, once, and the VPN is connected (after `Cancel` it is off)",
