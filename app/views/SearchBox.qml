@@ -38,8 +38,7 @@ TextField {
     } else if (event.key === Qt.Key_Escape) {
       if (panel.pauseOpen) panel.pauseOpen = false
       else if (text !== "") text = ""
-      else if (panel.picking) panel.picking = false
-      else panel.close()
+      else if (!panel.goBack()) panel.close()
       event.accepted = true
     } else if (event.key === Qt.Key_Delete && text === "" && panel.cursorActive) {
       panel.removeCursor()

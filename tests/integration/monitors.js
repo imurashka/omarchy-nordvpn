@@ -167,7 +167,7 @@ var cases = [
     openOn(t, 0)
     t.check(t.vpn.busy, "saved before the first monitor's panel was open")
     C.setView(t, "settings")
-    t.check(t.until(function() { return C.placeSaid(t)[0] === "France" }, 3000), "the first monitor says " + C.placeSaid(t))
+    t.check(t.until(function() { return C.placeRow(t).description === "Set to France" }, 3000), "the first monitor says " + C.placeRow(t).description)
   } },
   { id: "MON-18", state: "connected", monitors: 2, vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], title: "The monitor whose panel has just set the place of auto-connect is unplugged: no other panel names that place, which can be another one by then", run: function(t) {
     C.openPlaces(t); C.clickRow(t, "Sweden")

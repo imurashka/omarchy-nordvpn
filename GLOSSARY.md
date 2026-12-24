@@ -25,7 +25,10 @@ _Avoid_: server list.
 **Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state.
 _Avoid_: hero.
 
-**Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs while a place for auto-connect is chosen), content.
+**Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page and while a place for auto-connect is chosen), content.
+
+**Page**: a group of settings one level deeper than the Settings tab, opened by a row and closed by `Esc`: Security and privacy, General. A page can hold a page.
+_Avoid_: submenu, section.
 
 **No answer**: the last `nordvpn status` failed or took more than 5 s, so nobody knows how the VPN is. The panel then shows no state of the VPN.
 _Avoid_: disconnected, off, offline.

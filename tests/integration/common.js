@@ -1,5 +1,6 @@
 .pragma library
 .import "app/logic/Rows.js" as Rows
+.import "app/logic/Settings.js" as Settings
 
 // What every case file shares: the default settings, the glyphs, and the
 // steps cases repeat.
@@ -156,6 +157,19 @@ function ipc(t, name) {
   for (var i = 0; i < data.length; i++) if (data[i] && typeof data[i][name] === "function" && typeof data[i].openView === "function") return data[i]
   return null
 }
+
+// Shows the page of Settings that has the row `id`, unless it is on show, and
+// gives the row's number there.
+function settingAt(t, id) {
+  var page = Settings.pageOf(id)
+  if (t.panel.view !== "settings") setView(t, "settings")
+  if (t.panel.settingsPage !== page) { t.panel.settingsPage = page; t.wait(50) }
+  return t.panel.settingIds.indexOf(id)
+}
+// The pages of Settings, "" for the tab itself, and the rows of one.
+function settingsPages() { return Object.keys(Settings.PAGES) }
+function pageRows(page) { return Settings.rows(page) }
+function pageHead(t) { return t.find(function(i) { return i.objectName === "pageTitle" && i.visible }) }
 
 // The row of Settings that opens the places for auto-connect, and a click on
 // it. The list takes no click for a moment, the second one of a double click.

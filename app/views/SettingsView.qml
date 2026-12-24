@@ -4,10 +4,10 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 import "../logic/Cli.js" as Cli
+import "../logic/Settings.js" as Settings
 
-// The Settings tab: the client's switches, with the place of auto-connect
-// under its switch, the protocol, Restore defaults, the account and its plan,
-// in the order of the panel's settingIds.
+// The Settings tab and its pages: the rows of the panel's settingIds, each with
+// what its kind has at the end (Settings.js).
 ScrollBox {
   id: settingsBox
   Layout.leftMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? panel.metrics.listScrollReach : 0)
@@ -16,7 +16,7 @@ ScrollBox {
   contentHeight: settingsColumn.implicitHeight
   Controls.ScrollBar.vertical: ListScrollBar { list: settingsBox; panel: settingsBox.panel }
 
-  readonly property var toggleGlyphs: ({
+  readonly property var glyphs: ({
     killswitch: "󰦜",
     autoconnect: "󱘖",
     "autoconnect-place": "\u{F034E}",
@@ -25,23 +25,55 @@ ScrollBox {
     "post-quantum": "󰍁",
     notify: "󰂜",
     tray: "󱂬",
-    analytics: "\u{F0128}"
+    analytics: "\u{F0128}",
+    security: "\u{F0483}",
+    general: "\u{F062E}",
+    protocol: "\u{F04E1}",
+    defaults: "\u{F099B}",
+    account: "\u{F0013}",
+    plan: "\u{F019B}"
   })
 
-  // The rows that are pressed whole: the switches and the place.
-  readonly property var pressIds: panel.settingIds.slice(0, panel.settingIds.indexOf("protocol"))
+  // The rows with a button of their own: its text and its glyph.
+  readonly property var buttons: ({
+    defaults: { text: panel.strings.t("defaults.restore"), icon: "" },
+    account: { text: panel.strings.t("account.signOut"), icon: "\u{F0343}" },
+    plan: { text: panel.strings.t("plan.manage"), icon: "\u{F03CC}" }
+  })
 
-  function rowAt(index) {
-    if (index < pressIds.length) return toggles.itemAt(index)
-    return ({ protocol: protocolRow, defaults: defaultsRow, account: accountRow, plan: planRow })[panel.settingIds[index]] || null
+  function titleOf(id) { return panel.strings.t(Settings.kind(id) === "button" ? id + ".title" : "setting." + id) }
+  function descriptionOf(id) {
+    if (id === "protocol") return ""
+    if (id === "defaults") return panel.strings.t("defaults.help")
+    if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
+    if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
+    if (id === "autoconnect-place" && panel.autoConnectName !== "") return panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
+    if (id === "killswitch" && !panel.vpn.vpnSettings.firewall) return panel.strings.t("setting.killswitch.needsFirewall")
+    return panel.strings.t("setting." + id + ".help")
   }
-  function cursorOn(id) { return panel.hot("content") && panel.view === "settings" && panel.settingIds[panel.settingIndex] === id }
+
+  // The rows of a page that has just opened may not have their places yet.
+  function rowAt(index) {
+    settingsColumn.forceLayout()
+    return settingRows.itemAt(index)
+  }
   function controlOpacity(id) { return panel.settingOff(id) ? panel.metrics.offOpacity : 1 }
   function click(id) {
+    var page = panel.settingsPage
     panel.activateSetting(id)
-    if (id === "autoconnect-place" && panel.picking) panel.clickSwapped()
+    if (panel.picking || panel.settingsPage !== page) panel.clickSwapped()
   }
   function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
+
+  // Takes the second click of a double click that has opened or closed a page:
+  // it is meant for nothing that has come under the pointer. Any other press
+  // goes to the row under it.
+  MouseArea {
+    z: 1
+    width: settingsBox.contentWidth
+    height: settingsColumn.height
+    onPressed: function(mouse) { mouse.accepted = panel.secondClick() }
+  }
 
   Column {
     id: settingsColumn
@@ -49,31 +81,32 @@ ScrollBox {
     spacing: panel.metrics.row
 
     Repeater {
-      id: toggles
-      model: settingsBox.pressIds
+      id: settingRows
+      model: panel.settingIds
       SettingRow {
-        id: toggle
+        id: setting
         panel: settingsBox.panel
         required property string modelData
-        // It opens the list of places and switches nothing.
-        readonly property bool isPlace: modelData === "autoconnect-place"
+        required property int index
+        readonly property string kind: Settings.kind(modelData)
         readonly property bool checked: Cli.optionOn(panel.vpn.vpnSettings, modelData)
-        off: isPlace && panel.settingOff(modelData)
+        // The switches and the rows that open something are pressed whole.
+        clickable: kind === "switch" || kind === "opens"
+        off: kind === "opens" && panel.settingOff(modelData)
         width: settingsColumn.width
-        glyph: settingsBox.toggleGlyphs[modelData]
-        clickable: true
-        title: panel.strings.t("setting." + modelData)
-        description: isPlace && panel.autoConnectName !== "" ? panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
-          : panel.strings.t(modelData === "killswitch" && !panel.vpn.vpnSettings.firewall ? "setting.killswitch.needsFirewall" : "setting." + modelData + ".help")
-        hasCursor: settingsBox.cursorOn(modelData)
+        glyph: settingsBox.glyphs[modelData]
+        title: settingsBox.titleOf(modelData)
+        description: settingsBox.descriptionOf(modelData)
+        hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === index
         onHovered: settingsBox.pointAt(modelData)
         onClicked: settingsBox.click(modelData)
-        trailing: isPlace ? opens : switches
+        trailing: ({ "switch": switches, opens: opens, protocol: protocols, button: action })[kind]
+
         Component {
           id: switches
           ToggleSwitch {
-            checked: toggle.checked
-            opacity: settingsBox.controlOpacity(toggle.modelData)
+            checked: setting.checked
+            opacity: settingsBox.controlOpacity(setting.modelData)
             foreground: panel.foreground
             interactive: false
           }
@@ -82,103 +115,41 @@ ScrollBox {
           id: opens
           PanelActionButton {
             iconText: I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"
-            opacity: settingsBox.controlOpacity(toggle.modelData)
+            opacity: settingsBox.controlOpacity(setting.modelData)
             foreground: panel.foreground
             fontFamily: panel.fontFamily
-            onClicked: settingsBox.click(toggle.modelData)
+            onClicked: settingsBox.click(setting.modelData)
           }
         }
-      }
-    }
-
-    SettingRow {
-      panel: settingsBox.panel
-      id: protocolRow
-      width: settingsColumn.width
-      glyph: "󰓡"
-      title: panel.strings.t("setting.protocol")
-      hasCursor: settingsBox.cursorOn("protocol")
-      onHovered: settingsBox.pointAt("protocol")
-      trailing: Component {
-        ButtonGroup {
-          options: panel.protocols
-          enabled: !panel.settingOff("protocol")
-          opacity: settingsBox.controlOpacity("protocol")
-          value: panel.vpn.vpnSettings.protocol
-          focusable: false
-          foreground: panel.foreground
-          fontFamily: panel.fontFamily
-          fontSize: Style.font.bodySmall
-          cursorIndex: protocolRow.hasCursor ? panel.protocolIndex : -1
-          onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); panel.protocolIndex = index } }
-          onChanged: function(value) { panel.pickProtocol(value) }
+        Component {
+          id: protocols
+          ButtonGroup {
+            options: panel.protocols
+            enabled: !panel.settingOff("protocol")
+            opacity: settingsBox.controlOpacity("protocol")
+            value: panel.vpn.vpnSettings.protocol
+            focusable: false
+            foreground: panel.foreground
+            fontFamily: panel.fontFamily
+            fontSize: Style.font.bodySmall
+            cursorIndex: setting.hasCursor ? panel.protocolIndex : -1
+            onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); panel.protocolIndex = index } }
+            onChanged: function(value) { panel.pickProtocol(value) }
+          }
         }
-      }
-    }
-
-    SettingRow {
-      panel: settingsBox.panel
-      id: defaultsRow
-      width: settingsColumn.width
-      glyph: "\u{F099B}"
-      title: panel.strings.t("defaults.title")
-      description: panel.strings.t("defaults.help")
-      hasCursor: settingsBox.cursorOn("defaults")
-      onHovered: settingsBox.pointAt("defaults")
-      trailing: Component {
-        Button {
-          text: panel.strings.t("defaults.restore")
-          opacity: settingsBox.controlOpacity("defaults")
-          foreground: panel.foreground
-          fontFamily: panel.fontFamily
-          fontSize: Style.font.bodySmall
-          bordered: true
-          onClicked: panel.activateSetting("defaults")
-        }
-      }
-    }
-
-    SettingRow {
-      panel: settingsBox.panel
-      id: accountRow
-      width: settingsColumn.width
-      glyph: "󰀓"
-      title: panel.strings.t("account.title")
-      description: panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
-      hasCursor: settingsBox.cursorOn("account")
-      onHovered: settingsBox.pointAt("account")
-      trailing: Component {
-        Button {
-          text: panel.strings.t("account.signOut")
-          opacity: settingsBox.controlOpacity("account")
-          iconText: "\u{F0343}"
-          foreground: panel.foreground
-          fontFamily: panel.fontFamily
-          fontSize: Style.font.bodySmall
-          bordered: true
-          onClicked: panel.activateSetting("account")
-        }
-      }
-    }
-
-    SettingRow {
-      panel: settingsBox.panel
-      id: planRow
-      width: settingsColumn.width
-      glyph: "\u{F019B}"
-      title: panel.strings.t("plan.title")
-      description: panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
-      hasCursor: settingsBox.cursorOn("plan")
-      onHovered: settingsBox.pointAt("plan")
-      trailing: Component {
-        Button {
-          text: panel.strings.t("plan.manage")
-          iconText: "\u{F03CC}"
-          foreground: panel.foreground
-          fontFamily: panel.fontFamily
-          fontSize: Style.font.bodySmall
-          bordered: true
-          onClicked: panel.activateSetting("plan")
+        Component {
+          id: action
+          Button {
+            readonly property var face: settingsBox.buttons[setting.modelData]
+            text: face.text
+            iconText: face.icon
+            opacity: settingsBox.controlOpacity(setting.modelData)
+            foreground: panel.foreground
+            fontFamily: panel.fontFamily
+            fontSize: Style.font.bodySmall
+            bordered: true
+            onClicked: panel.activateSetting(setting.modelData)
+          }
         }
       }
     }

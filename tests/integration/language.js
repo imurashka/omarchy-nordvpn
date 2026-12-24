@@ -57,6 +57,8 @@ function firstViewFits(t, view, label) {
   var slots = p.metrics.slots
   t.eq(list.height, p.metrics.tabHeight, label + ": list height")
   var lastBottom = 0
+  // A row whose controls need a line of their own takes two slots.
+  var used = 0
   for (var n = 0; n < count; n++) {
     var item = view === "settings" ? list.rowAt(n) : list.itemAtIndex(n)
     if (!item) break
@@ -64,8 +66,9 @@ function firstViewFits(t, view, label) {
     if (y >= list.height - 0.01) break
     t.check(y >= -0.01 && y + item.height <= list.height + 0.01, label + ": item " + n + " is cut")
     lastBottom = y + item.height
+    used += Math.round((item.height + p.metrics.row) / (p.metrics.rowHeight + p.metrics.row))
   }
-  t.check(n === Math.min(count, slots), label + ": " + n + " whole items")
+  t.check(n === count ? used <= slots : used === slots, label + ": " + n + " whole items in " + used + " slots")
   if (count >= slots) t.check(Math.abs(lastBottom - list.height) < 0.01, label + ": last item does not reach the bottom")
 }
 
@@ -91,6 +94,15 @@ function layoutCase(language) {
           t.eq(heights(t), expected, "L10N-13 " + label)
           checkText(label)
           firstViewFits(t, view, "L10N-15 " + label)
+        })
+        // The pages of Settings, with their head in the place of the tabs.
+        C.settingsPages().forEach(function(page) {
+          if (page === "") return
+          t.panel.settingsPage = page
+          t.wait(40)
+          t.eq(heights(t), expected, "L10N-13 " + state + "/" + page)
+          checkText(state + "/" + page)
+          firstViewFits(t, "settings", "L10N-15 " + state + "/" + page)
         })
         // The places for auto-connect, with the head in the place of the tabs.
         C.setView(t, "settings")
@@ -138,13 +150,14 @@ function layoutCase(language) {
 
 function settingsFitCase(language) {
   return { id: "L10N-17-" + language, language: language, state: "connected",
-    title: "Each Settings switch, and the arrow of Auto-connect to, has a gap beside its full title and description",
+    title: "Each Settings switch, and the arrow of each row that opens something, has a gap beside its full title and description, on every page",
     run: function(t) {
       C.setView(t, "settings")
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
-      t.panel.settingsFlick.pressIds.forEach(function(id, index) {
-        var row = t.panel.settingsFlick.rowAt(index)
+      ;[].concat.apply([], C.settingsPages().map(C.pageRows)).forEach(function(id) {
+        var row = t.panel.settingsFlick.rowAt(C.settingAt(t, id))
+        if (row && !row.clickable) return
         var toggle = t.find(function(i) { return i.objectName === "settingControl" && i.parent === row })
         if (!row || !toggle) { bad.push(id + ": no row or switch"); return }
         var switchLeft = toggle.mapToItem(row, 0, 0).x

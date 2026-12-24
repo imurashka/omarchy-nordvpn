@@ -57,6 +57,7 @@ function whisper(t) {
 function askFromSearch(t, id) {
   var q = QUESTIONS[id]
   C.setView(t, q.setting ? "settings" : "locations")
+  if (q.setting) C.settingAt(t, q.setting)
   if (!searchFocused(t)) t.key(Qt.Key_Slash)
   t.check(t.until(function() { return searchFocused(t) }, 1000), id + ": the search has no keyboard")
   if (q.setting) { t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf(q.setting)); t.wait(100) }
@@ -936,7 +937,7 @@ var cases = [
     t.check(t.until(function() { return !t.panel.listSwapped }, 1500), "the list takes no click")
     t.clickAt(page, at.x, at.y)
     t.check(t.until(function() { return C.changes(t).length === 1 }, 2000) && C.switches(t).length === 0, "a click after that: " + t.calls())
-    var back = t.find(function(i) { return i.objectName === "autoConnectTitle" })
+    var back = t.find(function(i) { return i.objectName === "pageTitle" })
     at = back.mapToItem(page, 4, back.height / 2)
     t.clickAt(page, at.x, at.y); t.clickAt(page, at.x, at.y); t.wait(100)
     t.eq([t.panel.picking, t.panel.view], [false, "settings"], "back: open, tab")
@@ -1003,7 +1004,7 @@ var cases = [
     t.clearCalls()
     slowly(C.placeRow(t), C.placeRow(t).width / 3)
     t.eq([t.panel.picking, C.changes(t)], [true, []], "open, commands")
-    var back = t.find(function(i) { return i.objectName === "autoConnectTitle" })
+    var back = t.find(function(i) { return i.objectName === "pageTitle" })
     slowly(back, 4)
     t.eq([t.panel.picking, t.panel.view], [false, "settings"], "back: open, tab")
     C.openPlaces(t)
@@ -1013,6 +1014,105 @@ var cases = [
     at = other.mapToItem(page, other.width / 2, other.height / 2)
     t.move(page, at.x, at.y); t.clickAt(page, at.x, at.y)
     t.eq([t.panel.picking, t.panel.view], [false, "specialty"], "a click on another tab at once: open, tab")
+  } },
+
+  { id: "KEY-188", state: "connected", title: "A page of Settings by keyboard: Enter opens it with no cursor, and Enter again presses nothing; Esc goes one level back to its row, and only the next Esc closes the panel; up over the first row is the way back, then the buttons", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: C.settingAt(t, "security") }); t.clearCalls()
+    t.key(K.enter); t.key(K.enter); t.key(K.enter); t.wait(200)
+    t.eq([t.panel.settingsPage, cur(t), C.changes(t)], ["security", "none", []], "after three Enters: page, cursor, commands")
+    t.key(K.down); t.key(K.down)
+    t.eq(cur(t), "content:lan-discovery", "down")
+    t.key(K.enter)
+    t.check(C.called(t, "nordvpn set lan-discovery off"), "calls " + t.calls())
+    t.key(K.up); t.key(K.up)
+    t.eq(cur(t).split(":")[0], "back", "over the first row")
+    t.key(K.left); t.key(K.right)
+    t.eq([t.panel.view, t.panel.settingsPage], ["settings", "security"], "left and right on the way back: tab, page")
+    t.key(K.up)
+    t.eq(cur(t), "main:0", "over the way back")
+    t.key(K.down); t.key(K.enter)
+    t.eq([t.panel.settingsPage, cur(t)], ["", "content:security"], "Enter on the way back: page, cursor")
+    C.settingAt(t, "notify"); t.key(K.esc); t.wait(100)
+    t.eq([t.panel.opened, t.panel.settingsPage, cur(t)], [true, "", "content:general"], "Esc: panel, page, cursor")
+    var list = t.panel.settingsFlick, row = list.rowAt(t.panel.settingIndex), y = row.mapToItem(list, 0, 0).y
+    t.check(y >= -0.01 && y + row.height <= list.height + 0.01, "its row is out of sight: " + y)
+    t.key(K.esc)
+    t.eq(t.panel.opened, false, "a second Esc: panel")
+  } },
+  { id: "KEY-189", state: "connected", title: "A double click on General, fast or slow, opens the page and does not press Restore, which comes under the pointer; one on the way back opens no tab; after it a click works", run: function(t) {
+    toView(t, "settings")
+    var page = t.panel.keyCatcher
+    function twice(item, x, slow) {
+      var at = item.mapToItem(page, x, item.height / 2)
+      t.move(page, at.x, at.y); t.wait(50)
+      t.clickAt(page, at.x, at.y)
+      if (slow) { t.wait(230); t.press(page, at.x, at.y); t.wait(300); t.release(page, at.x, at.y) }
+      else t.clickAt(page, at.x, at.y)
+      t.wait(100)
+      return at
+    }
+    ;[false, true].forEach(function(slow) {
+      var index = C.settingAt(t, "general"), list = t.panel.settingsFlick
+      list.contentY = list.contentHeight - list.height; t.wait(50)
+      var row = list.rowAt(index)
+      var at = twice(row, row.width - 40, slow)
+      t.eq([t.panel.settingsPage, t.panel.confirming], ["general", false], "open, question")
+      t.until(function() { return !t.panel.listSwapped }, 1500)
+      t.clickAt(page, at.x, at.y)
+      t.check(t.panel.confirming, "Restore takes no click after it: the pointer is not over it")
+      t.key(K.esc)
+      twice(C.pageHead(t), 4, slow)
+      t.eq([t.panel.settingsPage, t.panel.view], ["", "settings"], "back: page, tab")
+      t.until(function() { return !t.panel.listSwapped }, 1500)
+    })
+  } },
+  { id: "KEY-190", state: "connected", title: "A search from a page of Settings covers it; Esc empties it, then goes back, then closes the panel", run: function(t) {
+    toView(t, "settings"); C.settingAt(t, "lan-discovery")
+    t.key(Qt.Key_Slash); t.wait(50); t.type("ger")
+    t.eq([C.rowTitles(t)[0], C.pageHead(t)], ["Germany", null], "first result, head")
+    t.key(K.esc)
+    t.eq([t.panel.query, t.panel.settingsPage, t.shows("LAN discovery")], ["", "security", true], "Esc: query, page")
+    t.key(K.esc)
+    t.eq([t.panel.settingsPage, t.panel.opened, searchFocused(t)], ["", true, false], "a second Esc: page, panel, the search has the keyboard")
+    t.key(K.esc)
+    t.eq(t.panel.opened, false, "a third Esc")
+  } },
+  { id: "KEY-191", state: "connected", title: "Out of a page of Settings by another tab, by the same tab, by closing the panel and by a logout: Settings starts at its own rows, and Enter presses none", run: function(t) {
+    ;[["4", function() { t.key(Qt.Key_4) }], ["openView", function() { C.ipc(t, "openView").openView("settings") }],
+      ["3", function() { t.key(Qt.Key_3); t.key(Qt.Key_4) }],
+      ["close", function() { t.panel.close(); t.wait(100); C.ipc(t, "openView").openView("settings"); t.wait(150); t.panel.cursorActive = false }]].forEach(function(way) {
+      toView(t, "settings"); C.settingAt(t, "notify"); t.panel.cursorActive = false; t.clearCalls()
+      way[1](); t.wait(100)
+      t.eq([t.panel.view, t.panel.settingsPage, t.shows("Kill Switch"), t.shows("Favorites")], ["settings", "", true, true], way[0] + ": tab, page")
+      t.key(K.enter); t.wait(200)
+      t.eq([C.changes(t), t.panel.settingsPage], [[], ""], way[0] + ": Enter ran, page")
+    })
+    C.settingAt(t, "notify")
+    t.fake("logout")
+    t.check(t.until(function() { return t.panel.screen === "signin" }, 4000), "screen " + t.panel.screen)
+    t.eq(t.panel.settingsPage, "", "after the logout")
+  } },
+  { id: "KEY-192", state: "connected", title: "NordVPN does not answer for a moment on a page of Settings: the page comes back, and an Enter meant for it presses no button of the VPN", run: function(t) {
+    toView(t, "settings"); C.settingAt(t, "notify"); t.clearCalls()
+    C.silentOnce(t)
+    t.key(K.enter); t.wait(200)
+    t.eq([t.panel.settingsPage, cur(t), C.changes(t)], ["general", "none", []], "page, cursor, commands")
+    t.key(K.down); t.key(K.enter)
+    t.check(C.called(t, "nordvpn set notify"), "the keyboard is not on the page: " + t.calls())
+  } },
+  { id: "KEY-193", state: "connected", language: "ar", title: "A page of Settings from right to left: the arrow on the left opens it, the glyph on the right goes back, the switch on the left works", run: function(t) {
+    toView(t, "settings")
+    var page = t.panel.keyCatcher
+    function press(item, x) { var at = item.mapToItem(page, x, item.height / 2); t.move(page, at.x, at.y); t.clickAt(page, at.x, at.y); t.wait(50) }
+    press(t.panel.settingsFlick.rowAt(C.settingAt(t, "security")), 24)
+    t.eq(t.panel.settingsPage, "security", "open")
+    t.until(function() { return !t.panel.listSwapped }, 1500); t.clearCalls()
+    press(t.panel.settingsFlick.rowAt(1), 30)
+    t.check(C.called(t, "nordvpn set lan-discovery off"), "calls " + t.calls())
+    var glyph = t.find(function(i) { return i.objectName === "rowGlyph" && i.visible && (i.parent === C.pageHead(t).parent || i.parent.parent === C.pageHead(t).parent) })
+    t.check(glyph && glyph.mapToItem(page, 0, 0).x > C.pageHead(t).mapToItem(page, 0, 0).x, "the way back is not on the right")
+    press(glyph, glyph.width / 2)
+    t.eq(t.panel.settingsPage, "", "back")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

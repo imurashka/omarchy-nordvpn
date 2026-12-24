@@ -44,7 +44,7 @@ test("areas follow what the panel shows; a search hides the tabs", () => {
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false), ["signin"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, false), ["main", "tabs", "content"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, true), ["main", "content"])
-  // A place for auto-connect is chosen: the way back in the place of the tabs, in a search too.
+  // One level deeper: the way back in the place of the tabs, in a search too.
   for (const searching of [false, true]) assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, searching, true), ["main", "back", "content"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false, true), ["signin"])
 })

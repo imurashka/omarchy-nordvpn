@@ -35,23 +35,35 @@ A press on a place or a group always connects, as in NordVPN's own app. On the p
 
 ## Settings and login
 
+What you change most is on **Settings** itself. The rest is one level deeper, on two pages, in the groups of NordVPN's own app: **Security and privacy** and **General**. A press on such a row opens its page in the place of the tabs. `Esc`, or a press on the line with its name, goes back, one level at a time.
+
 **Settings** has these rows, from top to bottom:
 
 - **Kill Switch** needs NordVPN's firewall: while that is off, the switch is dimmed, as in NordVPN's own app, and its line says why. `nordvpn set firewall on` in a terminal turns the firewall on again.
 - **Auto-connect** works as the switch in NordVPN's own app: when you turn it on, the computer connects to the fastest server at startup. That can be a far one: see [Known issues](../README.md#known-issues). When you turn the switch off and on again, the place you chose is gone and it is the fastest server again.
 - **Auto-connect to** opens a list where you choose the place: the fastest server, a server group, a country or a city, with the search over it. It is dimmed while **Auto-connect** is off. A press on a place saves it and leaves the VPN as it is, and the list stays open. `Esc`, or a press on the line over the list, goes back to **Settings**. The `nordvpn` command does not say which place is saved, so the panel names only the one you have just chosen, until you close the panel or use another window.
-- **LAN discovery** works both ways: you reach the devices on your home network, and they can reach this computer. When it goes on, NordVPN removes the private subnets on your allowlist. If you have any, the panel asks first, and **Cancel** changes nothing.
-- **Real-time protection**: when it goes on, NordVPN removes your own DNS servers. If you have any, the panel asks first, and **Cancel** changes nothing.
-- **Post-quantum encryption** works only with NordLynx, and NordVPN turns it on in a new installation. With another protocol its switch is dimmed. After you change it while connected, the panel says that you need to reconnect.
-- **Notifications** are NordVPN's own, on connect and disconnect.
-- **Tray icon** is NordVPN's own icon in the tray.
-- **App performance data** says whether NordVPN gets it (its analytics consent).
 - **Protocol**: while the VPN is connected or paused, a new protocol asks first: **Reconnect now** changes it and connects you to the same place again. To use another protocol than NordLynx, turn post-quantum encryption off first; the panel never does this for you.
-- **Default settings**: **Restore** runs `nordvpn set defaults` after a prompt that selects **Cancel** first: the settings go back to NordVPN's own, and the VPN disconnects; Kill Switch, App performance data and the login stay. The prompt speaks of the disconnect only while you are connected. With Kill Switch on, it also says then that the computer has no internet until the next connect.
+- **Security and privacy** opens [its page](#security-and-privacy).
+- **Real-time protection**: when it goes on, NordVPN removes your own DNS servers. If you have any, the panel asks first, and **Cancel** changes nothing.
+- **General** opens [its page](#general).
 - **Account** shows the email you are logged in with and **Log out**. The prompt selects **Cancel** first. It says that the VPN disconnects only while you are connected. With Kill Switch on, it also says that the computer has no internet until you connect again, as Kill Switch stays on. **Log out** runs `nordvpn logout` in the background, with no terminal, and the panel shows the login. If you logged in with an access token, a note under the field says that the token still works until you revoke it in Nord Account (**Get an access token** opens that page); the panel never revokes it, as the same token may log in other computers. The note goes when the panel closes or a login starts. If the logout fails, the head shows the error and you stay logged in.
 - **Plan** shows your subscription, and **Manage** opens your subscriptions in Nord Account in the browser.
 
-Before the first login, NordVPN asks whether it may collect app performance data. The panel asks this for it, in place of the login card, in the words of NordVPN's command and its Linux app, with NordVPN named as the one who asks: **Don't allow** or **Allow** runs `nordvpn set analytics off` or `on`, and the login card follows. The cursor starts on **Don't allow**, so an `Enter` out of habit never says yes. `Esc` closes the panel and answers nothing; the next open asks again. **Privacy Policy** opens Nord's page. Every button that opens a page or a terminal also closes the panel, so it does not cover the new window. You can change the answer later in Settings. After some NordVPN updates you may find yourself logged out and asked about app performance data. NordVPN does this, not the panel: answer, then log in again.
+### Security and privacy
+
+- **Post-quantum encryption** works only with NordLynx, and NordVPN turns it on in a new installation. With another protocol its switch is dimmed. After you change it while connected, the panel says that you need to reconnect.
+- **LAN discovery** works both ways: you reach the devices on your home network, and they can reach this computer. When it goes on, NordVPN removes the private subnets on your allowlist. If you have any, the panel asks first, and **Cancel** changes nothing.
+
+### General
+
+- **Notifications** are NordVPN's own, on connect and disconnect.
+- **Tray icon** is NordVPN's own icon in the tray.
+- **App performance data** says whether NordVPN gets it (its analytics consent).
+- **Default settings**: **Restore** runs `nordvpn set defaults` after a prompt that selects **Cancel** first: the settings go back to NordVPN's own, and the VPN disconnects; Kill Switch, App performance data and the login stay. The prompt speaks of the disconnect only while you are connected. With Kill Switch on, it also says then that the computer has no internet until the next connect.
+
+### Login
+
+Before the first login, NordVPN asks whether it may collect app performance data. The panel asks this for it, in place of the login card, in the words of NordVPN's command and its Linux app, with NordVPN named as the one who asks: **Don't allow** or **Allow** runs `nordvpn set analytics off` or `on`, and the login card follows. The cursor starts on **Don't allow**, so an `Enter` out of habit never says yes. `Esc` closes the panel and answers nothing; the next open asks again. **Privacy Policy** opens Nord's page. Every button that opens a page or a terminal also closes the panel, so it does not cover the new window. You can change the answer later in **Settings**, under **General**. After some NordVPN updates you may find yourself logged out and asked about app performance data. NordVPN does this, not the panel: answer, then log in again.
 
 There are two ways to log in:
 
@@ -74,8 +86,8 @@ After `omarchy plugin update` in a terminal of your own, the old version still r
 
 | Where | Keys |
 |---|---|
-| Search field | Type to **search**. Move with `↑` and `↓`. Pressing `↑` from the first row leaves the field. `Enter` acts when the cursor shows.<br>**Open a country's cities** with `→` at the end of the query. Use `←` to close them on the open country or its cities. The arrows move the caret elsewhere.<br>**Save favorites** with `Ctrl+S` and remove them with `Delete` when the field is empty.<br>**Exit** with `Esc` to close the pause lengths, clear the search, go back from the places for auto-connect, then close the panel. |
-| Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol. `↑` from the buttons goes to the link under an error.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then the panel.<br>**Quick connect** with `c`, disconnect with `d`, and refresh with `r`. On the setup and consent screens, of these letter shortcuts only `r` works. On the login screen the keyboard is in the paste field: `Ctrl+V` pastes, letters are typed, `↑` `↓` move the cursor, and the cursor moves to the field's row while it has text, so `Enter` logs in with it; `Esc` empties the field, then closes the panel. |
+| Search field | Type to **search**. Move with `↑` and `↓`. Pressing `↑` from the first row leaves the field. `Enter` acts when the cursor shows.<br>**Open a country's cities** with `→` at the end of the query. Use `←` to close them on the open country or its cities. The arrows move the caret elsewhere.<br>**Save favorites** with `Ctrl+S` and remove them with `Delete` when the field is empty.<br>**Exit** with `Esc` to close the pause lengths, clear the search, go one level back from the places for auto-connect or a page of **Settings**, then close the panel. |
+| Elsewhere | **Move and act** with `↑` `↓` or `k` `j` and press `Enter` to activate. Use `←` `→` or `h` `l` to close or open cities, move between buttons, or pick the protocol. `↑` from the buttons goes to the link under an error.<br>**Save favorites** with `f` or `Ctrl+S` in Specialty. Use `x` or `Delete` to unstar a favorite or remove a recent place.<br>**Switch tabs** with `1` `2` `3` `4`. Use `/` to search and `Tab` for the next panel on the bar. `Esc` closes the pause lengths, then goes one level back, then closes the panel. A page of **Settings** opens with no cursor: the first arrow key shows it.<br>**Quick connect** with `c`, disconnect with `d`, and refresh with `r`. On the setup and consent screens, of these letter shortcuts only `r` works. On the login screen the keyboard is in the paste field: `Ctrl+V` pastes, letters are typed, `↑` `↓` move the cursor, and the cursor moves to the field's row while it has text, so `Enter` logs in with it; `Esc` empties the field, then closes the panel. |
 
 In the bar: left click opens the panel, right click disconnects when the VPN is on, cancels while it connects, resumes a pause, and is Quick connect when the VPN is off (while NordVPN does not answer it only asks again), middle click refreshes.
 

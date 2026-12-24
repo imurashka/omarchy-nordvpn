@@ -50,12 +50,12 @@ This file is the one list. CI draws it as the features picture of the README and
 | Feature | Command | Status | Notes |
 |---|---|---|---|
 | Connect at startup | `nordvpn set autoconnect` | Yes | Settings tab: the switch, and **Auto-connect to** for the fastest server, a country, a city or a server group. The command does not print the saved place, so the panel names it only when you have just chosen it |
-| NordVPN notifications | `nordvpn set notify` | Yes | Settings tab |
-| NordVPN tray icon | `nordvpn set tray` | Yes | Settings tab |
+| NordVPN notifications | `nordvpn set notify` | Yes | Settings, **General** |
+| NordVPN tray icon | `nordvpn set tray` | Yes | Settings, **General** |
 | VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper; asks before it reconnects the VPN |
 | View current settings | `nordvpn settings` | Partly | Shows the settings the panel can change |
-| Analytics | `nordvpn set analytics` | Yes | Settings tab, "App performance data"; asked in the panel before the first login |
-| Restore default settings | `nordvpn set defaults` | Yes | Settings tab, **Restore**; Kill Switch, App performance data and the login stay |
+| Analytics | `nordvpn set analytics` | Yes | Settings, **General**, "App performance data"; asked in the panel before the first login |
+| Restore default settings | `nordvpn set defaults` | Yes | Settings, **General**, **Restore**; Kill Switch, App performance data and the login stay |
 
 ## Network and security
 
@@ -63,8 +63,8 @@ This file is the one list. CI draws it as the features picture of the README and
 |---|---|---|---|
 | Real-time protection | `nordvpn set protection` | Yes | Settings tab; asks before NordVPN removes your own DNS servers |
 | Kill Switch | `nordvpn set killswitch` | Yes | Settings tab; the bar icon warns when it blocks the internet; logged out, the login can turn it off and on again |
-| Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings tab; asks before NordVPN removes private subnets from the allowlist |
-| Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings tab; NordLynx only |
+| Find devices on the local network | `nordvpn set lan-discovery` | Yes | Settings, **Security and privacy**; asks before NordVPN removes private subnets from the allowlist |
+| Post-quantum encryption | `nordvpn set post-quantum` | Yes | Settings, **Security and privacy**; NordLynx only |
 | Custom DNS | `nordvpn set dns` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
 | Firewall | `nordvpn set firewall` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
 | Firewall mark | `nordvpn set fwmark` | Not yet | [#19](https://github.com/imurashka/omarchy-nordvpn/issues/19) |
