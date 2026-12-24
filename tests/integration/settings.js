@@ -35,6 +35,7 @@ var IDS = { "Kill Switch": "killswitch", "Auto-connect": "autoconnect", "LAN dis
   "Firewall": "firewall", "Route traffic through the VPN": "routing", "Ignore ARP requests": "arp-ignore", "Encrypted Client Hello": "ech" }
 var LABELS = Object.keys(IDS)
 IDS["Use custom DNS"] = "dns-use"
+IDS["Use allowlist"] = "allowlist-use"
 var RESTART = "Restart NordVPN's service or the computer to use the new firewall mark"
 function field(t) { return t.find(function(i) { return i.objectName === "markField" && i.visible }) }
 function markLine(t) {
@@ -58,6 +59,17 @@ function hasDns(t, want) {
     "wanted " + want + ", NordVPN has " + setting(t, "DNS") + ", rows " + t.panel.settingIds)
   t.wait(50)
 }
+// The page of the allowlist: a control by its name, the line of a row, and the
+// entries that NordVPN has and the panel shows.
+var BAD_PORT = "Invalid format. Example: 3000-3010"
+var DOUBLE = "This is already on the list"
+function item(t, name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
+function line(t, id) { return t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf(id)).description }
+function onList(t, want) {
+  t.check(t.until(function() { return !t.vpn.saving("allowlist") && t.panel.settingIds.slice(3).join() === want.join() }, 4000), "wanted " + want + ", rows " + t.panel.settingIds)
+  t.eq((t.fake("settings").match(/^\s+\d.*$/gm) || []).length, want.length, "entries that NordVPN has")
+  t.wait(50)
+}
 var PLACE_ON = ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"]
 
 var cases = [
@@ -69,7 +81,8 @@ var cases = [
       order[page] = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     })
     t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan"],
-      security: ["Post-quantum encryption", "Custom DNS", "LAN discovery", "Firewall", "Firewall mark", "Route traffic through the VPN", "Ignore ARP requests", "Encrypted Client Hello"],
+      security: ["Post-quantum encryption", "Allowlist", "Custom DNS", "LAN discovery", "Firewall", "Route traffic through the VPN", "Firewall mark", "Ignore ARP requests", "Encrypted Client Hello"],
+      allowlist: ["Use allowlist", "Add a port or a range", "Add a subnet"],
       dns: ["Use custom DNS", "Add a DNS server"],
       general: ["Notifications", "Tray icon", "App performance data", "Default settings"] }, "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false, true, true, true, false], "values")
@@ -370,7 +383,7 @@ var cases = [
     t.eq([ran(t), field(t).activeFocus, C.hero(t)], [["nordvpn set fwmark 0xab"], false, RESTART], "commands, keyboard, head")
     t.wait(1200); t.eq(C.hero(t), RESTART, "head after a poll")
     t.key(Qt.Key_Down)
-    t.eq(t.panel.settingIds[t.panel.settingIndex], "routing", "the arrow after the save")
+    t.eq(t.panel.settingIds[t.panel.settingIndex], "arp-ignore", "the arrow after the save")
     t.fake("restart 2")
     t.check(t.until(function() { return t.vpn.problem !== "" }, 3000), "no restart seen")
     t.check(t.until(function() { return t.vpn.problem === "" }, 5000), "not back")
@@ -443,7 +456,7 @@ var cases = [
   // Custom DNS
   { id: "SET-91", state: "off", title: "Custom DNS by keys: its page, the switch on puts the keyboard in the field, Enter adds and stays for the next; a wrong and a double address say so and run nothing; pasted text; with three the field is off and the arrows work", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
-    t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_Return)
+    t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_Return)
     t.eq([t.panel.settingsPage, C.pageHead(t).text, t.panel.cursorActive, dns(t).enabled], ["dns", "Custom DNS", false, false], "page, head, cursor, field")
     t.clearCalls(); t.key(Qt.Key_Down); t.key(Qt.Key_Return); t.wait(100)
     t.eq([dns(t).activeFocus, toggle(t, "Use custom DNS").checked, ran(t)], [true, true, []], "keyboard, switch, commands")
@@ -536,6 +549,112 @@ var cases = [
     t.click(dns(t)); t.type("9.9.9.9"); t.key(Qt.Key_Return)
     C.error(t, "Something went wrong.")
     t.eq([dns(t).text, dns(t).activeFocus], ["9.9.9.9", true], "refused: text, keyboard")
+  } },
+
+  // The allowlist
+  { id: "SET-97", state: "off", title: "The allowlist by keys: its page, the switch on puts the keyboard in the field for a port; a port, a range with one protocol and a subnet are added; wrong and double ones say so and run nothing", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
+    t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.eq(cursorId(t), "allowlist", "cursor"); t.key(Qt.Key_Return)
+    t.eq([t.panel.settingsPage, C.pageHead(t).text, t.panel.cursorActive, item(t, "portField").enabled, item(t, "subnetField").enabled], ["allowlist", "Allowlist", false, false, false], "page, head, cursor, fields")
+    t.clearCalls(); t.key(Qt.Key_Down); t.key(Qt.Key_Return); t.wait(100)
+    t.eq([item(t, "portField").activeFocus, toggle(t, "Use allowlist").checked, ran(t)], [true, true, []], "keyboard, switch, commands")
+    ;[["0", BAD_PORT], ["70000", BAD_PORT], ["abc", BAD_PORT], ["5000-4000", "Start port can't be greater than end port"]].forEach(function(wrong) {
+      item(t, "portField").text = wrong[0]; t.key(Qt.Key_Return)
+      t.eq([line(t, "allowlist-port"), item(t, "portButton").enabled], [wrong[1], false], wrong[0])
+    })
+    item(t, "portField").text = ""; t.type("53"); t.key(Qt.Key_Return); onList(t, ["port:53/UDP|TCP"])
+    t.eq([item(t, "portField").text, item(t, "portField").activeFocus], ["", true], "after Add: text, keyboard")
+    t.type("53"); t.eq(line(t, "allowlist-port"), DOUBLE, "a double port")
+    t.key(Qt.Key_Escape); t.eq([t.panel.settingsPage, cursorId(t)], ["allowlist", "allowlist-port"], "Esc in the field")
+    t.key(Qt.Key_Right); t.key(Qt.Key_Return); t.type("3000-3010"); t.key(Qt.Key_Return)
+    onList(t, ["port:53/UDP|TCP", "port:3000-3010/TCP"])
+    t.eq(t.panel.portProtocols, "UDP|TCP", "the protocols for the next one")
+    t.key(Qt.Key_Down); t.eq(cursorId(t), "allowlist-subnet", "Down"); t.key(Qt.Key_Return)
+    t.type("192.0.2.1"); t.key(Qt.Key_Return); t.eq(line(t, "allowlist-subnet"), "Invalid format. Example: 192.168.1.0/24", "no prefix")
+    t.type("/24"); t.key(Qt.Key_Return); onList(t, ["port:53/UDP|TCP", "port:3000-3010/TCP", "subnet:192.0.2.1/24"])
+    t.type("192.0.2.128/25"); t.key(Qt.Key_Return); t.eq(line(t, "allowlist-subnet"), DOUBLE, "a subnet inside another")
+    t.eq(ran(t), ["nordvpn allowlist add port 53", "nordvpn allowlist add ports 3000 3010 protocol TCP", "nordvpn allowlist add subnet 192.0.2.1/24"], "commands")
+    t.key(Qt.Key_Escape); t.key(Qt.Key_Escape)
+    t.eq([cursorId(t), line(t, "allowlist")], ["allowlist", "53, 3000-3010, 192.0.2.1/24"], "the row that opens the page")
+  } },
+  { id: "SET-98", state: "off", vars: ["PORTS=53/UDP 80 3000-3010/TCP", "SUBNETS=192.0.2.77/24 198.51.100.0/24"], title: "Deleting from the allowlist: a double click deletes one entry as NordVPN has it, Enter and Delete too, and the cursor goes with the row; without the last one the allowlist is off", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100)
+    t.eq([Math.round(t.panel.settingsFlick.contentY), t.panel.settingIds.slice(3).map(function(id, i) { var r = t.panel.settingsFlick.rowAt(i + 3); return r.title + " " + r.description })],
+      [0, ["53 UDP", "80 TCP+UDP", "3000-3010 TCP", "192.0.2.77/24 ", "198.51.100.0/24 "]], "scrolled, rows")
+    show(t, 5); t.clearCalls()
+    var b = t.panel.settingsFlick.rowAt(5).controlItem; t.clickAt(b, 5, 5); t.clickAt(b, 5, 5)
+    onList(t, ["port:53/UDP", "port:80/UDP|TCP", "subnet:192.0.2.77/24", "subnet:198.51.100.0/24"]); t.wait(300)
+    t.eq([ran(t), t.panel.cursorActive], [["nordvpn allowlist remove ports 3000 3010 protocol TCP"], false], "a double click: commands, cursor")
+    t.clearCalls()
+    ;[["port:53/UDP", Qt.Key_Return], ["port:80/UDP|TCP", Qt.Key_Delete], ["subnet:192.0.2.77/24", Qt.Key_Return]].forEach(function(one) {
+      t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf(one[0]) }); t.key(one[1]); t.key(one[1])
+      t.check(t.until(function() { return t.panel.settingIds.indexOf(one[0]) === -1 && !t.vpn.saving("allowlist") }, 3000), one[0] + " stays"); t.key(one[1])
+    })
+    t.wait(300)
+    t.eq(ran(t), ["nordvpn allowlist remove port 53 protocol UDP", "nordvpn allowlist remove port 80", "nordvpn allowlist remove subnet 192.0.2.77/24"], "keys")
+    t.panel.pointAt("content", { settingIndex: 3 }); t.key(Qt.Key_Delete); onList(t, [])
+    t.eq([toggle(t, "Use allowlist").checked, item(t, "portField").enabled, t.vpn.lastError], [false, false, ""], "the last one: switch, field, error")
+  } },
+  { id: "SET-99", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 192.0.2.64/26"], title: "A subnet that covers others asks and names them: Cancel changes nothing, Continue replaces them; one that came from a terminal since the last read is never deleted unasked", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.clearCalls()
+    var add = function(value) { show(t, 2); t.click(item(t, "subnetField")); item(t, "subnetField").text = value; t.click(item(t, "subnetButton")) }
+    add("192.0.2.0/24")
+    t.check(t.panel.confirming && t.shows("Remove overlapping subnets?") && t.shows("192.0.2.0/26, 192.0.2.64/26") && !t.shows("198.51.100.0/24, "), "no question that names the two")
+    t.eq(dialog(t).selectedIndex, 0, "Cancel is not first")
+    t.key(Qt.Key_Return); t.wait(300)
+    t.eq([ran(t), subnets(t).length, item(t, "subnetField").text], [[], 3, "192.0.2.0/24"], "Cancel: commands, subnets, text")
+    t.click(item(t, "subnetButton")); t.click(dialogButton(t, "Continue"))
+    onList(t, ["subnet:198.51.100.0/24", "subnet:192.0.2.0/24"])
+    t.eq([ran(t), item(t, "subnetField").text, item(t, "subnetField").activeFocus], [["nordvpn allowlist add subnet 192.0.2.0/24"], "", true], "Continue: commands, text, keyboard")
+    C.pollSlowly(t); t.wait(1200); t.fake("allowlist add subnet 203.0.113.0/26"); t.clearCalls()
+    add("203.0.113.0/24"); t.wait(700)
+    t.eq([ran(t), subnets(t).indexOf("203.0.113.0/26") !== -1, t.panel.confirming], [[], true, false], "one from a terminal: commands, still there, question")
+    t.click(item(t, "subnetButton")); t.check(t.panel.confirming && t.shows("203.0.113.0/26"), "the next press does not ask")
+  } },
+  { id: "SET-100", state: "off", vars: ["LAN=enabled"], title: "A private subnet with LAN discovery on: the panel offers to turn that off, Cancel changes nothing, and the yes turns it off and keeps the text for Add; LAN discovery on again asks as before", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.click(toggle(t, "Use allowlist")); t.wait(100); t.clearCalls()
+    show(t, 2); t.click(item(t, "subnetField")); t.type("192.168.1.0/24"); t.key(Qt.Key_Return)
+    t.check(t.panel.confirming && t.shows("Private subnet can't be added while LAN discovery is on. Turn off LAN discovery?"), "no question")
+    t.key(Qt.Key_Return); t.wait(200); t.eq([ran(t), setting(t, "LAN Discovery")], [[], "enabled"], "Cancel: commands, LAN discovery")
+    t.click(item(t, "subnetButton")); t.click(dialogButton(t, "Turn off"))
+    t.check(t.until(function() { return setting(t, "LAN Discovery") === "disabled" && item(t, "subnetButton").enabled }, 3000), "LAN discovery stays")
+    t.eq([ran(t), item(t, "subnetField").text, item(t, "subnetField").activeFocus], [["nordvpn set lan-discovery off"], "192.168.1.0/24", true], "Turn off: commands, text, keyboard")
+    t.key(Qt.Key_Return); onList(t, ["subnet:192.168.1.0/24"])
+    t.panel.settingsPage = "security"; t.wait(100); click(t, "LAN discovery"); t.check(t.panel.confirming && t.shows(ASK_LAN), "LAN discovery on asks nothing")
+  } },
+  { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet is added and the head warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
+    var large = "The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device"
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("11.0.0.0/8"); t.key(Qt.Key_Return)
+    onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8"]); t.check(t.shows(large), "no warning")
+    t.type("203.0.113.0/24"); t.key(Qt.Key_Return); onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8", "subnet:203.0.113.0/24"]); t.check(!t.shows(large), "the warning stays")
+    t.panel.askDefaults(); t.check(t.shows("Everything on your allowlist will be removed"), "Restore says nothing"); t.key(Qt.Key_Escape)
+    show(t, 0); t.clearCalls(); t.click(toggle(t, "Use allowlist"))
+    t.check(t.panel.confirming && t.shows("Turn off allowlist? This will delete all your previously added ports, port ranges, and subnets"), "no question")
+    t.key(Qt.Key_Return); t.wait(200); t.eq([ran(t), toggle(t, "Use allowlist").checked], [[], true], "Cancel: commands, switch")
+    t.click(toggle(t, "Use allowlist")); t.click(dialogButton(t, "Turn off")); onList(t, [])
+    t.eq([ran(t), toggle(t, "Use allowlist").checked], [["nordvpn allowlist remove all"], false], "Turn off: commands, switch")
+    t.panel.askDefaults(); t.check(!t.shows("Everything on your allowlist"), "Restore speaks of an empty allowlist")
+  } },
+  { id: "SET-102", state: "connected", vars: ["PORTS=53/TCP"], title: "Allowlist changes run one at a time with LAN discovery; a port that is there for TCP gets UDP; a change from a terminal leaves a half-typed port alone; a refused one says why and stays in the field", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.setVar("SET_SECONDS=0.5"); t.clearCalls()
+    t.click(item(t, "portField")); t.type("53"); t.key(Qt.Key_Return)
+    t.eq([t.vpn.saving("allowlist"), t.panel.settingOff("lan-discovery"), t.panel.settingOff("allowlist-subnet")], [true, true, true], "while it is saved")
+    t.panel.activateSetting("port:53/TCP"); t.panel.activateSetting("lan-discovery")
+    onList(t, ["port:53/UDP|TCP"]); t.wait(700); t.eq(ran(t), ["nordvpn allowlist add port 53 protocol UDP"], "commands")
+    t.setVar("SET_SECONDS="); t.type("30"); t.fake("allowlist add port 22"); onList(t, ["port:22/UDP|TCP", "port:53/UDP|TCP"])
+    t.eq([item(t, "portField").text, item(t, "portField").activeFocus], ["30", true], "text, keyboard")
+    t.setVar("SET_FAIL=Something went wrong."); t.key(Qt.Key_Return); C.error(t, "Something went wrong.")
+    t.eq([item(t, "portField").text, item(t, "portField").activeFocus], ["30", true], "refused: text, keyboard")
+  } },
+  { id: "SET-103", state: "off", title: "The protocols of a port by mouse; a list of 300 entries opens and scrolls to its last one", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.click(toggle(t, "Use allowlist")); t.wait(100); t.clearCalls()
+    t.click(t.button("UDP")); item(t, "portField").text = "500"; t.click(item(t, "portButton")); onList(t, ["port:500/UDP"])
+    t.eq(ran(t), ["nordvpn allowlist add port 500 protocol UDP"], "commands")
+    var ports = []; for (var i = 1; i <= 300; i++) ports.push(String(i * 3))
+    var before = Date.now(); t.setVar("PORTS=" + ports.join(" "))
+    t.check(t.until(function() { return t.panel.settingIds.length === 303 }, 6000), "not read")
+    t.check(Date.now() - before < 5000, "slow: " + (Date.now() - before) + " ms")
+    show(t, 302); t.eq(t.panel.settingsFlick.rowAt(302).title, "900", "the last one")
   } },
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the
@@ -860,8 +979,8 @@ var cases = [
       t.panel.settingIds.forEach(function(id, index) {
         var row = list.rowAt(index)
         t.check(row.glyph !== "" && row.glyph !== undefined, id + ": glyph")
-        // A field has a line of its own, and so has the note under the one for a DNS server.
-        var slots = { fwmark: 2, "dns-add": 3 }[id] || 1
+        // A field has a line of its own, and so has the note under two of them.
+        var slots = { fwmark: 2, "dns-add": 3, "allowlist-port": 3, "allowlist-subnet": 2 }[id] || 1
         t.eq(row.height, slots * metrics.rowHeight + (slots - 1) * metrics.row, id + ": row height")
         t.eq(row.y, index === 0 ? 0 : list.rowAt(index - 1).y + list.rowAt(index - 1).height + metrics.row, id + ": row position")
       })

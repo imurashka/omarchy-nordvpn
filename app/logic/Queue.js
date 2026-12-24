@@ -27,11 +27,12 @@ var INT = 2
 var KILL = 9
 var TERM = 15
 
-// A command: { id, name, args, key, after, limit, since, canceled, timedOut, signal, signaledAt }
+// A command: { id, name, args, key, input, after, limit, since, canceled, timedOut, signal, signaledAt }
 //   name       "connect", "disconnect", "pause", "logout", "defaults",
-//              "protocol", "fwmark", "dns" or a switch of Cli.OPTIONS
+//              "protocol", "fwmark", "dns", "allowlist" or a switch of Cli.OPTIONS
 //   args       the arguments after `nordvpn`
 //   key        a connect's place (Catalog.targetKey)
+//   input      what it reads if it asks a question, or ""
 //   after      the id of the command it was pressed as one with, or 0: it runs
 //              only when that one succeeded
 //   since      when it started, or -1 while it waits
@@ -43,7 +44,7 @@ function none() {
 }
 
 // One event. `now` is a clock in milliseconds that only goes forward.
-//   { press: args, key, then, connecting, limit }
+//   { press: args, key, input, then, connecting, limit }
 //       the user asks for a command. `then`, { args, key }, is a second one
 //       of the same press: a new protocol, then the reconnect that applies
 //       it. `connecting`: the last `nordvpn status` said Connecting. `limit`
@@ -55,7 +56,7 @@ function none() {
 //   queue      the queue after it
 //   accepted   false: this cannot be pressed now, and the panel shows it so
 //   signal     [{ id, signal }] to send
-//   start      [{ id, args }] to start, `id` for the end event
+//   start      [{ id, args, input }] to start, `id` for the end event
 //   done       what the ended command means (finish), or null
 function step(queue, event, now) {
   var q = { last: queue.last, commands: queue.commands.map(copy) }
@@ -74,7 +75,7 @@ function step(queue, event, now) {
   q.commands.forEach(function(c, i) {
     if (c.since >= 0 || q.commands.slice(0, i).some(function(earlier) { return waitsFor(c, earlier) })) return
     c.since = now
-    out.start.push({ id: c.id, args: c.args })
+    out.start.push({ id: c.id, args: c.args, input: c.input })
   })
   return out
 }
@@ -126,16 +127,17 @@ function press(q, event) {
   // While it connects NordVPN takes no second connect and its app greys out
   // the protocol.
   if ((name === "connect" || name === "protocol") && (event.connecting || pending(q, "connect"))) return false
-  if ((args[0] === "set" || name === "logout") && saving(q, name)) return false
+  if ((args[0] === "set" || name === "logout" || name === "allowlist") && saving(q, name)) return false
   if (name === "disconnect") takeBack(q, ["connect", "pause", "disconnect"])
   add(q, name, args, event.key, 0, event.limit)
+  q.commands[q.commands.length - 1].input = event.input || ""
   if (event.then) add(q, event.then.args[0], event.then.args, event.then.key, q.last, event.limit)
   return true
 }
 
 function add(q, name, args, key, after, limit) {
   q.last += 1
-  q.commands.push({ id: q.last, name: name, args: args, key: key || "", after: after, limit: limit || LIMIT_MS,
+  q.commands.push({ id: q.last, name: name, args: args, key: key || "", input: "", after: after, limit: limit || LIMIT_MS,
     since: -1, canceled: false, timedOut: false, signal: 0, signaledAt: 0 })
 }
 
@@ -160,7 +162,9 @@ var CHECKED_TOGETHER = ["protocol", "post-quantum", "autoconnect", "ech"]
 
 function touches(c) {
   if (c.name === "connect") return ["vpn", "protocol"]
-  if (c.name === "defaults") return ["vpn", "protocol"].concat(Object.keys(Cli.OPTIONS), "fwmark", "dns")
+  if (c.name === "defaults") return ["vpn", "protocol"].concat(Object.keys(Cli.OPTIONS), "fwmark", "dns", "allowlist")
+  // LAN discovery deletes private subnets, and refuses them while it is on.
+  if (c.name === "allowlist" || c.name === "lan-discovery") return ["allowlist", "lan-discovery"]
   if (c.args[0] !== "set") return ["vpn"]
   // Each of the two is refused by what the other is.
   if (c.name === "firewall") return ["firewall", "killswitch"]

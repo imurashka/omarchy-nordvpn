@@ -266,6 +266,52 @@ test("a change of the DNS servers sends the whole list, and nothing when there i
     assert.equal(args(servers, change), null)
 })
 
+test("a port or a range for the allowlist, as NordVPN's app takes it", () => {
+  const list = Cli.parseSettings("Protocol: NordLynx\nAllowlisted ports:\n\t  53 (TCP)\n\t3000 - 3005 (UDP|TCP)\n\t3006 - 3010 (TCP)\n").allowedPorts
+  const read = (text, protocols = "UDP|TCP") => { const r = Cli.newPorts(text, protocols, list); return r.value || r.error.replace("setting.allowlist", "") }
+  const cases = { "80": "80/UDP|TCP", " 080 ": "80/UDP|TCP", "1-65535": "1-65535/UDP|TCP", "4000 - 4010": "4000-4010/UDP|TCP", "90-90": "90/UDP|TCP", "53": "53/UDP|TCP", "3001-3005": ".duplicate", "3000-3010": "3000-3010/UDP|TCP",
+    "0": "-port.invalid", "65536": "-port.invalid", "-5": "-port.invalid", "5-": "-port.invalid", "1,2": "-port.invalid", "": "-port.invalid", "--help": "-port.invalid", "20-10": "-port.order" }
+  for (const text in cases) assert.equal(read(text), cases[text], text)
+  assert.deepEqual([read("3000-3010", "TCP"), read("53", "TCP"), read("53", "UDP")], [".duplicate", ".duplicate", "53/UDP"])
+})
+
+test("a subnet for the allowlist, and the subnets of the list that it would delete", () => {
+  const list = ["192.0.2.77/24", "198.51.100.0/26", "198.51.100.128/26", "203.0.113.9/32"]
+  const read = text => { const r = Cli.newSubnet(text, list); return r.value || r.error.replace("setting.allowlist", "") }
+  for (const wrong of ["", "192.0.2.1", "192.0.2.0/33", "192.0.2.256/24", "192.0.02.0/24", "192.0.2.0/08", "2001:db8::/32", "192.0.2.0/24 x"]) assert.equal(read(wrong), "-subnet.invalid", wrong)
+  for (const there of ["192.0.2.0/24", "192.0.2.128/25", "203.0.113.9/32"]) assert.equal(read(there), ".duplicate", there)
+  assert.deepEqual([read(" 198.51.100.0/24 "), read("0.0.0.0/0")], ["198.51.100.0/24", "0.0.0.0/0"])
+  const covered = value => Array.from(Cli.coveredSubnets(value, list))
+  assert.deepEqual([covered("198.51.100.0/24"), covered("203.0.113.8/32"), covered("0.0.0.0/0")], [["198.51.100.0/26", "198.51.100.128/26"], [], list])
+})
+
+test("the command for a change of the allowlist, and none that would delete what the user was not told", () => {
+  const settings = Cli.parseSettings("Protocol: NordLynx\nAllowlisted ports:\n\t53 (TCP)\nAllowlisted subnets:\n\t192.0.2.0/26\n\t192.0.2.64/26\n")
+  const args = change => { const a = Cli.allowlistArgs(settings, change); return a && a.join(" ") }
+  const port = (what, value) => args({ kind: "port", [what]: value })
+  const subnet = (what, value, told) => args({ kind: "subnet", [what]: value, told })
+  assert.equal(args({ clear: true }), "allowlist remove all")
+  assert.equal(port("add", "80/UDP|TCP"), "allowlist add port 80")
+  assert.equal(port("add", "53/UDP|TCP"), "allowlist add port 53 protocol UDP")
+  assert.equal(port("add", "50-60/TCP"), "allowlist add ports 50 60 protocol TCP")
+  assert.equal(port("add", "53/TCP"), null)
+  assert.equal(port("remove", "3000-3010/UDP|TCP"), "allowlist remove ports 3000 3010")
+  assert.equal(port("remove", "53/TCP"), "allowlist remove port 53 protocol TCP")
+  assert.equal(port("add", "all"), null)
+  assert.equal(subnet("add", "198.51.100.0/24"), "allowlist add subnet 198.51.100.0/24")
+  assert.equal(subnet("add", "192.0.2.0/24"), null)
+  assert.equal(subnet("add", "192.0.2.0/24", ["192.0.2.0/26"]), null)
+  assert.equal(subnet("add", "192.0.2.0/24", ["192.0.2.0/26", "192.0.2.64/26"]), "allowlist add subnet 192.0.2.0/24")
+  assert.equal(subnet("remove", "192.0.2.0/26"), "allowlist remove subnet 192.0.2.0/26")
+  assert.equal(subnet("remove", "--help"), null)
+})
+
+test("an allowlist change that ended: what failed, and the warning about a large subnet", () => {
+  const result = (line, code, out) => { const r = Cli.actionResult(line.split(" "), code, out + "\n", ""); return [r.error, r.largeSubnet, r.rereadSettings] }
+  assert.deepEqual(result("allowlist add subnet 11.0.0.0/8", 0, "Adding this subnet range may be unsafe. The subnet range you entered is too large.\nSubnet 11.0.0.0/8 has been successfully added to the allowlist."), ["", true, true])
+  assert.deepEqual(result("allowlist remove port 53", 1, "Port 53 (UDP|TCP) is not on the allowlist."), ["Port 53 (UDP|TCP) is not on the allowlist.", false, true])
+})
+
 test("a network setting: refused because something uses it, and a mark that waits for a restart", () => {
   const result = (line, out) => { const r = Cli.actionResult(line.split(" "), 0, out + "\n", ""); return [r.error, r.changed, r.needsRestart] }
   assert.deepEqual(result("set firewall off", "Firewall is currently used by Kill Switch. Disable it first."), ["firewall.killSwitchOn", false, false])
@@ -280,13 +326,13 @@ test("a finished action: its error, what to read again", () => {
     "\n \n\u001b[31mThe specified server is not available at the moment or does not support your connection settings.\u001b[0m\nMore detail.\n")
   assert.deepEqual(failed, {
     error: "The specified server is not available at the moment or does not support your connection settings.",
-    landed: false, changed: false, needsReconnect: false, needsRestart: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
+    landed: false, changed: false, needsReconnect: false, needsRestart: false, largeSubnet: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
   })
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
   const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
-  assert.deepEqual(set, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
+  assert.deepEqual(set, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, largeSubnet: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const defaults = Cli.actionResult(["set", "defaults"], 0, "Settings were successfully restored to defaults.\n", "")
-  assert.deepEqual(defaults, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
+  assert.deepEqual(defaults, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, largeSubnet: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const lan = Cli.actionResult(["set", "lan-discovery", "off"], 1, "LAN discovery is already set to disabled.\n", "")
   assert.deepEqual([lan.error, lan.changed], ["", false])
   // Refused, with exit code 0.
@@ -302,7 +348,7 @@ test("action errors use the CLI's first line with a reason from stdout if stderr
     [["set", "post-quantum", "on"], "Post-quantum encryption is not compatible with OpenVPN (TCP). Switch to NordLynx to use this encryption.", true, false]
   ]) {
     assert.deepEqual(Cli.actionResult(args, 1, error + "\n", "\n"),
-      { error, landed: false, changed: false, needsReconnect: false, needsRestart: false, rereadSettings, rereadAccount, tokenStillValid: false })
+      { error, landed: false, changed: false, needsReconnect: false, needsRestart: false, largeSubnet: false, rereadSettings, rereadAccount, tokenStillValid: false })
   }
 })
 

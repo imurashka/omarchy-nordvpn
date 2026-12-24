@@ -71,7 +71,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Traffic routing | `nordvpn set routing` | Yes | Settings, **Security and privacy**, "Route traffic through the VPN"; the bar icon and the panel warn while the VPN is connected with it off |
 | Ignore ARP requests | `nordvpn set arp-ignore` | Yes | Settings, **Security and privacy** |
 | Encrypted Client Hello | `nordvpn set ech` | Yes | Settings, **Security and privacy**; NordWhisper only |
-| Allowlist ports and subnets | `nordvpn allowlist` | Not yet | [#58](https://github.com/imurashka/omarchy-nordvpn/issues/58) |
+| Allowlist ports and subnets | `nordvpn allowlist` | Yes | Settings, **Security and privacy**, **Allowlist**; ports, port ranges and subnets; asks before a subnet deletes those inside it |
 
 ## Meshnet and file sharing
 

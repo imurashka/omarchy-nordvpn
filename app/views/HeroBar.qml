@@ -108,7 +108,7 @@ RowLayout {
       Text {
         id: statusText
         // An error and a note are read whole; a place stays on one line.
-        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote || panel.vpn.restartNote
+        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote || panel.vpn.restartNote || panel.vpn.subnetNote
         Layout.fillWidth: true
         textFormat: Text.PlainText
         // Set, so a right-to-left language mirrors it to the right; unset, it

@@ -97,6 +97,9 @@ Item {
   // restart: the head says so until the next press, a restart that is seen, or
   // until no panel is open. NordVPN never says which mark is in use.
   property bool restartNote: false
+  // NordVPN has added a subnet that it calls too large: the head says so until
+  // the next press, or until no panel is open.
+  property bool subnetNote: false
 
   // The place the panel has just given auto-connect, as a target's key, or ""
   // (Panel.autoConnectName names it). NordVPN's command never says which place
@@ -231,14 +234,16 @@ Item {
 
   // Every command the user asks for goes through the queue: Queue.step says
   // what to start and what to signal. False when it cannot be pressed now.
-  // `then` is a second command of the same press (Queue.step).
-  function _press(args, key, then) {
+  // `then` is a second command of the same press, `input` the answer to a
+  // question of the command (Queue.step).
+  function _press(args, key, then, input) {
     if (!args) return false
-    var accepted = _step({ press: args, key: key || "", then: then, connecting: connectionState === "connecting", limit: commandLimitMs })
+    var accepted = _step({ press: args, key: key || "", then: then, input: input || "", connecting: connectionState === "connecting", limit: commandLimitMs })
     if (accepted) {
       lastError = ""
       reconnectNote = false
       restartNote = false
+      subnetNote = false
       if (args[1] === "autoconnect" || args[1] === "defaults") autoConnectPlace = ""
     }
     return accepted
@@ -252,7 +257,7 @@ Item {
     r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].signal(s.signal) })
     r.start.forEach(function(s) {
       if (Queue.movesVpn(s.args)) pauseWatch = Pause.wish(pauseWatch)
-      _processes[s.id] = commandProcess.createObject(root, { commandId: s.id, command: ["nordvpn"].concat(s.args) })
+      _processes[s.id] = commandProcess.createObject(root, { commandId: s.id, input: s.input, command: ["nordvpn"].concat(s.args) })
       _processes[s.id].running = true
     })
     var at = Queue.wakeAt(queue)
@@ -277,6 +282,10 @@ Item {
     Process {
       id: one
       required property int commandId
+      required property string input
+      // Without an answer the client would wait at its question.
+      stdinEnabled: input !== ""
+      onStarted: if (input !== "") write(input)
       property alias out: outText.answer
       property alias err: errText.answer
       function end(code) {
@@ -306,6 +315,7 @@ Item {
     lastError = ""
     reconnectNote = false
     restartNote = false
+    subnetNote = false
     _step({ cancel: true, limit: commandLimitMs })
   }
 
@@ -317,27 +327,39 @@ Item {
 
   function setFirewallMark(text) { return _press(Cli.firewallMarkArgs(text)) }
 
-  // One change of the user's own DNS servers (Cli.dnsArgs). The command takes
-  // the whole list, so the settings are read first: a server that was added in
-  // a terminal a moment ago stays. One change at a time, until the settings
-  // that show it are read too. False when it cannot be pressed now.
-  property var _dnsChange: null
-  property bool _dnsLands: false
-  function changeDns(change) {
-    if (saving("dns")) return false
-    _dnsChange = change
+  // One change of a list of the user's own: "dns" (Cli.dnsArgs) or "allowlist"
+  // (Cli.allowlistArgs). The settings are read first: the command for DNS takes
+  // the whole list, and a new subnet deletes those inside it, so what was added
+  // in a terminal a moment ago must count. One change of a list at a time,
+  // until the settings that show it are read too, since NordVPN can lose one of
+  // two. False when it cannot be pressed now.
+  property var _listChanges: ({})
+  property var _listLands: ({})
+  function changeList(list, change) {
+    if (saving(list)) return false
+    _listChanges = _with(_listChanges, list, change)
     settingsRead.askAfter()
     return true
   }
-  function _sendDns(change, read) {
+  function _with(map, name, value) {
+    var out = {}
+    for (var k in map) out[k] = map[k]
+    out[name] = value
+    return out
+  }
+  function _sendChange(list, change, read) {
     if (!read) {
       lastError = "signin.timeout"
       return
     }
     // Real-time protection went on elsewhere: a server would turn it off, and
     // the user was not asked.
-    if (change.add && vpnSettings.protection) return
-    _press(Cli.dnsArgs(vpnSettings.dns, change))
+    if (list === "dns" && change.add && vpnSettings.protection) return
+    if (list === "dns") _press(Cli.dnsArgs(vpnSettings.dns, change))
+    // NordVPN asks before a subnet deletes others. The user has said yes in
+    // the panel; without that it is a no, so one that has come to the list
+    // since the read stays.
+    else _press(Cli.allowlistArgs(vpnSettings, change), "", undefined, change.kind === "subnet" && change.add ? ((change.told || []).length > 0 ? "y\n" : "n\n") : "")
   }
 
   // Turns auto-connect on, or gives it another place: NordVPN saves the place
@@ -346,7 +368,7 @@ Item {
 
   // Is this setting ("protocol" and "defaults" too) or the "logout" being
   // saved? Its control is off until then.
-  function saving(name) { return Queue.saving(queue, name) || (name === "dns" && (_dnsChange !== null || _dnsLands)) }
+  function saving(name) { return Queue.saving(queue, name) || !!_listChanges[name] || !!_listLands[name] }
 
   // Signed out, Kill Switch blocks the browser, so the sign-in can turn it
   // off, and on again until the user is signed in. As in NordVPN's own app,
@@ -490,9 +512,10 @@ Item {
     // too. Not when the reconnect is on its way.
     if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
     if (done.needsRestart && panelOpen) restartNote = true
+    if (done.largeSubnet && panelOpen) subnetNote = true
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
-    if (done.name === "dns") _dnsLands = true
+    if (done.name === "dns" || done.name === "allowlist") _listLands = _with(_listLands, done.name, true)
     if (done.rereadSettings) settingsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.
@@ -577,6 +600,7 @@ Item {
     tokenNote = false
     reconnectNote = false
     restartNote = false
+    subnetNote = false
   }
 
   function fetchLoad() {
@@ -768,10 +792,10 @@ Item {
       if (read) root.vpnSettings = parsed
       // With one more read to follow, this one began before the change.
       if (again) return
-      root._dnsLands = false
-      var change = root._dnsChange
-      root._dnsChange = null
-      if (change) root._sendDns(change, read)
+      root._listLands = {}
+      var changes = root._listChanges
+      root._listChanges = {}
+      for (var list in changes) root._sendChange(list, changes[list], read)
     }
   }
 

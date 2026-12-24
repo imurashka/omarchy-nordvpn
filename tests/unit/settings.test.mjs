@@ -32,7 +32,7 @@ test("a page inside a page goes back one level", () => {
 })
 
 test("what a row does", () => {
-  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", fwmark: "field", dns: "opens", "dns-use": "switch", "dns-add": "field", "dns:1.1.1.1": "entry", defaults: "button", account: "button", plan: "button" }
+  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", fwmark: "field", dns: "opens", "dns-use": "switch", "dns-add": "field", "dns:1.1.1.1": "entry", allowlist: "opens", "allowlist-use": "switch", "allowlist-port": "field", "allowlist-subnet": "field", "port:53/UDP": "entry", defaults: "button", account: "button", plan: "button" }
   for (const id in kinds) assert.equal(Settings.kind(id), kinds[id], id)
 })
 
@@ -42,6 +42,8 @@ test("the entries of a list: the servers in their order, each once, on their own
   assert.equal(Settings.entries("security", settings).length, 0)
   assert.deepEqual({ ...Settings.entry("dns:9.9.9.9") }, { list: "dns", value: "9.9.9.9" })
   assert.equal(Settings.entry("dns"), null)
+  const allowlist = { allowedPorts: [{ from: 53, to: 53, protocols: ["UDP", "TCP"] }, { from: 3000, to: 3010, protocols: ["TCP"] }], allowedSubnets: ["192.0.2.0/24"] }
+  assert.deepEqual(Array.from(Settings.entries("allowlist", allowlist)), ["port:53/UDP|TCP", "port:3000-3010/TCP", "subnet:192.0.2.0/24"])
 })
 
 test("a page that does not exist has no rows", () => {
