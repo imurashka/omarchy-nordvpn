@@ -29,7 +29,7 @@ var TERM = 15
 
 // A command: { id, name, args, key, after, limit, since, canceled, timedOut, signal, signaledAt }
 //   name       "connect", "disconnect", "pause", "logout", "defaults",
-//              "protocol", "fwmark" or a switch of Cli.OPTIONS
+//              "protocol", "fwmark", "dns" or a switch of Cli.OPTIONS
 //   args       the arguments after `nordvpn`
 //   key        a connect's place (Catalog.targetKey)
 //   after      the id of the command it was pressed as one with, or 0: it runs
@@ -160,10 +160,12 @@ var CHECKED_TOGETHER = ["protocol", "post-quantum", "autoconnect", "ech"]
 
 function touches(c) {
   if (c.name === "connect") return ["vpn", "protocol"]
-  if (c.name === "defaults") return ["vpn", "protocol"].concat(Object.keys(Cli.OPTIONS), "fwmark")
+  if (c.name === "defaults") return ["vpn", "protocol"].concat(Object.keys(Cli.OPTIONS), "fwmark", "dns")
   if (c.args[0] !== "set") return ["vpn"]
   // Each of the two is refused by what the other is.
   if (c.name === "firewall") return ["firewall", "killswitch"]
+  // Each of the two turns the other off.
+  if (c.name === "dns" || c.name === "protection") return ["dns", "protection"]
   return CHECKED_TOGETHER.indexOf(c.name) !== -1 ? ["protocol"] : [c.name]
 }
 

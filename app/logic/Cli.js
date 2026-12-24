@@ -324,6 +324,34 @@ function firewallMarkArgs(text) {
   return mark !== "" ? ["set", "fwmark", mark] : null
 }
 
+// The DNS servers of the user's own. The client takes the whole list each time,
+// three at most, and the same one twice, which the panel shows once.
+var MAX_DNS = 3
+function distinct(list) {
+  return list.filter(function(value, index) { return list.indexOf(value) === index })
+}
+
+// What was typed as one more server for `servers`, by the rule of NordVPN's app
+// (gui/lib/constants.dart, ipv4Regex): { value }, or { error }, a key of texts/.
+function newDnsServer(text, servers) {
+  var s = String(text || "").trim()
+  if (!/^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(s)) return { error: "setting.dns-add.invalid" }
+  return servers.indexOf(s) !== -1 ? { error: "setting.dns-add.duplicate" } : { value: s }
+}
+
+// The command for a change of the list: { add } or { remove }, one server, or
+// { clear: true }. null when there is nothing to change or no room.
+function dnsArgs(servers, change) {
+  var list = distinct(servers)
+  if (change.add) {
+    if (list.length >= MAX_DNS || newDnsServer(change.add, list).error) return null
+    list.push(change.add)
+  } else if (change.clear) list = []
+  else list = list.filter(function(s) { return s !== change.remove })
+  if (list.length === distinct(servers).length) return null
+  return ["set", "dns"].concat(list.length > 0 ? list : ["off"])
+}
+
 function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }

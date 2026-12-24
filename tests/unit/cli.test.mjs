@@ -247,6 +247,25 @@ test("a firewall mark: hex with 0x, as NordVPN prints it, or nothing", () => {
   }
 })
 
+test("a DNS server as NordVPN's app takes it: IPv4 only, spaces around it do not count, and not one of the list", () => {
+  for (const good of ["1.1.1.1", " 9.9.9.9\n", "0.0.0.0", "255.255.255.255"]) assert.deepEqual({ ...Cli.newDnsServer(good, ["8.8.8.8"]) }, { value: good.trim() })
+  for (const wrong of ["", "abc", "1.1.1", "1.1.1.1.", "01.1.1.1", "1.1.1.256", "1.1.1.1, 8.8.4.4", "2606:4700:4700::1111", "on", "--help"])
+    assert.deepEqual({ ...Cli.newDnsServer(wrong, []) }, { error: "setting.dns-add.invalid" }, wrong)
+  assert.deepEqual({ ...Cli.newDnsServer("8.8.8.8", ["8.8.8.8"]) }, { error: "setting.dns-add.duplicate" })
+})
+
+test("a change of the DNS servers sends the whole list, and nothing when there is nothing to do", () => {
+  const args = (servers, change) => { const a = Cli.dnsArgs(servers, change); return a && a.join(" ") }
+  assert.equal(args([], { add: "1.1.1.1" }), "set dns 1.1.1.1")
+  assert.equal(args(["9.9.9.9", "1.1.1.1"], { add: "8.8.8.8" }), "set dns 9.9.9.9 1.1.1.1 8.8.8.8")
+  assert.equal(args(["9.9.9.9", "1.1.1.1"], { remove: "9.9.9.9" }), "set dns 1.1.1.1")
+  assert.equal(args(["9.9.9.9", "9.9.9.9"], { remove: "9.9.9.9" }), "set dns off")
+  assert.equal(args(["1.1.1.1", "1.1.1.1", "9.9.9.9"], { add: "8.8.8.8" }), "set dns 1.1.1.1 9.9.9.9 8.8.8.8")
+  assert.equal(args(["9.9.9.9", "1.1.1.1"], { clear: true }), "set dns off")
+  for (const [servers, change] of [[[], { clear: true }], [["1.1.1.1"], { remove: "9.9.9.9" }], [["1.1.1.1"], { add: "1.1.1.1" }], [["1.1.1.1"], { add: "off" }], [["1.1.1.1", "8.8.8.8", "9.9.9.9"], { add: "8.8.4.4" }]])
+    assert.equal(args(servers, change), null)
+})
+
 test("a network setting: refused because something uses it, and a mark that waits for a restart", () => {
   const result = (line, out) => { const r = Cli.actionResult(line.split(" "), 0, out + "\n", ""); return [r.error, r.changed, r.needsRestart] }
   assert.deepEqual(result("set firewall off", "Firewall is currently used by Kill Switch. Disable it first."), ["firewall.killSwitchOn", false, false])

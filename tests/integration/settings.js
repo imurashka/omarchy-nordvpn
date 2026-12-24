@@ -34,6 +34,7 @@ var IDS = { "Kill Switch": "killswitch", "Auto-connect": "autoconnect", "LAN dis
   "Post-quantum encryption": "post-quantum", "Notifications": "notify", "Tray icon": "tray", "App performance data": "analytics",
   "Firewall": "firewall", "Route traffic through the VPN": "routing", "Ignore ARP requests": "arp-ignore", "Encrypted Client Hello": "ech" }
 var LABELS = Object.keys(IDS)
+IDS["Use custom DNS"] = "dns-use"
 var RESTART = "Restart NordVPN's service or the computer to use the new firewall mark"
 function field(t) { return t.find(function(i) { return i.objectName === "markField" && i.visible }) }
 function markLine(t) {
@@ -41,6 +42,22 @@ function markLine(t) {
   return C.textItem(t, row.description, row)
 }
 function click2(t, id) { var n = at(t, id); show(t, n); t.click(t.panel.settingsFlick.rowAt(n)) }
+// The page of custom DNS: the field, its line, Add, a server's delete button,
+// and the list that NordVPN has and the panel shows.
+function dns(t) { return t.find(function(i) { return i.objectName === "dnsField" && i.visible }) }
+function dnsAdd(t) { return t.find(function(i) { return i.objectName === "dnsButton" && i.visible }) }
+function dnsLine(t) { return t.panel.settingsFlick.rowAt(1).description }
+function bin(t, server) {
+  var row = t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf("dns:" + server))
+  return row ? row.controlItem : null
+}
+function cursorId(t) { return t.panel.settingIds[t.panel.settingIndex] }
+function hasDns(t, want) {
+  var rows = want === "disabled" ? [] : want.split(", ")
+  t.check(t.until(function() { return !t.vpn.saving("dns") && setting(t, "DNS") === want && t.panel.settingIds.slice(2).join() === rows.map(function(s) { return "dns:" + s }).join() }, 4000),
+    "wanted " + want + ", NordVPN has " + setting(t, "DNS") + ", rows " + t.panel.settingIds)
+  t.wait(50)
+}
 var PLACE_ON = ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"]
 
 var cases = [
@@ -52,7 +69,8 @@ var cases = [
       order[page] = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     })
     t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan"],
-      security: ["Post-quantum encryption", "LAN discovery", "Firewall", "Firewall mark", "Route traffic through the VPN", "Ignore ARP requests", "Encrypted Client Hello"],
+      security: ["Post-quantum encryption", "Custom DNS", "LAN discovery", "Firewall", "Firewall mark", "Route traffic through the VPN", "Ignore ARP requests", "Encrypted Client Hello"],
+      dns: ["Use custom DNS", "Add a DNS server"],
       general: ["Notifications", "Tray icon", "App performance data", "Default settings"] }, "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false, true, true, true, false], "values")
   } },
@@ -360,7 +378,7 @@ var cases = [
   } },
   { id: "SET-86", state: "off", title: "The firewall mark by mouse: Save works only with another good mark; a mark set in a terminal shows, but not over one being typed; the note goes with the panel", run: function(t) {
     open(t); show(t, at(t, "fwmark")); t.clearCalls()
-    function save() { return t.find(function(i) { return i.objectName === "markSave" && i.visible }) }
+    function save() { return t.find(function(i) { return i.objectName === "markButton" && i.visible }) }
     t.eq([save().enabled, save().opacity], [false, t.panel.metrics.offOpacity], "Save at the start")
     t.fake("set fwmark 0x77"); t.clearCalls()
     t.check(t.until(function() { return field(t).text === "0x77" }, 3000), "the terminal's mark does not show")
@@ -420,6 +438,104 @@ var cases = [
   { id: "SET-90", state: "off", title: "Security and privacy opens at its first row", run: function(t) {
     open(t); click2(t, "security"); t.wait(200)
     t.eq([t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY)], ["security", 0], "page, scrolled")
+  } },
+
+  // Custom DNS
+  { id: "SET-91", state: "off", title: "Custom DNS by keys: its page, the switch on puts the keyboard in the field, Enter adds and stays for the next; a wrong and a double address say so and run nothing; pasted text; with three the field is off and the arrows work", run: function(t) {
+    open(t); t.panel.pointAt("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
+    t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_Return)
+    t.eq([t.panel.settingsPage, C.pageHead(t).text, t.panel.cursorActive, dns(t).enabled], ["dns", "Custom DNS", false, false], "page, head, cursor, field")
+    t.clearCalls(); t.key(Qt.Key_Down); t.key(Qt.Key_Return); t.wait(100)
+    t.eq([dns(t).activeFocus, toggle(t, "Use custom DNS").checked, ran(t)], [true, true, []], "keyboard, switch, commands")
+    t.type("1.1.1"); t.key(Qt.Key_Return)
+    t.eq([dnsLine(t), dns(t).activeFocus], ["Invalid format. Example: 1.1.1.1", true], "a wrong address: line, keyboard")
+    t.type(".1"); t.eq(dnsLine(t), "Enter its IPv4 address", "a good one")
+    t.key(Qt.Key_Return); hasDns(t, "1.1.1.1")
+    t.eq([dns(t).text, dns(t).activeFocus], ["", true], "after Add: text, keyboard")
+    t.type("1.1.1.1"); t.key(Qt.Key_Return)
+    t.eq(dnsLine(t), "This server is already on the list", "a double address")
+    dns(t).text = "  9.9.9.9 "; dns(t).selectAll(); dns(t).cut(); t.key(Qt.Key_V, Qt.ControlModifier); t.key(Qt.Key_Return)
+    hasDns(t, "1.1.1.1, 9.9.9.9")
+    t.type("8.8.8.8"); t.key(Qt.Key_Return); hasDns(t, "1.1.1.1, 9.9.9.9, 8.8.8.8")
+    t.eq(ran(t), ["nordvpn set dns 1.1.1.1", "nordvpn set dns 1.1.1.1 9.9.9.9", "nordvpn set dns 1.1.1.1 9.9.9.9 8.8.8.8"], "commands")
+    t.check(t.until(function() { return !dns(t).enabled }, 1000), "a fourth can be typed")
+    t.key(Qt.Key_Down); t.eq(cursorId(t), "dns:1.1.1.1", "the arrow after the last one")
+    t.key(Qt.Key_Escape); t.eq([t.panel.settingsPage, t.panel.opened, cursorId(t)], ["security", true, "dns"], "Esc")
+    t.eq(t.panel.settingsFlick.rowAt(at(t, "dns")).description, "1.1.1.1, 9.9.9.9, 8.8.8.8", "the row that opens the page")
+  } },
+  { id: "SET-92", state: "off", vars: ["DNS=1.1.1.1, 9.9.9.9, 8.8.8.8"], title: "Deleting a DNS server: a double click on its button deletes one, Enter and Delete too, and the cursor goes with the row, so a second Enter deletes nothing; without the last one custom DNS is off", run: function(t) {
+    open(t); t.panel.settingsPage = "dns"; t.wait(100); show(t, 3); t.clearCalls()
+    var b = bin(t, "9.9.9.9"); t.clickAt(b, 5, 5); t.clickAt(b, 5, 5)
+    hasDns(t, "1.1.1.1, 8.8.8.8"); t.wait(300)
+    t.eq([ran(t), t.panel.cursorActive], [["nordvpn set dns 1.1.1.1 8.8.8.8"], false], "a double click: commands, cursor")
+    t.clearCalls(); t.key(Qt.Key_Return); t.key(Qt.Key_Delete); t.check(C.notCalled(t, "nordvpn set "), "a key with no cursor ran " + t.calls())
+    t.panel.pointAt("content", { settingIndex: 2 }); t.key(Qt.Key_Return); hasDns(t, "8.8.8.8"); t.key(Qt.Key_Return); t.wait(300)
+    t.eq(ran(t), ["nordvpn set dns 8.8.8.8"], "Enter, Enter")
+    t.clearCalls(); t.panel.pointAt("content", { settingIndex: 2 }); t.key(Qt.Key_Delete); hasDns(t, "disabled")
+    t.eq([ran(t), t.vpn.lastError, dns(t).enabled], [["nordvpn set dns off"], "", false], "the last one: commands, error, field")
+    t.check(!toggle(t, "Use custom DNS").checked, "the switch is on with no server")
+  } },
+  { id: "SET-93", state: "off", vars: ["DNS=1.1.1.1"], title: "DNS servers set in a terminal between two polls stay when one is added or deleted in the panel, and two fast changes do not lose one", run: function(t) {
+    open(t); t.panel.settingsPage = "dns"; t.wait(100)
+    C.pollSlowly(t); t.wait(1200)
+    t.fake("set dns 1.1.1.1 8.8.8.8"); t.clearCalls()
+    dns(t).text = "9.9.9.9"; t.click(dnsAdd(t)); hasDns(t, "1.1.1.1, 8.8.8.8, 9.9.9.9")
+    t.fake("set dns 1.1.1.1 8.8.4.4"); t.clearCalls()
+    t.click(bin(t, "1.1.1.1")); hasDns(t, "8.8.4.4")
+    t.until(function() { return !t.panel.listSwapped }, 1500); t.setVar("SET_SECONDS=0.5"); t.clearCalls()
+    dns(t).text = "9.9.9.9"; t.click(dnsAdd(t))
+    t.eq([t.vpn.saving("dns"), t.panel.settingOff("protection"), bin(t, "8.8.4.4").opacity], [true, true, t.panel.metrics.offOpacity], "while it is saved: saving, Real-time protection off, button")
+    t.panel.activateSetting("dns:8.8.4.4"); t.panel.activateSetting("protection")
+    hasDns(t, "8.8.4.4, 9.9.9.9"); t.wait(700)
+    t.eq([ran(t), setting(t, "DNS")], [["nordvpn set dns 8.8.4.4 9.9.9.9"], "8.8.4.4, 9.9.9.9"], "commands, DNS")
+  } },
+  { id: "SET-94", state: "off", vars: ["DNS=1.1.1.1, 8.8.8.8"], title: "Custom DNS off with servers asks first: Cancel changes nothing, Turn off deletes them; Restore says that they go too", run: function(t) {
+    open(t); t.panel.settingsPage = "dns"; t.wait(100); t.clearCalls()
+    t.click(toggle(t, "Use custom DNS"))
+    t.check(t.panel.confirming && t.shows("Turn off custom DNS? This will remove all your previously added DNS servers"), "no question")
+    t.eq(dialog(t).selectedIndex, 0, "Cancel is not first")
+    t.key(Qt.Key_Return); t.wait(200)
+    t.eq([ran(t), toggle(t, "Use custom DNS").checked], [[], true], "Cancel: commands, switch")
+    t.panel.askDefaults(); t.check(t.shows("Your own DNS servers will be removed"), "Restore says nothing of the servers"); t.key(Qt.Key_Escape)
+    t.click(toggle(t, "Use custom DNS")); t.click(dialogButton(t, "Turn off")); hasDns(t, "disabled")
+    t.eq([ran(t), toggle(t, "Use custom DNS").checked], [["nordvpn set dns off"], false], "Turn off: commands, switch")
+    t.panel.askDefaults(); t.check(!t.shows("Your own DNS servers"), "Restore speaks of servers with none")
+  } },
+  { id: "SET-95", state: "off", vars: ["PROTECTION=enabled"], title: "Custom DNS on with Real-time protection on asks first: Cancel changes nothing, Continue turns it off and opens the field; Real-time protection on again in a terminal closes the field, and the page forgets a switch with no server", run: function(t) {
+    var ask = "Real-time protection will be turned off. It works only with the default DNS. Set a custom DNS server anyway?"
+    open(t); t.panel.settingsPage = "dns"; t.wait(100); t.clearCalls()
+    t.click(toggle(t, "Use custom DNS")); t.check(t.panel.confirming && t.shows(ask), "no question")
+    t.key(Qt.Key_Return); t.wait(200)
+    t.eq([ran(t), toggle(t, "Use custom DNS").checked, setting(t, "Real-time protection")], [[], false, "enabled"], "Cancel: commands, switch, protection")
+    t.click(toggle(t, "Use custom DNS")); t.click(dialogButton(t, "Continue"))
+    t.check(t.until(function() { return dns(t).activeFocus && toggle(t, "Use custom DNS").checked }, 3000), "the field did not open")
+    t.eq(ran(t), ["nordvpn set protection off"], "commands")
+    C.pollSlowly(t); t.wait(1200); t.fake("set protection on"); t.clearCalls()
+    dns(t).text = "9.9.9.9"; t.key(Qt.Key_Return); t.wait(600)
+    t.eq([ran(t), setting(t, "Real-time protection"), dns(t).enabled, dns(t).activeFocus], [[], "enabled", false, false], "protection on in a terminal: commands, protection, field, keyboard")
+    t.fake("set protection off"); t.clearCalls(); t.vpn.refresh(); t.wait(300)
+    t.check(!toggle(t, "Use custom DNS").checked, "the switch came back by itself")
+    t.click(toggle(t, "Use custom DNS")); t.check(toggle(t, "Use custom DNS").checked, "not on")
+    t.wait(100); t.key(Qt.Key_Escape); t.key(Qt.Key_Escape); t.eq(t.panel.settingsPage, "security", "Esc, Esc")
+    t.panel.settingsPage = "dns"; t.wait(100)
+    t.eq([toggle(t, "Use custom DNS").checked, ran(t)], [false, []], "the page again: switch, commands")
+  } },
+  { id: "SET-96", state: "connected", vars: ["DNS=8.8.8.8"], title: "DNS servers changed in a terminal: a half-typed address and its keyboard stay, the cursor stays on its server and goes with it; a refused server says why and stays in the field", run: function(t) {
+    open(t); t.panel.settingsPage = "dns"; t.wait(100)
+    t.click(dns(t)); t.type("9.9.9"); t.fake("set dns 1.1.1.1 8.8.8.8")
+    t.check(t.until(function() { return t.panel.settingIds.length === 4 }, 3000), "not read")
+    t.eq([dns(t).text, dns(t).activeFocus], ["9.9.9", true], "text, keyboard")
+    t.key(Qt.Key_Escape); t.panel.pointAt("content", { settingIndex: 2 }); t.eq(cursorId(t), "dns:1.1.1.1", "cursor")
+    t.fake("set dns 8.8.4.4 1.1.1.1 8.8.8.8")
+    t.check(t.until(function() { return t.panel.settingIds.length === 5 }, 3000), "not read")
+    t.eq([cursorId(t), t.panel.cursorActive], ["dns:1.1.1.1", true], "the cursor moves with its row")
+    t.fake("set dns 8.8.8.8")
+    t.check(t.until(function() { return t.panel.settingIds.length === 3 }, 3000), "not read")
+    t.eq(t.panel.cursorActive, false, "the cursor stays without its row")
+    t.setVar("SET_FAIL=Something went wrong."); show(t, 1)
+    t.click(dns(t)); t.type("9.9.9.9"); t.key(Qt.Key_Return)
+    C.error(t, "Something went wrong.")
+    t.eq([dns(t).text, dns(t).activeFocus], ["9.9.9.9", true], "refused: text, keyboard")
   } },
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the
@@ -744,8 +860,9 @@ var cases = [
       t.panel.settingIds.forEach(function(id, index) {
         var row = list.rowAt(index)
         t.check(row.glyph !== "" && row.glyph !== undefined, id + ": glyph")
-        // The field of the firewall mark has a line of its own.
-        t.eq(row.height, id === "fwmark" ? 2 * metrics.rowHeight + metrics.row : metrics.rowHeight, id + ": row height")
+        // A field has a line of its own, and so has the note under the one for a DNS server.
+        var slots = { fwmark: 2, "dns-add": 3 }[id] || 1
+        t.eq(row.height, slots * metrics.rowHeight + (slots - 1) * metrics.row, id + ": row height")
         t.eq(row.y, index === 0 ? 0 : list.rowAt(index - 1).y + list.rowAt(index - 1).height + metrics.row, id + ": row position")
       })
     })

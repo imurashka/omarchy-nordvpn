@@ -52,6 +52,7 @@ What you change most is on **Settings** itself. The rest is one level deeper, on
 ### Security and privacy
 
 - **Post-quantum encryption** works only with NordLynx, and NordVPN turns it on in a new installation. With another protocol its switch is dimmed. After you change it while connected, the panel says that you need to reconnect.
+- **Custom DNS** shows your own DNS servers and opens [their page](#custom-dns).
 - **LAN discovery** works both ways: you reach the devices on your home network, and they can reach this computer. When it goes on, NordVPN removes the private subnets on your allowlist. If you have any, the panel asks first, and **Cancel** changes nothing.
 - **Firewall** lets NordVPN use the firewall of the system. It cannot go off while Kill Switch is on: the panel then says to turn Kill Switch off first.
 - **Firewall mark** is the number that NordVPN puts on its packets, for firewall rules of your own. Type it in hex, such as `0x1234`, and press **Save**. By keyboard, `Enter` on the row puts you in the field, `Enter` there saves, and `Esc` brings the saved mark back. The field shows the mark that NordVPN has saved. A new one works only after a restart of NordVPN's service or of the computer: the panel says so, and does not restart anything. The field is off while **Firewall** is off.
@@ -59,12 +60,22 @@ What you change most is on **Settings** itself. The rest is one level deeper, on
 - **Ignore ARP requests** keeps the computer from answering devices on the local network that look for the address of the VPN. Turn it off only when your network needs those answers. Omarchy has the same protection by itself, so there the switch makes no difference.
 - **Encrypted Client Hello** hides the server's name while the VPN connects. It works only with NordWhisper. With another protocol NordVPN does not say whether it is on, so the row has a dash in the place of the switch. After you change it while connected, the panel says that you need to reconnect.
 
+### Custom DNS
+
+With **Use custom DNS** on, NordVPN uses your DNS servers in place of its own, at once and without a reconnect.
+
+- **Use custom DNS** opens the field for the first server. NordVPN itself has no such switch, only the list, so with no server on it the switch is off again when you leave the page. Real-time protection works only with NordVPN's own DNS: when it is on, the panel asks first, and **Continue** turns it off. When you turn **Use custom DNS** off with servers on the list, the panel asks too, because that deletes them.
+- **Add a DNS server** takes an IPv4 address, such as `9.9.9.9`, typed or pasted. By keyboard, `Enter` on the row puts you in the field, `Enter` there adds the server, and `Esc` leaves the field. After a server is added you can type the next one, up to three.
+- **Each server** has a button that deletes it. By keyboard it is `Enter`, `Delete` or `x` on its row.
+
+The list is the one NordVPN has saved, also when you change it in a terminal. NordVPN warns that a third-party DNS may limit website availability. While the VPN is connected, a server at home or a less known public one may not be the one that answers: see [what was measured](nordvpn-cli.md#set-dns).
+
 ### General
 
 - **Notifications** are NordVPN's own, on connect and disconnect.
 - **Tray icon** is NordVPN's own icon in the tray.
 - **App performance data** says whether NordVPN gets it (its analytics consent).
-- **Default settings**: **Restore** runs `nordvpn set defaults` after a prompt that selects **Cancel** first: the settings go back to NordVPN's own, and the VPN disconnects; Kill Switch, App performance data and the login stay. The prompt speaks of the disconnect only while you are connected. With Kill Switch on, it also says then that the computer has no internet until the next connect.
+- **Default settings**: **Restore** runs `nordvpn set defaults` after a prompt that selects **Cancel** first: the settings go back to NordVPN's own, and the VPN disconnects; Kill Switch, App performance data and the login stay. The prompt speaks of the disconnect only while you are connected. With Kill Switch on, it also says then that the computer has no internet until the next connect. With DNS servers of your own, it says that they will be removed.
 
 ### Login
 

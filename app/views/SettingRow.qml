@@ -17,6 +17,9 @@ CursorSurface {
   property bool off: false
   // The control stands under the text, whatever the text is now.
   property bool below: false
+  // What the user should know before using the control, in whole sentences
+  // under it. It has one more slot of the list, room for three lines.
+  property string note: ""
   // The description says what is wrong.
   property bool wrong: false
   readonly property Item controlItem: control.item
@@ -30,7 +33,8 @@ CursorSurface {
   readonly property real controlSpace: control.width + panel.metrics.group
 
   foreground: panel.foreground
-  implicitHeight: stacked ? 2 * panel.metrics.rowHeight + panel.metrics.row : panel.metrics.rowHeight
+  readonly property real noteSpace: note === "" ? 0 : Math.max(panel.metrics.row + panel.metrics.rowHeight, noteText.implicitHeight)
+  implicitHeight: (stacked ? 2 * panel.metrics.rowHeight + panel.metrics.row : panel.metrics.rowHeight) + noteSpace
 
   MouseArea {
     anchors.fill: parent
@@ -103,7 +107,26 @@ CursorSurface {
     anchors.right: parent.right
     anchors.rightMargin: panel.metrics.listRowInset
     anchors.verticalCenter: parent.verticalCenter
-    anchors.verticalCenterOffset: setting.stacked ? (panel.metrics.rowHeight + panel.metrics.row) / 2 : 0
+    anchors.verticalCenterOffset: setting.stacked ? (panel.metrics.rowHeight + panel.metrics.row - setting.noteSpace) / 2 : -setting.noteSpace / 2
     sourceComponent: setting.trailing
+  }
+
+  Text {
+    id: noteText
+    objectName: "settingNote"
+    visible: text !== ""
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    anchors.leftMargin: panel.metrics.listRowInset
+    anchors.rightMargin: panel.metrics.listRowInset
+    anchors.bottomMargin: (setting.noteSpace - height) / 2
+    textFormat: Text.PlainText
+    horizontalAlignment: Text.AlignLeft
+    wrapMode: Text.WordWrap
+    text: setting.note
+    color: panel.dim
+    font.family: panel.fontFamily
+    font.pixelSize: Style.font.caption
   }
 }

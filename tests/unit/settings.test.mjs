@@ -32,8 +32,16 @@ test("a page inside a page goes back one level", () => {
 })
 
 test("what a row does", () => {
-  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", fwmark: "field", defaults: "button", account: "button", plan: "button" }
+  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", fwmark: "field", dns: "opens", "dns-use": "switch", "dns-add": "field", "dns:1.1.1.1": "entry", defaults: "button", account: "button", plan: "button" }
   for (const id in kinds) assert.equal(Settings.kind(id), kinds[id], id)
+})
+
+test("the entries of a list: the servers in their order, each once, on their own page only", () => {
+  const settings = { dns: ["9.9.9.9", "1.1.1.1", "9.9.9.9"] }
+  assert.deepEqual(Array.from(Settings.entries("dns", settings)), ["dns:9.9.9.9", "dns:1.1.1.1"])
+  assert.equal(Settings.entries("security", settings).length, 0)
+  assert.deepEqual({ ...Settings.entry("dns:9.9.9.9") }, { list: "dns", value: "9.9.9.9" })
+  assert.equal(Settings.entry("dns"), null)
 })
 
 test("a page that does not exist has no rows", () => {

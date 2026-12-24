@@ -103,8 +103,9 @@ test("a connect waits for the protocol, post-quantum encryption and the defaults
 const REFUSED = "This setting is not compatible with post-quantum encryption. To use OpenVPN (UDP), turn off post-quantum encryption first."
 const then = { args: ["connect", "Double_VPN"], key: "g:Double_VPN" }
 
-test("Kill Switch and the firewall: in the order of the presses; a connect waits for ECH, the defaults for the mark", () => {
-  for (const [first, second] of [["set killswitch off", "set firewall off"], ["set firewall on", "set killswitch on"], ["set ech off", "connect"], ["set fwmark 0x1", "set defaults"]]) {
+test("Kill Switch and the firewall: in the order of the presses; a connect waits for ECH, the defaults for the mark; DNS servers and Real-time protection for each other", () => {
+  for (const [first, second] of [["set killswitch off", "set firewall off"], ["set firewall on", "set killswitch on"], ["set ech off", "connect"], ["set fwmark 0x1", "set defaults"],
+    ["set dns 1.1.1.1", "set protection on"], ["set protection on", "set dns 1.1.1.1"], ["set dns off", "set defaults"]]) {
     const s = service()
     s.press(first).press(second)
     assert.deepEqual(s.log, [first])
