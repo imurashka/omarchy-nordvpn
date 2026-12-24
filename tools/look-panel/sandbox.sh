@@ -14,6 +14,8 @@
 #                              curl and hyprctl
 #   $work/fake                 the fake's state and the calls every command logs
 #   $work/cache                the server catalog (countries.json beside this file)
+#   $work/run                  the runtime folder: quickshell leaves a log there at every
+#                              start and deletes none, so it must go with $work
 #   sandbox_env                the environment quickshell runs with (an array)
 
 sandbox() {
@@ -105,10 +107,13 @@ EOF
   cp "$repo/tools/look-panel/countries.json" "$work/cache/imurashka.nordvpn/"
   cp "$repo/tools/look-panel/countries.json" "$work/catalog.json"
 
+  # The folder is the user's alone, or Qt warns.
+  mkdir -p -m 700 "$work/run"
+
   local scale
   scale=${SANDBOX_SCALE:-$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)}
   [[ $scale =~ ^[0-9.]+$ ]] || scale=1
   sandbox_scale=$scale
-  sandbox_env=(PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" XDG_CACHE_HOME="$work/cache" FAKE_NORDVPN_DIR="$work/fake"
+  sandbox_env=(PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/run" FAKE_NORDVPN_DIR="$work/fake"
     QS_DISABLE_CRASH_HANDLER=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= QT_SCALE_FACTOR="$scale")
 }
