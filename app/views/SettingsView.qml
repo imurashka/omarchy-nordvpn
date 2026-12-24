@@ -99,6 +99,20 @@ ScrollBox {
     var row = rowAt(index)
     if (row && row.controlItem) row.controlItem.edit()
   }
+  // The fields of the page. One that is typed in is a row's id, or "".
+  function fields() {
+    var out = []
+    for (var i = 0; i < settingRows.count; i++) {
+      var row = settingRows.itemAt(i)
+      if (row && row.kind === "field" && row.controlItem) out.push(row.controlItem)
+    }
+    return out
+  }
+  function typedIn() {
+    var field = fields().filter(function(f) { return f.typing })[0]
+    return field ? field.row : ""
+  }
+  function unsaved() { return fields().some(function(f) { return f.unsaved }) }
   function controlOpacity(id) { return panel.settingOff(id) ? panel.metrics.offOpacity : 1 }
   function click(id) {
     var page = panel.settingsPage

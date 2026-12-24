@@ -73,6 +73,12 @@ Panel {
   readonly property bool confirming: question !== null
   // The search field had the keyboard when the question took it.
   property bool askedInSearch: false
+  // The row of Settings whose field had it, or "".
+  property string askedInField: ""
+  // The row whose field lost the keyboard with no word of the user, since it
+  // went off or NordVPN did not answer: it gets it back (giveBack), unless the
+  // user has moved on.
+  property string lostField: ""
   // Pause has turned the buttons under the map into the pause lengths.
   property bool pauseOpen: false
   property int mainIndex: 0
@@ -341,6 +347,10 @@ Panel {
   // its switch off, the field for a DNS server with custom DNS off or no room
   // for one more, and those of the allowlist with it off.
   function settingOff(id) {
+    // These can delete servers, ports or subnets of the user's, and the
+    // question would not name what the panel has not read.
+    if (id === "defaults" && (vpn.settingsOld || vpn.saving("dns") || vpn.saving("allowlist"))) return true
+    if ((id === "protection" || id === "lan-discovery") && vpn.settingsOld && !Cli.optionOn(vpn.vpnSettings, id)) return true
     if (id === "dns-add" && (!customDns || Cli.distinct(vpn.vpnSettings.dns).length >= Cli.MAX_DNS)) return true
     // Custom DNS and Real-time protection turn each other off, so while one is
     // saved nobody knows yet what a press on the other would cost.
@@ -374,9 +384,11 @@ Panel {
   }
 
   // Opens a question, in place of the one that is open. The keyboard is its
-  // own until it ends, and then goes back where it was.
+  // own until it ends, and then goes back where it was, or to the field of the
+  // row `next.field`.
   function ask(next) {
     endQuestion()
+    askedInField = next.field || (settingsFlick && !listView ? settingsFlick.typedIn() : "")
     askedInSearch = listView || (searchField !== null && searchField.focus)
     question = next
   }
@@ -464,17 +476,16 @@ Panel {
   }
   // One more subnet of the allowlist. NordVPN refuses a private one while LAN
   // discovery is on, and its app then offers to turn that off and no more. A
-  // subnet deletes those inside it: the app asks before, and so does the panel. The keyboard goes back to the field with the text.
+  // subnet deletes those inside it: the app asks before, and so does the panel.
+  // After a yes and a Cancel the keyboard is in the field with the text.
   function addSubnet(value) {
     if (vpn.vpnSettings.lanDiscovery && Cli.isPrivateSubnet(value)) {
       ask({
+        field: "allowlist-subnet",
         text: function() { return strings.t("setting.allowlist-subnet.confirmPrivate") },
         button: "setting.protection.confirmYes",
         stands: function() { return vpn.vpnSettings.lanDiscovery },
-        yes: function() {
-          vpn.setOption("lan-discovery", false)
-          editSetting("allowlist-subnet")
-        }
+        yes: function() { vpn.setOption("lan-discovery", false) }
       })
       return
     }
@@ -485,17 +496,15 @@ Panel {
       return
     }
     ask({
+      field: "allowlist-subnet",
       // Many of them would leave no room for the buttons.
       text: function() {
         told = covered()
         return strings.t("setting.allowlist-subnet.confirmOverlap") + "\n\n" + told.slice(0, 6).join(", ") + (told.length > 6 ? " … (" + told.length + ")" : "")
       },
-      button: "setting.lan-discovery.confirmYes",
+      button: "setting.allowlist-subnet.confirmYes",
       stands: function() { return covered().length > 0 },
-      yes: function() {
-        vpn.changeList("allowlist", { kind: "subnet", add: value, told: told })
-        editSetting("allowlist-subnet")
-      }
+      yes: function() { vpn.changeList("allowlist", { kind: "subnet", add: value, told: told }) }
     })
   }
   // Deletes an entry of a list. The row under it comes in its place, so the
@@ -531,6 +540,11 @@ Panel {
   }
 
   function activateSetting(id) {
+    // Before settingOff: the next text can be typed while the last is saved.
+    if (Settings.kind(id) === "field") {
+      settingsFlick.edit(settingIds.indexOf(id))
+      return
+    }
     if (settingOff(id)) return
     if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
     else if (Settings.entry(id)) removeEntry(Settings.entry(id))
@@ -541,7 +555,6 @@ Panel {
     else if (id === "defaults") askDefaults()
     else if (id === "autoconnect-place") picking = true
     else if (Settings.kind(id) === "opens") settingsPage = id
-    else if (Settings.kind(id) === "field") settingsFlick.edit(settingIds.indexOf(id))
     // On gives no place, as the switch in NordVPN's app: the fastest server.
     else if (id === "autoconnect" && !Cli.optionOn(vpn.vpnSettings, id)) vpn.setAutoConnect({ kind: "recommended" })
     else if (Cli.deletesOwn(vpn.vpnSettings, id)) askSwitch(id)
@@ -595,6 +608,7 @@ Panel {
   // nothing on it. Back on the page before, the cursor is on the row it left by.
   // Settings.rows, not settingIds: that binding may not have caught up yet here.
   onSettingsPageChanged: {
+    lostField = ""
     listWanted = false
     portProtocols = Cli.PORT_PROTOCOLS[0]
     var left = Settings.rows(settingsPage).indexOf(settingsPageBefore)
@@ -616,6 +630,27 @@ Panel {
     cursorActive = true
     scrollSettingIntoView(settingIndex)
     settingsFlick.edit(settingIndex)
+  }
+
+  // A field that lost the keyboard gets it back once it can be typed in.
+  function giveBack() {
+    if (lostField === "" || question || !ready || listView || view !== "settings" || !keyCatcher || !keyCatcher.activeFocus) return
+    if (fieldOff(lostField)) return
+    var id = lostField
+    lostField = ""
+    editSetting(id)
+  }
+  function fieldOff(id) {
+    var row = settingsFlick.rowAt(settingIds.indexOf(id))
+    return !row || !row.controlItem || row.controlItem.off
+  }
+
+  // Letters and digits are meant for a field, not for the panel: the cursor is
+  // on the row of one (also of one that is off or being saved), one has a text
+  // that is not saved, or the switch of a list has just opened its field.
+  function fieldKeys() {
+    if (view !== "settings" || listView) return false
+    return (hot("content") && Settings.kind(settingIds[settingIndex]) === "field") || (listWanted && entryText === "") || settingsFlick.unsaved()
   }
 
   // The list on a page of Settings has changed under the cursor: it stays on
@@ -732,6 +767,7 @@ Panel {
   }
 
   function moveCursor(dx, dy) {
+    lostField = ""
     // Left and right on the row of a port choose its protocols, as they do on
     // the row of the VPN's protocol.
     if (dx !== 0 && hot("content") && view === "settings" && !listView && settingIds[settingIndex] === "allowlist-port") {
@@ -919,6 +955,7 @@ Panel {
   // the sign-in's paste field (Ctrl+V works at once), or the panel.
   // KeyboardPanel applies focusTarget only at the open.
   function enterScreen() {
+    if (screen !== "main" && settingsFlick && settingsFlick.typedIn() !== "") lostField = settingsFlick.typedIn()
     area = screen
     // The places for auto-connect and a page of Settings outlive a moment
     // without an answer. Enter is meant for them, not for the first button.
@@ -933,7 +970,10 @@ Panel {
       if (question) return
       if (listView && ready) focusSearch()
       else if (screen === "signin" && pasteField && pasteField.visible) pasteField.forceActiveFocus()
-      else if (keyCatcher) keyCatcher.forceActiveFocus()
+      else if (keyCatcher) {
+        keyCatcher.forceActiveFocus()
+        giveBack()
+      }
     })
   }
   // An error and a question belong to the screen they were made on.
@@ -1155,6 +1195,7 @@ Panel {
           // a row, then Enter again, must never change it all and drop the VPN.
           selectedIndex = 0
           if (opened) forceActiveFocus()
+          else if (root.askedInField !== "" && root.settingIds.indexOf(root.askedInField) !== -1) root.editSetting(root.askedInField)
           else if (root.askedInSearch) root.focusSearch()
           else keyCatcher.forceActiveFocus()
         }
@@ -1187,6 +1228,7 @@ Panel {
         // Every other screen: only r; c there would run connect. So it would
         // for a letter meant for the search among the places for auto-connect.
         if ((!root.ready || root.picking) && t !== "r" && t !== "R") return
+        if (root.fieldKeys()) return
         if (t === "/") root.focusSearch()
         else if (t === "f" || t === "F") root.favoriteCursor()
         else if (t === "1") root.setView("favorites")
@@ -1285,7 +1327,7 @@ Panel {
             visible: false
             textFormat: Text.PlainText
             font: keyHints.font
-            text: ["favorites", "locations", "specialty", "settings", "page", "entries", "autoconnect"]
+            text: ["favorites", "locations", "specialty", "settings", "page", "allowlist", "entries", "autoconnect"]
               .map(function(view) { return Labels.keyHints(view, root.tr) }).join(" ")
           }
         }
@@ -1306,11 +1348,16 @@ Panel {
     }
   }
 
+  // The keys of a page of Settings. On the allowlist the arrows choose the
+  // protocols of a port, until the cursor is on an entry, which Delete removes.
+  readonly property string pageKeys: settingsPage === "allowlist" && !(cursorActive && area === "content" && settingIndex >= settingRowIds.length) ? "allowlist"
+    : entryIds.length > 0 ? "entries" : "page"
+
   // The keys of the tab on show, under everything.
   component KeyHints: Text {
     objectName: "keyHints"
     textFormat: Text.PlainText
-    text: Labels.keyHints(root.picking ? "autoconnect" : root.searching ? "locations" : root.deeper ? (root.entryIds.length > 0 ? "entries" : "page") : root.view, root.tr)
+    text: Labels.keyHints(root.picking ? "autoconnect" : root.searching ? "locations" : root.deeper ? root.pageKeys : root.view, root.tr)
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption

@@ -11,6 +11,8 @@ Row {
   required property var panel
   // The objects are "<name>Field" and "<name>Button".
   required property string name
+  // The id of its row (Settings.js).
+  required property string row
   property bool hasCursor: false
   // It cannot be used now, or its change is being saved.
   property bool off: false
@@ -36,6 +38,9 @@ Row {
   readonly property var typed: read(input.text)
   readonly property string error: !off && input.text !== "" && input.text !== given && typed.error ? typed.error : ""
   readonly property bool invalid: error !== ""
+  // It has a text that NordVPN does not have.
+  readonly property bool unsaved: input.text !== "" && input.text !== given
+  readonly property bool typing: input.activeFocus
   readonly property bool ready: !off && !busy && !!typed.value && typed.value !== saved
 
   spacing: Style.spacing.md
@@ -50,9 +55,11 @@ Row {
     given = saved
     input.text = saved
   }
+  // A half-typed text is not selected: the next key would replace it.
   function edit() {
+    if (off) return
     input.forceActiveFocus()
-    input.selectAll()
+    if (!unsaved) input.selectAll()
   }
   function leave() { panel.keyCatcher.forceActiveFocus() }
   function submit() {
@@ -73,13 +80,21 @@ Row {
     font.pixelSize: Style.font.bodySmall
     placeholderText: field.placeholder
     enabled: !field.off
-    // Off, it would keep the keyboard and drop every key.
-    onEnabledChanged: if (!enabled && focus) field.leave()
+    // Off, it would keep the keyboard and drop every key. It gets it back.
+    onEnabledChanged: {
+      if (enabled) Qt.callLater(field.panel.giveBack)
+      else if (focus) {
+        field.panel.lostField = field.row
+        field.leave()
+      }
+    }
     maximumLength: 40
     inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
     // Numbers and addresses read from the left in every language.
     horizontalAlignment: TextInput.AlignLeft
+    // The grey example in it too.
     LayoutMirroring.enabled: false
+    LayoutMirroring.childrenInherit: true
     onHoveredChanged: if (hovered) field.pointed()
     onActiveFocusChanged: if (!activeFocus && text === "") field.reset()
     TextMetrics { id: sample; font: input.font; text: field.longest }

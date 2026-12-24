@@ -359,7 +359,7 @@ The texts are in [`set`](#set), the refusal while Kill Switch is on in [Kill Swi
 | Meshnet on (source) | `set routing off` | `Routing is currently used by Meshnet. Disable it first.` | 0 |
 
 - What it does to a connected VPN is [above](#network-settings). `connect` with routing off says `You are connected to ...!`, as always.
-- **On again does not always bring the internet back.** When the daemon started with routing off (a restart of the computer) and connected, `set routing on` left the computer with no internet: the tunnel sent its own packets into itself, gigabytes in seconds, while `status` said `Connected`. Off and on again did not help; `disconnect` did, and a new connect worked. The daemon puts the route into the wrong table then (source: `TableID` in `daemon/routes/`). When the daemon started with routing on, `set routing on` brings the traffic back at once.
+- **On again does not always bring the internet back.** When the daemon started with routing off (a restart of the computer) and connected, `set routing on` left the computer with no internet: the tunnel sent its own packets into itself, gigabytes in seconds, while `status` said `Connected`. Off and on again did not help. A connect does, also over the VPN that is up, and so does `disconnect` (tried twice; whether a reconnect to the same server is enough was not told apart). The daemon puts the route into the wrong table then (source: `TableID` in `daemon/routes/`). When the daemon started with routing on, `set routing on` brings the traffic back at once.
 
 ### `set arp-ignore`
 

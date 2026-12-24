@@ -41,8 +41,10 @@ ColumnLayout {
     textFormat: Text.PlainText
     horizontalAlignment: Text.AlignLeft
     verticalAlignment: Text.AlignVCenter
+    objectName: "mainCaption"
     text: panel.mainCaption
-    color: panel.label
+    // Routing is off, and the VPN protects nothing (Labels.routingWarning).
+    color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : panel.label
     font.family: panel.fontFamily
     font.pixelSize: Style.font.caption
     font.letterSpacing: 1

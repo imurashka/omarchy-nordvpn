@@ -2,13 +2,12 @@ import QtQuick
 
 // One more entry for a list of the user's own that NordVPN keeps: Add sends it.
 // The text goes only when the entry is on the list, so a refused one can be
-// corrected, and the keyboard stays for the next one.
+// corrected, and the keyboard stays for the next one. A half-typed text stays
+// also when the list or its switch goes off under it.
 ActionField {
   id: field
   // The list as one text, which changes with it.
   required property string entries
-  // Without the switch of the page the field is off and empty.
-  required property bool on
   // The entry just sent is on the list.
   signal added()
 
@@ -24,5 +23,4 @@ ActionField {
     sent = ""
     added()
   }
-  onOnChanged: if (!on) text = ""
 }

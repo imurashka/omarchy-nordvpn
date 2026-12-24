@@ -140,6 +140,12 @@ test("a new firewall mark waits for a restart: the head says so in every state, 
   assert.equal(Labels.mainCaption(vpn("Status: Disconnected\n", { blocked: true, restartNote: true }), false, tr), "state.blocked")
 })
 
+test("routing on under a VPN that is up: said only while connected; the note about a large subnet is urgent", () => {
+  assert.equal(Labels.heroLine(vpn(connectedText, { routingNote: true }), null, tr).text, "setting.routing.reconnect")
+  assert.equal(Labels.heroLine(vpn("", { routingNote: true }), null, tr).text, "state.disconnected")
+  assert.deepEqual(Labels.heroLine(vpn("", { subnetNote: true }), null, tr), { via: "", lead: "", text: "setting.allowlist-subnet.large", urgent: true })
+})
+
 test("the icon, the tooltip, the head, the caption and the buttons say the same in every state", () => {
   const paused = "Status: Paused\nPause time left: 04:59\n"
   for (const [what, service, glyph, urgent, text, tip, caption, buttons] of [

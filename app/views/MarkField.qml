@@ -5,10 +5,12 @@ import "../logic/Cli.js" as Cli
 // NordVPN's app.
 ActionField {
   name: "mark"
+  row: "fwmark"
   longest: "0xffffffff"
   saved: panel.vpn.vpnSettings.firewallMark
   button: panel.strings.t("setting.fwmark.save")
-  off: panel.settingOff("fwmark")
+  busy: panel.vpn.saving("fwmark")
+  off: !busy && panel.settingOff(row)
   read: function(text) {
     var mark = Cli.firewallMark(text)
     return mark !== "" ? { value: mark } : { error: "setting.fwmark.invalid" }
