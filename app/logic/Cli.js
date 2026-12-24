@@ -278,6 +278,10 @@ var OPTIONS = {
   "lan-discovery": "lanDiscovery",
   "protection": "protection",
   "post-quantum": "postQuantum",
+  "firewall": "firewall",
+  "routing": "routing",
+  "arp-ignore": "arpIgnore",
+  "ech": "ech",
   "notify": "notify",
   "tray": "tray",
   "analytics": "analytics"
@@ -308,6 +312,18 @@ function protocolArgs(value) {
   return PROTOCOLS.indexOf(value) !== -1 ? ["set", "protocol", value] : null
 }
 
+// A firewall mark as NordVPN prints it ("0xe1f1"), from what was typed, or ""
+// for no mark. NordVPN's app asks for the 0x too: the client reads "4660" as
+// 0x4660, which is no 4660. The client cannot set zero.
+function firewallMark(text) {
+  var m = /^0x0*([1-9a-f][0-9a-f]{0,7})$/.exec(String(text || "").trim().replace(/[A-F]/g, function(c) { return c.toLowerCase() }))
+  return m ? "0x" + m[1] : ""
+}
+function firewallMarkArgs(text) {
+  var mark = firewallMark(text)
+  return mark !== "" ? ["set", "fwmark", mark] : null
+}
+
 function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }
@@ -315,7 +331,8 @@ function pauseArgs(duration) {
 // What a finished `nordvpn connect`, `disconnect`, `pause`, `set` or `logout`
 // means for the panel: the error to show (NordVPN's words, or a key of this
 // panel's texts), whether a connect got through, whether a `set` changed
-// something and whether the VPN that is up needs a reconnect to use it,
+// something and whether the VPN that is up needs a reconnect to use it, or
+// NordVPN's service a restart,
 // whether settings and the account need reading again, and whether a logout
 // left the access token valid.
 function actionResult(args, exitCode, out, err) {
@@ -326,7 +343,10 @@ function actionResult(args, exitCode, out, err) {
   // A second connect while one runs is refused with exit code 0, and a
   // cancelled one ends with 0 too. So does `set killswitch` with NordVPN's
   // firewall off: "Firewall must be enabled to use 'Kill Switch'."
-  var refused = (isConnect && /already in progress/i.test(text)) || (isSet && /must be enabled to use/i.test(text))
+  // And `set firewall off` with Kill Switch on, `set routing off` with Meshnet
+  // on: "Firewall is currently used by Kill Switch. Disable it first."
+  var inUse = isSet && /is currently used by/i.test(text)
+  var refused = (isConnect && /already in progress/i.test(text)) || (isSet && /must be enabled to use/i.test(text)) || inUse
   // "LAN discovery is already set to ..." exits 1 in 6.2.1, and so does
   // "You're not logged in." on a logout: what was asked is so already.
   var already = isSet && /is already set to/i.test(text)
@@ -334,11 +354,13 @@ function actionResult(args, exitCode, out, err) {
   // NordVPN's app has a sentence of its own for this one, and every new user
   // can meet it: post-quantum encryption is on in a new installation.
   var postQuantum = isSet && args[1] === "protocol" && /not compatible with post-quantum encryption/i.test(text)
+  var own = postQuantum ? "protocol.postQuantumOn" : inUse ? { firewall: "firewall.killSwitchOn", routing: "routing.meshnetOn" }[args[1]] : ""
   return {
-    error: !failed ? "" : postQuantum ? "protocol.postQuantumOn" : reason(err) || reason(out) || "nordvpn exited with " + exitCode,  // i18n: ignore
+    error: !failed ? "" : own || reason(err) || reason(out) || "nordvpn exited with " + exitCode,  // i18n: ignore
     landed: isConnect && !failed && !/canceled/i.test(text),
     changed: isSet && !failed && !already,
     needsReconnect: isSet && !failed && /reconnect to apply/i.test(text),
+    needsRestart: isSet && !failed && /restart the daemon to apply/i.test(text),
     rereadSettings: isSet,
     // Any command that says "not logged in" was signed out behind the panel's back.
     rereadAccount: isLogout || /not logged in/i.test(text),

@@ -26,6 +26,11 @@ ScrollBox {
     notify: "󰂜",
     tray: "󱂬",
     analytics: "\u{F0128}",
+    firewall: "\u{F1A11}",
+    fwmark: "\u{F04F9}",
+    routing: "\u{F0461}",
+    "arp-ignore": "\u{F0209}",
+    ech: "\u{F0306}",
     security: "\u{F0483}",
     general: "\u{F062E}",
     protocol: "\u{F04E1}",
@@ -48,7 +53,14 @@ ScrollBox {
     if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
     if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
     if (id === "autoconnect-place" && panel.autoConnectName !== "") return panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
-    if (id === "killswitch" && !panel.vpn.vpnSettings.firewall) return panel.strings.t("setting.killswitch.needsFirewall")
+    var set = panel.vpn.vpnSettings
+    if (id === "killswitch" && !set.firewall) return panel.strings.t("setting.killswitch.turnOnFirewall")
+    if (id === "fwmark" && !set.firewall) return panel.strings.t("setting.killswitch.needsFirewall")
+    // What off means, also before it is off; NordVPN does not say it.
+    if (id === "routing" && !set.firewall) return panel.strings.t("setting.routing.helpNoFirewall")
+    // The command warns when it goes off.
+    if (id === "arp-ignore" && !set.arpIgnore) return panel.strings.t("setting.arp-ignore.off")
+    if (id === "ech" && set.ech === null) return panel.strings.t("setting.ech.needsWhisper")
     return panel.strings.t("setting." + id + ".help")
   }
 
@@ -56,6 +68,11 @@ ScrollBox {
   function rowAt(index) {
     settingsColumn.forceLayout()
     return settingRows.itemAt(index)
+  }
+  // Puts the keyboard into the field of a row.
+  function edit(index) {
+    var row = rowAt(index)
+    if (row && row.controlItem) row.controlItem.edit()
   }
   function controlOpacity(id) { return panel.settingOff(id) ? panel.metrics.offOpacity : 1 }
   function click(id) {
@@ -93,14 +110,19 @@ ScrollBox {
         // The switches and the rows that open something are pressed whole.
         clickable: kind === "switch" || kind === "opens"
         off: kind === "opens" && panel.settingOff(modelData)
+        below: kind === "field"
+        // A field with a text that cannot be saved.
+        wrong: kind === "field" && controlItem !== null && controlItem.invalid
+        // NordVPN does not say whether it is on.
+        readonly property bool unknown: modelData === "ech" && panel.vpn.vpnSettings.ech === null
         width: settingsColumn.width
         glyph: settingsBox.glyphs[modelData]
         title: settingsBox.titleOf(modelData)
-        description: settingsBox.descriptionOf(modelData)
+        description: wrong ? panel.strings.t("setting." + modelData + ".invalid") : settingsBox.descriptionOf(modelData)
         hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === index
         onHovered: settingsBox.pointAt(modelData)
         onClicked: settingsBox.click(modelData)
-        trailing: ({ "switch": switches, opens: opens, protocol: protocols, button: action })[kind]
+        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: field, button: action })[kind]
 
         Component {
           id: switches
@@ -110,6 +132,22 @@ ScrollBox {
             foreground: panel.foreground
             interactive: false
           }
+        }
+        Component {
+          id: noValue
+          Text {
+            textFormat: Text.PlainText
+            text: "—"
+            width: Math.ceil(implicitWidth)
+            opacity: panel.metrics.offOpacity
+            color: panel.foreground
+            font.family: panel.fontFamily
+            font.pixelSize: Style.font.body
+          }
+        }
+        Component {
+          id: field
+          MarkField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
         }
         Component {
           id: opens

@@ -4,7 +4,7 @@ import qs.Commons
 import qs.Ui
 
 // A list row with a switch or buttons after its text. Buttons can move
-// to a second slot when they do not fit beside the text.
+// to a second slot when they do not fit beside the text; a field is always there.
 CursorSurface {
   id: setting
   required property var panel
@@ -15,10 +15,15 @@ CursorSurface {
   property bool clickable: false
   // The whole row cannot be pressed now, not its control alone.
   property bool off: false
+  // The control stands under the text, whatever the text is now.
+  property bool below: false
+  // The description says what is wrong.
+  property bool wrong: false
+  readonly property Item controlItem: control.item
   signal clicked()
   signal hovered()
 
-  readonly property bool stacked: !clickable
+  readonly property bool stacked: below || !clickable
     && (Math.max(titleText.implicitWidth, descriptionText.implicitWidth) + controlSpace
       > width - 2 * panel.metrics.listRowInset - lead.Layout.preferredWidth - row.spacing
       || control.implicitHeight > panel.metrics.rowHeight)
@@ -82,7 +87,7 @@ CursorSurface {
           textFormat: Text.PlainText
           horizontalAlignment: Text.AlignLeft
           text: setting.description
-          color: panel.dim
+          color: setting.wrong ? panel.urgent : panel.dim
           font.family: panel.fontFamily
           font.pixelSize: Style.font.caption
           elide: Text.ElideRight

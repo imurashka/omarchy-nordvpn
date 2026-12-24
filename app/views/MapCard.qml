@@ -24,7 +24,7 @@ Rectangle {
       Layout.fillWidth: true
       Layout.preferredHeight: implicitHeight
       foreground: panel.foreground
-      accent: panel.vpn.blocked ? panel.urgent : panel.accent
+      accent: panel.vpn.blocked || panel.vpn.notRouted ? panel.urgent : panel.accent
       fontFamily: panel.fontFamily
       home: Geo.homeFromZone(panel.vpn.zonePath, panel.vpn.catalog)
       server: Geo.serverPlace(panel.vpn, panel.pendingTarget)

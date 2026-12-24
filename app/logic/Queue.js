@@ -29,7 +29,7 @@ var TERM = 15
 
 // A command: { id, name, args, key, after, limit, since, canceled, timedOut, signal, signaledAt }
 //   name       "connect", "disconnect", "pause", "logout", "defaults",
-//              "protocol" or a switch of Cli.OPTIONS
+//              "protocol", "fwmark" or a switch of Cli.OPTIONS
 //   args       the arguments after `nordvpn`
 //   key        a connect's place (Catalog.targetKey)
 //   after      the id of the command it was pressed as one with, or 0: it runs
@@ -154,14 +154,16 @@ function takeBack(q, names) {
   q.commands.forEach(function(c) { if (c.name !== "pause" && names.indexOf(c.name) !== -1) c.canceled = true })
 }
 
-// Settings the daemon checks against each other. A connect uses the protocol
-// and post-quantum encryption as they are when it starts.
-var CHECKED_TOGETHER = ["protocol", "post-quantum", "autoconnect"]
+// Settings the daemon checks against each other. A connect uses the protocol,
+// post-quantum encryption and ECH as they are when it starts.
+var CHECKED_TOGETHER = ["protocol", "post-quantum", "autoconnect", "ech"]
 
 function touches(c) {
   if (c.name === "connect") return ["vpn", "protocol"]
-  if (c.name === "defaults") return ["vpn", "protocol"].concat(Object.keys(Cli.OPTIONS))
+  if (c.name === "defaults") return ["vpn", "protocol"].concat(Object.keys(Cli.OPTIONS), "fwmark")
   if (c.args[0] !== "set") return ["vpn"]
+  // Each of the two is refused by what the other is.
+  if (c.name === "firewall") return ["firewall", "killswitch"]
   return CHECKED_TOGETHER.indexOf(c.name) !== -1 ? ["protocol"] : [c.name]
 }
 

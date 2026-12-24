@@ -152,9 +152,12 @@ function settingsFitCase(language) {
   return { id: "L10N-17-" + language, language: language, state: "connected",
     title: "Each Settings switch, and the arrow of each row that opens something, has a gap beside its full title and description, on every page",
     run: function(t) {
-      C.setView(t, "settings")
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
+      // As NordVPN has them at first, and with the other lines that a row can have.
+      ;[[], ["FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper"]].forEach(function(vars) {
+      if (vars.length > 0) t.start("connected", { vars: vars })
+      C.setView(t, "settings")
       ;[].concat.apply([], C.settingsPages().map(C.pageRows)).forEach(function(id) {
         var row = t.panel.settingsFlick.rowAt(C.settingAt(t, id))
         if (row && !row.clickable) return
@@ -171,6 +174,14 @@ function settingsFitCase(language) {
             bad.push(id + ": " + JSON.stringify(value) + " (" + needed + " of " + label.width + " px, switch gap " + gap + " px)")
         })
       })
+      })
+      // The lines of the firewall mark, whose field stands under them.
+      var row = t.panel.settingsFlick.rowAt(C.settingAt(t, "fwmark"))
+      ;["setting.killswitch.needsFirewall", "setting.fwmark.invalid"].forEach(function(key) {
+        row.description = t.panel.strings.t(key); t.wait(20)
+        var label = C.textItem(t, row.description, row)
+        if (!label || label.truncated || label.implicitWidth > label.width + 0.01) bad.push(key)
+      })
       t.eq(bad, [], "Settings text that reaches a switch or does not fit")
     }
   }
@@ -178,7 +189,7 @@ function settingsFitCase(language) {
 
 function noAnswerFitCase(language) {
   return { id: "L10N-18-" + language, language: language, state: "connected", vars: ["FROZEN=1"], unanswered: true,
-    title: "The head's line fits before the first answer and while NordVPN does not answer; Kill Switch in a pause fits over the buttons",
+    title: "The head's line fits before the first answer and while NordVPN does not answer; Kill Switch in a pause and routing that is off fit over the buttons",
     run: function(t) {
       var bad = []
       function fits(key) {
@@ -192,6 +203,10 @@ function noAnswerFitCase(language) {
       fits("state.noAnswer")
       t.start("paused", { vars: ["KILLSWITCH=enabled"] })
       fits("state.blocked")
+      t.start("connected", { vars: ["ROUTING=disabled"] })
+      fits("state.routingOff")
+      t.setVar("FIREWALL=disabled")
+      fits("state.routingOffNoFirewall")
       t.eq(bad, [], "text that does not fit")
     }
   }
@@ -199,14 +214,21 @@ function noAnswerFitCase(language) {
 
 function messagesFitCase(language) {
   return { id: "L10N-19-" + language, language: language, state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
-    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN and the note to reconnect are whole beside the Update button, the reason beside Restart shell too; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
+    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the notes to reconnect and to restart are whole beside the Update button, the reason beside Restart shell too; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
       t.vpn.setProtocol("openvpn_udp")
       C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
-      t.vpn.lastError = "pause.failed"
-      C.error(t, t.panel.strings.t("pause.failed"))
+      ;["pause.failed", "firewall.killSwitchOn", "routing.meshnetOn"].forEach(function(key) {
+        t.vpn.lastError = key
+        C.error(t, t.panel.strings.t(key))
+      })
       t.vpn.lastError = ""
+      t.vpn.restartNote = true
+      t.wait(50)
+      var restart = C.textItem(t, t.panel.strings.t("setting.fwmark.restart"))
+      t.check(restart && !restart.truncated, "the note to restart is cut or does not show")
+      t.vpn.restartNote = false
       t.vpn.reconnectNote = true
       t.wait(50)
       var note = C.textItem(t, t.panel.strings.t("setting.reconnect"))

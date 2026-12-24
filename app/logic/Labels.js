@@ -115,16 +115,25 @@ function barGlyph(vpn) {
   return GLYPHS[stateId(vpn)] || "\u{F099C}"
 }
 
+// The VPN is up and carries nothing, since NordVPN's routing is off
+// (Service.notRouted): what that means, or "". NordVPN's firewall drops what
+// does not go into the tunnel; with it off too, sites see the real address.
+function routingWarning(vpn, tr) {
+  if (!vpn.notRouted) return ""
+  return tr.t(vpn.vpnSettings.firewall ? "state.routingOff" : "state.routingOffNoFirewall")
+}
+
 // Does the state need the user: the icon is in the urgent color then. Kill
 // Switch blocks the internet in a pause and signed out too.
 function urgent(vpn) {
-  return ["noAnswer", "daemonDown", "noAccess"].indexOf(stateId(vpn)) !== -1 || !!vpn.blocked
+  return ["noAnswer", "daemonDown", "noAccess"].indexOf(stateId(vpn)) !== -1 || !!vpn.blocked || !!vpn.notRouted
 }
 
 function stateText(vpn, tr) {
   var id = stateId(vpn)
   if (id === "paused" && vpn.status.pauseLeft >= 0) return tr.t("state.pausedLeft", clock(vpn.status.pauseLeft, tr))
-  return tr.t("state." + id)
+  // Never "Secured" then.
+  return routingWarning(vpn, tr) || tr.t("state." + id)
 }
 
 // Where the connection is, in words: "Warsaw, Poland" or "Poland", or ""
@@ -138,7 +147,7 @@ function placeName(vpn, tr) {
 }
 
 // The line under "NordVPN": the last action's error, or that a new setting
-// needs a reconnect, or a small flag (`lead`) and where you are, or the
+// needs a reconnect or a restart of NordVPN's service, or a small flag (`lead`) and where you are, or the
 // state. Double VPN's server is "United
 // Kingdom - Netherlands #10" and the status names the exit; the lead shows
 // both flags then.
@@ -148,6 +157,7 @@ function heroLine(vpn, pendingTarget, tr) {
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
   if (vpn.reconnectNote && (vpn.connected || vpn.paused)) return { via: "", lead: "", text: tr.t("setting.reconnect") }
+  if (vpn.restartNote) return { via: "", lead: "", text: tr.t("setting.fwmark.restart") }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var flag = c ? Catalog.flag(c.code) : ""
@@ -202,12 +212,12 @@ function mainAction(id, tr) {
 function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
   var id = stateId(vpn)
   if (id === "connecting") return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
-  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
+  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
   if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", targetLabel(resumeTarget, tr))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
-  // The head says that Kill Switch is blocking the internet, unless it has an error to show.
-  if (id === "blocked" && vpn.lastError) return tr.t("state.blocked")
+  // The head says that Kill Switch is blocking the internet, unless it has an error or a note to show.
+  if (id === "blocked" && (vpn.lastError || vpn.restartNote)) return tr.t("state.blocked")
   return id === "disconnected" || id === "blocked" ? tr.t("quick.title") : ""
 }
 
@@ -230,6 +240,7 @@ function tooltip(vpn, tr) {
   if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "")
   var via = Catalog.viaTarget(vpn)
   return tr.t("tooltip.connected", (via ? targetLabel(via, tr) + " › " : "") + (placeName(vpn, tr) || vpn.status.server))
+    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "")
 }
 
 // The setup tile's line: what is wrong and what the installer does about it,
@@ -249,7 +260,7 @@ function noAnswerHelp(vpn, tr) {
 // ("signin.timeout") in the user's language, else the client's own words as
 // they are.
 function errorText(error, tr) {
-  return /^(consent|signin|protocol|pause)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
+  return /^(consent|signin|protocol|pause|firewall|routing)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
 }
 
 function keyHints(view, tr) {
