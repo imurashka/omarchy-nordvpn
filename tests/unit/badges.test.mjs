@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { featureColumns, featureCounts, featureShare, parseFeatures, splitColumns } from "../../.github/ci/features-card.mjs"
-import { testCount } from "../../.github/ci/preview-card.mjs"
+import { shortCount, testCount } from "../../.github/ci/preview-card.mjs"
 import { shareColor } from "../../.github/ci/stats-card.mjs"
 
 test("NordVPN features read the areas and the status column of their tables", () => {
@@ -89,4 +89,5 @@ test("the Marketplace preview reads the test count from a badge's message", () =
   assert.equal(testCount("529 passing"), 529)
   assert.equal(testCount("3 of 118 failing"), 118)
   assert.equal(testCount("did not run"), null)
+  assert.deepEqual([999, 1000, 1251, 1299, 12345].map(shortCount), [999, "1K+", "1K+", "1K+", "12K+"])
 })

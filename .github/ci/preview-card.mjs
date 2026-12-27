@@ -69,6 +69,9 @@ export function testCount(message) {
   return m ? Number(m[1]) : null
 }
 
+// 1251 gives "1K+", as wide as "73%" beside it: the font gives every character the same room.
+export const shortCount = n => n < 1000 ? n : `${Math.floor(n / 1000)}K+`
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const dir = process.argv[2]
   const badge = name => JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8")).message
@@ -79,7 +82,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   process.stdout.write(previewCard([
     { label: "languages", value: readdirSync(repoFile("texts/")).filter(f => f.endsWith(".json")).length },
     { label: "features", value: share === null ? "—" : `${Math.round(share * 100)}%`, share },
-    { label: "tests", value: unit === null || integration === null ? "—" : unit + integration },
+    { label: "tests", value: unit === null || integration === null ? "—" : shortCount(unit + integration) },
     { label: "coverage", value: Number.isNaN(coverage) ? "—" : `${Math.round(coverage)}%`, share: Number.isNaN(coverage) ? null : coverage / 100 }
   ]))
 }
