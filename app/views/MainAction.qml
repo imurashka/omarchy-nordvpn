@@ -47,7 +47,9 @@ ColumnLayout {
     color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : panel.label
     font.family: panel.fontFamily
     font.pixelSize: Style.font.caption
-    font.letterSpacing: 1
+    // Arabic letters join, and a space between them tears the word.
+    font.letterSpacing: I18n.rightToLeft ? 0 : 1
+    elide: Text.ElideRight
   }
 
   RowLayout {

@@ -52,6 +52,16 @@ function errorPage(t) {
   var link = errorLink(t)
   return link ? link.text : ""
 }
+// Whether an item is inside the page that scrolls. A button, a link or a tab
+// grows with its text, and the page's layout with it, so only the width of the
+// page's box says that the text is too long.
+function inside(item) {
+  var box = item.parent
+  while (box.flickableDirection === undefined) box = box.parent
+  var x = item.mapToItem(box.contentItem, 0, 0).x
+  return x >= -0.01 && x + item.width <= box.contentWidth + 0.01
+}
+
 function errorLink(t) { return t.find(function(i) { return i.objectName === "errorPage" && i.visible }) }
 
 // Presses the link and checks the page, and that the panel makes room for it.

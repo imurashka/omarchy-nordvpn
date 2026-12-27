@@ -5,7 +5,8 @@ import qs.Ui
 
 // Where the tabs are, over a page of Settings and over the places for
 // auto-connect: its title, the way back, and over the places the one that
-// NordVPN has just saved ("Auto-connect to … Poland").
+// NordVPN has just saved ("Auto-connect to … Poland"). A city whose country
+// does not fit beside the title stands alone.
 CursorSurface {
   id: head
   required property var panel
@@ -38,17 +39,27 @@ CursorSurface {
       font.pixelSize: Style.font.body
       font.bold: true
     }
-    Text {
-      objectName: "autoConnectPlace"
+    // The room beside the title: its width never follows the text in it.
+    Item {
+      id: room
       Layout.fillWidth: true
+      Layout.fillHeight: true
       Layout.leftMargin: panel.metrics.group
-      textFormat: Text.PlainText
-      horizontalAlignment: Text.AlignRight
-      text: panel.picking ? panel.autoConnectName : ""
-      color: panel.accent
-      font.family: panel.fontFamily
-      font.pixelSize: Style.font.bodySmall
-      elide: Text.ElideRight
+
+      TextMetrics { id: whole; text: panel.autoConnectName; font: place.font }
+      Text {
+        id: place
+        objectName: "autoConnectPlace"
+        width: parent.width
+        anchors.verticalCenter: parent.verticalCenter
+        textFormat: Text.PlainText
+        horizontalAlignment: Text.AlignRight
+        text: !panel.picking ? "" : whole.advanceWidth <= room.width ? panel.autoConnectName : panel.autoConnectCity || panel.autoConnectName
+        color: panel.accent
+        font.family: panel.fontFamily
+        font.pixelSize: Style.font.bodySmall
+        elide: Text.ElideRight
+      }
     }
   }
 

@@ -40,7 +40,7 @@
   "stat.load": "עומס",
   "stat.loadValue": "%1%",
 
-  "tooltip.connected": "NordVPN: %1",
+  "tooltip.connected": "‏NordVPN: %1",
 
   "pause.5m": "5 דק׳",
   "pause.15m": "15 דק׳",
@@ -66,7 +66,7 @@
 
   "quick.title": "השרת המהיר ביותר",
   "quick.help": "ההמלצה של NordVPN כרגע",
-  "cityInCountry": "%1, %2",
+  "cityInCountry": "‏%1, %2",
   "servers": { "one": "%1 שרת", "two": "%1 שרתים", "other": "%1 שרתים" },
   "cities": { "one": "%1 עיר", "two": "%1 ערים", "other": "%1 ערים" },
   "cities.show": "הצגת ערים",

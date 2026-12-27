@@ -40,7 +40,7 @@
   "stat.load": "حِمل الخادم",
   "stat.loadValue": "%1%",
 
-  "tooltip.connected": "NordVPN: %1",
+  "tooltip.connected": "‏NordVPN: %1",
 
   "pause.5m": "5د",
   "pause.15m": "15د",
@@ -66,7 +66,7 @@
 
   "quick.title": "أسرع خادم",
   "quick.help": "الخادم الذي يوصي به NordVPN الآن",
-  "cityInCountry": "%1، %2",
+  "cityInCountry": "‏%1، %2",
   "servers": { "zero": "%1 خادم", "one": "%1 خادم", "two": "خادمان (%1)", "few": "%1 خوادم", "many": "%1 خادمًا", "other": "%1 خادم" },
   "cities": { "zero": "%1 مدينة", "one": "%1 مدينة", "two": "مدينتان (%1)", "few": "%1 مدن", "many": "%1 مدينة", "other": "%1 مدينة" },
   "cities.show": "إظهار المدن",

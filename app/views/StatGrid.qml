@@ -44,7 +44,7 @@ GridLayout {
         color: panel.label
         font.family: panel.fontFamily
         font.pixelSize: Style.font.caption
-        font.letterSpacing: 1
+        font.letterSpacing: I18n.rightToLeft ? 0 : 1
       }
       Text {
         Layout.fillWidth: true

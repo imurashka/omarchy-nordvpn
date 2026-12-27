@@ -192,10 +192,9 @@ Panel {
   // The protocols for the next port of the allowlist, one of Cli.PORT_PROTOCOLS.
   property string portProtocols: Cli.PORT_PROTOCOLS[0]
   // The place NordVPN has just saved for auto-connect, or "" while nobody knows it.
-  readonly property string autoConnectName: {
-    var place = Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog)
-    return place ? Labels.targetLabel(place, tr) : ""
-  }
+  readonly property var autoConnectTarget: Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog)
+  readonly property string autoConnectName: autoConnectTarget ? Labels.targetLabel(autoConnectTarget, tr) : ""
+  readonly property string autoConnectCity: autoConnectTarget && autoConnectTarget.kind === "city" ? autoConnectTarget.city : ""
   readonly property var protocols: Labels.protocols(tr)
   // While connected the one the VPN runs on, which a protocol set elsewhere
   // does not change before the next connect; else the setting.

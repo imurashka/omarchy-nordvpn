@@ -42,7 +42,9 @@ function textProblems(t) {
     var room = i.width
     if (i.objectName === "tabLabel") {
       // The label has its natural width. The tab must also fit its icon and gap.
-      room = Math.min(room, i.parent.parent.width - (i.parent.width - i.width))
+      var tab = i.parent.parent
+      room = Math.min(room, tab.width - (i.parent.width - i.width))
+      if (!C.inside(tab)) bad.push("the tabs are wider than the panel: " + JSON.stringify(i.text))
     }
     // The note under a field has whole sentences and room for three lines.
     var note = i.objectName === "settingNote"
@@ -115,8 +117,8 @@ function layoutCase(language) {
         checkText(state + "/auto-connect")
         firstViewFits(t, "auto-connect", "L10N-15 " + state + "/auto-connect")
         if (state === "connected") {
-          // The place that was set: the fastest server, and a country.
-          ;["r", "c:GB"].forEach(function(key) {
+          // The place that was set: the fastest server, a city whose country may not fit, and a country.
+          ;["r", "t:DO:Santo Domingo", "c:GB"].forEach(function(key) {
             t.vpn.autoConnectPlace = key
             t.wait(40)
             t.check(t.panel.autoConnectName !== "", "names no place for " + key)
@@ -178,6 +180,11 @@ function settingsFitCase(language) {
         })
       })
       })
+      // Obfuscated is a group with NordWhisper only.
+      C.setView(t, "specialty")
+      t.check(t.vpn.groups.indexOf("Obfuscated") !== -1, "no Obfuscated")
+      bad = bad.concat(textProblems(t))
+      C.setView(t, "settings")
       // The lines of the rows whose field stands under them.
       ;[["fwmark", "setting.killswitch.needsFirewall"], ["fwmark", "setting.fwmark.invalid"],
         ["dns-add", "setting.dns-add.help"], ["dns-add", "setting.dns-add.invalid"], ["dns-add", "setting.dns-add.duplicate"],
@@ -264,6 +271,8 @@ function messagesFitCase(language) {
       ;[["protocol.reconnect", function() { t.panel.pickProtocol("openvpn_udp") }],
         ["setting.protection.confirmYes", function() { t.panel.askSwitch("protection") }],
         ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }],
+        ["account.signOut", function() { t.panel.askSignOut() }],
+        ["defaults.restore", function() { t.panel.askDefaults() }],
         ["setting.allowlist-subnet.confirmYes", function() { t.vpn.vpnSettings = Object.assign({}, t.vpn.vpnSettings, { allowedSubnets: ["192.0.2.0/26"], lanDiscovery: false }); t.panel.addSubnet("192.0.2.0/24") }]].forEach(function(question) {
         question[1]()
         t.wait(50)
@@ -281,8 +290,9 @@ function messagesFitCase(language) {
         t.vpn.lastError = error
         t.wait(20)
         var link = C.errorLink(t)
-        t.check(link && link.text !== "" && link.text.indexOf("errorPage.") === -1 && link.lineCount === 1 && link.implicitWidth <= link.parent.width + 0.01,
-          "link: " + (link ? link.text + " " + link.implicitWidth + " of " + link.parent.width : "none for " + error))
+        var update = t.find(function(i) { return i.objectName === "updateButton" && i.visible })
+        t.check(link && link.text !== "" && link.text.indexOf("errorPage.") === -1 && link.lineCount === 1 && C.inside(link) && C.inside(update),
+          "link: " + (link ? link.text + " " + link.implicitWidth + " px" : "none for " + error))
       })
       t.vpn.lastError = C.TOO_MANY
       C.installFiles(t, "99.0.0")

@@ -51,12 +51,12 @@
   "header.countries": { "one": "%1 país", "many": "%1 de países", "other": "%1 países" },
   "header.recent": "Recientes",
   "favorites.empty": "Marca un lugar con la estrella o conéctate a uno, y aparecerá aquí",
-  "header.specialty": "Servidores especiales",
+  "header.specialty": "Servidores especializados",
   "header.places": "Países y ciudades",
   "tab.favorites": "Favoritos",
 
   "tab.locations": "Ubicaciones",
-  "tab.specialty": "Especiales",
+  "tab.specialty": "Especializados",
   "tab.settings": "Ajustes",
 
   "search.placeholder": "Buscar lugares y servidores",

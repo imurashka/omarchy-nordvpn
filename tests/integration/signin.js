@@ -788,7 +788,7 @@ function buttonsFit(t, keys) {
     var label = button && C.textItem(t, text, button)
     if (!label) { bad.push(key + ": no button"); return }
     var width = Math.max(label.implicitWidth, label.contentWidth)
-    if (label.truncated || label.lineCount !== 1 || width > label.width + 0.01)
+    if (label.truncated || label.lineCount !== 1 || width > label.width + 0.01 || !C.inside(button))
       bad.push(key + " " + JSON.stringify(text) + " (" + label.lineCount + " lines, " + width + " of " + label.width + " px)")
   })
   return bad
