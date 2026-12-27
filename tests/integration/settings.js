@@ -796,13 +796,16 @@ var cases = [
       t.eq([ran(t), t.vpn.lastError === "" ? "" : C.hero(t), item(t, one[3]).text], [[], one[6], one[6] === "" ? "" : one[2]], one[5] + ": commands, head, text")
     })
   } },
-  { id: "SET-114", state: "off", vars: ["PORTS=22"], title: "The allowlist names the arrows that choose the protocols, and Delete on an entry; the protocol buttons are as high as the field and Add", run: function(t) {
+  { id: "SET-114", state: "off", vars: ["PORTS=22", "DNS=9.9.9.9"], title: "The allowlist names the arrows that choose the protocols; on an entry there and on a DNS server Enter and Delete remove; the protocol buttons are as high as the field and Add", run: function(t) {
     function hint() { return item(t, "keyHints").text.replace(/[\u2068\u2069]/g, "") }
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100)
     t.eq(hint(), "↑↓ move · Enter toggle · ←→ protocol · Esc back", "at first")
-    t.panel.pointAt("content", { settingIndex: 3 }); t.eq(hint(), "↑↓ move · Enter toggle · Delete remove · Esc back", "on an entry")
+    t.panel.pointAt("content", { settingIndex: 3 }); t.eq(hint(), "↑↓ move · Enter/Delete remove · Esc back", "on an entry")
     var high = item(t, "portField").height
     t.eq(["TCP+UDP", "TCP", "UDP"].map(function(p) { return t.button(p).height }).concat(item(t, "portButton").height), [high, high, high, high], "heights")
+    t.panel.settingsPage = "dns"; t.wait(100)
+    t.panel.pointAt("content", { settingIndex: 0 }); t.eq(hint(), "↑↓ move · Enter toggle · Esc back", "on the switch of DNS")
+    t.panel.pointAt("content", { settingIndex: t.panel.settingRowIds.length }); t.eq(hint(), "↑↓ move · Enter/Delete remove · Esc back", "on a server")
   } },
   { id: "SET-116", state: "off", vars: ["PORTS=22"], title: "A port typed right after Enter, while the one before is being saved, is a port of its own; a refused one stays, not selected", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.setVar("SET_SECONDS=1"); t.clearCalls()

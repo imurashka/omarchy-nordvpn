@@ -234,7 +234,7 @@
   "keys.settings": "↑↓ move · Enter toggle · ←→ protocol",
   "keys.page": "↑↓ move · Enter toggle · Esc back",
   "keys.allowlist": "↑↓ move · Enter toggle · ←→ protocol · Esc back",
-  "keys.entries": "↑↓ move · Enter toggle · Delete remove · Esc back",
+  "keys.entries": "↑↓ move · Enter/Delete remove · Esc back",
   "keys.autoconnect": "↑↓ move · Enter set · Esc back",
 
   "country.AD": "Andorra",

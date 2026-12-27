@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ izvēlēties · Enter pārslēgt · ←→ protokols",
   "keys.page": "↑↓ izvēlēties · Enter pārslēgt · Esc atpakaļ",
   "keys.allowlist": "↑↓ izvēlēties · Enter pārslēgt · ←→ protokols · Esc atpakaļ",
-  "keys.entries": "↑↓ izvēlēties · Enter pārslēgt · Delete noņemt · Esc atpakaļ",
+  "keys.entries": "↑↓ izvēlēties · Enter/Delete noņemt · Esc atpakaļ",
   "keys.autoconnect": "↑↓ izvēlēties · Enter iestatīt · Esc atpakaļ",
 
   "country.AD": "Andora",

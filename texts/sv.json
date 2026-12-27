@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ navigera · Enter växla · ←→ protokoll",
   "keys.page": "↑↓ navigera · Enter växla · Esc tillbaka",
   "keys.allowlist": "↑↓ navigera · Enter växla · ←→ protokoll · Esc tillbaka",
-  "keys.entries": "↑↓ navigera · Enter växla · Delete ta bort · Esc tillbaka",
+  "keys.entries": "↑↓ navigera · Enter/Delete ta bort · Esc tillbaka",
   "keys.autoconnect": "↑↓ navigera · Enter välj · Esc tillbaka",
 
   "country.AD": "Andorra",

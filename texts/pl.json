@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ przejdź · Enter przełącz · ←→ protokół",
   "keys.page": "↑↓ przejdź · Enter przełącz · Esc wstecz",
   "keys.allowlist": "↑↓ przejdź · Enter przełącz · ←→ protokół · Esc wstecz",
-  "keys.entries": "↑↓ przejdź · Enter przełącz · Delete usuń · Esc wstecz",
+  "keys.entries": "↑↓ przejdź · Enter/Delete usuń · Esc wstecz",
   "keys.autoconnect": "↑↓ przejdź · Enter ustaw · Esc wstecz",
 
   "country.AD": "Andora",

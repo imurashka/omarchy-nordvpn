@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ sposta · Enter cambia · ←→ protocollo",
   "keys.page": "↑↓ sposta · Enter cambia · Esc indietro",
   "keys.allowlist": "↑↓ sposta · Enter cambia · ←→ protocollo · Esc indietro",
-  "keys.entries": "↑↓ sposta · Enter cambia · Delete rimuovi · Esc indietro",
+  "keys.entries": "↑↓ sposta · Enter/Delete rimuovi · Esc indietro",
   "keys.autoconnect": "↑↓ sposta · Enter imposta · Esc indietro",
 
   "country.AD": "Andorra",

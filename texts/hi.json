@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ चुनें · Enter बदलें · ←→ प्रोटोकॉल",
   "keys.page": "↑↓ चुनें · Enter बदलें · Esc वापस",
   "keys.allowlist": "↑↓ चुनें · Enter बदलें · ←→ प्रोटोकॉल · Esc वापस",
-  "keys.entries": "↑↓ चुनें · Enter बदलें · Delete हटाएँ · Esc वापस",
+  "keys.entries": "↑↓ चुनें · Enter/Delete हटाएँ · Esc वापस",
   "keys.autoconnect": "↑↓ चुनें · Enter सेट करें · Esc वापस",
 
   "country.AD": "अंडोरा",

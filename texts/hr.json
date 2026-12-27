@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ pomak · Enter prebaci · ←→ protokol",
   "keys.page": "↑↓ pomak · Enter prebaci · Esc natrag",
   "keys.allowlist": "↑↓ pomak · Enter prebaci · ←→ protokol · Esc natrag",
-  "keys.entries": "↑↓ pomak · Enter prebaci · Delete ukloni · Esc natrag",
+  "keys.entries": "↑↓ pomak · Enter/Delete ukloni · Esc natrag",
   "keys.autoconnect": "↑↓ pomak · Enter postavi · Esc natrag",
 
   "country.AD": "Andora",

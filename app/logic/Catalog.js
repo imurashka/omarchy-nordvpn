@@ -75,10 +75,12 @@ function tagName(name) {
   return String(name || "").replace(/['’]/g, "").trim().replace(/\s+/g, "_")
 }
 
+// For comparing names: no capitals, no accents. The Turkish ı has no accent to
+// take away, and not everybody types the joiners inside a word (si, fa).
 function fold(text) {
   var s = String(text || "").toLowerCase()
   if (typeof s.normalize === "function") s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  return s
+  return s.replace(/ı/g, "i").replace(/[\u200c\u200d]/g, "")
 }
 
 // A connection target and its key. Keys are what favorites, recents and

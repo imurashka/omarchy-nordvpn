@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ alege · Enter comută · ←→ protocol",
   "keys.page": "↑↓ alege · Enter comută · Esc înapoi",
   "keys.allowlist": "↑↓ alege · Enter comută · ←→ protocol · Esc înapoi",
-  "keys.entries": "↑↓ alege · Enter comută · Delete elimină · Esc înapoi",
+  "keys.entries": "↑↓ alege · Enter/Delete elimină · Esc înapoi",
   "keys.autoconnect": "↑↓ alege · Enter setează · Esc înapoi",
 
   "country.AD": "Andorra",

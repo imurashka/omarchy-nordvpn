@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ 移動 · Enter 切り替え · ←→ プロトコル",
   "keys.page": "↑↓ 移動 · Enter 切り替え · Esc 戻る",
   "keys.allowlist": "↑↓ 移動 · Enter 切り替え · ←→ プロトコル · Esc 戻る",
-  "keys.entries": "↑↓ 移動 · Enter 切り替え · Delete 削除 · Esc 戻る",
+  "keys.entries": "↑↓ 移動 · Enter/Delete 削除 · Esc 戻る",
   "keys.autoconnect": "↑↓ 移動 · Enter 設定 · Esc 戻る",
 
   "country.AD": "アンドラ",

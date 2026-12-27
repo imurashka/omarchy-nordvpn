@@ -231,7 +231,7 @@
   "keys.settings": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تبديل · ⁦←→⁩ البروتوكول",
   "keys.page": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تبديل · ⁦Esc⁩ رجوع",
   "keys.allowlist": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تبديل · ⁦←→⁩ البروتوكول · ⁦Esc⁩ رجوع",
-  "keys.entries": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تبديل · ⁦Delete⁩ إزالة · ⁦Esc⁩ رجوع",
+  "keys.entries": "‏⁦↑↓⁩ تنقّل · ⁦Enter/Delete⁩ إزالة · ⁦Esc⁩ رجوع",
   "keys.autoconnect": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تعيين · ⁦Esc⁩ رجوع",
 
   "country.AD": "أندورا",

@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ 이동 · Enter 전환 · ←→ 프로토콜",
   "keys.page": "↑↓ 이동 · Enter 전환 · Esc 뒤로",
   "keys.allowlist": "↑↓ 이동 · Enter 전환 · ←→ 프로토콜 · Esc 뒤로",
-  "keys.entries": "↑↓ 이동 · Enter 전환 · Delete 제거 · Esc 뒤로",
+  "keys.entries": "↑↓ 이동 · Enter/Delete 제거 · Esc 뒤로",
   "keys.autoconnect": "↑↓ 이동 · Enter 설정 · Esc 뒤로",
 
   "country.AD": "안도라",

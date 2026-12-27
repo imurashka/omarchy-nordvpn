@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ ওঠানামা করুন · Enter চালু/বন্ধ করুন · ←→ প্রোটোকল বদলান",
   "keys.page": "↑↓ ওঠানামা করুন · Enter চালু/বন্ধ করুন · Esc ফিরে যান",
   "keys.allowlist": "↑↓ ওঠানামা করুন · Enter চালু/বন্ধ করুন · ←→ প্রোটোকল বদলান · Esc ফিরে যান",
-  "keys.entries": "↑↓ ওঠানামা করুন · Enter চালু/বন্ধ করুন · Delete সরান · Esc ফিরে যান",
+  "keys.entries": "↑↓ ওঠানামা করুন · Enter/Delete সরান · Esc ফিরে যান",
   "keys.autoconnect": "↑↓ ওঠানামা করুন · Enter সেট করুন · Esc ফিরে যান",
 
   "country.AD": "অ্যান্ডোরা",

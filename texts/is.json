@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ fletta · Enter víxla · ←→ samskiptaregla",
   "keys.page": "↑↓ fletta · Enter víxla · Esc til baka",
   "keys.allowlist": "↑↓ fletta · Enter víxla · ←→ samskiptaregla · Esc til baka",
-  "keys.entries": "↑↓ fletta · Enter víxla · Delete eyða · Esc til baka",
+  "keys.entries": "↑↓ fletta · Enter/Delete eyða · Esc til baka",
   "keys.autoconnect": "↑↓ fletta · Enter velja · Esc til baka",
 
   "country.AD": "Andorra",

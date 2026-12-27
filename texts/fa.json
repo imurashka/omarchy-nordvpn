@@ -231,7 +231,7 @@
   "keys.settings": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تغییر · ⁦←→⁩ پروتکل",
   "keys.page": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تغییر · ⁦Esc⁩ بازگشت",
   "keys.allowlist": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تغییر · ⁦←→⁩ پروتکل · ⁦Esc⁩ بازگشت",
-  "keys.entries": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تغییر · ⁦Delete⁩ حذف · ⁦Esc⁩ بازگشت",
+  "keys.entries": "‏⁦↑↓⁩ حرکت · ⁦Enter/Delete⁩ حذف · ⁦Esc⁩ بازگشت",
   "keys.autoconnect": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تنظیم · ⁦Esc⁩ بازگشت",
 
   "country.AD": "آندورا",

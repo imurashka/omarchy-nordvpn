@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ geser · Enter ubah · ←→ protokol",
   "keys.page": "↑↓ geser · Enter ubah · Esc kembali",
   "keys.allowlist": "↑↓ geser · Enter ubah · ←→ protokol · Esc kembali",
-  "keys.entries": "↑↓ geser · Enter ubah · Delete hapus · Esc kembali",
+  "keys.entries": "↑↓ geser · Enter/Delete hapus · Esc kembali",
   "keys.autoconnect": "↑↓ geser · Enter setel · Esc kembali",
 
   "country.AD": "Andorra",

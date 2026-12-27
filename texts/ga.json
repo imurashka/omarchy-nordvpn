@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ bog · Enter scoránaigh · ←→ prótacal",
   "keys.page": "↑↓ bog · Enter scoránaigh · Esc ar ais",
   "keys.allowlist": "↑↓ bog · Enter scoránaigh · ←→ prótacal · Esc ar ais",
-  "keys.entries": "↑↓ bog · Enter scoránaigh · Delete bain · Esc ar ais",
+  "keys.entries": "↑↓ bog · Enter/Delete bain · Esc ar ais",
   "keys.autoconnect": "↑↓ bog · Enter socraigh · Esc ar ais",
 
   "country.AD": "Andóra",

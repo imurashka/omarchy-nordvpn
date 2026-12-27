@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ mou · Enter commuta · ←→ protocol",
   "keys.page": "↑↓ mou · Enter commuta · Esc enrere",
   "keys.allowlist": "↑↓ mou · Enter commuta · ←→ protocol · Esc enrere",
-  "keys.entries": "↑↓ mou · Enter commuta · Delete treu · Esc enrere",
+  "keys.entries": "↑↓ mou · Enter/Delete treu · Esc enrere",
   "keys.autoconnect": "↑↓ mou · Enter defineix · Esc enrere",
 
   "country.AD": "Andorra",

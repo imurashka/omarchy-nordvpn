@@ -1349,10 +1349,10 @@ Panel {
     }
   }
 
-  // The keys of a page of Settings. On the allowlist the arrows choose the
-  // protocols of a port, until the cursor is on an entry, which Delete removes.
-  readonly property string pageKeys: settingsPage === "allowlist" && !(cursorActive && area === "content" && settingIndex >= settingRowIds.length) ? "allowlist"
-    : entryIds.length > 0 ? "entries" : "page"
+  // The keys of a page of Settings. On an entry of a list Enter deletes it, as
+  // Delete does; elsewhere on the allowlist the arrows choose the protocols of a port.
+  readonly property string pageKeys: cursorActive && area === "content" && settingIndex >= settingRowIds.length ? "entries"
+    : settingsPage === "allowlist" ? "allowlist" : "page"
 
   // The keys of the tab on show, under everything.
   component KeyHints: Text {

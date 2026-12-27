@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ gezin · Enter aç/kapat · ←→ protokol",
   "keys.page": "↑↓ gezin · Enter aç/kapat · Esc geri",
   "keys.allowlist": "↑↓ gezin · Enter aç/kapat · ←→ protokol · Esc geri",
-  "keys.entries": "↑↓ gezin · Enter aç/kapat · Delete kaldır · Esc geri",
+  "keys.entries": "↑↓ gezin · Enter/Delete kaldır · Esc geri",
   "keys.autoconnect": "↑↓ gezin · Enter ayarla · Esc geri",
 
   "country.AD": "Andorra",

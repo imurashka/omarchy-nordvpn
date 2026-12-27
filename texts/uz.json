@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ oʻtish · Enter almashtirish · ←→ protokol",
   "keys.page": "↑↓ oʻtish · Enter almashtirish · Esc orqaga",
   "keys.allowlist": "↑↓ oʻtish · Enter almashtirish · ←→ protokol · Esc orqaga",
-  "keys.entries": "↑↓ oʻtish · Enter almashtirish · Delete oʻchirish · Esc orqaga",
+  "keys.entries": "↑↓ oʻtish · Enter/Delete oʻchirish · Esc orqaga",
   "keys.autoconnect": "↑↓ oʻtish · Enter tanlash · Esc orqaga",
 
   "country.AD": "Andorra",
