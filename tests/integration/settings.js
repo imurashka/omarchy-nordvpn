@@ -92,7 +92,7 @@ var cases = [
     open(t)
     var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach home devices and be visible to them",
       "Real-time protection": "Stop scams and phishing while the VPN is on", "Post-quantum encryption": "Only available with the NordLynx protocol",
-      "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's icon in the tray, beside this one",
+      "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's own icon, beside this plugin's",
       "App performance data": "Share it with NordVPN to improve the app", "Firewall": "Let NordVPN use the system firewall",
       "Route traffic through the VPN": "When off: no internet while connected", "Ignore ARP requests": "Do not reveal the VPN to the local network",
       "Encrypted Client Hello": "Only available with the NordWhisper protocol" }
@@ -344,7 +344,7 @@ var cases = [
       t.clearCalls(); click(t, s[0])
       t.check(t.until(function() { return !toggle(t, s[0]).checked }, 3000), s[0] + ": off did not follow")
       t.eq([ran(t), t.vpn.lastError], [["nordvpn set " + s[1] + " off"], ""], s[0] + ": off")
-      if (s[1] === "arp-ignore") t.eq(toggle(t, s[0]).description, "Keep it on unless your network needs ARP", "line")
+      if (s[1] === "arp-ignore") t.eq(toggle(t, s[0]).description, "Turn it on unless your network needs ARP", "line")
       if (s[1] === "firewall") t.eq(toggle(t, "Route traffic through the VPN").description, "When off: traffic is not in the VPN", "the line of routing")
       t.until(function() { return !t.vpn.busy }, 1000)
       t.clearCalls(); t.panel.pointAt("content", { settingIndex: at(t, s[1]) }); t.key(Qt.Key_Return)

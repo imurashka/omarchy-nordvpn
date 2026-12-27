@@ -47,7 +47,7 @@ var cases = [
     open(t)
     var want = { Dedicated_IP: "An IP address only you use", Double_VPN: "Through two servers in two countries",
       Onion_Over_VPN: "VPN, then Tor, for .onion sites", Standard_VPN_Servers: "Ordinary servers, the fastest for every day",
-      Obfuscated: "Hide the VPN itself, on networks that block VPNs" }
+      Obfuscated: "Hide the VPN on networks that block VPNs" }
     var bad = []
     function look() {
       t.vpn.groups.forEach(function(g) {
