@@ -16,7 +16,7 @@ While NordVPN connects, **Cancel** is the only VPN button, as in NordVPN's own a
 
 When NordVPN does not answer for 5 seconds, the panel says so and shows neither the state of the VPN nor its buttons: your VPN may still be on. It keeps asking and comes back by itself. This is also what you see for a moment while NordVPN's service restarts. If nothing changes, restart the computer.
 
-When NordVPN answers but its settings cannot be read, the line over the buttons says so, and **Settings** shows a dash in place of each switch until they can.
+When NordVPN answers but its settings cannot be read, the line over the buttons says so, the shield is empty even while the VPN is connected, and **Settings** shows a dash in place of each switch until they can.
 
 What you change in a terminal or in NordVPN's app shows here too: after a second in the open panel, and after 10 seconds on the shield in the bar. That includes Kill Switch when it blocks the internet. One thing waits until you open the panel: a logout made elsewhere while the VPN is off.
 

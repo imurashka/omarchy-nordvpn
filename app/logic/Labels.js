@@ -112,6 +112,7 @@ var GLYPHS = {
 }
 
 function barGlyph(vpn) {
+  if (vpn.protectionUnknown) return GLYPHS.starting
   return GLYPHS[stateId(vpn)] || "\u{F099C}"
 }
 
@@ -137,7 +138,7 @@ function stateText(vpn, tr) {
   var id = stateId(vpn)
   if (id === "paused" && vpn.status.pauseLeft >= 0) return tr.t("state.pausedLeft", clock(vpn.status.pauseLeft, tr))
   // Never "Secured" then.
-  return routingWarning(vpn, tr) || tr.t("state." + id)
+  return routingWarning(vpn, tr) || tr.t(vpn.protectionUnknown ? "state.settingsUnread" : "state." + id)
 }
 
 // Where the connection is, in words: "Warsaw, Poland" or "Poland", or ""
