@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "اوورلیپ ہونے والے سب نیٹس ہٹائیں؟ نئی رینج میں فہرست کے یہ سب نیٹس شامل ہیں اور یہ مٹ جائیں گے:",
   "setting.allowlist-subnet.confirmYes": "ہٹائیں",
   "setting.allowlist-subnet.confirmPrivate": "‏LAN دریافت آن ہونے پر نجی سب نیٹ شامل نہیں ہو سکتا۔ LAN دریافت بند کریں؟",
+  "setting.allowlist-subnet.confirmLarge": "اس رینج کی ٹریفک VPN اور Kill Switch سے باہر جائے گی، اور اس میں موجود سائٹس آپ کا اصل IP پتہ دیکھیں گی۔ پھر بھی شامل کریں؟",
   "setting.allowlist-subnet.large": "شامل کی گئی سب نیٹ رینج غیر محفوظ ہو سکتی ہے۔ یہ بہت بڑی ہے، اس لیے VPN تحفظ کے بغیر ٹریفک آپ کے آلے میں آ سکتی ہے یا اس سے باہر جا سکتی ہے",
   "setting.dns": "حسب ضرورت DNS",
   "setting.dns-use": "حسب ضرورت DNS استعمال کریں",

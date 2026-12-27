@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "ओवरलैप होने वाले सबनेट हटाएँ? नई रेंज में सूची के ये सबनेट शामिल हैं, इसलिए ये मिट जाएँगे:",
   "setting.allowlist-subnet.confirmYes": "हटाएँ",
   "setting.allowlist-subnet.confirmPrivate": "LAN खोज चालू रहने पर निजी सबनेट नहीं जोड़ा जा सकता। LAN खोज बंद करें?",
+  "setting.allowlist-subnet.confirmLarge": "इस रेंज का ट्रैफ़िक VPN और Kill Switch के बाहर से जाएगा और इसकी साइटें आपका असली IP पता देख सकेंगी। फिर भी जोड़ें?",
   "setting.allowlist-subnet.large": "यह सबनेट रेंज जोड़ना असुरक्षित हो सकता है। यह रेंज बहुत बड़ी है और इससे बिना VPN सुरक्षा वाला ट्रैफ़िक आपके डिवाइस में आ-जा सकता है",
   "setting.dns": "कस्टम DNS",
   "setting.dns-use": "कस्टम DNS इस्तेमाल करें",

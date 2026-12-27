@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Ukloniti podmreže koje se preklapaju? Novi raspon obuhvaća ove podmreže s popisa i one će se izbrisati:",
   "setting.allowlist-subnet.confirmYes": "Ukloni",
   "setting.allowlist-subnet.confirmPrivate": "Privatna podmreža ne može se dodati dok je otkrivanje LAN-a uključeno. Isključiti otkrivanje LAN-a?",
+  "setting.allowlist-subnet.confirmLarge": "Promet prema ovom rasponu ići će mimo VPN-a i Kill Switcha, a stranice u njemu vidjet će vašu stvarnu IP adresu. Ipak dodati?",
   "setting.allowlist-subnet.large": "Dodavanje ovog raspona možda nije sigurno. Uneseni raspon podmreže prevelik je i može propustiti nezaštićeni promet na vaš uređaj ili s njega",
   "setting.dns": "Prilagođeni DNS",
   "setting.dns-use": "Koristi prilagođeni DNS",

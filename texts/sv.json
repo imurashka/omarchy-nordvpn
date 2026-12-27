@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Ta bort överlappande subnät? Det nya intervallet omfattar de här subnäten i listan, och de raderas:",
   "setting.allowlist-subnet.confirmYes": "Ta bort",
   "setting.allowlist-subnet.confirmPrivate": "Ett privat subnät kan inte läggas till när LAN-upptäckt är på. Stänga av LAN-upptäckt?",
+  "setting.allowlist-subnet.confirmLarge": "Trafik till det här området går förbi VPN:et och Kill Switch, och webbplatser där ser din riktiga IP-adress. Vill du lägga till det ändå?",
   "setting.allowlist-subnet.large": "Subnätet du lade till kan vara en säkerhetsrisk. Det är för stort och kan släppa igenom oskyddad trafik till eller från datorn",
   "setting.dns": "Anpassad DNS",
   "setting.dns-use": "Använd anpassad DNS",

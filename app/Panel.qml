@@ -477,6 +477,8 @@ Panel {
   // One more subnet of the allowlist. NordVPN refuses a private one while LAN
   // discovery is on, and its app then offers to turn that off and no more. A
   // subnet deletes those inside it: the app asks before, and so does the panel.
+  // It asks before a very large one too, which takes much of the internet out
+  // of the VPN and Kill Switch; NordVPN only warns when it is on the list.
   // After a yes and a Cancel the keyboard is in the field with the text.
   function addSubnet(value) {
     if (vpn.vpnSettings.lanDiscovery && Cli.isPrivateSubnet(value)) {
@@ -490,8 +492,8 @@ Panel {
       return
     }
     function covered() { return Cli.coveredSubnets(value, vpn.vpnSettings.allowedSubnets) }
-    var told = covered()
-    if (told.length === 0) {
+    var told = covered(), large = Cli.largeRange(value)
+    if (told.length === 0 && large === "") {
       vpn.changeList("allowlist", { kind: "subnet", add: value })
       return
     }
@@ -500,10 +502,12 @@ Panel {
       // Many of them would leave no room for the buttons.
       text: function() {
         told = covered()
-        return strings.t("setting.allowlist-subnet.confirmOverlap") + "\n\n" + told.slice(0, 6).join(", ") + (told.length > 6 ? " … (" + told.length + ")" : "")
+        // Isolated left to right, for a language that is read from the right.
+        return (large === "" ? [] : ["\u2066" + large + "\u2069", strings.t("setting.allowlist-subnet.confirmLarge")])
+          .concat(told.length === 0 ? [] : [strings.t("setting.allowlist-subnet.confirmOverlap"), told.slice(0, 6).join(", ") + (told.length > 6 ? " … (" + told.length + ")" : "")]).join("\n\n")
       },
-      button: "setting.allowlist-subnet.confirmYes",
-      stands: function() { return covered().length > 0 },
+      button: large === "" ? "setting.allowlist-subnet.confirmYes" : "setting.dns-add.add",
+      stands: function() { return large !== "" || covered().length > 0 },
       yes: function() { vpn.changeList("allowlist", { kind: "subnet", add: value, told: told }) }
     })
   }

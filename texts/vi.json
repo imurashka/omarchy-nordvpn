@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Xóa các mạng con chồng lấn? Dải mới bao gồm các mạng con sau đây trong danh sách, và chúng sẽ bị xóa:",
   "setting.allowlist-subnet.confirmYes": "Xóa",
   "setting.allowlist-subnet.confirmPrivate": "Không thể thêm mạng con riêng khi Phát hiện LAN đang bật. Tắt Phát hiện LAN?",
+  "setting.allowlist-subnet.confirmLarge": "Lưu lượng đến dải này sẽ không qua VPN và Kill Switch, và các trang web trong đó sẽ thấy địa chỉ IP thật của bạn. Vẫn thêm?",
   "setting.allowlist-subnet.large": "Dải mạng con vừa thêm có thể không an toàn. Dải này quá lớn và có thể để lưu lượng không được bảo vệ ra vào thiết bị của bạn",
   "setting.dns": "DNS tùy chỉnh",
   "setting.dns-use": "Dùng DNS tùy chỉnh",

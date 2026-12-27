@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "අතිච්ඡාදනය වන උපජාල ඉවත් කරන්නද? නව පරාසයට ලැයිස්තුවේ මෙම උපජාල ඇතුළත් බැවින් ඒවා මැකේ:",
   "setting.allowlist-subnet.confirmYes": "ඉවත් කරන්න",
   "setting.allowlist-subnet.confirmPrivate": "LAN සොයාගැනීම සක්‍රිය විට පෞද්ගලික උපජාලයක් එක් කළ නොහැක. LAN සොයාගැනීම අක්‍රිය කරන්නද?",
+  "setting.allowlist-subnet.confirmLarge": "මෙම පරාසයට යන දත්ත VPN සහ Kill Switch හරහා නොයන අතර, එහි ඇති වෙබ් අඩවිවලට ඔබේ සැබෑ IP ලිපිනය පෙනේ. කෙසේ වුවත් එක් කරන්නද?",
   "setting.allowlist-subnet.large": "ඔබ එක් කළ උපජාල පරාසය අනාරක්ෂිත විය හැක. එය ඉතා විශාල බැවින්, VPN ආරක්ෂාව නැති දත්ත ඔබේ උපාංගයට ඇතුළු වීමට හෝ එයින් පිට වීමට ඉඩ ඇත",
   "setting.dns": "අභිරුචි DNS",
   "setting.dns-use": "අභිරුචි DNS භාවිත කරන්න",

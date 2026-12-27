@@ -273,13 +273,18 @@ function messagesFitCase(language) {
         ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }],
         ["account.signOut", function() { t.panel.askSignOut() }],
         ["defaults.restore", function() { t.panel.askDefaults() }],
-        ["setting.allowlist-subnet.confirmYes", function() { t.vpn.vpnSettings = Object.assign({}, t.vpn.vpnSettings, { allowedSubnets: ["192.0.2.0/26"], lanDiscovery: false }); t.panel.addSubnet("192.0.2.0/24") }]].forEach(function(question) {
+        ["setting.allowlist-subnet.confirmYes", function() { t.vpn.vpnSettings = Object.assign({}, t.vpn.vpnSettings, { allowedSubnets: ["192.0.2.0/26"], lanDiscovery: false }); t.panel.addSubnet("192.0.2.0/24") }],
+        // The longest question: the range, what it means, and seven subnets it deletes.
+        ["setting.dns-add.add", function() { t.vpn.vpnSettings = Object.assign({}, t.vpn.vpnSettings, { allowedSubnets: [1, 2, 3, 4, 5, 6, 7].map(function(n) { return "203.0.113." + n + "0/32" }), lanDiscovery: false }); t.panel.addSubnet("0.0.0.0/0") }]].forEach(function(question) {
         question[1]()
         t.wait(50)
         ;[t.panel.strings.t("main.cancel"), t.panel.strings.t(question[0])].forEach(function(text, index) {
           var label = t.find(function(i) { return i.lineCount !== undefined && i.visible && i.parent && i.parent.destructive === (index === 1) })
           t.check(label && label.implicitWidth <= label.parent.width, "button: " + text + " " + (label ? label.implicitWidth + " of " + label.parent.width : "none"))
           if (index === 1) t.eq(label.text, text, "the yes")
+          for (var card = label; card && card.selectedIndex === undefined;) card = card.parent
+          var top = card ? label.parent.mapToItem(card, 0, 0).y : -1
+          t.check(top >= 0 && top + label.parent.height <= card.height, "button outside: " + text + " " + top)
         })
         t.panel.endQuestion()
       })

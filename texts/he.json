@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "להסיר תתי-רשתות חופפות? הטווח החדש כולל את תתי-הרשתות האלה מהרשימה, והן יימחקו:",
   "setting.allowlist-subnet.confirmYes": "הסרה",
   "setting.allowlist-subnet.confirmPrivate": "אי אפשר להוסיף תת-רשת פרטית כשגילוי ברשת LAN פועל. לכבות את הגילוי ברשת LAN?",
+  "setting.allowlist-subnet.confirmLarge": "התעבורה לטווח הזה תעקוף את ה-VPN ואת Kill Switch, והאתרים שבו יראו את כתובת ה-IP האמיתית שלכם. להוסיף בכל זאת?",
   "setting.allowlist-subnet.large": "תת-הרשת שהוספתם עלולה לפגוע באבטחה. הטווח שלה גדול מדי ועלול לאפשר לתעבורה לא מוגנת להיכנס למכשיר או לצאת ממנו",
   "setting.dns": "שרתי DNS מותאמים אישית",
   "setting.dns-use": "שימוש בשרתי DNS מותאמים אישית",

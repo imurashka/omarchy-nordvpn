@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Odstraniti podomrežja, ki se prekrivajo? Novi obseg vključuje ta podomrežja s seznama, zato bodo izbrisana:",
   "setting.allowlist-subnet.confirmYes": "Odstrani",
   "setting.allowlist-subnet.confirmPrivate": "Zasebnega podomrežja ni mogoče dodati, dokler je odkrivanje naprav v LAN vklopljeno. Izklopiti odkrivanje naprav v LAN?",
+  "setting.allowlist-subnet.confirmLarge": "Promet v ta obseg bo obšel VPN in Kill Switch, spletna mesta v njem pa bodo videla vaš pravi naslov IP. Vseeno dodati?",
   "setting.allowlist-subnet.large": "Dodani obseg podomrežja morda ni varen: je prevelik in lahko dopušča nezaščiten promet v vašo napravo ali iz nje",
   "setting.dns": "DNS po meri",
   "setting.dns-use": "Uporabi DNS po meri",

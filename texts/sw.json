@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Ondoa subneti zinazoingiliana? Masafa unayoongeza yanajumuisha subneti hizi zilizo kwenye orodha, nazo zitafutwa:",
   "setting.allowlist-subnet.confirmYes": "Ondoa",
   "setting.allowlist-subnet.confirmPrivate": "Subneti ya faragha haiwezi kuongezwa wakati ugunduzi wa LAN umewashwa. Zima ugunduzi wa LAN?",
+  "setting.allowlist-subnet.confirmLarge": "Data inayoenda kwenye masafa haya haitapita kwenye VPN wala Kill Switch, na tovuti zilizomo zitaona anwani yako halisi ya IP. Ungependa kuongeza hata hivyo?",
   "setting.allowlist-subnet.large": "Subneti uliyoongeza huenda si salama. Masafa yake ni makubwa mno na yanaweza kuruhusu data isiyolindwa kuingia au kutoka kwenye kifaa chako",
   "setting.dns": "DNS maalum",
   "setting.dns-use": "Tumia DNS maalum",

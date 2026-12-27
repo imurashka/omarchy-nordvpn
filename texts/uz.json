@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Ustma-ust tushgan quyi tarmoqlar olib tashlansinmi? Yangi oraliq roʻyxatdagi shu quyi tarmoqlarni oʻz ichiga oladi va ular olib tashlanadi:",
   "setting.allowlist-subnet.confirmYes": "Olib tashlash",
   "setting.allowlist-subnet.confirmPrivate": "Mahalliy qurilmalarni aniqlash yoniq boʻlsa, xususiy quyi tarmoq qoʻshib boʻlmaydi. Aniqlash oʻchirilsinmi?",
+  "setting.allowlist-subnet.confirmLarge": "Bu oraliqqa trafik VPN va Kill Switchʼni chetlab oʻtadi, undagi saytlar haqiqiy IP manzilingizni koʻradi. Baribir qoʻshilsinmi?",
   "setting.allowlist-subnet.large": "Qoʻshilgan quyi tarmoq juda katta va bu xavfli: himoyalanmagan trafik qurilmangizga kirishi yoki undan chiqishi mumkin",
   "setting.dns": "Maxsus DNS",
   "setting.dns-use": "Maxsus DNS ishlatish",

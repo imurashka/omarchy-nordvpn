@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Hapus subnet yang tumpang tindih? Rentang baru mencakup subnet berikut dari daftar, dan semuanya akan dihapus:",
   "setting.allowlist-subnet.confirmYes": "Hapus",
   "setting.allowlist-subnet.confirmPrivate": "Subnet privat tidak dapat ditambahkan saat Penemuan LAN aktif. Matikan Penemuan LAN?",
+  "setting.allowlist-subnet.confirmLarge": "Lalu lintas ke rentang ini akan melewati jalur di luar VPN dan Kill Switch, dan situs di dalamnya akan melihat alamat IP asli Anda. Tetap tambahkan?",
   "setting.allowlist-subnet.large": "Menambahkan rentang subnet ini mungkin tidak aman. Rentang yang Anda masukkan terlalu besar dan dapat membuat lalu lintas tanpa perlindungan masuk ke atau keluar dari perangkat Anda",
   "setting.dns": "DNS kustom",
   "setting.dns-use": "Gunakan DNS kustom",

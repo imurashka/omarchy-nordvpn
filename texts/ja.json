@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "重複するサブネットを削除しますか？追加する範囲にはリストの次のサブネットが含まれるため、これらは削除されます:",
   "setting.allowlist-subnet.confirmYes": "削除",
   "setting.allowlist-subnet.confirmPrivate": "LAN 検出がオンの間はプライベートサブネットを追加できません。LAN 検出をオフにしますか？",
+  "setting.allowlist-subnet.confirmLarge": "この範囲へのトラフィックは VPN と Kill Switch を通らず、範囲内のサイトに実際の IP アドレスが見えます。それでも追加しますか？",
   "setting.allowlist-subnet.large": "追加したサブネットの範囲は大きすぎるため、安全でない可能性があります。保護されていないトラフィックがデバイスに出入りするおそれがあります",
   "setting.dns": "カスタム DNS",
   "setting.dns-use": "カスタム DNS を使用",

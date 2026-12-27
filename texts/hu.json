@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Eltávolítod az átfedő alhálózatokat? Az új tartomány tartalmazza a lista alábbi alhálózatait, ezért törlődnek:",
   "setting.allowlist-subnet.confirmYes": "Eltávolítás",
   "setting.allowlist-subnet.confirmPrivate": "Privát alhálózat nem adható hozzá, amíg a LAN-felderítés be van kapcsolva. Kikapcsolod a LAN-felderítést?",
+  "setting.allowlist-subnet.confirmLarge": "Az ide irányuló forgalom megkerüli a VPN-t és a Kill Switchet, és az itteni webhelyek látják a valódi IP-címedet. Mégis hozzáadod?",
   "setting.allowlist-subnet.large": "Ennek a tartománynak a hozzáadása kockázatos lehet. A megadott alhálózat túl nagy, és védelem nélküli forgalmat engedhet be az eszközödre vagy ki onnan",
   "setting.dns": "Egyéni DNS",
   "setting.dns-use": "Egyéni DNS használata",

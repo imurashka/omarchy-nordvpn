@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Remover sub-redes sobrepostas? O novo intervalo inclui estas sub-redes da lista, que serão eliminadas:",
   "setting.allowlist-subnet.confirmYes": "Remover",
   "setting.allowlist-subnet.confirmPrivate": "Não é possível adicionar uma sub-rede privada com a deteção na LAN ativada. Desativar a deteção na LAN?",
+  "setting.allowlist-subnet.confirmLarge": "O tráfego para este intervalo não passará pela VPN nem pelo Kill Switch, e os sites nele verão o teu endereço IP real. Adicionar mesmo assim?",
   "setting.allowlist-subnet.large": "Ter esta sub-rede na lista pode não ser seguro. O intervalo é demasiado grande e pode deixar tráfego desprotegido entrar no teu dispositivo ou sair dele",
   "setting.dns": "DNS personalizado",
   "setting.dns-use": "Usar DNS personalizado",

@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "要移除重叠的子网吗？新范围包含列表中的以下子网，它们将被删除：",
   "setting.allowlist-subnet.confirmYes": "移除",
   "setting.allowlist-subnet.confirmPrivate": "局域网发现开启时无法添加私有子网。要关闭局域网发现吗？",
+  "setting.allowlist-subnet.confirmLarge": "发往此范围的流量将绕过 VPN 和 Kill Switch，其中的网站会看到你的真实 IP 地址。仍要添加吗？",
   "setting.allowlist-subnet.large": "刚添加的子网范围可能不安全。该范围过大，可能会让未受保护的流量进出你的设备",
   "setting.dns": "自定义 DNS",
   "setting.dns-use": "使用自定义 DNS",

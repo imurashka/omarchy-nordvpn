@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "زیرشبکه‌های هم‌پوشان حذف شوند؟ بازهٔ جدید شامل این زیرشبکه‌های فهرست است و آن‌ها حذف می‌شوند:",
   "setting.allowlist-subnet.confirmYes": "حذف",
   "setting.allowlist-subnet.confirmPrivate": "وقتی کشف شبکهٔ محلی روشن است، نمی‌توان زیرشبکهٔ خصوصی اضافه کرد. کشف شبکهٔ محلی خاموش شود؟",
+  "setting.allowlist-subnet.confirmLarge": "ترافیک به این بازه از VPN و Kill Switch عبور نمی‌کند و سایت‌های آن نشانی IP واقعی شما را می‌بینند. با این حال اضافه شود؟",
   "setting.allowlist-subnet.large": "این زیرشبکه اضافه شد، اما ممکن است امن نباشد. بازهٔ آن خیلی بزرگ است و ممکن است ترافیک محافظت‌نشده به دستگاه شما وارد یا از آن خارج شود",
   "setting.dns": "‏DNS سفارشی",
   "setting.dns-use": "استفاده از DNS سفارشی",

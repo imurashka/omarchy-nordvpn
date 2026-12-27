@@ -64,6 +64,7 @@ function hasDns(t, want) {
 var BAD_PORT = "Invalid format. Example: 3000-3010"
 var LARGE = "Adding this subnet range may be unsafe. The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device"
 var DOUBLE = "This is already on the list"
+var ASK_LARGE = "\u206611.0.0.0 - 11.255.255.255\u2069\n\nTraffic to this range will bypass the VPN and Kill Switch, and sites there will see your real IP address. Add it anyway?"
 function item(t, name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
 function line(t, id) { return t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf(id)).description }
 function onList(t, want) {
@@ -624,10 +625,19 @@ var cases = [
     t.key(Qt.Key_Return); onList(t, ["subnet:192.168.1.0/24"])
     t.panel.settingsPage = "security"; t.wait(100); click(t, "LAN discovery"); t.check(t.panel.confirming && t.shows(ASK_LAN), "LAN discovery on asks nothing")
   } },
-  { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet is added and the head warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
+  { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet asks first and names its addresses: Cancel, Enter and Esc add nothing, Add adds it and the head warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
     var large = LARGE
-    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("11.0.0.0/8"); t.key(Qt.Key_Return)
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("11.0.0.0/8"); t.clearCalls()
+    ;[Qt.Key_Return, Qt.Key_Escape].forEach(function(key) {
+      t.key(Qt.Key_Return); t.wait(100)
+      t.check(t.panel.confirming && t.panel.question.text() === ASK_LARGE, "asks " + (t.panel.confirming ? t.panel.question.text() : "nothing"))
+      t.eq(dialog(t).selectedIndex, 0, "Cancel is not first")
+      t.key(key); t.wait(200)
+      t.eq([t.panel.confirming, ran(t), item(t, "subnetField").text, item(t, "subnetField").activeFocus], [false, [], "11.0.0.0/8", true], "no: question, commands, text, keyboard")
+    })
+    t.key(Qt.Key_Return); t.click(dialogButton(t, "Add"))
     onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8"]); t.check(t.shows(large), "no warning")
+    t.eq(ran(t), ["nordvpn allowlist add subnet 11.0.0.0/8"], "yes: commands")
     t.type("203.0.113.0/24"); t.key(Qt.Key_Return); onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8", "subnet:203.0.113.0/24"]); t.check(!t.shows(large), "the warning stays")
     t.panel.askDefaults(); t.check(t.shows("Everything on your allowlist will be removed"), "Restore says nothing"); t.key(Qt.Key_Escape)
     show(t, 0); t.clearCalls(); t.click(toggle(t, "Use allowlist"))
@@ -636,6 +646,19 @@ var cases = [
     t.click(toggle(t, "Use allowlist")); t.click(dialogButton(t, "Turn off")); onList(t, [])
     t.eq([ran(t), toggle(t, "Use allowlist").checked], [["nordvpn allowlist remove all"], false], "Turn off: commands, switch")
     t.panel.askDefaults(); t.check(!t.shows("Everything on your allowlist"), "Restore speaks of an empty allowlist")
+  } },
+  { id: "SET-119", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 203.0.113.1/32 203.0.113.2/32 203.0.113.3/32 203.0.113.4/32 203.0.113.5/32"], title: "The whole internet over subnets of the list: one question names its addresses and what it deletes, and its buttons are inside the panel; Add adds it and deletes those", run: function(t) {
+    open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("192.0.2.1/0"); t.clearCalls(); t.key(Qt.Key_Return); t.wait(100)
+    var text = t.panel.confirming ? t.panel.question.text() : ""
+    t.check(/^\u2066?0\.0\.0\.0 - 255\.255\.255\.255/.test(text) && text.indexOf("bypass the VPN and Kill Switch") !== -1 && text.indexOf("192.0.2.0/26, 198.51.100.0/24") !== -1 && / \(7\)$/.test(text), "question " + text)
+    ;["Add", "Cancel"].forEach(function(name) {
+      var b = dialogButton(t, name), at = b.mapToItem(dialog(t), 0, 0)
+      t.check(at.y >= 0 && at.y + b.height <= dialog(t).height && b.width > 0, name + " is outside: " + at.y + " + " + b.height + " of " + dialog(t).height)
+    })
+    var words = t.find(function(i) { return i.text === text && i.visible })
+    t.check(words && !words.truncated && words.mapToItem(dialog(t), 0, 0).y >= 0, "the text is cut")
+    t.click(dialogButton(t, "Add")); onList(t, ["subnet:192.0.2.1/0"])
+    t.eq(ran(t), ["nordvpn allowlist add subnet 192.0.2.1/0"], "commands")
   } },
   { id: "SET-102", state: "connected", vars: ["PORTS=53/TCP"], title: "Allowlist changes run one at a time with LAN discovery; a port that is there for TCP gets UDP; a change from a terminal leaves a half-typed port alone; a refused one says why and stays in the field", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.setVar("SET_SECONDS=0.5"); t.clearCalls()
@@ -790,6 +813,7 @@ var cases = [
   { id: "SET-111", state: "off", vars: ["PORTS=22", "SET_SECONDS=0.7"], title: "A very large subnet or a new firewall mark saved after the panel closed: the next opening says it, in the color of a warning for the subnet, and the one after it does not", run: function(t) {
     ;[["allowlist", "allowlist-subnet", "11.0.0.0/8", LARGE], ["security", "fwmark", "0x77", RESTART]].forEach(function(one) {
       open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[2]); t.clearCalls(); t.key(Qt.Key_Return)
+      if (t.panel.confirming) t.click(dialogButton(t, "Add"))
       t.check(t.until(function() { return ran(t).length > 0 }, 2000), "not sent"); t.panel.close(); t.wait(1500); t.panel.open(); t.wait(200)
       var text = C.textItem(t, one[3])
       t.check(text !== null, one[1] + ": head " + C.hero(t))

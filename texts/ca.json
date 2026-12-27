@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Vols eliminar les subxarxes que se superposen? L'interval nou inclou aquestes subxarxes de la llista, i s'eliminaran:",
   "setting.allowlist-subnet.confirmYes": "Elimina",
   "setting.allowlist-subnet.confirmPrivate": "No es pot afegir una subxarxa privada amb el descobriment de LAN activat. Vols desactivar el descobriment de LAN?",
+  "setting.allowlist-subnet.confirmLarge": "El trànsit cap a aquest interval no passarà per la VPN ni pel Kill Switch, i els llocs web que hi ha veuran la teva IP real. Vols afegir-lo igualment?",
   "setting.allowlist-subnet.large": "Aquest interval pot ser insegur. La subxarxa que has introduït és massa gran i pot permetre que entri al dispositiu o en surti trànsit sense protecció",
   "setting.dns": "DNS personalitzat",
   "setting.dns-use": "Usa un DNS personalitzat",

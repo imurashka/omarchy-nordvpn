@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Уклонити подмреже које се преклапају? Нови опсег обухвата ове подмреже са листе и оне ће бити обрисане:",
   "setting.allowlist-subnet.confirmYes": "Уклони",
   "setting.allowlist-subnet.confirmPrivate": "Приватна подмрежа не може да се дода док је укључено откривање у локалној мрежи. Искључити откривање у локалној мрежи?",
+  "setting.allowlist-subnet.confirmLarge": "Саобраћај ка овом опсегу ићи ће мимо VPN-а и Kill Switch-а, а сајтови у њему видеће вашу праву IP адресу. Ипак додати?",
   "setting.allowlist-subnet.large": "Додата подмрежа можда није безбедна: њен опсег је превелик и може да пропусти незаштићени саобраћај на ваш уређај или са њега",
   "setting.dns": "Прилагођени DNS",
   "setting.dns-use": "Користи прилагођени DNS",
