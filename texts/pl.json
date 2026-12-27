@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Usunąć nakładające się podsieci? Nowy zakres obejmuje poniższe podsieci z listy, więc zostaną one usunięte:",
   "setting.allowlist-subnet.confirmYes": "Usuń",
   "setting.allowlist-subnet.confirmPrivate": "Nie można dodać prywatnej podsieci, gdy wykrywanie sieci lokalnej jest włączone. Wyłączyć wykrywanie sieci lokalnej?",
+  "setting.allowlist-subnet.confirmLarge": "Ruch do tego zakresu ominie VPN i Kill Switch, a strony w nim zobaczą Twój prawdziwy adres IP. Dodać mimo to?",
   "setting.allowlist-subnet.large": "Dodany zakres podsieci może być niebezpieczny. Jest zbyt duży i może przepuszczać niechroniony ruch do urządzenia lub z niego",
   "setting.dns": "Niestandardowy DNS",
   "setting.dns-use": "Używaj niestandardowego DNS",

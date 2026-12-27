@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Supprimer les sous-réseaux qui se chevauchent ? La nouvelle plage comprend ces sous-réseaux de la liste, qui seront supprimés :",
   "setting.allowlist-subnet.confirmYes": "Supprimer",
   "setting.allowlist-subnet.confirmPrivate": "Impossible d'ajouter un sous-réseau privé quand la découverte du réseau local est activée. Désactiver la découverte du réseau local ?",
+  "setting.allowlist-subnet.confirmLarge": "Le trafic vers cette plage contournera le VPN et Kill Switch, et les sites qui s'y trouvent verront votre véritable adresse IP. L'ajouter quand même ?",
   "setting.allowlist-subnet.large": "La plage de sous-réseau ajoutée peut présenter un risque : elle est trop grande et peut laisser du trafic non protégé entrer dans votre appareil ou en sortir",
   "setting.dns": "DNS personnalisé",
   "setting.dns-use": "Utiliser un DNS personnalisé",

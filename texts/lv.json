@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Vai noņemt apakštīklus, kas pārklājas? Jaunais diapazons ietver šos saraksta apakštīklus, un tie tiks dzēsti:",
   "setting.allowlist-subnet.confirmYes": "Noņemt",
   "setting.allowlist-subnet.confirmPrivate": "Privātu apakštīklu nevar pievienot, kamēr LAN atklāšana ir ieslēgta. Vai izslēgt LAN atklāšanu?",
+  "setting.allowlist-subnet.confirmLarge": "Datplūsma uz šo diapazonu apies VPN un Kill Switch, un vietnes tajā redzēs tavu īsto IP adresi. Vai tomēr pievienot?",
   "setting.allowlist-subnet.large": "Šis apakštīkla diapazons var būt nedrošs. Tas ir pārāk liels un var ļaut neaizsargātai datplūsmai ienākt tavā ierīcē vai iziet no tās",
   "setting.dns": "Pielāgots DNS",
   "setting.dns-use": "Lietot pielāgotu DNS",

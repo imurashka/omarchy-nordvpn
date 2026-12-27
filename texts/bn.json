@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "ওভারল্যাপ করা সাবনেট সরাবেন? আপনি যে রেঞ্জ যোগ করছেন, তালিকার এই সাবনেটগুলো তার মধ্যে পড়ে, তাই এগুলো মুছে যাবে:",
   "setting.allowlist-subnet.confirmYes": "সরান",
   "setting.allowlist-subnet.confirmPrivate": "LAN ডিসকভারি চালু থাকলে প্রাইভেট সাবনেট যোগ করা যায় না। LAN ডিসকভারি বন্ধ করবেন?",
+  "setting.allowlist-subnet.confirmLarge": "এই রেঞ্জের ট্রাফিক VPN ও Kill Switch-এর বাইরে দিয়ে যাবে, আর এর সাইটগুলো আপনার আসল IP ঠিকানা দেখতে পাবে। তবুও যোগ করবেন?",
   "setting.allowlist-subnet.large": "যোগ করা সাবনেট রেঞ্জটি অনিরাপদ হতে পারে। এটি খুব বড়, তাই অসুরক্ষিত ট্রাফিক আপনার ডিভাইসে ঢুকতে বা সেখান থেকে বেরোতে পারে",
   "setting.dns": "কাস্টম DNS",
   "setting.dns-use": "কাস্টম DNS ব্যবহার করুন",

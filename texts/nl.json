@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Overlappende subnetten verwijderen? Het nieuwe bereik bevat deze subnetten uit de lijst en die worden verwijderd:",
   "setting.allowlist-subnet.confirmYes": "Verwijderen",
   "setting.allowlist-subnet.confirmPrivate": "Een privésubnet kan niet worden toegevoegd terwijl LAN-detectie aanstaat. LAN-detectie uitschakelen?",
+  "setting.allowlist-subnet.confirmLarge": "Verkeer naar dit bereik gaat buiten de VPN en Kill Switch om, en sites daarin zien je echte IP-adres. Toch toevoegen?",
   "setting.allowlist-subnet.large": "Dit subnetbereik is toegevoegd, maar kan onveilig zijn. Het is erg groot en kan onbeveiligd verkeer van en naar je apparaat toelaten",
   "setting.dns": "Aangepaste DNS",
   "setting.dns-use": "Aangepaste DNS gebruiken",

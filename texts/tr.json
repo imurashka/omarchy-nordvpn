@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Çakışan alt ağlar kaldırılsın mı? Yeni aralık, listedeki şu alt ağları kapsıyor ve bunlar silinecek:",
   "setting.allowlist-subnet.confirmYes": "Kaldır",
   "setting.allowlist-subnet.confirmPrivate": "LAN keşfi açıkken özel alt ağ eklenemez. LAN keşfi kapatılsın mı?",
+  "setting.allowlist-subnet.confirmLarge": "Bu aralığa giden trafik VPN'i ve Kill Switch'i atlar, buradaki siteler gerçek IP adresinizi görür. Yine de eklensin mi?",
   "setting.allowlist-subnet.large": "Eklediğiniz alt ağ aralığı güvenli olmayabilir. Aralık çok büyük; korumasız trafiğin cihazınıza girmesine veya cihazınızdan çıkmasına izin verebilir",
   "setting.dns": "Özel DNS",
   "setting.dns-use": "Özel DNS kullan",

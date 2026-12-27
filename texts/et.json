@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Kas eemaldada kattuvad alamvõrgud? Uus vahemik sisaldab neid loendi alamvõrke ja need kustutatakse:",
   "setting.allowlist-subnet.confirmYes": "Eemalda",
   "setting.allowlist-subnet.confirmPrivate": "Privaatset alamvõrku ei saa lisada, kui LAN-i tuvastus on sees. Kas lülitada LAN-i tuvastus välja?",
+  "setting.allowlist-subnet.confirmLarge": "Liiklus sellesse vahemikku läheb VPN-ist ja Kill Switchist mööda ning sealsed saidid näevad sinu tegelikku IP-aadressi. Kas lisada siiski?",
   "setting.allowlist-subnet.large": "Selle vahemiku lisamine ei pruugi olla turvaline. Sisestatud alamvõrgu vahemik on liiga suur ja võib lubada kaitsmata liiklust sinu seadmesse või sellest välja",
   "setting.dns": "Kohandatud DNS",
   "setting.dns-use": "Kasuta kohandatud DNS-i",

@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Удалить пересекающиеся подсети? Новый диапазон включает эти подсети из списка, и они будут удалены:",
   "setting.allowlist-subnet.confirmYes": "Удалить",
   "setting.allowlist-subnet.confirmPrivate": "Нельзя добавить частную подсеть, пока включена настройка «Локальная сеть». Выключить её?",
+  "setting.allowlist-subnet.confirmLarge": "Трафик в этот диапазон пойдёт мимо VPN и Kill Switch, и сайты в нём увидят ваш настоящий IP-адрес. Всё равно добавить?",
   "setting.allowlist-subnet.large": "Добавленная подсеть слишком большая, и это может быть небезопасно: незащищённый трафик может попадать на ваше устройство и уходить с него",
   "setting.dns": "Свой DNS",
   "setting.dns-use": "Использовать свой DNS",

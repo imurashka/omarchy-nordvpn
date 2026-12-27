@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Buang subnet yang bertindih? Julat baharu merangkumi subnet berikut dalam senarai, dan semuanya akan dipadamkan:",
   "setting.allowlist-subnet.confirmYes": "Buang",
   "setting.allowlist-subnet.confirmPrivate": "Subnet peribadi tidak boleh ditambah semasa Penemuan LAN dihidupkan. Matikan Penemuan LAN?",
+  "setting.allowlist-subnet.confirmLarge": "Trafik ke julat ini akan memintas VPN dan Kill Switch, dan laman di dalamnya akan melihat alamat IP sebenar anda. Tambah juga?",
   "setting.allowlist-subnet.large": "Subnet yang ditambah mungkin tidak selamat. Julatnya terlalu besar dan mungkin membenarkan trafik tanpa perlindungan keluar masuk peranti anda",
   "setting.dns": "DNS tersuai",
   "setting.dns-use": "Guna DNS tersuai",

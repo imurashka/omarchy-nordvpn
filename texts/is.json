@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Fjarlægja undirnet sem skarast? Nýja sviðið nær yfir þessi undirnet á listanum og þeim verður eytt:",
   "setting.allowlist-subnet.confirmYes": "Fjarlægja",
   "setting.allowlist-subnet.confirmPrivate": "Ekki er hægt að bæta við einkaundirneti þegar kveikt er á LAN-uppgötvun. Slökkva á LAN-uppgötvun?",
+  "setting.allowlist-subnet.confirmLarge": "Umferð á þetta svið fer fram hjá VPN og Kill Switch og vefsvæði þar sjá raunverulega IP-vistfangið þitt. Bæta því samt við?",
   "setting.allowlist-subnet.large": "Undirnetinu var bætt við en það getur verið varasamt. Sviðið er mjög stórt og getur hleypt óvarinni umferð inn í tækið þitt eða út úr því",
   "setting.dns": "Sérsniðið DNS",
   "setting.dns-use": "Nota sérsniðið DNS",

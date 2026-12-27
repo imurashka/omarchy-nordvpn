@@ -247,6 +247,12 @@ test("a firewall mark: hex with 0x, as NordVPN prints it, or nothing", () => {
   }
 })
 
+test("a subnet of /8 or wider: the addresses it really covers", () => {
+  for (const [subnet, range] of [["0.0.0.0/0", "0.0.0.0 - 255.255.255.255"], ["192.0.2.1/0", "0.0.0.0 - 255.255.255.255"], ["200.0.0.0/1", "128.0.0.0 - 255.255.255.255"],
+    ["11.22.33.44/8", "11.0.0.0 - 11.255.255.255"], ["13.0.0.0/7", "12.0.0.0 - 13.255.255.255"], ["11.0.0.0/9", ""], ["192.0.2.0/24", ""], ["abc", ""]])
+    assert.equal(Cli.largeRange(subnet), range, subnet)
+})
+
 test("a DNS server that NordVPN's firewall blocks: a private address, with the firewall on and port 53 not on the allowlist", () => {
   const settings = (firewall, ports) => Cli.parseSettings(`Firewall: ${firewall}\n${ports ? `Allowlisted ports:\n  ${ports}\n` : ""}`)
   for (const server of ["10.0.0.2", "172.16.0.1", "172.31.0.1", "192.168.1.1", "169.254.1.1"]) assert.equal(Cli.dnsBlocked(server, settings("enabled")), true, server)

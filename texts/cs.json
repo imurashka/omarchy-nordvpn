@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Odebrat překrývající se podsítě? Nový rozsah zahrnuje tyto podsítě ze seznamu, a ty se smažou:",
   "setting.allowlist-subnet.confirmYes": "Odebrat",
   "setting.allowlist-subnet.confirmPrivate": "Když je zapnuté zjišťování místní sítě, nelze přidat privátní podsíť. Vypnout zjišťování místní sítě?",
+  "setting.allowlist-subnet.confirmLarge": "Provoz do tohoto rozsahu půjde mimo VPN i Kill Switch a weby v něm uvidí vaši skutečnou IP adresu. Přesto přidat?",
   "setting.allowlist-subnet.large": "Přidaný rozsah podsítě nemusí být bezpečný. Je příliš velký a může do zařízení i z něj pustit nechráněný provoz",
   "setting.dns": "Vlastní DNS",
   "setting.dns-use": "Používat vlastní DNS",

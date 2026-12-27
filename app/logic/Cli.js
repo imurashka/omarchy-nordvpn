@@ -428,6 +428,16 @@ function coveredSubnets(value, list) {
   return distinct(list).filter(function(o) { return holds(subnet, subnetOf(o)) })
 }
 
+// The first and the last address of a subnet that NordVPN calls too large, /8
+// or wider ("11.0.0.0 - 11.255.255.255"), or "" for a smaller one.
+function largeRange(value) {
+  var subnet = subnetOf(value)
+  if (!subnet || subnet.size > 8) return ""
+  var span = Math.pow(2, 8 - subnet.size)
+  var first = Math.floor(Math.floor(subnet.ip / Math.pow(2, 24)) / span) * span
+  return first + ".0.0.0 - " + (first + span - 1) + ".255.255.255"
+}
+
 // LAN discovery refuses these, as it deletes them when it goes on.
 function isPrivateSubnet(value) { return PRIVATE_SUBNET.test(value) }
 

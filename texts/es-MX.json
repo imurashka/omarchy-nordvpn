@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "¿Quitar las subredes superpuestas? El nuevo rango incluye estas subredes de la lista, que se eliminarán:",
   "setting.allowlist-subnet.confirmYes": "Quitar",
   "setting.allowlist-subnet.confirmPrivate": "No se puede agregar una subred privada con la detección de LAN activada. ¿Desactivar la detección de LAN?",
+  "setting.allowlist-subnet.confirmLarge": "El tráfico a este rango no pasará por la VPN ni por Kill Switch, y los sitios en él verán tu dirección IP real. ¿Agregarlo de todos modos?",
   "setting.allowlist-subnet.large": "La subred que agregaste puede no ser segura. El rango es demasiado grande y puede permitir la entrada o salida de tráfico sin protección en tu dispositivo",
   "setting.dns": "DNS personalizado",
   "setting.dns-use": "Usar DNS personalizado",

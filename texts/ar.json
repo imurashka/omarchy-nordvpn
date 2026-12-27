@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "هل تريد إزالة الشبكات الفرعية المتداخلة؟ يشمل النطاق الجديد هذه الشبكات الفرعية من القائمة، وسيتم حذفها:",
   "setting.allowlist-subnet.confirmYes": "إزالة",
   "setting.allowlist-subnet.confirmPrivate": "لا يمكن إضافة شبكة فرعية خاصة أثناء تشغيل اكتشاف LAN. هل تريد إيقاف اكتشاف LAN؟",
+  "setting.allowlist-subnet.confirmLarge": "ستمر البيانات إلى هذا النطاق خارج الـ VPN وKill Switch، وسترى المواقع فيه عنوان IP الحقيقي. هل تريد إضافته على أي حال؟",
   "setting.allowlist-subnet.large": "قد تكون إضافة نطاق الشبكة الفرعية هذا غير آمنة. نطاق الشبكة الفرعية الذي أدخلته كبير جدًا وقد يسمح بدخول بيانات غير محمية إلى جهازك أو خروجها منه",
   "setting.dns": "خوادم DNS المخصصة",
   "setting.dns-use": "استخدام خوادم DNS مخصصة",

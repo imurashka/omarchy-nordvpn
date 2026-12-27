@@ -119,6 +119,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Remove overlapping subnets? The range you are trying to add includes these subnets of the list, and they will be deleted:",
   "setting.allowlist-subnet.confirmYes": "Remove",
   "setting.allowlist-subnet.confirmPrivate": "Private subnet can't be added while LAN discovery is on. Turn off LAN discovery?",
+  "setting.allowlist-subnet.confirmLarge": "Traffic to this range will bypass the VPN and Kill Switch, and sites there will see your real IP address. Add it anyway?",
   "setting.allowlist-subnet.large": "Adding this subnet range may be unsafe. The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device",
   "setting.dns": "Custom DNS",
   "setting.dns-use": "Use custom DNS",

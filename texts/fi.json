@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Poistetaanko päällekkäiset aliverkot? Uusi alue sisältää nämä luettelon aliverkot, ja ne poistetaan:",
   "setting.allowlist-subnet.confirmYes": "Poista",
   "setting.allowlist-subnet.confirmPrivate": "Yksityistä aliverkkoa ei voi lisätä, kun lähiverkon etsintä on päällä. Kytketäänkö lähiverkon etsintä pois päältä?",
+  "setting.allowlist-subnet.confirmLarge": "Liikenne tälle alueelle ohittaa VPN:n ja Kill Switchin, ja sen sivustot näkevät oikean IP-osoitteesi. Lisätäänkö silti?",
   "setting.allowlist-subnet.large": "Lisäämäsi aliverkko voi olla turvallisuusriski. Se on liian laaja ja voi päästää suojaamatonta liikennettä laitteeseesi tai siitä ulos",
   "setting.dns": "Mukautettu DNS",
   "setting.dns-use": "Käytä mukautettua DNS:ää",

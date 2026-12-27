@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Überlappende Subnetze entfernen? Der neue Bereich umfasst folgende Subnetze der Liste, die dabei gelöscht werden:",
   "setting.allowlist-subnet.confirmYes": "Entfernen",
   "setting.allowlist-subnet.confirmPrivate": "Ein privates Subnetz kann nicht hinzugefügt werden, solange die LAN-Erkennung an ist. LAN-Erkennung ausschalten?",
+  "setting.allowlist-subnet.confirmLarge": "Datenverkehr in diesen Bereich läuft am VPN und am Kill Switch vorbei, und Websites darin sehen deine echte IP-Adresse. Trotzdem hinzufügen?",
   "setting.allowlist-subnet.large": "Das neue Subnetz ist sehr groß und kann unsicher sein. Ungeschützter Datenverkehr kann dadurch auf dein Gerät gelangen oder es verlassen",
   "setting.dns": "Benutzerdefiniertes DNS",
   "setting.dns-use": "Benutzerdefiniertes DNS verwenden",

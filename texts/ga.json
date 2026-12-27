@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Bain folíonraí forluiteacha? Tá na folíonraí seo ón liosta sa raon nua, agus scriosfar iad:",
   "setting.allowlist-subnet.confirmYes": "Bain",
   "setting.allowlist-subnet.confirmPrivate": "Ní féidir folíonra príobháideach a chur leis agus aimsiú LAN ar siúl. Múch aimsiú LAN?",
+  "setting.allowlist-subnet.confirmLarge": "Seachnóidh trácht chuig an raon seo an VPN agus Kill Switch, agus feicfidh na suíomhanna ann do sheoladh IP fíor. Cuir leis é mar sin féin?",
   "setting.allowlist-subnet.large": "D'fhéadfadh an raon folíonra a chuir tú leis a bheith contúirteach. Tá sé rómhór agus d'fhéadfadh sé trácht gan chosaint a ligean isteach i do ghléas nó amach as",
   "setting.dns": "DNS saincheaptha",
   "setting.dns-use": "Úsáid DNS saincheaptha",

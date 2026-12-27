@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Pašalinti persidengiančius potinklius? Naujas intervalas apima šiuos sąrašo potinklius, todėl jie bus ištrinti:",
   "setting.allowlist-subnet.confirmYes": "Pašalinti",
   "setting.allowlist-subnet.confirmPrivate": "Privataus potinklio pridėti negalima, kol įjungtas LAN aptikimas. Išjungti LAN aptikimą?",
+  "setting.allowlist-subnet.confirmLarge": "Srautas į šį intervalą eis aplenkdamas VPN ir „Kill Switch“, o jame esančios svetainės matys tikrąjį jūsų IP adresą. Vis tiek pridėti?",
   "setting.allowlist-subnet.large": "Pridėtas potinklis gali būti nesaugus. Jo intervalas per didelis, todėl neapsaugotas srautas gali patekti į jūsų įrenginį arba iš jo išeiti",
   "setting.dns": "Pasirinktinis DNS",
   "setting.dns-use": "Naudoti pasirinktinį DNS",

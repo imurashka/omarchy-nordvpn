@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Fjern overlappende undernet? Det nye interval omfatter disse undernet på listen, og de slettes:",
   "setting.allowlist-subnet.confirmYes": "Fjern",
   "setting.allowlist-subnet.confirmPrivate": "Et privat undernet kan ikke tilføjes, mens LAN-registrering er slået til. Slå LAN-registrering fra?",
+  "setting.allowlist-subnet.confirmLarge": "Trafik til dette område går uden om VPN'et og Kill Switch, og websteder i det kan se din rigtige IP-adresse. Vil du tilføje det alligevel?",
   "setting.allowlist-subnet.large": "Det kan være usikkert at have dette undernet på listen. Det er for stort og kan lade ubeskyttet trafik komme ind på eller forlade din enhed",
   "setting.dns": "Brugerdefineret DNS",
   "setting.dns-use": "Brug brugerdefineret DNS",

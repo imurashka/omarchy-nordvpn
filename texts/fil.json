@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Alisin ang mga nagsasapawang subnet? Saklaw ng idinadagdag mo ang mga subnet na ito sa listahan, at buburahin ang mga ito:",
   "setting.allowlist-subnet.confirmYes": "Alisin",
   "setting.allowlist-subnet.confirmPrivate": "Hindi maidaragdag ang pribadong subnet habang naka-on ang LAN discovery. I-off ang LAN discovery?",
+  "setting.allowlist-subnet.confirmLarge": "Hindi dadaan sa VPN at Kill Switch ang trapiko papunta sa saklaw na ito, at makikita ng mga site doon ang totoo mong IP address. Idagdag pa rin?",
   "setting.allowlist-subnet.large": "Maaaring hindi ligtas ang subnet na idinagdag mo. Masyadong malaki ang saklaw nito, kaya maaaring may pumasok o lumabas na hindi protektadong trapiko sa device mo",
   "setting.dns": "Custom na DNS",
   "setting.dns-use": "Gumamit ng custom na DNS",

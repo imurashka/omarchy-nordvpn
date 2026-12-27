@@ -117,6 +117,7 @@
   "setting.allowlist-subnet.confirmOverlap": "Fjerne overlappende delnett? Det nye området omfatter disse delnettene på listen, og de slettes:",
   "setting.allowlist-subnet.confirmYes": "Fjern",
   "setting.allowlist-subnet.confirmPrivate": "Et privat delnett kan ikke legges til mens LAN-oppdagelse er på. Slå av LAN-oppdagelse?",
+  "setting.allowlist-subnet.confirmLarge": "Trafikk til dette området går utenom VPN-et og Kill Switch, og nettsteder der ser den virkelige IP-adressen din. Vil du legge det til likevel?",
   "setting.allowlist-subnet.large": "Delnettet du la til, kan være utrygt. Området er for stort og kan slippe ubeskyttet trafikk inn på eller ut av enheten din",
   "setting.dns": "Egendefinert DNS",
   "setting.dns-use": "Bruk egendefinert DNS",
