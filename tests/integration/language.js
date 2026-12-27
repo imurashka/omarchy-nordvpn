@@ -204,7 +204,7 @@ function settingsFitCase(language) {
 
 function noAnswerFitCase(language) {
   return { id: "L10N-18-" + language, language: language, state: "connected", vars: ["FROZEN=1"], unanswered: true,
-    title: "The head's line fits before the first answer and while NordVPN does not answer; Kill Switch in a pause and routing that is off fit over the buttons",
+    title: "The head's line fits before the first answer and while NordVPN does not answer; Kill Switch in a pause, routing that is off and settings that cannot be read fit over the buttons",
     run: function(t) {
       var bad = []
       function fits(key) {
@@ -222,6 +222,8 @@ function noAnswerFitCase(language) {
       fits("state.routingOff")
       t.setVar("FIREWALL=disabled")
       fits("state.routingOffNoFirewall")
+      t.setVar("ROUTING=enabled"); t.wait(1200); t.setVar("SETTINGS_FAIL=1")
+      fits("state.settingsUnread")
       t.eq(bad, [], "text that does not fit")
     }
   }

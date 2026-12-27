@@ -52,8 +52,12 @@ Item {
   readonly property var status: answer.status
   property var vpnSettings: Cli.parseSettings("")
   // The last read of them failed, or none has ended yet: what a switch would
-  // delete now is not known.
+  // delete now is not known, and Settings shows no value.
   property bool settingsOld: true
+  // The last read failed while NordVPN answers: the line over the buttons and
+  // the tooltip say so, since nobody knows then what protects the user.
+  property bool _settingsFailed: false
+  readonly property bool settingsUnread: problem === "" && _settingsFailed
   // true, false, or null until `nordvpn account` has said it once. A read that
   // fails changes nothing.
   property var loggedIn: null
@@ -810,6 +814,7 @@ Item {
       var read = code === 0 && parsed.known
       if (read) root.vpnSettings = parsed
       root.settingsOld = !read
+      root._settingsFailed = !read
       // With one more read to follow, this one began before the change.
       if (again) return
       // After a failed read the rows still show the list before the change.

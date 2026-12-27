@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch ইন্টারনেট আটকে রেখেছে",
   "state.routingOff": "রাউটিং বন্ধ: ইন্টারনেট নেই",
   "state.routingOffNoFirewall": "রাউটিং বন্ধ: ট্রাফিক VPN-এর বাইরে যাচ্ছে",
+  "state.settingsUnread": "NordVPN সেটিংস পড়া যায়নি",
   "state.disconnected": "সুরক্ষিত নয়",
   "state.starting": "সার্ভিসে সংযোগ হচ্ছে…",
   "state.noAnswer": "NordVPN সাড়া দিচ্ছে না",

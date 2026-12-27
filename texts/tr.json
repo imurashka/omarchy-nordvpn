@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch interneti engelliyor",
   "state.routingOff": "Yönlendirme kapalı: internet yok",
   "state.routingOffNoFirewall": "Yönlendirme kapalı: trafik VPN dışında",
+  "state.settingsUnread": "NordVPN ayarları okunamadı",
   "state.disconnected": "Korunmuyor",
   "state.starting": "Hizmete bağlanıyor…",
   "state.noAnswer": "NordVPN yanıt vermiyor",

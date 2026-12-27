@@ -123,6 +123,10 @@ function routingWarning(vpn, tr) {
   return tr.t(vpn.vpnSettings.firewall ? "state.routingOff" : "state.routingOffNoFirewall")
 }
 
+// NordVPN answers, but its settings cannot be read, so Kill Switch, the
+// firewall and routing may be on or off (Service.settingsUnread): that, or "".
+function settingsWarning(vpn, tr) { return vpn.settingsUnread ? tr.t("state.settingsUnread") : "" }
+
 // Does the state need the user: the icon is in the urgent color then. Kill
 // Switch blocks the internet in a pause and signed out too.
 function urgent(vpn) {
@@ -210,17 +214,19 @@ function mainAction(id, tr) {
 // The line over the buttons. Over Quick connect it says where that goes, as
 // NordVPN's app does over its button. In a pause that began before the panel did,
 // NordVPN does not say what was paused, so it names where Resume now goes
-// (`resumeTarget`).
+// (`resumeTarget`). What is wrong comes first: a Kill Switch or a routing that
+// blocks, as last read, and then that the settings cannot be read.
 function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
   var id = stateId(vpn)
   if (id === "connecting") return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
-  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
+  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || settingsWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
+  if (id === "paused" && !vpn.blocked && vpn.settingsUnread) return settingsWarning(vpn, tr)
   if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", targetLabel(resumeTarget, tr))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
   // The head says that Kill Switch is blocking the internet, unless it has an error or a note to show.
   if (id === "blocked" && (vpn.lastError || vpn.restartNote || vpn.subnetNote)) return tr.t("state.blocked")
-  return id === "disconnected" || id === "blocked" ? tr.t("quick.title") : ""
+  return id === "disconnected" || id === "blocked" ? settingsWarning(vpn, tr) || tr.t("quick.title") : ""
 }
 
 // The numbers: uptime, traffic and load, "—" while there is no connection,
@@ -239,10 +245,11 @@ function stats(vpn, tr) {
 
 function tooltip(vpn, tr) {
   var id = stateId(vpn)
-  if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "")
+  var unread = ["connected", "paused", "disconnected", "blocked"].indexOf(id) !== -1 && vpn.settingsUnread ? "\n" + settingsWarning(vpn, tr) : ""
+  if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "") + unread
   var via = Catalog.viaTarget(vpn)
   return tr.t("tooltip.connected", (via ? targetLabel(via, tr) + " › " : "") + (placeName(vpn, tr) || vpn.status.server))
-    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "")
+    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread
 }
 
 // The setup tile's line: what is wrong and what the installer does about it,

@@ -707,6 +707,33 @@ var cases = [
       t.key(Qt.Key_Escape)
     })
   } },
+  { id: "SET-118", state: "connected", vars: ["ROUTING=disabled", "FIREWALL=disabled", "SETTINGS_FAIL=1"], title: "The settings cannot be read, from the start or later: no switch shows a value or takes a press, the line over the buttons and the tooltip say so, the pages still open; a routing that was read as off still warns; all comes back with the next read", run: function(t) {
+    var unread = "NordVPN settings could not be read"
+    function noValue(what) {
+      t.panel.settingsPage = ""; t.wait(50)
+      C.settingsPages().forEach(function(page) {
+        t.panel.settingsPage = page; t.wait(50); t.clearCalls()
+        t.panel.settingIds.forEach(function(id, index) {
+          var row = t.panel.settingsFlick.rowAt(index)
+          if (row.kind === "switch") t.eq([row.unknown, row.controlItem.text], [true, "—"], what + ", " + id + ": control")
+          if (["switch", "field", "protocol", "entry"].indexOf(row.kind) === -1) return
+          t.check(t.panel.settingOff(id), what + ", " + id + " is not off")
+          t.panel.activateSetting(id)
+        })
+        t.wait(100); t.eq([ran(t), t.panel.confirming], [[], false], what + ", " + page + ": commands, question")
+      })
+    }
+    open(t); t.check(t.until(function() { return t.panel.mainCaption === unread }, 3000), "over the buttons: " + t.panel.mainCaption)
+    t.check(t.panel.tooltip.indexOf("\n" + unread) !== -1, "tooltip " + t.panel.tooltip)
+    noValue("never read")
+    t.setVar("SETTINGS_FAIL=")
+    t.check(t.until(function() { return t.panel.mainCaption === "Routing is off: traffic is not in the VPN" }, 3000), "read: " + t.panel.mainCaption)
+    t.panel.settingsPage = "security"; t.wait(100)
+    t.eq([toggle(t, "Firewall").checked, toggle(t, "Route traffic through the VPN").checked, t.panel.settingOff("firewall")], [false, false, false], "read: switches, off")
+    t.setVar("SETTINGS_FAIL=1"); t.check(t.until(function() { return t.vpn.settingsUnread }, 3000), "the read did not fail")
+    t.eq([t.panel.mainCaption, t.panel.urgentState], ["Routing is off: traffic is not in the VPN", true], "failed later: over the buttons, urgent")
+    noValue("failed later")
+  } },
   { id: "SET-107", state: "connected", vars: ["ROUTING=disabled"], title: "Routing on while connected: the head says to reconnect if the internet does not come back, until the reconnect; with no VPN it says nothing", run: function(t) {
     var again = "If the internet does not come back, reconnect"
     open(t); click(t, "Route traffic through the VPN")

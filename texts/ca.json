@@ -10,6 +10,7 @@
   "state.blocked": "El Kill Switch bloqueja internet",
   "state.routingOff": "Encaminament desactivat: sense internet",
   "state.routingOffNoFirewall": "Encaminament desactivat: trànsit fora de la VPN",
+  "state.settingsUnread": "No s'ha pogut llegir la configuració",
   "state.disconnected": "No protegit",
   "state.starting": "S'està connectant al servei…",
   "state.noAnswer": "NordVPN no respon",

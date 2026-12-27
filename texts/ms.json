@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch menyekat internet",
   "state.routingOff": "Penghalaan dimatikan: tiada internet",
   "state.routingOffNoFirewall": "Penghalaan dimatikan: trafik di luar VPN",
+  "state.settingsUnread": "Tetapan NordVPN tidak dapat dibaca",
   "state.disconnected": "Tidak dilindungi",
   "state.starting": "Menyambung ke perkhidmatan…",
   "state.noAnswer": "NordVPN tidak menjawab",

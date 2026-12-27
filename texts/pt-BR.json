@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch está bloqueando a internet",
   "state.routingOff": "Roteamento desativado: sem internet",
   "state.routingOffNoFirewall": "Roteamento desativado: tráfego fora da VPN",
+  "state.settingsUnread": "Não foi possível ler os ajustes",
   "state.disconnected": "Não protegido",
   "state.starting": "Conectando ao serviço…",
   "state.noAnswer": "A NordVPN não responde",

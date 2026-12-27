@@ -134,6 +134,16 @@ test("connected with NordVPN's routing off: urgent, and the tooltip and the capt
   }
 })
 
+test("settings that cannot be read: over the buttons and in the tooltip, after what is known to block", () => {
+  const says = (text, more) => [Labels.mainCaption(vpn(text, { settingsUnread: true, ...more }), false, tr), Labels.tooltip(vpn(text, { settingsUnread: true, ...more }), tr).split("\n").slice(1).join()]
+  const paused = "Status: Paused\nPause time left: 04:59\n", unread = "state.settingsUnread"
+  for (const text of [connectedText, paused, "Status: Disconnected\n"]) assert.deepEqual(says(text), [unread, unread], text)
+  assert.deepEqual(says(connectedText, { notRouted: true, vpnSettings: { firewall: true } }), ["state.routingOff", "state.routingOff," + unread])
+  assert.deepEqual(says(paused, { blocked: true }), ["state.blocked", "state.blocked," + unread])
+  assert.deepEqual(says("Status: Connecting\n"), ["main.connectingHelp", ""])
+  assert.equal(Labels.urgent(vpn(connectedText, { settingsUnread: true })), false)
+})
+
 test("a new firewall mark waits for a restart: the head says so in every state, and Kill Switch that blocks goes over the buttons", () => {
   const note = (text, more) => Labels.heroLine(vpn(text, { restartNote: true, ...more }), null, tr).text
   assert.deepEqual([note(connectedText), note(""), note("", { lastError: "No." })], ["setting.fwmark.restart", "setting.fwmark.restart", "No."])

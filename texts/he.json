@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch חוסם את האינטרנט",
   "state.routingOff": "הניתוב כבוי: אין אינטרנט",
   "state.routingOffNoFirewall": "הניתוב כבוי: התעבורה לא עוברת ב-VPN",
+  "state.settingsUnread": "לא ניתן לקרוא את הגדרות NordVPN",
   "state.disconnected": "לא מוגן",
   "state.starting": "מתחבר לשירות…",
   "state.noAnswer": "NordVPN לא מגיב",

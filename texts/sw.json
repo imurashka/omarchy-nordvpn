@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch inazuia intaneti",
   "state.routingOff": "Uelekezaji umezimwa: hakuna intaneti",
   "state.routingOffNoFirewall": "Uelekezaji umezimwa: data haipiti VPN",
+  "state.settingsUnread": "Mipangilio ya NordVPN haikusomeka",
   "state.disconnected": "Hujalindwa",
   "state.starting": "Inaunganisha na huduma…",
   "state.noAnswer": "NordVPN haijibu",

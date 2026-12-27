@@ -81,7 +81,8 @@ ScrollBox {
     if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
     if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
     if (id === "autoconnect-place" && panel.autoConnectName !== "") return panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
-    var set = panel.vpn.vpnSettings
+    // While the settings cannot be read, a line that hangs on no value.
+    var set = panel.vpn.settingsOld ? { dns: [], allowedPorts: [], allowedSubnets: [], firewall: true, arpIgnore: true, ech: false } : panel.vpn.vpnSettings
     if (id === "dns") return set.dns.length > 0 ? Cli.distinct(set.dns).join(", ") : panel.strings.t("setting.dns-use.help")
     if (id === "allowlist") return Settings.entries(id, set).slice(0, 10).map(titleOf).join(", ") || panel.strings.t("setting.allowlist-use.help")
     if (id === "killswitch" && !set.firewall) return panel.strings.t("setting.killswitch.turnOnFirewall")
@@ -161,8 +162,8 @@ ScrollBox {
         // A field with a text that cannot be saved.
         readonly property bool invalid: kind === "field" && controlItem !== null && controlItem.invalid
         wrong: invalid || settingsBox.dnsBlocked(modelData)
-        // NordVPN does not say whether it is on.
-        readonly property bool unknown: modelData === "ech" && panel.vpn.vpnSettings.ech === null
+        // NordVPN does not say whether it is on, or its settings cannot be read.
+        readonly property bool unknown: (kind === "switch" && panel.vpn.settingsOld) || (modelData === "ech" && panel.vpn.vpnSettings.ech === null)
         width: settingsColumn.width
         glyph: settingsBox.glyphOf(modelData)
         title: settingsBox.titleOf(modelData)
@@ -238,7 +239,7 @@ ScrollBox {
             options: panel.protocols
             enabled: !panel.settingOff("protocol")
             opacity: settingsBox.controlOpacity("protocol")
-            value: panel.vpn.vpnSettings.protocol
+            value: panel.vpn.settingsOld ? "" : panel.vpn.vpnSettings.protocol
             focusable: false
             foreground: panel.foreground
             fontFamily: panel.fontFamily

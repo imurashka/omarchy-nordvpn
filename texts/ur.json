@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch انٹرنیٹ روک رہا ہے",
   "state.routingOff": "روٹنگ بند ہے: انٹرنیٹ نہیں ہے",
   "state.routingOffNoFirewall": "روٹنگ بند ہے: ٹریفک VPN سے باہر ہے",
+  "state.settingsUnread": "NordVPN کی ترتیبات پڑھی نہیں جا سکیں",
   "state.disconnected": "غیر محفوظ",
   "state.starting": "سروس سے جڑ رہا ہے…",
   "state.noAnswer": "NordVPN جواب نہیں دے رہا",

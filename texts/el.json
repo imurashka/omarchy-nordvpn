@@ -10,6 +10,7 @@
   "state.blocked": "Το Kill Switch μπλοκάρει το διαδίκτυο",
   "state.routingOff": "Δρομολόγηση ανενεργή: χωρίς διαδίκτυο",
   "state.routingOffNoFirewall": "Δρομολόγηση ανενεργή: κίνηση εκτός VPN",
+  "state.settingsUnread": "Οι ρυθμίσεις του NordVPN δεν διαβάστηκαν",
   "state.disconnected": "Χωρίς προστασία",
   "state.starting": "Σύνδεση με την υπηρεσία…",
   "state.noAnswer": "Το NordVPN δεν απαντά",

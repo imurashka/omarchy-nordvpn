@@ -10,6 +10,7 @@
   "state.blocked": "Tá Kill Switch ag cur bac ar an idirlíon",
   "state.routingOff": "Tá an ródú as: gan idirlíon",
   "state.routingOffNoFirewall": "Tá an ródú as: níl an trácht sa VPN",
+  "state.settingsUnread": "Níorbh fhéidir socruithe NordVPN a léamh",
   "state.disconnected": "Gan chosaint",
   "state.starting": "Ag ceangal leis an tseirbhís…",
   "state.noAnswer": "Níl NordVPN ag freagairt",

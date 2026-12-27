@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch blochează internetul",
   "state.routingOff": "Rutarea este oprită: fără internet",
   "state.routingOffNoFirewall": "Rutarea este oprită: traficul nu e în VPN",
+  "state.settingsUnread": "Setările NordVPN nu au putut fi citite",
   "state.disconnected": "Neprotejat",
   "state.starting": "Se conectează la serviciu…",
   "state.noAnswer": "NordVPN nu răspunde",

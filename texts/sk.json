@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch blokuje internet",
   "state.routingOff": "Smerovanie je vypnuté: žiadny internet",
   "state.routingOffNoFirewall": "Smerovanie je vypnuté: prenos nejde cez VPN",
+  "state.settingsUnread": "Nastavenia NordVPN sa nepodarilo načítať",
   "state.disconnected": "Nechránené",
   "state.starting": "Pripája sa k službe…",
   "state.noAnswer": "NordVPN neodpovedá",

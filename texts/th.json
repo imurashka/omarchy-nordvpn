@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch กำลังบล็อกอินเทอร์เน็ต",
   "state.routingOff": "ปิดการกำหนดเส้นทาง: ไม่มีอินเทอร์เน็ต",
   "state.routingOffNoFirewall": "ปิดการกำหนดเส้นทาง: ทราฟฟิกไม่ผ่าน VPN",
+  "state.settingsUnread": "อ่านการตั้งค่า NordVPN ไม่ได้",
   "state.disconnected": "ไม่ได้รับการป้องกัน",
   "state.starting": "กำลังเชื่อมต่อกับบริการ…",
   "state.noAnswer": "NordVPN ไม่ตอบสนอง",

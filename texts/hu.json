@@ -10,6 +10,7 @@
   "state.blocked": "A Kill Switch blokkolja az internetet",
   "state.routingOff": "Az útválasztás ki van kapcsolva: nincs internet",
   "state.routingOffNoFirewall": "Útválasztás kikapcsolva: forgalom VPN nélkül",
+  "state.settingsUnread": "A NordVPN beállításai nem olvashatók",
   "state.disconnected": "Nem védett",
   "state.starting": "Csatlakozás a szolgáltatáshoz…",
   "state.noAnswer": "A NordVPN nem válaszol",
