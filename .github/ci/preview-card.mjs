@@ -6,8 +6,8 @@
 //
 //   node .github/ci/preview-card.mjs <folder with unit.json, integration.json, coverage.json>
 //
-// The folder holds the badges CI wrote for the latest run on main (the branch
-// `badges`); languages and the share of NordVPN features are counted here,
+// The folder holds the badges CI wrote for the latest green run on develop
+// (make-preview.sh); languages and the share of NordVPN features are counted here,
 // the way .github/ci/badges.mjs counts them for the README.
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
