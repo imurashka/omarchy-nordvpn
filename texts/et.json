@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch blokeerib interneti",
   "state.routingOff": "Marsruutimine on väljas: internetti pole",
   "state.routingOffNoFirewall": "Marsruutimine on väljas: liiklus pole VPN-is",
+  "state.settingsUnread": "NordVPN-i seadeid ei õnnestunud lugeda",
   "state.disconnected": "Kaitsmata",
   "state.starting": "Ühendumine teenusega…",
   "state.noAnswer": "NordVPN ei vasta",

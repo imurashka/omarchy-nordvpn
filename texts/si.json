@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch අන්තර්ජාලය අවහිර කරයි",
   "state.routingOff": "මාර්ගගත කිරීම අක්‍රියයි: අන්තර්ජාලය නැත",
   "state.routingOffNoFirewall": "මාර්ගගත කිරීම අක්‍රියයි: VPN හරහා නොයයි",
+  "state.settingsUnread": "NordVPN සැකසීම් කියවීමට නොහැකි විය",
   "state.disconnected": "ආරක්ෂිත නැත",
   "state.starting": "සේවාවට සම්බන්ධ වෙමින්…",
   "state.noAnswer": "NordVPN පිළිතුරු දෙන්නේ නැත",

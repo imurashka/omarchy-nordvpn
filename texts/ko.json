@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch가 인터넷을 차단 중",
   "state.routingOff": "라우팅 꺼짐: 인터넷 사용 불가",
   "state.routingOffNoFirewall": "라우팅 꺼짐: 트래픽이 VPN을 거치지 않음",
+  "state.settingsUnread": "NordVPN 설정을 읽지 못했습니다",
   "state.disconnected": "보호되지 않음",
   "state.starting": "서비스에 연결 중…",
   "state.noAnswer": "NordVPN이 응답하지 않음",

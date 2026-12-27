@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch اینترنت را مسدود کرده است",
   "state.routingOff": "مسیریابی خاموش است: اینترنت نیست",
   "state.routingOffNoFirewall": "مسیریابی خاموش است: ترافیک خارج از VPN",
+  "state.settingsUnread": "تنظیمات NordVPN خوانده نشد",
   "state.disconnected": "بدون محافظت",
   "state.starting": "در حال اتصال به سرویس…",
   "state.noAnswer": "NordVPN پاسخ نمی‌دهد",

@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch bloķē internetu",
   "state.routingOff": "Maršrutēšana izslēgta: nav interneta",
   "state.routingOffNoFirewall": "Maršrutēšana izslēgta: datplūsma nav VPN",
+  "state.settingsUnread": "Neizdevās nolasīt NordVPN iestatījumus",
   "state.disconnected": "Nav aizsargāts",
   "state.starting": "Savienojas ar pakalpojumu…",
   "state.noAnswer": "NordVPN neatbild",

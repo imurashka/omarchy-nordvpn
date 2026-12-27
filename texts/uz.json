@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch internetni bloklamoqda",
   "state.routingOff": "Marshrutlash o‘chiq: internet yo‘q",
   "state.routingOffNoFirewall": "Marshrutlash o‘chiq: trafik VPN’dan tashqarida",
+  "state.settingsUnread": "NordVPN sozlamalarini oʻqib boʻlmadi",
   "state.disconnected": "Himoyalanmagan",
   "state.starting": "Xizmatga ulanmoqda…",
   "state.noAnswer": "NordVPN javob bermayapti",

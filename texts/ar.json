@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch يحظر الإنترنت",
   "state.routingOff": "التوجيه متوقف: لا إنترنت",
   "state.routingOffNoFirewall": "التوجيه متوقف: البيانات تمر خارج الـ VPN",
+  "state.settingsUnread": "تعذّرت قراءة إعدادات NordVPN",
   "state.disconnected": "غير محمي",
   "state.starting": "جارٍ الاتصال بالخدمة…",
   "state.noAnswer": "لا يستجيب NordVPN",

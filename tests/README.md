@@ -59,7 +59,7 @@ The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks pa
 
 The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line, in every language, and `SIGN-23-<code>` the login's Turn off Kill Switch and Turn on Kill Switch, Log in beside the paste field and Get an access token.
 
-The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause and the lines about routing that is off fit over the buttons, in every language.
+The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause the lines about routing that is off and the one about settings that cannot be read fit over the buttons, in every language.
 
 The `L10N-19-<code>` case checks in every language that the longest reason for a failed connect, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, an entry that was not added, the notes to reconnect and to restart and the warning about a large subnet are whole beside the Update button, the reason beside Restart shell too, that each link to NordVPN's page fits under its error, and that the questions about a new protocol, DNS servers, private subnets and covered subnets fit their buttons.
 

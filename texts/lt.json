@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch blokuoja internetą",
   "state.routingOff": "Maršrutizavimas išjungtas: nėra interneto",
   "state.routingOffNoFirewall": "Maršrutizavimas išjungtas: srautas ne per VPN",
+  "state.settingsUnread": "Nepavyko nuskaityti NordVPN nustatymų",
   "state.disconnected": "Neapsaugota",
   "state.starting": "Jungiamasi prie paslaugos…",
   "state.noAnswer": "NordVPN neatsako",

@@ -10,6 +10,7 @@
   "state.blocked": "Bina-block ng Kill Switch ang internet",
   "state.routingOff": "Naka-off ang routing: walang internet",
   "state.routingOffNoFirewall": "Naka-off ang routing: hindi dumadaan sa VPN",
+  "state.settingsUnread": "Hindi mabasa ang mga setting ng NordVPN",
   "state.disconnected": "Hindi protektado",
   "state.starting": "Kumokonekta sa serbisyo…",
   "state.noAnswer": "Hindi sumasagot ang NordVPN",

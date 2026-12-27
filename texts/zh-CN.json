@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch 正在阻止上网",
   "state.routingOff": "路由已关闭：无法上网",
   "state.routingOffNoFirewall": "路由已关闭：流量不经过 VPN",
+  "state.settingsUnread": "无法读取 NordVPN 设置",
   "state.disconnected": "未受保护",
   "state.starting": "正在连接到服务…",
   "state.noAnswer": "NordVPN 没有响应",

@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch lokar á internetið",
   "state.routingOff": "Slökkt á beiningu: ekkert internet",
   "state.routingOffNoFirewall": "Slökkt á beiningu: umferð ekki í VPN",
+  "state.settingsUnread": "Ekki tókst að lesa stillingar NordVPN",
   "state.disconnected": "Óvarið",
   "state.starting": "Tengist þjónustunni…",
   "state.noAnswer": "NordVPN svarar ekki",

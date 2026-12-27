@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch blokerer internettet",
   "state.routingOff": "Routing er slået fra: intet internet",
   "state.routingOffNoFirewall": "Routing er slået fra: trafik ikke i VPN'en",
+  "state.settingsUnread": "NordVPN's indstillinger kunne ikke læses",
   "state.disconnected": "Ikke sikret",
   "state.starting": "Forbinder til tjenesten…",
   "state.noAnswer": "NordVPN svarer ikke",

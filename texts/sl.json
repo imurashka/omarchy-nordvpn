@@ -10,6 +10,7 @@
   "state.blocked": "Kill Switch blokira internet",
   "state.routingOff": "Usmerjanje je izklopljeno: ni interneta",
   "state.routingOffNoFirewall": "Usmerjanje izklopljeno: promet ne gre skozi VPN",
+  "state.settingsUnread": "Nastavitev NordVPN ni bilo mogoče prebrati",
   "state.disconnected": "Ni zaščiteno",
   "state.starting": "Povezovanje s storitvijo…",
   "state.noAnswer": "NordVPN se ne odziva",
