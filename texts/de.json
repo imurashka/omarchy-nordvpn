@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ wählen · Enter umschalten · ←→ Protokoll",
   "keys.page": "↑↓ wählen · Enter umschalten · Esc zurück",
   "keys.allowlist": "↑↓ wählen · Enter umschalten · ←→ Protokoll · Esc zurück",
-  "keys.entries": "↑↓ wählen · Enter umschalten · Delete entfernen · Esc zurück",
+  "keys.entries": "↑↓ wählen · Enter/Delete entfernen · Esc zurück",
   "keys.autoconnect": "↑↓ wählen · Enter einstellen · Esc zurück",
 
   "country.AD": "Andorra",

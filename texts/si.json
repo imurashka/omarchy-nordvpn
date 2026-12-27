@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ යන්න · Enter මාරු කරන්න · ←→ ප්‍රොටෝකෝලය",
   "keys.page": "↑↓ යන්න · Enter මාරු කරන්න · Esc ආපසු",
   "keys.allowlist": "↑↓ යන්න · Enter මාරු කරන්න · ←→ ප්‍රොටෝකෝලය · Esc ආපසු",
-  "keys.entries": "↑↓ යන්න · Enter මාරු කරන්න · Delete ඉවත් කරන්න · Esc ආපසු",
+  "keys.entries": "↑↓ යන්න · Enter/Delete ඉවත් කරන්න · Esc ආපසු",
   "keys.autoconnect": "↑↓ යන්න · Enter සකසන්න · Esc ආපසු",
 
   "country.AD": "ඇන්ඩෝරාව",

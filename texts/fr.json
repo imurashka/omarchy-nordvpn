@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ naviguer · Enter basculer · ←→ protocole",
   "keys.page": "↑↓ naviguer · Enter basculer · Esc retour",
   "keys.allowlist": "↑↓ naviguer · Enter basculer · ←→ protocole · Esc retour",
-  "keys.entries": "↑↓ naviguer · Enter basculer · Delete retirer · Esc retour",
+  "keys.entries": "↑↓ naviguer · Enter/Delete retirer · Esc retour",
   "keys.autoconnect": "↑↓ naviguer · Enter choisir · Esc retour",
 
   "country.AD": "Andorre",

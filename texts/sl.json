@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ premik · Enter preklopi · ←→ protokol",
   "keys.page": "↑↓ premik · Enter preklopi · Esc nazaj",
   "keys.allowlist": "↑↓ premik · Enter preklopi · ←→ protokol · Esc nazaj",
-  "keys.entries": "↑↓ premik · Enter preklopi · Delete odstrani · Esc nazaj",
+  "keys.entries": "↑↓ premik · Enter/Delete odstrani · Esc nazaj",
   "keys.autoconnect": "↑↓ premik · Enter nastavi · Esc nazaj",
 
   "country.AD": "Andora",

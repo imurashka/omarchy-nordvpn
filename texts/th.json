@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ เลื่อน · Enter เปิด/ปิด · ←→ โปรโตคอล",
   "keys.page": "↑↓ เลื่อน · Enter เปิด/ปิด · Esc กลับ",
   "keys.allowlist": "↑↓ เลื่อน · Enter เปิด/ปิด · ←→ โปรโตคอล · Esc กลับ",
-  "keys.entries": "↑↓ เลื่อน · Enter เปิด/ปิด · Delete ลบ · Esc กลับ",
+  "keys.entries": "↑↓ เลื่อน · Enter/Delete ลบ · Esc กลับ",
   "keys.autoconnect": "↑↓ เลื่อน · Enter เลือก · Esc กลับ",
 
   "country.AD": "อันดอร์รา",

@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ μετακίνηση · Enter εναλλαγή · ←→ πρωτόκολλο",
   "keys.page": "↑↓ μετακίνηση · Enter εναλλαγή · Esc πίσω",
   "keys.allowlist": "↑↓ μετακίνηση · Enter εναλλαγή · ←→ πρωτόκολλο · Esc πίσω",
-  "keys.entries": "↑↓ μετακίνηση · Enter εναλλαγή · Delete αφαίρεση · Esc πίσω",
+  "keys.entries": "↑↓ μετακίνηση · Enter/Delete αφαίρεση · Esc πίσω",
   "keys.autoconnect": "↑↓ μετακίνηση · Enter ορισμός · Esc πίσω",
 
   "country.AD": "Ανδόρα",

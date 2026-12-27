@@ -92,6 +92,10 @@ test("search finds a country by its ISO code, the UK alias and its local name", 
   assert.equal(Catalog.search(local, "герм")[0].target.code, "DE")
   assert.equal(Catalog.search(local, "germ")[0].target.code, "DE")
   assert.equal(Catalog.search(local, "сш")[0].target.name, "United States")
+  // Turkish has an i with no dot, and a Sinhala name may be typed without its joiner.
+  const named = names => Catalog.localize(catalog, c => names[c.code] || c.name)
+  for (const [name, query] of [["Irak", "ırak"], ["Mısır", "misir"], ["බ්‍රසීලය", "බ්රසීලය"]])
+    assert.equal(Catalog.search(named({ DE: name }), query)[0]?.target.code, "DE", query)
   assert.deepEqual(local.map(c => c.local), ["Andorra", "Lao People's Democratic Republic", "Германия", "США"])
   assert.equal(catalog[0].local, undefined)
 })

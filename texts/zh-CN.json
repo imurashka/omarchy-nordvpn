@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ 移动 · Enter 切换 · ←→ 协议",
   "keys.page": "↑↓ 移动 · Enter 切换 · Esc 返回",
   "keys.allowlist": "↑↓ 移动 · Enter 切换 · ←→ 协议 · Esc 返回",
-  "keys.entries": "↑↓ 移动 · Enter 切换 · Delete 移除 · Esc 返回",
+  "keys.entries": "↑↓ 移动 · Enter/Delete 移除 · Esc 返回",
   "keys.autoconnect": "↑↓ 移动 · Enter 选择 · Esc 返回",
 
   "country.AD": "安道尔",

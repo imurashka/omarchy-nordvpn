@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ избор · Enter промени · ←→ протокол",
   "keys.page": "↑↓ избор · Enter промени · Esc назад",
   "keys.allowlist": "↑↓ избор · Enter промени · ←→ протокол · Esc назад",
-  "keys.entries": "↑↓ избор · Enter промени · Delete уклони · Esc назад",
+  "keys.entries": "↑↓ избор · Enter/Delete уклони · Esc назад",
   "keys.autoconnect": "↑↓ избор · Enter постави · Esc назад",
 
   "country.AD": "Андора",

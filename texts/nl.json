@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ bladeren · Enter schakelen · ←→ protocol",
   "keys.page": "↑↓ bladeren · Enter schakelen · Esc terug",
   "keys.allowlist": "↑↓ bladeren · Enter schakelen · ←→ protocol · Esc terug",
-  "keys.entries": "↑↓ bladeren · Enter schakelen · Delete verwijderen · Esc terug",
+  "keys.entries": "↑↓ bladeren · Enter/Delete verwijderen · Esc terug",
   "keys.autoconnect": "↑↓ bladeren · Enter instellen · Esc terug",
 
   "country.AD": "Andorra",

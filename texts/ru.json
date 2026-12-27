@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ выбор · Enter переключить · ←→ протокол",
   "keys.page": "↑↓ выбор · Enter переключить · Esc назад",
   "keys.allowlist": "↑↓ выбор · Enter переключить · ←→ протокол · Esc назад",
-  "keys.entries": "↑↓ выбор · Enter переключить · Delete убрать · Esc назад",
+  "keys.entries": "↑↓ выбор · Enter/Delete убрать · Esc назад",
   "keys.autoconnect": "↑↓ выбор · Enter задать · Esc назад",
 
   "country.AD": "Андорра",

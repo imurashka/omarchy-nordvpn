@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ judėti · Enter perjungti · ←→ protokolas",
   "keys.page": "↑↓ judėti · Enter perjungti · Esc atgal",
   "keys.allowlist": "↑↓ judėti · Enter perjungti · ←→ protokolas · Esc atgal",
-  "keys.entries": "↑↓ judėti · Enter perjungti · Delete šalinti · Esc atgal",
+  "keys.entries": "↑↓ judėti · Enter/Delete šalinti · Esc atgal",
   "keys.autoconnect": "↑↓ judėti · Enter nustatyti · Esc atgal",
 
   "country.AD": "Andora",

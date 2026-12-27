@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ lumipat · Enter i-toggle · ←→ protocol",
   "keys.page": "↑↓ lumipat · Enter i-toggle · Esc bumalik",
   "keys.allowlist": "↑↓ lumipat · Enter i-toggle · ←→ protocol · Esc bumalik",
-  "keys.entries": "↑↓ lumipat · Enter i-toggle · Delete alisin · Esc bumalik",
+  "keys.entries": "↑↓ lumipat · Enter/Delete alisin · Esc bumalik",
   "keys.autoconnect": "↑↓ lumipat · Enter itakda · Esc bumalik",
 
   "country.AD": "Andorra",

@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ நகர்த்து · Enter மாற்று · ←→ நெறிமுறை",
   "keys.page": "↑↓ நகர்த்து · Enter மாற்று · Esc பின்செல்",
   "keys.allowlist": "↑↓ நகர்த்து · Enter மாற்று · ←→ நெறிமுறை · Esc பின்செல்",
-  "keys.entries": "↑↓ நகர்த்து · Enter மாற்று · Delete நீக்கு · Esc பின்செல்",
+  "keys.entries": "↑↓ நகர்த்து · Enter/Delete நீக்கு · Esc பின்செல்",
   "keys.autoconnect": "↑↓ நகர்த்து · Enter அமை · Esc பின்செல்",
 
   "country.AD": "அன்டோரா",

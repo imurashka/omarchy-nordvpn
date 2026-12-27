@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ flytt · Enter slå av/på · ←→ protokoll",
   "keys.page": "↑↓ flytt · Enter slå av/på · Esc tilbake",
   "keys.allowlist": "↑↓ flytt · Enter slå av/på · ←→ protokoll · Esc tilbake",
-  "keys.entries": "↑↓ flytt · Enter slå av/på · Delete fjern · Esc tilbake",
+  "keys.entries": "↑↓ flytt · Enter/Delete fjern · Esc tilbake",
   "keys.autoconnect": "↑↓ flytt · Enter velg · Esc tilbake",
 
   "country.AD": "Andorra",

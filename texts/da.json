@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ flyt · Enter skift · ←→ protokol",
   "keys.page": "↑↓ flyt · Enter skift · Esc tilbage",
   "keys.allowlist": "↑↓ flyt · Enter skift · ←→ protokol · Esc tilbage",
-  "keys.entries": "↑↓ flyt · Enter skift · Delete fjern · Esc tilbage",
+  "keys.entries": "↑↓ flyt · Enter/Delete fjern · Esc tilbage",
   "keys.autoconnect": "↑↓ flyt · Enter vælg · Esc tilbage",
 
   "country.AD": "Andorra",

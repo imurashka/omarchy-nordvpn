@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ di chuyển · Enter bật/tắt · ←→ giao thức",
   "keys.page": "↑↓ di chuyển · Enter bật/tắt · Esc quay lại",
   "keys.allowlist": "↑↓ di chuyển · Enter bật/tắt · ←→ giao thức · Esc quay lại",
-  "keys.entries": "↑↓ di chuyển · Enter bật/tắt · Delete xóa · Esc quay lại",
+  "keys.entries": "↑↓ di chuyển · Enter/Delete xóa · Esc quay lại",
   "keys.autoconnect": "↑↓ di chuyển · Enter chọn · Esc quay lại",
 
   "country.AD": "Andorra",

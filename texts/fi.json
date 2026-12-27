@@ -231,7 +231,7 @@
   "keys.settings": "↑↓ siirry · Enter vaihda · ←→ protokolla",
   "keys.page": "↑↓ siirry · Enter vaihda · Esc takaisin",
   "keys.allowlist": "↑↓ siirry · Enter vaihda · ←→ protokolla · Esc takaisin",
-  "keys.entries": "↑↓ siirry · Enter vaihda · Delete poista · Esc takaisin",
+  "keys.entries": "↑↓ siirry · Enter/Delete poista · Esc takaisin",
   "keys.autoconnect": "↑↓ siirry · Enter aseta · Esc takaisin",
 
   "country.AD": "Andorra",

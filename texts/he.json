@@ -231,7 +231,7 @@
   "keys.settings": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ הפעלה/כיבוי · ⁦←→⁩ פרוטוקול",
   "keys.page": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ הפעלה/כיבוי · ⁦Esc⁩ חזרה",
   "keys.allowlist": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ הפעלה/כיבוי · ⁦←→⁩ פרוטוקול · ⁦Esc⁩ חזרה",
-  "keys.entries": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ הפעלה/כיבוי · ⁦Delete⁩ הסרה · ⁦Esc⁩ חזרה",
+  "keys.entries": "‏⁦↑↓⁩ ניווט · ⁦Enter/Delete⁩ הסרה · ⁦Esc⁩ חזרה",
   "keys.autoconnect": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ הגדרה · ⁦Esc⁩ חזרה",
 
   "country.AD": "אנדורה",
