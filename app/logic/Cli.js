@@ -339,6 +339,14 @@ function newDnsServer(text, servers) {
   return servers.indexOf(s) !== -1 ? { error: "setting.dns-add.duplicate" } : { value: s }
 }
 
+// A server of the user's own that answers nothing while the VPN is up: NordVPN's
+// firewall drops port 53 to private and link-local addresses, unless that port is
+// on the allowlist (nordvpn-linux 6.2.1, daemon/firewall/nft/nft.go).
+function dnsBlocked(server, settings) {
+  return settings.firewall && PRIVATE_SUBNET.test(server)
+    && !settings.allowedPorts.some(function(p) { return p.from <= 53 && p.to >= 53 })
+}
+
 // The command for a change of the list: { add } or { remove }, one server, or
 // { clear: true }. null when there is nothing to change or no room.
 function dnsArgs(servers, change) {

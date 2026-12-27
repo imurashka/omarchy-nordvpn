@@ -247,6 +247,16 @@ test("a firewall mark: hex with 0x, as NordVPN prints it, or nothing", () => {
   }
 })
 
+test("a DNS server that NordVPN's firewall blocks: a private address, with the firewall on and port 53 not on the allowlist", () => {
+  const settings = (firewall, ports) => Cli.parseSettings(`Firewall: ${firewall}\n${ports ? `Allowlisted ports:\n  ${ports}\n` : ""}`)
+  for (const server of ["10.0.0.2", "172.16.0.1", "172.31.0.1", "192.168.1.1", "169.254.1.1"]) assert.equal(Cli.dnsBlocked(server, settings("enabled")), true, server)
+  for (const server of ["1.1.1.1", "172.32.0.1", "100.64.0.1", "127.0.0.1"]) assert.equal(Cli.dnsBlocked(server, settings("enabled")), false, server)
+  assert.equal(Cli.dnsBlocked("192.168.1.1", settings("disabled")), false, "firewall off")
+  assert.equal(Cli.dnsBlocked("192.168.1.1", settings("enabled", "53 (UDP|TCP)")), false, "port 53")
+  assert.equal(Cli.dnsBlocked("192.168.1.1", settings("enabled", "50 - 60 (UDP)")), false, "a range with port 53")
+  assert.equal(Cli.dnsBlocked("192.168.1.1", settings("enabled", "54 (UDP|TCP)")), true, "another port")
+})
+
 test("a DNS server as NordVPN's app takes it: IPv4 only, spaces around it do not count, and not one of the list", () => {
   for (const good of ["1.1.1.1", " 9.9.9.9\n", "0.0.0.0", "255.255.255.255"]) assert.deepEqual({ ...Cli.newDnsServer(good, ["8.8.8.8"]) }, { value: good.trim() })
   for (const wrong of ["", "abc", "1.1.1", "1.1.1.1.", "01.1.1.1", "1.1.1.256", "1.1.1.1, 8.8.4.4", "2606:4700:4700::1111", "on", "--help"])

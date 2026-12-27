@@ -191,6 +191,12 @@ function settingsFitCase(language) {
           if (!label || label.truncated || label.implicitWidth > label.width + 0.01) bad.push(line[1] + ": " + value)
         })
       })
+      // The line under a DNS server that NordVPN blocks, beside its delete button.
+      t.panel.settingsPage = "dns"; t.wait(50)
+      var server = t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf("dns:208.67.222.222"))
+      server.description = t.panel.strings.t("setting.dns.blocked"); t.wait(20)
+      var blocked = C.textItem(t, server.description, server)
+      if (server.stacked || !blocked || blocked.truncated || blocked.implicitWidth > blocked.width + 0.01) bad.push("setting.dns.blocked: " + server.description)
       t.eq(bad, [], "Settings text that reaches a switch or does not fit")
     }
   }

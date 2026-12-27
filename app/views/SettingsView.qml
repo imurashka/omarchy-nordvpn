@@ -65,9 +65,14 @@ ScrollBox {
     if (entry) return entry.list === "port" ? entry.value.split("/")[0] : entry.value
     return panel.strings.t(Settings.kind(id) === "button" ? id + ".title" : "setting." + id)
   }
+  function dnsBlocked(id) {
+    var entry = Settings.entry(id)
+    return entry !== null && entry.list === "dns" && Cli.dnsBlocked(entry.value, panel.vpn.vpnSettings)
+  }
   function descriptionOf(id) {
     var entry = Settings.entry(id)
     if (entry && entry.list === "port") return Labels.portProtocols(entry.value.split("/")[1])
+    if (dnsBlocked(id)) return panel.strings.t("setting.dns.blocked")
     if (id === "protocol" || entry) return ""
     if (id === "defaults") return panel.strings.t("defaults.help")
     // The range and the kind need no word of any language.
@@ -154,13 +159,14 @@ ScrollBox {
         off: kind === "opens" && panel.settingOff(modelData)
         below: kind === "field"
         // A field with a text that cannot be saved.
-        wrong: kind === "field" && controlItem !== null && controlItem.invalid
+        readonly property bool invalid: kind === "field" && controlItem !== null && controlItem.invalid
+        wrong: invalid || settingsBox.dnsBlocked(modelData)
         // NordVPN does not say whether it is on.
         readonly property bool unknown: modelData === "ech" && panel.vpn.vpnSettings.ech === null
         width: settingsColumn.width
         glyph: settingsBox.glyphOf(modelData)
         title: settingsBox.titleOf(modelData)
-        description: wrong ? panel.strings.t(controlItem.error) : settingsBox.descriptionOf(modelData)
+        description: invalid ? panel.strings.t(controlItem.error) : settingsBox.descriptionOf(modelData)
         note: modelData === "dns-add" || modelData === "allowlist-port" ? panel.strings.t("setting." + modelData + ".note") : ""
         hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === position
         onHovered: settingsBox.pointAt(modelData)
