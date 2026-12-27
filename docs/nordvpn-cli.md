@@ -326,7 +326,7 @@ What a connected VPN does with the firewall and the routing on or off, the same 
 
 - It looks as if NordVPN answers port 53 in the tunnel itself for all but a few well-known servers. Nothing says so: `settings` and the system's resolver show the server that was set. CleanBrowsing's family filter blocked a site with no VPN and not through the tunnel. So an answer does not prove that the chosen server gave it.
 - To see who answers: `resolvectl query --cache=no on.quad9.net` gives another address when Quad9 answers than when any other server does, and `resolvectl query --cache=no -t TXT o-o.myaddr.l.google.com` gives the address of the server that asked Google.
-- **A private address** is blocked by the firewall's rules for port 53. It worked with the firewall off, and with it on only with port 53 on the allowlist **and** either LAN discovery on or its subnet on the allowlist. LAN discovery alone or the subnet alone did not help.
+- **A private address** is blocked by the firewall's rules for port 53. It worked with the firewall off, and with it on only with port 53 on the allowlist **and** either LAN discovery on or its subnet on the allowlist. LAN discovery alone or the subnet alone did not help. Measure these cases again before relying on them: in [nordvpn-linux#501](https://github.com/NordSecurity/nordvpn-linux/issues/501) (3.18.4), with port 53 and the subnet allowed, a query sent straight to the server worked and the system's own lookups did not. Use a name that only the private server knows, with `resolvectl query --cache=no`.
 
 ### `set firewall`
 

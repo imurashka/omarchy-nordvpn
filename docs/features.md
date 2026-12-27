@@ -82,7 +82,7 @@ With **Use custom DNS** on, NordVPN uses your DNS servers in place of its own, a
 - **Add a DNS server** takes an IPv4 address, such as `9.9.9.9`, typed or pasted. By keyboard, `Enter` on the row puts you in the field, `Enter` there adds the server, and `Esc` leaves the field. After a server is added you can type the next one, up to three.
 - **Each server** has a button that deletes it. By keyboard it is `Enter`, `Delete` or `x` on its row.
 
-The list is the one NordVPN has saved, also when you change it in a terminal. NordVPN warns that a third-party DNS may limit website availability. While the VPN is connected, NordVPN's own DNS answers in the place of many less known public servers. A server with a private address, such as a Pi-hole at home, does not work then: with **Firewall** on, as it is by default, no site is found by its name, and so the internet seems to be gone. See [what was measured](nordvpn-cli.md#set-dns).
+The list is the one NordVPN has saved, also when you change it in a terminal. NordVPN warns that a third-party DNS may limit website availability. While the VPN is connected, NordVPN's own DNS answers in the place of many less known public servers. A server with a private address, such as a Pi-hole at home, does not work then: with **Firewall** on, as it is by default, no site is found by its name, and so the internet seems to be gone. The note under the field speaks of the first, and a line under the server's address of the second. See [what was measured](nordvpn-cli.md#set-dns).
 
 ### General
 

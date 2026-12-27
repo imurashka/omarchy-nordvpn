@@ -787,6 +787,20 @@ var cases = [
     t.until(function() { return !t.vpn.saving("allowlist") }, 4000)
     t.eq([item(t, "portField").text, item(t, "portField").selectedText], ["90", ""], "not sent: text, selected")
   } },
+  { id: "SET-117", state: "connected", vars: ["DNS=192.168.1.1, 1.1.1.1"], title: "A DNS server with a private address says that NordVPN blocks it, in the urgent color, until the firewall is off or port 53 is on the allowlist; a public one has no such line; the note says that NordVPN's DNS may answer", run: function(t) {
+    var blocked = "NordVPN blocks home DNS with the VPN on"
+    open(t); t.panel.settingsPage = "dns"; t.wait(100)
+    function wrong(server) { return t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf("dns:" + server)).wrong }
+    function lines(want, what) {
+      t.check(t.until(function() { return line(t, "dns:192.168.1.1") === want }, 3000), what + ": " + line(t, "dns:192.168.1.1"))
+      t.eq([wrong("192.168.1.1"), line(t, "dns:1.1.1.1"), wrong("1.1.1.1")], [want !== "", "", false], what + ": color, the public server")
+    }
+    lines(blocked, "at first")
+    t.fake("set firewall off"); lines("", "firewall off")
+    t.fake("set firewall on"); lines(blocked, "firewall on")
+    t.fake("allowlist add port 53"); lines("", "port 53")
+    t.check(t.shows("Using third-party DNS may limit website availability. NordVPN's own DNS may answer in place of some servers, and then their filters do not work"), "note")
+  } },
   { id: "SET-115", state: "connected", title: "The firewall goes off in a terminal under the field of the mark while the mouse rests on another row: what is typed next is no shortcut, until the user moves on", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
     t.panel.pointAt("content", { settingIndex: at(t, "arp-ignore") }); t.fake("set firewall off"); t.clearCalls()
