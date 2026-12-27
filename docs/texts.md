@@ -60,7 +60,7 @@ A question cannot be drawn this way.
 
 **Plural forms.** `servers`, `cities` and `header.countries` have one form for each plural category of the language (`one`, `few`, `many`, `other`...), and `%1` is in every form. `tools/check.mjs` holds the list for each language.
 
-**Right-to-left languages** (Arabic, Hebrew, Persian, Urdu). The panel mirrors itself. A text takes its direction from its first letter, so one that starts with a Latin word (Kill Switch, NordVPN, DNS) is laid out from left to right and its words change places. Start it with a word of the language, or with U+200F. A Latin name that is the whole text needs nothing.
+**Right-to-left languages** (Arabic, Hebrew, Persian, Urdu). The panel mirrors itself. A text takes its direction from its first letter, so one that starts with a Latin word (Kill Switch, NordVPN, DNS) is laid out from left to right and its words change places. Start it with a word of the language, or with U+200F. `cityInCountry` and `tooltip.connected` start with a Latin name in every language, so they have the mark. A Latin name that is the whole text needs nothing.
 
 - In the `keys.*` lines the line starts with U+200F, and each key name is inside U+2066 and U+2069 ([key hints](how-it-works.md#the-panels-layout)).
 - In Arabic letters `3000-3010` turns into `3010-3000`, and `.onion` shows its dot on the wrong side: put them inside U+2066 and U+2069 too.
@@ -102,13 +102,13 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 |---|---|---|
 | **Head line**, a state | 45. Beside **Update** with "What's new in 1.2.0" under it, 35 | L10N-13, L10N-18, without the Update button |
 | **Head**, an error or a note | 46 in one line, 43 a line in two, 41 in three, 39 in four; beside **Update** 34 a line, and 42 when the error has a link | L10N-19 |
-| **Link** under an error | 45; beside the English **Update** 47 | nothing: L10N-19 does not see a link that is too long |
-| **Caption** | 53 | L10N-13, L10N-18 |
+| **Link** under an error | 45; beside the English **Update** 47 | L10N-19 |
+| **Caption** | 53. A longer place in `main.resumeTo` ends in "…" | L10N-13, L10N-18, without that place |
 | **Main buttons** | three share 36, two share 43, one alone has 50. A few characters more only eat the margins | L10N-13 |
 | **Pause lengths** | 11 each | L10N-13 |
 | **Numbers** | a label 12, the value 10 | L10N-13 |
 | **Search field** | 50 | L10N-13 |
-| **Tab** | 12 each | L10N-13 |
+| **Tab** | the four share 45. Each has the same width until a name needs more (over 11), and then the others give it | L10N-13 |
 | **Message** in an empty list | 58 | nothing |
 | **List header** | 60 | L10N-13, except `header.places` |
 | **List row**: Fastest server | title 42, line 50 | L10N-13 |
@@ -118,10 +118,10 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 | **Field row** | title 46, line 55 | L10N-13, L10N-17 |
 | **Button row** | the text and the button share the row: with the English buttons the title has 32 to 35 and the line 39 to 42. When they do not fit side by side the button takes a line of its own; then the title has 46 and the line 55 | L10N-13, the text only |
 | **Note** under a field | 60 a line | L10N-13 |
-| **Question** | 37 a line; the yes button 14 | L10N-19 for four buttons; no text |
+| **Question** | 37 a line; the yes button 14 | L10N-19 for the buttons, but `setting.dns-use` and `setting.allowlist-use`; no text |
 | **Card** (setup, login) | title 45, the grey text 54 a line | nothing |
 | **Login line** | 64 a line | nothing |
-| **Consent** | title 51 a line, a heading 52, a text 57 a line, a button 26 | SIGN-13, the buttons only |
+| **Consent** | title 51 a line, a heading 52, a text 57 a line, a button 26 | SIGN-13, the link and the buttons only |
 | **Key hints** | 64 | L10N-13 |
 | **Tooltip** | one line, any length; it does not wrap, so keep it short | nothing |
 
@@ -173,11 +173,11 @@ The buttons under the map depend on the state: **Quick connect** when the VPN is
 
 One small underlined link right under an error in the head. The error itself is NordVPN's sentence, in English in every language, except `pause.failed`. A press opens a page of NordVPN in the browser and closes the panel. Each is a short order for the panel, like a button. Not shown beside `update.restart`.
 
-- `errorPage.guide`: "Open help guide". NordVPN's words. After "Too many connection attempts...": opens an article of NordVPN's help about that error. "Guide" is an article to read. Room: 45, link. No test.
-- `errorPage.support`: "Get help". NordVPN's words. After a connect that failed and after `pause.failed`: opens NordVPN's Support Center. Room: 45, link. No test.
-- `errorPage.renew`: "Renew subscription". NordVPN's words. After NordVPN said that the account has expired: opens the plans, to pay for the next period. The subscription is the paid plan, compare `plan.unknown`. Room: 45, link. No test.
-- `errorPage.dedicatedIp`: "Get dedicated IP". NordVPN's words. After a connect to Dedicated IP by a user who has not bought one: opens the page where it is sold. "Get" is "buy, order". Dedicated IP is the product's name. Room: 45, link. No test.
-- `errorPage.location`: "Select location". NordVPN's words. The user has bought a dedicated IP but has not chosen where it is: opens the page for that choice. The location of the IP address, not of the user. Room: 45, link. No test.
+- `errorPage.guide`: "Open help guide". NordVPN's words. After "Too many connection attempts...": opens an article of NordVPN's help about that error. "Guide" is an article to read. Room: 45, link.
+- `errorPage.support`: "Get help". NordVPN's words. After a connect that failed and after `pause.failed`: opens NordVPN's Support Center. Room: 45, link.
+- `errorPage.renew`: "Renew subscription". NordVPN's words. After NordVPN said that the account has expired: opens the plans, to pay for the next period. The subscription is the paid plan, compare `plan.unknown`. Room: 45, link.
+- `errorPage.dedicatedIp`: "Get dedicated IP". NordVPN's words. After a connect to Dedicated IP by a user who has not bought one: opens the page where it is sold. "Get" is "buy, order". Dedicated IP is the product's name. Room: 45, link.
+- `errorPage.location`: "Select location". NordVPN's words. The user has bought a dedicated IP but has not chosen where it is: opens the page for that choice. The location of the IP address, not of the user. Room: 45, link.
 
 ## The numbers: `stat`
 
@@ -205,10 +205,10 @@ Four labels over four values, on a card of their own. The value is "—" when th
 - `favorites.empty`: "Star a place, or connect to one, and it shows here". On the **Favorites** tab under Fastest server, while there is no favorite and no recent place. Tells the user how to fill the tab. "Star" is a verb: mark with the star at the end of a row, as `favorite.add`. "It" is the place, "here" is this tab. Room: 58 a line, wraps. No test.
 - `header.specialty`: "Specialty servers". NordVPN's words. The header over the server groups (Double VPN, Onion Over VPN...) in search results and in the list of places for auto-connect. Servers for a special purpose. The tab `tab.specialty` is the same thing in one word. Room: 60, list header.
 - `header.places`: "Countries and cities". The header over the places in search results, only when the search found server groups too, so `header.specialty` stands above it. Room: 60, list header. No test.
-- `tab.favorites`: "Favorites". The first tab, after a star icon: the starred places and the recent ones. A plural noun, about places. Same word as in `favorite.add` and `favorite.remove`. Room: 12, tab.
-- `tab.locations`: "Locations". The second tab: every country and city with servers. A plural noun. It stands beside `tab.favorites`, so the two must differ. Room: 12, tab.
-- `tab.specialty`: "Specialty". The third tab: the server groups. Short for `header.specialty`, "Specialty servers"; use the same word, cut to fit. Room: 12, tab.
-- `tab.settings`: "Settings". The last tab: NordVPN's settings. Room: 12, tab.
+- `tab.favorites`: "Favorites". The first tab, after a star icon: the starred places and the recent ones. A plural noun, about places. Same word as in `favorite.add` and `favorite.remove`. Room: shares 45, tab.
+- `tab.locations`: "Locations". The second tab: every country and city with servers. A plural noun. It stands beside `tab.favorites`, so the two must differ. Room: shares 45, tab.
+- `tab.specialty`: "Specialty". The third tab: the server groups. Short for `header.specialty`, "Specialty servers"; use the same words, or the one of them that says it ("Specjalistyczne"), in full when it fits. Room: shares 45, tab.
+- `tab.settings`: "Settings". The last tab: NordVPN's settings. Room: shares 45, tab.
 - `search.placeholder`: "Search places and servers". The grey text in the empty search field above the tabs. It finds countries, cities and server groups, on every tab; it does not find settings. What the field is for, or an order to the panel. Room: 50, search field.
 - `search.none`: "No place or server by that name". In the place of the results, in the middle of the line, when a search finds nothing. "That name" is what the user has typed. Same nouns as `search.placeholder`. Room: 58, message. No test.
 - `catalog.loading`: "Loading the server list…". In the place of the list while the panel downloads the list of countries and cities, and has none yet, or cannot show the saved places of **Favorites** without it. Subject: the panel. Room: 58, message. No test.
@@ -231,7 +231,7 @@ The grey line under the name of a group. The name is always in English. It shows
 - `group.Dedicated_Server`: "A server only you use, on NordLynx". Under "Dedicated Server": a whole server for one customer; it works only with the protocol NordLynx. Same "only you use" as `group.Dedicated_IP`. Room: 46, list row.
 - `group.Double_VPN`: "Through two servers in two countries". Under "Double VPN": the traffic goes through two VPN servers, one after the other. Room: 46, list row.
 - `group.Onion_Over_VPN`: "VPN, then Tor, for .onion sites". Under "Onion Over VPN": the traffic goes through the VPN first and then through the Tor network, so sites with an `.onion` address open. The order matters. Room: 46, list row.
-- `group.Obfuscated`: "Hide the VPN on networks that block VPNs". Under "Obfuscated": the network does not see that a VPN is used. The servers hide it; the user only connects. "Block": do not let through. Compare `protocol.whisper`. The lists have it only with the protocol NordWhisper. Room: 46, list row. No test.
+- `group.Obfuscated`: "Hide the VPN on networks that block VPNs". Under "Obfuscated": the network does not see that a VPN is used. The servers hide it; the user only connects. "Block": do not let through. Compare `protocol.whisper`. The lists have it only with the protocol NordWhisper. Room: 46, list row.
 - `group.Standard_VPN_Servers`: "Ordinary servers, the fastest for every day". Under "Standard VPN Servers": normal servers for daily use, faster than those of the other groups. Room: 46, list row.
 
 ## Settings
@@ -244,7 +244,7 @@ The rows of the **Settings** tab, from top to bottom: Kill Switch, Auto-connect,
 - `setting.killswitch.turnOnFirewall`: "Needs Firewall (Security and privacy)". The line under Kill Switch while `setting.firewall` is off; the switch is dimmed. Kill Switch works only with Firewall on, and the brackets say on which page that switch is. So it holds the words of two titles: `setting.firewall` and `setting.security`. Room: 47, switch row.
 - `setting.autoconnect`: "Auto-connect". NordVPN's words. A switch: the VPN connects by itself when the computer starts. A noun. The next row, `setting.autoconnect-place`, is built from it. Room: 39, switch row.
 - `setting.autoconnect.help`: "At startup: fastest server or chosen place". The line under it: where it connects when the computer starts. The fastest server after the switch goes on, another place when one is chosen in the next row. "Fastest server" as in `quick.title`. Not the start of the panel. Room: 47, switch row.
-- `setting.autoconnect-place`: "Auto-connect to". NordVPN's words. The row under it, which opens the list of places; and the title over that list, with the chosen place at the other end of the line ("Auto-connect to ... Poland"). The English preposition has no word after it; a noun such as "place for auto-connect" is fine. Room: 41, arrow row; over the list the title and the place share about 44. A longer place ends in "…", so keep the title short; L10N-13 checks that `quick.title` fits beside it.
+- `setting.autoconnect-place`: "Auto-connect to". NordVPN's words. The row under it, which opens the list of places; and the title over that list, with the chosen place at the other end of the line ("Auto-connect to ... Poland"). The English preposition has no word after it; a noun such as "place for auto-connect" is fine. Room: 41, arrow row; over the list the title and the place share about 44. A city whose country does not fit there stands without it, and a longer country ends in "…", so keep the title short; L10N-13 checks that `quick.title` fits beside it.
 - `setting.autoconnect-place.help`: "Choose a place. The saved one is not shown". The line under it at most times. First an order to the user; then a fact: NordVPN's command does not say which place is saved, so the panel cannot show it. "The saved one" is the saved place. Nothing is lost or hidden by the user. Room: 50, arrow row.
 - `setting.autoconnect-place.set`: "Set to %1". In the place of the line above, right after the user has chosen a place, until the panel closes or another window is used. %1 is the target: "United Kingdom", "Tokyo, Japan", "Fastest server", "Double VPN", in its base form and of any gender. A result ("the place is set"), not an order; "Set: %1" works in most languages. Room: 50 with the place, arrow row.
 
@@ -354,7 +354,7 @@ The page, from top to bottom: Notifications, Tray icon, App performance data, De
 
 - `defaults.title`: "Default settings". The title of the last row of **General**, with the button `defaults.restore`. The settings NordVPN has after the installation. A noun phrase. Room: 35 beside the English button, else 46; button row.
 - `defaults.help`: "Kill Switch and login stay". The line under it: what the button does **not** reset (`setting.analytics` stays too, and the line does not say so). Kill Switch keeps its value, and the user stays logged in. "Login" is the fact of being logged in, not a user name. Room: 42 beside the English button, else 55; button row.
-- `defaults.restore`: "Restore". The button of that row, and the yes of the question it opens. Puts the default settings back: not "repair", "recover data" or "undo". Same verb as the question starts with. Room: 14, yes button. No test.
+- `defaults.restore`: "Restore". The button of that row, and the yes of the question it opens. Puts the default settings back: not "repair", "recover data" or "undo". Same verb as the question starts with. Room: 14, yes button.
 - `defaults.confirm`: "Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays as it is, and you stay logged in". The question while the VPN is connected and Kill Switch is off. "The VPN disconnects" is what will happen. The yes is `defaults.restore`. Under it may stand `defaults.dns` and `defaults.allowlist`. Room: 37 a line, question; four lines in English. No test.
 - `defaults.confirmOff`: "Restore NordVPN's default settings? Kill Switch stays as it is, and you stay logged in". The same question while the VPN is not connected (off or paused). The same words as in `defaults.confirm`, without the second sentence. Room: 37 a line, question; three lines in English. No test.
 - `defaults.confirmKillSwitch`: "Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again. You stay logged in". The same question while the VPN is connected and Kill Switch is on. "Connect again" is the VPN. The third sentence as in `account.signOutConfirmKillSwitch`. Room: 37 a line, question; five lines in English. No test.
@@ -368,7 +368,7 @@ The page, from top to bottom: Notifications, Tray icon, App performance data, De
 - `plan.manage`: "Manage". The button of the row Plan: opens the user's subscriptions in Nord Account in the browser. Look at or change the subscription. Room: as short as the English, as it takes its width from the plan's text; button row. No test.
 - `plan.unknown`: "Subscription unknown". The line under Plan when NordVPN has not told the subscription. The panel does not know it; it does not say that there is none. Room: 40 beside the English button, else 55; button row. No test.
 - `account.unknown`: "Email unknown". The line under Account when NordVPN has not told the email address. Room: 39 beside the English button, else 55; button row. No test.
-- `account.signOut`: "Log out". NordVPN's words. The button of the row Account, and the yes of the question it opens. Of the NordVPN account on this computer. The opposite of `signin.submit`; not `main.disconnect`. The next four keys start with this verb. Room: 14, yes button. No test.
+- `account.signOut`: "Log out". NordVPN's words. The button of the row Account, and the yes of the question it opens. Of the NordVPN account on this computer. The opposite of `signin.submit`; not `main.disconnect`. The next four keys start with this verb. Room: 14, yes button.
 - `account.signOutConfirm`: "Log out of NordVPN on this computer? The VPN disconnects". The question while the VPN is connected and Kill Switch is off. The second sentence is what will happen. The yes is `account.signOut`. Room: 37 a line, question; two lines in English. No test.
 - `account.signOutConfirmKillSwitch`: "Log out of NordVPN on this computer? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again". The same while the VPN is connected and Kill Switch is on. "Connect again" is the VPN, after a new login. Room: 37 a line, question. No test.
 - `account.signOutConfirmOff`: "Log out of NordVPN on this computer?". The same while the VPN is not connected and Kill Switch is off. "Off" in the key is the VPN. Room: 37 a line, question. No test.
@@ -383,8 +383,8 @@ The screen when nobody is logged in, from top to bottom: the line and the button
 - `signin.help`: "Opens the login page in your browser. Allow it to open NordVPN when it asks". The grey text of the card. First what a press does (subject: the card). Then an order to the user: "it" is the browser, which will ask after the login if it may open the program NordVPN. Room: 54 a line, card, wraps. No test.
 - `signin.waiting`: "Finish in the browser. Nothing opened? Press to try again, or paste an access token below". In the place of `signin.help` for 10 minutes after the press. Orders to the user: finish the login there; if no page has opened, press this card again; or use the field under it. Room: 54 a line, card, wraps. No test.
 - `signin.killSwitch`: "Kill Switch is blocking the login. Turn it off for now to continue, or paste an access token". The first two sentences are NordVPN's. At the top while Kill Switch is on: with no VPN the browser has no internet, so the browser card is dimmed. "It" is Kill Switch, turned off with the button `signin.killSwitchOff`. A token works with Kill Switch on. Room: 64 a line, login line, wraps. No test.
-- `signin.killSwitchOff`: "Turn off Kill Switch". NordVPN's words. The button under that line. Room: 52. No test.
-- `signin.killSwitchOn`: "Turn on Kill Switch". The same button after it has turned Kill Switch off here, until the login. A pair with `signin.killSwitchOff`. Room: 52. No test.
+- `signin.killSwitchOff`: "Turn off Kill Switch". NordVPN's words. The button under that line. Room: 52.
+- `signin.killSwitchOn`: "Turn on Kill Switch". The same button after it has turned Kill Switch off here, until the login. A pair with `signin.killSwitchOff`. Room: 52.
 - `signin.killSwitchStaysOff`: "Kill Switch is off, and stays off after you log in". The line over that button then. A warning: nothing turns it on again but the user. Room: 64 a line, login line, wraps. No test.
 - `signin.timeout`: "NordVPN did not answer. Try again". An error in two places: under the field, when a login got no answer or the settings were not read yet; and in the head, when a command of the panel had no answer in 40 seconds, or when a change of the allowlist or the DNS servers could not read the settings first. So it says nothing about the login. The past: one try failed; compare `state.noAnswer`. Room: 46 in one line, head error; 64, login line. No test.
 - `signin.offline`: "You're offline. Please check your internet connection and try again". NordVPN's words. An error under the field: the computer has no internet. The second sentence as in `pause.failed`. Room: 64 a line, up to three lines, login line. No test.
@@ -392,7 +392,7 @@ The screen when nobody is logged in, from top to bottom: the line and the button
 - `signin.notSecret`: "This is not an access token". Under the field while the text in it cannot be a token (a token is 32 to 256 letters and digits), and as an error after Enter. About the pasted text. Room: 64, login line. No test.
 - `signin.badToken`: "We couldn't log you in - the access token is not valid. Copy it again, or make a new one in Nord Account". The first sentence is NordVPN's. An error under the field: the text looks like a token, but NordVPN has refused it (wrong, expired or revoked). "We" is NordVPN; "it" and "one" are the token. Room: 64 a line, up to three lines, login line. No test.
 - `signin.submit`: "Log in". NordVPN's words. The button beside the field, only while there is text in it: logs in with this token. The opposite of `account.signOut`. Room: 40; the button takes its width from the field.
-- `signin.tokens`: "Get an access token". The last button, small, with a key icon: opens the page of Nord Account where the user makes access tokens. "Get" is "make one there", not "buy". Room: 52. No test.
+- `signin.tokens`: "Get an access token". The last button, small, with a key icon: opens the page of Nord Account where the user makes access tokens. "Get" is "make one there", not "buy". Room: 52.
 - `signin.working`: "Logging in…". Under the field while a login runs. A process; subject: the panel or NordVPN. Room: 64, login line. No test.
 
 ## The consent: `consent`
@@ -405,7 +405,7 @@ The screen before the first login: NordVPN asks if it may collect data about its
 - `consent.essentialTitle`: "Essential data". The second heading: data that NordVPN gets in every case. "Essential" is "needed for the app to work". Room: 52, consent, wraps. No test.
 - `consent.essential`: "NordVPN always gets the essential data it needs for the app to work. It also helps enforce NordVPN's Terms of Service, prevent fraud and keep its services secure". After NordVPN's words. The text under it. The first "it" is NordVPN, "It" in the second sentence is this data, "its services" are NordVPN's. Terms of Service is a document of NordVPN's: use its usual name in the language. Room: 57 a line, consent, wraps; three lines in English. No test.
 - `consent.performance`: "Helps NordVPN improve the app with aggregated usage data, to keep its features relevant to your needs and to fix issues faster". After NordVPN's words. The text under the third heading, `setting.analytics`. Subject: that data. "Aggregated" is "put together from many users". This is the data that the question is about. Room: 57 a line, consent, wraps; three lines in English. No test.
-- `consent.policy`: "Privacy Policy". NordVPN's words. A link button: opens NordVPN's Privacy Policy in the browser. The usual name of such a document in the language. Room: 50. No test.
+- `consent.policy`: "Privacy Policy". NordVPN's words. A link button: opens NordVPN's Privacy Policy in the browser. The usual name of such a document in the language. Room: 50.
 - `consent.deny`: "Don't allow". The first button, selected at the start: a no to `consent.title`. A pair with `consent.allow`: the same verb with "not", equally friendly. Not "cancel" and not "later". Room: 26, consent button.
 - `consent.allow`: "Allow". The second button: a yes. The verb of `consent.title`. Room: 26, consent button.
 

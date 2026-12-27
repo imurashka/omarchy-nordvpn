@@ -40,7 +40,7 @@
   "stat.load": "سرور لوڈ",
   "stat.loadValue": "%1%",
 
-  "tooltip.connected": "NordVPN: %1",
+  "tooltip.connected": "‏NordVPN: %1",
 
   "pause.5m": "5 منٹ",
   "pause.15m": "15 منٹ",
@@ -66,7 +66,7 @@
 
   "quick.title": "تیز ترین سرور",
   "quick.help": "اس وقت NordVPN کا تجویز کردہ سرور",
-  "cityInCountry": "%1، %2",
+  "cityInCountry": "‏%1، %2",
   "servers": { "one": "%1 سرور", "other": "%1 سرورز" },
   "cities": { "one": "%1 شہر", "other": "%1 شہر" },
   "cities.show": "شہر دکھائیں",

@@ -87,7 +87,7 @@
   "setting.killswitch.turnOnFirewall": "Tűzfal szükséges (Biztonság és adatvédelem)",
   "setting.autoconnect": "Automatikus csatlakozás",
   "setting.autoconnect.help": "Indításkor: leggyorsabb vagy választott szerver",
-  "setting.autoconnect-place": "Autom. csatlakozás helye",
+  "setting.autoconnect-place": "Indításkor ide csatlakozik",
   "setting.autoconnect-place.help": "Válassz helyet. A mentett hely itt nem látható",
   "setting.autoconnect-place.set": "Beállítva: %1",
   "setting.lan-discovery": "LAN-felderítés",

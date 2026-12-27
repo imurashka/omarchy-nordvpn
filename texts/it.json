@@ -51,12 +51,12 @@
   "header.countries": { "one": "%1 paese", "many": "%1 paesi", "other": "%1 paesi" },
   "header.recent": "Recenti",
   "favorites.empty": "Qui compaiono i luoghi che aggiungi ai preferiti e quelli a cui ti connetti",
-  "header.specialty": "Server speciali",
+  "header.specialty": "Server specializzati",
   "header.places": "Paesi e città",
   "tab.favorites": "Preferiti",
 
   "tab.locations": "Località",
-  "tab.specialty": "Speciali",
+  "tab.specialty": "Specializzati",
   "tab.settings": "Impostazioni",
 
   "search.placeholder": "Cerca luoghi e server",

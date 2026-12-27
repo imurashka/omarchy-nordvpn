@@ -6,7 +6,8 @@ import qs.Ui
 // The tabs, sharing the row: flat, the one on show underlined in the accent
 // over a hairline across the row. Filled and bordered tabs (the kit's
 // ButtonGroup, then three Buttons) read as more buttons and were turned
-// down in #34 and #46.
+// down in #34 and #46. The four are equally wide, but one whose name needs
+// more takes it from the others.
 Item {
   id: tabs
   required property var panel
@@ -18,7 +19,6 @@ Item {
     id: strip
     width: parent.width
     columns: panel.tabOptions.length
-    uniformCellWidths: true
     columnSpacing: 0
 
     Repeater {
@@ -28,6 +28,8 @@ Item {
         required property var modelData
         readonly property bool open: modelData.value === panel.view
         Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.minimumWidth: icon.implicitWidth + body.spacing + boldLabel.advanceWidth + Style.spacing.md
         implicitHeight: body.implicitHeight + 2 * Style.spacing.lg
         hasCursor: panel.hot("tabs") && open
         foreground: panel.foreground
@@ -35,12 +37,16 @@ Item {
         color: hasCursor ? fill : "transparent"
         borderSpec: Border.none()
 
+        // The open tab is bold, and in some fonts that is wider: a press must not move the tabs.
+        TextMetrics { id: boldLabel; text: label.text; font.family: panel.fontFamily; font.pixelSize: Style.font.bodySmall; font.bold: true }
+
         Row {
           id: body
           anchors.centerIn: parent
           spacing: Style.spacing.md
           opacity: tab.open ? 1 : 0.55
           Text {
+            id: icon
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: tab.modelData.icon
@@ -49,6 +55,7 @@ Item {
             font.pixelSize: Style.font.body
           }
           Text {
+            id: label
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: tab.modelData.label
@@ -62,7 +69,7 @@ Item {
         Rectangle {
           anchors.bottom: parent.bottom
           anchors.horizontalCenter: parent.horizontalCenter
-          width: parent.width - 2 * Style.spacing.lg
+          width: Math.max(body.width, parent.width - 2 * Style.spacing.lg)
           height: Style.space(2)
           radius: height / 2
           color: panel.accent
