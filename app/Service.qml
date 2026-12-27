@@ -58,6 +58,10 @@ Item {
   // the tooltip say so, since nobody knows then what protects the user.
   property bool _settingsFailed: false
   readonly property bool settingsUnread: problem === "" && _settingsFailed
+  // The VPN is up, and nobody knows whether NordVPN sends traffic into it: the
+  // shield and the map claim no protection. Also before the first read. A
+  // routing that was off at the last read still warns (notRouted).
+  readonly property bool protectionUnknown: connected && !connecting && settingsOld && !notRouted
   // true, false, or null until `nordvpn account` has said it once. A read that
   // fails changes nothing.
   property var loggedIn: null
@@ -522,6 +526,8 @@ Item {
   // NordVPN answers for the first time, or again: what was read before is stale.
   onProblemChanged: {
     if (problem === "daemon" || problem === "access") restartNote = false
+    // They may be other ones when NordVPN answers again.
+    if (problem !== "") settingsOld = true
     if (problem !== "") return
     settingsRead.askAfter()
     accountRead.askAfter()

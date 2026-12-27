@@ -707,7 +707,7 @@ var cases = [
       t.key(Qt.Key_Escape)
     })
   } },
-  { id: "SET-118", state: "connected", vars: ["ROUTING=disabled", "FIREWALL=disabled", "SETTINGS_FAIL=1"], title: "The settings cannot be read, from the start or later: no switch shows a value or takes a press, the line over the buttons and the tooltip say so, the pages still open; a routing that was read as off still warns; all comes back with the next read", run: function(t) {
+  { id: "SET-118", state: "connected", vars: ["ROUTING=disabled", "FIREWALL=disabled", "SETTINGS_FAIL=1"], title: "The settings cannot be read, from the start or later: no switch shows a value or takes a press, the line over the buttons and the tooltip say so, the pages still open; the shield and the map claim no protection; a routing that was read as off still warns; all comes back with the next read", run: function(t) {
     var unread = "NordVPN settings could not be read"
     function noValue(what) {
       t.panel.settingsPage = ""; t.wait(50)
@@ -725,6 +725,8 @@ var cases = [
     }
     open(t); t.check(t.until(function() { return t.panel.mainCaption === unread }, 3000), "over the buttons: " + t.panel.mainCaption)
     t.check(t.panel.tooltip.indexOf("\n" + unread) !== -1, "tooltip " + t.panel.tooltip)
+    var EMPTY = "\u{F0499}", LOCKED = "\u{F099D}"
+    t.eq([t.panel.barGlyph, t.panel.urgentState, t.vpn.protectionUnknown], [EMPTY, false, true], "never read: shield, urgent, unknown")
     noValue("never read")
     t.setVar("SETTINGS_FAIL=")
     t.check(t.until(function() { return t.panel.mainCaption === "Routing is off: traffic is not in the VPN" }, 3000), "read: " + t.panel.mainCaption)
@@ -733,6 +735,20 @@ var cases = [
     t.setVar("SETTINGS_FAIL=1"); t.check(t.until(function() { return t.vpn.settingsUnread }, 3000), "the read did not fail")
     t.eq([t.panel.mainCaption, t.panel.urgentState], ["Routing is off: traffic is not in the VPN", true], "failed later: over the buttons, urgent")
     noValue("failed later")
+    t.setVar("SETTINGS_FAIL="); t.setVar("ROUTING=enabled"); t.setVar("FIREWALL=enabled")
+    t.check(t.until(function() { return t.panel.barGlyph === LOCKED && !t.panel.urgentState }, 3000), "all on and read: shield " + t.panel.barGlyph)
+    t.setVar("SETTINGS_FAIL=1")
+    t.check(t.until(function() { return t.panel.barGlyph === EMPTY }, 3000), "on at the last read, now unread: shield " + t.panel.barGlyph)
+    // NordVPN stops and comes back: what it said before is no proof.
+    t.setVar("SETTINGS_FAIL="); t.check(t.until(function() { return t.panel.barGlyph === LOCKED }, 3000), "read again")
+    var claims = 0, seen = false
+    function watch() { if (!t.vpn.problem && t.vpn.settingsOld && t.panel.barGlyph === LOCKED) claims += 1; if (t.vpn.problem) seen = true }
+    t.panel.barGlyphChanged.connect(watch); t.vpn.problemChanged.connect(watch)
+    t.vpn.answerLimitMs = 300; t.setVar("FROZEN=1"); t.check(t.until(function() { return seen }, 4000), "it still answers")
+    t.eq(t.vpn.settingsOld, true, "the settings of before count"); t.vpn.answerLimitMs = 5000; t.setVar("FROZEN=")
+    t.check(t.until(function() { return t.panel.barGlyph === LOCKED }, 6000), "back: shield " + t.panel.barGlyph)
+    t.panel.barGlyphChanged.disconnect(watch); t.vpn.problemChanged.disconnect(watch)
+    t.eq(claims, 0, "claimed protection before the settings were read")
   } },
   { id: "SET-107", state: "connected", vars: ["ROUTING=disabled"], title: "Routing on while connected: the head says to reconnect if the internet does not come back, until the reconnect; with no VPN it says nothing", run: function(t) {
     var again = "If the internet does not come back, reconnect"

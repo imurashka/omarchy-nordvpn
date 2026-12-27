@@ -142,6 +142,9 @@ test("settings that cannot be read: over the buttons and in the tooltip, after w
   assert.deepEqual(says(paused, { blocked: true }), ["state.blocked", "state.blocked," + unread])
   assert.deepEqual(says("Status: Connecting\n"), ["main.connectingHelp", ""])
   assert.equal(Labels.urgent(vpn(connectedText, { settingsUnread: true })), false)
+  // Nobody knows if the traffic goes into the VPN: an empty shield, never "Secured".
+  const unknown = vpn(connectedText, { settingsUnread: true, protectionUnknown: true })
+  assert.deepEqual([Labels.barGlyph(unknown), Labels.stateText(unknown, tr)], [Labels.barGlyph(vpn("", { problem: "starting" })), unread])
 })
 
 test("a new firewall mark waits for a restart: the head says so in every state, and Kill Switch that blocks goes over the buttons", () => {
