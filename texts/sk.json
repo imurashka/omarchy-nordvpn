@@ -46,6 +46,7 @@
   "pause.15m": "15 min",
   "pause.30m": "30 min",
   "pause.1h": "1 h",
+  "pause.24h": "24 h",
   "pause.failed": "Nepodarilo sa vás pripojiť k VPN. Skontrolujte pripojenie na internet a skúste to znova",
 
   "header.countries": { "one": "%1 krajina", "few": "%1 krajiny", "other": "%1 krajín" },

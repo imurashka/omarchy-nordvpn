@@ -287,7 +287,7 @@ var OPTIONS = {
   "analytics": "analytics"
 }
 var PROTOCOLS = ["nordlynx", "openvpn_udp", "openvpn_tcp", "nordwhisper"]
-var PAUSES = ["5m", "15m", "30m", "1h"]
+var PAUSES = ["5m", "15m", "30m", "1h", "24h"]
 
 function optionOn(settings, name) {
   var field = OPTIONS.hasOwnProperty(name) ? OPTIONS[name] : ""

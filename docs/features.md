@@ -8,7 +8,7 @@ With more than one monitor, each bar has the shield and the panel, and all show 
 
 The route on the map grows toward the server while NordVPN connects. A dot marks the server and rings mark your favorites. The panel uses your system time zone to find your home city in NordVPN's city list. If it finds no match, the map shows the server alone.
 
-When you open the panel, `Enter` presses the first action. Depending on the state, it can connect, cancel, reconnect, or resume. When you pause, you can choose 5, 15, or 30 minutes, or 1 hour. The panel highlights the length you used last.
+When you open the panel, `Enter` presses the first action. Depending on the state, it can connect, cancel, reconnect, or resume. When you pause, you can choose 5, 15, or 30 minutes, or 1 or 24 hours. The panel highlights the length you used last.
 
 **Quick connect** lets NordVPN pick the server, as the button in NordVPN's own app does, and the line over it says so: **Fastest server**. `c`, a right click on the shield and the [shell commands](#shell-commands-ipc) `connect ""` and `toggleVpn` do the same. In a pause they all do what **Resume now** does: they connect you to the place you paused. To go back to a place you used before, press it on **Favorites**, which lists your recent places.
 

@@ -46,6 +46,7 @@
   "pause.15m": "15 min.",
   "pause.30m": "30 min.",
   "pause.1h": "1 val.",
+  "pause.24h": "24 val.",
   "pause.failed": "Nepavyko prisijungti prie VPN. Patikrinkite interneto ryšį ir bandykite dar kartą",
 
   "header.countries": { "one": "%1 šalis", "few": "%1 šalys", "other": "%1 šalių" },

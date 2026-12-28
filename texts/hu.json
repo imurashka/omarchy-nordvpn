@@ -46,6 +46,7 @@
   "pause.15m": "15 perc",
   "pause.30m": "30 perc",
   "pause.1h": "1 óra",
+  "pause.24h": "24 óra",
   "pause.failed": "Nem sikerült csatlakozni a VPN-hez. Ellenőrizd az internetkapcsolatot, és próbáld újra",
 
   "header.countries": { "one": "%1 ország", "other": "%1 ország" },

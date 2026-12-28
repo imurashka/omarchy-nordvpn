@@ -1,6 +1,6 @@
 # The texts of the panel
 
-What every text of [`texts/en.json`](../texts/en.json) is: where it stands on the screen, when it shows, what it means, its grammar, and how much room it has. For whoever writes or reviews one of the 49 translations `texts/<code>.json`. ``grep '^- `setting.dns' docs/texts.md`` finds an entry by its key; the four lengths of a pause share one entry, and so do the `keys` lines and the names of the countries.
+What every text of [`texts/en.json`](../texts/en.json) is: where it stands on the screen, when it shows, what it means, its grammar, and how much room it has. For whoever writes or reviews one of the 49 translations `texts/<code>.json`. ``grep '^- `setting.dns' docs/texts.md`` finds an entry by its key; the five lengths of a pause share one entry, and so do the `keys` lines and the names of the countries.
 
 The words of the project (target, head, area, page) are in the [glossary](../GLOSSARY.md), what the panel does is in the [panel guide](features.md), and why it is so in [how it works](how-it-works.md).
 
@@ -105,7 +105,7 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 | **Link** under an error | 45; beside the English **Update** 47 | L10N-19 |
 | **Caption** | 53. A longer place in `main.resumeTo` ends in "…" | L10N-13, L10N-18, without that place |
 | **Main buttons** | three share 36, two share 43, one alone has 50. A few characters more only eat the margins | L10N-13 |
-| **Pause lengths** | 11 each | L10N-13 |
+| **Pause lengths** | 8 each | L10N-13 |
 | **Numbers** | a label 12, the value 10 | L10N-13 |
 | **Search field** | 50 | L10N-13 |
 | **Tab** | the four share 45. Each has the same width until a name needs more (over 11), and then the others give it | L10N-13 |
@@ -167,7 +167,7 @@ The buttons under the map depend on the state: **Quick connect** when the VPN is
 - `main.cancelWaits`: "Disconnects once this connect has ended". The caption after a press on `main.cancel` when the running connect was started elsewhere (a terminal, auto-connect). Such a connect cannot be stopped, so the panel turns the VPN off as soon as it has ended, 30 seconds at most. Subject: the panel or the VPN, not the user. "This connect" is a noun: the attempt that runs now. Room: 53, caption.
 - `main.pausedHelp`: "Back on by itself when the time is up". The caption in a normal pause. Subject: the VPN; it turns itself on again when the pause ends. Room: 53, caption. No test.
 - `main.resumeTo`: "Resume now: %1". The caption in a pause that began before the panel did (the desktop was restarted), instead of `main.pausedHelp`: it names where the button `main.resume` goes, so it starts with the words of that button. %1 is a target in its base form: "Poland", "Tokyo, Japan", "Fastest server". Room: 53 with the place, caption; the longest place in English has 34.
-- `main.pauseHow`: "Pause for how long?". The caption after a press on `main.pause`, over the four lengths of `pause.5m` and the others. A question to the user. Room: 53, caption.
+- `main.pauseHow`: "Pause for how long?". The caption after a press on `main.pause`, over the five lengths of `pause.5m` and the others. A question to the user. Room: 53, caption.
 
 ## The link under an error: `errorPage`
 
@@ -195,7 +195,7 @@ Four labels over four values, on a card of their own. The value is "—" when th
 
 ## The pause: `pause`
 
-- `pause.5m` "5m", `pause.15m` "15m", `pause.30m` "30m", `pause.1h` "1h": four buttons side by side in one frame, in the place of the main buttons after a press on `main.pause`; the caption over them is `main.pauseHow`. A press pauses the VPN for 5, 15 or 30 minutes or 1 hour. "m" is minutes and "h" is hours: use the short sign that the language really uses, or the whole word when it fits ("5 perc"). The code does not change the digits here, so a language with digits of its own (Persian, Bengali) writes them in the file. Room: 11 each, pause length.
+- `pause.5m` "5m", `pause.15m` "15m", `pause.30m` "30m", `pause.1h` "1h", `pause.24h` "24h": five buttons side by side in one frame, in the place of the main buttons after a press on `main.pause`; the caption over them is `main.pauseHow`. A press pauses the VPN for 5, 15 or 30 minutes, or for 1 or 24 hours. "m" is minutes and "h" is hours: use the short sign that the language really uses, or the whole word when it fits ("5 perc"). The code does not change the digits here, so a language with digits of its own (Persian, Bengali) writes them in the file. Room: 8 each, pause length.
 - `pause.failed`: "We couldn't connect you to the VPN. Please check your internet connection and try again". NordVPN's words. An error in the head: the time of a pause was up, NordVPN tried to connect once and failed, so the VPN is off. If the panel was closed, it shows at the next opening. "We" is NordVPN. The link under it is `errorPage.support`. A failed connect of another kind shows the same sentence in English, straight from NordVPN. Room: 41 a line in three lines, head error.
 
 ## The lists: headers, tabs, search, rows

@@ -187,7 +187,7 @@ var cases = [
   { id: "ACT-20", state: "connected", title: "Pause opens the lengths; nothing runs", run: function(t) {
     t.clearCalls()
     press(t, "Pause")
-    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h"], "lengths")
+    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "lengths")
     t.check(t.panel.hot("main") && t.panel.mainIndex === 0, "cursor not on 5m")
     t.check(C.notCalled(t, "nordvpn pause"), "pause ran")
   } },
@@ -202,7 +202,7 @@ var cases = [
     t.eq(C.mainTexts(t), ["Resume now", "Disconnect"], "buttons")
   } },
   { id: "ACT-44", state: "connected", title: "Every length runs its own pause", run: function(t) {
-    ;["5m", "30m", "1h"].forEach(function(length) {
+    ;["5m", "30m", "1h", "24h"].forEach(function(length) {
       t.clearCalls()
       press(t, "Pause")
       lengths(t, length)
@@ -248,7 +248,7 @@ var cases = [
     t.click(t.find(function(i) { return String(i).indexOf("WorldMap") === 0 }))
     t.wait(200)
     t.check(t.panel.pauseOpen, "lengths closed")
-    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h"], "lengths")
+    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "lengths")
   } },
   { id: "ACT-26", state: "connected", title: "The lengths close when the connection drops", run: function(t) {
     press(t, "Pause")

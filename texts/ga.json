@@ -46,6 +46,7 @@
   "pause.15m": "15 nóim",
   "pause.30m": "30 nóim",
   "pause.1h": "1 uair",
+  "pause.24h": "24 uair",
   "pause.failed": "Níorbh fhéidir linn thú a cheangal leis an VPN. Seiceáil do cheangal idirlín agus bain triail eile as",
 
   "header.countries": { "one": "%1 tír", "two": "%1 thír", "few": "%1 thír", "many": "%1 dtír", "other": "%1 tír" },

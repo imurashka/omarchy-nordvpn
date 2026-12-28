@@ -46,6 +46,7 @@
   "pause.15m": "15 min",
   "pause.30m": "30 min",
   "pause.1h": "1 t",
+  "pause.24h": "24 t",
   "pause.failed": "Me ei saanud sind VPN-iga ühendada. Kontrolli internetiühendust ja proovi uuesti",
 
   "header.countries": { "one": "%1 riik", "other": "%1 riiki" },

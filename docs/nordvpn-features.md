@@ -26,7 +26,7 @@ This file is the one list. CI draws it as the features picture of the README and
 |---|---|---|---|
 | Pause for 5 minutes to 1 hour | `nordvpn pause <time>` | Yes | 5, 15, 30 or 60 minutes; the last pick stays lit |
 | Resume before the pause ends | `nordvpn connect` | Yes | **Resume now** |
-| Pause for 24 hours | `nordvpn pause 24h` | Not yet | [#21](https://github.com/imurashka/omarchy-nordvpn/issues/21) |
+| Pause for 24 hours | `nordvpn pause 24h` | Yes | The last of the five lengths |
 
 ## Account
 
