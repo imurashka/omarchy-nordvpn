@@ -35,6 +35,8 @@ A release takes two steps, only on the maintainer's word:
 
 When the new version lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.
 
+Then the session puts one or two sentences above the generated notes, so a reader knows what the release is about before the list of PRs (the maintainer, 2026-12-28): what the release focused on, in a user's words, like "Settings grows into Security and privacy, and General: …" or "One fix: …". `gh release view v<version>` gives the body; `gh release edit v<version> --notes-file <file>` writes the sentence, an empty line and the body back.
+
 A release is what tells users: within six hours their panel finds it on GitHub and shows the Update button, the dot on the shield and one notification ([docs/features.md](../features.md#buy-me-a-coffee-and-updates)). Omarchy itself never updates a plugin. `omarchy plugin add` and `omarchy plugin update` take the HEAD of `main`, so an update brings every merge up to then, and a new install gets `main` as it is. A release also marks the commit the Marketplace lists.
 
 ## The Marketplace listing
