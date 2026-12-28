@@ -46,6 +46,7 @@
   "pause.15m": "15 min",
   "pause.30m": "30 min",
   "pause.1h": "1 oras",
+  "pause.24h": "24 oras",
   "pause.failed": "Hindi ka namin naikonekta sa VPN. Suriin ang koneksyon mo sa internet at subukan muli",
 
   "header.countries": { "one": "%1 bansa", "other": "%1 bansa" },

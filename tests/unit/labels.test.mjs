@@ -83,7 +83,7 @@ test("the buttons under the map, for each state", () => {
   assert.deepEqual(Labels.mainActions(vpn(""), false), ["quick"])
   assert.deepEqual(Labels.mainActions(vpn("", { connecting: true }), false), ["cancel"])
   assert.deepEqual(Labels.mainActions(vpn(connectedText), false), ["reconnect", "pause", "disconnect"])
-  assert.deepEqual(Labels.mainActions(vpn(connectedText), true), ["5m", "15m", "30m", "1h"])
+  assert.deepEqual(Labels.mainActions(vpn(connectedText), true), ["5m", "15m", "30m", "1h", "24h"])
   assert.deepEqual(Labels.mainActions(vpn("Status: Paused\n"), true), ["resume", "disconnect"])
   assert.deepEqual(Labels.mainAction("quick", tr), { text: "main.quick", icon: "\u{F140B}", primary: true })
   assert.deepEqual(Labels.mainAction("resume", tr), { text: "main.resume", icon: "\u{F040A}", primary: true })
@@ -181,7 +181,7 @@ test("the icon, the tooltip, the head, the caption and the buttons say the same 
 })
 
 test("option lists", () => {
-  assert.deepEqual(Labels.pauseOptions(tr).map(o => o.value), ["5m", "15m", "30m", "1h"])
+  assert.deepEqual(Labels.pauseOptions(tr).map(o => o.value), ["5m", "15m", "30m", "1h", "24h"])
   assert.equal(Labels.protocolName("openvpn_tcp"), "TCP")
   assert.equal(Labels.protocolIndex("nordwhisper"), 3)
   assert.equal(Labels.protocols(tr)[0].tooltip, "protocol.nordlynx")

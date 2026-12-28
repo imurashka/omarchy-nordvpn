@@ -10,7 +10,7 @@ import "../logic/Labels.js" as Labels
 //   connecting   [ Cancel ]
 //   connected    [ Reconnect ] [ Pause ] [ Disconnect ]
 //   paused       [ Resume now ] [ Disconnect ]   Resume in the selected fill
-// Pause turns the row into one frame of lengths, 5m | 15m | 30m | 1h, the
+// Pause turns the row into one frame of lengths, 5m | 15m | 30m | 1h | 24h, the
 // one picked last lit (5m at first); Esc or a click elsewhere closes it.
 // One button as wide as four pause chips, a button as wide as its text,
 // a text link, chips with a label, a ✕ beside the lengths and a list that

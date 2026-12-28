@@ -279,7 +279,7 @@ var cases = [
   { id: "ST-34", state: "connected", title: "Pause opens the lengths, 5m lit", run: function(t) {
     t.click(t.button("Pause"))
     t.check(t.shows("Pause for how long?"), "caption")
-    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h"], "lengths")
+    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "lengths")
     var b = t.find(function(i) { return i.text === "5m" && i.selected !== undefined && i.visible })
     t.check(b && b.selected, "5m not lit")
   } },

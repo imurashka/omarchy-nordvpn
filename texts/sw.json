@@ -42,10 +42,11 @@
 
   "tooltip.connected": "NordVPN: %1",
 
-  "pause.5m": "Dakika 5",
-  "pause.15m": "Dakika 15",
-  "pause.30m": "Dakika 30",
+  "pause.5m": "Dak 5",
+  "pause.15m": "Dak 15",
+  "pause.30m": "Dak 30",
   "pause.1h": "Saa 1",
+  "pause.24h": "Saa 24",
   "pause.failed": "Hatukuweza kukuunganisha kwenye VPN. Angalia muunganisho wako wa intaneti kisha ujaribu tena",
 
   "header.countries": { "one": "Nchi %1", "other": "Nchi %1" },

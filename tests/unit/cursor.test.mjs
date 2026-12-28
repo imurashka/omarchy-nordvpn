@@ -151,9 +151,9 @@ test("left and right switch tabs and walk the buttons", () => {
   assert.equal(c.mainIndex, 0)
   c = keys(c, p, [0, 1])
   assert.deepEqual([c.area, c.view], ["tabs", "locations"])
-  const lengths = page({ main: ["5m", "15m", "30m", "1h"] })
-  c = keys({ ...c, area: "main", mainIndex: 1 }, lengths, [1, 0], [1, 0], [1, 0])
-  assert.equal(c.mainIndex, 3)
+  const lengths = page({ main: ["5m", "15m", "30m", "1h", "24h"] })
+  c = keys({ ...c, area: "main", mainIndex: 1 }, lengths, [1, 0], [1, 0], [1, 0], [1, 0])
+  assert.equal(c.mainIndex, 4)
 })
 
 test("right opens a country, left closes it, left on a city goes to its country", () => {

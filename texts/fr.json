@@ -46,6 +46,7 @@
   "pause.15m": "15 min",
   "pause.30m": "30 min",
   "pause.1h": "1 h",
+  "pause.24h": "24 h",
   "pause.failed": "Impossible de vous connecter au VPN. Vérifiez votre connexion Internet et réessayez",
 
   "header.countries": { "one": "%1 pays", "many": "%1 de pays", "other": "%1 pays" },

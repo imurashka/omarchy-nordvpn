@@ -154,7 +154,7 @@ var cases = [
   } },
   { id: "KEY-23", state: "connected", title: "Enter on Pause opens the lengths, cursor on the lit one", run: function(t) {
     t.key(K.right); t.key(K.enter)
-    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h"], "lengths")
+    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "lengths")
     t.eq(cur(t), "main:0", "cursor")
   } },
   { id: "KEY-24", state: "connected", title: "→ and Enter pause for the next length", run: function(t) {
@@ -734,7 +734,7 @@ var cases = [
   } },
   { id: "KEY-141", state: "connected", title: "A click on a row, a card or a button does what Enter does", run: function(t) {
     t.click(t.button("Pause"))
-    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h"], "Pause: the lengths")
+    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "Pause: the lengths")
     t.key(K.esc)
     t.clearCalls(); C.clickRow(t, "Germany")
     t.check(C.called(t, "nordvpn connect de"), "row: " + t.calls())
