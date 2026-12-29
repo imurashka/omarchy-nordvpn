@@ -207,11 +207,11 @@ function autoConnectRows(catalog, groups, open, query, layouts) {
 // it. So a group that is named goes before a place with these letters inside, but
 // "de" is Germany before Dedicated IP. A place stands before the same place in a
 // group, so Enter goes there as ever; but not from the Specialty tab
-// (`specialty`), where the user looks at the groups: there the open one comes
-// first of all, unless a plain place fits better. "it" is Italy, and not the
-// Switzerland of Double VPN.
-function searchRows(catalog, groups, serversFor, query, favorites, open, layouts, specialty) {
-  var opened = specialty ? openGroup(open) : ""
+// (`specialty`), where the user looks at the groups: there the one that is open
+// on it (`opened`) comes first of all, unless a plain place fits better. "it" is
+// Italy, and not the Switzerland of Double VPN.
+function searchRows(catalog, groups, serversFor, query, favorites, open, layouts, specialty, opened) {
+  opened = opened || ""
   if (specialty) {
     groups = groups.filter(function(g) { return g.group === opened }).concat(groups.filter(function(g) { return g.group !== opened }))
   }
@@ -305,8 +305,12 @@ function entryHits(g, query, favorites, looked) {
 // countries and inside a name ("Royaume-Uni › Pays-Bas").
 function spaced(name) { return Catalog.fold(name).replace(/[\s›>-]+/g, " ").trim() }
 
+function countryScore(c, text) {
+  return text === "" ? -1 : Catalog.countryScore({ code: c.code, name: spaced(c.name), local: spaced(c.local) }, text)
+}
+
 function namesCountry(c, text) {
-  var score = text === "" ? -1 : Catalog.countryScore({ code: c.code, name: spaced(c.name), local: spaced(c.local) }, text)
+  var score = countryScore(c, text)
   return score >= 0 && score < 3
 }
 
@@ -322,10 +326,12 @@ function pairsWhere(g, favorites, wanted) {
 // The pairs of Double VPN for "sweden netherlands", "se-nl" or "Sweden ›
 // Netherlands": the entry first, as they are written everywhere.
 function pairsFor(g, text, favorites) {
+  return pairsWhere(g, favorites, function(entry, exit) { return namesPair(entry, exit, text) })
+}
+
+function namesPair(entry, exit, text) {
   var words = spaced(text).split(" ")
-  return pairsWhere(g, favorites, function(entry, exit) {
-    return words.some(function(word, i) { return i > 0 && namesCountry(entry, words.slice(0, i).join(" ")) && namesCountry(exit, words.slice(i).join(" ")) })
-  })
+  return words.some(function(word, i) { return i > 0 && namesCountry(entry, words.slice(0, i).join(" ")) && namesCountry(exit, words.slice(i).join(" ")) })
 }
 
 function isSelectable(row) {

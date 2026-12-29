@@ -1,5 +1,6 @@
 .pragma library
 .import "Catalog.js" as Catalog
+.import "Rows.js" as Rows
 
 // Every server of NordVPN: which group has servers where, and which server a
 // name or a number means. The list comes from api.nordvpn.com, once a day, made
@@ -296,14 +297,24 @@ function hasTag(e, text) {
 
 // How well a text names the servers of an entry, as Catalog.matchScore says it:
 // the city, the group, or what stands before the number in `nordvpn status`:
-// "Poland", "Sweden - Netherlands", "Switzerland Onion". A match inside a word
-// is none, since Enter can connect to the first server found.
+// "Poland", "Sweden - Netherlands", "Switzerland Onion". A pair also by all that
+// finds its row (Rows.namesPair), and beside the group's name the place where the
+// server comes out: "double vpn netherlands". A match inside a word is none,
+// since Enter can connect to the first server found.
 function nameScore(e, country, entryCountry, text) {
   function label(nameOf) {
     if (entryCountry) return nameOf(entryCountry) + " - " + nameOf(country)
     return nameOf(country) + (e.groups.indexOf(GROUPS.Onion_Over_VPN) !== -1 ? " Onion" : "")
   }
-  var scores = [label(function(c) { return c.name }), label(function(c) { return c.local || c.name }), e.city, Catalog.groupLabel(groupOf(e))]
-    .map(function(name) { return Catalog.matchScore(name, text) }).filter(function(score) { return score >= 0 && score < 3 })
-  return scores.length > 0 ? Math.min.apply(null, scores) : -1
+  var group = groupOf(e)
+  var names = [label(function(c) { return c.name }), label(function(c) { return c.local || c.name }), e.city, Catalog.groupLabel(group)].map(Rows.spaced)
+  // "sweden ›" is on its way to a pair, and not Sweden itself.
+  var query = Rows.spaced(text) + (/[>-]\s*$/.test(text) ? " " : "")
+  var found = Rows.hitsInGroup({ group: group }, query, function(part) {
+    var scores = names.map(function(name) { return Catalog.matchScore(name, part) })
+    if (entryCountry && Rows.namesPair(entryCountry, country, part)) scores.push(1)
+    if (part !== query) scores.push(Rows.countryScore(country, part))
+    return scores.filter(function(score) { return score >= 0 && score < 3 }).sort()
+  })
+  return found.length > 0 ? found[0] : -1
 }

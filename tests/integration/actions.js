@@ -325,6 +325,17 @@ var cases = [
     t.check(C.state(t, "connected"), "not resumed")
     t.eq(t.vpn.status.group, "Double VPN", "group")
   } },
+  { id: "ACT-80", state: "paused", vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: "g:Double_VPN:NL" }, title: "Paused before the panel started, and the protocol was changed to one without the group: Resume now goes to the country that it names, without the group; with a pair to its exit", run: function(t) {
+    ;[["g:Double_VPN:NL", "nordvpn connect nl"], ["g:Double_VPN:NL:Amsterdam", "nordvpn connect Netherlands Amsterdam"], ["p:SE:NL", "nordvpn connect nl"], ["g:Double_VPN", "nordvpn connect"]].forEach(function(one, i) {
+      if (i > 0) t.start("paused", { vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: one[0] } })
+      t.fake("set protocol nordwhisper"); t.vpn.refresh()
+      t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), one[0] + ": the protocol is not seen")
+      t.wait(200); t.clearCalls()
+      press(t, "Resume now"); t.check(t.panel.confirming, one[0] + ": no question")
+      C.answer(t, "Reconnect now"); C.state(t, "connected")
+      t.eq(connects(t), [one[1]], one[0] + ": connects")
+    })
+  } },
   { id: "ACT-63", state: "double", vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Double VPN, and the protocol was changed in a terminal to one without it: Resume now and Reconnect ask first, Cancel changes nothing, the yes goes to the same place without the group", run: function(t) {
     var question = "Reconnect to change protocol? Double VPN is not available with NordWhisper, so we'll reconnect you without it"
     t.fake("set protocol nordwhisper")

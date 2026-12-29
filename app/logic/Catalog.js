@@ -346,8 +346,13 @@ function statusGroup(status, api) {
 // The place a status names.
 function statusPlace(status, catalog) {
   var c = status ? findCountryByName(catalog, status.country) : null
-  if (!c) return { kind: "recommended" }
-  return status.city !== "" ? { kind: "city", code: c.code, name: c.name, city: status.city } : { kind: "country", code: c.code, name: c.name }
+  return placeOf(c ? { code: c.code, name: c.name, city: status.city } : {})
+}
+
+// The country or city of a target, without its server group and its entry.
+function placeOf(t) {
+  if (!t.name) return { kind: "recommended" }
+  return t.city ? { kind: "city", code: t.code, name: t.name, city: t.city } : { kind: "country", code: t.code, name: t.name }
 }
 
 // Where Reconnect and Resume go when the panel has no way in: the server

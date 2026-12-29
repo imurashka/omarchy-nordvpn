@@ -877,6 +877,26 @@ var cases = [
     t.eq(C.changes(t), [], "commands")
     alt(2); t.type("2"); t.eq([t.panel.view, t.panel.query], ["locations", "2"], "a digit alone")
   } },
+  { id: "KEY-199", state: "off", vars: ["DNS=9.9.9.9"], title: "A search from Settings that is emptied, by Esc or by its x, gives the keyboard back: the arrows walk the rows and the protocols, a letter searches again on the tab and does nothing on a page; an empty search field walks the rows too", run: function(t) {
+    var ends = { Esc: function() { t.key(K.esc) }, x: function() { t.click(t.find(function(i) { return i.objectName === "searchClear" && i.visible })) } }
+    t.clearCalls()
+    for (var how in ends) {
+      toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 0 }); t.type("ge"); ends[how](); t.wait(100)
+      t.eq([t.panel.query, searchFocused(t), t.panel.keyCatcher.activeFocus], ["", false, true], how + ": query, the search has the keyboard, the panel has it")
+      var seen = []; for (var i = 0; i < 5; i++) { t.key(K.down); seen.push(cur(t)) }
+      t.eq(seen.slice(-4), ["content:autoconnect", "content:autoconnect-place", "content:protocol", "content:security"], how + ": ↓")
+      t.key(K.up); t.key(K.right); t.key(K.right); t.key(K.left)
+      t.eq([cur(t), t.panel.protocolIndex], ["content:protocol", 1], how + ": the protocols")
+      t.panel.settingsPage = "dns"; t.wait(100); t.click(t.panel.searchField); t.type("ge"); ends[how](); t.wait(100); t.type("443")
+      t.eq([t.panel.query, t.panel.settingsPage], ["", "dns"], how + " on a page: query, page")
+    }
+    // With / or a click the keyboard is in the empty field.
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 0 }); t.key(Qt.Key_Slash); t.wait(50)
+    for (var n = 0; n < 3; n++) t.key(K.down)
+    t.key(K.right); t.key(K.right); t.key(K.left)
+    t.eq([searchFocused(t), cur(t), t.panel.protocolIndex], [true, "content:protocol", 1], "in the empty field: keyboard, row, protocol")
+    t.eq(C.changes(t), [], "commands")
+  } },
   { id: "KEY-198", state: "connected", vars: ["DNS=9.9.9.9"], title: "Alt+1 in a field of Settings opens Favorites and types nothing; not while a question is open", run: function(t) {
     toView(t, "settings"); t.panel.settingsPage = "dns"; t.wait(100); t.panel.editSetting("dns-add"); t.wait(100)
     t.type("1.1"); t.key(Qt.Key_1, Qt.AltModifier); t.wait(150)
