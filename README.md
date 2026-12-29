@@ -1,4 +1,4 @@
-# NordVPN for Omarchy
+# <img src=".github/icon.svg" width="44" align="center" alt=""> NordVPN for Omarchy
 
 <a href="manifest.json"><img align="right" alt="version" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fimurashka%2Fomarchy-nordvpn%2Fbadges%2Fversion.json"></a> **[Install](#install-update-uninstall)** · **[Features](#nordvpn-features)** · **[Guide](docs/features.md)** · **[Contributing](#contributing)** · **[Buy me a coffee](https://buymeacoffee.com/imurashka)**
 
