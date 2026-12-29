@@ -26,7 +26,7 @@ var cases = [
     t.eq(rows, ["# recent", "Germany"], "rows")
   } },
   { id: "FAV-05", state: "off", settings: { favorites: [], recent: [] }, title: "Empty Favorites: Fastest server and how to add a place", run: function(t) {
-    t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.panel.keyCatcher.forceActiveFocus(); t.key(Qt.Key_1); t.wait(200)
+    t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_1, Qt.AltModifier); t.wait(200)
     t.eq(t.panel.view, "favorites", "tab")
     t.eq(C.rowTitles(t)[0], "Fastest server", "first row")
     t.check(t.texts().some(function(s) { return /star/i.test(s) && s.length > 20 }), "no line on how to add a place")

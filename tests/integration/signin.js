@@ -189,15 +189,15 @@ var cases = [
     t.panel.open()
     t.check(consentShown(t) && t.until(function() { return cursorOn(t, 0) }, 1000), "not asked again with the cursor on Don't allow")
   } },
-  { id: "SIGN-08", state: "consent", title: "Arrows and hjkl: between the buttons, up to the Privacy Policy and back; Enter acts on the cursor", run: function(t) {
+  { id: "SIGN-08", state: "consent", title: "Arrows, and no letter: between the buttons, up to the Privacy Policy and back; Enter acts on the cursor", run: function(t) {
     consentShown(t)
     var steps = []
     function step(key, text) { if (text) t.type(text); else t.key(key); steps.push(t.panel.consentIndex) }
     step(Qt.Key_Right); step(Qt.Key_Right); step(Qt.Key_Left)
     step(0, "l"); step(0, "h")
     step(Qt.Key_Up); step(Qt.Key_Left); step(Qt.Key_Down)
-    step(0, "k"); step(0, "j"); step(0, "l")
-    t.eq(steps, [1, 1, 0, 1, 0, -1, -1, 0, -1, 0, 1], "cursor after each key")
+    step(0, "k"); step(0, "j"); step(Qt.Key_Right)
+    t.eq(steps, [1, 1, 0, 0, 0, -1, -1, 0, 0, 0, 1], "cursor after each key")
     t.clearCalls()
     t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn set analytics on"), "Enter on Allow: " + t.calls())
