@@ -708,7 +708,7 @@ Panel {
     fittedSettings = { page: settingsPage, ids: settingIds }
     if (before.page !== settingsPage) return
     // A row that comes under a resting pointer does not get the cursor.
-    keyMoved()
+    listChanged(function(at) { return settingIds[at.settingIndex] === before.ids[at.settingIndex] })
     var at = settingIds.indexOf(before.ids[settingIndex])
     if (at < 0 && area === "content" && view === "settings" && !listView) cursorActive = false
     settingIndex = at < 0 ? Math.max(0, Math.min(settingIndex, settingIds.length - 1)) : at
@@ -731,7 +731,10 @@ Panel {
   property var keptScroll: null
   function keepListScroll(path) {
     if (!locationList || keptScroll) return
-    keptScroll = { y: locationList.contentY - locationList.originY, path: path || "", index: indexOfPath(path) }
+    var y = locationList.contentY - locationList.originY
+    // From its top the list is at the top again by itself.
+    if (y <= 0 && !path) return
+    keptScroll = { y: y, path: path || "", index: indexOfPath(path) }
     Qt.callLater(restoreListScroll)
   }
   function restoreListScroll() {
@@ -788,6 +791,15 @@ Panel {
   function keyMoved() {
     keyPointer = pointer && pointer.hovered ? pointer.point.scenePosition : Qt.point(-1, -1)
     heldPoint = null
+  }
+
+  // The rows have changed under a pointer that may rest there. A held hover stays
+  // while its row is still the same one (`isSame`): Qt sends no second hover to an
+  // item that was not built again, as with an equal list.
+  function listChanged(isSame) {
+    var held = heldPoint
+    keyMoved()
+    if (held && (held.name !== "content" || isSame(held.indexes))) heldPoint = held
   }
 
   function cursorState() {
@@ -1002,9 +1014,7 @@ Panel {
     }
     // A row that comes under a resting pointer does not get the cursor.
     if (rebuilt || (hot("content") && (moved || !c.active))) {
-      var held = heldPoint
-      keyMoved()
-      if (held && held.name !== "content") heldPoint = held
+      listChanged(function(at) { return !!before && Rows.follow(listing.rows, before.rows, at.locIndex) === at.locIndex })
     }
     cursorActive = c.active
     area = c.area
