@@ -90,6 +90,22 @@ function layoutCase(language) {
       function checkText(label) {
         textProblems(t).forEach(function(problem) { if (!(problem in bad)) bad[problem] = label })
       }
+      // The line of keys follows the cursor of the arrow keys: on a row that does not
+      // open, on one that does, and on one that is open.
+      function checkHints(label) {
+        var p = t.panel, list = p.listView
+        var rows = list ? p.rows : p.settingIds.map(function(id) { return { type: id, expandable: id === "security" } })
+        ;[rows.findIndex(function(r) { return r.type !== "header" && !r.expandable }), rows.findIndex(function(r) { return r.expandable })].forEach(function(at, n) {
+          if (at < 0) return
+          p.applyCursor(Object.assign(p.cursorState(), list ? { active: true, area: "content", locIndex: at } : { active: true, area: "content", settingIndex: at }))
+          t.wait(20); checkText(label + ", row " + at)
+          if (!list || n === 0) return
+          p.openPath = rows[at].path; t.wait(20); checkText(label + ", row " + at + " open")
+          p.openPath = ""
+        })
+        p.applyCursor(Object.assign(p.cursorState(), { active: true, area: "tabs" })); t.wait(20); checkText(label + ", on the tabs")
+        p.applyCursor(Object.assign(p.cursorState(), { active: true, area: "main" })); t.wait(20)
+      }
       LAYOUT_STATES.forEach(function(state, index) {
         if (index > 0) t.start(state)
         VIEWS.forEach(function(view) {
@@ -97,6 +113,7 @@ function layoutCase(language) {
           var label = state + "/" + view
           t.eq(heights(t), expected, "L10N-13 " + label)
           checkText(label)
+          if (state === "connected") { checkHints(label); C.setView(t, view); if (t.panel.locationList) t.panel.locationList.positionViewAtBeginning(); t.wait(20) }
           firstViewFits(t, view, "L10N-15 " + label)
         })
         // The pages of Settings, with their head in the place of the tabs.
@@ -136,8 +153,15 @@ function layoutCase(language) {
           })
           t.panel.query = "switzerland"
           t.wait(40)
-          t.eq(C.rowPaths(t), ["# specialty", "g:Double_VPN:CH", "g:Onion_Over_VPN:CH", "# places", "c:CH"], "the search")
+          t.eq(C.rowPaths(t).filter(function(path) { return path.indexOf("p:") !== 0 }), ["# specialty", "g:Double_VPN:CH", "g:Onion_Over_VPN:CH", "# places", "c:CH"], "the search")
           checkText("a search for a place in the groups")
+          // Both ways of Double VPN, with the longest names: out there and in there.
+          ;["double switzerland", "double uk", "double us"].forEach(function(query) {
+            t.panel.query = query
+            t.wait(40)
+            t.check(C.rowPaths(t).some(function(path) { return /^p:/.test(path) }), "no pair for " + query)
+            checkText("both ways for " + query)
+          })
           // Single servers: every pair of Double VPN has the entry, the exit and the number in its title.
           ;["#1", "double vpn 1", "us-ca 7", "uk 2", "nl-uk 1", "se-uk 2"].forEach(function(query) {
             t.panel.query = query
@@ -275,7 +299,9 @@ function noAnswerFitCase(language) {
 }
 
 function messagesFitCase(language) {
-  return { id: "L10N-19-" + language, language: language, state: "connected", vars: ["CONNECT_LIMIT=0"], release: "99.0.0",
+  return { id: "L10N-19-" + language, language: language, state: "connected", release: "99.0.0",
+    // Subnets of the user's: an Object.assign to the settings would last until the next read of them.
+    vars: ["CONNECT_LIMIT=0", "LAN=disabled", "SUBNETS=192.0.2.0/26 " + [1, 2, 3, 4, 5, 6, 7].map(function(n) { return "203.0.113." + n + "0/32" }).join(" ")],
     title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the notes to reconnect and to restart are whole beside the Update button, the reason beside Restart shell too; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
@@ -312,9 +338,9 @@ function messagesFitCase(language) {
         ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }],
         ["account.signOut", function() { t.panel.askSignOut() }],
         ["defaults.restore", function() { t.panel.askDefaults() }],
-        ["setting.allowlist-subnet.confirmYes", function() { t.vpn.vpnSettings = Object.assign({}, t.vpn.vpnSettings, { allowedSubnets: ["192.0.2.0/26"], lanDiscovery: false }); t.panel.addSubnet("192.0.2.0/24") }],
-        // The longest question: the range, what it means, and seven subnets it deletes.
-        ["setting.dns-add.add", function() { t.vpn.vpnSettings = Object.assign({}, t.vpn.vpnSettings, { allowedSubnets: [1, 2, 3, 4, 5, 6, 7].map(function(n) { return "203.0.113." + n + "0/32" }), lanDiscovery: false }); t.panel.addSubnet("0.0.0.0/0") }]].forEach(function(question) {
+        ["setting.allowlist-subnet.confirmYes", function() { t.panel.addSubnet("192.0.2.0/24") }],
+        // The longest question: the range, what it means, and eight subnets it deletes.
+        ["setting.dns-add.add", function() { t.panel.addSubnet("0.0.0.0/0") }]].forEach(function(question) {
         question[1]()
         t.wait(50)
         ;[t.panel.strings.t("main.cancel"), t.panel.strings.t(question[0])].forEach(function(text, index) {

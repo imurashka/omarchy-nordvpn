@@ -81,7 +81,27 @@ function targetLabel(t, tr) {
   if (t.kind !== "group") return ""
   if (!t.name) return Catalog.groupLabel(t.group)
   // A city stands without its country here: the head has no room for all three.
-  return tr.t("placeInGroup", Catalog.groupLabel(t.group), t.city || countryName(t.code, t.name, tr))
+  return inGroup(t, t.city || countryName(t.code, t.name, tr), tr)
+}
+
+// A place in a server group: "Obfuscated › Berlin". In Double VPN the same arrow
+// goes from the entry to the exit, so there it is never after the group's name.
+// `t.entryCode` is the only entry this place has, if it has one (Panel.located).
+function inGroup(t, place, tr) {
+  if (t.group === "Double_VPN") return wayTo(t.entryCode ? countryName(t.entryCode, t.entryName, tr) : "", place, tr)
+  return tr.t("placeInGroup", Catalog.groupLabel(t.group), place)
+}
+
+// The way through Double VPN: "Canada › New York", and "Any country › Sweden" when
+// NordVPN picks the entry.
+function wayTo(entry, place, tr) {
+  return tr.t("placeInGroup", entry || tr.t("entries.anyCountry"), place)
+}
+
+// The same with the group's name, for a line that has no icon of the group:
+// "Double VPN · Any country › Sweden".
+function withGroup(t, label) {
+  return t && t.kind === "group" && t.name && t.group === "Double_VPN" ? Catalog.groupLabel(t.group) + " · " + label : label
 }
 
 // A pair of Double VPN: "Sweden › Netherlands", the entry first, as in the head.
@@ -99,14 +119,16 @@ function serverNumber(number) { return "\u2066#" + number + "\u2069" }
 
 // The names of a target from the whole one to the shortest, for a line that
 // shows the first that fits: a city goes without its country, and then a place
-// in a group has the icon of the group for its name, as its row has.
+// in a group has the icon of the group for its name, as its row has. In Double
+// VPN the entry that NordVPN picks goes last.
 function targetNames(t, tr) {
   var label = targetLabel(t, tr)
   if (!t || !t.name) return [label]
   if (t.kind !== "group") return t.city ? [label, t.city] : [label]
-  var shorter = [label, Catalog.groupIcon(t.group) + " " + (t.city || countryName(t.code, t.name, tr))]
-  if (!t.city) return shorter
-  return [tr.t("placeInGroup", Catalog.groupLabel(t.group), tr.t("cityInCountry", t.city, countryName(t.code, t.name, tr)))].concat(shorter)
+  var icon = Catalog.groupIcon(t.group) + " ", country = countryName(t.code, t.name, tr)
+  var whole = withGroup(t, inGroup(t, t.city ? tr.t("cityInCountry", t.city, country) : country, tr))
+  if (t.group === "Double_VPN") return [whole, icon + label, icon + (t.city || country)]
+  return (t.city ? [whole] : []).concat([label, icon + (t.city || country)])
 }
 
 function targetFlag(t, catalog) {
@@ -182,9 +204,9 @@ function placeName(vpn, tr) {
 
 // The line under "NordVPN": the last action's error, or that a new setting
 // needs a reconnect or a restart of NordVPN's service, or a small flag (`lead`) and where you are, or the
-// state. `urgent` is a warning of NordVPN's. Double VPN's server is "United
-// Kingdom - Netherlands #10" and the status names the exit; the lead shows
-// both flags then.
+// state. `urgent` is a warning of NordVPN's, `named` a longer { via, lead }.
+// Double VPN's server is "United Kingdom - Netherlands #10" and the status names
+// the exit; the lead shows both flags then.
 function heroLine(vpn, pendingTarget, tr) {
   if (vpn.lastError) return { via: "", lead: "", text: errorText(vpn.lastError, tr) }
   var s = vpn.status
@@ -203,15 +225,19 @@ function heroLine(vpn, pendingTarget, tr) {
     var number = /#(\d+)$/.exec(s.server)
     if (number) text += " · " + serverNumber(number[1])
     // The way in first: "Fastest server ›", or a group's, before where it landed.
-    // For Double VPN the two flags say it. The arrow is the one of the text, which
-    // turns it around in a language that is read from the right: flags and Latin
-    // names alone would stand from left to right there.
+    // For Double VPN the two flags say it, and where there is room (`named`) the
+    // entry has its name too, as the exit has its city. The arrow is the one of the
+    // text, which turns it around in a language that is read from the right: flags
+    // and Latin names alone would stand from left to right there.
     var both = entry && flag !== ""
     var via = both ? null : Catalog.viaTarget(vpn)
-    return {
-      via: via ? tr.t("placeInGroup", targetFlag(via, vpn.catalog) + " " + targetLabel(via, tr), "").trim() : "",
+    function before(sign, name) { return tr.t("placeInGroup", sign + " " + name, "").trim() }
+    var line = {
+      via: via ? before(targetFlag(via, vpn.catalog), targetLabel(via, tr)) : "",
       lead: both ? tr.t("placeInGroup", Catalog.flag(entry.code), flag) : flag, text: text
     }
+    if (both) line.named = { via: before(Catalog.flag(entry.code), countryName(entry.code, entry.name, tr)), lead: flag }
+    return line
   }
   return { via: "", lead: "", text: stateText(vpn, tr) }
 }
@@ -264,7 +290,7 @@ function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
   if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || settingsWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
   if (id === "paused" && !vpn.blocked && vpn.settingsUnread) return settingsWarning(vpn, tr)
-  if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", targetLabel(resumeTarget, tr))
+  if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", withGroup(resumeTarget, targetLabel(resumeTarget, tr)))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
   // The head says that Kill Switch is blocking the internet, unless it has an error or a note to show.
   if (id === "blocked" && (vpn.lastError || vpn.restartNote || vpn.subnetNote)) return tr.t("state.blocked")
@@ -289,12 +315,18 @@ function tooltip(vpn, tr) {
   var id = stateId(vpn)
   var unread = ["connected", "paused", "disconnected", "blocked"].indexOf(id) !== -1 && vpn.settingsUnread ? "\n" + settingsWarning(vpn, tr) : ""
   if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "") + unread
+  return tr.t("tooltip.connected", connectionName(vpn, tr))
+    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread
+}
+
+// The whole connection in names, for the tooltips: "Fastest server › Warsaw,
+// Poland", "Double VPN · Sweden › Amsterdam, Netherlands".
+function connectionName(vpn, tr) {
   var via = Catalog.viaTarget(vpn)
   var place = placeName(vpn, tr) || vpn.status.server
   var entry = Catalog.findCountryByName(vpn.catalog, Catalog.entryOf(vpn.status))
-  if (entry) place = tr.t("placeInGroup", countryName(entry.code, entry.name, tr), place)
-  return tr.t("tooltip.connected", via ? tr.t("placeInGroup", targetLabel(via, tr), place) : place)
-    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread
+  if (entry) return (via ? targetLabel(via, tr) + " · " : "") + wayTo(countryName(entry.code, entry.name, tr), place, tr)
+  return via ? tr.t("placeInGroup", targetLabel(via, tr), place) : place
 }
 
 // The setup tile's line: what is wrong and what the installer does about it,
@@ -320,12 +352,27 @@ function errorText(error, tr) {
 // "UDP|TCP", as NordVPN writes it, is "TCP+UDP" here.
 function portProtocols(value) { return value === "UDP|TCP" ? "TCP+UDP" : value }
 
-function keyHints(view, tr) {
-  var text = tr.t("keys." + view)
+// The keys that work now, one line. `instead` gives another hint for a key where
+// the cursor is, or "" for none (rowHints). `tabKeys` are the keys that change the
+// tab there, Alt with a digit when it is left out.
+function keyHints(view, tr, instead, tabKeys) {
+  var text = tr.t("keys." + view, tabKeys || "Alt+1–4")
   // Keep the catalog's right-to-left mark outside the pairs, so it
   // still sets the reading direction of the whole line.
   var direction = text.charAt(0) === "\u200F" ? "\u200F" : ""
   return direction + text.slice(direction.length).split(" · ").map(function(hint) {
+    for (var key in instead || {}) if (hint.replace(/[\u2066-\u2069]/g, "").indexOf(key + " ") === 0) return instead[key]
+    return hint
+  }).filter(function(hint) { return hint !== "" }).map(function(hint) {
     return "\u2068" + hint + "\u2069"
   }).join(" · ")
+}
+
+// What the arrow does on a row that opens, also on one under an open row, else on
+// an open row and what stands under it. It is turned around where one reads from
+// the right.
+function rowHints(row, rightToLeft, tr) {
+  if (!row || row.type === "header") return {}
+  if (row.expandable && !row.expanded) return { "↑↓": tr.t("keys.open", rightToLeft ? "←" : "→") }
+  return row.expanded || row.depth > 0 ? { "↑↓": tr.t("keys.close", rightToLeft ? "→" : "←") } : {}
 }

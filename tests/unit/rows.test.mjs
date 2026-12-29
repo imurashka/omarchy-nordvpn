@@ -66,8 +66,10 @@ test("how a country of Double VPN is reached: through its one entry, or any of s
   assert.equal(Rows.subtitle(Rows.specialtyRows(PAIRS, [], "")[0], tr), "", "the closed group has the panel's own line")
   const saved = Rows.favoriteRows(catalog, PAIRS, unlisted, ["p:AD:DE", "p:DE:US", "g:Double_VPN:US:Seattle", "g:Double_VPN:DE", "p:XX:DE"])
   assert.deepEqual(said(saved), [["placeInGroup|Andorra|Germany", "Double VPN · servers#2|2"], ["placeInGroup|Germany|United States", "Double VPN · servers#5|5"],
-    ["placeInGroup|Double VPN|Seattle", "placeInGroup|Germany|United States · servers#" + saved[2].servers + "|" + saved[2].servers],
-    ["placeInGroup|Double VPN|Germany", "placeInGroup|entries.any#2|2|Germany"]])
+    ["placeInGroup|Germany|Seattle", "Double VPN · United States · servers#" + saved[2].servers + "|" + saved[2].servers],
+    ["placeInGroup|entries.anyCountry|Germany", "Double VPN · servers#3|3"]])
+  // With one entry a place says it, in the head and in Settings too (Panel.located).
+  assert.deepEqual(["g:Double_VPN:US:Seattle", "g:Double_VPN:US", "g:Double_VPN:DE"].map(key => Rows.onlyEntry(PAIRS, Catalog.targetFromKey(key, catalog))?.code), ["DE", "DE", undefined])
   assert.deepEqual(saved.slice(0, 2).map(Rows.lead), Array(2).fill(Catalog.groupIcon("Double_VPN")))
 })
 
@@ -93,6 +95,23 @@ test("a search for two countries finds the pair, the entry first, when it finds 
   assert.equal(Rows.subtitle(list[1], tr), "placeInGroup|entries.any#2|2|Germany")
 })
 
+test("a search for a country in Double VPN finds both ways: out there, then in there, which Enter does not take unseen", () => {
+  const search = (q, specialty = false) => Rows.searchRows(catalog, PAIRS, noServers, q, [], "", null, specialty)
+  for (const q of ["double vpn germany", "germany double", "double vpn de"]) assert.deepEqual(names(search(q)), ["header:specialty", "g:Double_VPN:DE", "p:DE:US"], q)
+  assert.equal(Rows.firstIsMeant(search("double vpn germany")), true, "the first is the place where it comes out")
+  // Andorra is an entry only, and an arrow says that the exit comes next.
+  for (const q of ["double vpn andorra", "andorra ›", "andorra >"]) {
+    assert.deepEqual(names(search(q)).filter(k => k !== "c:AD"), ["header:specialty", "p:AD:DE"], q)
+    assert.equal(Rows.firstIsMeant(search(q)), false, q)
+  }
+  assert.equal(Rows.firstIsMeant(search("andorra › germany")), true, "both countries are named")
+  // The country alone finds the places as before; on the Specialty tab the user looks at the groups.
+  assert.deepEqual(names(search("germany")), ["c:DE", "header:specialty", "g:Double_VPN:DE"])
+  assert.deepEqual(names(search("germany", true)), ["header:specialty", "g:Double_VPN:DE", "p:DE:US", "header:places", "c:DE"])
+  assert.deepEqual(names(Rows.searchRows(catalog, PAIRS, noServers, "germany", [], "g:Onion_Over_VPN", null, true)), ["header:specialty", "g:Double_VPN:DE", "header:places", "c:DE"], "another group is open")
+  assert.deepEqual(names(Rows.autoConnectRows(catalog, PAIRS, "", "double germany", null)), ["header:specialty", "g:Double_VPN:DE"])
+})
+
 test("a pair is found by names with a hyphen, as many languages write countries", () => {
   const local = Catalog.localize(catalog, c => ({ DE: "Pays-Bas", US: "Royaume-Uni" })[c.code] || c.name)
   const place = (code, entries) => ({ ...local.find(c => c.code === code), entries: entries.map(e => ({ ...local.find(c => c.code === e), servers: 1 })) })
@@ -114,7 +133,7 @@ test("what is open: its path, the row over a row, and the one that is kept in si
   assert.deepEqual(rows.map((r, i) => Rows.parentIndex(rows, i)), [-1, -1, 1, 1, 3, 3, -1])
   // `next` is the first row that shows; past the last city the group is kept again, and then nothing.
   assert.deepEqual([[0, 1], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5], [5, 6], [6, 7]].map(([top, next]) => Rows.headIndex(rows, top, next)), [-1, 1, 1, 3, 3, 3, 3, -1])
-  assert.equal(Rows.title(Rows.head(rows, 3), tr), "placeInGroup|Double VPN|United States")
+  assert.equal(Rows.title(Rows.head(rows, 3), tr), "placeInGroup|entries.anyCountry|United States")
   // On Favorites a group can be open while a country of it is a favorite too.
   const both = Rows.favoritesTab(catalog, groups, unlisted, ["g:Double_VPN:US", "g:Double_VPN"], [], "g:Double_VPN")
   assert.deepEqual(both.filter(r => r.expanded).map(r => r.path), ["g:Double_VPN"])
@@ -123,14 +142,17 @@ test("what is open: its path, the row over a row, and the one that is kept in si
 
 test("a group in a country is told from the plain country: the group's icon and name, no flag", () => {
   const [, plain, inGroup, city] = Rows.favoritesTab(catalog, groups, unlisted, ["c:US", "g:Double_VPN:US", "g:Double_VPN:US:Seattle"], [], "")
-  assert.deepEqual([plain, inGroup].map(r => [Rows.title(r, tr), Rows.leadIsFlag(r)]), [["United States", true], ["placeInGroup|Double VPN|United States", false]])
+  assert.deepEqual([plain, inGroup].map(r => [Rows.title(r, tr), Rows.leadIsFlag(r)]), [["United States", true], ["placeInGroup|entries.anyCountry|United States", false]])
   assert.equal(Rows.lead(inGroup), Catalog.groupIcon("Double_VPN"))
-  assert.deepEqual([Rows.title(city, tr), Rows.subtitle(city, tr)], ["placeInGroup|Double VPN|Seattle", "United States · servers#90|90"])
-  assert.equal(Rows.subtitle(inGroup, tr), "servers#5|5 · cities#2|2")
+  assert.deepEqual([Rows.title(city, tr), Rows.subtitle(city, tr)], ["placeInGroup|entries.anyCountry|Seattle", "Double VPN · United States · servers#90|90"])
+  assert.equal(Rows.subtitle(inGroup, tr), "Double VPN · servers#5|5")
   // With a protocol that has nothing there the place stays, and says nothing it does not know.
   const lost = Rows.favoriteRows(catalog, [], unlisted, ["g:Double_VPN:US", "g:Double_VPN:US:Seattle"])
   assert.deepEqual(lost.map(r => [Rows.title(r, tr), Rows.subtitle(r, tr), r.expandable]),
-    [["placeInGroup|Double VPN|United States", "", false], ["placeInGroup|Double VPN|Seattle", "United States", false]])
+    [["placeInGroup|entries.anyCountry|United States", "Double VPN", false], ["placeInGroup|entries.anyCountry|Seattle", "Double VPN · United States", false]])
+  // Any other group has no entry: there the arrow goes from the group to the place.
+  const onion = Rows.favoriteRows(catalog, [], unlisted, ["g:Onion_Over_VPN:US"])
+  assert.equal(Rows.title(onion[0], tr), "placeInGroup|Onion Over VPN|United States")
 })
 
 test("recent places: newest first, without favorites, the fastest server or lost places", () => {

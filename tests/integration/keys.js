@@ -816,22 +816,70 @@ var cases = [
 
   // Key hints
   { id: "KEY-160", state: "connected", title: "Favorites hints", run: function(t) {
+    C.cursorTo(t, "Fastest server")
     t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069 · \u2068Delete remove\u2069"), "hints")
   } },
   { id: "KEY-161", state: "connected", title: "Locations and search hints", run: function(t) {
     toView(t, "locations")
     var hints = "\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"
+    C.cursorTo(t, "Fastest server")
     var a = t.shows(hints)
-    t.type("ger")
+    t.type("alb")
     t.check(a && t.shows(hints) && !t.shows("Delete remove"), "hints")
   } },
   { id: "KEY-162", state: "connected", title: "Specialty hints", run: function(t) {
-    toView(t, "specialty")
+    toView(t, "specialty"); C.cursorTo(t, "Dedicated IP")
     t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"), "hints")
   } },
   { id: "KEY-163", state: "connected", title: "Settings hints", run: function(t) {
-    toView(t, "settings")
+    toView(t, "settings"); for (var i = 0; i < 2; i++) t.key(K.down)
     t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068←→ protocol\u2069"), "hints")
+  } },
+  { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; the mouse changes none of it", run: function(t) {
+    var said = [C.hint(t)]
+    function press(key) { t.key(key); t.wait(100); said.push(C.hint(t)) }
+    t.eq(cur(t), "main:0", "cursor at the open")
+    press(K.down)
+    t.eq([said, cur(t).split(":")[0]], [["↑↓ move · Enter press · Alt+1–4 tabs", "↑↓ move · ←→ tabs"], "tabs"], "buttons, tabs")
+    toView(t, "specialty"); said = []
+    C.cursorTo(t, "Double VPN"); said.push(C.hint(t)); press(K.right); press(K.down); press(K.down)
+    t.eq([said.map(function(line) { return line.replace(" · Enter connect · Ctrl+S star", "") }), C.cursorKey(t)], [["→ open", "← close", "→ open", "← close"], "g:Double_VPN:DK"], "a group, open, Canada that opens too, Denmark that does not")
+    toView(t, "settings"); t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: C.settingAt(t, "security") })); t.wait(100)
+    t.eq(C.hint(t), "↑↓ move · Enter open · ←→ protocol", "Security and privacy")
+    toView(t, "locations"); var row = t.panel.locationList.itemAtIndex(C.rowIndex(t, "Albania") + 3)
+    t.move(row, 40, 10); t.wait(50); t.move(row, 60, 14); t.wait(100)
+    t.eq([t.panel.area, t.panel.cursorActive, C.hint(t)], ["content", true, "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a row")
+    t.hover(t.button("Pause")); t.wait(50)
+    t.eq([t.panel.area, C.hint(t)], ["main", "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a button")
+  } },
+  { id: "KEY-197", state: "connected", vars: PLACE_ON, title: "Alt+1 to 4 open the tabs from the search field, on every tab, out of a search, the places for auto-connect and a page of Settings; no row has the cursor, so Enter presses nothing; a digit alone is typed", run: function(t) {
+    var K1 = [Qt.Key_1, Qt.Key_2, Qt.Key_3, Qt.Key_4], views = ["favorites", "locations", "specialty", "settings"]
+    function alt(n) { t.key(K1[n - 1], Qt.AltModifier); t.wait(150) }
+    t.clearCalls()
+    ;[4, 1, 4, 2, 4, 3, 2, 1].forEach(function(n) {
+      alt(n); t.key(K.enter)
+      t.eq([t.panel.view, t.panel.query, cur(t), t.panel.keyCatcher.activeFocus && !searchFocused(t)], [views[n - 1], "", "none", n === 4], "Alt+" + n)
+    })
+    t.type("sw"); alt(4)
+    t.eq([t.panel.view, t.panel.query, t.panel.searching], ["settings", "", false], "out of a search")
+    t.key(K.down); t.eq(cur(t), "content:killswitch", "the first arrow key")
+    C.openPlaces(t); t.type("po"); alt(3)
+    t.eq([t.panel.picking, t.panel.view, t.panel.query], [false, "specialty", ""], "out of the places for auto-connect")
+    toView(t, "settings"); t.panel.settingsPage = "dns"; t.wait(100); alt(4)
+    t.eq([t.panel.settingsPage, t.panel.view], ["", "settings"], "out of a page")
+    t.eq(C.changes(t), [], "commands")
+    alt(2); t.type("2"); t.eq([t.panel.view, t.panel.query], ["locations", "2"], "a digit alone")
+  } },
+  { id: "KEY-198", state: "connected", vars: ["DNS=9.9.9.9"], title: "Alt+1 in a field of Settings opens Favorites and types nothing; not while a question is open", run: function(t) {
+    toView(t, "settings"); t.panel.settingsPage = "dns"; t.wait(100); t.panel.editSetting("dns-add"); t.wait(100)
+    t.type("1.1"); t.key(Qt.Key_1, Qt.AltModifier); t.wait(150)
+    t.eq([t.panel.view, t.panel.settingsPage, searchFocused(t), t.panel.query], ["favorites", "", true, ""], "tab, page, keyboard in the search, query")
+    toView(t, "settings"); t.panel.askSignOut(); t.wait(100); t.key(Qt.Key_2, Qt.AltModifier); t.wait(100)
+    t.eq([t.panel.view, t.panel.confirming], ["settings", true], "a question")
+    // The French layout has "&" on the key of 1, and none of its digits without Shift.
+    t.panel.endQuestion(); t.wait(50)
+    t.eq([t.panel.tabKey({ key: Qt.Key_Ampersand, modifiers: Qt.AltModifier, nativeScanCode: 10 }), t.panel.view], [true, "favorites"], "the key of 1 on the French layout")
+    t.eq([[Qt.Key_Q, 24, Qt.AltModifier], [Qt.Key_1, 10, Qt.NoModifier], [Qt.Key_1, 10, Qt.AltModifier | Qt.ControlModifier], [Qt.Key_5, 14, Qt.AltModifier]].map(function(k) { return t.panel.tabKey({ key: k[0], nativeScanCode: k[1], modifiers: k[2] }) }), [false, false, false, false], "other keys")
   } },
   { id: "KEY-166", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group Last_Group"], settings: { favorites: [], recent: [] }, title: "Arrows start on the first group and scroll to the last group, Ctrl+S stars it", run: function(t) {
     toView(t, "specialty"); t.panel.pointAt("tabs", {})
@@ -1024,12 +1072,12 @@ var cases = [
     C.cursorTo(t, "Canada"); t.key(K.right); t.wait(100); t.key(K.down)
     t.eq(C.cursorKey(t), "g:Double_VPN:CA:Montreal", "cursor")
     t.key(K.enter)
-    t.check(t.until(function() { return C.placeSaid(t)[0] === "Double VPN › Montreal, Canada" }, 3000), "says " + C.placeSaid(t))
+    t.check(t.until(function() { return C.placeSaid(t)[0] === C.DOUBLE + " United States › Montreal" }, 3000), "says " + C.placeSaid(t))
     t.key(K.left); t.wait(100); var one = C.cursorKey(t)
     t.key(K.left); t.wait(100)
     t.eq([one, C.cursorKey(t), t.panel.openPath], ["g:Double_VPN:CA", "g:Double_VPN", ""], "after ←, after ← again, open")
     t.type("double neth"); t.key(K.enter)
-    t.check(t.until(function() { return C.placeSaid(t)[0] === "Double VPN › Netherlands" }, 3000), "says " + C.placeSaid(t))
+    t.check(t.until(function() { return C.placeSaid(t)[0] === C.DOUBLE + " Any country › Netherlands" }, 3000), "says " + C.placeSaid(t))
     t.eq(C.changes(t), ["nordvpn set autoconnect on --group Double_VPN Canada Montreal", "nordvpn set autoconnect on --group Double_VPN nl"], "commands")
   } },
 

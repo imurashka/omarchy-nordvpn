@@ -14,6 +14,21 @@ test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill(`<b>%1</b> · ${markup}`, [markup]), `<b>${markup}</b> · ${markup}`)
 })
 
+test("key hints follow the cursor: another word for a key, or none, and the keys of the tabs", () => {
+  const texts = { "keys.favorites": "↑↓ move · Enter connect", "keys.main": "↑↓ move · Enter press · %1 tabs", "keys.open": "%1 open", "keys.close": "%1 close" }
+  const said = { t: (key, ...values) => Labels.fill(texts[key], values) }
+  const line = (...args) => Labels.keyHints(args[0], said, ...args.slice(1)).replace(/[\u2068\u2069]/g, "")
+  assert.equal(line("main"), "↑↓ move · Enter press · Alt+1–4 tabs")
+  assert.equal(line("main", { Enter: "" }, "←→"), "↑↓ move · ←→ tabs")
+  const country = { type: "country", expandable: true, expanded: false, depth: 0 }
+  const hints = (row, rightToLeft = false) => line("favorites", Labels.rowHints(row, rightToLeft, said))
+  assert.deepEqual([country, { ...country, depth: 1 }, { ...country, expanded: true }, { type: "city", depth: 1 }, { type: "city", depth: 0 }, { type: "header" }, undefined].map(row => hints(row)),
+    ["→ open · Enter connect", "→ open · Enter connect", "← close · Enter connect", "← close · Enter connect", "↑↓ move · Enter connect", "↑↓ move · Enter connect", "↑↓ move · Enter connect"])
+  assert.deepEqual([hints(country, true), hints({ ...country, expanded: true }, true)], ["← open · Enter connect", "→ close · Enter connect"], "from the right")
+  // A key in the marks of a right-to-left language is the same key.
+  assert.equal(Labels.keyHints("favorites", { t: () => "\u200F\u2066Enter\u2069 a · \u2066Esc\u2069 b" }, { Enter: "c" }), "\u200F\u2068c\u2069 · \u2068\u2066Esc\u2069 b\u2069")
+})
+
 test("key hints isolate each pair and keep the line's reading direction", () => {
   const english = { t: key => key === "keys.settings" ? "↑↓ move · Enter toggle · ←→ protocol" : "" }
   const arabic = { t: key => key === "keys.settings" ? "\u200F\u2066↑↓\u2069 تنقّل · \u2066Enter\u2069 تبديل · \u2066←→\u2069 البروتوكول" : "" }
@@ -73,14 +88,16 @@ test("the line under the title: an error, where you are, the target on the way, 
 
 test("Double VPN: both flags, then only the exit city", () => {
   const double = connectedText.replace("Server: Germany #1234", "Server: United States - Germany #10")
-  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "placeInGroup|\u{1F1FA}\u{1F1F8}|\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069" })
+  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "placeInGroup|\u{1F1FA}\u{1F1F8}|\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069",
+    named: { via: "placeInGroup|\u{1F1FA}\u{1F1F8} United States|", lead: "\u{1F1E9}\u{1F1EA}" } })
   const fastest = Labels.heroLine(vpn(connectedText, { wayInKey: "r" }), null, tr)
   assert.equal(fastest.via, "placeInGroup|\u{F140B} quick.title|")
   assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|placeInGroup|quick.title|cityInCountry|Frankfurt|Germany")
   for (const wayInKey of ["", "g:Double_VPN", "g:Double_VPN:DE"]) {
     assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).via, "")
     // The tooltip has no flags, so it says it in words: the group, the entry, the exit.
-    assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|placeInGroup|Double VPN|placeInGroup|United States|cityInCountry|Frankfurt|Germany")
+    // Only the way through the two countries has the arrow.
+    assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|Double VPN · placeInGroup|United States|cityInCountry|Frankfurt|Germany")
   }
 })
 
@@ -99,6 +116,17 @@ test("the names of a place from the whole one to the shortest: the country of a 
   assert.deepEqual(["r", "c:DE", "t:DE:Berlin", "g:Obfuscated"].map(names), [["quick.title"], ["Germany"], ["cityInCountry|Berlin|Germany", "Berlin"], ["Obfuscated"]])
   assert.deepEqual(names("g:Obfuscated:DE"), ["placeInGroup|Obfuscated|Germany", icon + " Germany"])
   assert.deepEqual(names("g:Obfuscated:DE:Berlin"), ["placeInGroup|Obfuscated|cityInCountry|Berlin|Germany", "placeInGroup|Obfuscated|Berlin", icon + " Berlin"])
+})
+
+test("a place in Double VPN is named with its entry, or any, and never with the group before the arrow", () => {
+  const icon = Catalog.groupIcon("Double_VPN") + " "
+  const target = (key, entry) => ({ ...Catalog.targetFromKey(key, catalog), ...entry })
+  const any = target("g:Double_VPN:DE"), one = target("g:Double_VPN:DE:Berlin", { entryCode: "US", entryName: "United States" })
+  assert.deepEqual([any, one].map(t => Labels.targetLabel(t, tr)), ["placeInGroup|entries.anyCountry|Germany", "placeInGroup|United States|Berlin"])
+  assert.deepEqual(Labels.targetNames(any, tr), ["Double VPN · placeInGroup|entries.anyCountry|Germany", icon + "placeInGroup|entries.anyCountry|Germany", icon + "Germany"])
+  assert.deepEqual(Labels.targetNames(one, tr), ["Double VPN · placeInGroup|United States|cityInCountry|Berlin|Germany", icon + "placeInGroup|United States|Berlin", icon + "Berlin"])
+  const caption = t => Labels.mainCaption(vpn("Status: Paused\nPause time left: 04:59\n", { vpnSettings: {} }), false, tr, t)
+  assert.deepEqual([any, target("p:US:DE"), target("g:Obfuscated:DE")].map(caption), ["main.resumeTo|Double VPN · placeInGroup|entries.anyCountry|Germany", "main.resumeTo|placeInGroup|United States|Germany", "main.resumeTo|placeInGroup|Obfuscated|Germany"])
 })
 
 test("one server by its name: the country and the number, of Double VPN both countries; the head has the group's icon or the flag", () => {

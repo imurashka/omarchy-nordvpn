@@ -81,7 +81,7 @@ ScrollBox {
     if (id === "allowlist-subnet") return "IPv4"
     if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
     if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
-    if (id === "autoconnect-place" && placeSet.length > 0) return placeSet[0]
+    if (id === "autoconnect-place") return placeSet.length > 0 ? placeSet[0] : panel.strings.t("setting.autoconnect-place.unsaid")
     // While the settings cannot be read, a line that hangs on no value.
     var set = panel.vpn.settingsOld ? { dns: [], allowedPorts: [], allowedSubnets: [], firewall: true, arpIgnore: true, ech: false } : panel.vpn.vpnSettings
     if (id === "dns") return set.dns.length > 0 ? Cli.distinct(set.dns).join(", ") : panel.strings.t("setting.dns-use.help")

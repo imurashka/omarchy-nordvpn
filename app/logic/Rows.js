@@ -131,6 +131,12 @@ function groupOf(groups, name) {
   return groups.filter(function(g) { return g.group === name })[0] || { group: name, places: [] }
 }
 
+// The entry of a place in Double VPN that has only one, or null.
+function onlyEntry(groups, t) {
+  var exit = Catalog.findCountry(groupOf(groups, t.group).places, t.code)
+  return exit && exit.entries && exit.entries.length === 1 ? exit.entries[0] : null
+}
+
 // The favorites, in the order they were starred. Keys whose place left the
 // catalog are skipped.
 function favoriteRows(catalog, groups, serverOf, favorites) {
@@ -201,8 +207,8 @@ function autoConnectRows(catalog, groups, open, query, layouts) {
 // Specialty tab (`specialty`), where the user looks at the groups: there the
 // open one comes first of all.
 function searchRows(catalog, groups, serversFor, query, favorites, open, layouts, specialty) {
+  var opened = specialty ? openGroup(open) : ""
   if (specialty) {
-    var opened = openGroup(open)
     groups = groups.filter(function(g) { return g.group === opened }).concat(groups.filter(function(g) { return g.group !== opened }))
   }
   function found(q) {
@@ -216,7 +222,7 @@ function searchRows(catalog, groups, serversFor, query, favorites, open, layouts
     var places = hitRows(Catalog.search(catalog, q), "", favorites, open)
     var named = groups.filter(function(g) { return isNamed(g, q) })
     var inGroups = named.length > 0 ? flat(named, function(g) { return groupRows(g, favorites, open) })
-      : flat(groups, function(g) { return hitRows(searchGroup(g, q), g.group, favorites, open) })
+      : flat(groups, function(g) { return hitRows(searchGroup(g, q), g.group, favorites, open).concat(entryHits(g, q, favorites, specialty && (opened === "" || opened === g.group))) })
     if (places.length + inGroups.length === 0) inGroups = flat(groups, function(g) { return pairHits(g, q, favorites) })
     if (inGroups.length === 0) return places
     inGroups.unshift({ type: "header", label: "specialty" })
@@ -247,9 +253,9 @@ function isNamed(g, text) {
 // What `hitsFor(text)` finds for the query, else for what stands before or after
 // the group's name in it: "netherlands", "double netherlands", "netherlands
 // double vpn". Beside a place the name has three letters or more: "sweden d" is
-// on its way to Denmark.
-function hitsInGroup(g, query, hitsFor) {
-  var hits = hitsFor(query)
+// on its way to Denmark. With `alone` false a query without the name has none.
+function hitsInGroup(g, query, hitsFor, alone) {
+  var hits = alone === false ? [] : hitsFor(query)
   var words = query.trim().split(/\s+/)
   function names(text) { return text.length > 2 && isNamed(g, text) }
   for (var i = 1; hits.length === 0 && i < words.length; i++) {
@@ -268,21 +274,43 @@ function pairHits(g, query, favorites) {
   return hitsInGroup(g, query, function(text) { return pairsFor(g, text, favorites) })
 }
 
-// The pairs of Double VPN for "sweden netherlands", "se-nl" or "Sweden ›
-// Netherlands": the entry first, as they are written everywhere. A hyphen can
-// stand between the two countries and inside a name ("Royaume-Uni › Pays-Bas").
-function pairsFor(g, text, favorites) {
-  function plain(name) { return Catalog.fold(name).replace(/[\s›>-]+/g, " ").trim() }
-  var words = plain(text).split(" ")
-  function names(c, some) {
-    var score = Catalog.countryScore({ code: c.code, name: plain(c.name), local: plain(c.local) }, some.join(" "))
-    return score >= 0 && score < 3
-  }
+// "double vpn sweden" can mean the way in too, so the pairs that go in through
+// Sweden stand after the place where it comes out. Without the group's name they
+// do so where the user looks at the group (`looked`), on the Specialty tab with
+// no other group open, and for "sweden ›" everywhere, which is on its way to a
+// pair. The text names no exit, so Enter takes none of them before the user picks
+// one (firstIsMeant).
+function entryHits(g, query, favorites, looked) {
+  return hitsInGroup(g, query, function(text) {
+    return pairsWhere(g, favorites, function(entry) { return namesCountry(entry, spaced(text)) })
+      .map(function(row) { return Object.assign(row, { meant: false }) })
+  }, looked || /[›>]\s*$/.test(query))
+}
+
+// A name as the search for pairs compares it: a hyphen can stand between two
+// countries and inside a name ("Royaume-Uni › Pays-Bas").
+function spaced(name) { return Catalog.fold(name).replace(/[\s›>-]+/g, " ").trim() }
+
+function namesCountry(c, text) {
+  var score = text === "" ? -1 : Catalog.countryScore({ code: c.code, name: spaced(c.name), local: spaced(c.local) }, text)
+  return score >= 0 && score < 3
+}
+
+// The pairs of a group that `wanted(entry, exit)` takes.
+function pairsWhere(g, favorites, wanted) {
   return flat(g.places, function(c) {
     if (!c.entries || c.noPairs) return []
-    return c.entries.filter(function(entry) {
-      return words.some(function(word, i) { return i > 0 && names(entry, words.slice(0, i)) && names(c, words.slice(i)) })
-    }).map(function(entry) { return pairRow(Catalog.pairTarget(entry, c), entry.servers, null, favorites) })
+    return c.entries.filter(function(entry) { return wanted(entry, c) })
+      .map(function(entry) { return pairRow(Catalog.pairTarget(entry, c), entry.servers, null, favorites) })
+  })
+}
+
+// The pairs of Double VPN for "sweden netherlands", "se-nl" or "Sweden ›
+// Netherlands": the entry first, as they are written everywhere.
+function pairsFor(g, text, favorites) {
+  var words = spaced(text).split(" ")
+  return pairsWhere(g, favorites, function(entry, exit) {
+    return words.some(function(word, i) { return i > 0 && namesCountry(entry, words.slice(0, i).join(" ")) && namesCountry(exit, words.slice(i).join(" ")) })
   })
 }
 
@@ -342,10 +370,11 @@ function stepIndex(rows, index, delta) {
 
 // Does Enter take the first result of a search at once? A place yes. A server
 // only when the query names it and no other: after a half-typed number, and
-// after "#318" that several countries have, the user picks the row.
+// after "#318" that several countries have, the user picks the row. So it is with
+// a pair when the query names only its entry.
 function firstIsMeant(rows) {
   var first = rows[firstSelectable(rows)]
-  return !first || first.type !== "server" || first.meant
+  return !first || (first.type === "server" ? first.meant : first.meant !== false)
 }
 
 function firstSelectable(rows) {
@@ -407,6 +436,13 @@ function namesGroup(row) {
   return !!row.group && row.type !== "group" && row.depth === 0
 }
 
+// Is the title of a row the way through Double VPN, "Sweden › Netherlands"? A place
+// in this group that stands alone says it with "Any country" for the entry that
+// NordVPN picks. "Double VPN › Sweden" read as "in through Sweden".
+function isWay(row) {
+  return row.type === "pair" || (namesGroup(row) && row.group === "Double_VPN" && row.type !== "server")
+}
+
 // The glyph before a row's title: the flag where there is one, but the icon of
 // the group for a place that would look like the same place without it.
 function lead(row) {
@@ -423,14 +459,14 @@ function leadIsFlag(row) {
   return !!row && !!row.flag && !namesGroup(row)
 }
 
-// How Double VPN gets to the country of a row: "Sweden › Denmark" with one entry,
+// How Double VPN gets to a country that stands under it: "Sweden › Denmark" with one entry,
 // else "Any of 3 countries › Netherlands", since NordVPN picks one. "" when the
 // row is not in Double VPN.
 function reach(row, tr) {
   var entries = row.entries || []
   if (entries.length === 0) return ""
   var from = entries.length === 1 ? entries[0].local || entries[0].name : tr.tn("entries.any", entries.length, tr.num(entries.length))
-  return tr.t("placeInGroup", from, row.type === "city" ? row.country : row.title)
+  return Labels.wayTo(from, row.title, tr)
 }
 
 // The line under a row's title. `tr` is the panel's translator.
@@ -442,12 +478,12 @@ function subtitle(row, tr) {
   if (row.type === "group") return row.expanded && row.group === "Double_VPN" ? tr.t("group.Double_VPN.order") : ""
   if (row.type === "header") return ""
   if (row.type === "server") return [Catalog.groupLabel(row.group), row.target.city].filter(function(part) { return part !== "" }).join(" · ")
-  if (row.type === "country" && reach(row, tr) !== "") return reach(row, tr)
+  if (row.type === "country" && row.depth > 0 && reach(row, tr) !== "") return reach(row, tr)
   var parts = []
-  if (row.type === "pair" && row.depth === 0) parts.push(Catalog.groupLabel(row.group))
-  if (row.type === "city" && row.depth === 0) parts.push(reach(row, tr) || row.country)
+  if (isWay(row) && row.depth === 0) parts.push(Catalog.groupLabel(row.group))
+  if (row.type === "city" && row.depth === 0) parts.push(row.country)
   if (row.servers > 0) parts.push(tr.tn("servers", row.servers, tr.num(row.servers)))
-  if (row.type === "country" && row.cities > 1) parts.push(tr.tn("cities", row.cities, tr.num(row.cities)))
+  if (row.type === "country" && row.cities > 1 && !isWay(row)) parts.push(tr.tn("cities", row.cities, tr.num(row.cities)))
   return parts.join(" · ")
 }
 
@@ -459,5 +495,6 @@ function title(row, tr) {
     if (row.label === "countries") return tr.tn("header.countries", row.count, tr.num(row.count))
     return tr.t("header." + row.label)
   }
+  if (isWay(row)) return Labels.wayTo(row.entries && row.entries.length === 1 ? row.entries[0].local || row.entries[0].name : "", row.title, tr)
   return namesGroup(row) ? tr.t("placeInGroup", Catalog.groupLabel(row.group), row.title) : String(row.title || "")
 }

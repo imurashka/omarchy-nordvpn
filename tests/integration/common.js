@@ -1,4 +1,5 @@
 .pragma library
+.import "app/logic/Catalog.js" as Catalog
 .import "app/logic/Rows.js" as Rows
 .import "app/logic/Settings.js" as Settings
 
@@ -8,6 +9,8 @@
 var DEFAULT_SETTINGS = { favorites: ["c:PL", "c:GB", "t:US:New York"], recent: ["c:PL", "c:NL", "g:Double_VPN", "c:DE", "c:SE", "t:JP:Tokyo"] }
 
 var QUICK = "\u{F140B}"
+// The icon of Double VPN.
+var DOUBLE = Catalog.groupIcon("Double_VPN")
 var LTR = function(s) { return "⁦" + s + "⁩" }
 
 // The head's line, lead and text together.
@@ -128,6 +131,8 @@ function rowTitles(t) {
 // Without the marks that keep "#318" from left to right.
 function plain(text) { return text.replace(/[\u2066\u2069]/g, "") }
 function rowPaths(t) { return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : r.path }) }
+// The line of keys at the bottom, without the marks that keep a key by its word.
+function hint(t) { return t.find(function(i) { return i.objectName === "keyHints" }).text.replace(/[\u2066-\u2069]/g, "") }
 // The rows marked as the connection, as their keys.
 function currentKeys(t) { return t.panel.rows.filter(function(r) { return t.panel.rowIsCurrent(r) }).map(function(r) { return r.key }) }
 // The key of the row that the cursor is on.
@@ -226,7 +231,7 @@ function placeSaid(t) {
   var head = t.find(function(i) { return i.objectName === "autoConnectPlace" })
   return [head.text, placeRow(t).description, t.panel.picking ? rowTitles(t).filter(function(title, n) { return t.panel.rowIsCurrent(t.panel.rows[n]) }) : []]
 }
-var NO_PLACE = ["", "Choose a place. The saved one is not shown", []]
+var NO_PLACE = ["", "NordVPN does not say which place is saved", []]
 
 // The line that a row of Settings shows, in the words there was room for.
 function settingLine(t, row) {

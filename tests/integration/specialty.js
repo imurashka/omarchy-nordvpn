@@ -154,7 +154,7 @@ var cases = [
     open(t); C.toggleRow(t, "Double VPN"); t.wait(150)
     t.clearCalls(); C.clickRow(t, "Netherlands")
     t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "calls " + t.calls())
-    t.check(t.until(function() { return C.hero(t).indexOf("Connecting to Double VPN › Netherlands…") !== -1 }, 2000), "head while connecting " + C.hero(t))
+    t.check(t.until(function() { return C.hero(t).indexOf("Connecting to Any country › Netherlands…") !== -1 }, 2000), "head while connecting " + C.hero(t))
     var going = C.currentKeys(t)
     t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
     t.check(/^\S+ › 🇳🇱 Amsterdam · /.test(C.hero(t)), "head " + C.hero(t))
@@ -162,7 +162,7 @@ var cases = [
     C.setView(t, "locations")
     t.eq(C.currentKeys(t), [], "marked on Locations")
     C.setView(t, "favorites")
-    t.eq([C.rowTitles(t), C.currentKeys(t), t.settings.lastTarget], [["Fastest server", "# recent", "Double VPN › Netherlands"], ["g:Double_VPN:NL"], "g:Double_VPN:NL"], "Favorites, marked, last")
+    t.eq([C.rowTitles(t), C.currentKeys(t), t.settings.lastTarget], [["Fastest server", "# recent", "Any country › Netherlands"], ["g:Double_VPN:NL"], "g:Double_VPN:NL"], "Favorites, marked, last")
   } },
   { id: "SPC-42", state: "off", title: "By keyboard: → opens Double VPN and a country of it, Enter connects to a city there, ← goes back one level at a time", run: function(t) {
     open(t); C.cursorTo(t, "Double VPN")
@@ -223,13 +223,13 @@ var cases = [
     t.key(Qt.Key_S, Qt.ControlModifier); t.wait(150)
     t.eq([t.settings.favorites, C.cursorKey(t), t.panel.openPath], [["c:NL", "g:Double_VPN:NL"], "g:Double_VPN:NL", "g:Double_VPN"], "favorites, cursor, open")
     C.setView(t, "favorites")
-    t.eq(C.rowTitles(t), ["Fastest server", "Netherlands", "Double VPN › Netherlands"], "Favorites")
+    t.eq(C.rowTitles(t), ["Fastest server", "Netherlands", "Any country › Netherlands"], "Favorites")
     var rows = [1, 2].map(function(i) { return t.panel.locationList.itemAtIndex(i) })
-    t.eq(rows.map(function(r) { return [r.leadText, r.subtitle] }), [["🇳🇱", "189 servers"], ["\u{F0D3C}", "Any of 3 countries › Netherlands"]], "glyph, line")
-    t.clearCalls(); C.clickRow(t, "Double VPN › Netherlands")
+    t.eq(rows.map(function(r) { return [r.leadText, r.subtitle] }), [["🇳🇱", "189 servers"], ["\u{F0D3C}", "Double VPN · 5 servers"]], "glyph, line")
+    t.clearCalls(); C.clickRow(t, "Any country › Netherlands")
     t.check(C.called(t, "nordvpn connect --group Double_VPN nl") && C.state(t, "connected"), "calls " + t.calls())
     t.eq(C.currentKeys(t), ["g:Double_VPN:NL"], "marked")
-    C.cursorTo(t, "Double VPN › Netherlands"); t.key(Qt.Key_Delete)
+    C.cursorTo(t, "Any country › Netherlands"); t.key(Qt.Key_Delete)
     t.eq(t.settings.favorites, ["c:NL"], "after Delete")
   } },
   { id: "SPC-46", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal while the cursor is on a country of Double VPN: the group goes with its countries, and Enter connects nowhere", run: function(t) {
@@ -265,8 +265,8 @@ var cases = [
     t.eq([t.panel.openPath, C.rowTitles(t)], ["", C.groupTitles(t)], "open, rows")
   } },
   { id: "SPC-49", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN:NL"], recent: [] }, title: "A favorite in Double VPN with NordWhisper: it stays on Favorites, and a press gets NordVPN's refusal", run: function(t) {
-    t.eq(C.rowTitles(t), ["Fastest server", "Double VPN › Netherlands"], "Favorites")
-    t.clearCalls(); C.clickRow(t, "Double VPN › Netherlands")
+    t.eq(C.rowTitles(t), ["Fastest server", "Any country › Netherlands"], "Favorites")
+    t.clearCalls(); C.clickRow(t, "Any country › Netherlands")
     t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "calls " + t.calls())
     C.error(t, "The specified server is not available at the moment or does not support your connection settings.")
   } },
@@ -280,10 +280,14 @@ var cases = [
     open(t)
     t.eq(C.rowTitles(t), C.groupTitles(t), "Specialty")
   } },
-  { id: "SPC-51", state: "off", language: "ar", settings: { favorites: ["g:Double_VPN:NL"], recent: [] }, title: "Arabic: a favorite in a group reads from the right; ← opens a group, → closes it", run: function(t) {
-    t.check(t.shows("\u200fDouble VPN \u200f› هولندا"), "Favorites " + C.rowTitles(t))
+  { id: "SPC-51", state: "off", language: "ar", settings: { favorites: ["g:Double_VPN:NL", "g:Onion_Over_VPN:NL"], recent: [] }, title: "Arabic: a favorite in a group reads from the right, also the number under it; ← opens a group, → closes it, and the hints say so", run: function(t) {
+    t.check(t.shows("\u200fأي دولة \u200f› هولندا") && t.shows("\u200fOnion Over VPN \u200f› هولندا"), "Favorites " + C.rowTitles(t))
+    t.check(t.shows("\u200fDouble VPN · \u200f"), "the line under it: " + t.texts())
     open(t); C.cursorTo(t, "Double VPN")
+    var hints = [C.hint(t).split(" · ")[0]]
     t.key(Qt.Key_Left); var a = t.panel.openPath
+    hints.push(C.hint(t).split(" · ")[0])
+    t.eq(hints, ["\u200f← فتح", "\u200f→ إغلاق"], "hints")
     t.key(Qt.Key_Down); t.key(Qt.Key_Right)
     t.eq([a, t.panel.openPath, C.cursorKey(t)], ["g:Double_VPN", "", "g:Double_VPN"], "open, closed, cursor")
   } },
@@ -316,7 +320,7 @@ var cases = [
     t.eq([C.switches(t), asked(t)], [["nordvpn connect --group Double_VPN se-nl15"], 1], "commands, questions to the API")
     var question = t.calls().filter(function(c) { return c.indexOf("recommendations") !== -1 })[0] || ""
     t.eq(question.split("&fields")[0], "curl -sfg --proto =https --max-time 3 --max-filesize 500000 https://api.nordvpn.com/v1/servers/recommendations?limit=0&filters[servers_groups]=1&filters[country_id]=153&filters[servers_technologies]=35", "question")
-    t.eq([C.hero(t), C.currentKeys(t), t.panel.tooltip], ["🇸🇪 › 🇳🇱 Amsterdam · " + C.LTR("#15"), OVER_PAIR, "NordVPN: Double VPN › Sweden › Amsterdam, Netherlands"], "head, marked, tooltip")
+    t.eq([C.hero(t), C.currentKeys(t), t.panel.tooltip], ["🇸🇪 › 🇳🇱 Amsterdam · " + C.LTR("#15"), OVER_PAIR, "NordVPN: Double VPN · Sweden › Amsterdam, Netherlands"], "head, marked, tooltip")
     C.setView(t, "favorites")
     var row = t.panel.locationList.itemAtIndex(2)
     t.eq([C.rowTitles(t), row.leadText, row.subtitle, C.currentKeys(t), t.settings.lastTarget], [["Fastest server", "# recent", "Sweden › Netherlands"], "\u{F0D3C}", "Double VPN · 2 servers", ["p:SE:NL"], "p:SE:NL"], "Favorites, its icon and line, marked, last")
@@ -440,7 +444,7 @@ var cases = [
   } },
   { id: "SPC-65", state: "off", vars: ["AUTOCONNECT=enabled"], settings: { favorites: ["g:Double_VPN:US:New York", "g:Double_VPN:NL"], recent: [] }, title: "Favorites in Double VPN say how they are reached; in the places for auto-connect the entries do not open, and no search finds a pair", run: function(t) {
     t.eq(t.panel.rows.slice(1).map(function(r) { return [C.plain(C.title(t, r)), C.subtitle(t, r)] }),
-      [["Double VPN › New York", "Canada › United States · 2 servers"], ["Double VPN › Netherlands", "Any of 3 countries › Netherlands"]], "Favorites")
+      [["Canada › New York", "Double VPN · United States · 2 servers"], ["Any country › Netherlands", "Double VPN · 5 servers"]], "Favorites")
     C.openPlaces(t); C.toggleRow(t, "Double VPN"); t.wait(150)
     var nl = t.panel.rows[C.rowPaths(t).indexOf(NL)]
     t.eq([C.subtitle(t, nl), nl.expandable], ["Any of 3 countries › Netherlands", false], "Netherlands for auto-connect: its line, does it open")
@@ -451,7 +455,7 @@ var cases = [
     openPairs(t)
     t.check(t.shows("\u200fالسويد \u200f› هولندا"), "rows " + C.rowTitles(t))
     C.clickRow(t, "\u200fالسويد \u200f› هولندا"); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
-    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "")], ["\u200f🇸🇪 \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN › السويد › Amsterdam، هولندا"], "head, tooltip")
+    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "")], ["\u200f🇸🇪 \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN · السويد › Amsterdam، هولندا"], "head, tooltip")
     // The line under it on Favorites starts with "Double VPN", and still reads from the right.
     C.setView(t, "favorites")
     var line = t.find(function(i) { return i.objectName === "rowDescription" && i.visible && i.text.indexOf("Double VPN · ") !== -1 })

@@ -121,7 +121,7 @@ Row {
         field.leave()
         field.panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
       } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) field.panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
-      else return
+      else if (!field.panel.tabKey(event)) return
       event.accepted = true
     }
   }
