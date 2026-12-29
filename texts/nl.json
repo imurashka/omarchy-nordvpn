@@ -68,10 +68,13 @@
   "quick.title": "Snelste server",
   "quick.help": "Op dit moment aanbevolen door NordVPN",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "other": "%1 servers" },
   "cities": { "one": "%1 stad", "other": "%1 steden" },
   "cities.show": "Steden tonen",
   "cities.hide": "Steden verbergen",
+  "countries.show": "Landen tonen",
+  "countries.hide": "Landen verbergen",
   "favorite.add": "Aan favorieten toevoegen",
   "favorite.remove": "Uit favorieten verwijderen",
 

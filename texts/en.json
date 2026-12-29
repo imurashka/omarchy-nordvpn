@@ -70,10 +70,13 @@
   "quick.title": "Fastest server",
   "quick.help": "The one NordVPN recommends right now",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "other": "%1 servers" },
   "cities": { "one": "%1 city", "other": "%1 cities" },
   "cities.show": "Show cities",
   "cities.hide": "Hide cities",
+  "countries.show": "Show countries",
+  "countries.hide": "Hide countries",
   "favorite.add": "Add to favorites",
   "favorite.remove": "Remove from favorites",
 

@@ -68,10 +68,13 @@
   "quick.title": "Snabbaste servern",
   "quick.help": "Den som NordVPN rekommenderar just nu",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "other": "%1 servrar" },
   "cities": { "one": "%1 stad", "other": "%1 städer" },
   "cities.show": "Visa städer",
   "cities.hide": "Dölj städer",
+  "countries.show": "Visa länder",
+  "countries.hide": "Dölj länder",
   "favorite.add": "Lägg till i favoriter",
   "favorite.remove": "Ta bort från favoriter",
 

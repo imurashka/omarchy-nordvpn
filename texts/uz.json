@@ -68,10 +68,13 @@
   "quick.title": "Eng tez server",
   "quick.help": "NordVPN hozir tavsiya qilayotgan server",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 ta server", "other": "%1 ta server" },
   "cities": { "one": "%1 ta shahar", "other": "%1 ta shahar" },
   "cities.show": "Shaharlarni koʻrsatish",
   "cities.hide": "Shaharlarni yashirish",
+  "countries.show": "Mamlakatlarni koʻrsatish",
+  "countries.hide": "Mamlakatlarni yashirish",
   "favorite.add": "Sevimlilarga qoʻshish",
   "favorite.remove": "Sevimlilardan olib tashlash",
 

@@ -17,7 +17,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | ACT | [actions.js](integration/actions.js) | The buttons under the map and what the client is asked |
 | KEY | [keys.js](integration/keys.js) | The keyboard cursor and focus, every key in every area, the mouse |
 | FAV, LOC, SRC | [lists.js](integration/lists.js) | The Favorites and Locations tabs, stars and recent places, the search |
-| SPC | [specialty.js](integration/specialty.js) | The Specialty tab and the server groups of nordvpn 6.2.1 |
+| SPC | [specialty.js](integration/specialty.js) | The Specialty tab, the server groups of nordvpn 6.2.1 and the countries and cities they open |
 | SET | [settings.js](integration/settings.js) | The Settings tab and its pages: switches, protocol, restore defaults, account |
 | DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
@@ -55,7 +55,7 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 
 Unless a case says otherwise, it starts with the panel just opened, English, NordLynx, and the settings `tools/look-panel.sh` uses: favorites Poland, United Kingdom and New York; recent places Poland, Netherlands, Double VPN, Germany, Sweden and Tokyo. The fake's states are listed at the top of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) (`consent` is logged out with the analytics consent not given, so a `login` asks the question first); `not-installed` is the option `installed: false`. A case plays the browser and NordVPN's `nordvpn://` handler with `t.fake("browser-continue")`, which prints the Continue link of the last `login`, passed to `t.fake("login --callback ...")`. A case pastes a token into the login's field with the field's `insert`, as Ctrl+V does. A pasted token never goes into a check's message: the cases name where it showed, not what it was.
 
-The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs, on the pages of Settings and in the list of places for auto-connect, in five connection states. It also checks that the four tabs together are no wider than the page, the place that was just set (a city whose country does not fit too), the pause lengths and the last Settings rows with a long plan description.
+The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks panel height (L10N-13), one-line text fit (L10N-14) and whole rows in the first view (L10N-15) on all four tabs, on the pages of Settings and in the list of places for auto-connect, in five connection states. It also opens a group and a country of it, down to the row that stays at the top of the list, and searches for a country that is in two groups. It also checks that the four tabs together are no wider than the page, the place that was just set (a city whose country does not fit too), the pause lengths and the last Settings rows with a long plan description.
 
 The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line and stay inside the page, in every language, and `SIGN-23-<code>` the login's Turn off Kill Switch and Turn on Kill Switch, Log in beside the paste field and Get an access token.
 

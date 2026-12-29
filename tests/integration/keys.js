@@ -11,7 +11,7 @@
 
 var K = { down: Qt.Key_Down, up: Qt.Key_Up, left: Qt.Key_Left, right: Qt.Key_Right, enter: Qt.Key_Return, esc: Qt.Key_Escape, del: Qt.Key_Delete, space: Qt.Key_Space }
 
-function cur(t) { var p = t.panel; return p.cursorActive ? p.area + ":" + (p.area === "main" ? p.mainIndex : p.area === "tabs" ? p.view : p.listView ? C.rowTitles(t)[p.locIndex] : p.view === "specialty" ? p.groupIndex : p.settingIds[p.settingIndex]) : "none" }
+function cur(t) { var p = t.panel; return p.cursorActive ? p.area + ":" + (p.area === "main" ? p.mainIndex : p.area === "tabs" ? p.view : p.listView ? C.rowTitles(t)[p.locIndex] : p.settingIds[p.settingIndex]) : "none" }
 function searchFocused(t) { return t.panel.searchField && t.panel.searchField.activeFocus }
 // To the tabs from the buttons.
 function toTabs(t) { for (var i = 0; i < 4 && t.panel.area !== "tabs"; i++) t.key(t.panel.area === "main" ? K.down : K.up) }
@@ -110,27 +110,26 @@ var cases = [
   { id: "KEY-09", state: "connected", title: "Nothing of a search survives the panel", run: function(t) {
     t.type("ger"); t.key(K.right)
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(300)
-    t.eq([t.panel.query, t.panel.expandedCode, Math.round(t.panel.locationList.contentY), cur(t)], ["", "", 0, "main:0"], "query, open country, scroll, cursor")
+    t.eq([t.panel.query, t.panel.openPath, Math.round(t.panel.locationList.contentY), cur(t)], ["", "", 0, "main:0"], "query, open country, scroll, cursor")
   } },
   { id: "KEY-10", state: "connected", title: "Tab and Shift+Tab ask the bar for the next and the previous panel", run: function(t) {
     // The bar's own move to the other panel is the shell's (switchPanelFrom).
     var out = []
     t.key(Qt.Key_Tab); out.push(t.switched)
     t.key(Qt.Key_Backtab, Qt.ShiftModifier); out.push(t.switched)
-    toView(t, "specialty")
-    t.check(!searchFocused(t), "the search field has the focus on Specialty")
+    toView(t, "settings")
+    t.check(!searchFocused(t), "the search field has the focus on Settings")
     t.key(Qt.Key_Tab); out.push(t.switched)
     t.key(Qt.Key_Backtab, Qt.ShiftModifier); out.push(t.switched)
-    t.eq(out, [1, -1, 1, -1], "directions from the search field, then from Specialty")
+    t.eq(out, [1, -1, 1, -1], "directions from the search field, then from Settings")
   } },
-  { id: "KEY-11", state: "connected", closed: true, title: "openView specialty: the panel has the focus", run: function(t) {
+  { id: "KEY-11", state: "connected", closed: true, title: "openView specialty: the search field has the focus, and a letter searches", run: function(t) {
     C.ipc(t, "openView").openView("specialty")
     t.wait(400)
     t.eq(t.panel.view, "specialty", "tab")
-    t.check(!searchFocused(t), "the search field has the focus")
-    t.key(Qt.Key_J)
-    t.eq(t.panel.query, "", "j typed")
-    t.check(t.panel.area !== "main", "j did not move")
+    t.check(searchFocused(t), "the search field has no focus")
+    t.clearCalls(); t.type("den")
+    t.eq([t.panel.query, C.switches(t)], ["den", []], "query, commands")
   } },
 
   // The buttons
@@ -145,8 +144,8 @@ var cases = [
     for (var i = 0; i < 3; i++) { t.key(K.left); seen.push(cur(t)) }
     t.eq(seen, ["main:1", "main:0", "main:0"], "cursor")
   } },
-  { id: "KEY-22", state: "connected", title: "h and l walk the buttons on Specialty", run: function(t) {
-    toView(t, "specialty")
+  { id: "KEY-22", state: "connected", title: "h and l walk the buttons on Settings", run: function(t) {
+    toView(t, "settings")
     t.panel.pointAt("main", { mainIndex: 0 })
     t.key(Qt.Key_L); var a = cur(t)
     t.key(Qt.Key_H); var b = cur(t)
@@ -192,7 +191,7 @@ var cases = [
     t.eq(cur(t), "main:0", "cursor")
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
   } },
-  { id: "KEY-30", state: "off", title: "Space presses a button on Specialty and Settings", run: function(t) {
+  { id: "KEY-30", state: "off", title: "Space presses a button on Settings", run: function(t) {
     toView(t, "settings")
     t.panel.pointAt("main", { mainIndex: 0 })
     t.clearCalls(); t.key(K.space)
@@ -243,7 +242,7 @@ var cases = [
     t.eq(seen, ["tabs:locations", "tabs:specialty"], "cursor")
     // A real move of the pointer still takes the cursor.
     t.hover(C.groupItem(t, "Double VPN"))
-    t.eq(cur(t), "content:1", "the pointer moved onto Double VPN, the second group")
+    t.eq(cur(t), "content:Double VPN", "the pointer moved onto Double VPN, the second group")
   } },
   { id: "KEY-41", state: "connected", title: "← walks back to Favorites", run: function(t) {
     toView(t, "settings"); toTabs(t)
@@ -256,7 +255,7 @@ var cases = [
     ;["favorites", "locations", "specialty", "settings"].forEach(function(v) {
       toView(t, v); t.panel.pointAt("tabs", {}); t.key(K.down); out.push(cur(t))
     })
-    t.eq(out, ["content:Fastest server", "content:Fastest server", "content:0", "content:killswitch"], "first items")
+    t.eq(out, ["content:Fastest server", "content:Fastest server", "content:Dedicated IP", "content:killswitch"], "first items")
   } },
   { id: "KEY-43", state: "connected", title: "↑ from a tab to the button it was on", run: function(t) {
     t.key(K.right); t.key(K.down); t.key(K.up)
@@ -268,17 +267,17 @@ var cases = [
     t.eq(cur(t), "tabs:favorites", "cursor")
     t.eq(C.mainTexts(t), ["Reconnect", "Pause", "Disconnect"], "buttons")
   } },
-  { id: "KEY-45", state: "connected", title: "From Specialty to Locations: the focus goes to the search field", run: function(t) {
-    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.wait(100)
+  { id: "KEY-45", state: "connected", title: "From Settings to Specialty: the focus goes to the search field", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("tabs", {}); t.wait(100)
     t.key(K.left); t.wait(150)
     t.check(searchFocused(t), "no focus in the field")
   } },
-  { id: "KEY-46", state: "connected", title: "From Locations to Specialty: the focus leaves the field", run: function(t) {
-    toView(t, "locations"); t.panel.pointAt("tabs", {}); t.wait(100)
+  { id: "KEY-46", state: "connected", title: "From Specialty to Settings: the focus leaves the field", run: function(t) {
+    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.wait(100)
     t.key(K.right); t.wait(150)
     t.check(!searchFocused(t), "the field keeps the focus")
     t.key(Qt.Key_J)
-    t.eq(cur(t), "content:0", "j")
+    t.eq(cur(t), "content:killswitch", "j")
   } },
 
   // Lists
@@ -310,7 +309,7 @@ var cases = [
     toView(t, "locations"); C.cursorTo(t, "Germany")
     var y = t.panel.locationList.contentY
     t.key(K.right); t.wait(200)
-    t.eq(t.panel.expandedCode, "DE", "open")
+    t.eq(t.panel.openPath, "c:DE", "open")
     t.eq(cur(t), "content:Germany", "cursor")
     t.check(Math.abs(t.panel.locationList.contentY - y) < 2, "list jumped")
   } },
@@ -319,7 +318,7 @@ var cases = [
       t.key(K.down)
       t.eq(cur(t), "content:Berlin", label)
       var berlin = t.row("Berlin")
-      t.check(berlin && berlin.row.nested && berlin.rowHot, label + ": Berlin is not highlighted")
+      t.check(berlin && berlin.row.depth === 1 && berlin.rowHot, label + ": Berlin is not highlighted")
     }
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right)
     t.check(searchFocused(t), "no focus in the search field")
@@ -332,23 +331,23 @@ var cases = [
   } },
   { id: "KEY-66", state: "connected", title: "← on a city closes and goes to the country", run: function(t) {
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right); t.key(K.down); t.key(K.left)
-    t.eq([t.panel.expandedCode, cur(t)], ["", "content:Germany"], "closed, cursor")
+    t.eq([t.panel.openPath, cur(t)], ["", "content:Germany"], "closed, cursor")
   } },
   { id: "KEY-67", state: "connected", title: "← on an open country closes it", run: function(t) {
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right); t.key(K.left)
-    t.eq([t.panel.expandedCode, cur(t)], ["", "content:Germany"], "closed, cursor")
+    t.eq([t.panel.openPath, cur(t)], ["", "content:Germany"], "closed, cursor")
   } },
   { id: "KEY-68", state: "connected", title: "→ on a country with one city does nothing", run: function(t) {
     toView(t, "locations")
     var one = t.panel.rows.filter(function(r) { return r.type === "country" && r.cities === 1 })[0]
     if (!one) { t.check(false, "no one-city country in the catalog"); return }
     C.cursorTo(t, one.title); t.key(K.right)
-    t.eq(t.panel.expandedCode, "", "opened")
+    t.eq(t.panel.openPath, "", "opened")
   } },
   { id: "KEY-69", state: "connected", title: "One country open at a time", run: function(t) {
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right)
     C.cursorTo(t, "France"); t.key(K.right)
-    t.eq(t.panel.expandedCode, "FR", "open")
+    t.eq(t.panel.openPath, "c:FR", "open")
   } },
   { id: "KEY-70", state: "off", title: "Enter on Germany connects", run: function(t) {
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.clearCalls(); t.key(K.enter)
@@ -481,14 +480,14 @@ var cases = [
   } },
   { id: "KEY-95", state: "off", title: "ger, → opens Germany; caret at the end", run: function(t) {
     t.type("ger"); t.key(K.right)
-    t.eq(t.panel.expandedCode, "DE", "open")
+    t.eq(t.panel.openPath, "c:DE", "open")
     t.eq(t.panel.searchField.cursorPosition, 3, "caret")
   } },
   { id: "KEY-96", state: "off", title: "← → move the caret unless at the end or on an open country", run: function(t) {
     t.type("germ"); t.key(K.left); t.key(K.left); t.type("x")
     t.eq(t.panel.searchField.text, "gexrm", "text")
     t.key(K.right)
-    t.eq([t.panel.searchField.cursorPosition, t.panel.expandedCode], [4, ""], "caret, open")
+    t.eq([t.panel.searchField.cursorPosition, t.panel.openPath], [4, ""], "caret, open")
   } },
   { id: "KEY-97", state: "off", title: "Esc clears the query; the tabs come back", run: function(t) {
     t.type("ger"); t.key(K.esc)
@@ -536,23 +535,23 @@ var cases = [
 
   // Specialty and Settings
   { id: "KEY-110", state: "connected", title: "j from the tabs to the first card", run: function(t) {
-    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.key(Qt.Key_J)
-    t.eq(cur(t), "content:0", "cursor")
+    toView(t, "settings"); t.panel.pointAt("tabs", {}); t.key(Qt.Key_J)
+    t.eq(cur(t), "content:killswitch", "cursor")
   } },
   { id: "KEY-111", state: "connected", title: "j, k walk cards; k on the first goes to the tabs", run: function(t) {
-    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.key(Qt.Key_J); t.key(Qt.Key_J)
+    toView(t, "settings"); t.panel.pointAt("tabs", {}); t.key(Qt.Key_J); t.key(Qt.Key_J)
     var a = cur(t); t.key(Qt.Key_K); var b = cur(t); t.key(Qt.Key_K)
-    t.eq([a, b, t.panel.area], ["content:1", "content:0", "tabs"], "cursor")
+    t.eq([a, b, t.panel.area], ["content:autoconnect", "content:killswitch", "tabs"], "cursor")
   } },
   { id: "KEY-112", state: "off", title: "Enter on Double VPN connects through it", run: function(t) {
-    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.key(Qt.Key_J); t.key(Qt.Key_J)
+    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.key(K.down); t.key(K.down)
     t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn connect Double_VPN"), "calls " + t.calls())
   } },
-  { id: "KEY-113", state: "connected", settings: { favorites: [], recent: [] }, title: "f stars a group; f again unstars", run: function(t) {
-    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.key(Qt.Key_J); t.key(Qt.Key_J)
-    t.key(Qt.Key_F); var a = t.settings.favorites.slice()
-    t.key(Qt.Key_F)
+  { id: "KEY-113", state: "connected", settings: { favorites: [], recent: [] }, title: "Ctrl+S stars a group; again unstars it", run: function(t) {
+    toView(t, "specialty"); t.panel.pointAt("tabs", {}); t.key(K.down); t.key(K.down)
+    t.key(Qt.Key_S, Qt.ControlModifier); var a = t.settings.favorites.slice()
+    t.key(Qt.Key_S, Qt.ControlModifier)
     t.eq([a, t.settings.favorites], [["g:Double_VPN"], []], "favorites")
   } },
   { id: "KEY-114", state: "connected", title: "Enter on Kill Switch sets it", run: function(t) {
@@ -598,21 +597,19 @@ var cases = [
     t.eq([t.settings.favorites, t.settings.recent], [["c:PL", "c:GB", "t:US:New York"], ["c:PL", "c:NL", "g:Double_VPN", "c:DE", "c:SE", "t:JP:Tokyo"]], "places")
     t.check(C.notCalled(t, "nordvpn set "), "ran")
   } },
-  { id: "KEY-121", state: "connected", title: "1-4 switch the tabs; 1 and 2 focus the field", run: function(t) {
-    toView(t, "settings"); t.wait(100)
-    var out = []
-    ;[Qt.Key_3, Qt.Key_4, Qt.Key_1].forEach(function(k) { t.key(k); out.push(t.panel.view) })
-    out.push(searchFocused(t))
-    toView(t, "specialty"); t.wait(100); t.key(Qt.Key_2); t.wait(100)
-    out.push(t.panel.view, searchFocused(t))
-    t.eq(out, ["specialty", "settings", "favorites", true, "locations", true], "tabs, focus")
+  { id: "KEY-121", state: "connected", title: "1-4 on Settings switch the tabs; 1, 2 and 3 focus the field", run: function(t) {
+    var out = [Qt.Key_1, Qt.Key_2, Qt.Key_3, Qt.Key_4].map(function(k) {
+      toView(t, "settings"); t.key(k); t.wait(100)
+      return t.panel.view + " " + searchFocused(t)
+    })
+    t.eq(out, ["favorites true", "locations true", "specialty true", "settings false"], "tab, focus")
   } },
   { id: "KEY-122", state: "connected", title: "d disconnects", run: function(t) {
-    toView(t, "specialty"); t.wait(100); t.clearCalls(); t.key(Qt.Key_D)
+    toView(t, "settings"); t.wait(100); t.clearCalls(); t.key(Qt.Key_D)
     t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())
   } },
   { id: "KEY-123", state: "off", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "c is Quick connect, not the last place, off and connected; in a pause it is Resume now", run: function(t) {
-    toView(t, "specialty"); t.wait(100)
+    toView(t, "settings"); t.wait(100)
     C.connectsAgain(t, "nordvpn connect", function() { t.key(Qt.Key_C) })
     t.fake("connect Sweden"); t.vpn.refresh()
     t.check(t.until(function() { return t.vpn.status.country === "Sweden" }, 3000), "not in Sweden")
@@ -729,8 +726,8 @@ var cases = [
     t.key(K.right); out.push(cur(t))
     toView(t, "specialty")
     t.hover(C.groupItem(t, "Double VPN")); out.push(cur(t))
-    t.key(Qt.Key_J); out.push(cur(t))
-    t.eq(out, ["content:Netherlands", "content:Double VPN", "tabs:favorites", "main:1", "main:2", "content:1", "content:2"], "cursor")
+    t.key(K.down); out.push(cur(t))
+    t.eq(out, ["content:Netherlands", "content:Double VPN", "tabs:favorites", "main:1", "main:2", "content:Double VPN", "content:Onion Over VPN"], "cursor")
   } },
   { id: "KEY-141", state: "connected", title: "A click on a row, a card or a button does what Enter does", run: function(t) {
     t.click(t.button("Pause"))
@@ -760,9 +757,9 @@ var cases = [
   { id: "KEY-144", state: "off", title: "The chevron opens and closes the cities; nothing connects", run: function(t) {
     t.clearCalls()
     t.click(rowButton(t, "United Kingdom", "\u{F0142}")); t.wait(100)
-    var a = t.panel.expandedCode
+    var a = t.panel.openPath
     t.click(rowButton(t, "United Kingdom", "\u{F0140}")); t.wait(100)
-    t.eq([a, t.panel.expandedCode], ["GB", ""], "open, closed")
+    t.eq([a, t.panel.openPath], ["c:GB", ""], "open, closed")
     t.check(C.notCalled(t, "nordvpn connect") && C.notCalled(t, "nordvpn disconnect", 10), "calls " + t.calls())
   } },
   { id: "KEY-145", state: "connected", title: "The wheel scrolls the list; the cursor stays where the keys put it", run: function(t) {
@@ -801,14 +798,14 @@ var cases = [
     toView(t, "locations")
     C.cursorTo(t, "ألمانيا")
     t.panel.keyCatcher.forceActiveFocus(); t.wait(100)
-    t.key(Qt.Key_H); var a = t.panel.expandedCode
-    t.key(K.right); var b = t.panel.expandedCode
+    t.key(Qt.Key_H); var a = t.panel.openPath
+    t.key(K.right); var b = t.panel.openPath
     t.key(K.left)
-    t.eq([a, b, t.panel.expandedCode], ["DE", "", "DE"], "open, closed, open")
+    t.eq([a, b, t.panel.openPath], ["c:DE", "", "c:DE"], "open, closed, open")
   } },
   { id: "KEY-152", state: "connected", language: "ar", title: "Arabic: ← in the field opens a country", run: function(t) {
     t.type("ger"); t.key(K.left)
-    t.eq(t.panel.expandedCode, "DE", "open")
+    t.eq(t.panel.openPath, "c:DE", "open")
   } },
 
   // Key hints
@@ -834,8 +831,8 @@ var cases = [
     toView(t, "specialty"); t.panel.pointAt("tabs", {})
     t.key(K.down)
     t.check(C.groupItem(t, "Dedicated IP").hasCursor, "first group has no cursor")
-    for (var n = 1; n < t.panel.groupRows.length; n++) t.key(K.down)
-    var list = t.panel.specialtyFlick
+    for (var n = 1; n < t.panel.rows.length; n++) t.key(K.down)
+    var list = t.panel.locationList
     var last = C.groupItem(t, "Last Group")
     t.check(last && last.hasCursor && last.mapToItem(list, 0, 0).y + last.height <= list.height, "last group is cut or has no cursor")
     t.key(Qt.Key_S, Qt.ControlModifier)
@@ -909,7 +906,7 @@ var cases = [
     t.until(function() { return !t.vpn.busy }, 3000)
     t.eq(cur(t), "content:Berlin", "after Enter")
     t.key(K.left)
-    t.eq([cur(t), t.panel.expandedCode], ["content:Germany", ""], "left")
+    t.eq([cur(t), t.panel.openPath], ["content:Germany", ""], "left")
     C.cursorTo(t, "Fastest server"); t.key(K.up)
     t.eq(cur(t).split(":")[0], "back", "over the first row")
     t.key(K.up)
@@ -981,7 +978,7 @@ var cases = [
     t.check(t.until(function() { return C.changes(t).length > 0 }, 2000), "Enter did nothing")
     t.eq(C.changes(t), ["nordvpn set autoconnect on de"], "commands")
     t.fake("set protocol nordlynx"); t.vpn.refresh()
-    t.check(t.until(function() { return t.panel.groupRows.length === 5 }, 4000), "the groups are not back"); t.wait(100)
+    t.check(t.until(function() { return t.panel.groups.length === 5 }, 4000), "the groups are not back"); t.wait(100)
     t.eq(cur(t), "content:Germany", "cursor, the groups back")
     t.panel.locationList.positionViewAtBeginning(); t.wait(50)
     t.hover(t.row("Double VPN"))
@@ -1080,7 +1077,7 @@ var cases = [
   } },
   { id: "KEY-191", state: "connected", title: "Out of a page of Settings by another tab, by the same tab, by closing the panel and by a logout: Settings starts at its own rows, and Enter presses none", run: function(t) {
     ;[["4", function() { t.key(Qt.Key_4) }], ["openView", function() { C.ipc(t, "openView").openView("settings") }],
-      ["3", function() { t.key(Qt.Key_3); t.key(Qt.Key_4) }],
+      ["3", function() { t.key(Qt.Key_3); C.setView(t, "settings") }],
       ["close", function() { t.panel.close(); t.wait(100); C.ipc(t, "openView").openView("settings"); t.wait(150); t.panel.cursorActive = false }]].forEach(function(way) {
       toView(t, "settings"); C.settingAt(t, "notify"); t.panel.cursorActive = false; t.clearCalls()
       way[1](); t.wait(100)

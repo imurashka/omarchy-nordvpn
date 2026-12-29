@@ -68,10 +68,13 @@
   "quick.title": "Hraðasti þjónninn",
   "quick.help": "Sá sem NordVPN mælir með núna",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 þjónn", "other": "%1 þjónar" },
   "cities": { "one": "%1 borg", "other": "%1 borgir" },
   "cities.show": "Sýna borgir",
   "cities.hide": "Fela borgir",
+  "countries.show": "Sýna lönd",
+  "countries.hide": "Fela lönd",
   "favorite.add": "Bæta við eftirlæti",
   "favorite.remove": "Fjarlægja úr eftirlæti",
 

@@ -80,6 +80,14 @@ function places(servers, catalog, group, protocol) {
   return counted(catalog, servers.filter(function(e) { return offers(e, group, protocol) }), function(e) { return e.code })
 }
 
+// The groups that `nordvpn groups` names, each with its places, as Rows.js takes
+// them. Standard VPN Servers has none: they are what the Locations tab lists.
+function withPlaces(names, servers, catalog, protocol) {
+  return names.map(function(group) {
+    return { group: group, places: group === "Standard_VPN_Servers" ? [] : places(servers, catalog, group, protocol) }
+  })
+}
+
 // The countries through which Double VPN reaches an exit country (its code):
 // `servers` is the number of servers of the pair, and there are no cities.
 function entries(servers, catalog, exit, protocol) {

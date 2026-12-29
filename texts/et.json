@@ -68,10 +68,13 @@
   "quick.title": "Kiireim server",
   "quick.help": "See, mida NordVPN praegu soovitab",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "other": "%1 serverit" },
   "cities": { "one": "%1 linn", "other": "%1 linna" },
   "cities.show": "Näita linnu",
   "cities.hide": "Peida linnad",
+  "countries.show": "Näita riike",
+  "countries.hide": "Peida riigid",
   "favorite.add": "Lisa lemmikutesse",
   "favorite.remove": "Eemalda lemmikutest",
 

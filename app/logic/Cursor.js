@@ -6,20 +6,21 @@
 // on one item. Every function takes the cursor and the page and returns a new
 // cursor or what to do; the panel applies it, scrolls and focuses.
 //
-// cursor: { active, area, view, mainIndex, locIndex, groupIndex,
-//           settingIndex, protocolIndex, consentIndex, signinIndex, expandedCode }
+// cursor: { active, area, view, mainIndex, locIndex,
+//           settingIndex, protocolIndex, consentIndex, signinIndex, openPath }
 //   `mainIndex` is the button under the map, or PAGE the link under the
 //   error in the head, above them.
 //   `consentIndex` is on the consent step: 0 Don't allow, 1 Allow (in
 //   reading order), POLICY the Privacy Policy link above them.
 //   `signinIndex` is the item of `page.signin` on the sign-in screen.
+//   `openPath` is the path of the row that is open (Rows.js), "" for none.
 //   `active` is false until a key moves the cursor or the mouse points.
-// page:   { areas, tabs, main, list, rows, groups, settingIds,
+// page:   { areas, tabs, main, list, rows, settingIds,
 //           protocolCount, currentProtocol, signin, pasteText, errorPage }
 //   `tabs` lists the tabs' values and `main` the ids of the buttons under
 //   the map (Labels.mainActions); `list` is true while the content is a
-//   list of `rows` (Rows.js): the Favorites or Locations tab, a search, or
-//   the places for auto-connect.
+//   list of `rows` (Rows.js): every tab but Settings, a search, or the places
+//   for auto-connect.
 //   `currentProtocol` is the index of the protocol in use. `signin` lists
 //   the sign-in screen's items top to bottom, by what Enter does on each:
 //   "killSwitchOff", "killSwitchOn", "login", "paste" (the paste field),
@@ -84,7 +85,6 @@ function stepArea(c, page, delta) {
   if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex, page.main.length)
   if (c.area !== "content") return c
   if (page.list) c.locIndex = Math.max(0, delta < 0 ? Rows.lastSelectable(page.rows) : Rows.firstSelectable(page.rows))
-  else if (c.view === "specialty") c.groupIndex = 0
   else c.settingIndex = 0
   return c
 }
@@ -133,22 +133,18 @@ function moveInContent(c, page, dx, dy) {
   if (page.list) {
     var rows = page.rows
     var row = rows[c.locIndex]
-    // Right opens a country's cities, left closes them, and left on a city
-    // goes back to its country.
-    if (dx > 0 && row && row.type === "country" && row.expandable && !row.expanded) { c.expandedCode = row.target.code; return c }
-    if (dx < 0 && row && row.type === "country" && row.expanded) { c.expandedCode = ""; return c }
-    if (dx < 0 && row && row.type === "city" && row.nested) {
-      for (var i = c.locIndex; i >= 0; i--) if (rows[i].type === "country") { c.locIndex = i; break }
-      c.expandedCode = ""
-      return c
+    // Right opens a country or a server group, left closes it, and left on a
+    // row under it goes back to it, and closes it too.
+    if (dx > 0 && row && row.expandable && !row.expanded) c.openPath = row.path
+    if (dx < 0 && row && row.expanded) c.openPath = Rows.parentPath(row.path)
+    else if (dx < 0 && row && row.depth > 0) {
+      c.locIndex = Rows.parentIndex(rows, c.locIndex)
+      c.openPath = Rows.parentPath(rows[c.locIndex].path)
     }
     if (dy === 0) return c
     var next = Rows.stepIndex(rows, c.locIndex, dy)
     if (next === c.locIndex && dy < 0) return stepArea(c, page, -1)
     c.locIndex = next
-  } else if (c.view === "specialty") {
-    if (dy < 0 && c.groupIndex <= 0) return stepArea(c, page, -1)
-    c.groupIndex = clampIndex(c.groupIndex + dy, page.groups.length)
   } else {
     var ids = page.settingIds
     // Left and right on the protocol card pick a protocol.
@@ -182,19 +178,15 @@ function activate(c, page) {
   if (c.area === "back") return { action: "back" }
   if (c.area !== "content") return null
   if (page.list) return page.rows[c.locIndex] ? { action: "choose", row: page.rows[c.locIndex] } : null
-  if (c.view === "specialty") return page.groups[c.groupIndex] ? { action: "choose", row: page.groups[c.groupIndex] } : null
   return { action: "setting", id: page.settingIds[c.settingIndex] }
 }
 
-// The row under the cursor in the content, or null.
+// The row of a list under the cursor, or null.
 function rowAt(c, page) {
-  if (!c.active || c.area !== "content") return null
-  if (page.list) return page.rows[c.locIndex] || null
-  if (c.view === "specialty") return page.groups[c.groupIndex] || null
-  return null
+  return c.active && c.area === "content" && page.list ? page.rows[c.locIndex] || null : null
 }
 
-// F or Ctrl+S: the key to star or unstar, or "". On a recent place it stars
+// Ctrl+S: the key to star or unstar, or "". On a recent place it stars
 // the place, which moves it up to the favorites.
 function favoriteKey(c, page) {
   var row = rowAt(c, page)
@@ -241,9 +233,9 @@ function followPaste(cursor, page, hasText) {
 }
 
 // Fit the cursor to the new page. A new set of VPN buttons starts at the
-// first button. `before` is { rows, groups }, what the lists held until now, or
-// null for another list (a new query, another tab). The cursor stays on its
-// place when the lists change under it (other server groups after a new
+// first button. `before` is { rows }, what the list held until now, or null
+// for another list (a new query, another tab). The cursor stays on its
+// place when the list changes under it (other server groups after a new
 // protocol, a new catalog, a new recent place), and goes away with the place:
 // Enter must act on no other one. A place that the user has just taken out
 // (`before.taken`, its key) leaves the cursor where it was, on the next one.
@@ -251,10 +243,8 @@ function fit(cursor, page, resetMain, before) {
   var c = copy(cursor)
   if (before) {
     var row = Rows.follow(page.rows, before.rows, c.locIndex)
-    var group = Rows.follow(page.groups, before.groups, c.groupIndex)
-    if (c.area === "content" && (page.list ? row < 0 && before.rows[c.locIndex].key !== before.taken : c.view === "specialty" && group < 0)) c.active = false
+    if (c.area === "content" && page.list && row < 0 && before.rows[c.locIndex].key !== before.taken) c.active = false
     if (row >= 0) c.locIndex = row
-    c.groupIndex = clampIndex(group >= 0 ? group : c.groupIndex, page.groups.length)
   }
   if (page.areas.indexOf(c.area) < 0) c.area = page.areas.length > 0 ? page.areas[page.areas.length - 1] : "content"
   if (!Rows.isSelectable(page.rows[c.locIndex])) {

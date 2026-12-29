@@ -2,9 +2,10 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load } from "./load.mjs"
-import { connectedText, markup, tr, vpn } from "./fixtures.mjs"
+import { catalog, connectedText, markup, tr, vpn } from "./fixtures.mjs"
 
 const Labels = load("Labels.js")
+const Catalog = load("Catalog.js")
 
 test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill("%1 via %2", ["50%2 off", "Paris"]), "50%2 off via Paris")
@@ -75,8 +76,21 @@ test("Double VPN: both flags, then only the exit city", () => {
   assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "\u{1F1FA}\u{1F1F8} › \u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069" })
   const fastest = Labels.heroLine(vpn(connectedText, { wayInKey: "r" }), null, tr)
   assert.equal(fastest.via, "\u{F140B} quick.title ›")
-  assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|quick.title › cityInCountry|Frankfurt|Germany")
-  assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey: "g:Double_VPN" }), null, tr).via, "")
+  assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|placeInGroup|quick.title|cityInCountry|Frankfurt|Germany")
+  for (const wayInKey of ["", "g:Double_VPN", "g:Double_VPN:DE"]) {
+    assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).via, "")
+    // The tooltip has no flags, so it says it in words.
+    assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|placeInGroup|Double VPN|cityInCountry|Frankfurt|Germany")
+  }
+})
+
+test("a server group in a place: while it connects, and where Resume now goes", () => {
+  const target = Catalog.targetFromKey("g:Obfuscated:DE:Berlin", catalog)
+  assert.equal(Labels.targetLabel(target, tr), "placeInGroup|Obfuscated|Berlin")
+  assert.equal(Labels.targetLabel(Catalog.targetFromKey("g:Obfuscated:DE", catalog), tr), "placeInGroup|Obfuscated|Germany")
+  assert.deepEqual(Labels.heroLine(vpn("Status: Connecting\n", { connecting: true }), target, tr),
+    { via: "", lead: Catalog.groupIcon("Obfuscated"), text: "hero.connectingTo|placeInGroup|Obfuscated|Berlin" })
+  assert.equal(Labels.heroLine(vpn(connectedText, { wayInKey: "g:Obfuscated:DE:Berlin" }), null, tr).via, Catalog.groupIcon("Obfuscated") + " Obfuscated ›")
 })
 
 test("the buttons under the map, for each state", () => {
@@ -215,14 +229,14 @@ test("the header and tooltip keep markup in errors and place names", () => {
   assert.equal(Labels.heroLine(going, city, tr).text, `hero.connectingTo|cityInCountry|<img src=x>|${markup}`)
   assert.equal(Labels.heroLine(vpn(connectedText, { lastError: markup }), null, tr).text, markup)
 
-  const on = vpn(`Status: Connected\nServer: Germany #1234\nCountry: ${markup}\nCity: <img src=x>\n`)
+  const on = vpn(`Status: Connected\nServer: Germany #1234\nHostname: de1234.nordvpn.com\nCountry: ${markup}\nCity: <img src=x>\n`)
   assert.equal(Labels.heroLine(on, null, tr).text, `cityInCountry|<img src=x>|${markup} · \u2066#1234\u2069`)
   assert.equal(Labels.tooltip(on, tr), `tooltip.connected|cityInCountry|<img src=x>|${markup}`)
   assert.equal(Labels.tooltip(vpn(`Status: Connected\nServer: ${markup}\n`), tr), `tooltip.connected|${markup}`)
 
   const grouped = vpn(connectedText + `Group: ${markup}\n`)
   assert.equal(Labels.heroLine(grouped, null, tr).via, `\u{F0582} ${markup} ›`)
-  assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|${markup} › cityInCountry|Frankfurt|Germany`)
+  assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|placeInGroup|${markup}|cityInCountry|Frankfurt|Germany`)
 })
 
 test("the caption and traffic keep markup", () => {

@@ -68,10 +68,13 @@
   "quick.title": "වේගවත්ම සේවාදායකය",
   "quick.help": "NordVPN දැන් නිර්දේශ කරන එක",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "සේවාදායක %1", "other": "සේවාදායක %1" },
   "cities": { "one": "නගර %1", "other": "නගර %1" },
   "cities.show": "නගර පෙන්වන්න",
   "cities.hide": "නගර සඟවන්න",
+  "countries.show": "රටවල් පෙන්වන්න",
+  "countries.hide": "රටවල් සඟවන්න",
   "favorite.add": "ප්‍රියතමවලට එක් කරන්න",
   "favorite.remove": "ප්‍රියතමවලින් ඉවත් කරන්න",
 

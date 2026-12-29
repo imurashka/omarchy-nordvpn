@@ -68,10 +68,13 @@
   "quick.title": "Server tercepat",
   "quick.help": "Rekomendasi NordVPN saat ini",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "other": "%1 server" },
   "cities": { "other": "%1 kota" },
   "cities.show": "Tampilkan kota",
   "cities.hide": "Sembunyikan kota",
+  "countries.show": "Tampilkan negara",
+  "countries.hide": "Sembunyikan negara",
   "favorite.add": "Tambahkan ke favorit",
   "favorite.remove": "Hapus dari favorit",
 

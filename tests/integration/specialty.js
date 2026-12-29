@@ -16,6 +16,12 @@
 // account, NordLynx and post-quantum off.
 
 function open(t) { C.setView(t, "specialty") }
+// The chevron of the row with this path, in sight.
+function chevron(t, path) {
+  var index = C.rowPaths(t).indexOf(path)
+  t.panel.locationList.positionViewAtIndex(index, 4); t.wait(100)
+  return C.chevronOf(t, t.panel.locationList.itemAtIndex(index))
+}
 // Clicks a protocol button in Settings and waits for the client to have it.
 function pickProtocol(t, label, value) {
   C.setView(t, "settings"); t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf("protocol")); t.wait(150)
@@ -37,7 +43,7 @@ var cases = [
     C.setView(t, "favorites")
     var firstY = t.panel.locationList.itemAtIndex(0).mapToItem(null, 0, 0).y
     open(t)
-    var list = t.panel.specialtyFlick
+    var list = t.panel.locationList
     var rows = []
     for (var index = 0; index < list.count; index++) rows.push(list.itemAtIndex(index).row.title)
     t.eq(rows, ["Dedicated IP", "Double VPN", "Onion Over VPN", "Standard VPN Servers", "Dedicated Server"], "rows")
@@ -52,7 +58,7 @@ var cases = [
     function look() {
       t.vpn.groups.forEach(function(g) {
         if (!want[g]) return
-        var c = C.groupItem(t, t.panel.groupRows[t.vpn.groups.indexOf(g)].title)
+        var c = C.groupItem(t, g.replace(/_/g, " "))
         if (!c || c.subtitle !== want[g] || c.leadText === "") bad.push(g + ": " + (c ? c.subtitle : "no row"))
       })
     }
@@ -83,7 +89,7 @@ var cases = [
   } },
   { id: "SPC-09", state: "off", settings: { favorites: [], recent: [] }, title: "A row's star: shows under the cursor, stars without connecting", run: function(t) {
     open(t)
-    t.panel.pointAt("content", { groupIndex: 1 }); t.wait(200)
+    t.panel.pointAt("content", { locIndex: 1 }); t.wait(200)
     var star = t.findAll(function(i) { return i.iconText === "\u{F04D2}" && i.visible && i.opacity > 0.5 })[0]
     t.check(!!star, "no star")
     t.clearCalls(); t.click(star)
@@ -106,20 +112,171 @@ var cases = [
   { id: "SPC-12", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal: the cursor stays on its group, and goes when the group is gone, so Enter connects to no other one", run: function(t) {
     open(t)
     function onGroup(title) {
-      t.panel.pointAt("content", { groupIndex: C.groupTitles(t).indexOf(title) })
+      t.panel.pointAt("content", { locIndex: C.rowIndex(t, title) })
       t.eq(shown(t), title, "cursor")
     }
-    function shown(t) { return t.panel.cursorActive ? C.groupTitles(t)[t.panel.groupIndex] : "none" }
+    function shown(t) { return t.panel.cursorActive ? C.rowTitles(t)[t.panel.locIndex] : "none" }
     onGroup("Standard VPN Servers")
     C.whisperGroups(t)
     t.eq(shown(t), "Standard VPN Servers", "the group that stays")
     t.fake("set protocol nordlynx"); t.vpn.refresh()
-    t.check(t.until(function() { return t.panel.groupRows.length === 5 }, 4000), "the groups are not back"); t.wait(100)
+    t.check(t.until(function() { return t.panel.groups.length === 5 }, 4000), "the groups are not back"); t.wait(100)
     onGroup("Double VPN")
     C.whisperGroups(t)
     t.eq(shown(t), "none", "the group that is gone")
     t.clearCalls(); t.key(Qt.Key_Return); t.wait(300)
     t.eq(C.changes(t), [], "commands")
+  } },
+  // A group opens its countries, and a country its cities. The sandbox has a
+  // small list of servers (tools/look-panel/servers.json).
+  { id: "SPC-40", state: "off", title: "The chevron of Double VPN opens its countries with their numbers of servers in the group, and closes them; nothing connects", run: function(t) {
+    open(t); t.clearCalls()
+    t.eq(t.panel.rows.filter(function(r) { return r.expandable }).map(function(r) { return r.title }), ["Double VPN", "Onion Over VPN"], "groups that open")
+    t.click(chevron(t, "g:Double_VPN")); t.wait(200)
+    t.eq(C.rowTitles(t).slice(1, 13), ["Double VPN", "Canada", "Denmark", "France", "Hong Kong", "Netherlands", "Sweden", "Switzerland", "Taiwan", "United Kingdom", "United States", "Onion Over VPN"], "rows")
+    t.eq(["Canada", "Netherlands"].map(function(n) { return C.subtitle(t, t.panel.rows[C.rowIndex(t, n)]) }), ["2 servers · 2 cities", "5 servers"], "lines")
+    t.click(chevron(t, "g:Double_VPN/g:Double_VPN:CA")); t.wait(200)
+    t.eq(C.rowTitles(t).slice(1, 6), ["Double VPN", "Canada", "Montreal", "Toronto", "Denmark"], "with Canada open")
+    t.click(chevron(t, "g:Double_VPN")); t.wait(200)
+    t.eq(C.rowTitles(t), C.groupTitles(t), "closed")
+    t.eq(C.switches(t), [], "commands")
+  } },
+  { id: "SPC-41", state: "off", vars: ["CONNECT_SECONDS=1.5"], settings: { favorites: [], recent: [] }, title: "Click Netherlands under Double VPN: it connects through the group there, and the head, the marked rows and the recent place say so", run: function(t) {
+    open(t); C.toggleRow(t, "Double VPN"); t.wait(150)
+    t.clearCalls(); C.clickRow(t, "Netherlands")
+    t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "calls " + t.calls())
+    t.check(t.until(function() { return C.hero(t).indexOf("Connecting to Double VPN › Netherlands…") !== -1 }, 2000), "head while connecting " + C.hero(t))
+    var going = C.currentKeys(t)
+    t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    t.check(/^\S+ › 🇳🇱 Amsterdam · /.test(C.hero(t)), "head " + C.hero(t))
+    t.eq([going, C.currentKeys(t)], [["g:Double_VPN", "g:Double_VPN:NL"], ["g:Double_VPN", "g:Double_VPN:NL"]], "marked while connecting, and then")
+    C.setView(t, "locations")
+    t.eq(C.currentKeys(t), [], "marked on Locations")
+    C.setView(t, "favorites")
+    t.eq([C.rowTitles(t), C.currentKeys(t), t.settings.lastTarget], [["Fastest server", "# recent", "Double VPN › Netherlands"], ["g:Double_VPN:NL"], "g:Double_VPN:NL"], "Favorites, marked, last")
+  } },
+  { id: "SPC-42", state: "off", title: "By keyboard: → opens Double VPN and a country of it, Enter connects to a city there, ← goes back one level at a time", run: function(t) {
+    open(t); C.cursorTo(t, "Double VPN")
+    t.key(Qt.Key_Right); t.wait(150)
+    t.eq(t.panel.openPath, "g:Double_VPN", "open")
+    C.cursorTo(t, "United States"); t.key(Qt.Key_Right); t.wait(150)
+    t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.wait(100)
+    t.eq(C.cursorKey(t), "g:Double_VPN:US:New York", "cursor")
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect --group Double_VPN United_States New_York"), "calls " + t.calls())
+    t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    t.key(Qt.Key_Left); t.wait(150); var one = [C.cursorKey(t), t.panel.openPath]
+    t.key(Qt.Key_Left); t.wait(150); var two = [C.cursorKey(t), t.panel.openPath]
+    t.eq([one, two], [["g:Double_VPN:US", "g:Double_VPN"], ["g:Double_VPN", ""]], "after ←, after ← again")
+    t.check(C.groupItem(t, "Double VPN").isCurrent, "the closed group is not marked")
+  } },
+  { id: "SPC-43", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "Far down in the 150 countries of Obfuscated: the group stays at the top of the list, the cursor's row is never under it, and one ← goes back to it", run: function(t) {
+    open(t); C.cursorTo(t, "Obfuscated"); t.key(Qt.Key_Right); t.wait(200)
+    t.check(t.panel.rows.length > 140, "rows " + t.panel.rows.length)
+    t.eq(C.keptRow(t), null, "kept over itself")
+    C.cursorTo(t, "Sweden"); t.wait(150)
+    function inSight(label) {
+      var kept = C.keptRow(t), list = t.panel.locationList
+      t.check(kept !== null, label + ": the group is not kept")
+      if (!kept) return
+      var y = list.itemAtIndex(t.panel.locIndex).mapToItem(list, 0, 0).y
+      t.eq([C.title(t, kept.row), Math.round(kept.parent.y)], ["Obfuscated", 0], label + ": kept")
+      t.check(y >= kept.height && y + kept.height <= list.height + 0.5, label + ": the row is at " + y + ", the kept one ends at " + kept.height)
+    }
+    inSight("down to Sweden")
+    for (var i = 0; i < 9; i++) t.key(Qt.Key_Up)
+    t.wait(150); inSight("nine rows up")
+    t.key(Qt.Key_Left); t.wait(200)
+    t.eq([C.cursorKey(t), t.panel.openPath, Math.round(t.panel.locationList.contentY)], ["g:Obfuscated", "", 0], "cursor, open, scroll")
+  } },
+  { id: "SPC-44", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "By mouse, far down among the cities of the United States in Obfuscated: the kept row names both; its chevron goes back to the country, then to the group; a click on it connects there", run: function(t) {
+    open(t); C.toggleRow(t, "Obfuscated"); t.wait(150); C.toggleRow(t, "United States"); t.wait(150)
+    var list = t.panel.locationList, us = C.rowPaths(t).indexOf("g:Obfuscated/g:Obfuscated:US")
+    list.positionViewAtIndex(us + 30, 0); t.wait(150)
+    var kept = C.keptRow(t)
+    t.eq(C.title(t, kept.row), "Obfuscated › United States", "kept")
+    t.clearCalls(); t.click(C.chevronOf(t, kept)); t.wait(200)
+    var row = list.itemAtIndex(us), y = row ? row.mapToItem(list, 0, 0).y : -1
+    t.eq(t.panel.openPath, "g:Obfuscated", "open after the first press")
+    t.check(y >= row.height && y < list.height, "United States is not in sight: " + y)
+    t.eq(C.title(t, C.keptRow(t).row), "Obfuscated", "kept after the first press")
+    t.click(C.chevronOf(t, C.keptRow(t))); t.wait(200)
+    t.eq([t.panel.openPath, Math.round(list.contentY), C.switches(t)], ["", 0, []], "open, scroll, commands")
+    t.until(function() { return !t.panel.listSwapped }, 1500)
+    C.toggleRow(t, "Obfuscated"); t.wait(150); list.positionViewAtIndex(40, 0); t.wait(150)
+    t.click(C.keptRow(t))
+    t.check(C.called(t, "nordvpn connect Obfuscated"), "calls " + t.calls())
+  } },
+  { id: "SPC-45", state: "off", settings: { favorites: ["c:NL"], recent: [] }, title: "The star of Netherlands under Double VPN is not the one of Netherlands: both are favorites, told apart by the group's icon and name, and each goes by itself", run: function(t) {
+    open(t); C.toggleRow(t, "Double VPN"); t.wait(150)
+    C.cursorTo(t, "Netherlands")
+    t.eq(t.panel.rows[t.panel.locIndex].favorite, false, "starred by the plain one")
+    t.key(Qt.Key_S, Qt.ControlModifier); t.wait(150)
+    t.eq([t.settings.favorites, C.cursorKey(t), t.panel.openPath], [["c:NL", "g:Double_VPN:NL"], "g:Double_VPN:NL", "g:Double_VPN"], "favorites, cursor, open")
+    C.setView(t, "favorites")
+    t.eq(C.rowTitles(t), ["Fastest server", "Netherlands", "Double VPN › Netherlands"], "Favorites")
+    var rows = [1, 2].map(function(i) { return t.panel.locationList.itemAtIndex(i) })
+    t.eq(rows.map(function(r) { return [r.leadText, r.subtitle] }), [["🇳🇱", "189 servers"], ["\u{F0D3C}", "5 servers"]], "glyph, line")
+    t.clearCalls(); C.clickRow(t, "Double VPN › Netherlands")
+    t.check(C.called(t, "nordvpn connect --group Double_VPN nl") && C.state(t, "connected"), "calls " + t.calls())
+    t.eq(C.currentKeys(t), ["g:Double_VPN:NL"], "marked")
+    C.cursorTo(t, "Double VPN › Netherlands"); t.key(Qt.Key_Delete)
+    t.eq(t.settings.favorites, ["c:NL"], "after Delete")
+  } },
+  { id: "SPC-46", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal while the cursor is on a country of Double VPN: the group goes with its countries, and Enter connects nowhere", run: function(t) {
+    open(t); C.cursorTo(t, "Double VPN"); t.key(Qt.Key_Right); t.wait(150)
+    C.cursorTo(t, "Sweden")
+    C.whisperGroups(t)
+    t.eq([C.rowTitles(t), C.cursorKey(t)], [["Obfuscated", "Standard VPN Servers", "Dedicated Server"], "none"], "rows, cursor")
+    t.clearCalls(); t.key(Qt.Key_Return); t.wait(300)
+    t.eq(C.changes(t), [], "commands")
+    // A place that both protocols have stays under the cursor.
+    t.fake("set protocol openvpn_udp"); t.vpn.refresh()
+    t.check(t.until(function() { return t.vpn.groups.indexOf("Double_VPN") !== -1 }, 4000), "no Double VPN"); t.wait(150)
+    if (t.panel.openPath === "" ) C.toggleRow(t, "Double VPN")
+    C.cursorTo(t, "Sweden")
+    t.fake("set protocol nordlynx"); t.vpn.refresh()
+    t.check(t.until(function() { return t.vpn.groups.indexOf("Dedicated_Server") !== -1 && t.vpn.protocol === "nordlynx" }, 4000), "not NordLynx"); t.wait(150)
+    t.eq(C.cursorKey(t), "g:Double_VPN:SE", "cursor")
+  } },
+  { id: "SPC-47", state: "off", settings: { favorites: [], recent: [] }, title: "Onion Over VPN in Sweden: the head names the group and the city; Reconnect, a pause and Resume now stay there", run: function(t) {
+    open(t); C.toggleRow(t, "Onion Over VPN"); t.wait(150)
+    C.clickRow(t, "Sweden"); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    t.check(/^\S+ Onion Over VPN › 🇸🇪 Stockholm · /.test(C.hero(t)), "head " + C.hero(t))
+    var line = "nordvpn connect --group Onion_Over_VPN se"
+    C.connectsAgain(t, line, function() { t.click(t.button("Reconnect")) })
+    t.vpn.pause("5m"); t.check(C.state(t, "paused"), "not paused")
+    C.connectsAgain(t, line, function() { t.click(t.button("Resume now")) })
+    t.eq(t.settings.recent, ["g:Onion_Over_VPN:SE"], "recent")
+  } },
+  { id: "SPC-48", state: "off", catalog: "names", title: "With no list of servers no group has a chevron, and → does nothing", run: function(t) {
+    open(t)
+    t.eq(t.panel.rows.filter(function(r) { return r.expandable }).length, 0, "groups that open")
+    C.cursorTo(t, "Double VPN"); t.key(Qt.Key_Right); t.wait(150)
+    t.eq([t.panel.openPath, C.rowTitles(t)], ["", C.groupTitles(t)], "open, rows")
+  } },
+  { id: "SPC-49", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN:NL"], recent: [] }, title: "A favorite in Double VPN with NordWhisper: it stays on Favorites, and a press gets NordVPN's refusal", run: function(t) {
+    t.eq(C.rowTitles(t), ["Fastest server", "Double VPN › Netherlands"], "Favorites")
+    t.clearCalls(); C.clickRow(t, "Double VPN › Netherlands")
+    t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "calls " + t.calls())
+    C.error(t, "The specified server is not available at the moment or does not support your connection settings.")
+  } },
+  { id: "SPC-50", state: "off", title: "What is open on Specialty is closed on the other tabs, and closed again back there", run: function(t) {
+    open(t); C.toggleRow(t, "Double VPN"); t.wait(150)
+    C.setView(t, "favorites")
+    t.check(C.rowIndex(t, "Double VPN") !== -1 && C.rowIndex(t, "Taiwan") === -1, "Favorites " + C.rowTitles(t))
+    // It opens there too, by its own chevron.
+    C.toggleRow(t, "Double VPN"); t.wait(150)
+    t.check(C.rowIndex(t, "Taiwan") > C.rowIndex(t, "Double VPN"), "not open: " + C.rowTitles(t))
+    open(t)
+    t.eq(C.rowTitles(t), C.groupTitles(t), "Specialty")
+  } },
+  { id: "SPC-51", state: "off", language: "ar", settings: { favorites: ["g:Double_VPN:NL"], recent: [] }, title: "Arabic: a favorite in a group reads from the right; ← opens a group, → closes it", run: function(t) {
+    t.check(t.shows("\u200fDouble VPN › هولندا"), "Favorites " + C.rowTitles(t))
+    open(t); C.cursorTo(t, "Double VPN")
+    t.key(Qt.Key_Left); var a = t.panel.openPath
+    t.key(Qt.Key_Down); t.key(Qt.Key_Right)
+    t.eq([a, t.panel.openPath, C.cursorKey(t)], ["g:Double_VPN", "", "g:Double_VPN"], "open, closed, cursor")
   } },
   { id: "SPC-21", state: "double", title: "Double VPN row current", run: function(t) {
     open(t)
@@ -183,12 +340,14 @@ var cases = [
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
     t.check(C.state(t, "disconnected") && C.hero(t) === "The specified server is not available at the moment or does not support your connection settings.", "head " + C.hero(t))
   } },
-  { id: "SPC-27", state: "off", title: "A Double VPN server connected from a terminal: both flags, the row not current", run: function(t) {
+  { id: "SPC-27", state: "off", title: "A Double VPN server connected from a terminal by its name, so with no Group line: both flags, the group's row current, the plain country's not", run: function(t) {
     open(t)
     t.fake("connect uk")
     t.setVar("SERVER=United Kingdom - Netherlands #10", "HOST=uk-nl10.nordvpn.com", "COUNTRY=Netherlands", "CITY=Amsterdam", "GROUP=")
     t.check(t.until(function() { return C.hero(t).indexOf("🇬🇧 › 🇳🇱") !== -1 }, 3000), "head " + C.hero(t))
-    t.eq(C.groupItem(t, "Double VPN").isCurrent, false, "row current")
+    t.eq(C.groupItem(t, "Double VPN").isCurrent, true, "the group's row current")
+    C.setView(t, "locations")
+    t.eq(C.isCurrent(t, "Netherlands"), false, "the plain country current")
   } },
   { id: "SPC-30", state: "off", title: "Onion Over VPN: connects, its place, current; a second click connects again", run: function(t) {
     open(t); t.clearCalls(); t.click(C.groupItem(t, "Onion Over VPN"))

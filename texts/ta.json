@@ -68,10 +68,13 @@
   "quick.title": "மிக வேகமான சேவையகம்",
   "quick.help": "NordVPN இப்போது பரிந்துரைப்பது",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 சேவையகம்", "other": "%1 சேவையகங்கள்" },
   "cities": { "one": "%1 நகரம்", "other": "%1 நகரங்கள்" },
   "cities.show": "நகரங்களைக் காட்டு",
   "cities.hide": "நகரங்களை மறை",
+  "countries.show": "நாடுகளைக் காட்டு",
+  "countries.hide": "நாடுகளை மறை",
   "favorite.add": "பிடித்தவற்றில் சேர்",
   "favorite.remove": "பிடித்தவற்றிலிருந்து நீக்கு",
 

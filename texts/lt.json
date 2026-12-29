@@ -68,10 +68,13 @@
   "quick.title": "Greičiausias serveris",
   "quick.help": "Šiuo metu NordVPN rekomenduojamas serveris",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 serveris", "few": "%1 serveriai", "other": "%1 serverių" },
   "cities": { "one": "%1 miestas", "few": "%1 miestai", "other": "%1 miestų" },
   "cities.show": "Rodyti miestus",
   "cities.hide": "Slėpti miestus",
+  "countries.show": "Rodyti šalis",
+  "countries.hide": "Slėpti šalis",
   "favorite.add": "Pridėti prie mėgstamiausių",
   "favorite.remove": "Pašalinti iš mėgstamiausių",
 

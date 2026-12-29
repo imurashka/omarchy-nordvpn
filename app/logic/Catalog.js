@@ -88,9 +88,8 @@ function fold(text) {
 //   "r"              the server NordVPN recommends
 //   "c:DE"           a country, by ISO code (or "n:Name" without a code)
 //   "t:DE:Berlin"    a city
-//   "g:Double_VPN"   a server group
-// The way in of a reconnect can be a group in a place, "g:Double_VPN:NL" or
-// "g:Double_VPN:NL:Amsterdam"; savedKey is what is stored of it.
+//   "g:Double_VPN"   a server group, also in a place: "g:Double_VPN:NL" or
+//                    "g:Double_VPN:NL:Amsterdam"
 function targetKey(t) {
   if (!t) return ""
   if (t.kind === "recommended") return "r"
@@ -98,10 +97,6 @@ function targetKey(t) {
   if (t.kind === "city") return "t:" + t.code + ":" + t.city
   if (t.kind === "group") return "g:" + t.group + (t.name ? ":" + t.code + (t.city ? ":" + t.city : "") : "")
   return ""
-}
-
-function savedKey(key) {
-  return key.replace(/^(g:[^:]+):.*$/, "$1")
 }
 
 function findCountry(catalog, code) {
@@ -167,17 +162,6 @@ function groupLabel(group) {
   return String(group || "").replace(/_/g, " ")
 }
 
-// A group's name on a one-line tile.
-// The groups nordvpn 6.2.1 lists (docs/nordvpn-cli.md); Obfuscated is short already.
-var GROUP_SHORT = {
-  Double_VPN: "Double", Onion_Over_VPN: "Onion", Standard_VPN_Servers: "Standard",
-  Dedicated_IP: "Dedicated IP", Dedicated_Server: "Dedicated"
-}
-
-function groupShort(group) {
-  return GROUP_SHORT.hasOwnProperty(group) ? GROUP_SHORT[group] : groupLabel(group)
-}
-
 function groupIcon(group) {
   var g = String(group || "").toLowerCase()
   if (g.indexOf("double") !== -1) return "\u{F0D3C}"
@@ -189,14 +173,13 @@ function groupIcon(group) {
   return "\u{F0582}"
 }
 
-// Is this target the connection `nordvpn status` describes?
-function targetMatchesStatus(t, status) {
-  if (!t || !status || (status.state !== "connected" && status.state !== "connecting")) return false
-  var country = fold(status.country)
-  if (t.kind === "country") return country !== "" && fold(t.name) === country && status.group === ""
-  if (t.kind === "city") return country !== "" && fold(t.name) === country && fold(t.city) === fold(status.city) && status.group === ""
-  if (t.kind === "group") return fold(groupLabel(t.group)) === fold(status.group)
-  return false
+// Is this target the connection `nordvpn status` describes? `api` is as in
+// connectionGroup.
+function targetMatchesStatus(t, status, api) {
+  if (!t || t.kind === "recommended" || !status || (status.state !== "connected" && status.state !== "connecting")) return false
+  if (fold(t.group) !== fold(statusGroup(status, api))) return false
+  if (t.kind === "group" && !t.name) return true
+  return status.country !== "" && fold(t.name) === fold(status.country) && (!t.city || fold(t.city) === fold(status.city))
 }
 
 // The catalog with each country's name in the UI language as `local`,
@@ -305,6 +288,14 @@ function connectionGroup(status, api) {
   return group === "Obfuscated" || group === "Dedicated_IP" ? group : ""
 }
 
+// The group that a connection is shown with: the one above, or another one that
+// the status names. The three that the server itself would show are left out: a
+// refused connect leaves its group in the status of the VPN that stayed up.
+function statusGroup(status, api) {
+  var named = status.group.replace(/ /g, "_")
+  return connectionGroup(status, api) || (["Double_VPN", "Onion_Over_VPN", "Dedicated_IP"].indexOf(named) === -1 ? named : "")
+}
+
 // The place a status names.
 function statusPlace(status, catalog) {
   var c = status ? findCountryByName(catalog, status.country) : null
@@ -319,7 +310,10 @@ function reconnectTarget(last, status, catalog, api) {
   if (!status || status.state !== "connected") return null
   var group = connectionGroup(status, api)
   var place = statusPlace(status, catalog)
-  if (group === "") return targetMatchesStatus(last, status) ? last : place
+  // The last target of a group counts only with its place: without one the VPN
+  // could leave the country it is in.
+  if ((group === "" || (last && last.name)) && targetMatchesStatus(last, status, api)) return last
+  if (group === "") return place
   // NordVPN takes these two from the account, whatever the place.
   if (group === "Dedicated_IP" || group === "Dedicated_Server" || place.kind === "recommended") return { kind: "group", group: group }
   return inGroup(group, place)
@@ -341,14 +335,12 @@ function wayInTarget(vpn, catalog) {
   return vpn && vpn.wayInKey ? targetFromKey(vpn.wayInKey, catalog || vpn.catalog) : null
 }
 
-// The way in the head and tooltip name before the place: the fastest
-// server, or a group other than Double VPN (whose two flags say it), from
-// the panel's connect or the `Group` line of `nordvpn status`. Null for a
-// connect to a country or city.
+// The way in the head and tooltip name before the place: the fastest server,
+// or a server group with no place, from the panel's connect or `nordvpn status`.
+// Null for a connect to a country or city.
 function viaTarget(vpn) {
   var t = wayInTarget(vpn)
-  var group = vpn && vpn.status ? String(vpn.status.group || "") : ""
-  if (!t && group !== "") t = { kind: "group", group: group.replace(/ /g, "_") }
-  if (!t || (t.kind !== "recommended" && t.kind !== "group") || t.group === "Double_VPN") return null
-  return t
+  if (t && t.kind === "recommended") return t
+  var group = t ? t.group : vpn && vpn.status ? statusGroup(vpn.status, vpn.apiServer) : ""
+  return group ? { kind: "group", group: group } : null
 }

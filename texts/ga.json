@@ -68,10 +68,13 @@
   "quick.title": "An freastalaí is tapúla",
   "quick.help": "An ceann a mholann NordVPN faoi láthair",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 freastalaí", "two": "%1 fhreastalaí", "few": "%1 fhreastalaí", "many": "%1 bhfreastalaí", "other": "%1 freastalaí" },
   "cities": { "one": "%1 cathair", "two": "%1 chathair", "few": "%1 chathair", "many": "%1 gcathair", "other": "%1 cathair" },
   "cities.show": "Taispeáin cathracha",
   "cities.hide": "Folaigh cathracha",
+  "countries.show": "Taispeáin tíortha",
+  "countries.hide": "Folaigh tíortha",
   "favorite.add": "Cuir leis na ceanáin",
   "favorite.remove": "Bain de na ceanáin",
 

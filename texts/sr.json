@@ -68,10 +68,13 @@
   "quick.title": "Најбржи сервер",
   "quick.help": "Онај који NordVPN сада препоручује",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 сервер", "few": "%1 сервера", "other": "%1 сервера" },
   "cities": { "one": "%1 град", "few": "%1 града", "other": "%1 градова" },
   "cities.show": "Прикажи градове",
   "cities.hide": "Сакриј градове",
+  "countries.show": "Прикажи земље",
+  "countries.hide": "Сакриј земље",
   "favorite.add": "Додај у омиљене",
   "favorite.remove": "Уклони из омиљених",
 

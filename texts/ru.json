@@ -68,10 +68,13 @@
   "quick.title": "Самый быстрый сервер",
   "quick.help": "Тот, что NordVPN советует прямо сейчас",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 сервер", "few": "%1 сервера", "many": "%1 серверов", "other": "%1 сервера" },
   "cities": { "one": "%1 город", "few": "%1 города", "many": "%1 городов", "other": "%1 города" },
   "cities.show": "Показать города",
   "cities.hide": "Скрыть города",
+  "countries.show": "Показать страны",
+  "countries.hide": "Скрыть страны",
   "favorite.add": "В избранное",
   "favorite.remove": "Убрать из избранного",
 

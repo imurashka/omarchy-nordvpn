@@ -65,8 +65,8 @@ var cases = [
     var item = t.find(function(i) { return i.row && i.row.title === "Germany" && i.rowIndex !== undefined })
     var chevron = item ? t.findAll(function(i) { return i.iconText === "\u{F0142}" && i.visible })[0] : null
     t.click(chevron)
-    t.eq(t.panel.expandedCode, "DE", "open")
-    t.check(C.rowTitles(t).indexOf("Berlin") > C.rowIndex(t, "Germany") && row(t, "Berlin").nested, "cities not under it")
+    t.eq(t.panel.openPath, "c:DE", "open")
+    t.check(C.rowTitles(t).indexOf("Berlin") > C.rowIndex(t, "Germany") && row(t, "Berlin").depth === 1, "cities not under it")
   } },
   { id: "FAV-23", state: "off", settings: { favorites: ["c:DE", "c:AD", "t:US:New York"], recent: [] }, title: "The stars stand in one column, with or without a chevron", run: function(t) {
     var xs = ["Germany", "Andorra", "New York"].map(function(title) {
@@ -76,7 +76,7 @@ var cases = [
     t.eq([xs[1], xs[2]], [xs[0], xs[0]], "star x")
   } },
   { id: "FAV-13", state: "off", settings: { favorites: ["c:DE"], recent: [] }, title: "Click a city under a favorite country", run: function(t) {
-    t.panel.toggleExpand("DE"); t.wait(150)
+    C.toggleRow(t, "Germany"); t.wait(150)
     t.clearCalls(); C.clickRow(t, "Berlin")
     t.check(C.called(t, "nordvpn connect Germany Berlin"), "calls " + t.calls())
   } },
@@ -151,7 +151,7 @@ var cases = [
   { id: "LOC-03", state: "off", language: "ru", title: "Russian: sorted and named in Russian, cities in English", run: function(t) {
     C.setView(t, "locations")
     t.eq(t.panel.rows[2].title, "Австралия", "first country")
-    t.panel.toggleExpand("DE"); t.wait(100)
+    C.toggleRow(t, "Germany"); t.wait(100)
     t.check(C.rowIndex(t, "Berlin") !== -1, "cities translated")
   } },
   { id: "LOC-05", state: "off", title: "Each country row: flag, counts, chevron only with cities", run: function(t) {
@@ -198,11 +198,11 @@ var cases = [
     t.eq([C.isCurrent(t, "Fastest server"), C.isCurrent(t, "Germany")], [false, true], "current")
   } },
   { id: "LOC-09", state: "connected", vars: FRANKFURT, title: "Connected to Frankfurt: Germany and Frankfurt are current", run: function(t) {
-    C.setView(t, "locations"); t.panel.toggleExpand("DE"); t.wait(100)
+    C.setView(t, "locations"); C.toggleRow(t, "Germany"); t.wait(100)
     t.eq([C.isCurrent(t, "Germany"), C.isCurrent(t, "Frankfurt")], [true, true], "current")
   } },
   { id: "LOC-10", state: "connected", vars: FRANKFURT, title: "Connected to Frankfurt, click Berlin", run: function(t) {
-    C.setView(t, "locations"); t.panel.toggleExpand("DE"); t.wait(100)
+    C.setView(t, "locations"); C.toggleRow(t, "Germany"); t.wait(100)
     t.clearCalls(); C.clickRow(t, "Berlin")
     t.check(C.called(t, "nordvpn connect Germany Berlin") && C.notCalled(t, "nordvpn disconnect", 10), "calls " + t.calls())
   } },
@@ -213,7 +213,8 @@ var cases = [
   { id: "LOC-12", state: "double", title: "Double VPN: the Netherlands row is not current", run: function(t) {
     C.setView(t, "locations")
     t.eq(C.isCurrent(t, "Netherlands"), false, "Netherlands current")
-    t.check(t.panel.rowIsCurrent(t.panel.groupRows.filter(function(g) { return g.key === "g:Double_VPN" })[0]), "Double VPN card not current")
+    C.setView(t, "specialty")
+    t.check(C.groupItem(t, "Double VPN").isCurrent, "Double VPN's row not current")
   } },
   { id: "LOC-13", state: "off", title: "Fastest server has no star", run: function(t) {
     C.setView(t, "locations")
@@ -233,7 +234,7 @@ var cases = [
     list.positionViewAtEnd(); t.wait(150)
     var y = list.contentY
     var last = t.panel.rows.filter(function(r) { return r.expandable }).pop()
-    t.panel.toggleExpand(last.target.code); t.wait(300)
+    t.panel.toggleExpand(last); t.wait(300)
     t.check(list.contentY > y - 3 * 70, "jumped from " + y + " to " + list.contentY)
   } },
   { id: "LOC-20", state: "off", title: "A country opened with the arrow closes the one open above it: the cursor stays on it, and Enter connects there", run: function(t) {
@@ -241,7 +242,7 @@ var cases = [
     C.setView(t, "locations")
     C.cursorTo(t, "Germany"); t.key(Qt.Key_Right)
     C.cursorTo(t, "United Kingdom"); t.key(Qt.Key_Right)
-    t.eq([t.panel.expandedCode, on()], ["GB", "United Kingdom"], "open, cursor")
+    t.eq([t.panel.openPath, on()], ["c:GB", "United Kingdom"], "open, cursor")
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect gb"), "calls " + t.calls())
   } },
@@ -350,6 +351,34 @@ var cases = [
     t.check(C.rowIndex(t, "Denmark") !== before, "the results did not move: " + C.rowTitles(t))
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect dk"), "calls " + t.calls())
+  } },
+  { id: "SRC-24", state: "off", title: "netherlands: the country first, then the groups that have it; Enter connects to the country, a click to the group there", run: function(t) {
+    search(t, "netherlands")
+    t.eq(C.rowTitles(t), ["Netherlands", "# specialty", "Double VPN › Netherlands", "Onion Over VPN › Netherlands"], "rows")
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect nl") && C.state(t, "connected"), "Enter: calls " + t.calls())
+    t.eq(C.currentKeys(t), ["c:NL"], "marked")
+    t.clearCalls(); C.clickRow(t, "Double VPN › Netherlands")
+    t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "click: calls " + t.calls())
+  } },
+  { id: "SRC-25", state: "off", title: "double neth, and nl double vpn: the country in that group alone, and Enter connects there", run: function(t) {
+    ;["nl double vpn", "double neth"].forEach(function(query) {
+      t.panel.query = ""; search(t, query)
+      t.eq(C.rowTitles(t), ["# specialty", "Double VPN › Netherlands"], query)
+    })
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "calls " + t.calls())
+  } },
+  { id: "SRC-26", state: "off", title: "sweden, typed on Specialty with Onion Over VPN open: the open group's Sweden first and under the cursor, the plain one last", run: function(t) {
+    C.setView(t, "specialty"); C.toggleRow(t, "Onion Over VPN"); t.wait(100)
+    t.type("sweden"); t.wait(150)
+    t.eq([C.rowTitles(t), C.cursorKey(t)], [["# specialty", "Onion Over VPN › Sweden", "Double VPN › Sweden", "# places", "Sweden"], "g:Onion_Over_VPN:SE"], "rows, cursor")
+    t.key(Qt.Key_Escape); t.wait(100)
+    t.eq([t.panel.view, t.panel.openPath], ["specialty", "g:Onion_Over_VPN"], "after Esc")
+  } },
+  { id: "SRC-27", state: "off", title: "double, and its chevron: the countries of the group under it", run: function(t) {
+    search(t, "double"); t.key(Qt.Key_Right); t.wait(150)
+    t.eq(C.rowTitles(t).slice(0, 4), ["# specialty", "Double VPN", "Canada", "Denmark"], "rows")
   } },
   { id: "FAV-24", state: "off", title: "A connect from elsewhere puts its place on top of the recent ones: the cursor stays on its place, and goes when the place has dropped out; Enter on a recent place keeps it too", run: function(t) {
     function on() { return t.panel.cursorActive ? C.rowTitles(t)[t.panel.locIndex] : "none" }

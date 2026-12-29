@@ -119,12 +119,32 @@ function mainTexts(t) {
   return t.findAll(function(i) { return i.iconText !== undefined && i.text !== undefined && i.visible && i.hasCursor !== undefined && i.parent && i.parent.parent && String(i.parent).indexOf("QQuickRowLayout") === 0 && i.width > 0 }).map(function(i) { return i.text })
 }
 
-// The rows of the list, as their titles (headers as "# title").
+// The rows of the list, as their titles (headers as "# title"). What stands
+// under an open row has only its own name; `rowPaths` tells it from the same
+// name elsewhere.
 function rowTitles(t) {
-  return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : (r.type === "quick" ? "Fastest server" : r.title) })
+  return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : (r.type === "quick" ? "Fastest server" : Rows.title(r, t.panel.tr)) })
+}
+function rowPaths(t) { return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : r.path }) }
+// The rows marked as the connection, as their keys.
+function currentKeys(t) { return t.panel.rows.filter(function(r) { return t.panel.rowIsCurrent(r) }).map(function(r) { return r.key }) }
+// The key of the row that the cursor is on.
+function cursorKey(t) { return t.panel.cursorActive && t.panel.area === "content" && t.panel.listView ? t.panel.rows[t.panel.locIndex].key : "none" }
+// The row that a list keeps over the rows of an open one, or null.
+function keptRow(t) {
+  var box = t.find(function(i) { return i.objectName === "keptRow" })
+  return box && box.visible ? box.children[0] : null
+}
+function chevronOf(t, row) {
+  return t.find(function(i) {
+    for (var p = i; i.objectName === "rowChevronSlot" && p; p = p.parent) if (p === row) return true
+    return false
+  })
 }
 
 function rowIndex(t, title) { return rowTitles(t).indexOf(title) }
+// Its chevron, without the mouse.
+function toggleRow(t, title) { t.panel.toggleExpand(t.panel.rows[rowIndex(t, title)]) }
 
 // Puts the keyboard cursor on the list's row `title` with the arrow keys
 // from the buttons under the map.
@@ -202,14 +222,12 @@ var NO_PLACE = ["", "Choose a place. The saved one is not shown", []]
 // The commands that change something.
 function changes(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause|logout|allowlist)/.test(c) }) }
 
-// The rows of the Specialty tab, as their titles.
-function groupTitles(t) { return t.panel.groupRows.map(function(g) { return g.title }) }
+// The server groups on the Specialty tab, as their titles, and the row of one.
+function groupTitles(t) { return t.vpn.groups.map(function(g) { return g.replace(/_/g, " ") }) }
 
 function groupItem(t, title) {
-  var list = t.panel.specialtyFlick
-  var index = groupTitles(t).indexOf(title)
-  if (index < 0) return null
-  return list.itemAtIndex(index)
+  for (var i = 0; i < t.panel.rows.length; i++) if (t.panel.rows[i].type === "group" && t.panel.rows[i].title === title) return t.panel.locationList.itemAtIndex(i)
+  return null
 }
 
 // A command from a terminal, which the case does not wait for.

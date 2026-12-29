@@ -68,10 +68,13 @@
   "quick.title": "Pelayan terpantas",
   "quick.help": "Disyorkan oleh NordVPN pada masa ini",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "other": "%1 pelayan" },
   "cities": { "other": "%1 bandar" },
   "cities.show": "Tunjukkan bandar",
   "cities.hide": "Sembunyikan bandar",
+  "countries.show": "Tunjukkan negara",
+  "countries.hide": "Sembunyikan negara",
   "favorite.add": "Tambah ke kegemaran",
   "favorite.remove": "Buang daripada kegemaran",
 

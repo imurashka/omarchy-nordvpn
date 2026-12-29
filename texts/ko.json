@@ -68,10 +68,13 @@
   "quick.title": "가장 빠른 서버",
   "quick.help": "지금 NordVPN이 추천하는 서버",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "other": "서버 %1개" },
   "cities": { "other": "도시 %1개" },
   "cities.show": "도시 표시",
   "cities.hide": "도시 숨기기",
+  "countries.show": "국가 표시",
+  "countries.hide": "국가 숨기기",
   "favorite.add": "즐겨찾기에 추가",
   "favorite.remove": "즐겨찾기에서 제거",
 

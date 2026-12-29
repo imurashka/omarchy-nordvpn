@@ -68,10 +68,13 @@
   "quick.title": "最快的伺服器",
   "quick.help": "NordVPN 目前推薦的伺服器",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "other": "%1 台伺服器" },
   "cities": { "other": "%1 個城市" },
   "cities.show": "顯示城市",
   "cities.hide": "隱藏城市",
+  "countries.show": "顯示國家",
+  "countries.hide": "隱藏國家",
   "favorite.add": "加入最愛",
   "favorite.remove": "從最愛移除",
 

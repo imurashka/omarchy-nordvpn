@@ -68,10 +68,13 @@
   "quick.title": "Máy chủ nhanh nhất",
   "quick.help": "Máy chủ NordVPN đề xuất lúc này",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "other": "%1 máy chủ" },
   "cities": { "other": "%1 thành phố" },
   "cities.show": "Hiện thành phố",
   "cities.hide": "Ẩn thành phố",
+  "countries.show": "Hiện quốc gia",
+  "countries.hide": "Ẩn quốc gia",
   "favorite.add": "Thêm vào yêu thích",
   "favorite.remove": "Xóa khỏi yêu thích",
 

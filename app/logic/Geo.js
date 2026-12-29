@@ -26,10 +26,7 @@ function placeOf(catalog, countryName, cityName) {
 }
 
 function placeOfTarget(catalog, t) {
-  if (!t) return null
-  if (t.kind === "country") return placeOf(catalog, t.name, "")
-  if (t.kind === "city") return placeOf(catalog, t.name, t.city)
-  return null
+  return t && t.name ? placeOf(catalog, t.name, t.city || "") : null
 }
 
 // Home on the map, from the system time zone: "/usr/share/zoneinfo/Europe/Warsaw"

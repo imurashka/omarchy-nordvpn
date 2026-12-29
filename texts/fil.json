@@ -68,10 +68,13 @@
   "quick.title": "Pinakamabilis na server",
   "quick.help": "Ang inirerekomenda ng NordVPN ngayon",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "other": "%1 server" },
   "cities": { "one": "%1 lungsod", "other": "%1 lungsod" },
   "cities.show": "Ipakita ang mga lungsod",
   "cities.hide": "Itago ang mga lungsod",
+  "countries.show": "Ipakita ang mga bansa",
+  "countries.hide": "Itago ang mga bansa",
   "favorite.add": "Idagdag sa mga paborito",
   "favorite.remove": "Alisin sa mga paborito",
 

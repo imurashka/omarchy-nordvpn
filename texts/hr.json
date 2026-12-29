@@ -68,10 +68,13 @@
   "quick.title": "Najbrži poslužitelj",
   "quick.help": "Onaj koji NordVPN sada preporučuje",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 poslužitelj", "few": "%1 poslužitelja", "other": "%1 poslužitelja" },
   "cities": { "one": "%1 grad", "few": "%1 grada", "other": "%1 gradova" },
   "cities.show": "Prikaži gradove",
   "cities.hide": "Sakrij gradove",
+  "countries.show": "Prikaži zemlje",
+  "countries.hide": "Sakrij zemlje",
   "favorite.add": "Dodaj u favorite",
   "favorite.remove": "Ukloni iz favorita",
 

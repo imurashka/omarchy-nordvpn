@@ -68,10 +68,13 @@
   "quick.title": "Hurtigste server",
   "quick.help": "Den, NordVPN anbefaler lige nu",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "other": "%1 servere" },
   "cities": { "one": "%1 by", "other": "%1 byer" },
   "cities.show": "Vis byer",
   "cities.hide": "Skjul byer",
+  "countries.show": "Vis lande",
+  "countries.hide": "Skjul lande",
   "favorite.add": "Føj til favoritter",
   "favorite.remove": "Fjern fra favoritter",
 

@@ -68,10 +68,13 @@
   "quick.title": "เซิร์ฟเวอร์ที่เร็วที่สุด",
   "quick.help": "เซิร์ฟเวอร์ที่ NordVPN แนะนำตอนนี้",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "other": "%1 เซิร์ฟเวอร์" },
   "cities": { "other": "%1 เมือง" },
   "cities.show": "แสดงเมือง",
   "cities.hide": "ซ่อนเมือง",
+  "countries.show": "แสดงประเทศ",
+  "countries.hide": "ซ่อนประเทศ",
   "favorite.add": "เพิ่มในรายการโปรด",
   "favorite.remove": "ลบออกจากรายการโปรด",
 

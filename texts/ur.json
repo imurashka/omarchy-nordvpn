@@ -68,10 +68,13 @@
   "quick.title": "تیز ترین سرور",
   "quick.help": "اس وقت NordVPN کا تجویز کردہ سرور",
   "cityInCountry": "‏%1، %2",
+  "placeInGroup": "‏%1 › %2",
   "servers": { "one": "%1 سرور", "other": "%1 سرورز" },
   "cities": { "one": "%1 شہر", "other": "%1 شہر" },
   "cities.show": "شہر دکھائیں",
   "cities.hide": "شہر چھپائیں",
+  "countries.show": "ممالک دکھائیں",
+  "countries.hide": "ممالک چھپائیں",
   "favorite.add": "پسندیدہ میں شامل کریں",
   "favorite.remove": "پسندیدہ سے ہٹائیں",
 
