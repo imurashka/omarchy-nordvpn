@@ -221,15 +221,17 @@ function searchRows(catalog, groups, serversFor, query, favorites, open, layouts
   }
   function foundPlaces(q) {
     var places = hitRows(Catalog.search(catalog, q), "", favorites, open)
-    var isCode = Catalog.findCountry(catalog, q.trim().toUpperCase()) !== null
+    var code = q.trim().toUpperCase()
+    var isCode = Catalog.findCountry(catalog, code) !== null
     var named = groups.filter(function(g) { return isNamed(g, q) })
     var inGroups = named.length > 0 && !isCode ? []
       : flat(groups, function(g) { return hitRows(searchGroup(g, q), g.group, favorites, open).concat(entryHits(g, q, favorites, specialty && (opened === "" || opened === g.group))) })
     inGroups = inGroups.concat(flat(named, function(g) { return groupRows(g, favorites, open) }))
     if (places.length + inGroups.length === 0) inGroups = flat(groups, function(g) { return pairHits(g, q, favorites) })
     if (inGroups.length === 0) return places
+    var groupsFirst = isCode ? specialty && inGroups[0].target.code === code : specialty || named.length > 0
     inGroups.unshift({ type: "header", label: "specialty" })
-    if ((named.length === 0 || isCode) && !specialty) return places.concat(inGroups)
+    if (!groupsFirst) return places.concat(inGroups)
     return places.length === 0 ? inGroups : inGroups.concat([{ type: "header", label: "places" }], places)
   }
   var rows = found(query)

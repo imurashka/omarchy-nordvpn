@@ -197,6 +197,9 @@ test("a country's code is the country, also where a group's name starts with it"
   const code = (open, specialty) => names(Rows.searchRows(catalog, own, noServers, "de", [], open, null, specialty))
   assert.deepEqual([code("", false)[0], code("", false).at(-1)], ["c:DE", "g:Dedicated_IP"])
   assert.deepEqual(code("g:Double_VPN", true).slice(0, 2), ["header:specialty", "g:Double_VPN:DE"])
+  // From the Specialty tab too, when no group has the country itself.
+  const us = [{ group: "Double_VPN", places: DOUBLE.places.filter(c => c.code === "US") }, own.at(-1)]
+  assert.equal(names(Rows.searchRows(catalog, us, noServers, "de", [], "", null, true))[0], "c:DE")
   assert.deepEqual(names(Rows.searchRows(catalog, own, noServers, "ded", [], "", null, false)).slice(0, 2), ["header:specialty", "g:Dedicated_IP"])
 })
 

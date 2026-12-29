@@ -560,6 +560,9 @@ var cases = [
     t.eq([t.panel.query, t.panel.searchField.activeFocus, t.shows("Locations"), !x()], ["", true, true, true], "query, keyboard, tabs, no x")
   } },
   { id: "SRC-44", state: "paused", title: "The code of a country and Enter in a pause: it connects there, and never asks for a dedicated IP, which NordVPN refuses and which ends the pause", run: function(t) {
+    C.setView(t, "specialty"); search(t, "de")
+    t.eq(C.cursorKey(t), "c:DE", "on Specialty, where Double VPN has Denmark and no Germany: cursor")
+    t.panel.query = ""; C.setView(t, "locations")
     t.clearCalls(); t.type("de")
     t.eq(C.cursorKey(t), "c:DE", "cursor")
     t.key(Qt.Key_Return)
