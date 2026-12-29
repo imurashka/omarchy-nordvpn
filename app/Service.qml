@@ -294,7 +294,7 @@ Item {
     // Before the queue, so `connecting` holds until the status says how it ended.
     if (r.done && r.done.landed) _landingKey = r.done.key
     queue = r.queue
-    r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].signal(s.signal) })
+    r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].stop(s.signal) })
     r.start.forEach(function(s) { s.pair ? _choose(s) : _run(s.id, s.args, s.input) })
     var at = Queue.wakeAt(queue)
     queueTimer.stop()
@@ -351,6 +351,7 @@ Item {
       onStarted: if (input !== "") write(input)
       property alias out: outText.answer
       property alias err: errText.answer
+      function stop(signal) { one.signal(signal) }
       function end(code) {
         if (!root._processes[commandId]) return
         delete root._processes[commandId]
@@ -371,6 +372,9 @@ Item {
     Process {
       id: choice
       required property var start
+      // Never SIGINT. Omarchy's shell runs in the background of a script, where that is
+      // ignored, and so does curl; `nordvpn` alone asks for it.
+      function stop() { choice.signal(15) }
       function end(code) {
         if (root._processes[start.id] !== choice) return
         delete root._processes[start.id]
