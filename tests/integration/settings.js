@@ -701,7 +701,7 @@ var cases = [
 
   // What the reviews of #256 found: keys meant for a field, lists after a
   // failed read, and what the head says of a change.
-  { id: "SET-104", state: "connected", title: "Letters and digits on the row of the firewall mark, or while a mark is not saved, are no shortcuts; the field gets the keyboard back after NordVPN did not answer and after the firewall was off for a moment", run: function(t) {
+  { id: "SET-104", state: "connected", title: "Letters and digits on the row of the firewall mark, or while a mark is not saved, are lost and no search; the field gets the keyboard back after NordVPN did not answer and after the firewall was off for a moment", run: function(t) {
     function typed(what) {
       t.type("0xd1c2/f"); t.wait(300)
       t.eq([ran(t), t.panel.view, t.panel.settingsPage], [[], "settings", "security"], what + ": commands, tab, page")
@@ -721,8 +721,6 @@ var cases = [
     t.key(Qt.Key_Escape)
     t.fake("set firewall off"); t.until(function() { return !field(t).enabled }, 3000); t.fake("set firewall on"); t.until(function() { return field(t).enabled }, 3000); t.wait(100)
     t.check(!field(t).activeFocus, "a field that the user has left takes the keyboard")
-    t.key(Qt.Key_Down); t.clearCalls(); t.type("d")
-    t.check(C.called(t, "nordvpn disconnect"), "d on another row is no shortcut any more")
   } },
   { id: "SET-105", state: "off", vars: ["SUBNETS=198.51.100.0/24"], title: "While an entry is being saved the next one can be typed: Enter on the row of a field gives it the keyboard, and no digit leaves the page", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.setVar("SET_SECONDS=1.5"); t.clearCalls()
@@ -888,14 +886,12 @@ var cases = [
     t.fake("allowlist add port 53"); lines("", "port 53")
     t.check(t.shows("Using third-party DNS may limit website availability. NordVPN's own DNS may answer in place of some servers, and then their filters do not work"), "note")
   } },
-  { id: "SET-115", state: "connected", title: "The firewall goes off in a terminal under the field of the mark while the mouse rests on another row: what is typed next is no shortcut, until the user moves on", run: function(t) {
+  { id: "SET-115", state: "connected", title: "The firewall goes off in a terminal under the field of the mark while the mouse rests on another row: what is typed next does nothing", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
     t.panel.pointAt("content", { settingIndex: at(t, "arp-ignore") }); t.fake("set firewall off"); t.clearCalls()
     t.check(t.until(function() { return !field(t).enabled }, 3000), "still on"); t.wait(100)
     t.type("0d1"); t.wait(300)
     t.eq([ran(t), t.panel.view, cursorId(t)], [[], "settings", "arp-ignore"], "commands, tab, cursor")
-    t.key(Qt.Key_Up); t.key(Qt.Key_Up); t.key(Qt.Key_Up); t.type("d")
-    t.check(C.called(t, "nordvpn disconnect"), "d is no shortcut any more")
   } },
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the

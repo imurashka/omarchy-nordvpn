@@ -645,9 +645,8 @@ Panel {
     else if (keyCatcher) keyCatcher.forceActiveFocus()
   }
 
-  // The places for auto-connect open with the keyboard in the search, so a
-  // letter is typed and never runs `c` or `d`, and with no cursor, so a second
-  // Enter chooses nothing. They close with their query: its first result would
+  // The places for auto-connect open with the keyboard in the search, and with
+  // no cursor, so a second Enter chooses nothing. They close with their query: its first result would
   // be a place to connect to.
   onPickingChanged: {
     query = ""
@@ -714,13 +713,19 @@ Panel {
     return !row || !row.controlItem || row.controlItem.off
   }
 
-  // Letters and digits are meant for a field, not for the panel: the cursor is
-  // on the row of one (also of one that is off or being saved), one has a text
-  // that is not saved or has just lost the keyboard, or the switch of a list
-  // has just opened its field.
-  function fieldKeys() {
-    if (view !== "settings" || listView) return false
-    return (hot("content") && Settings.kind(settingIds[settingIndex]) === "field") || lostField !== "" || (listWanted && entryText === "") || settingsFlick.unsaved()
+  // A letter, a digit or a sign is no command anywhere: what is typed starts a
+  // search. Not on a page of Settings, where it may be meant for a field, and an
+  // Enter after it would connect to what the search finds. "/" only goes to the
+  // search. True when the key is used up: the shell's key catcher has keys of
+  // its own among the letters (h, j, k, l and x).
+  function typeKey(event) {
+    // Below "!" are Enter, Esc, Space and the letters with Ctrl.
+    if (event.text < "!" || event.text === "\u007f") return false
+    if (ready && (listView || settingsPage === "") && !(event.modifiers & (Qt.AltModifier | Qt.ControlModifier | Qt.MetaModifier))) {
+      focusSearch()
+      if (event.text !== "/") searchField.text += event.text
+    }
+    return true
   }
 
   // The list on a page of Settings has changed under the cursor: it stays on
@@ -932,7 +937,7 @@ Panel {
     applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
   }
 
-  // x or Delete on a place of the Favorites tab, or on an entry of a list in Settings.
+  // Delete on a place of the Favorites tab, or on an entry of a list in Settings.
   function removeCursor() {
     var at = Cursor.activate(cursorState(), cursorPage())
     if (at && at.action === "setting" && Settings.entry(at.id)) {
@@ -1327,23 +1332,12 @@ Panel {
       }
       onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
-      Keys.onPressed: function(event) { if (!blocked && root.tabKey(event)) event.accepted = true }
-      onTextKey: function(t, modifiers) {
-        if (modifiers & Qt.AltModifier) return
-        // Every other screen: only r; c there would run connect. So it would
-        // for a letter meant for the search among the places for auto-connect.
-        if ((!root.ready || root.picking) && t !== "r" && t !== "R") return
-        if (root.fieldKeys()) return
-        if (t === "/") root.focusSearch()
-        else if (t === "1") root.setView("favorites")
-        else if (t === "2") root.setView("locations")
-        else if (t === "3") root.setView("specialty")
-        else if (t === "4") root.setView("settings")
-        else if (t === "d" || t === "D") vpn.disconnect()
-        else if (t === "c" || t === "C") root.quickConnect()
-        else if (t === "r" || t === "R") vpn.refreshDetails()
+      // Gets each key before the shell's handler above does.
+      Keys.forwardTo: [firstKeys]
+      Item {
+        id: firstKeys
+        Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.tabKey(event) || root.typeKey(event)) }
       }
-
 
       // The whole page scrolls on a short screen; on a tall one it fits.
       ScrollBox {

@@ -121,7 +121,6 @@ ScrollBox {
     var field = fields().filter(function(f) { return f.typing })[0]
     return field ? field.row : ""
   }
-  function unsaved() { return fields().some(function(f) { return f.unsaved }) }
   function controlOpacity(id) { return panel.settingOff(id) ? panel.metrics.offOpacity : 1 }
   function click(id) {
     var page = panel.settingsPage
