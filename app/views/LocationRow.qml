@@ -19,8 +19,9 @@ CursorSurface {
   readonly property string leadText: Rows.lead(row)
   readonly property bool leadIsFlag: Rows.leadIsFlag(row)
   readonly property string line: Rows.subtitle(row, panel.tr) || (row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : "")
-  // It can start with the name of a server group, which is read from the left.
-  readonly property string subtitle: I18n.rightToLeft && line !== "" ? "\u200F" + line : line
+  // It can start with the name of a server group, which is read from the left, and
+  // so would be the number after it.
+  readonly property string subtitle: I18n.rightToLeft && line !== "" ? "\u200F" + line.replace(/ · /g, " · \u200F") : line
   readonly property real naturalHeight: rowContent.implicitHeight + 2 * Style.spacing.hairline
 
   hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
@@ -114,7 +115,7 @@ CursorSurface {
         // Two long names of countries get smaller letters before they are cut.
         fontSizeMode: named ? Text.HorizontalFit : Text.FixedSize
         minimumPixelSize: Style.font.caption
-        readonly property bool named: !!locRow.row && (locRow.row.type === "server" || locRow.row.type === "pair")
+        readonly property bool named: !!locRow.row && (locRow.row.type === "server" || Rows.isWay(locRow.row))
       }
       Text {
         objectName: "rowDescription"

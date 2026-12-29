@@ -100,7 +100,7 @@ var cases = [
     t.eq(hoverText(t), "NordVPN: Fastest server › Warsaw, Poland", "tooltip")
   } },
   { id: "BAR-12", state: "double", closed: true, title: "Tooltip through Double VPN names the exit", run: function(t) {
-    t.eq(hoverText(t), "NordVPN: Double VPN › United Kingdom › Amsterdam, Netherlands", "tooltip")
+    t.eq(hoverText(t), "NordVPN: Double VPN · United Kingdom › Amsterdam, Netherlands", "tooltip")
   } },
 
   // Polling with the panel closed

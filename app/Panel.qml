@@ -56,6 +56,8 @@ Panel {
   // The panel has just opened, maybe under a pointer that rests: its first
   // place counts as no move, as in the shell's own lists (PointerMoveGate).
   property bool pointerUnseen: false
+  // The mouse put the cursor where it is. The key hints then stay as they are.
+  property bool pointed: false
 
   // The tab on show, and the keyboard cursor (Cursor.js): the area it is
   // in, and in each area the item it is on.
@@ -211,7 +213,7 @@ Panel {
   property string portProtocols: Cli.PORT_PROTOCOLS[0]
   // The place NordVPN has just saved for auto-connect: its names, the whole one
   // first (Labels.targetNames), or none while nobody knows it.
-  readonly property var autoConnectTarget: Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog)
+  readonly property var autoConnectTarget: located(Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog))
   readonly property var autoConnectNames: autoConnectTarget ? Labels.targetNames(autoConnectTarget, tr) : []
   readonly property var protocols: Labels.protocols(tr)
   // While connected the one the VPN runs on, which a protocol set elsewhere
@@ -238,9 +240,12 @@ Panel {
   readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog, vpn.apiServer) || root.lastTarget
   readonly property var pendingTarget: vpn.pendingKey !== "" ? located(Catalog.targetFromKey(vpn.pendingKey, vpn.catalog)) : null
   // A server's name does not say its city, which the map draws the way to.
+  // Nor does a place in Double VPN say its entry, when it has only one.
   function located(t) {
     var known = t && t.kind === "server" ? serverOf(t.server) : null
-    return known ? Object.assign({}, t, { city: known.city }) : t
+    if (known) return Object.assign({}, t, { city: known.city })
+    var entry = t && t.kind === "group" && t.name ? Rows.onlyEntry(groups, t) : null
+    return entry ? Object.assign({}, t, { entryCode: entry.code, entryName: entry.name }) : t
   }
 
   // One layout in every state: only the words, glyphs and values change.
@@ -258,7 +263,7 @@ Panel {
   readonly property var stateActions: Labels.mainActions(vpn, false)
   readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
-  readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr, resumeTarget)
+  readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr, located(resumeTarget))
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
   readonly property bool urgentState: Labels.urgent(vpn)
@@ -603,6 +608,23 @@ Panel {
     else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
   }
 
+  // Alt with 1 to 4 opens a tab from everywhere, also from the search field, where
+  // a digit is typed, and out of a search. A keyboard can give another sign than
+  // the digit there (the French one does), so the place of the key counts too: 10
+  // to 13. As after a press on a tab, no row has the cursor.
+  function tabKey(event) {
+    if ((event.modifiers & ~Qt.KeypadModifier) !== Qt.AltModifier || !ready || question) return false
+    var at = event.key >= Qt.Key_1 && event.key <= Qt.Key_9 ? event.key - Qt.Key_1 : event.nativeScanCode - 10
+    if (at < 0 || at >= tabOptions.length) return false
+    query = ""
+    area = "content"
+    settingIndex = 0
+    setView(tabOptions[at].value)
+    cursorActive = false
+    if (!listView) keyCatcher.forceActiveFocus()
+    return true
+  }
+
   function setView(next) {
     keyMoved()
     if (view === next && !picking && settingsPage === "") return
@@ -763,6 +785,7 @@ Panel {
   function pointAt(name, indexes) {
     if (pointerStill()) { heldPoint = { name: name, indexes: indexes }; return }
     heldPoint = null
+    pointed = true
     cursorActive = true
     area = name
     for (var k in indexes) root[k] = indexes[k]
@@ -817,6 +840,7 @@ Panel {
   // Takes a cursor from Cursor.js, then scrolls to it.
   function applyCursor(c) {
     keyMoved()
+    pointed = false
     var areaChanged = c.area !== area
     cursorActive = c.active
     area = c.area
@@ -952,6 +976,7 @@ Panel {
       // connect, Resume now, Cancel); the keyboard stays in the search field,
       // so typing searches at once.
       cursorActive = true
+      pointed = false
       pointerUnseen = true
       heldPoint = null
       // The tab openView asked for, else Favorites while there is a favorite
@@ -981,6 +1006,7 @@ Panel {
     if (searchField && searchField.text !== query) searchField.text = query
     // A key has changed the list, so a resting pointer points at nothing in it.
     keyMoved()
+    pointed = false
     if (locationList) locationList.positionViewAtBeginning()
     // The cursor waits for the rows of this query. Here they may not be there
     // yet, and then they call fitCursor again.
@@ -1293,7 +1319,9 @@ Panel {
       }
       onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
-      onTextKey: function(t) {
+      Keys.onPressed: function(event) { if (!blocked && root.tabKey(event)) event.accepted = true }
+      onTextKey: function(t, modifiers) {
+        if (modifiers & Qt.AltModifier) return
         // Every other screen: only r; c there would run connect. So it would
         // for a letter meant for the search among the places for auto-connect.
         if ((!root.ready || root.picking) && t !== "r" && t !== "R") return
@@ -1394,7 +1422,7 @@ Panel {
             visible: false
             textFormat: Text.PlainText
             font: keyHints.font
-            text: ["favorites", "locations", "specialty", "settings", "page", "allowlist", "entries", "autoconnect"]
+            text: ["main", "favorites", "locations", "specialty", "settings", "page", "allowlist", "entries", "autoconnect"]
               .map(function(view) { return Labels.keyHints(view, root.tr) }).join(" ")
           }
         }
@@ -1420,11 +1448,22 @@ Panel {
   readonly property string pageKeys: cursorActive && area === "content" && settingIndex >= settingRowIds.length ? "entries"
     : settingsPage === "allowlist" ? "allowlist" : "page"
 
-  // The keys of the tab on show, under everything.
+  // The keys of the tab on show, and what they do where the arrow keys have put
+  // the cursor: over the list the way to the tabs, and on a row that opens the
+  // key for it, in the place of the arrows that have just been used.
+  readonly property bool overTabs: !pointed && cursorActive && !deeper && (area === "main" || area === "tabs")
+  readonly property var keysHere: {
+    if (overTabs) return area === "tabs" ? { "Enter": "" } : {}
+    if (pointed || !hot("content")) return {}
+    if (listView) return Labels.rowHints(rows[locIndex], I18n.rightToLeft, tr)
+    return Settings.kind(settingIds[settingIndex] || "") === "opens" ? { "Enter": tr.t("keys.open", "Enter") } : {}
+  }
+
+  // Under everything.
   component KeyHints: Text {
     objectName: "keyHints"
     textFormat: Text.PlainText
-    text: Labels.keyHints(root.picking ? "autoconnect" : root.searching ? "locations" : root.deeper ? root.pageKeys : root.view, root.tr)
+    text: Labels.keyHints(root.overTabs ? "main" : root.picking ? "autoconnect" : root.searching ? "locations" : root.deeper ? root.pageKeys : root.view, root.tr, root.keysHere, root.area === "tabs" ? "←→" : "")
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption

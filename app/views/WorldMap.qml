@@ -197,16 +197,27 @@ Item {
     }
   }
 
-  // Keep the whole pulse clear, with the label on the same side as it grows.
+  // Keep the whole pulse clear, with the label on the same side as it grows. It
+  // stands on the right, but not where the other dot is (`other`), over it or just
+  // before it: the name would read as the one of that dot.
   component CityLabel: Text {
     required property var point
+    required property var other
     required property real markerRadius
     property bool shown: true
 
     readonly property real offset: markerRadius + Style.space(3)
     readonly property real leftRoom: point ? point.x - offset - 2 : 0
     readonly property real rightRoom: point ? root.width - point.x - offset - 2 : 0
-    readonly property bool onRight: implicitWidth <= rightRoom || (implicitWidth > leftRoom && rightRoom > leftRoom)
+    readonly property bool fitsRight: implicitWidth <= rightRoom
+    readonly property bool fitsLeft: implicitWidth <= leftRoom
+    readonly property bool onRight: fitsRight && fitsLeft && reaches(1) !== reaches(-1) ? !reaches(1)
+      : fitsRight || (!fitsLeft && rightRoom > leftRoom)
+    function reaches(side) {
+      if (!point || !other || Math.abs(other.y - point.y) > font.pixelSize) return false
+      var away = (other.x - point.x) * side
+      return away > 0 && away < offset + implicitWidth + Style.space(12)
+    }
 
     visible: shown && point !== null && text !== "" && width > 0 && height <= root.height
     textFormat: Text.PlainText
@@ -222,6 +233,7 @@ Item {
   CityLabel {
     id: serverLabel
     point: root.serverPoint
+    other: root.homePoint
     markerRadius: root.serverDotRadius + root.serverPulseReach + 0.75
     shown: root.serverShown
     text: root.server ? String(root.server.city || "").toUpperCase() : ""
@@ -229,11 +241,14 @@ Item {
     font.bold: true
   }
 
+  // With a house, so the dot is not taken for a server.
   CityLabel {
     point: root.homePoint
+    other: root.serverShown ? root.serverPoint : null
     markerRadius: root.homeDotRadius + root.homePulseReach + 0.5
-    shown: !serverLabel.visible || Math.abs(y - serverLabel.y) > height || Math.abs(x - serverLabel.x) > serverLabel.width + width
-    text: root.home ? String(root.home.city || "").toUpperCase() : ""
+    shown: !serverLabel.visible || Math.abs(y - serverLabel.y) > height
+      || x > serverLabel.x + serverLabel.width + Style.space(4) || serverLabel.x > x + width + Style.space(4)
+    text: root.home ? "\u{F02DC} " + String(root.home.city || "").toUpperCase() : ""
     color: Qt.darker(root.foreground, 1.4)
   }
 }

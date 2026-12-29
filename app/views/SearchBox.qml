@@ -14,6 +14,26 @@ TextField {
   // searched for a whole page of pasted text.
   maximumLength: 100
   onTextChanged: panel.query = text
+  trailingPadding: clear.visible ? clear.width + 2 * clear.gap : 0
+
+  // Esc for the mouse: a search hides the tabs, and this brings them back.
+  PanelActionButton {
+    id: clear
+    objectName: "searchClear"
+    readonly property real gap: (search.height - height) / 2
+    anchors.right: parent.right
+    anchors.rightMargin: gap
+    anchors.verticalCenter: parent.verticalCenter
+    visible: search.text !== ""
+    iconText: "\u{F0156}"
+    foreground: search.panel.dim
+    hoverColor: search.panel.foreground
+    fontFamily: search.panel.fontFamily
+    onClicked: {
+      search.text = ""
+      search.panel.focusSearch()
+    }
+  }
 
   // Whether `key` (in reading order) acts on the list or the buttons rather
   // than the caret, so a typo can be fixed: forward with the caret at the
@@ -56,6 +76,6 @@ TextField {
     } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) {
       panel.favoriteCursor()
       event.accepted = true
-    }
+    } else if (panel.tabKey(event)) event.accepted = true
   }
 }

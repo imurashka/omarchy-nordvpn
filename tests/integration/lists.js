@@ -354,17 +354,17 @@ var cases = [
   } },
   { id: "SRC-24", state: "off", title: "netherlands: the country first, then the groups that have it; Enter connects to the country, a click to the group there", run: function(t) {
     search(t, "netherlands")
-    t.eq(C.rowTitles(t), ["Netherlands", "# specialty", "Double VPN › Netherlands", "Onion Over VPN › Netherlands"], "rows")
+    t.eq(C.rowTitles(t), ["Netherlands", "# specialty", "Any country › Netherlands", "Onion Over VPN › Netherlands"], "rows")
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect nl") && C.state(t, "connected"), "Enter: calls " + t.calls())
     t.eq(C.currentKeys(t), ["c:NL"], "marked")
-    t.clearCalls(); C.clickRow(t, "Double VPN › Netherlands")
+    t.clearCalls(); C.clickRow(t, "Any country › Netherlands")
     t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "click: calls " + t.calls())
   } },
-  { id: "SRC-25", state: "off", title: "double neth, and nl double vpn: the country in that group alone, and Enter connects there", run: function(t) {
+  { id: "SRC-25", state: "off", title: "double neth, and nl double vpn: both ways of Double VPN, out there first and then in there, and Enter connects to the first", run: function(t) {
     ;["nl double vpn", "double neth"].forEach(function(query) {
       t.panel.query = ""; search(t, query)
-      t.eq(C.rowTitles(t), ["# specialty", "Double VPN › Netherlands"], query)
+      t.eq(C.rowTitles(t), ["# specialty", "Any country › Netherlands", "Netherlands › Sweden", "Netherlands › Switzerland", "Netherlands › United Kingdom"], query)
     })
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect --group Double_VPN nl"), "calls " + t.calls())
@@ -372,7 +372,7 @@ var cases = [
   { id: "SRC-26", state: "off", title: "sweden, typed on Specialty with Onion Over VPN open: the open group's Sweden first and under the cursor, the plain one last", run: function(t) {
     C.setView(t, "specialty"); C.toggleRow(t, "Onion Over VPN"); t.wait(100)
     t.type("sweden"); t.wait(150)
-    t.eq([C.rowTitles(t), C.cursorKey(t)], [["# specialty", "Onion Over VPN › Sweden", "Double VPN › Sweden", "# places", "Sweden"], "g:Onion_Over_VPN:SE"], "rows, cursor")
+    t.eq([C.rowTitles(t), C.cursorKey(t)], [["# specialty", "Onion Over VPN › Sweden", "Any country › Sweden", "# places", "Sweden"], "g:Onion_Over_VPN:SE"], "rows, cursor")
     t.key(Qt.Key_Escape); t.wait(100)
     t.eq([t.panel.view, t.panel.openPath], ["specialty", "g:Onion_Over_VPN"], "after Esc")
   } },
@@ -449,7 +449,7 @@ var cases = [
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect --group Double_VPN se-nl15") && C.state(t, "connected"), "calls " + t.calls())
     t.panel.query = ""; search(t, "sweden")
-    t.eq(C.rowTitles(t), ["Sweden", "# specialty", "Double VPN › Sweden", "Onion Over VPN › Sweden"], "sweden")
+    t.eq(C.rowTitles(t), ["Sweden", "# specialty", "Any country › Sweden", "Onion Over VPN › Sweden"], "sweden")
   } },
   { id: "SRC-35", state: "off", vars: ["AUTOCONNECT=enabled"], title: "Typed letter by letter with no mouse, pasted, or cleared and typed again: the first result has the cursor each time, on every tab and among the places for auto-connect; p, o, Enter connects to Poland", run: function(t) {
     function first() { return t.panel.rows.filter(function(r) { return r.type !== "header" })[0].key }
@@ -498,7 +498,7 @@ var cases = [
     t.vpn.servers = servers; C.setView(t, "specialty"); search(t, "netherlands")
     t.eq(C.cursorKey(t), "n:Netherlands", "cursor before")
     t.vpn.catalog = catalog; t.vpn.catalogFromApi = true; t.wait(150)
-    t.eq([C.rowTitles(t)[1], C.cursorKey(t)], ["Double VPN › Netherlands", "c:NL"], "first row, cursor")
+    t.eq([C.rowTitles(t)[1], C.cursorKey(t)], ["Any country › Netherlands", "c:NL"], "first row, cursor")
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect nl"), "calls " + t.calls())
   } },
@@ -536,6 +536,28 @@ var cases = [
     t.panel.searchField.text = text
     t.check(Date.now() - before < 1000, "took " + (Date.now() - before) + " ms")
     t.eq([t.panel.query.length, t.panel.searchField.text.length], [100, 100], "characters")
+  } },
+  { id: "SRC-42", state: "off", settings: { favorites: [], recent: [] }, title: "In through Sweden, by keyboard: double vpn sweden, ↓ ↓, Enter; sweden on Specialty finds the same, and sweden › takes no cursor, so Enter there connects nowhere", run: function(t) {
+    var ways = ["Any country › Sweden", "Sweden › Denmark", "Sweden › Netherlands", "Sweden › Switzerland", "Sweden › United Kingdom"]
+    search(t, "double vpn sweden")
+    t.eq([C.rowTitles(t).slice(1), C.cursorKey(t)], [ways, "g:Double_VPN:SE"], "rows, cursor")
+    t.eq([sub(t, ways[0]), sub(t, ways[2])], ["Double VPN · 4 servers", "Double VPN · 2 servers"], "the lines")
+    t.clearCalls(); t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect --group Double_VPN") && C.state(t, "connected"), "calls " + t.calls())
+    t.check(/^nordvpn connect --group Double_VPN se-nl\d+$/.test(C.switches(t).join()), "commands " + C.switches(t))
+    t.panel.query = ""; C.setView(t, "specialty"); search(t, "sweden")
+    t.eq(C.rowTitles(t), ["# specialty"].concat(ways, "Onion Over VPN › Sweden", "# places", "Sweden"), "on Specialty")
+    t.panel.query = ""; C.setView(t, "locations"); search(t, "sweden ›"); t.clearCalls(); t.key(Qt.Key_Return)
+    t.eq([C.rowTitles(t), C.cursorKey(t)], [["# specialty"].concat(ways.slice(1)), "none"], "sweden ›: rows, cursor")
+    t.check(C.notCalled(t, "nordvpn connect"), "calls " + t.calls())
+    t.type(" n"); t.wait(150)
+    t.eq([C.rowTitles(t), C.cursorKey(t)], [["# specialty", "Sweden › Netherlands"], "p:SE:NL"], "sweden › n")
+  } },
+  { id: "SRC-43", state: "off", title: "The x in the search field empties it, and the tabs and the keyboard are back; there is none in an empty field", run: function(t) {
+    function x() { return t.find(function(i) { return i.objectName === "searchClear" && i.visible }) }
+    t.check(!x(), "an x in the empty field")
+    search(t, "po"); t.click(x()); t.wait(100)
+    t.eq([t.panel.query, t.panel.searchField.activeFocus, t.shows("Locations"), !x()], ["", true, true, true], "query, keyboard, tabs, no x")
   } },
   { id: "FAV-26", state: "off", title: "A click on a place far down on Favorites makes it the newest recent one: the list stays where it is", run: function(t) {
     var codes = t.panel.catalog.map(function(c) { return "c:" + c.code })

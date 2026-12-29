@@ -1043,14 +1043,14 @@ var cases = [
       t.eq([ran(t), C.placeSaid(t)], [["nordvpn set autoconnect on " + args], [said, "Set to " + (line || said), [title]]], title + ": commands, what it says")
     }
     open("g:Double_VPN")
-    press("Netherlands", "--group Double_VPN nl", "Double VPN › Netherlands")
+    press("Netherlands", "--group Double_VPN nl", C.DOUBLE + " Any country › Netherlands", "Double VPN · Any country › Netherlands")
     open("g:Double_VPN/g:Double_VPN:CA")
-    press("Montreal", "--group Double_VPN Canada Montreal", "Double VPN › Montreal, Canada")
+    press("Montreal", "--group Double_VPN Canada Montreal", C.DOUBLE + " United States › Montreal", "Double VPN · United States › Montreal, Canada")
     open("g:Double_VPN/g:Double_VPN:US")
     // Over the list there is no room for the country of this city.
-    press("New York", "--group Double_VPN United_States New_York", "Double VPN › New York", "Double VPN › New York, United States")
+    press("New York", "--group Double_VPN United_States New_York", C.DOUBLE + " Canada › New York", "Double VPN · Canada › New York, United States")
     t.key(Qt.Key_Escape); t.wait(100)
-    t.eq([t.panel.picking, C.settingLine(t, C.placeRow(t))], [false, "Set to Double VPN › New York, United States"], "back in Settings: open, line")
+    t.eq([t.panel.picking, C.settingLine(t, C.placeRow(t))], [false, "Set to " + C.DOUBLE + " Canada › New York"], "back in Settings: open, line")
     C.openPlaces(t)
     press("Double VPN", "Double_VPN", "Double VPN")
     t.eq([t.vpn.connectionState, t.vpn.status.country, t.vpn.lastError, t.settings.lastTarget, t.panel.picking], ["connected", "Poland", "", undefined, true], "state, place, error, the last place, open")
@@ -1060,7 +1060,7 @@ var cases = [
     t.check(t.until(function() { return C.placeSaid(t)[0] !== "" }, 3000), "says nothing")
     t.key(Qt.Key_Escape); t.clearCalls(); pick(t, "Whisper")
     C.error(t, "NordWhisper is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again.")
-    t.eq([ran(t), selected(t), C.placeRow(t).description], [["nordvpn set protocol nordwhisper"], "nordlynx", "Set to Double VPN › Netherlands"], "commands, protocol, line")
+    t.eq([ran(t), selected(t), C.placeRow(t).description], [["nordvpn set protocol nordwhisper"], "nordlynx", "Set to Double VPN · Any country › Netherlands"], "commands, protocol, line")
   } },
   { id: "SET-124", state: "off", vars: PLACE_ON.concat(["PROTOCOL=nordwhisper"]), title: "Auto-connect to with NordWhisper: Obfuscated opens and Double VPN is not there; the search finds a place in the group, and no single server, which NordVPN refuses here", run: function(t) {
     C.openPlaces(t)

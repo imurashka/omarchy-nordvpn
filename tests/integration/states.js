@@ -19,6 +19,8 @@ function home(t, zone) {
 }
 function cities(places) { return (places || []).map(function(p) { return p ? p.city : null }) }
 var AMSTERDAM = ["COUNTRY=Netherlands", "CITY=Amsterdam", "SERVER=Netherlands #900", "HOST=nl900.nordvpn.com"]
+// Before the name of the user's own city.
+var HOUSE = "\u{F02DC} "
 function checkMapLabel(t, m, city, point, radius, side) {
   var label = C.textItem(t, city, m)
   t.check(label && point, city + ": no label or marker")
@@ -235,12 +237,12 @@ var cases = [
   { id: "MAP-12", state: "connected", vars: AMSTERDAM, title: "City labels leave room for the server and home rings", run: function(t) {
     var m = map(t)
     // Include the outer edge of the pulse at its largest size.
-    checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "right")
+    checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "left")
 
     t.start("off")
     home(t, "Europe/Warsaw")
     m = map(t)
-    checkMapLabel(t, m, "WARSAW", m.homePoint, Math.max(2.2, m.step * 0.5) + m.step * 0.9 + 0.5, "right")
+    checkMapLabel(t, m, HOUSE + "WARSAW", m.homePoint, Math.max(2.2, m.step * 0.5) + m.step * 0.9 + 0.5, "right")
   } },
   { id: "MAP-13", state: "connected", language: "ar",
     vars: ["COUNTRY=India", "CITY=Mumbai", "SERVER=India #100", "HOST=in100.nordvpn.com"],
@@ -254,6 +256,16 @@ var cases = [
       checkMapLabel(t, m, "AUCKLAND", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "left")
     }
   },
+
+  { id: "MAP-14", state: "connected", vars: AMSTERDAM, title: "The name of a city stands away from the other dot: Amsterdam with home in Warsaw, London, Berlin and, far away, Tokyo", run: function(t) {
+    ;[["Europe/Warsaw", "WARSAW", "left", "right"], ["Europe/London", "LONDON", "right", "left"], ["Europe/Berlin", "BERLIN", "left", "right"], ["Asia/Tokyo", "TOKYO", "right", "left"]].forEach(function(one) {
+      home(t, one[0])
+      var m = map(t)
+      t.check(t.until(function() { return C.textItem(t, HOUSE + one[1], m) !== null }, 2000), "no name at home in " + one[1])
+      checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, m.serverDotRadius + m.serverPulseReach + 0.75, one[2])
+      checkMapLabel(t, m, HOUSE + one[1], m.homePoint, m.homeDotRadius + m.homePulseReach + 0.5, one[3])
+    })
+  } },
 
   // The caption and the buttons under the map
   { id: "ST-30", state: "off", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "Off, after Germany: the caption says Fastest server, where Quick connect goes; Quick connect filled", run: function(t) {
@@ -563,5 +575,16 @@ var cases = [
     t.eq(head(), "NORDLYNX", "protocol before the reconnect")
     t.fake("connect Poland")
     t.check(t.until(function() { return head() === "TCP" }, 2500), "protocol after the reconnect: " + head())
+  } },
+  { id: "ST-89", state: "double", title: "Double VPN in the head: the entry has its name while all of the line fits, else its flag alone; the pointer on the line names both countries", run: function(t) {
+    function line() { var i = t.find(function(i) { return i.lineCount !== undefined && i.visible && /^🇬🇧/.test(i.text) }); return i ? i.text : "" }
+    var row = t.find(function(i) { return i.tip !== undefined })
+    t.eq(line(), "🇬🇧 United Kingdom ›", "with room")
+    t.setVar("SERVER=United Kingdom - Netherlands #1012345678901", "CITY=Amsterdam")
+    t.check(t.until(function() { return line() === "🇬🇧 › 🇳🇱" }, 3000), "with no room: " + line())
+    t.eq(row.tip, "", "the pointer elsewhere")
+    t.hover(row); t.move(row, 20, 8); t.wait(50)
+    t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands", "on the line")
+    t.vpn.lastError = "Whoops"; t.wait(50); t.eq(row.tip, "", "over an error")
   } },
 ]

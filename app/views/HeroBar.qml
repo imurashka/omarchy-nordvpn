@@ -5,6 +5,7 @@ import qs.Commons as Commons
 import qs.Ui
 import "../logic/Coffee.js" as Coffee
 import "../logic/Cursor.js" as Cursor
+import "../logic/Labels.js" as Labels
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
 // it, small and grey; under it a small flag and where you are, the state,
@@ -72,6 +73,13 @@ RowLayout {
     }
 
     RowLayout {
+      id: statusRow
+      // The entry of Double VPN with its name, when all of the line fits then.
+      readonly property var named: panel.heroLine.named || null
+      readonly property var way: named && namedSample.implicitWidth + 2 * Style.spacing.sm + statusText.implicitWidth <= width ? named : panel.heroLine
+      // What the pointer on the line tells: the flags in names, and the country of
+      // the city. With a flag the line is a place, no error and no note.
+      readonly property string tip: statusHover.hovered && panel.vpn.connected && !panel.vpn.connecting && panel.heroLine.lead !== "" ? Labels.connectionName(panel.vpn, panel.tr) : ""
       Layout.fillWidth: true
       Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight,
         statusText.wraps ? statusText.implicitHeight : 0)
@@ -81,10 +89,16 @@ RowLayout {
         visible: text !== ""
         Layout.rightMargin: Style.spacing.sm
         textFormat: Text.PlainText
-        text: panel.heroLine.via
+        text: statusRow.way.via
         color: panel.dim
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
+      }
+      Row {
+        id: namedSample
+        visible: false
+        Text { textFormat: Text.PlainText; text: statusRow.named ? statusRow.named.via : ""; font.family: panel.fontFamily; font.pixelSize: Style.font.bodySmall }
+        Text { textFormat: Text.PlainText; text: statusRow.named ? statusRow.named.lead : ""; font: lead.font }
       }
       Text {
         id: flagSample
@@ -99,7 +113,7 @@ RowLayout {
         Layout.rightMargin: text === "" ? 0 : Style.spacing.sm
         verticalAlignment: Text.AlignVCenter
         textFormat: Text.PlainText
-        text: panel.heroLine.lead
+        text: statusRow.way.lead
         color: panel.foreground
         font.family: panel.fontFamily
         font.pixelSize: Style.font.body
@@ -122,7 +136,17 @@ RowLayout {
         wrapMode: wraps ? Text.WordWrap : Text.NoWrap
         maximumLineCount: 6
         elide: panel.vpn.connected || panel.vpn.connecting || wraps ? Text.ElideRight : Text.ElideNone
+        PanelToolTip {
+          // Under the start of the line, so it covers neither the line nor the name above.
+          x: I18n.rightToLeft ? statusRow.width - statusText.x - width : -statusText.x
+          y: statusText.height + Style.spacing.xs
+          visible: text !== ""
+          text: statusRow.tip
+          fontFamily: panel.fontFamily
+        }
       }
+
+      HoverHandler { id: statusHover }
     }
 
     // Reached with Up from the buttons under the map, too.
