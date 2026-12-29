@@ -38,6 +38,7 @@ To see a screen in a language, draw it into a picture (nothing shows on the real
 | A page of Settings | `--set view=settings --set settingsPage=security`, `allowlist`, `dns`, `general` |
 | Entries on the lists | `--var "DNS=192.168.1.1"`, `--var "PORTS=22 3000-3010/TCP"`, `--var "SUBNETS=198.51.100.0/24"` |
 | The places for auto-connect | `--set view=settings --set picking=true --set vpn.autoConnectPlace=c:PL` |
+| An open server group, and a country open in it | `--set view=specialty --set openPath=g:Double_VPN`, `g:Double_VPN/g:Double_VPN:NL`; with `--set locationList.contentY=264` further down |
 | The pause lengths, a search | `--set pauseOpen=true`, `--set query=dub` |
 | An error in the head | `--state off --set vpn.lastError=pause.failed` |
 | A note in the head | `--set vpn.reconnectNote=true`, `vpn.routingNote`, `vpn.restartNote`, `vpn.subnetNote` |
@@ -58,7 +59,7 @@ A question cannot be drawn this way.
 
 **Placeholders.** `%1` and `%2` are filled by the panel; each stays in the text, once, anywhere in it. The value comes as it is, in its base form: a country can be of any gender, number and length, and nothing can put it into a case. When a preposition would need one, take another form, such as a colon. An article or a preposition before `%1` can also depend on its first letter (Hungarian a/az, Bulgarian с/със), and a suffix after it on its sound (Turkish, Korean): write the text without them. Numbers come in the digits that Omarchy uses for the language.
 
-**Plural forms.** `servers`, `cities` and `header.countries` have one form for each plural category of the language (`one`, `few`, `many`, `other`...), and `%1` is in every form. `tools/check.mjs` holds the list for each language.
+**Plural forms.** `servers`, `cities`, `header.countries` and `entries.any` have one form for each plural category of the language (`one`, `few`, `many`, `other`...), and `%1` is in every form. `tools/check.mjs` holds the list for each language.
 
 **Right-to-left languages** (Arabic, Hebrew, Persian, Urdu). The panel mirrors itself. A text takes its direction from its first letter, so one that starts with a Latin word (Kill Switch, NordVPN, DNS) is laid out from left to right and its words change places. Start it with a word of the language, or with U+200F. `cityInCountry`, `placeInGroup` and `tooltip.connected` start with a Latin name in every language, so they have the mark. `placeInGroup` has a second one before its arrow: between two Latin names, or two flags, the arrow and the order would else stay as they are read from the left. A Latin name that is the whole text needs nothing.
 
@@ -80,6 +81,7 @@ A question cannot be drawn this way.
 | **Shell**: Omarchy's desktop shell, which draws the bar | `update.restart`, `update.installedTip` | a terminal |
 | **Terminal**: a window for commands | `setup.notInstalled`, `setup.daemonDown`, `setup.noAccess` | the shell |
 | **Place**: a country, a city or a server group to connect to | `favorites.empty`, `search.placeholder`, `search.none`, `search.placeholderPlaces`, `search.nonePlaces`, `setting.autoconnect.help`, `setting.autoconnect-place.help` | the user's own location |
+| **Entry country**, **exit country**: where Double VPN goes in, and where it comes out | `group.Double_VPN.order`, `entries.show`, `entries.hide` | logging in and out |
 | **Traffic**: the data that goes through the network | `state.routingOffNoFirewall`, `setting.routing`, `stat.down`, `stat.up` | speed |
 | **Access token**: a secret text that logs in without a password | all `signin` texts with it, `account.tokenValid` | a password, a one-time code |
 
@@ -241,7 +243,7 @@ The grey line under the name of a group. The name is always in English. It shows
 - `group.Dedicated_IP`: "An IP address only you use". Under "Dedicated IP": an address that no other customer has. Room: 46, list row.
 - `group.Dedicated_Server`: "A server only you use, on NordLynx". Under "Dedicated Server": a whole server for one customer; it works only with the protocol NordLynx. Same "only you use" as `group.Dedicated_IP`. Room: 46, list row.
 - `group.Double_VPN`: "Through two servers in two countries". Under "Double VPN": the traffic goes through two VPN servers, one after the other. Room: 46, list row.
-- `group.Double_VPN.order`: "Entry country › exit country". In the place of the line above while Double VPN is open: how to read the rows under it, which say "Sweden › Denmark". The entry country is where the user's traffic goes into the VPN, the exit country where it comes out, the one that sites see. Not the words for logging in and out, and no word that can also mean the country where a way begins (German "Ausgangsland"). The same arrow as in `placeInGroup`. Room: 46, list row.
+- `group.Double_VPN.order`: "Entry country › exit country". In the place of the line above while Double VPN is open: how to read the rows under it, which say "Sweden › Denmark". The entry country is where the user's traffic goes into the VPN, the exit country where it comes out, the one that sites see. Not the words for logging in and out, and no word that can also mean the country where a way begins (German "Ausgangsland"). Danish, Norwegian, Swedish and Dutch have "udgang", "utgang", "utgång" and "uitgang" here: it means the way out, and Mullvad's app [says it for the exit](https://github.com/mullvad/mullvadvpn-app/tree/main/desktop/packages/mullvad-vpn/locales) of its two servers in all four. In other compounds it can mean a start (Norwegian "utgangspunkt"), but here the word for the entry country stands before it. The same arrow as in `placeInGroup`. Room: 46, list row.
 - `group.Onion_Over_VPN`: "VPN, then Tor, for .onion sites". Under "Onion Over VPN": the traffic goes through the VPN first and then through the Tor network, so sites with an `.onion` address open. The order matters. Room: 46, list row.
 - `group.Obfuscated`: "Hide the VPN on networks that block VPNs". Under "Obfuscated": the network does not see that a VPN is used. The servers hide it; the user only connects. "Block": do not let through. Compare `protocol.whisper`. The lists have it only with the protocol NordWhisper. Room: 46, list row.
 - `group.Standard_VPN_Servers`: "Ordinary servers, the fastest for every day". Under "Standard VPN Servers": normal servers for daily use, faster than those of the other groups. Room: 46, list row.

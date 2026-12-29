@@ -898,11 +898,17 @@ var cases = [
     var row = t.row("Netherlands")
     t.hover(row)
     t.eq(cur(t), "content:Netherlands", "hover")
-    t.panel.close(); t.wait(100); t.panel.open(); t.wait(300)
+    // Qt says that the pointer has left, and where it rests again, only with a frame, which a
+    // busy machine draws late. A move before that is the first the panel sees: it counts as the rest.
+    t.panel.close()
+    t.check(t.until(function() { return !t.panel.pointer.hovered }, 5000), "the pointer has not left")
+    t.panel.open()
+    t.check(t.until(function() { return !t.panel.pointerUnseen }, 5000), "the panel has not seen the pointer")
+    t.wait(50)
     t.eq(cur(t), "main:0", "at the open")
     row = t.row("Netherlands")
     t.move(row, row.width / 2 + 3, row.height / 2)
-    t.check(t.until(function() { return cur(t) === "content:Netherlands" }, 500), "after a move: " + cur(t))
+    t.check(t.until(function() { return cur(t) === "content:Netherlands" }, 2000), "after a move: " + cur(t))
   } },
   { id: "KEY-177", state: "off", vars: ["CONNECT_LIMIT=0", "CONNECT_SECONDS=0"], title: "The link under an error comes and goes under a resting pointer: a small move then leaves the cursor on the row the keys put it on", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 0 })
