@@ -68,10 +68,13 @@
   "quick.title": "En hızlı sunucu",
   "quick.help": "NordVPN'in şu an önerdiği sunucu",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 sunucu", "other": "%1 sunucu" },
   "cities": { "one": "%1 şehir", "other": "%1 şehir" },
   "cities.show": "Şehirleri göster",
   "cities.hide": "Şehirleri gizle",
+  "countries.show": "Ülkeleri göster",
+  "countries.hide": "Ülkeleri gizle",
   "favorite.add": "Favorilere ekle",
   "favorite.remove": "Favorilerden kaldır",
 

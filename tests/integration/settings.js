@@ -1337,10 +1337,10 @@ var cases = [
   } },
   { id: "SET-64", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group Last_Group"], title: "Settings and Specialty open at their first row, however far they were scrolled", run: function(t) {
     open(t); show(t, at(t, "plan"))
-    C.setView(t, "specialty"); t.panel.specialtyFlick.positionViewAtEnd(); t.wait(100)
-    t.check(t.panel.settingsFlick.contentY > 50 && t.panel.specialtyFlick.contentY > 20, "not scrolled")
+    C.setView(t, "specialty"); t.panel.locationList.positionViewAtEnd(); t.wait(100)
+    t.check(t.panel.settingsFlick.contentY > 50 && t.panel.locationList.contentY > 20, "not scrolled")
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(150)
-    t.eq([Math.round(t.panel.settingsFlick.contentY), Math.round(t.panel.specialtyFlick.contentY)], [0, 0], "at the open")
+    t.eq([Math.round(t.panel.settingsFlick.contentY), Math.round(t.panel.locationList.contentY)], [0, 0], "at the open")
   } },
   { id: "SET-67", state: "connected", vars: ["CONNECT_SECONDS=0"], title: "The note to reconnect goes with a reconnect made elsewhere that no poll saw, to another server and to the same one; without one it stays", run: function(t) {
     function note() { return C.hero(t) === RECONNECT }

@@ -16,18 +16,20 @@ function page(over = {}) {
     tabs: ["favorites", "locations", "specialty", "settings"],
     main: ["pause", "disconnect"],
     list: true,
-    rows: Rows.locationRows(catalog, "", favorites, over.expanded ?? ""),
-    groups: [Rows.groupRow("P2P", []), Rows.groupRow("Double_VPN", [])],
+    rows: Rows.locationRows(catalog, favorites, over.open ?? ""),
     settingIds, protocolCount: 4, currentProtocol: 2,
     ...over
   }
 }
 
 // The Favorites tab: favorites, then the recent places under a header.
-const favoritesPage = () => page({ rows: Rows.favoritesTab(catalog, favorites, ["t:US:Seattle", "g:P2P"]) })
+const favoritesPage = () => page({ rows: Rows.favoritesTab(catalog, [], favorites, ["t:US:Seattle", "g:P2P"], "") })
+// The Specialty tab, Double VPN with the catalog's countries.
+const groups = [{ group: "P2P", places: [] }, { group: "Double_VPN", places: catalog }]
+const specialtyPage = (open = "") => page({ rows: Rows.specialtyRows(groups, [], open) })
 
 const start = { active: false, area: "content", view: "locations", mainIndex: 0, locIndex: 0,
-  groupIndex: 0, settingIndex: 0, protocolIndex: 0, expandedCode: "" }
+  settingIndex: 0, protocolIndex: 0, openPath: "" }
 
 function keys(cursor, p, ...moves) {
   for (const [dx, dy] of moves) cursor = Cursor.move(cursor, p, dx, dy)
@@ -160,14 +162,35 @@ test("right opens a country, left closes it, left on a city goes to its country"
   const rows = page().rows
   const de = rows.findIndex(r => r.type === "country" && r.target.code === "DE")
   let c = keys({ ...start, active: true, locIndex: de }, page(), [1, 0])
-  assert.equal(c.expandedCode, "DE")
-  const open = page({ expanded: "DE" })
+  assert.equal(c.openPath, "c:DE")
+  const open = page({ open: "c:DE" })
   assert.deepEqual(Cursor.move(c, open, 1, 0), c)
-  assert.deepEqual(Cursor.move(c, open, -1, 0), { ...c, expandedCode: "" })
+  assert.deepEqual(Cursor.move(c, open, -1, 0), { ...c, openPath: "" })
   c = keys(c, open, [0, 1])
   assert.equal(open.rows[c.locIndex].type, "city")
   c = keys(c, open, [-1, 0])
-  assert.deepEqual([c.locIndex, c.expandedCode], [de, ""])
+  assert.deepEqual([c.locIndex, c.openPath], [de, ""])
+})
+
+test("right opens a server group and a country of it, left goes back one level a time, from any row", () => {
+  let p = specialtyPage()
+  const on = (cursor, dx, dy = 0) => { const c = Cursor.move(cursor, p, dx, dy); p = specialtyPage(c.openPath); return c }
+  let c = { ...start, active: true, view: "specialty", locIndex: 1 }
+  // A group with no places known does not open.
+  assert.deepEqual(Cursor.move({ ...c, locIndex: 0 }, p, 1, 0), { ...c, locIndex: 0 })
+  c = on(c, 1)
+  assert.deepEqual([c.openPath, c.locIndex], ["g:Double_VPN", 1])
+  const us = p.rows.findIndex(r => r.key === "g:Double_VPN:US")
+  c = on({ ...c, locIndex: us }, 1)
+  assert.equal(c.openPath, "g:Double_VPN/g:Double_VPN:US")
+  c = on(on(c, 0, 1), 0, 1)
+  assert.equal(p.rows[c.locIndex].key, "g:Double_VPN:US:Seattle")
+  c = on(c, -1)
+  assert.deepEqual([p.rows[c.locIndex].key, c.openPath], ["g:Double_VPN:US", "g:Double_VPN"])
+  // The last country is far down; one key goes back to the group and closes it.
+  c = on(c, -1)
+  assert.deepEqual([p.rows[c.locIndex].key, c.openPath, p.rows.length], ["g:Double_VPN", "", 2])
+  assert.deepEqual(on(c, -1), c)
 })
 
 test("the list skips headers in both directions and stops at the last row", () => {
@@ -184,15 +207,14 @@ test("the list skips headers in both directions and stops at the last row", () =
 })
 
 test("Specialty starts at the first group and goes back to the tabs from there", () => {
-  const p = page({ list: false })
-  const tab = { ...start, active: true, area: "tabs", view: "specialty", groupIndex: 1 }
+  const p = specialtyPage()
+  const tab = { ...start, active: true, area: "tabs", view: "specialty", locIndex: 1 }
   const first = Cursor.move(tab, p, 0, 1)
-  assert.deepEqual([first.area, first.groupIndex], ["content", 0])
+  assert.deepEqual([first.area, first.locIndex], ["content", 0])
   assert.equal(Cursor.move(first, p, 0, -1).area, "tabs")
   const last = keys(first, p, [0, 1], [0, 1])
-  assert.deepEqual([last.area, last.groupIndex], ["content", 1])
-  for (const dx of [-1, 1]) assert.deepEqual(Cursor.move(last, p, dx, 0), last)
-  assert.equal(Cursor.move(last, p, 0, -1).groupIndex, 0)
+  assert.deepEqual([last.area, last.locIndex], ["content", 1])
+  assert.equal(Cursor.move(last, p, 0, -1).locIndex, 0)
 })
 
 test("Settings starts at the first row and stays within the list", () => {
@@ -288,8 +310,7 @@ test("enter, F and Delete act on what the cursor is on", () => {
   assert.equal(Cursor.activate(start, p), null)
   assert.deepEqual(Cursor.activate({ ...start, active: true, area: "main", mainIndex: 9 }, p), { action: "main", id: "disconnect" })
   assert.equal(Cursor.activate({ ...start, active: true, view: "favorites", locIndex: 0 }, p).row.key, "r")
-  const specialty = page({ list: false })
-  assert.equal(Cursor.activate({ ...start, active: true, view: "specialty", groupIndex: 1 }, specialty).row.key, "g:Double_VPN")
+  assert.equal(Cursor.activate({ ...start, active: true, view: "specialty", locIndex: 1 }, specialtyPage()).row.key, "g:Double_VPN")
   assert.equal(Cursor.favoriteKey({ ...start, active: true, view: "favorites", locIndex: 3 }, p), "t:DE:Berlin")
   assert.equal(Cursor.favoriteKey({ ...start, active: true, area: "main" }, p), "")
   // A hidden cursor stars nothing, though it still sits on a row.
@@ -334,7 +355,7 @@ test("fit: the cursor stays close to a place removed from Favorites", () => {
   const c = { ...start, active: true, view: "favorites" }
   const recents = ["t:US:Seattle", "g:P2P"]
   const after = (index, fav, recent) =>
-    Cursor.fit({ ...c, locIndex: index }, page({ rows: Rows.favoritesTab(catalog, fav, recent) })).locIndex
+    Cursor.fit({ ...c, locIndex: index }, page({ rows: Rows.favoritesTab(catalog, [], fav, recent, "") })).locIndex
 
   assert.equal(after(2, ["c:DE", "t:DE:Berlin"], []), 2)
   assert.equal(after(3, favorites.slice(0, 2), []), 2)
@@ -344,20 +365,19 @@ test("fit: the cursor stays close to a place removed from Favorites", () => {
 })
 
 test("fit: the cursor stays on its place when the list changes under it, and goes with the place", () => {
-  const groups = names => names.map(g => Rows.groupRow(g, []))
-  const five = groups(["Dedicated_IP", "Double_VPN", "P2P"]), one = groups(["P2P"])
-  const before = { rows: Rows.autoConnectRows(catalog, five, ""), groups: five }
-  const now = page({ rows: Rows.autoConnectRows(catalog, one, ""), groups: one })
+  const [p2p] = groups
+  const before = { rows: Rows.autoConnectRows(catalog, [{ group: "Dedicated_IP", places: [] }, ...groups], "") }
+  const now = page({ rows: Rows.autoConnectRows(catalog, [p2p], "") })
   const on = (rows, title) => rows.findIndex(r => r.title === title)
   const fitted = (over, b = before, p = now) => Cursor.fit({ ...start, active: true, ...over }, p, false, b)
   const germany = fitted({ locIndex: on(before.rows, "Germany") })
   assert.deepEqual(Cursor.activate(germany, now).row.title, "Germany")
   const gone = { locIndex: on(before.rows, "Double VPN") }
   assert.equal(Cursor.activate(fitted(gone), now), null)
-  // The Specialty tab counts its rows by itself.
-  const tab = { ...now, list: false }
-  assert.equal(Cursor.activate(fitted({ view: "specialty", groupIndex: 2 }, before, tab), tab).row.title, "P2P")
-  assert.equal(Cursor.activate(fitted({ view: "specialty", groupIndex: 1 }, before, tab), tab), null)
+  // The group goes while it is open: the cursor on one of its countries goes too.
+  const open = { rows: Rows.specialtyRows(groups, [], "g:Double_VPN") }, tab = page({ rows: Rows.specialtyRows([p2p], [], "g:Double_VPN") })
+  assert.equal(Cursor.activate(fitted({ view: "specialty", locIndex: on(open.rows, "P2P") }, open, tab), tab).row.title, "P2P")
+  assert.equal(Cursor.activate(fitted({ view: "specialty", locIndex: on(open.rows, "Germany") }, open, tab), tab), null)
   // The cursor is on a button: it stays there, whatever the lists do.
   assert.equal(fitted({ ...gone, area: "main" }).active, true)
   // Another list, and a place that the user has just taken out: the number stays.

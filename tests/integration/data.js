@@ -63,7 +63,7 @@ function checkScrollbarMouse(t, drag) {
   ;["favorites", "locations", "specialty", "settings", "search"].forEach(function(view) {
     C.setView(t, view === "search" ? "locations" : view)
     if (view === "search") t.type("a")
-    var list = view === "settings" ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
+    var list = view === "settings" ? p.settingsFlick : p.locationList
     scrollWithMouse(t, list, view, drag)
   })
 }
@@ -83,14 +83,14 @@ function checkListGutters(t, checkRow) {
   var views = ["favorites", "locations", "specialty", "settings", "search"]
   views.forEach(function(view) {
     C.setView(t, view === "search" ? "locations" : view)
-    if (checkRow && (view === "favorites" || view === "locations") && p.expandedCode !== "GB") {
-      p.toggleExpand("GB")
+    if (checkRow && view !== "settings" && view !== "search") {
+      C.toggleRow(t, C.rowTitles(t)[p.rows.findIndex(function(r) { return r.expandable })])
       t.wait(40)
     }
     if (view === "search") t.type("a")
     var settings = view === "settings"
-    var list = settings ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
-    var cursor = settings ? "settingIndex" : (view === "specialty" ? "groupIndex" : "locIndex")
+    var list = settings ? p.settingsFlick : p.locationList
+    var cursor = settings ? "settingIndex" : "locIndex"
     var bar = verticalBar(t, list)
     t.check(bar && list.contentHeight > list.height, view + ": fixture must overflow and have a scrollbar")
     if (!bar) return
@@ -155,8 +155,8 @@ function checkRowPadding(t, rtl) {
     if (view !== "settings" && !row.isHeader) {
       t.check(slot && slot.width > 0, label + ": missing chevron slot")
       if (slot) {
-        var hasCities = row.row.type === "country" && row.row.expandable === true
-        t.eq([slot.enabled, slot.iconText !== ""], [hasCities, hasCities], label + ": chevron in slot")
+        var opens = row.row.expandable === true
+        t.eq([slot.enabled, slot.iconText !== ""], [opens, opens], label + ": chevron in slot")
         if (row.row.type !== "quick") {
           var star = rowPart(t, row, "rowStar")
           t.check(star, label + ": missing star")
@@ -178,13 +178,13 @@ function checkRowPadding(t, rtl) {
     t.check(Math.abs(left - right) <= 1 && Math.abs(left - inset) <= 1 && Math.abs(right - inset) <= 1,
       label + ": inner padding " + left + " and " + right + " px, expected " + inset)
     var kind = view === "settings" ? t.panel.settingIds[index]
-      : (row.row.nested ? "nested" : (row.row.expandable ? "chevron" : row.row.type))
+      : (row.row.depth > 0 ? "nested" : (row.row.expandable ? "chevron" : row.row.type))
     seen[view + "/" + kind] = true
   })
   var expected = {
-    favorites: ["quick", "country", "chevron", "city", "nested", "header", "group"],
+    favorites: ["quick", "country", "chevron", "city", "nested", "header"],
     locations: ["quick", "country", "chevron", "nested", "header"],
-    specialty: ["group"],
+    specialty: ["group", "chevron", "nested"],
     settings: t.panel.settingIds,
     search: ["header", "group", "country", "chevron", "city"]
   }
@@ -400,7 +400,7 @@ var cases = [
     C.setView(t, "specialty")
     t.wait(2500)
     t.eq([t.vpn.servers.length, serverLists(t).length, serversCache(t), t.vpn.lastError], [0, 1, "", ""], "entries, downloads while the panel stays open, cache files, error")
-    t.check(t.panel.groupRows.some(function(r) { return r.key === "g:Double_VPN" }), "no server groups")
+    t.check(t.panel.groups.some(function(g) { return g.group === "Double_VPN" }), "no server groups")
     t.sh("rm \"$FAKE_NORDVPN_DIR/no-catalog\"")
     t.panel.close(); t.wait(200); t.panel.open()
     t.check(t.until(function() { return t.vpn.servers.length > 0 }, 4000), "no servers at the next open")
@@ -520,7 +520,7 @@ var cases = [
     t.eq(list.itemAtIndex(1).width, width, "short search: row width")
     t.key(Qt.Key_Escape)
     C.setView(t, "specialty")
-    list = t.panel.specialtyFlick
+    list = t.panel.locationList
     bar = verticalBar(t, list)
     t.check(bar && list.contentHeight <= list.height && !bar.visible, "Specialty: scrollbar shown")
     t.eq(list.itemAtIndex(0).width, width, "Specialty: row width")

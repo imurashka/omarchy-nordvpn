@@ -9,6 +9,7 @@ import "logic/Cli.js" as Cli
 import "logic/Cursor.js" as Cursor
 import "logic/Labels.js" as Labels
 import "logic/Rows.js" as Rows
+import "logic/Servers.js" as Servers
 import "logic/Settings.js" as Settings
 
 // NordVPN in the Omarchy bar: an icon that shows the connection, and a
@@ -46,7 +47,6 @@ Panel {
   readonly property Item pasteField: panel.loadedContent ? panel.loadedContent.pasteField : null
   readonly property Item locationList: panel.loadedContent ? panel.loadedContent.locationList : null
   readonly property Item settingsFlick: panel.loadedContent ? panel.loadedContent.settingsFlick : null
-  readonly property Item specialtyFlick: panel.loadedContent ? panel.loadedContent.specialtyFlick : null
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
   readonly property var pointer: panel.loadedContent ? panel.loadedContent.pointer : null
   // Where the mouse pointer was at the last key that moved the cursor, and
@@ -83,13 +83,13 @@ Panel {
   property bool pauseOpen: false
   property int mainIndex: 0
   property int locIndex: 0
-  property int groupIndex: 0
   property int settingIndex: 0
   property int protocolIndex: 0
   property int consentIndex: 0
   property int signinIndex: 0
   property string query: ""
-  property string expandedCode: ""
+  // The row that is open, a country or a server group: its path (Rows.js).
+  property string openPath: ""
   // The list of places for auto-connect is open, in the place of Settings: the
   // rows and the search of the other lists, where a press saves the place and
   // never connects (chooseRow).
@@ -144,22 +144,26 @@ Panel {
   readonly property bool ready: screen === "main"
   // The catalog with the countries named and sorted in the UI language.
   readonly property var catalog: Catalog.localize(vpn.catalog, function(c) { return Labels.countryName(c.code, c.name, root.tr) })
-  readonly property var favRows: Rows.favoriteRows(catalog, favorites)
-  readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, recents, favorites).length > 0
+  // The server groups of the protocol in use, each with its places.
+  readonly property var groups: Servers.withPlaces(vpn.groups, vpn.servers, catalog, vpn.protocol)
+  readonly property var favRows: Rows.favoriteRows(catalog, groups, favorites)
+  readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, groups, recents, favorites).length > 0
   // Saved places need the full catalog: a names-only list (no API, no cache)
   // has no codes, so the Favorites tab says the list is missing instead.
-  readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^[ct]:/.test(String(k)) })
-  readonly property var groupRows: vpn.groups.map(function(g) { return Rows.groupRow(g, root.favorites) })
+  readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^([ct]|g:[^:]+):/.test(String(k)) })
   // A query searches over every tab and hides the tabs.
   readonly property bool searching: query.trim() !== ""
-  // The content is a list of `rows`: the Favorites or Locations tab, a search,
-  // or the places for auto-connect.
-  readonly property bool listView: searching || picking || view === "favorites" || view === "locations"
+  // The content is a list of `rows`: every tab but Settings, a search, or the
+  // places for auto-connect.
+  readonly property bool listView: searching || picking || view !== "settings"
+  // The groups do not open among the places for auto-connect.
+  readonly property var listedGroups: picking ? Servers.withPlaces(vpn.groups, [], catalog, vpn.protocol) : groups
   // `id` says which list it is: another tab or query is another list, a new
   // catalog or other server groups are not.
-  readonly property var listing: searching ? { id: "search " + query, rows: Rows.searchRows(catalog, query, favorites, expandedCode, vpn.layoutKeys, groupRows) }
-    : picking ? { id: "auto-connect", rows: Rows.autoConnectRows(catalog, groupRows, expandedCode) }
-    : { id: view, rows: view === "favorites" ? Rows.favoritesTab(catalog, favorites, recents, expandedCode) : Rows.locationRows(catalog, "", favorites, expandedCode, vpn.layoutKeys) }
+  readonly property var listing: searching ? { id: "search " + query, rows: Rows.searchRows(catalog, listedGroups, query, favorites, openPath, vpn.layoutKeys, view === "specialty") }
+    : picking ? { id: "auto-connect", rows: Rows.autoConnectRows(catalog, listedGroups, openPath) }
+    : { id: view, rows: view === "favorites" ? Rows.favoritesTab(catalog, groups, favorites, recents, openPath)
+      : view === "specialty" ? Rows.specialtyRows(groups, favorites, openPath) : Rows.locationRows(catalog, favorites, openPath) }
   readonly property var rows: listing.rows
   // A query that finds nothing may be typed on the wrong layout: read them.
   readonly property bool searchMissed: searching && rows.length === 0
@@ -261,7 +265,7 @@ Panel {
 
   function toggleFavorite(key) {
     if (!key || key === "r" || picking) return
-    keepListScroll(listView ? locationList : specialtyFlick)
+    keepListScroll()
     takenKey = key
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
@@ -576,7 +580,10 @@ Panel {
       cursorActive = false
     }
     view = next
-    if (next === "locations" || next === "favorites") Qt.callLater(focusSearch)
+    // Each tab starts at its first row with nothing open: a group of 150
+    // countries that is a favorite too would fill Favorites.
+    openPath = ""
+    if (listView) Qt.callLater(focusSearch)
     else if (keyCatcher) keyCatcher.forceActiveFocus()
   }
 
@@ -586,7 +593,7 @@ Panel {
   // be a place to connect to.
   onPickingChanged: {
     query = ""
-    expandedCode = ""
+    openPath = ""
     keyMoved()
     area = "content"
     cursorActive = !picking
@@ -678,19 +685,23 @@ Panel {
     if (!question && searchField && searchField.visible) searchField.forceActiveFocus()
   }
 
-  function toggleExpand(code) {
-    keepListScroll()
-    expandedCode = expandedCode === code ? "" : code
+  // The chevron of a row. One that closes far down in its rows comes back into sight.
+  function toggleExpand(row) {
+    keepListScroll(row.expanded ? row.path : "")
+    openPath = row.expanded ? Rows.parentPath(row.path) : row.path
   }
 
   // A new array of rows (a country opened or closed, a star) resets the list to
-  // its top. Call this before such a change: it puts the list back where it was.
-  function keepListScroll(list) {
-    list = list || locationList
+  // its top. Call this before such a change: it puts the list back where it was,
+  // or so far that the row with this path shows.
+  function keepListScroll(path) {
+    var list = locationList
     if (!list) return
     var y = list.contentY - list.originY
     Qt.callLater(function() {
-      if (list) list.contentY = list.originY + Math.max(0, Math.min(y, list.contentHeight - list.height))
+      if (!list) return
+      list.contentY = list.originY + Math.max(0, Math.min(y, list.contentHeight - list.height))
+      if (path) list.showRow(rows.findIndex(function(r) { return r.path === path }))
     })
   }
 
@@ -739,12 +750,12 @@ Panel {
 
   function cursorState() {
     return { active: cursorActive, area: area, view: view, mainIndex: mainIndex, locIndex: locIndex,
-      groupIndex: groupIndex, settingIndex: settingIndex, protocolIndex: protocolIndex, consentIndex: consentIndex, signinIndex: signinIndex, expandedCode: expandedCode }
+      settingIndex: settingIndex, protocolIndex: protocolIndex, consentIndex: consentIndex, signinIndex: signinIndex, openPath: openPath }
   }
 
   function cursorPage() {
     return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), main: mainActions, list: listView,
-      rows: rows, groups: groupRows, settingIds: settingIds,
+      rows: rows, settingIds: settingIds,
       protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol), signin: signinItems,
       pasteText: !!pasteField && pasteField.text !== "", errorPage: errorPage !== null }
   }
@@ -756,16 +767,15 @@ Panel {
     cursorActive = c.active
     area = c.area
     mainIndex = c.mainIndex
-    groupIndex = c.groupIndex
     settingIndex = c.settingIndex
     protocolIndex = c.protocolIndex
     consentIndex = c.consentIndex
     signinIndex = c.signinIndex
-    // Before expandedCode: it is a row of the list as it is now, and the cursor
+    // Before openPath: it is a row of the list as it is now, and the cursor
     // stays on it when that changes (fitCursor).
     locIndex = c.locIndex
-    if (c.expandedCode !== expandedCode) keepListScroll()
-    expandedCode = c.expandedCode
+    if (c.openPath !== openPath) keepListScroll()
+    openPath = c.openPath
     if (c.view !== view) setView(c.view)
     if (areaChanged) scrollAreaIntoView()
     if (area === "content") scrollToCursor()
@@ -863,13 +873,8 @@ Panel {
   }
 
   function scrollToCursor() {
-    if (listView && locationList && locIndex >= 0 && locIndex < rows.length)
-      Qt.callLater(function() { if (locationList) locationList.positionViewAtIndex(locIndex, ListView.Contain) })
-    else if (view === "settings") scrollSettingIntoView(settingIndex)
-    else if (view === "specialty" && groupIndex < groupRows.length)
-      Qt.callLater(function() {
-        if (specialtyFlick) specialtyFlick.positionViewAtIndex(groupIndex, ListView.Contain)
-      })
+    if (!listView) scrollSettingIntoView(settingIndex)
+    else if (locIndex >= 0 && locIndex < rows.length) Qt.callLater(function() { if (locationList) locationList.showRow(locIndex) })
   }
 
   // Scrolls Settings just enough to show the whole row at the cursor.
@@ -903,14 +908,13 @@ Panel {
       vpn.refreshDetails()
       if (panelFlick) panelFlick.contentY = -panelFlick.topMargin
       if (locationList) locationList.positionViewAtBeginning()
-      if (specialtyFlick) specialtyFlick.positionViewAtBeginning()
       if (settingsFlick) settingsFlick.contentY = 0
     } else {
       // A query or an open country must not survive the panel: reopening to
       // a filtered list looks like countries are missing.
       if (searchField) searchField.text = ""
       if (pasteField) pasteField.text = ""
-      expandedCode = ""
+      openPath = ""
       picking = false
       settingsPage = ""
       endQuestion()
@@ -927,30 +931,28 @@ Panel {
     cursorActive = query.trim() !== ""
     if (locationList) locationList.positionViewAtBeginning()
   }
-  // The lists the cursor's row numbers are of (`id` as in `listing`).
+  // The list the cursor's row number is of (`id` as in `listing`).
   property var fitted: null
   // The place the user has just starred, unstarred or taken out of a list.
   property string takenKey: ""
   // After the page changes under the cursor. While the panel is being built,
   // one of these lists can change before the others have a value.
   function fitCursor(resetMain) {
-    if (!areas || !rows || !groupRows || !mainActions) return
-    var before = fitted && fitted.id === listing.id ? { rows: fitted.rows, groups: fitted.groups, taken: takenKey } : null
+    if (!areas || !rows || !mainActions) return
+    var before = fitted && fitted.id === listing.id ? { rows: fitted.rows, taken: takenKey } : null
     var c = Cursor.fit(cursorState(), cursorPage(), resetMain, before)
-    var moved = listView ? locIndex !== c.locIndex : groupIndex !== c.groupIndex
+    var moved = listView && locIndex !== c.locIndex
     if (fitted && fitted.rows !== rows) takenKey = ""
-    fitted = { id: listing.id, rows: rows, groups: groupRows }
+    fitted = { id: listing.id, rows: rows }
     // A row that comes under a resting pointer does not get the cursor.
     if (hot("content") && (moved || !c.active)) keyMoved()
     cursorActive = c.active
     area = c.area
     locIndex = c.locIndex
-    groupIndex = c.groupIndex
     mainIndex = c.mainIndex
     if (moved && hot("content")) scrollToCursor()
   }
   onRowsChanged: fitCursor()
-  onGroupRowsChanged: fitCursor()
   onAreasChanged: fitCursor()
 
   // At the open, and when the screen changes under an open panel (the
@@ -1020,8 +1022,7 @@ Panel {
 
   // What the service asks of the first panel only.
   function rememberPlace(key) {
-    var saved = Catalog.savedKey(key)
-    saveSettings({ lastTarget: saved, recent: Rows.pushRecent(recents, saved, 6) })
+    saveSettings({ lastTarget: key, recent: Rows.pushRecent(recents, key, 6) })
   }
   function tellUpdate(version) {
     vpn.notifyUpdate(version, tr.t("update.toastTitle", version), tr.t("update.toastBody", vpn.installedVersion), tr.t("update.action"))
@@ -1098,7 +1099,7 @@ Panel {
     readonly property int listRowInset: Style.space(14)   // from the cursor edge to the first glyph and last slot or control
     readonly property int listGlyphSlot: Style.space(24)   // room for a flag
     readonly property int settingGlyphSlot: listGlyphSlot + row - group
-    readonly property int nest: Style.space(22)            // how far a city's text sits in from its country's
+    readonly property int nest: Style.space(22)            // how far a row's text sits in from that of the row over it
     readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowSample.naturalHeight))
     readonly property real offOpacity: 0.55                // a control that cannot be pressed now
     readonly property int slots: 6
@@ -1139,7 +1140,7 @@ Panel {
   //     SearchBox     one search over places and specialty servers
   //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
   //     PageHead      in the place of the tabs over a page of Settings and the places for auto-connect
-  //     the tab       LocationsView (Favorites, Locations, a search, the places for auto-connect), SpecialtyView or SettingsView
+  //     the tab       LocationsView (every list of places: Favorites, Locations, Specialty, a search, the places for auto-connect) or SettingsView
   //     KeyHints      the keys of the tab
   KeyboardPanel {
     id: panel
@@ -1162,7 +1163,6 @@ Panel {
       readonly property Item pasteField: signinView.pasteField
       readonly property Item locationList: locationsView.list
       readonly property Item settingsFlick: settingsView
-      readonly property Item specialtyFlick: specialtyView
       readonly property Item panelFlick: pageScroll
       readonly property var pointer: pointerWatch
       readonly property Item dialog: questionDialog
@@ -1174,12 +1174,6 @@ Panel {
       // On top, so it sees a pointer move before the item under it does
       // (root.pointAt); it takes no clicks and hides no hover.
       HoverHandler { id: pointerWatch; onPointChanged: root.pointerMoved() }
-
-      Shortcut {
-        sequence: "Ctrl+S"
-        enabled: root.opened && keyCatcher.activeFocus && !keyCatcher.blocked && root.view === "specialty"
-        onActivated: root.favoriteCursor()
-      }
 
       ConfirmDialog {
         id: questionDialog
@@ -1235,7 +1229,6 @@ Panel {
         if ((!root.ready || root.picking) && t !== "r" && t !== "R") return
         if (root.fieldKeys()) return
         if (t === "/") root.focusSearch()
-        else if (t === "f" || t === "F") root.favoriteCursor()
         else if (t === "1") root.setView("favorites")
         else if (t === "2") root.setView("locations")
         else if (t === "3") root.setView("specialty")
@@ -1318,8 +1311,7 @@ Panel {
           // The tabs are one height, so the panel keeps its size from tab to
           // tab; a search takes the tabs' row too.
           LocationsView { panel: root; id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight + (root.searching && !root.picking ? tabRow.implicitHeight + metrics.section : 0); visible: root.ready && root.listView }
-          SpecialtyView { panel: root; id: specialtyView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.listView && root.view === "specialty" }
-          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.listView && root.view === "settings" }
+          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.listView }
 
           KeyHints {
             id: keyHints

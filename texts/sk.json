@@ -68,10 +68,13 @@
   "quick.title": "Najrýchlejší server",
   "quick.help": "Ten, ktorý NordVPN práve odporúča",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "few": "%1 servery", "other": "%1 serverov" },
   "cities": { "one": "%1 mesto", "few": "%1 mestá", "other": "%1 miest" },
   "cities.show": "Zobraziť mestá",
   "cities.hide": "Skryť mestá",
+  "countries.show": "Zobraziť krajiny",
+  "countries.hide": "Skryť krajiny",
   "favorite.add": "Pridať do obľúbených",
   "favorite.remove": "Odstrániť z obľúbených",
 

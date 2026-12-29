@@ -127,7 +127,7 @@ var cases = [
     press(t, "Reconnect")
     t.check(C.called(t, "nordvpn connect Poland Warsaw"), "calls " + t.calls())
   } },
-  { id: "ACT-57", state: "double", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a Double VPN connect outside the panel keeps the group and the place, each time; the group is the recent place", run: function(t) {
+  { id: "ACT-57", state: "double", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a Double VPN connect outside the panel keeps the group and the place, each time; the place in the group is the recent one", run: function(t) {
     for (var i = 0; i < 2; i++) {
       t.clearCalls()
       press(t, "Reconnect")
@@ -135,7 +135,7 @@ var cases = [
       t.check(C.state(t, "connected") && t.until(function() { return !t.vpn.busy && t.vpn.wayInKey !== "" }, 2000), i + ": not connected")
       t.eq([t.vpn.status.group, t.vpn.status.city], ["Double VPN", "Amsterdam"], i + ": group, city")
     }
-    t.eq([t.settings.recent, t.settings.lastTarget], [["g:Double_VPN"], "g:Double_VPN"], "recent, last")
+    t.eq([t.settings.recent, t.settings.lastTarget], [["g:Double_VPN:NL:Amsterdam"], "g:Double_VPN:NL:Amsterdam"], "recent, last")
     C.setView(t, "specialty")
     t.check(t.until(function() { return C.groupItem(t, "Double VPN").isCurrent }, 2000), "the group's row is not current")
   } },
@@ -573,7 +573,7 @@ var cases = [
     t.panel.keyCatcher.forceActiveFocus()
     t.key(Qt.Key_C)
     t.check(t.panel.recents.length === 0 && t.panel.favorites.length === 0, "saved a place")
-    t.key(Qt.Key_F)
+    t.panel.focusSearch(); t.key(Qt.Key_S, Qt.ControlModifier)
     t.eq(t.panel.favorites, ["c:SE"], "star")
     t.check(t.until(function() { return t.vpn.connected }, 5000), "not connected")
     t.eq(t.vpn.status.country, "Germany", "ended on")

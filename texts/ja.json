@@ -68,10 +68,13 @@
   "quick.title": "最速サーバー",
   "quick.help": "NordVPN が今おすすめするサーバー",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "other": "%1 台のサーバー" },
   "cities": { "other": "%1 都市" },
   "cities.show": "都市を表示",
   "cities.hide": "都市を隠す",
+  "countries.show": "国を表示",
+  "countries.hide": "国を隠す",
   "favorite.add": "お気に入りに追加",
   "favorite.remove": "お気に入りから削除",
 

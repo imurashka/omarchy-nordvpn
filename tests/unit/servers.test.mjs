@@ -123,11 +123,18 @@ test("the places have the shape of the catalog, which stays as it was", () => {
   const before = JSON.stringify(catalog)
   const places = Servers.places(servers, catalog, "Double_VPN", "nordlynx")
   const us = places.find(c => c.code === "US")
-  const row = Rows.countryRow(us, [], "US")
+  const [row, , newYork] = Rows.countryRows(us, "Double_VPN", null, [], "g:Double_VPN:US")
   assert.deepEqual([row.title, row.servers, row.cities, row.expandable, row.expanded], ["United States", 2, 2, true, true])
-  assert.deepEqual([Rows.cityRow(us, us.cities[1], [], true).servers, us.cities[1].lat], [1, 1])
+  assert.deepEqual([newYork.title, newYork.servers, us.cities[1].lat], ["New York", 1, 1])
   assert.deepEqual(Catalog.search(places, "нидер").map(h => h.target.code), ["NL"])
   assert.equal(JSON.stringify(catalog), before)
+})
+
+test("the groups of a protocol, each with its places: none for Standard VPN Servers, which Locations lists, and none without the list", () => {
+  const names = ["Dedicated_IP", "Double_VPN", "Onion_Over_VPN", "Standard_VPN_Servers", "Dedicated_Server", "P2P"]
+  const counts = (list, protocol) => Servers.withPlaces(names, list, catalog, protocol).map(g => g.group + " " + g.places.length)
+  assert.deepEqual(counts(servers, "nordlynx"), ["Dedicated_IP 0", "Double_VPN 2", "Onion_Over_VPN 1", "Standard_VPN_Servers 0", "Dedicated_Server 0", "P2P 0"])
+  for (const [list, protocol] of [[[], "nordlynx"], [servers, "nordwhisper"]]) assert.deepEqual(counts(list, protocol), names.map(name => name + " 0"))
 })
 
 // --- Double VPN ------------------------------------------------------------------

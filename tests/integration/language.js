@@ -57,7 +57,7 @@ function textProblems(t) {
 
 function firstViewFits(t, view, label) {
   var p = t.panel
-  var list = view === "settings" ? p.settingsFlick : (view === "specialty" ? p.specialtyFlick : p.locationList)
+  var list = view === "settings" ? p.settingsFlick : p.locationList
   var count = view === "settings" ? p.settingIds.length : list.count
   var slots = p.metrics.slots
   t.eq(list.height, p.metrics.tabHeight, label + ": list height")
@@ -116,6 +116,23 @@ function layoutCase(language) {
         t.eq(heights(t), expected, "L10N-13 " + state + "/auto-connect")
         checkText(state + "/auto-connect")
         firstViewFits(t, "auto-connect", "L10N-15 " + state + "/auto-connect")
+        if (state === "off") {
+          // Two levels open, scrolled to the row that stays at the top, and places of the groups in a search.
+          C.setView(t, "specialty")
+          t.panel.openPath = "g:Double_VPN/g:Double_VPN:US"
+          t.wait(40)
+          var us = C.rowPaths(t).indexOf(t.panel.openPath)
+          t.panel.locationList.positionViewAtIndex(us, 0)
+          t.panel.locationList.contentY += 1
+          t.wait(40)
+          t.check(C.keptRow(t) !== null, "no row is kept at the top")
+          checkText("an open group")
+          t.panel.query = "switzerland"
+          t.wait(40)
+          t.eq(C.rowPaths(t), ["# specialty", "g:Double_VPN:CH", "g:Onion_Over_VPN:CH", "# places", "c:CH"], "the search")
+          checkText("a search for a place in the groups")
+          t.panel.query = ""
+        }
         if (state === "connected") {
           // The place that was set: the fastest server, a city whose country may not fit, and a country.
           ;["r", "t:DO:Santo Domingo", "c:GB"].forEach(function(key) {

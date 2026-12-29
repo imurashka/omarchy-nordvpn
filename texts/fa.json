@@ -68,10 +68,13 @@
   "quick.title": "سریع‌ترین سرور",
   "quick.help": "سروری که NordVPN همین حالا پیشنهاد می‌کند",
   "cityInCountry": "‏%1، %2",
+  "placeInGroup": "‏%1 › %2",
   "servers": { "one": "%1 سرور", "other": "%1 سرور" },
   "cities": { "one": "%1 شهر", "other": "%1 شهر" },
   "cities.show": "نمایش شهرها",
   "cities.hide": "پنهان کردن شهرها",
+  "countries.show": "نمایش کشورها",
+  "countries.hide": "پنهان کردن کشورها",
   "favorite.add": "افزودن به علاقه‌مندی‌ها",
   "favorite.remove": "حذف از علاقه‌مندی‌ها",
 

@@ -68,10 +68,13 @@
   "quick.title": "Ταχύτερος διακομιστής",
   "quick.help": "Αυτός που προτείνει τώρα το NordVPN",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 διακομιστής", "other": "%1 διακομιστές" },
   "cities": { "one": "%1 πόλη", "other": "%1 πόλεις" },
   "cities.show": "Εμφάνιση πόλεων",
   "cities.hide": "Απόκρυψη πόλεων",
+  "countries.show": "Εμφάνιση χωρών",
+  "countries.hide": "Απόκρυψη χωρών",
   "favorite.add": "Προσθήκη στα αγαπημένα",
   "favorite.remove": "Αφαίρεση από τα αγαπημένα",
 

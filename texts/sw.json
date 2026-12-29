@@ -68,10 +68,13 @@
   "quick.title": "Seva ya kasi zaidi",
   "quick.help": "Inayopendekezwa na NordVPN sasa hivi",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "seva %1", "other": "seva %1" },
   "cities": { "one": "mji %1", "other": "miji %1" },
   "cities.show": "Onyesha miji",
   "cities.hide": "Ficha miji",
+  "countries.show": "Onyesha nchi",
+  "countries.hide": "Ficha nchi",
   "favorite.add": "Ongeza kwenye vipendwa",
   "favorite.remove": "Ondoa kwenye vipendwa",
 

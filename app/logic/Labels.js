@@ -76,8 +76,10 @@ function targetLabel(t, tr) {
   if (!t || t.kind === "recommended") return tr.t("quick.title")
   if (t.kind === "country") return countryName(t.code, t.name, tr)
   if (t.kind === "city") return tr.t("cityInCountry", t.city, countryName(t.code, t.name, tr))
-  if (t.kind === "group") return Catalog.groupLabel(t.group)
-  return ""
+  if (t.kind !== "group") return ""
+  if (!t.name) return Catalog.groupLabel(t.group)
+  // A city stands without its country here: the head has no room for all three.
+  return tr.t("placeInGroup", Catalog.groupLabel(t.group), t.city || countryName(t.code, t.name, tr))
 }
 
 function targetFlag(t, catalog) {
@@ -176,8 +178,10 @@ function heroLine(vpn, pendingTarget, tr) {
     // Isolated left to right, so a right-to-left language keeps "#282", not "282#".
     if (number !== s.server) text += " · \u2066" + number + "\u2069"
     // The way in first: "Fastest server ›", or a group's, before where it landed.
-    var via = Catalog.viaTarget(vpn)
-    return { via: via ? targetFlag(via, vpn.catalog) + " " + targetLabel(via, tr) + " ›" : "", lead: entry && flag !== "" ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }
+    // For Double VPN the two flags say it.
+    var both = entry && flag !== ""
+    var via = both ? null : Catalog.viaTarget(vpn)
+    return { via: via ? targetFlag(via, vpn.catalog) + " " + targetLabel(via, tr) + " ›" : "", lead: both ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }
   }
   return { via: "", lead: "", text: stateText(vpn, tr) }
 }
@@ -249,7 +253,8 @@ function tooltip(vpn, tr) {
   var unread = ["connected", "paused", "disconnected", "blocked"].indexOf(id) !== -1 && vpn.settingsUnread ? "\n" + settingsWarning(vpn, tr) : ""
   if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "") + unread
   var via = Catalog.viaTarget(vpn)
-  return tr.t("tooltip.connected", (via ? targetLabel(via, tr) + " › " : "") + (placeName(vpn, tr) || vpn.status.server))
+  var place = placeName(vpn, tr) || vpn.status.server
+  return tr.t("tooltip.connected", via ? tr.t("placeInGroup", targetLabel(via, tr), place) : place)
     + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread
 }
 

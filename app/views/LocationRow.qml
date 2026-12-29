@@ -11,20 +11,17 @@ CursorSurface {
   id: locRow
   property var row: null
   property int rowIndex: 0
-  property bool specialty: false
   readonly property bool isHeader: row && row.type === "header"
   readonly property bool isCurrent: panel.rowIsCurrent(row)
   readonly property bool rowHot: hasCursor
-  // While no place can be pressed; its star and its cities can.
+  // While no place can be pressed; its star and its chevron can.
   readonly property real placeOpacity: panel.placesOff ? panel.metrics.offOpacity : 1
   readonly property string leadText: Rows.lead(row)
   readonly property bool leadIsFlag: Rows.leadIsFlag(row)
   readonly property string subtitle: row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : Rows.subtitle(row, panel.tr)
   readonly property real naturalHeight: rowContent.implicitHeight + 2 * Style.spacing.hairline
 
-  hasCursor: !isHeader && panel.hot("content") && (specialty
-    ? !panel.listView && panel.view === "specialty" && panel.groupIndex === rowIndex
-    : panel.listView && panel.locIndex === rowIndex)
+  hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
   current: !isHeader && isCurrent
   foreground: panel.foreground
   implicitHeight: panel.metrics.rowHeight
@@ -61,7 +58,7 @@ CursorSurface {
     enabled: !locRow.isHeader
     hoverEnabled: true
     cursorShape: panel.placesOff ? Qt.ArrowCursor : Qt.PointingHandCursor
-    onEntered: panel.pointAt("content", locRow.specialty ? { groupIndex: locRow.rowIndex } : { locIndex: locRow.rowIndex })
+    onEntered: panel.pointAt("content", { locIndex: locRow.rowIndex })
     property bool secondClick: false
     onPressed: secondClick = panel.secondClick()
     onClicked: if (!secondClick) panel.chooseRow(locRow.row)
@@ -91,7 +88,7 @@ CursorSurface {
 
     ColumnLayout {
       Layout.fillWidth: true
-      Layout.leftMargin: locRow.row && locRow.row.nested ? panel.metrics.nest : 0
+      Layout.leftMargin: locRow.row && locRow.row.depth > 0 ? locRow.row.depth * panel.metrics.nest : 0
       objectName: "rowPlace"
       opacity: locRow.placeOpacity
       Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
@@ -106,7 +103,8 @@ CursorSurface {
         font.family: panel.fontFamily
         font.pixelSize: Style.font.body
         font.bold: locRow.isCurrent
-        clip: true
+        // For a country with a very long name after the name of its group.
+        elide: Text.ElideRight
       }
       Text {
         objectName: "rowDescription"
@@ -142,12 +140,16 @@ CursorSurface {
     PanelActionButton {
       objectName: "rowChevronSlot"
       Layout.alignment: Qt.AlignVCenter
-      enabled: locRow.row && locRow.row.type === "country" && locRow.row.expandable === true
+      enabled: locRow.row && locRow.row.expandable === true
       iconText: !enabled ? "" : (locRow.row.expanded ? "\u{F0140}" : (I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"))
-      tooltipText: enabled ? panel.strings.t(locRow.row.expanded ? "cities.hide" : "cities.show") : ""
+      tooltipText: enabled ? panel.strings.t((locRow.row.type === "group" ? "countries." : "cities.") + (locRow.row.expanded ? "hide" : "show")) : ""
       foreground: panel.foreground
       fontFamily: panel.fontFamily
-      onClicked: panel.toggleExpand(locRow.row.target.code)
+      // Another row can be under the pointer then.
+      onClicked: {
+        panel.clickSwapped()
+        panel.toggleExpand(locRow.row)
+      }
     }
   }
 }

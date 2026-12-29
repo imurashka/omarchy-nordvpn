@@ -15,14 +15,14 @@ TextField {
   // Whether `key` (in reading order) acts on the list or the buttons rather
   // than the caret, so a typo can be fixed: forward with the caret at the
   // end of the query (it opens a country, or walks the buttons), back on an
-  // open country or one of its cities (it closes them), or on the buttons
-  // while the field is empty.
+  // open country or group or a row under it (it closes them), or on the
+  // buttons while the field is empty.
   function arrowActs(key) {
     if (key === Qt.Key_Right) return cursorPosition === text.length
     if (key !== Qt.Key_Left) return false
     if (panel.area !== "content") return text === ""
     var row = panel.rows[panel.locIndex]
-    return !!row && ((row.type === "country" && row.expanded) || (row.type === "city" && row.nested))
+    return !!row && (row.expanded === true || row.depth > 0)
   }
   Keys.onPressed: function(event) {
     if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {

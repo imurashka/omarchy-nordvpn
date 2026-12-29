@@ -68,10 +68,13 @@
   "quick.title": "Nopein palvelin",
   "quick.help": "NordVPN:n suositus juuri nyt",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 palvelin", "other": "%1 palvelinta" },
   "cities": { "one": "%1 kaupunki", "other": "%1 kaupunkia" },
   "cities.show": "Näytä kaupungit",
   "cities.hide": "Piilota kaupungit",
+  "countries.show": "Näytä maat",
+  "countries.hide": "Piilota maat",
   "favorite.add": "Lisää suosikkeihin",
   "favorite.remove": "Poista suosikeista",
 

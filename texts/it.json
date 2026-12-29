@@ -68,10 +68,13 @@
   "quick.title": "Server più veloce",
   "quick.help": "Quello che NordVPN consiglia adesso",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "many": "%1 server", "other": "%1 server" },
   "cities": { "one": "%1 città", "many": "%1 città", "other": "%1 città" },
   "cities.show": "Mostra città",
   "cities.hide": "Nascondi città",
+  "countries.show": "Mostra paesi",
+  "countries.hide": "Nascondi paesi",
   "favorite.add": "Aggiungi ai preferiti",
   "favorite.remove": "Rimuovi dai preferiti",
 

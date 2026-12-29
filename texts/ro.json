@@ -68,10 +68,13 @@
   "quick.title": "Cel mai rapid server",
   "quick.help": "Cel recomandat acum de NordVPN",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 server", "few": "%1 servere", "other": "%1 de servere" },
   "cities": { "one": "%1 oraș", "few": "%1 orașe", "other": "%1 de orașe" },
   "cities.show": "Arată orașele",
   "cities.hide": "Ascunde orașele",
+  "countries.show": "Arată țările",
+  "countries.hide": "Ascunde țările",
   "favorite.add": "Adaugă la favorite",
   "favorite.remove": "Elimină din favorite",
 

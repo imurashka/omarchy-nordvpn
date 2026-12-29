@@ -73,8 +73,15 @@ test("server names and loads from the API", () => {
 })
 
 test("the way in uses the status group after a connect outside the panel", () => {
-  const connection = { status: Cli.parseStatus(connectedText + "Group: Onion Over VPN\n") }
-  assert.deepEqual(Catalog.viaTarget(connection), { kind: "group", group: "Onion_Over_VPN" })
+  const via = text => Catalog.viaTarget({ status: Cli.parseStatus(text) })
+  const onion = connectedText.replace("Germany #1234", "Germany Onion #2")
+  assert.deepEqual(via(onion + "Group: Onion Over VPN\n"), { kind: "group", group: "Onion_Over_VPN" })
+  // A connect by the server's name leaves no Group line, a refused connect one of another group.
+  assert.deepEqual(via(onion), { kind: "group", group: "Onion_Over_VPN" })
+  assert.equal(via(connectedText + "Group: Onion Over VPN\n"), null)
+  assert.deepEqual(via(connectedText + "Group: Obfuscated\n"), { kind: "group", group: "Obfuscated" })
+  // The head names the place itself, so the way in has none.
+  assert.deepEqual(Catalog.viaTarget({ wayInKey: "g:Obfuscated:DE:Berlin", catalog }), { kind: "group", group: "Obfuscated" })
 })
 
 test("flags", () => {
@@ -108,6 +115,13 @@ test("reconnect: the last place while it is the connection, else what the status
   // Connected from a terminal somewhere else: the status's city.
   assert.deepEqual(Catalog.reconnectTarget(berlin, status, catalog), frankfurt)
   assert.equal(Catalog.reconnectTarget(berlin, Cli.parseStatus(""), catalog), null)
+  // A place in a group is one as well. The group alone is not: the VPN could leave the country.
+  const double = Cli.parseStatus(connectedText.replace("Germany #1234", "France - Germany #7"))
+  const inDouble = place => Catalog.inGroup("Double_VPN", place)
+  const germany = { kind: "country", code: "DE", name: "Germany" }
+  assert.deepEqual(Catalog.reconnectTarget(inDouble(germany), double, catalog), inDouble(germany))
+  for (const last of [{ kind: "group", group: "Double_VPN" }, inDouble(berlin), germany])
+    assert.deepEqual(Catalog.reconnectTarget(last, double, catalog), inDouble(frankfurt))
 })
 
 test("reconnect keeps the server group of a connection made outside the panel", () => {
@@ -120,7 +134,7 @@ test("reconnect keeps the server group of a connection made outside the panel", 
   assert.equal(back(server("France - Germany #7", "fr-de7")), "connect --group Double_VPN Germany Frankfurt")
   assert.equal(back(server("Germany Onion #2", "de-onion2").replace("City: Frankfurt\n", "")), "connect --group Onion_Over_VPN de")
   assert.equal(back(server("France - Germany #7", "fr-de7").replace("Country: Germany", "Country: Nowhere")), "connect Double_VPN")
-  assert.equal(back(group("Double VPN")), "connect Germany Frankfurt", "left by a refused connect")
+  assert.equal(back(group("Double VPN")), "connect de", "left by a refused connect")
   assert.equal(back(group("Obfuscated")), "connect --group Obfuscated Germany Frankfurt")
   assert.equal(back(connectedText.replace(/Hostname: .*\n/, "")), "connect Dedicated_Server")
   // A dedicated IP: the Group line, unless Nord's API knows better.
@@ -128,7 +142,7 @@ test("reconnect keeps the server group of a connection made outside the panel", 
   assert.equal(back(group("Dedicated IP")), "connect Dedicated_IP")
   assert.equal(back(group("Dedicated IP"), api(null)), "connect Dedicated_IP")
   assert.equal(back(group("Dedicated IP"), api(false, "Poland #1")), "connect Dedicated_IP")
-  assert.equal(back(group("Dedicated IP"), api(false)), "connect Germany Frankfurt")
+  assert.equal(back(group("Dedicated IP"), api(false)), "connect de")
   assert.equal(back(connectedText, api(true)), "connect Dedicated_IP")
   assert.equal(back(group("Obfuscated"), api(false)), "connect --group Obfuscated Germany Frankfurt")
   assert.equal(back(group(markup)), "connect Germany Frankfurt")
@@ -137,7 +151,10 @@ test("reconnect keeps the server group of a connection made outside the panel", 
 test("a city is not the connection when it goes through a server group", () => {
   const frankfurt = { kind: "city", code: "DE", name: "Germany", city: "Frankfurt" }
   assert.equal(Catalog.targetMatchesStatus(frankfurt, Cli.parseStatus(connectedText)), true)
-  assert.equal(Catalog.targetMatchesStatus(frankfurt, Cli.parseStatus(connectedText + "Group: Double VPN\n")), false)
+  const double = Cli.parseStatus(connectedText.replace("Germany #1234", "France - Germany #7"))
+  assert.equal(Catalog.targetMatchesStatus(frankfurt, double), false)
+  assert.equal(Catalog.targetMatchesStatus(Catalog.inGroup("Double_VPN", frankfurt), double), true)
+  assert.equal(Catalog.targetMatchesStatus({ kind: "recommended" }, double), false)
 })
 
 test("the server groups a protocol does not have", () => {
@@ -150,10 +167,10 @@ test("the server groups a protocol does not have", () => {
   assert.deepEqual(lost(""), [], "the settings are not read yet")
 })
 
-test("what is stored of a way in: a group without its place", () => {
-  assert.deepEqual(["r", "", "c:DE", "t:DE:Berlin", "g:Double_VPN", "g:Double_VPN:DE:Berlin"].map(Catalog.savedKey),
-    ["r", "", "c:DE", "t:DE:Berlin", "g:Double_VPN", "g:Double_VPN"])
-  assert.equal(Catalog.targetFromKey("g:Double_VPN:ZZ", catalog), null)
+test("a key and its target, a server group in a place included", () => {
+  for (const key of ["r", "c:DE", "t:DE:Berlin", "g:Double_VPN", "g:Double_VPN:DE", "g:Double_VPN:DE:Berlin"])
+    assert.equal(Catalog.targetKey(Catalog.targetFromKey(key, catalog)), key)
+  for (const key of ["", "c:ZZ", "g:Double_VPN:ZZ", "g:Double_VPN:DE:Atlantis", "g:Double_VPN:"]) assert.equal(Catalog.targetFromKey(key, catalog), null, key)
 })
 
 test("whether a server is a dedicated IP, from the API", () => {

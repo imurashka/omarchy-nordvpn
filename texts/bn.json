@@ -68,10 +68,13 @@
   "quick.title": "দ্রুততম সার্ভার",
   "quick.help": "এই মুহূর্তে NordVPN-এর সুপারিশ",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1টি সার্ভার", "other": "%1টি সার্ভার" },
   "cities": { "one": "%1টি শহর", "other": "%1টি শহর" },
   "cities.show": "শহর দেখান",
   "cities.hide": "শহর লুকান",
+  "countries.show": "দেশ দেখান",
+  "countries.hide": "দেশ লুকান",
   "favorite.add": "প্রিয় তালিকায় যোগ করুন",
   "favorite.remove": "প্রিয় তালিকা থেকে সরান",
 

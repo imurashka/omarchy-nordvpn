@@ -68,10 +68,13 @@
   "quick.title": "Najhitrejši strežnik",
   "quick.help": "Tisti, ki ga NordVPN trenutno priporoča",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 strežnik", "two": "%1 strežnika", "few": "%1 strežniki", "other": "%1 strežnikov" },
   "cities": { "one": "%1 mesto", "two": "%1 mesti", "few": "%1 mesta", "other": "%1 mest" },
   "cities.show": "Pokaži mesta",
   "cities.hide": "Skrij mesta",
+  "countries.show": "Pokaži države",
+  "countries.hide": "Skrij države",
   "favorite.add": "Dodaj med priljubljene",
   "favorite.remove": "Odstrani iz priljubljenih",
 

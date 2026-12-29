@@ -68,10 +68,13 @@
   "quick.title": "השרת המהיר ביותר",
   "quick.help": "ההמלצה של NordVPN כרגע",
   "cityInCountry": "‏%1, %2",
+  "placeInGroup": "‏%1 › %2",
   "servers": { "one": "%1 שרת", "two": "%1 שרתים", "other": "%1 שרתים" },
   "cities": { "one": "%1 עיר", "two": "%1 ערים", "other": "%1 ערים" },
   "cities.show": "הצגת ערים",
   "cities.hide": "הסתרת ערים",
+  "countries.show": "הצגת מדינות",
+  "countries.hide": "הסתרת מדינות",
   "favorite.add": "הוספה למועדפים",
   "favorite.remove": "הסרה מהמועדפים",
 

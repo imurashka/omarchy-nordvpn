@@ -68,10 +68,13 @@
   "quick.title": "Ātrākais serveris",
   "quick.help": "Tas, ko NordVPN iesaka tieši tagad",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "zero": "%1 serveru", "one": "%1 serveris", "other": "%1 serveri" },
   "cities": { "zero": "%1 pilsētu", "one": "%1 pilsēta", "other": "%1 pilsētas" },
   "cities.show": "Rādīt pilsētas",
   "cities.hide": "Paslēpt pilsētas",
+  "countries.show": "Rādīt valstis",
+  "countries.hide": "Paslēpt valstis",
   "favorite.add": "Pievienot izlasei",
   "favorite.remove": "Noņemt no izlases",
 

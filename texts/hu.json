@@ -68,10 +68,13 @@
   "quick.title": "Leggyorsabb szerver",
   "quick.help": "Amelyiket a NordVPN most ajánlja",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 szerver", "other": "%1 szerver" },
   "cities": { "one": "%1 város", "other": "%1 város" },
   "cities.show": "Városok mutatása",
   "cities.hide": "Városok elrejtése",
+  "countries.show": "Országok mutatása",
+  "countries.hide": "Országok elrejtése",
   "favorite.add": "Hozzáadás a kedvencekhez",
   "favorite.remove": "Eltávolítás a kedvencekből",
 

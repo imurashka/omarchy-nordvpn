@@ -68,10 +68,13 @@
   "quick.title": "सबसे तेज़ सर्वर",
   "quick.help": "इस समय NordVPN का सुझाया सर्वर",
   "cityInCountry": "%1, %2",
+  "placeInGroup": "%1 › %2",
   "servers": { "one": "%1 सर्वर", "other": "%1 सर्वर" },
   "cities": { "one": "%1 शहर", "other": "%1 शहर" },
   "cities.show": "शहर दिखाएँ",
   "cities.hide": "शहर छिपाएँ",
+  "countries.show": "देश दिखाएँ",
+  "countries.hide": "देश छिपाएँ",
   "favorite.add": "पसंदीदा में जोड़ें",
   "favorite.remove": "पसंदीदा से हटाएँ",
 
