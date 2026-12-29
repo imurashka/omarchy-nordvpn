@@ -451,6 +451,102 @@ var cases = [
     t.panel.query = ""; search(t, "sweden")
     t.eq(C.rowTitles(t), ["Sweden", "# specialty", "Double VPN › Sweden", "Onion Over VPN › Sweden"], "sweden")
   } },
+  { id: "SRC-35", state: "off", vars: ["AUTOCONNECT=enabled"], title: "Typed letter by letter with no mouse, pasted, or cleared and typed again: the first result has the cursor each time, on every tab and among the places for auto-connect; p, o, Enter connects to Poland", run: function(t) {
+    function first() { return t.panel.rows.filter(function(r) { return r.type !== "header" })[0].key }
+    ;["favorites", "locations", "specialty", "auto-connect"].forEach(function(where) {
+      if (where === "auto-connect") C.openPlaces(t); else C.setView(t, where)
+      ;["poland", "sweden", "spain", "united", "onion"].forEach(function(word) {
+        for (var i = 0; i < word.length; i++) { t.type(word[i]); t.eq(C.cursorKey(t), first(), where + ", " + t.panel.query) }
+        t.panel.searchField.text = "po"; t.wait(50)
+        t.eq(C.cursorKey(t), first(), where + ", po pasted over " + word)
+        t.panel.searchField.text = ""; t.wait(50)
+        if (where !== "auto-connect") t.eq(C.cursorKey(t), "none", where + ", cleared")
+      })
+    })
+    t.key(Qt.Key_Escape); C.setView(t, "locations")
+    t.type("p"); t.type("o"); t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect pl"), "calls " + t.calls())
+  } },
+  { id: "SRC-36", state: "off", layouts: "us,ru", title: "з, щ, Enter on us,ru: Poland, the first result of po, has the cursor", run: function(t) {
+    C.setView(t, "locations")
+    search(t, "з"); t.until(function() { return t.panel.rows.length > 0 }, 4000)
+    search(t, "щ"); t.eq([C.rowTitles(t)[0], C.cursorKey(t)], ["Poland", "c:PL"], "first row, cursor")
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect pl"), "calls " + t.calls())
+  } },
+  { id: "SRC-37", state: "off", title: "A pointer that rests in the list, on a row or under the last result, takes no result while the query changes; Enter connects to the first", run: function(t) {
+    var list = t.panel.locationList
+    ;[["", 160, "p", "o"], ["polan", 160, "\b", "\b\b"]].forEach(function(c) {
+      C.setView(t, "locations"); search(t, c[0])
+      t.move(list, 100, c[1] - 10); t.wait(60); t.move(list, 104, c[1]); t.wait(100)
+      ;(c[2] + c[3]).split("").forEach(function(letter) {
+        if (letter === "\b") t.key(Qt.Key_Backspace); else t.type(letter)
+        t.wait(120)
+      })
+      t.eq([t.panel.query, C.cursorKey(t)], ["po", "c:PL"], "query, cursor")
+      t.panel.query = ""; t.wait(50)
+    })
+    search(t, "po"); t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect pl"), "calls " + t.calls())
+    // It still takes a row when it moves.
+    t.move(list, 108, 160); t.wait(100)
+    t.check(C.cursorKey(t) !== "c:PL", "the pointer moved, cursor " + C.cursorKey(t))
+  } },
+  { id: "SRC-38", state: "off", title: "The catalog comes after the list of servers, during a search on Specialty: the cursor stays on the plain Netherlands, not on the one in Double VPN", run: function(t) {
+    var servers = t.vpn.servers, catalog = t.vpn.catalog
+    t.start("off", { catalog: "names" })
+    t.vpn.servers = servers; C.setView(t, "specialty"); search(t, "netherlands")
+    t.eq(C.cursorKey(t), "n:Netherlands", "cursor before")
+    t.vpn.catalog = catalog; t.vpn.catalogFromApi = true; t.wait(150)
+    t.eq([C.rowTitles(t)[1], C.cursorKey(t)], ["Double VPN › Netherlands", "c:NL"], "first row, cursor")
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect nl"), "calls " + t.calls())
+  } },
+  { id: "SRC-39", state: "off", vars: ["PQ=disabled", "AUTOCONNECT=enabled"], title: "A search does not deny what exists: it says that there is no list yet, or that the protocol does not have the group or the server", run: function(t) {
+    function said(query) {
+      t.panel.query = ""; search(t, query)
+      t.eq(C.rowTitles(t), [], query + ": rows")
+      return t.texts().filter(function(s) { return /No place|No server list|Loading the|not available/.test(s) }).join(" | ")
+    }
+    t.eq([said("obfus"), said("zzz"), said("pl99")], ["Obfuscated is not available with NordLynx", "No place or server by that name", "No place or server by that name"], "NordLynx")
+    C.whisperGroups(t)
+    t.eq([said("se-nl18"), said("double vpn"), said("onion sweden"), said("sweden › netherlands"), said("zzz")],
+      ["Double VPN is not available with NordWhisper", "Double VPN is not available with NordWhisper", "Onion Over VPN is not available with NordWhisper",
+        "Double VPN is not available with NordWhisper", "No place or server by that name"], "NordWhisper")
+    t.panel.query = ""; C.openPlaces(t)
+    t.eq([said("double vpn"), said("se-nl18")], ["Double VPN is not available with NordWhisper", "No place by that name"], "places for auto-connect")
+    t.vpn.servers = []; t.panel.picking = false; t.wait(100)
+    t.eq([said("pl318"), said("zzz")], ["No server list yet", "No place or server by that name"], "no list of servers")
+    t.vpn.catalogFromApi = false
+    t.eq(said("zzz"), "No server list yet", "no catalog")
+  } },
+  { id: "SRC-40", state: "off", title: "#1 with Double VPN open on Specialty: its servers come first, and none has the cursor; on Locations it is as ever", run: function(t) {
+    C.setView(t, "locations"); search(t, "#1")
+    t.check(C.rowPaths(t)[1].indexOf("-") === -1, "Locations: " + C.rowPaths(t))
+    t.panel.query = ""; C.setView(t, "specialty"); t.panel.openPath = "g:Double_VPN"; t.wait(100)
+    search(t, "#1")
+    var pairs = C.rowPaths(t).map(function(path) { return /^s:[a-z]{2}-[a-z]{2}\d/.test(path) })
+    t.check(pairs[1] && pairs.lastIndexOf(true) === pairs.filter(Boolean).length, "Specialty: " + C.rowPaths(t))
+    t.eq(C.cursorKey(t), "none", "cursor")
+  } },
+  { id: "SRC-41", state: "off", title: "A whole page pasted into the search: it takes the first 100 characters, and the shell goes on at once", run: function(t) {
+    var text = ""
+    while (text.length < 12000) text += "lorem ipsum dolor "
+    var before = Date.now()
+    t.panel.searchField.text = text
+    t.check(Date.now() - before < 1000, "took " + (Date.now() - before) + " ms")
+    t.eq([t.panel.query.length, t.panel.searchField.text.length], [100, 100], "characters")
+  } },
+  { id: "FAV-26", state: "off", title: "A click on a place far down on Favorites makes it the newest recent one: the list stays where it is", run: function(t) {
+    var codes = t.panel.catalog.map(function(c) { return "c:" + c.code })
+    t.rebuild({ settings: { favorites: codes.slice(0, 30), recent: codes.slice(30, 36) } })
+    var list = t.panel.locationList, last = C.rowPaths(t).indexOf(codes[35])
+    list.positionViewAtEnd(); t.wait(100)
+    var y = list.contentY
+    t.check(y > 1000, "scrolled to " + y)
+    t.click(list.itemAtIndex(last)); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState); t.wait(200)
+    t.eq([t.settings.recent[0], list.contentY], [codes[35], y], "newest place, scroll")
+  } },
   { id: "FAV-25", state: "connected", settings: { favorites: ["s:pl9999", "s:pl318", "c:PL"], recent: [] }, title: "A favorite server that is gone stays in the list without its city; a press gives NordVPN's sentence and leaves the VPN up; Delete takes it out", run: function(t) {
     t.eq([C.rowTitles(t), sub(t, "Poland #9999"), sub(t, "Poland #318")], [["Fastest server", "Poland #9999", "Poland #318", "Poland"], "", "Warsaw"], "rows, lines")
     t.clearCalls(); C.clickRow(t, "Poland #9999")

@@ -138,6 +138,8 @@ test("the buttons under the map, for each state", () => {
   assert.equal(Labels.protocolQuestion("openvpn_tcp", null, tr), "protocol.confirm")
   assert.equal(Labels.protocolQuestion("openvpn_tcp", { name: "Dedicated Server", server: false }, tr), "protocol.confirmWithout|Dedicated Server|OpenVPN (TCP)")
   assert.equal(Labels.protocolQuestion("nordwhisper", { name: "Germany #7", server: true }, tr), "protocol.confirmServer|Germany #7|NordWhisper")
+  assert.equal(Labels.notWith({ kind: "server", group: "Double_VPN", server: "se-nl18", number: "18" }, "nordwhisper", tr), "search.noneWith|Double VPN|NordWhisper")
+  assert.match(Labels.notWith({ kind: "server", group: "", server: "de7", number: "7", code: "DE", name: "Germany" }, "nordwhisper", tr), /^search\.noneWith\|.*#7.*\|NordWhisper$/)
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n"), false, tr), "main.connectingHelp")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n", { cancelWaits: true }), false, tr), "main.cancelWaits")
   assert.equal(Labels.mainCaption(vpn(""), false, tr), "quick.title")

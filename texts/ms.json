@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Cari tempat",
   "search.none": "Tiada tempat atau pelayan dengan nama itu",
   "search.nonePlaces": "Tiada tempat dengan nama itu",
+  "search.noneWith": "%1 tidak tersedia dengan %2",
   "catalog.loading": "Memuatkan senarai pelayan…",
   "catalog.empty": "Belum ada senarai pelayan",
 

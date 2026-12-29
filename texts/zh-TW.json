@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "搜尋地點",
   "search.none": "找不到符合的地點或伺服器",
   "search.nonePlaces": "找不到符合的地點",
+  "search.noneWith": "%1 無法搭配 %2 使用",
   "catalog.loading": "正在載入伺服器清單…",
   "catalog.empty": "尚無伺服器清單",
 

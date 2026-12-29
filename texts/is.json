@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Leita að stöðum",
   "search.none": "Enginn staður eða þjónn með þessu nafni",
   "search.nonePlaces": "Enginn staður með þessu nafni",
+  "search.noneWith": "%1 er ekki í boði með %2",
   "catalog.loading": "Sækir þjónalistann…",
   "catalog.empty": "Enginn þjónalisti enn",
 

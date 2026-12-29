@@ -83,12 +83,28 @@ test("a search for two countries finds the pair, the entry first, when it finds 
   const found = q => names(Rows.searchRows(catalog, PAIRS, noServers, q, [], "", null, false))
   for (const q of ["united states germany", "us de", "us-de", "United States › Germany"]) assert.deepEqual(found(q), ["header:specialty", "p:US:DE"], q)
   assert.deepEqual(found("germany united states"), ["header:specialty", "p:DE:US"])
+  // The group's name may stand there too. One letter of it is a half-typed country.
+  for (const q of ["double vpn us germany", "us germany double", "united states g"]) assert.deepEqual(found(q), ["header:specialty", "p:US:DE"], q)
   for (const q of ["germany netherlands", "germany germany", "us xx", "-", "› germany"]) assert.deepEqual(found(q).filter(k => k.startsWith("p:")), [], q)
   assert.deepEqual(found("united states")[0], "c:US", "a country of two words is no pair")
   assert.deepEqual(Rows.autoConnectRows(catalog, PAIRS, "", "us-de", null), [])
   const list = Rows.autoConnectRows(catalog, PAIRS, "g:Double_VPN/g:Double_VPN:DE", "", null).filter(r => r.group)
   assert.deepEqual(list.map(r => [r.key, r.expandable]), [["g:Double_VPN", true], ["g:Double_VPN:DE", false], ["g:Double_VPN:US", true]])
   assert.equal(Rows.subtitle(list[1], tr), "placeInGroup|entries.any#2|2|Germany")
+})
+
+test("a pair is found by names with a hyphen, as many languages write countries", () => {
+  const local = Catalog.localize(catalog, c => ({ DE: "Pays-Bas", US: "Royaume-Uni" })[c.code] || c.name)
+  const place = (code, entries) => ({ ...local.find(c => c.code === code), entries: entries.map(e => ({ ...local.find(c => c.code === e), servers: 1 })) })
+  const pairs = [{ group: "Double_VPN", places: [place("DE", ["US", "AD"]), place("US", ["DE"])] }]
+  for (const q of ["Royaume-Uni › Pays-Bas", "royaume-uni pays-bas", "royaume uni pays bas", "us-pays-bas"])
+    assert.deepEqual(names(Rows.searchRows(local, pairs, noServers, q, [], "", null, false)), ["header:specialty", "p:US:DE"], q)
+})
+
+test("a flag says where the VPN comes out, also in the rows of the pairs, as in those of the cities", () => {
+  const rows = Rows.specialtyRows(PAIRS, [], "g:Double_VPN/g:Double_VPN:DE")
+  assert.deepEqual(rows.filter(r => r.type === "pair").map(Rows.lead), ["🇩🇪", "🇩🇪"])
+  assert.deepEqual(rows.filter(r => r.type === "country").map(Rows.lead), ["🇩🇪", "🇺🇸"])
 })
 
 test("what is open: its path, the row over a row, and the one that is kept in sight", () => {

@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Ieškoti vietų",
   "search.none": "Tokios vietos ar serverio nėra",
   "search.nonePlaces": "Tokios vietos nėra",
+  "search.noneWith": "%1 neveikia su %2",
   "catalog.loading": "Įkeliamas serverių sąrašas…",
   "catalog.empty": "Serverių sąrašo dar nėra",
 

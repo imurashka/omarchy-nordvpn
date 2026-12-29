@@ -62,6 +62,13 @@ function works(entry, protocol) {
   return TECHNOLOGIES.hasOwnProperty(protocol) && entry.technologies.indexOf(TECHNOLOGIES[protocol]) !== -1
 }
 
+// The same for one server that somebody asks for. With a protocol that the panel
+// does not know, as while NordVPN's settings cannot be read, NordVPN says at the
+// connect whether it can.
+function mayWork(entry, protocol) {
+  return !TECHNOLOGIES.hasOwnProperty(protocol) || works(entry, protocol)
+}
+
 // Has this entry servers of the group, for the protocol? Obfuscated is no
 // group of the API: NordVPN's service makes it from the ordinary servers, only
 // while the protocol is NordWhisper (daemon/serverpicker/nordwhisper_obfuscated.go).
@@ -72,7 +79,7 @@ function offers(entry, group, protocol) {
 
 // Where a group has servers: the countries of the catalog that have some, with
 // the cities that have some, and `servers` the number in the group. The shape is
-// the catalog's, so Rows.countryRow, Rows.cityRow and Catalog.search take it.
+// the catalog's, so Rows.countryRows, Rows.cityRow and Catalog.search take it.
 // None for Dedicated IP and Dedicated Server: NordVPN takes those servers from
 // the account, whatever the place. A country of Double VPN also has its `entries`.
 function places(servers, catalog, group, protocol) {
@@ -120,7 +127,7 @@ function counted(catalog, found, codeOf) {
 function pairServers(servers, entry, exit, protocol) {
   var out = []
   servers.forEach(function(e) {
-    if (e.entry === entry && e.code === exit && offers(e, "Double_VPN", protocol))
+    if (e.entry === entry && e.code === exit && e.groups.indexOf(GROUPS.Double_VPN) !== -1 && mayWork(e, protocol))
       e.numbers.forEach(function(n) { out.push(e.tag + n) })
   })
   return out
@@ -199,7 +206,7 @@ function isBetween(name, catalog, entry, exit) {
 // takes, `group` the group it is in ("" for an ordinary one), and `works` says
 // whether the protocol can use it.
 function described(entry, number, protocol) {
-  return { name: entry.tag + number, number: number, code: entry.code, city: entry.city, entry: entry.entry, group: groupOf(entry), works: works(entry, protocol) }
+  return { name: entry.tag + number, number: number, code: entry.code, city: entry.city, entry: entry.entry, group: groupOf(entry), works: mayWork(entry, protocol) }
 }
 
 function groupOf(entry) {
@@ -229,17 +236,26 @@ function plain(query) {
   }).trim().replace(/\.nordvpn\.com$/i, "")
 }
 
+// The words and the number of a query for a server, or null when it is none: such
+// a query ends with a number.
+function numbered(query) {
+  return /^(.*?)[\s·#]*([1-9]\d{0,5})$/.exec(plain(query))
+}
+
 // The servers that a search means, MAX_FOUND at most: "#318", "pl318", "uk318",
 // "se-nl18", "Poland #318", "Warsaw 318", a country also in the user's language.
 // [] for a query that does not end with a number, so a search for a place finds
 // no server. As in NordVPN's app (gui/lib/widgets/searchable_servers_list.dart)
 // the servers with exactly that number come first, then those whose number
-// starts with it, and there are no dedicated IPs. Only servers that work.
+// starts with it, and there are no dedicated IPs. Only servers that work, and
+// that have a name the panel can say (Catalog.serverTarget). `group` is the
+// server group that the user has open, or "": the app searches in that one only,
+// so its servers come before all others.
 // `meant` is true for the first one when it has exactly that number and no
 // other fits the words before it as well: "Poland 318", but not "#318", which
 // several countries have.
-function find(servers, catalog, query, protocol) {
-  var m = /^(.*?)[\s·#]*([1-9]\d{0,5})$/.exec(plain(query))
+function find(servers, catalog, query, protocol, group) {
+  var m = numbered(query)
   if (!m) return []
   var text = Catalog.fold(m[1])
   // "de678" is a server of Germany or none, and never one of Sweden.
@@ -249,7 +265,7 @@ function find(servers, catalog, query, protocol) {
   var named = []
   servers.forEach(function(e) {
     var country = byCode[e.code]
-    if (!country || !works(e, protocol) || e.groups.indexOf(GROUPS.Dedicated_IP) !== -1) return
+    if (!country || !mayWork(e, protocol) || e.groups.indexOf(GROUPS.Dedicated_IP) !== -1 || !Catalog.serverTarget(e.tag + 1, catalog)) return
     var score = text === "" || hasTag(e, text) ? 0 : isTag ? -1 : nameScore(e, country, byCode[e.entry], text)
     if (score >= 0) named.push({ entry: e, score: score, special: e.tag.indexOf("-") !== -1 ? 1 : 0, country: country.local || country.name })
   })
@@ -258,16 +274,18 @@ function find(servers, catalog, query, protocol) {
   var hits = [], rank = 0
   named.forEach(function(n, i) {
     if (i > 0 && order(named[i - 1], n) !== 0) rank++
+    var open = !!group && offers(n.entry, group, protocol)
     n.entry.numbers.forEach(function(number) {
-      if (String(number).indexOf(m[2]) === 0) hits.push({ entry: n.entry, score: n.score, rank: rank, number: number, exact: String(number) === m[2] })
+      if (String(number).indexOf(m[2]) === 0) hits.push({ entry: n.entry, open: open, score: n.score, rank: rank, number: number, exact: String(number) === m[2] })
     })
   })
   // In a country by their number, whatever their city.
-  hits.sort(function(a, b) { return b.exact - a.exact || a.rank - b.rank || a.number - b.number })
+  hits.sort(function(a, b) { return b.open - a.open || b.exact - a.exact || a.rank - b.rank || a.number - b.number })
+  function isMeant(hit) {
+    return hit.exact && !hits.some(function(other) { return other !== hit && other.exact && other.score <= hit.score })
+  }
   return hits.slice(0, MAX_FOUND).map(function(hit, i) {
-    var next = hits[1]
-    var meant = i === 0 && hit.exact && !(next && next.exact && next.score === hit.score)
-    return Object.assign(described(hit.entry, hit.number, protocol), { meant: meant })
+    return Object.assign(described(hit.entry, hit.number, protocol), { meant: i === 0 && isMeant(hit) })
   })
 }
 

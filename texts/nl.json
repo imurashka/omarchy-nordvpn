@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Locaties zoeken",
   "search.none": "Geen locatie of server met die naam",
   "search.nonePlaces": "Geen locatie met die naam",
+  "search.noneWith": "%1 is niet beschikbaar met %2",
   "catalog.loading": "Serverlijst laden…",
   "catalog.empty": "Nog geen serverlijst",
 

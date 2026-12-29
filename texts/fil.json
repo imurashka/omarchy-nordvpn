@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Maghanap ng lugar",
   "search.none": "Walang lugar o server na ganyan ang pangalan",
   "search.nonePlaces": "Walang lugar na ganyan ang pangalan",
+  "search.noneWith": "Hindi available ang %1 sa %2",
   "catalog.loading": "Nilo-load ang listahan ng server…",
   "catalog.empty": "Wala pang listahan ng server",
 

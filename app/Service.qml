@@ -195,6 +195,7 @@ Item {
     + "&fields[servers.groups.id]&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"
   readonly property string serversPath: cacheDir + "/servers.json"
   property double serversFetchedAt: 0
+  readonly property bool serversLoading: serversProcess.running || serversRead.running
 
   // Nord's privacy policy, linked from the consent step.
   readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
@@ -316,8 +317,9 @@ Item {
   // Until then the VPN stays as it is, also after Cancel.
   function _choose(s) {
     var url = Servers.recommendationsUrl(catalog, s.pair)
+    // Later: the press is still under way here, and it clears the last error.
     if (url === "") {
-      _chosen(s, "")
+      Qt.callLater(_chosen, s, "")
       return
     }
     _processes[s.id] = choiceProcess.createObject(root, { start: s, command: ["curl", "-sfg", "--proto", "=https", "--max-time", String(choiceLimitSec), "--max-filesize", "500000", url] })

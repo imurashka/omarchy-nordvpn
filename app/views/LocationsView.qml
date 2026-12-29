@@ -16,13 +16,14 @@ ColumnLayout {
 
   Text {
     Layout.fillWidth: true
-    visible: panel.query.trim() !== "" && panel.rows.length === 0
+    visible: panel.searchMissed
     textFormat: Text.PlainText
-    text: panel.strings.t(panel.picking ? "search.nonePlaces" : "search.none")
+    text: visible ? panel.searchNone() : ""
     color: panel.dim
     font.family: panel.fontFamily
     font.pixelSize: Style.font.bodySmall
     horizontalAlignment: Text.AlignHCenter
+    wrapMode: Text.WordWrap
   }
 
   Text {
@@ -79,6 +80,12 @@ ColumnLayout {
         width: parent.width
         row: locationList.headKept ? Rows.head(panel.rows, locationList.headIndex) : null
         rowIndex: locationList.headIndex
+      }
+      // The strip under the row covers the list too: no press goes through it.
+      MouseArea {
+        z: -1
+        anchors.fill: parent
+        hoverEnabled: true
       }
       PanelSeparator { anchors.bottom: parent.bottom; foreground: panel.foreground; strength: 0.18 }
     }

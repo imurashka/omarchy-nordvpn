@@ -302,7 +302,7 @@ var cases = [
     t.click(C.chevronAt(t, NL)); t.wait(200)
     t.eq(C.rowTitles(t).slice(C.rowIndex(t, "Netherlands"), C.rowIndex(t, "Netherlands") + 5), ["Netherlands", "Sweden › Netherlands", "Switzerland › Netherlands", "United Kingdom › Netherlands", "Sweden"], "with Netherlands open")
     var row = t.panel.locationList.itemAtIndex(C.rowIndex(t, "Sweden › Netherlands"))
-    t.eq([row.leadText, row.subtitle], ["🇸🇪", "2 servers"], "flag, line")
+    t.eq([row.leadText, row.subtitle], ["🇳🇱", "2 servers"], "flag, line")
     t.eq([C.chevronAt(t, NL).tooltipText, C.switches(t), asked(t)], ["Hide entry countries", [], 0], "chevron, commands, questions to the API")
   } },
   { id: "SPC-53", state: "off", vars: ["CONNECT_SECONDS=1.5"], settings: { favorites: [], recent: [] }, title: "Click Sweden › Netherlands: one connect, to a server that goes in there and comes out here; the head, the marked rows, the recent place and the tooltip name both", run: function(t) {
@@ -452,6 +452,67 @@ var cases = [
     t.check(t.shows("\u200fالسويد \u200f› هولندا"), "rows " + C.rowTitles(t))
     C.clickRow(t, "\u200fالسويد \u200f› هولندا"); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
     t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "")], ["\u200f🇸🇪 \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN › السويد › Amsterdam، هولندا"], "head, tooltip")
+    // The line under it on Favorites starts with "Double VPN", and still reads from the right.
+    C.setView(t, "favorites")
+    var line = t.find(function(i) { return i.objectName === "rowDescription" && i.visible && i.text.indexOf("Double VPN · ") !== -1 })
+    t.check(line && line.text.charAt(0) === "\u200f", "line " + (line ? JSON.stringify(line.text) : "none"))
+  } },
+  { id: "SPC-67", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "The new list of servers lands while Obfuscated is open and scrolled far down: the list stays, for the keyboard and for a click on the same spot", run: function(t) {
+    open(t); t.panel.openPath = "g:Obfuscated"; t.wait(150)
+    var list = t.panel.locationList
+    function land() { t.vpn.servers = t.vpn.servers.map(function(e, i) { return i % 7 ? e : Object.assign({}, e, { numbers: e.numbers.concat([99999]) }) }); t.wait(200) }
+    for (var i = 0; i < 45; i++) t.key(Qt.Key_Down)
+    var on = C.cursorKey(t), y = list.contentY
+    t.check(y > 1000, "scrolled to " + y)
+    land()
+    t.eq([C.cursorKey(t), list.contentY], [on, y], "cursor, scroll")
+    t.move(list, 100, 150); t.wait(50); t.move(list, 103, 152); t.wait(80)
+    on = C.cursorKey(t); land()
+    t.eq([C.cursorKey(t), list.contentY], [on, y], "cursor of the mouse, scroll")
+    t.clearCalls(); t.clickAt(list, 103, 152)
+    t.check(C.called(t, "nordvpn connect --group Obfuscated " + on.slice(-2).toLowerCase()), on + ": calls " + t.calls())
+  } },
+  { id: "SPC-68", state: "off", vars: ["PROTOCOL=nordwhisper", "AUTOCONNECT=enabled"], settings: { favorites: ["g:Obfuscated", "c:DE", "c:US", "c:GB"], recent: ["c:PL", "c:FR", "c:CA"] }, title: "The chevron of a country closes the long Obfuscated above it, on Favorites and among the places for auto-connect: the country stays under the pointer as far as the shorter list allows, and a second press closes it", run: function(t) {
+    var list = t.panel.locationList
+    ;["favorites", "auto-connect"].forEach(function(where) {
+      if (where === "auto-connect") C.openPlaces(t); else C.setView(t, where)
+      t.panel.toggleExpand(t.panel.rows.filter(function(r) { return r.path === "g:Obfuscated" })[0]); t.wait(200)
+      var path = where === "auto-connect" ? "c:AU" : "c:US"
+      var chevron = C.chevronAt(t, path)
+      function at() { var item = list.itemAtIndex(C.rowPaths(t).indexOf(path)); return item ? Math.round(item.mapToItem(list, 0, 0).y) : "out of sight" }
+      var y = at(); t.click(chevron); t.wait(200)
+      y = Math.min(y, C.rowPaths(t).indexOf(path) * list.slot)
+      t.eq([t.panel.openPath, at()], [path, y], where + ": open, place of the row")
+      t.until(function() { return !t.panel.listSwapped }, 1500)
+      t.click(C.chevronOf(t, list.itemAtIndex(C.rowPaths(t).indexOf(path)))); t.wait(200)
+      t.eq([t.panel.openPath, at()], ["", y], where + ": closed, place of the row")
+    })
+  } },
+  { id: "SPC-69", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "The row kept at the top of the list: under a resting pointer it has the cursor when a scroll makes it another row, and the strip under it lets no click through to the list", run: function(t) {
+    open(t); t.panel.openPath = "g:Obfuscated/g:Obfuscated:US"; t.wait(150)
+    var list = t.panel.locationList, us = C.rowPaths(t).indexOf("g:Obfuscated/g:Obfuscated:US")
+    list.contentY = list.originY + (us - 4) * list.slot; t.wait(100)
+    t.move(list, 100, 18); t.wait(50); t.move(list, 103, 20); t.wait(100)
+    t.eq([C.title(t, C.keptRow(t).row), C.cursorKey(t)], ["Obfuscated", "g:Obfuscated"], "kept row, cursor")
+    // In one step, as a fast wheel does: with a pause between the two rows Qt sends a hover.
+    list.contentY = list.originY + (us + 2) * list.slot; t.wait(100)
+    t.eq([C.title(t, C.keptRow(t).row), C.cursorKey(t), C.keptRow(t).hasCursor], ["Obfuscated › United States", "g:Obfuscated:US", true], "kept row, cursor, lit after the scroll")
+    t.move(list, 103, list.slot - 2); t.wait(80)
+    t.clearCalls(); t.clickAt(list, 103, list.slot - 2)
+    t.check(C.notCalled(t, "nordvpn connect"), "calls " + t.calls())
+  } },
+  { id: "SPC-70", state: "connected", vars: ["SERVER=Hong Kong - Taiwan#3", "HOST=hk-tw3.nordvpn.com", "COUNTRY=Taiwan", "CITY=Taipei", "GROUP=Double VPN"], settings: { favorites: ["p:HK:TW", "c:TW"], recent: [], lastTarget: "p:HK:TW" }, title: "Hong Kong - Taiwan#3, whose name has no space before the number: both flags in the head, the pair marked and not the country, and Reconnect keeps the pair", run: function(t) {
+    C.setView(t, "favorites")
+    t.eq([C.hero(t), C.currentKeys(t), t.panel.resumeTarget.kind], ["🇭🇰 › 🇹🇼 Taipei · " + C.LTR("#3"), ["p:HK:TW"], "pair"], "head, marked, where Reconnect goes")
+    C.connectsAgain(t, "nordvpn connect --group Double_VPN hk-tw3", function() { t.click(t.button("Reconnect")) })
+  } },
+  { id: "SPC-71", state: "off", vars: ["SETTINGS_FAIL=1"], settings: { favorites: ["p:SE:NL"], recent: [] }, title: "NordVPN's settings cannot be read, so nobody knows the protocol: a press on a pair connects to one of its servers, and without the list the head says that there is none", run: function(t) {
+    C.setView(t, "favorites"); t.clearCalls(); C.clickRow(t, "Sweden › Netherlands")
+    t.check(t.until(function() { return /^nordvpn connect --group Double_VPN se-nl\d+$/.test(C.switches(t)[0]) }, 3000), "calls " + t.calls())
+    t.check(C.state(t, "connected") && t.vpn.status.server.indexOf("Sweden - Netherlands") === 0, "server " + t.vpn.status.server)
+    t.vpn.servers = []; t.clearCalls(); C.clickRow(t, "Sweden › Netherlands")
+    C.error(t, "Double VPN has no server for these two countries with your protocol right now")
+    t.eq(C.switches(t), [], "commands")
   } },
   { id: "SPC-21", state: "double", title: "Double VPN row current", run: function(t) {
     open(t)

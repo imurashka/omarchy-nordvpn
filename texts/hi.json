@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "जगहें खोजें",
   "search.none": "इस नाम की कोई जगह या सर्वर नहीं मिला",
   "search.nonePlaces": "इस नाम की कोई जगह नहीं मिली",
+  "search.noneWith": "%2 के साथ %1 उपलब्ध नहीं है",
   "catalog.loading": "सर्वर सूची लोड हो रही है…",
   "catalog.empty": "सर्वर सूची अभी उपलब्ध नहीं है",
 

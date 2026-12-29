@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Hľadať miesta",
   "search.none": "Nenašlo sa žiadne miesto ani server s týmto názvom",
   "search.nonePlaces": "Nenašlo sa žiadne miesto s týmto názvom",
+  "search.noneWith": "%1 nie je s protokolom %2 k dispozícii",
   "catalog.loading": "Načítava sa zoznam serverov…",
   "catalog.empty": "Zoznam serverov zatiaľ nie je k dispozícii",
 

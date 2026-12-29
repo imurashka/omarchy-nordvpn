@@ -241,7 +241,39 @@ test("the search never offers another server than the one that was typed, nor on
   for (const query of ["de678", "de 678", "de18", "land 318", "#678", "socks-nl1", "xx318"]) assert.deepEqual(found(query), [], query)
   assert.deepEqual(found("se-nl18", "nordwhisper"), [])
   assert.deepEqual(found("nl90", "nordwhisper"), ["nl900"])
-  assert.deepEqual(found("nl90", ""), [])
+})
+
+test("with a protocol that nobody knows NordVPN says whether it can use a server: none is denied", () => {
+  for (const protocol of ["", "nordquic", "toString"]) {
+    assert.deepEqual(found("se-nl18", protocol), ["se-nl18!"], protocol)
+    assert.equal(Servers.server(servers, "se-nl18", protocol).works, true, protocol)
+    assert.deepEqual(Servers.pairServers(servers, "SE", "NL", protocol), ["se-nl18", "se-nl19"], protocol)
+    assert.equal(Servers.chooseServer("", servers, catalog, { entry: "SE", exit: "NL", protocol }, () => 0), "se-nl18", protocol)
+  }
+})
+
+test("a server with a name of a new kind is not offered: the panel could not say where it is", () => {
+  const list = Servers.parse(JSON.stringify([
+    { tag: "nl-tor", code: "NL", city: "Amsterdam", groups: [11], technologies: [35], numbers: [1] },
+    { tag: "zz-nl", code: "NL", city: "Amsterdam", entry: "ZZ", groups: [1], technologies: [35], numbers: [1] },
+    { tag: "nl", code: "NL", city: "Amsterdam", groups: [11], technologies: [35], numbers: [1] }]))
+  assert.equal(list.length, 3)
+  for (const query of ["1", "nl1", "netherlands 1"]) assert.deepEqual(Servers.find(list, catalog, query, "nordlynx").map(s => [s.name, s.meant]), [["nl1", true]], query)
+  assert.deepEqual(Servers.find(list, catalog, "nl-tor1", "nordlynx"), [])
+})
+
+test("the servers of the group that is open come first, before the 50 are cut off, and Enter takes none that another one fits as well", () => {
+  const names = (query, group, protocol = "nordlynx", list = servers) => Servers.find(list, catalog, query, protocol, group).map(s => s.name + (s.meant ? "!" : ""))
+  assert.deepEqual(names("#18", ""), ["se18", "se-nl18"])
+  assert.deepEqual(names("#18", "Double_VPN"), ["se-nl18", "se18"])
+  assert.deepEqual(names("sweden 18", "Double_VPN"), ["se-nl18", "se18"])
+  assert.deepEqual(names("se-nl18", "Double_VPN"), ["se-nl18!"])
+  assert.deepEqual(names("#318", "Obfuscated", "nordwhisper"), names("#318", "", "nordwhisper"))
+  const many = Servers.parse(JSON.stringify([
+    { tag: "pl", code: "PL", city: "Warsaw", groups: [11], technologies: [35], numbers: Array.from({ length: 100 }, (_, i) => 1800 + i) },
+    { tag: "se-nl", code: "NL", city: "Amsterdam", entry: "SE", groups: [1], technologies: [35], numbers: [18, 180] }]))
+  assert.deepEqual(names("#1", "", "nordlynx", many).filter(name => name.startsWith("se-nl")), [])
+  assert.deepEqual(names("#1", "Double_VPN", "nordlynx", many).slice(0, 3), ["se-nl18", "se-nl180", "pl1800"])
 })
 
 test("a search for a place finds no server, and without the list or the catalog there is none", () => {

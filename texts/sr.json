@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Претражи места",
   "search.none": "Нема места ни сервера с тим именом",
   "search.nonePlaces": "Нема места с тим именом",
+  "search.noneWith": "%1 није доступно уз %2",
   "catalog.loading": "Учитавање листе сервера…",
   "catalog.empty": "Листа сервера још није доступна",
 

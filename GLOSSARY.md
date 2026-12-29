@@ -10,7 +10,7 @@ _Avoid_: via, hop, first and second country.
 
 **Pair**: an entry and an exit that Double VPN connects, a target of its own (key `p:SE:NL`). NordVPN's command knows no pairs, only their servers. In a text for users write both names, not "pair".
 
-**Server's name**: what `nordvpn connect` takes for one server, the first part of its host name: `pl318`, and `se-nl18` for Double VPN from Sweden to the Netherlands. The panel shows the same server as "Poland #318" and "Sweden › Netherlands #18".
+**Server's name**: what `nordvpn connect` takes for one server, the first part of its host name: `pl277`, and `se-nl18` for Double VPN from Sweden to the Netherlands. The panel shows the same server as "Poland #277" and "Sweden › Netherlands #18".
 _Avoid_: hostname (for the name alone).
 
 **Catalog**: every country and city Nord has servers in, with their server counts and coordinates. It does not say which servers there are or in which groups: that is the list of servers (`Servers.js`).

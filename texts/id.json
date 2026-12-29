@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Cari lokasi",
   "search.none": "Tidak ada lokasi atau server dengan nama itu",
   "search.nonePlaces": "Tidak ada lokasi dengan nama itu",
+  "search.noneWith": "%1 tidak tersedia dengan %2",
   "catalog.loading": "Memuat daftar server…",
   "catalog.empty": "Belum ada daftar server",
 

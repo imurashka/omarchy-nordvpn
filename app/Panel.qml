@@ -148,7 +148,7 @@ Panel {
   readonly property var groups: Servers.withPlaces(vpn.groups, vpn.servers, catalog, vpn.protocol)
   // What the list of servers knows of one, by its name, and those a query means.
   function serverOf(name) { return Servers.server(vpn.servers, name, vpn.protocol) }
-  function serversFor(query) { return Servers.find(vpn.servers, catalog, query, vpn.protocol) }
+  function serversFor(query) { return Servers.find(vpn.servers, catalog, query, vpn.protocol, view === "specialty" ? Rows.openGroup(openPath) : "") }
   readonly property var favRows: Rows.favoriteRows(catalog, groups, serverOf, favorites)
   readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, groups, serverOf, recents, favorites).length > 0
   // Saved places need the full catalog: a names-only list (no API, no cache)
@@ -172,6 +172,16 @@ Panel {
   // A query that finds nothing may be typed on the wrong layout: read them.
   readonly property bool searchMissed: searching && rows.length === 0
   onSearchMissedChanged: if (searchMissed) vpn.readLayouts()
+  // Why a search has found nothing. It must not deny what exists: a list can be
+  // missing, and another protocol can have the server group or the server.
+  function searchNone() {
+    if (!vpn.catalogFromApi || (!picking && vpn.servers.length === 0 && Servers.numbered(query)))
+      return strings.t(vpn.catalogLoading || vpn.serversLoading ? "catalog.loading" : "catalog.empty")
+    var lost = Servers.withPlaces(Catalog.lostGroups(vpn.protocol), vpn.servers, catalog, vpn.protocol === "nordwhisper" ? "nordlynx" : "nordwhisper")
+    var found = Rows.searchRows(catalog, lost, function(q) { return picking ? [] : Servers.find(vpn.servers, catalog, q, "") }, query, [], "", vpn.layoutKeys, false)
+    var first = found[Rows.firstSelectable(found)]
+    return first && Cli.PROTOCOLS.indexOf(vpn.protocol) !== -1 ? Labels.notWith(first.target, vpn.protocol, tr) : strings.t(picking ? "search.nonePlaces" : "search.none")
+  }
   // Of the page alone: every settings read makes new values, and the rows must
   // not be built again each second.
   readonly property var settingRowIds: Settings.rows(settingsPage)
@@ -697,11 +707,10 @@ Panel {
     var before = fittedSettings
     fittedSettings = { page: settingsPage, ids: settingIds }
     if (before.page !== settingsPage) return
+    // A row that comes under a resting pointer does not get the cursor.
+    keyMoved()
     var at = settingIds.indexOf(before.ids[settingIndex])
-    if (at < 0) {
-      keyMoved()
-      if (area === "content" && view === "settings" && !listView) cursorActive = false
-    }
+    if (at < 0 && area === "content" && view === "settings" && !listView) cursorActive = false
     settingIndex = at < 0 ? Math.max(0, Math.min(settingIndex, settingIds.length - 1)) : at
   }
 
@@ -709,24 +718,33 @@ Panel {
     if (!question && searchField && searchField.visible) searchField.forceActiveFocus()
   }
 
-  // The chevron of a row. One that closes far down in its rows comes back into sight.
+  // The chevron of a row.
   function toggleExpand(row) {
-    keepListScroll(row.expanded ? row.path : "")
+    keepListScroll(row.path)
     openPath = row.expanded ? Rows.parentPath(row.path) : row.path
   }
 
-  // A new array of rows (a country opened or closed, a star) resets the list to
-  // its top. Call this before such a change: it puts the list back where it was,
-  // or so far that the row with this path shows.
+  // A new array of rows (a country opened or closed, a star, a new catalog)
+  // resets the list to its top. This puts it back where it was. The row with this
+  // path stays where it is on the screen when a row over it closes, and comes
+  // back into sight when it closes itself, far down in its rows.
+  property var keptScroll: null
   function keepListScroll(path) {
-    var list = locationList
-    if (!list) return
-    var y = list.contentY - list.originY
-    Qt.callLater(function() {
-      if (!list) return
-      list.contentY = list.originY + Math.max(0, Math.min(y, list.contentHeight - list.height))
-      if (path) list.showRow(rows.findIndex(function(r) { return r.path === path }))
-    })
+    if (!locationList || keptScroll) return
+    keptScroll = { y: locationList.contentY - locationList.originY, path: path || "", index: indexOfPath(path) }
+    Qt.callLater(restoreListScroll)
+  }
+  function restoreListScroll() {
+    var list = locationList, kept = keptScroll
+    keptScroll = null
+    if (!list || !kept) return
+    var index = indexOfPath(kept.path)
+    var y = kept.y + (index < 0 || kept.index < 0 ? 0 : (index - kept.index) * list.slot)
+    list.contentY = list.originY + Math.max(0, Math.min(y, list.contentHeight - list.height))
+    list.showRow(index)
+  }
+  function indexOfPath(path) {
+    return path ? rows.findIndex(function(r) { return r.path === path }) : -1
   }
 
   // --- keyboard cursor ---------------------------------------------------
@@ -798,7 +816,7 @@ Panel {
     // Before openPath: it is a row of the list as it is now, and the cursor
     // stays on it when that changes (fitCursor).
     locIndex = c.locIndex
-    if (c.openPath !== openPath) keepListScroll()
+    if (c.openPath !== openPath) keepListScroll(rows[locIndex].path)
     openPath = c.openPath
     if (c.view !== view) setView(c.view)
     if (areaChanged) scrollAreaIntoView()
@@ -949,12 +967,15 @@ Panel {
   onQueryChanged: {
     // A query set from outside (tools/look-panel.sh --set query=...) shows in the field.
     if (searchField && searchField.text !== query) searchField.text = query
-    locIndex = Math.max(0, Rows.firstSelectable(rows))
-    area = "content"
-    // query, not searching: that binding may not have caught up yet here. Nor
-    // the rows, and then fitCursor looks at them.
-    cursorActive = query.trim() !== "" && (listing.id !== "search " + query || Rows.firstIsMeant(rows))
+    // A key has changed the list, so a resting pointer points at nothing in it.
+    keyMoved()
     if (locationList) locationList.positionViewAtBeginning()
+    // The cursor waits for the rows of this query. Here they may not be there
+    // yet, and then they call fitCursor again.
+    area = "content"
+    cursorActive = false
+    fitted = null
+    fitCursor()
   }
   // The list the cursor's row number is of (`id` as in `listing`).
   property var fitted: null
@@ -964,13 +985,27 @@ Panel {
   // one of these lists can change before the others have a value.
   function fitCursor(resetMain) {
     if (!areas || !rows || !mainActions) return
-    var before = fitted && fitted.id === listing.id ? { rows: fitted.rows, taken: takenKey } : searching ? { rows: [] } : null
-    var c = Cursor.fit(cursorState(), cursorPage(), resetMain, before)
+    var before = fitted && fitted.id === listing.id ? { rows: fitted.rows, taken: takenKey } : null
+    // `query` too: `listing` may be from the moment before it changed.
+    var newQuery = !before && query.trim() !== "" && listing.id === "search " + query
+    var page = cursorPage()
+    page.rows = listing.rows
+    var c = Cursor.fit(cursorState(), page, resetMain, before, newQuery)
     var moved = listView && locIndex !== c.locIndex
-    if (fitted && fitted.rows !== rows) takenKey = ""
-    fitted = { id: listing.id, rows: rows }
+    var rebuilt = !fitted || fitted.rows !== listing.rows
+    fitted = { id: listing.id, rows: listing.rows }
+    if (rebuilt) {
+      takenKey = ""
+      // The same list stays where it is, another one starts at its top.
+      if (before) keepListScroll()
+      else keptScroll = null
+    }
     // A row that comes under a resting pointer does not get the cursor.
-    if (hot("content") && (moved || !c.active)) keyMoved()
+    if (rebuilt || (hot("content") && (moved || !c.active))) {
+      var held = heldPoint
+      keyMoved()
+      if (held && held.name !== "content") heldPoint = held
+    }
     cursorActive = c.active
     area = c.area
     locIndex = c.locIndex

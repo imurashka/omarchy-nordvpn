@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "جستجوی مکان",
   "search.none": "مکان یا سروری با این نام پیدا نشد",
   "search.nonePlaces": "مکانی با این نام پیدا نشد",
+  "search.noneWith": "‏%1 با %2 در دسترس نیست",
   "catalog.loading": "در حال بارگذاری فهرست سرورها…",
   "catalog.empty": "فهرست سرورها هنوز در دسترس نیست",
 

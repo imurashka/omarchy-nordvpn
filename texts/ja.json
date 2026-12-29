@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "場所を検索",
   "search.none": "一致する場所やサーバーはありません",
   "search.nonePlaces": "一致する場所はありません",
+  "search.noneWith": "%1 は %2 では利用できません",
   "catalog.loading": "サーバーリストを読み込み中…",
   "catalog.empty": "サーバーリストをまだ取得できていません",
 

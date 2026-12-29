@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "مقامات تلاش کریں",
   "search.none": "اس نام کا کوئی مقام یا سرور نہیں ملا",
   "search.nonePlaces": "اس نام کا کوئی مقام نہیں ملا",
+  "search.noneWith": "‏%2 کے ساتھ %1 دستیاب نہیں",
   "catalog.loading": "سرورز کی فہرست لوڈ ہو رہی ہے…",
   "catalog.empty": "سرورز کی فہرست ابھی نہیں ملی",
 

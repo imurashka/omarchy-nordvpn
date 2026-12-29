@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "இடங்களைத் தேடு",
   "search.none": "அந்தப் பெயரில் இடமோ சேவையகமோ இல்லை",
   "search.nonePlaces": "அந்தப் பெயரில் இடம் இல்லை",
+  "search.noneWith": "%2 உடன் %1 கிடைக்காது",
   "catalog.loading": "சேவையகப் பட்டியலை ஏற்றுகிறது…",
   "catalog.empty": "சேவையகப் பட்டியல் இன்னும் இல்லை",
 

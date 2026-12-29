@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Meklēt vietas",
   "search.none": "Nav tādas vietas vai servera",
   "search.nonePlaces": "Nav tādas vietas",
+  "search.noneWith": "%1 nav pieejams ar %2",
   "catalog.loading": "Ielādē serveru sarakstu…",
   "catalog.empty": "Serveru saraksta vēl nav",
 

@@ -18,13 +18,18 @@ CursorSurface {
   readonly property real placeOpacity: panel.placesOff ? panel.metrics.offOpacity : 1
   readonly property string leadText: Rows.lead(row)
   readonly property bool leadIsFlag: Rows.leadIsFlag(row)
-  readonly property string subtitle: Rows.subtitle(row, panel.tr) || (row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : "")
+  readonly property string line: Rows.subtitle(row, panel.tr) || (row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : "")
+  // It can start with the name of a server group, which is read from the left.
+  readonly property string subtitle: I18n.rightToLeft && line !== "" ? "\u200F" + line : line
   readonly property real naturalHeight: rowContent.implicitHeight + 2 * Style.spacing.hairline
 
   hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
   current: !isHeader && isCurrent
   foreground: panel.foreground
   implicitHeight: panel.metrics.rowHeight
+  // A scroll changes which row the kept one is (LocationsView.qml), with no hover
+  // for a pointer that is on it already.
+  onRowIndexChanged: if (locMouse.containsMouse && rowIndex >= 0) panel.pointAt("content", { locIndex: rowIndex })
 
   Rectangle {
     objectName: "currentFillUnderCursor"

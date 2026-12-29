@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Joylarni qidirish",
   "search.none": "Bunday nomli joy yoki server yoʻq",
   "search.nonePlaces": "Bunday nomli joy yoʻq",
+  "search.noneWith": "%2 bilan %1 ishlamaydi",
   "catalog.loading": "Serverlar roʻyxati yuklanmoqda…",
   "catalog.empty": "Serverlar roʻyxati hali yoʻq",
 

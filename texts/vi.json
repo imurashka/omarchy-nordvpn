@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Tìm địa điểm",
   "search.none": "Không tìm thấy địa điểm hay máy chủ nào có tên này",
   "search.nonePlaces": "Không tìm thấy địa điểm nào có tên này",
+  "search.noneWith": "%1 không dùng được với %2",
   "catalog.loading": "Đang tải danh sách máy chủ…",
   "catalog.empty": "Chưa có danh sách máy chủ",
 

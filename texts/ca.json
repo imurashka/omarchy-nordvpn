@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Cerca llocs",
   "search.none": "Cap lloc ni servidor amb aquest nom",
   "search.nonePlaces": "Cap lloc amb aquest nom",
+  "search.noneWith": "%1 no està disponible amb %2",
   "catalog.loading": "S'està carregant la llista de servidors…",
   "catalog.empty": "Encara no hi ha llista de servidors",
 

@@ -536,6 +536,16 @@ var cases = [
     t.panel.settingsPage = "dns"; t.wait(100)
     t.eq([toggle(t, "Use custom DNS").checked, ran(t)], [false, []], "the page again: switch, commands")
   } },
+  { id: "SET-126", state: "connected", vars: ["DNS=8.8.8.8"], title: "A DNS server added in a terminal comes under a resting pointer: the cursor stays where the keys put it, and Enter deletes no server", run: function(t) {
+    open(t); t.panel.settingsPage = "dns"; t.wait(100)
+    var row = t.panel.settingsFlick.rowAt(2)
+    t.key(Qt.Key_Down); t.key(Qt.Key_Up)
+    t.eq([t.panel.settingIds[2], cursorId(t)], ["dns:8.8.8.8", "dns-use"], "row, cursor")
+    t.move(row, 100, row.height + 14); t.wait(50); t.move(row, 103, row.height + 18); t.wait(100)
+    t.fake("set dns 8.8.8.8 1.1.1.1")
+    t.check(t.until(function() { return t.panel.settingIds.length === 4 }, 3000), "not read"); t.wait(150)
+    t.eq(cursorId(t), "dns-use", "cursor")
+  } },
   { id: "SET-96", state: "connected", vars: ["DNS=8.8.8.8"], title: "DNS servers changed in a terminal: a half-typed address and its keyboard stay, the cursor stays on its server and goes with it; a refused server says why and stays in the field", run: function(t) {
     open(t); t.panel.settingsPage = "dns"; t.wait(100)
     t.click(dns(t)); t.type("9.9.9"); t.fake("set dns 1.1.1.1 8.8.8.8")
