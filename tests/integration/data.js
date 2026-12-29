@@ -12,6 +12,11 @@ function running(t, name) {
     + "tr '\\0' ' ' 2>/dev/null </proc/$pid/cmdline | grep -q '[f]ake-nordvpn.sh " + name + "' && echo; done | wc -l"))
 }
 
+// The downloads of the list of all servers.
+function serverLists(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers?limit=0") !== -1 }) }
+// The names in the cache's folder that begin with `servers`.
+function serversCache(t) { return t.sh("ls \"$CASES_WORK/cache/imurashka.nordvpn\" | grep servers").trim() }
+
 function countries(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 }).length }
 
 function loadText(t, text) {
@@ -367,6 +372,56 @@ var cases = [
     t.check(C.called(t, "nordvpn countries", 100), "no countries")
     t.check(t.calls().some(function(c) { return c.indexOf("curl -sfL --max-redirs 0 --proto =https --max-time 20 ") === 0 }), "no time limit")
     t.check(t.panel.ready, "panel not ready")
+  } },
+
+  // Every server and its groups (Servers.js)
+  { id: "DATA-84", state: "off", catalog: "download", closed: true, title: "No cache: the list of all servers downloads, made small, and the next open asks for nothing", run: function(t) {
+    t.eq(t.vpn.servers.length, 0, "entries before the download")
+    t.panel.open()
+    t.check(t.until(function() { return t.vpn.servers.length > 0 }, 4000), "no servers")
+    // HTTPS to one host, with limits, and nothing in it about the user or the plugin.
+    t.eq(serverLists(t), ["curl -sfgL --compressed --max-redirs 0 --proto =https --max-time 20 --max-filesize 10000000 https://api.nordvpn.com/v1/servers?limit=0"
+      + "&fields[servers.hostname]&fields[servers.status]&fields[servers.locations.country.code]&fields[servers.locations.country.city.name]"
+      + "&fields[servers.specifications.identifier]&fields[servers.specifications.values.value]"
+      + "&fields[servers.groups.id]&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"], "requests")
+    t.eq(serversCache(t), "servers.json", "cache files")
+    t.eq(t.sh("cmp \"$CASES_WORK/cache/imurashka.nordvpn/servers.json\" \"$CASES_WORK/servers.json\" && echo same").trim(), "same", "the small list")
+    t.panel.close(); t.wait(200); t.panel.open(); t.wait(500)
+    t.eq(serverLists(t).length, 1, "downloads")
+  } },
+  { id: "DATA-85", state: "off", title: "A fresh cache of the servers: read at once, nothing downloaded", run: function(t) {
+    t.check(t.until(function() { return t.vpn.servers.length > 0 }, 2000), "not from the cache")
+    t.wait(500)
+    t.eq(serverLists(t), [], "downloads")
+  } },
+  { id: "DATA-86", state: "off", catalog: "names", closed: true, title: "The servers do not download: the panel works without them, and the next open tries again", run: function(t) {
+    t.panel.open()
+    t.check(t.until(function() { return serverLists(t).length === 1 && t.vpn.catalog.length > 0 }, 4000), "no try, or no names")
+    C.setView(t, "specialty")
+    t.wait(2500)
+    t.eq([t.vpn.servers.length, serverLists(t).length, serversCache(t), t.vpn.lastError], [0, 1, "", ""], "entries, downloads while the panel stays open, cache files, error")
+    t.check(t.panel.groupRows.some(function(r) { return r.key === "g:Double_VPN" }), "no server groups")
+    t.sh("rm \"$FAKE_NORDVPN_DIR/no-catalog\"")
+    t.panel.close(); t.wait(200); t.panel.open()
+    t.check(t.until(function() { return t.vpn.servers.length > 0 }, 4000), "no servers at the next open")
+  } },
+  { id: "DATA-87", state: "off", closed: true, title: "An old cache of the servers stays when the download breaks off or the address moved; a good one replaces it", run: function(t) {
+    var file = "\"$CASES_WORK/cache/imurashka.nordvpn/servers.json\""
+    var old = "[{\"tag\":\"pl\",\"code\":\"PL\",\"city\":\"Warsaw\",\"entry\":\"\",\"groups\":[11],\"technologies\":[35],\"numbers\":[1]}]"
+    t.sh("echo '" + old + "' >" + file)
+    t.rebuild({ closed: true })
+    var broken = ["curl-partial", "curl-redirect"]
+    for (var i = 0; i < broken.length; i++) {
+      t.sh("touch -d '2 days ago' " + file + "; touch \"$FAKE_NORDVPN_DIR/" + broken[i] + "\"")
+      t.clearCalls(); t.panel.open()
+      t.check(t.until(function() { return serverLists(t).length === 1 }, 3000), broken[i] + ": no download")
+      t.wait(500)
+      t.eq([t.sh("cat " + file).trim(), serversCache(t), t.vpn.servers.length], [old, "servers.json", 1], broken[i] + ": the cache, its files, the entries")
+      t.sh("rm \"$FAKE_NORDVPN_DIR/" + broken[i] + "\"")
+      t.panel.close(); t.wait(200)
+    }
+    t.panel.open()
+    t.check(t.until(function() { return t.vpn.servers.length > 1 }, 4000), "no new servers")
   } },
 
   // Server load

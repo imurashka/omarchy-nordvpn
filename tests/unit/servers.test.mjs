@@ -1,0 +1,208 @@
+// Tests for Servers.js, and for servers.jq, which makes the list it reads.
+// Run: node --test tests/
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+import { load } from "./load.mjs"
+
+const Catalog = load("Catalog.js")
+const Rows = load("Rows.js")
+const Servers = load("Servers.js")
+
+const ALL = [3, 5, 35, 51]
+const NO_WHISPER = [3, 5, 35]
+
+// A server as the API gives it.
+function raw(host, code, city, { groups = [11], technologies = ALL, entry, ...more } = {}) {
+  return {
+    hostname: host + ".nordvpn.com", status: "online", locations: [{ country: { code, city: { name: city } } }],
+    specifications: [{ identifier: "version", values: [{ value: "2.1.0" }] }].concat(entry ? [{ identifier: "entry_location_country_code", values: [{ value: entry }] }] : []),
+    groups: groups.concat(19).map(id => ({ id })), technologies: technologies.map(id => ({ id, pivot: { status: "online" } })), ...more
+  }
+}
+const double = { groups: [1], technologies: NO_WHISPER }
+const answer = [
+  raw("pl318", "PL", "Warsaw"), raw("pl31", "PL", "Warsaw"), raw("pl3180", "PL", "Warsaw"),
+  raw("uk318", "GB", "London"), raw("se18", "SE", "Stockholm"),
+  raw("nl900", "NL", "Amsterdam"), raw("nl901", "NL", "Amsterdam", { technologies: NO_WHISPER }),
+  raw("us5000", "US", "New York"), raw("us6000", "US", "Ashburn"),
+  raw("se-nl18", "NL", "Amsterdam", { ...double, entry: "SE" }), raw("se-nl19", "NL", "Amsterdam", { ...double, entry: "SE" }),
+  raw("uk-nl10", "NL", "Amsterdam", { ...double, entry: "GB" }),
+  raw("ca-us70", "US", "New York", { ...double, entry: "CA" }), raw("ca-us64", "US", "Ashburn", { ...double, entry: "CA" }),
+  raw("ch-onion2", "CH", "Zurich", { groups: [3], technologies: NO_WHISPER }),
+  raw("de678", "DE", "Frankfurt", { groups: [9], technologies: NO_WHISPER }),
+  raw("socks-nl1", "NL", "Amsterdam", { groups: [], technologies: [7] })
+]
+
+const catalog = Catalog.localize(Catalog.parseCatalog(JSON.stringify([
+  ["Canada", "CA", ["Toronto"]], ["Germany", "DE", ["Berlin", "Frankfurt"]], ["Netherlands", "NL", ["Amsterdam"]], ["Poland", "PL", ["Warsaw"]],
+  ["Sweden", "SE", ["Stockholm"]], ["Switzerland", "CH", ["Zurich"]], ["United Kingdom", "GB", ["London"]], ["United States", "US", ["Ashburn", "New York", "Seattle"]]
+].map(([name, code, cities]) => ({ name, code, serverCount: 999, cities: cities.map(city => ({ name: city, serverCount: 99, latitude: 1, longitude: 2 })) })))),
+c => ({ PL: "Польша", NL: "Нидерланды", SE: "Швеция" })[c.code] || c.name)
+
+const filter = fileURLToPath(new URL("../../app/logic/servers.jq", import.meta.url))
+function small(input) {
+  return spawnSync("jq", ["-ce", "-f", filter], { input: typeof input === "string" ? input : JSON.stringify(input), encoding: "utf8" })
+}
+
+const servers = Servers.parse(small(answer).stdout)
+const shape = list => list.map(c => `${c.code} ${c.servers}: ${c.cities.map(city => `${city.name} ${city.servers}`).join(", ")}`)
+const found = (query, protocol = "nordlynx") => Servers.find(servers, catalog, query, protocol).map(s => s.name + (s.exact ? "!" : ""))
+
+// --- the list ----------------------------------------------------------------
+
+test("servers.jq: servers that differ only in their number are one entry", () => {
+  assert.deepEqual(JSON.parse(small([answer[0], answer[1], answer[9], answer[0]]).stdout), [
+    { tag: "se-nl", code: "NL", city: "Amsterdam", entry: "SE", groups: [1, 19], technologies: NO_WHISPER, numbers: [18] },
+    { tag: "pl", code: "PL", city: "Warsaw", entry: "", groups: [11, 19], technologies: ALL, numbers: [31, 318] }
+  ])
+})
+
+test("servers.jq: a server that is off or not as expected is left out, and so is what it cannot do now", () => {
+  const off = raw("pl7", "PL", "Warsaw")
+  off.technologies[2].pivot.status = "offline"
+  const list = JSON.parse(small([
+    raw("pl1", "PL", "Warsaw", { status: "maintenance" }), raw("pl2", "PL", "Warsaw", { hostname: "pl2.example.com" }), raw("pl3", "PL", "Warsaw", { hostname: null }),
+    raw("pl3;id", "PL", "Warsaw"), raw("--help4", "PL", "Warsaw"), raw("pl05", "PL", "Warsaw"), raw("pl1234567", "PL", "Warsaw"), raw("pl6\n", "PL", "Warsaw"),
+    { ...raw("pl8", "PL", "Warsaw"), groups: null }, { ...raw("pl9", "PL", "Warsaw"), locations: "x" }, { ...raw("pl10", "PL", "Warsaw"), technologies: undefined },
+    null, 5, "pl11", [], {}, off
+  ]).stdout)
+  assert.deepEqual(list.map(e => [e.tag, e.numbers, e.technologies]), [["pl", [7], [3, 5, 51]]])
+})
+
+test("servers.jq: no list, a part of one or one with no server is an error, so the cache stays", () => {
+  for (const input of ["", "[]", "{}", "null", "<html>Moved</html>", '{"errors":{"code":1}}', JSON.stringify(answer).slice(0, 900), "[null,1]"]) {
+    const r = small(input)
+    assert.notEqual(r.status, 0, input.slice(0, 40))
+    assert.equal(r.stdout, "", input.slice(0, 40))
+  }
+})
+
+test("a list in the cache is checked field by field", () => {
+  const good = { tag: "pl", code: "PL", city: "Warsaw", entry: "", groups: [11], technologies: [35], numbers: [318] }
+  const numbers = list => Servers.parse(JSON.stringify(list)).map(e => e.numbers)
+  assert.deepEqual(Servers.parse(JSON.stringify([good])), [good])
+  for (const bad of [
+    { tag: "PL" }, { tag: "--group" }, { tag: "pl;id" }, { tag: ["pl"] }, { tag: null }, { tag: "pl-" }, { code: "pl" }, { code: "XXX" }, { code: ["PL"] }, { code: 1 },
+    { city: "<b>x</b>" }, { city: "" }, { city: "-x" }, { city: "a\u0000b" }, { city: "x".repeat(81) }, { city: null }, { numbers: [] }, { numbers: "318" }, { numbers: null }
+  ]) assert.deepEqual(numbers([{ ...good, ...bad }]), [], JSON.stringify(bad))
+  assert.deepEqual(numbers([{ ...good, numbers: [318, "319", 0, -1, 1.5, 1000000, null, [320]] }, null, 5, "x", []]), [[318]])
+  assert.deepEqual(Servers.parse(JSON.stringify([{ ...good, entry: "<b>", groups: ["11", 11, null], technologies: { 0: 35 } }])), [{ ...good, technologies: [] }])
+  for (const text of ["", null, undefined, "{}", "null", "5", "[", '[{"tag":"pl"']) assert.deepEqual(Servers.parse(text), [], String(text))
+})
+
+test("a city with a name of Object's own counts as any other", () => {
+  const list = Servers.parse('[{"tag":"pl","code":"PL","city":"__proto__","groups":[11],"technologies":[35],"numbers":[1]},{"tag":"pl","code":"PL","city":"constructor","groups":[11],"technologies":[35],"numbers":[2]}]')
+  assert.deepEqual(shape(Servers.places(list, catalog, "Standard_VPN_Servers", "nordlynx")), ["PL 2: "])
+})
+
+// --- the places of a group -----------------------------------------------------
+
+test("a group has the countries and the cities with servers in it, with their number", () => {
+  assert.deepEqual(shape(Servers.places(servers, catalog, "Double_VPN", "nordlynx")), ["US 2: Ashburn 1, New York 1", "NL 3: Amsterdam 3"])
+  assert.deepEqual(shape(Servers.places(servers, catalog, "Onion_Over_VPN", "openvpn_tcp")), ["CH 1: Zurich 1"])
+  assert.deepEqual(shape(Servers.places(servers, catalog, "Standard_VPN_Servers", "openvpn_udp")), ["GB 1: London 1", "US 2: Ashburn 1, New York 1", "NL 2: Amsterdam 2", "PL 3: Warsaw 3", "SE 1: Stockholm 1"])
+})
+
+test("the groups follow the protocol: Obfuscated is the ordinary servers with NordWhisper, and only with it", () => {
+  assert.deepEqual(shape(Servers.places(servers, catalog, "Obfuscated", "nordwhisper")), ["GB 1: London 1", "US 2: Ashburn 1, New York 1", "NL 1: Amsterdam 1", "PL 3: Warsaw 3", "SE 1: Stockholm 1"])
+  for (const [group, protocol] of [["Obfuscated", "nordlynx"], ["Double_VPN", "nordwhisper"], ["Onion_Over_VPN", "nordwhisper"], ["Double_VPN", ""], ["Double_VPN", "toString"]])
+    assert.deepEqual(Servers.places(servers, catalog, group, protocol), [], group + " " + protocol)
+})
+
+test("no places for a group of the account, an unknown group, or without the list or the catalog", () => {
+  for (const group of ["Dedicated_IP", "Dedicated_Server", "P2P", "toString", ""]) assert.deepEqual(Servers.places(servers, catalog, group, "nordlynx"), [], group)
+  assert.deepEqual(Servers.places([], catalog, "Double_VPN", "nordlynx"), [])
+  // `nordvpn countries` gives names only.
+  assert.deepEqual(Servers.places(servers, Catalog.catalogFromNames(["Netherlands"]), "Double_VPN", "nordlynx"), [])
+})
+
+test("the places have the shape of the catalog, which stays as it was", () => {
+  const before = JSON.stringify(catalog)
+  const places = Servers.places(servers, catalog, "Double_VPN", "nordlynx")
+  const us = places.find(c => c.code === "US")
+  const row = Rows.countryRow(us, [], "US")
+  assert.deepEqual([row.title, row.servers, row.cities, row.expandable, row.expanded], ["United States", 2, 2, true, true])
+  assert.deepEqual([Rows.cityRow(us, us.cities[1], [], true).servers, us.cities[1].lat], [1, 1])
+  assert.deepEqual(Catalog.search(places, "нидер").map(h => h.target.code), ["NL"])
+  assert.equal(JSON.stringify(catalog), before)
+})
+
+// --- Double VPN ------------------------------------------------------------------
+
+test("the entries of an exit country, and the servers of a pair", () => {
+  assert.deepEqual(shape(Servers.entries(servers, catalog, "NL", "nordlynx")), ["GB 1: ", "SE 2: "])
+  assert.deepEqual(shape(Servers.entries(servers, catalog, "US", "nordlynx")), ["CA 2: "])
+  for (const [exit, protocol] of [["PL", "nordlynx"], ["CH", "nordlynx"], ["NL", "nordwhisper"], ["", "nordlynx"]]) assert.deepEqual(Servers.entries(servers, catalog, exit, protocol), [], exit)
+  assert.deepEqual(Servers.pairServers(servers, "SE", "NL", "nordlynx"), ["se-nl18", "se-nl19"])
+  assert.deepEqual(Servers.pairServers(servers, "GB", "NL", "openvpn_udp"), ["uk-nl10"])
+  // Never another pair, nor the same one the other way round.
+  for (const [entry, exit, protocol] of [["NL", "SE", "nordlynx"], ["CH", "NL", "nordlynx"], ["SE", "NL", "nordwhisper"], ["", "PL", "nordlynx"]])
+    assert.deepEqual(Servers.pairServers(servers, entry, exit, protocol), [], entry + " " + exit)
+})
+
+// --- one server --------------------------------------------------------------------
+
+test("a server by its name: where it is, its group, and whether the protocol can use it", () => {
+  assert.deepEqual(Servers.server(servers, "PL318", "nordwhisper"), { name: "pl318", number: 318, code: "PL", city: "Warsaw", entry: "", group: "", works: true })
+  assert.deepEqual(Servers.server(servers, "se-nl18", "nordlynx"), { name: "se-nl18", number: 18, code: "NL", city: "Amsterdam", entry: "SE", group: "Double_VPN", works: true })
+  assert.equal(Servers.server(servers, "se-nl18", "nordwhisper").works, false)
+  assert.equal(Servers.server(servers, "ch-onion2", "nordlynx").group, "Onion_Over_VPN")
+  assert.equal(Servers.server(servers, "de678", "nordlynx").group, "Dedicated_IP")
+  for (const name of ["pl319", "de318", "socks-nl1", "pl", "318", "", null, "pl318.nordvpn.com", "pl318 --group", "pl0318"]) assert.equal(Servers.server(servers, name, "nordlynx"), null, String(name))
+})
+
+test("the search finds a server by its number: the exact one first, then those that start with it", () => {
+  assert.deepEqual(found("#318"), ["uk318!", "pl318!", "pl3180"])
+  assert.deepEqual(found("#31"), ["pl31!", "uk318", "pl318", "pl3180"])
+  assert.deepEqual(found("#18"), ["se18!", "se-nl18!"])
+  assert.deepEqual(found("#0"), [])
+  assert.deepEqual(found("#77"), [])
+})
+
+test("the search finds a server by what people see: its name, its country in both languages, its city", () => {
+  for (const query of ["pl318", "PL318", "pl #318", "Poland #318", "poland 318", "Польша 318", "польша #318", "Warsaw · #318", "pol 318"]) assert.deepEqual(found(query), ["pl318!", "pl3180"], query)
+  for (const query of ["uk318", "gb318", "United Kingdom #318", "kingdom 318"]) assert.deepEqual(found(query), ["uk318!"], query)
+  for (const query of ["se-nl18", "Sweden - Netherlands #18", "Швеция - Нидерланды 18"]) assert.deepEqual(found(query), ["se-nl18!"], query)
+  for (const query of ["ch-onion2", "Switzerland Onion #2"]) assert.deepEqual(found(query), ["ch-onion2!"], query)
+})
+
+test("the search never offers another server than the one that was typed, nor one that does not work", () => {
+  // de678 is a dedicated IP; "de" is also inside "Sweden".
+  for (const query of ["de678", "de 678", "de18", "land 318", "#678", "socks-nl1", "xx318"]) assert.deepEqual(found(query), [], query)
+  assert.deepEqual(found("se-nl18", "nordwhisper"), [])
+  assert.deepEqual(found("nl90", "nordwhisper"), ["nl900"])
+  assert.deepEqual(found("nl90", ""), [])
+})
+
+test("a search for a place finds no server, and without the list or the catalog there is none", () => {
+  for (const query of ["poland", "pl", "#", "", "   ", null, "318 poland"]) assert.deepEqual(found(query), [], String(query))
+  assert.deepEqual(Servers.find([], catalog, "#318", "nordlynx"), [])
+  assert.deepEqual(Servers.find(servers, [], "#318", "nordlynx"), [])
+})
+
+test("the search gives 50 servers at most, the exact ones among them", () => {
+  const many = Servers.parse(JSON.stringify([
+    { tag: "pl", code: "PL", city: "Warsaw", groups: [11], technologies: [35], numbers: Array.from({ length: 100 }, (_, i) => 100 + i) },
+    { tag: "uk", code: "GB", city: "London", groups: [11], technologies: [35], numbers: [1] }]))
+  const list = Servers.find(many, catalog, "#1", "nordlynx")
+  assert.deepEqual([list.length, list[0].name, list[0].exact, list[1].exact], [50, "uk1", true, false])
+})
+
+// --- the sandbox ---------------------------------------------------------------------
+
+test("the sandbox's small list has every kind of server that the cases need", () => {
+  const list = Servers.parse(small(readFileSync(new URL("../../tools/look-panel/servers.json", import.meta.url), "utf8")).stdout)
+  const places = Catalog.parseCatalog(readFileSync(new URL("../../tools/look-panel/countries.json", import.meta.url), "utf8"))
+  const codes = (group, protocol) => Servers.places(list, places, group, protocol).map(c => c.code)
+  assert.equal(codes("Double_VPN", "nordlynx").length, 10)
+  assert.equal(codes("Onion_Over_VPN", "nordlynx").length, 3)
+  assert.equal(codes("Obfuscated", "nordwhisper").length, 150)
+  assert.deepEqual(Servers.entries(list, places, "NL", "nordlynx").map(c => c.code), ["SE", "CH", "GB"])
+  assert.equal(Servers.server(list, "de678", "nordlynx").group, "Dedicated_IP")
+  // Where tools/fake-nordvpn.sh lands.
+  for (const name of ["pl282", "pl318", "de1100", "de1234", "nl900", "se400", "uk2000", "fr700", "us5000", "us6000", "jp600", "uk-nl10", "ca-us70", "ch-onion2"])
+    assert.ok(Servers.server(list, name, "nordlynx")?.works, name)
+})

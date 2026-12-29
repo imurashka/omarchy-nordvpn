@@ -13,7 +13,8 @@
 #                              the floating terminal, the restart of the shell,
 #                              curl and hyprctl
 #   $work/fake                 the fake's state and the calls every command logs
-#   $work/cache                the server catalog (countries.json beside this file)
+#   $work/cache                the server catalog and the small list of servers
+#                              (countries.json and servers.json beside this file)
 #   $work/run                  the runtime folder: quickshell leaves a log there at every
 #                              start and deletes none, so it must go with $work
 #   sandbox_env                the environment quickshell runs with (an array)
@@ -68,6 +69,12 @@ if [[ \$url == *servers/countries* ]]; then
     echo '<html>Moved</html>' >"\$out"; exit 0
   fi
   cp "$work/catalog.json" "\$out"
+elif [[ \$url == *"servers?limit=0"* ]]; then
+  # Every server, to stdout; no-catalog, curl-partial and curl-redirect as above.
+  [[ -f "$work/fake/no-catalog" ]] && exit 7
+  [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$repo/tools/look-panel/servers.json"; exit 18; }
+  [[ -f "$work/fake/curl-redirect" ]] && exit 47
+  cat "$repo/tools/look-panel/servers.json"
 elif [[ \$url == *api.github.com* ]]; then
   # The plugin's latest release: \$work/fake/release holds its version; none is a 404.
   [[ -f "$work/fake/release" ]] || exit 22
@@ -106,6 +113,10 @@ EOF
   # every machine and CI show the same places, and the panel finds it cached.
   cp "$repo/tools/look-panel/countries.json" "$work/cache/imurashka.nordvpn/"
   cp "$repo/tools/look-panel/countries.json" "$work/catalog.json"
+  # The servers: a small part of another answer, one on each line, with the names
+  # that tools/fake-nordvpn.sh prints. In the cache as the service leaves them.
+  jq -c -f "$repo/app/logic/servers.jq" "$repo/tools/look-panel/servers.json" >"$work/servers.json"
+  cp "$work/servers.json" "$work/cache/imurashka.nordvpn/"
 
   # The folder is the user's alone, or Qt warns.
   mkdir -p -m 700 "$work/run"

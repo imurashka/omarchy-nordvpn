@@ -5,7 +5,7 @@ The words the panel, the code and the tickets use for NordVPN things.
 **Target**: a place to connect to: the recommended server, a country, a city, or a server group. Each target has a key, the short text that favorites, recents and the last target are saved as.
 _Avoid_: destination, location (for one target).
 
-**Catalog**: every country and city Nord has servers in, with their server counts and coordinates.
+**Catalog**: every country and city Nord has servers in, with their server counts and coordinates. It does not say which servers there are or in which groups: that is the list of servers (`Servers.js`).
 _Avoid_: server list.
 
 **Place**: a point on the map: a city with coordinates, the country it is in. A target has a place when the catalog knows where it is. In the panel's texts and in the docs "a place" is also the everyday word for a target ("recent places").

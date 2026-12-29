@@ -41,6 +41,7 @@ ShellRoot {
   readonly property string work: env("CASES_WORK", "")
   readonly property string fakeScript: env("CASES_FAKE", "")
   readonly property string cachePath: work + "/cache/imurashka.nordvpn/countries.json"
+  readonly property string serversPath: work + "/cache/imurashka.nordvpn/servers.json"
 
   function env(name, fallback) {
     var v = Quickshell.env(name)
@@ -273,9 +274,10 @@ ShellRoot {
       + (opts.release ? " && echo " + JSON.stringify(opts.release) + " >release" : "") + " && echo " + JSON.stringify(String(opts.load === undefined ? 42 : opts.load)) + " >load && echo "
       + JSON.stringify(opts.layouts || "us") + " >layouts; "
       + (opts.installed === false ? "mv -f " + bin + " " + bin + ".off; " : "[ -f " + bin + ".off ] && mv -f " + bin + ".off " + bin + "; ")
-      + (catalog === "api" ? "cp " + JSON.stringify(work + "/catalog.json") + " " + JSON.stringify(cachePath) : "rm -f " + JSON.stringify(cachePath))
+      + (catalog === "api" ? "cp " + JSON.stringify(work + "/catalog.json") + " " + JSON.stringify(cachePath) + "; cp " + JSON.stringify(work + "/servers.json") + " " + JSON.stringify(serversPath)
+        : "rm -f " + JSON.stringify(cachePath) + " " + JSON.stringify(serversPath))
       // A download that ended with the last panel leaves its part.
-      + "; rm -f " + JSON.stringify(cachePath) + ".*.part"
+      + "; rm -f " + JSON.stringify(cachePath) + ".*.part " + JSON.stringify(serversPath) + ".*.part"
       + (catalog === "names" || catalog === "none" ? "; touch \"$FAKE_NORDVPN_DIR/no-catalog\"" : "") + "; true")
     if (catalog === "none") t.setVar("COUNTRIES_FAIL=1")
     return build(opts)
