@@ -118,7 +118,7 @@ servers=$(dirname "${BASH_SOURCE[0]}")/look-panel/servers.json
 state_file=$dir/state
 
 VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
-  LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
+  LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP BY_NAME CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
   TUNNEL_PROTOCOL TUNNEL_PQ TUNNEL_ECH STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
   PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE AUTOCONNECT_GROUP LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
   FLOOD FLOOD_RC SETTINGS_FAIL EMAIL_SPLIT LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
@@ -354,8 +354,10 @@ do_connect() {
   fi
 
   IFS='|' read -r name host country city group <<<"$(place "$1" "$2" "$3")"
-  # The same place is another server of it; the name of a server is always that one.
-  [[ $1 == paused || $name == "$SERVER" ]] && ! server_name "$1" && other_server
+  # The same place is another server of it; the name of a server is always that
+  # one, also at the end of a pause.
+  if [[ $1 != paused ]]; then BY_NAME=""; server_name "$1" && BY_NAME=1; fi
+  [[ ( $1 == paused || $name == "$SERVER" ) && -z $BY_NAME ]] && other_server
   protocol=$PROTOCOL pq=$PQ ech=$(ech_now) takes=$CONNECT_SECONDS
   [[ -n $CONNECT_LIMIT ]] && (( CONNECTS >= CONNECT_LIMIT )) && limited=1
   # Over the limit NordWhisper says nothing: it gets nowhere.
@@ -422,7 +424,7 @@ remember() { LAST_SERVER=$SERVER LAST_HOST=$HOST LAST_COUNTRY=$COUNTRY LAST_CITY
 forget() { SERVER="" HOST="" IP="" COUNTRY="" CITY="" GROUP=""; }
 
 # A pause whose time is up: the daemon connects, once, to the place it left, on
-# another server. In its last second `status` says Paused with no time.
+# another server unless it was asked for by its name. In its last second `status` says Paused with no time.
 settle() {
   [[ $STATUS == paused ]] && (( PAUSE_END < $(date +%s) )) || return
   (trap '' INT TERM HUP; do_connect paused) >/dev/null 2>&1 </dev/null &

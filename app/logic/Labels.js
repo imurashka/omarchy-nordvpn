@@ -76,11 +76,22 @@ function targetLabel(t, tr) {
   if (!t || t.kind === "recommended") return tr.t("quick.title")
   if (t.kind === "country") return countryName(t.code, t.name, tr)
   if (t.kind === "city") return tr.t("cityInCountry", t.city, countryName(t.code, t.name, tr))
+  if (t.kind === "server") return serverLabel(t, tr)
   if (t.kind !== "group") return ""
   if (!t.name) return Catalog.groupLabel(t.group)
   // A city stands without its country here: the head has no room for all three.
   return tr.t("placeInGroup", Catalog.groupLabel(t.group), t.city || countryName(t.code, t.name, tr))
 }
+
+// One server: "Poland #318", and of Double VPN "Sweden › Netherlands #18", the
+// entry first, as in the head.
+function serverLabel(t, tr) {
+  var exit = countryName(t.code, t.name, tr)
+  return (t.entryCode ? tr.t("placeInGroup", countryName(t.entryCode, t.entryName, tr), exit) : exit) + " " + serverNumber(t.number)
+}
+
+// Isolated left to right, so a right-to-left language keeps "#282", not "282#".
+function serverNumber(number) { return "\u2066#" + number + "\u2069" }
 
 // The names of a target from the whole one to the shortest, for a line that
 // shows the first that fits: a city goes without its country, and then a place
@@ -96,7 +107,7 @@ function targetNames(t, tr) {
 
 function targetFlag(t, catalog) {
   if (!t || t.kind === "recommended") return Catalog.QUICK
-  if (t.kind === "group") return Catalog.groupIcon(t.group)
+  if (t.group) return Catalog.groupIcon(t.group)
   var c = Catalog.findCountry(catalog, t.code)
   return c ? Catalog.flag(c.code) || GLOBE : GLOBE
 }
@@ -186,9 +197,8 @@ function heroLine(vpn, pendingTarget, tr) {
     var entry = hops.length > 1 ? Catalog.findCountryByName(vpn.catalog, hops[0]) : null
     // The flag names the country, so only the city follows it (the tooltip keeps the country).
     var text = flag !== "" && s.city !== "" ? s.city : placeName(vpn, tr)
-    var number = s.server.replace(/^.*?(#\d+)$/, "$1")
-    // Isolated left to right, so a right-to-left language keeps "#282", not "282#".
-    if (number !== s.server) text += " · \u2066" + number + "\u2069"
+    var number = /#(\d+)$/.exec(s.server)
+    if (number) text += " · " + serverNumber(number[1])
     // The way in first: "Fastest server ›", or a group's, before where it landed.
     // For Double VPN the two flags say it.
     var both = entry && flag !== ""
@@ -199,9 +209,9 @@ function heroLine(vpn, pendingTarget, tr) {
 }
 
 // The question before a new protocol while the VPN is up or paused. `lost` is
-// the server group that protocol does not have (Catalog.groupLostWith).
+// the server group or the server that protocol does not have (Panel.lostWith).
 function protocolQuestion(protocol, lost, tr) {
-  return lost ? tr.t("protocol.confirmWithout", Catalog.groupLabel(lost), PROTOCOL_LABELS[protocol].full) : tr.t("protocol.confirm")
+  return lost ? tr.t(lost.server ? "protocol.confirmServer" : "protocol.confirmWithout", lost.name, PROTOCOL_LABELS[protocol].full) : tr.t("protocol.confirm")
 }
 
 // The buttons under the map, as ids, for the state. While the pause lengths

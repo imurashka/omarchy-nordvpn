@@ -54,6 +54,7 @@
   "favorites.empty": "Weka nyota kwenye eneo au unganisha nalo, na litaonekana hapa",
   "header.specialty": "Seva maalum",
   "header.places": "Nchi na miji",
+  "header.servers": "Seva",
   "tab.favorites": "Vipendwa",
 
   "tab.locations": "Maeneo",
@@ -61,7 +62,9 @@
   "tab.settings": "Mipangilio",
 
   "search.placeholder": "Tafuta maeneo na seva",
+  "search.placeholderPlaces": "Tafuta maeneo",
   "search.none": "Hakuna eneo wala seva kwa jina hilo",
+  "search.nonePlaces": "Hakuna eneo kwa jina hilo",
   "catalog.loading": "Inapakia orodha ya seva…",
   "catalog.empty": "Bado hakuna orodha ya seva",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, kwa mitandao inayozuia VPN",
   "protocol.confirm": "Unganisha tena ili kubadilisha itifaki? Ili kutumia badiliko hili, tutakuunganisha tena kwenye VPN",
   "protocol.confirmWithout": "Unganisha tena ili kubadilisha itifaki? %1 haipatikani kwa %2, kwa hiyo tutakuunganisha tena bila hiyo",
+  "protocol.confirmServer": "Unganisha tena ili kubadilisha itifaki? Seva ya %1 haipatikani kwa %2, kwa hiyo tutakuunganisha tena na seva nyingine katika jiji hilohilo",
   "protocol.reconnect": "Unganisha tena",
   "protocol.postQuantumOn": "Itifaki hii haioani na usimbaji fiche wa baada ya kwanta. Ili kuitumia, zima kwanza usimbaji fiche huo",
 

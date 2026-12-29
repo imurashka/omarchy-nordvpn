@@ -54,6 +54,7 @@
   "favorites.empty": "Označte miesto hviezdičkou alebo sa k nemu pripojte a zobrazí sa tu",
   "header.specialty": "Špeciálne servery",
   "header.places": "Krajiny a mestá",
+  "header.servers": "Servery",
   "tab.favorites": "Obľúbené",
 
   "tab.locations": "Lokality",
@@ -61,7 +62,9 @@
   "tab.settings": "Nastavenia",
 
   "search.placeholder": "Hľadať miesta a servery",
+  "search.placeholderPlaces": "Hľadať miesta",
   "search.none": "Nenašlo sa žiadne miesto ani server s týmto názvom",
+  "search.nonePlaces": "Nenašlo sa žiadne miesto s týmto názvom",
   "catalog.loading": "Načítava sa zoznam serverov…",
   "catalog.empty": "Zoznam serverov zatiaľ nie je k dispozícii",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, pre siete, ktoré blokujú VPN",
   "protocol.confirm": "Znova pripojiť a zmeniť protokol? Aby sa zmena prejavila, znova vás pripojíme k VPN",
   "protocol.confirmWithout": "Znova pripojiť a zmeniť protokol? %1 nie je s protokolom %2 k dispozícii, preto vás znova pripojíme bez tejto funkcie",
+  "protocol.confirmServer": "Znova pripojiť a zmeniť protokol? Server %1 nie je s protokolom %2 k dispozícii, preto vás znova pripojíme k inému serveru v tom istom meste",
   "protocol.reconnect": "Znova pripojiť",
   "protocol.postQuantumOn": "Toto nastavenie nie je kompatibilné s postkvantovým šifrovaním. Ak ho chcete použiť, najprv vypnite postkvantové šifrovanie",
 

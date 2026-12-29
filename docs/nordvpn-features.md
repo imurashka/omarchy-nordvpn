@@ -17,7 +17,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Browse cities | `nordvpn cities` | Yes | Under each country |
 | Browse server groups | `nordvpn groups` | Yes | Each group with a line on what it is for |
 | View connection status | `nordvpn status` | Partly | Leaves out the server hostname and the post-quantum mark |
-| Connect to a specific server | `nordvpn connect <server>` | Not yet | [#57](https://github.com/imurashka/omarchy-nordvpn/issues/57) |
+| Connect to a specific server | `nordvpn connect <server>` | Yes | Search for `#318`, `pl318` or `Poland 318` |
 | Connect to a group in a country | `nordvpn connect --group <group> <country>` | Yes | Open Double VPN, Onion Over VPN or Obfuscated on the Specialty tab with `→` or a click; also a city there |
 
 ## Pause and resume

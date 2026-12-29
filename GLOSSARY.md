@@ -2,8 +2,11 @@
 
 The words the panel, the code and the tickets use for NordVPN things.
 
-**Target**: a place to connect to: the recommended server, a country, a city, or a server group, alone or in a country or city ("Double VPN › Netherlands"). Each target has a key, the short text that favorites, recents and the last target are saved as.
+**Target**: a place to connect to: the recommended server, a country, a city, a server group, alone or in a country or city ("Double VPN › Netherlands"), or one server. Each target has a key, the short text that favorites, recents and the last target are saved as.
 _Avoid_: destination, location (for one target).
+
+**Server's name**: what `nordvpn connect` takes for one server, the first part of its host name: `pl318`, and `se-nl18` for Double VPN from Sweden to the Netherlands. The panel shows the same server as "Poland #318" and "Sweden › Netherlands #18".
+_Avoid_: hostname (for the name alone).
 
 **Catalog**: every country and city Nord has servers in, with their server counts and coordinates. It does not say which servers there are or in which groups: that is the list of servers (`Servers.js`).
 _Avoid_: server list.
@@ -41,7 +44,7 @@ _Avoid_: disconnected, off, offline.
 
 **Cursor**: the keyboard's place on the page: an area, and inside it one item. The mouse moves it too.
 
-**Row**: one item of a list the panel shows: a header, the recommended server, a country, a city, or a server group. A server group opens its countries and a country its cities; the rows that show then stand under it.
+**Row**: one item of a list the panel shows: a header, the recommended server, a country, a city, a server group, or a server. A server group opens its countries and a country its cities; the rows that show then stand under it.
 _Avoid_: nested row, child, submenu.
 
-**Way in**: how the panel's own connect was made when it was not to a plain country or city: the fastest server or a server group, alone or in a place. The head names it before the place (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.
+**Way in**: how the panel's own connect was made: the place or the server that was pressed. When it is the fastest server or a server group, the head names it before the place (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.

@@ -387,6 +387,13 @@ test("fake: status, connected and paused", async t => {
   f.clock(1301)
   await until(() => f.status() === "Connected", "back after the pause")
   assert.match(f.run(["status"]).stdout, /^Server: Poland #283\n[\s\S]*^City: Warsaw$/m)
+  // One that was asked for by its name is the same server after it.
+  f.run(["connect", "pl277"])
+  f.run(["pause", "5m"])
+  f.clock(1700)
+  f.run(["status"])
+  await until(() => f.status() === "Connected", "back after the second pause")
+  assert.match(f.run(["status"]).stdout, /^Server: Poland #277\n/m)
 })
 
 test("fake: a pause that ends without the VPN: the daemon tries once, then status says Disconnected", async t => {

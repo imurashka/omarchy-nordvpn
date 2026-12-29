@@ -101,6 +101,16 @@ test("the names of a place from the whole one to the shortest: the country of a 
   assert.deepEqual(names("g:Obfuscated:DE:Berlin"), ["placeInGroup|Obfuscated|cityInCountry|Berlin|Germany", "placeInGroup|Obfuscated|Berlin", icon + " Berlin"])
 })
 
+test("one server by its name: the country and the number, of Double VPN both countries; the head has the group's icon or the flag", () => {
+  const said = key => {
+    const t = Catalog.targetFromKey(key, catalog)
+    return [Labels.targetLabel(t, tr), Labels.targetFlag(t, catalog), Labels.targetNames(t, tr).length]
+  }
+  assert.deepEqual(said("s:de318"), ["Germany \u2066#318\u2069", "🇩🇪", 1])
+  assert.deepEqual(said("s:us-de18"), ["placeInGroup|United States|Germany \u2066#18\u2069", Catalog.groupIcon("Double_VPN"), 1])
+  assert.deepEqual(said("s:de-onion2"), ["Germany \u2066#2\u2069", Catalog.groupIcon("Onion_Over_VPN"), 1])
+})
+
 test("the buttons under the map, for each state", () => {
   assert.deepEqual(Labels.mainActions(vpn(""), false), ["quick"])
   assert.deepEqual(Labels.mainActions(vpn("", { connecting: true }), false), ["cancel"])
@@ -118,8 +128,9 @@ test("the buttons under the map, for each state", () => {
   assert.equal(Labels.mainCaption(vpn("Status: Paused\n", before), false, tr), "main.pausedHelp")
   assert.equal(Labels.mainCaption(vpn("Status: Paused\n"), false, tr, { kind: "group", group: "Double_VPN" }), "main.resumeTo|Double VPN")
   assert.equal(Labels.mainCaption(vpn("Status: Paused\n", { blocked: true }), false, tr), "state.blocked")
-  assert.equal(Labels.protocolQuestion("openvpn_tcp", "", tr), "protocol.confirm")
-  assert.equal(Labels.protocolQuestion("openvpn_tcp", "Dedicated_Server", tr), "protocol.confirmWithout|Dedicated Server|OpenVPN (TCP)")
+  assert.equal(Labels.protocolQuestion("openvpn_tcp", null, tr), "protocol.confirm")
+  assert.equal(Labels.protocolQuestion("openvpn_tcp", { name: "Dedicated Server", server: false }, tr), "protocol.confirmWithout|Dedicated Server|OpenVPN (TCP)")
+  assert.equal(Labels.protocolQuestion("nordwhisper", { name: "Germany #7", server: true }, tr), "protocol.confirmServer|Germany #7|NordWhisper")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n"), false, tr), "main.connectingHelp")
   assert.equal(Labels.mainCaption(vpn("Status: Connecting\n", { cancelWaits: true }), false, tr), "main.cancelWaits")
   assert.equal(Labels.mainCaption(vpn(""), false, tr), "quick.title")

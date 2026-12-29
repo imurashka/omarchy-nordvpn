@@ -54,6 +54,7 @@
   "favorites.empty": "Stjernemarkér et sted, eller forbind til det, så vises det her",
   "header.specialty": "Specialservere",
   "header.places": "Lande og byer",
+  "header.servers": "Servere",
   "tab.favorites": "Favoritter",
 
   "tab.locations": "Steder",
@@ -61,7 +62,9 @@
   "tab.settings": "Indstillinger",
 
   "search.placeholder": "Søg efter steder og servere",
+  "search.placeholderPlaces": "Søg efter steder",
   "search.none": "Ingen steder eller servere med det navn",
+  "search.nonePlaces": "Ingen steder med det navn",
   "catalog.loading": "Henter serverlisten…",
   "catalog.empty": "Ingen serverliste endnu",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper: til netværk, der blokerer VPN",
   "protocol.confirm": "Forbind igen for at skifte protokol? Vi opretter forbindelse til VPN'et igen for at anvende ændringen",
   "protocol.confirmWithout": "Forbind igen for at skifte protokol? %1 er ikke tilgængelig med %2, så vi forbinder dig igen uden",
+  "protocol.confirmServer": "Forbind igen for at skifte protokol? %1 er ikke tilgængelig med %2, så vi forbinder dig igen til en anden server i samme by",
   "protocol.reconnect": "Forbind igen",
   "protocol.postQuantumOn": "Denne indstilling kan ikke bruges sammen med post-kvantekryptering. Slå først post-kvantekryptering fra",
 

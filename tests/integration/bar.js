@@ -320,8 +320,8 @@ var cases = [
   } },
   { id: "IPC-08", state: "off", title: "Unknown targets", run: function(t) {
     var ipc = C.ipc(t, "connect"); t.clearCalls()
-    var out = ["c:XX", "t:DE:Atlantis", "x", "c:de"].map(function(k) { return ipc.connect(k) })
-    t.eq(out, ["unknown target", "unknown target", "unknown target", "unknown target"], "answers")
+    var out = ["c:XX", "t:DE:Atlantis", "x", "c:de", "s:Poland #318", "s:zz1"].map(function(k) { return ipc.connect(k) })
+    t.eq(out.filter(function(answer) { return answer !== "unknown target" }), [], "other answers")
     t.check(C.notCalled(t, "nordvpn connect"), "ran")
   } },
   { id: "IPC-09", state: "off", catalog: "none", title: "No catalog: a country key is unknown", run: function(t) {

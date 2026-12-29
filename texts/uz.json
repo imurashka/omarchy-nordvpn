@@ -54,6 +54,7 @@
   "favorites.empty": "Joyni yulduzcha bilan belgilang yoki unga ulaning, shunda u shu yerda koʻrinadi",
   "header.specialty": "Maxsus serverlar",
   "header.places": "Mamlakatlar va shaharlar",
+  "header.servers": "Serverlar",
   "tab.favorites": "Sevimlilar",
 
   "tab.locations": "Joylashuvlar",
@@ -61,7 +62,9 @@
   "tab.settings": "Sozlamalar",
 
   "search.placeholder": "Joylar va serverlarni qidirish",
+  "search.placeholderPlaces": "Joylarni qidirish",
   "search.none": "Bunday nomli joy yoki server yoʻq",
+  "search.nonePlaces": "Bunday nomli joy yoʻq",
   "catalog.loading": "Serverlar roʻyxati yuklanmoqda…",
   "catalog.empty": "Serverlar roʻyxati hali yoʻq",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper: VPN bloklangan tarmoqlar uchun",
   "protocol.confirm": "Protokolni oʻzgartirish uchun qayta ulanilsinmi? Oʻzgarishni qoʻllash uchun sizni VPNga qayta ulaymiz",
   "protocol.confirmWithout": "Protokolni oʻzgartirish uchun qayta ulanilsinmi? %2 bilan %1 ishlamaydi, shuning uchun sizni usiz qayta ulaymiz",
+  "protocol.confirmServer": "Protokolni oʻzgartirish uchun qayta ulanilsinmi? %2 bilan %1 serveri ishlamaydi, shuning uchun sizni shu shahardagi boshqa serverga qayta ulaymiz",
   "protocol.reconnect": "Qayta ulanish",
   "protocol.postQuantumOn": "Bu sozlama postkvant shifrlash bilan mos kelmaydi. Undan foydalanish uchun avval postkvant shifrlashni oʻchiring",
 

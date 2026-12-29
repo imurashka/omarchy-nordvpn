@@ -54,6 +54,7 @@
   "favorites.empty": "收藏或连接过的地点会显示在这里",
   "header.specialty": "特殊服务器",
   "header.places": "国家/地区和城市",
+  "header.servers": "服务器",
   "tab.favorites": "收藏",
 
   "tab.locations": "位置",
@@ -61,7 +62,9 @@
   "tab.settings": "设置",
 
   "search.placeholder": "搜索地点和服务器",
+  "search.placeholderPlaces": "搜索地点",
   "search.none": "没有匹配的地点或服务器",
+  "search.nonePlaces": "没有匹配的地点",
   "catalog.loading": "正在加载服务器列表…",
   "catalog.empty": "暂无服务器列表",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper，可在屏蔽 VPN 的网络中使用",
   "protocol.confirm": "要重新连接以更改协议吗？应用此更改需要重新连接 VPN",
   "protocol.confirmWithout": "要重新连接以更改协议吗？%2 不支持 %1，因此重新连接后将不再使用此类服务器",
+  "protocol.confirmServer": "要重新连接以更改协议吗？%1 不支持 %2，因此将重新连接到同一城市的其他服务器",
   "protocol.reconnect": "立即重新连接",
   "protocol.postQuantumOn": "此协议与后量子加密不兼容。要使用此协议，请先关闭后量子加密",
 

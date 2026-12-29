@@ -54,6 +54,7 @@
   "favorites.empty": "Ajoutez un lieu aux favoris, ou connectez-vous à un lieu, et il apparaîtra ici",
   "header.specialty": "Serveurs spécialisés",
   "header.places": "Pays et villes",
+  "header.servers": "Serveurs",
   "tab.favorites": "Favoris",
 
   "tab.locations": "Lieux",
@@ -61,7 +62,9 @@
   "tab.settings": "Paramètres",
 
   "search.placeholder": "Rechercher un lieu ou un serveur",
+  "search.placeholderPlaces": "Rechercher un lieu",
   "search.none": "Aucun lieu ni serveur de ce nom",
+  "search.nonePlaces": "Aucun lieu de ce nom",
   "catalog.loading": "Chargement de la liste des serveurs…",
   "catalog.empty": "Pas encore de liste de serveurs",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, pour les réseaux qui bloquent les VPN",
   "protocol.confirm": "Reconnecter pour changer de protocole ? Pour appliquer ce changement, le VPN va se reconnecter",
   "protocol.confirmWithout": "Reconnecter pour changer de protocole ? %1 n'est pas disponible avec %2, le VPN va donc se reconnecter sans cette option",
+  "protocol.confirmServer": "Reconnecter pour changer de protocole ? Le serveur %1 n'est pas disponible avec %2, le VPN va donc se reconnecter à un autre serveur de la même ville",
   "protocol.reconnect": "Reconnecter",
   "protocol.postQuantumOn": "Ce protocole n'est pas compatible avec le chiffrement post-quantique. Pour l'utiliser, désactivez d'abord ce chiffrement",
 

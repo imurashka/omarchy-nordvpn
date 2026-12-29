@@ -54,6 +54,7 @@
   "favorites.empty": "Platser som du stjärnmärker eller ansluter till visas här",
   "header.specialty": "Specialservrar",
   "header.places": "Länder och städer",
+  "header.servers": "Servrar",
   "tab.favorites": "Favoriter",
 
   "tab.locations": "Platser",
@@ -61,7 +62,9 @@
   "tab.settings": "Inställningar",
 
   "search.placeholder": "Sök platser och servrar",
+  "search.placeholderPlaces": "Sök platser",
   "search.none": "Ingen plats eller server med det namnet",
+  "search.nonePlaces": "Ingen plats med det namnet",
   "catalog.loading": "Läser in serverlistan…",
   "catalog.empty": "Ingen serverlista än",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, för nätverk som blockerar VPN",
   "protocol.confirm": "Återansluta för att byta protokoll? Vi återansluter dig till VPN:et för att tillämpa ändringen",
   "protocol.confirmWithout": "Återansluta för att byta protokoll? %1 kan inte användas med %2, så vi återansluter dig utan det",
+  "protocol.confirmServer": "Återansluta för att byta protokoll? %1 kan inte användas med %2, så vi återansluter dig till en annan server i samma stad",
   "protocol.reconnect": "Återanslut nu",
   "protocol.postQuantumOn": "Protokollet är inte kompatibelt med postkvantkryptering. Stäng av postkvantkryptering först om du vill använda det",
 

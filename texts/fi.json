@@ -54,6 +54,7 @@
   "favorites.empty": "Merkitse paikka tähdellä tai yhdistä siihen, niin se näkyy tässä",
   "header.specialty": "Erikoispalvelimet",
   "header.places": "Maat ja kaupungit",
+  "header.servers": "Palvelimet",
   "tab.favorites": "Suosikit",
 
   "tab.locations": "Sijainnit",
@@ -61,7 +62,9 @@
   "tab.settings": "Asetukset",
 
   "search.placeholder": "Hae paikkoja ja palvelimia",
+  "search.placeholderPlaces": "Hae paikkoja",
   "search.none": "Tämännimistä paikkaa tai palvelinta ei löytynyt",
+  "search.nonePlaces": "Tämännimistä paikkaa ei löytynyt",
   "catalog.loading": "Ladataan palvelinluetteloa…",
   "catalog.empty": "Palvelinluetteloa ei vielä ole",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, verkkoihin, jotka estävät VPN:t",
   "protocol.confirm": "Yhdistetäänkö uudelleen protokollan vaihtamiseksi? VPN-yhteys muodostetaan uudelleen, jotta muutos tulee voimaan",
   "protocol.confirmWithout": "Yhdistetäänkö uudelleen protokollan vaihtamiseksi? %1 ei ole käytettävissä, kun protokolla on %2, joten VPN-yhteys muodostetaan uudelleen ilman sitä",
+  "protocol.confirmServer": "Yhdistetäänkö uudelleen protokollan vaihtamiseksi? Palvelin %1 ei ole käytettävissä, kun protokolla on %2, joten VPN-yhteys muodostetaan uudelleen toiseen saman kaupungin palvelimeen",
   "protocol.reconnect": "Yhdistä nyt",
   "protocol.postQuantumOn": "Tämä protokolla ei ole yhteensopiva kvanttiturvallisen salauksen kanssa. Kytke ensin kvanttiturvallinen salaus pois päältä",
 

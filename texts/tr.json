@@ -54,6 +54,7 @@
   "favorites.empty": "Yıldızladığınız veya bağlandığınız yerler burada görünür",
   "header.specialty": "Özel sunucular",
   "header.places": "Ülkeler ve şehirler",
+  "header.servers": "Sunucular",
   "tab.favorites": "Favoriler",
 
   "tab.locations": "Konumlar",
@@ -61,7 +62,9 @@
   "tab.settings": "Ayarlar",
 
   "search.placeholder": "Yer ve sunucu ara",
+  "search.placeholderPlaces": "Yer ara",
   "search.none": "Bu adda bir yer veya sunucu yok",
+  "search.nonePlaces": "Bu adda bir yer yok",
   "catalog.loading": "Sunucu listesi yükleniyor…",
   "catalog.empty": "Henüz sunucu listesi yok",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, VPN'leri engelleyen ağlar için",
   "protocol.confirm": "Protokolü değiştirmek için yeniden bağlanılsın mı? Bu değişikliği uygulamak için sizi VPN'e yeniden bağlayacağız",
   "protocol.confirmWithout": "Protokolü değiştirmek için yeniden bağlanılsın mı? %1, %2 ile kullanılamıyor; sizi bu özellik olmadan yeniden bağlayacağız",
+  "protocol.confirmServer": "Protokolü değiştirmek için yeniden bağlanılsın mı? %1 sunucusu %2 ile kullanılamıyor; sizi aynı şehirdeki başka bir sunucuya yeniden bağlayacağız",
   "protocol.reconnect": "Yeniden bağlan",
   "protocol.postQuantumOn": "Bu ayar kuantum sonrası şifrelemeyle uyumlu değil. Kullanmak için önce kuantum sonrası şifrelemeyi kapatın",
 

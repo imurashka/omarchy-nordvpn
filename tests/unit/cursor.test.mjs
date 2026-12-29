@@ -7,6 +7,7 @@ import { catalog } from "./fixtures.mjs"
 const Cursor = load("Cursor.js")
 const Rows = load("Rows.js")
 
+const unlisted = () => null
 const settingIds = ["killswitch", "autoconnect", "protocol", "account"]
 const favorites = ["c:DE", "c:US", "t:DE:Berlin"]
 
@@ -23,7 +24,7 @@ function page(over = {}) {
 }
 
 // The Favorites tab: favorites, then the recent places under a header.
-const favoritesPage = () => page({ rows: Rows.favoritesTab(catalog, [], favorites, ["t:US:Seattle", "g:P2P"], "") })
+const favoritesPage = () => page({ rows: Rows.favoritesTab(catalog, [], unlisted, favorites, ["t:US:Seattle", "g:P2P"], "") })
 // The Specialty tab, Double VPN with the catalog's countries.
 const groups = [{ group: "P2P", places: [] }, { group: "Double_VPN", places: catalog }]
 const specialtyPage = (open = "") => page({ rows: Rows.specialtyRows(groups, [], open) })
@@ -355,7 +356,7 @@ test("fit: the cursor stays close to a place removed from Favorites", () => {
   const c = { ...start, active: true, view: "favorites" }
   const recents = ["t:US:Seattle", "g:P2P"]
   const after = (index, fav, recent) =>
-    Cursor.fit({ ...c, locIndex: index }, page({ rows: Rows.favoritesTab(catalog, [], fav, recent, "") })).locIndex
+    Cursor.fit({ ...c, locIndex: index }, page({ rows: Rows.favoritesTab(catalog, [], unlisted, fav, recent, "") })).locIndex
 
   assert.equal(after(2, ["c:DE", "t:DE:Berlin"], []), 2)
   assert.equal(after(3, favorites.slice(0, 2), []), 2)
@@ -383,6 +384,12 @@ test("fit: the cursor stays on its place when the list changes under it, and goe
   // Another list, and a place that the user has just taken out: the number stays.
   assert.equal(fitted(gone, null).active, true)
   assert.equal(fitted(gone, { ...before, taken: "g:Double_VPN" }).active, true)
+})
+
+test("fit: results that come late get no cursor when the query does not name the first server", () => {
+  const fitted = (meant, over = {}) => Cursor.fit({ ...start, active: true, area: "content", locIndex: 0, ...over },
+    page({ areas: ["main", "content"], rows: [{ type: "header", label: "servers" }, { type: "server", key: "s:pl318", path: "s:pl318", meant }] }), false, { rows: [] })
+  assert.deepEqual([fitted(true), fitted(false), fitted(false, { area: "main" })].map(c => [c.active, c.locIndex]), [[true, 1], [false, 1], [true, 1]])
 })
 
 test("fit: Enter presses Resume now when Pause gives way to the paused buttons", () => {

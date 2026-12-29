@@ -54,6 +54,7 @@
   "favorites.empty": "Atzīmē vietu ar zvaigznīti vai savienojies ar to, un tā parādīsies šeit",
   "header.specialty": "Īpašie serveri",
   "header.places": "Valstis un pilsētas",
+  "header.servers": "Serveri",
   "tab.favorites": "Izlase",
 
   "tab.locations": "Vietas",
@@ -61,7 +62,9 @@
   "tab.settings": "Iestatījumi",
 
   "search.placeholder": "Meklēt vietas un serverus",
+  "search.placeholderPlaces": "Meklēt vietas",
   "search.none": "Nav tādas vietas vai servera",
+  "search.nonePlaces": "Nav tādas vietas",
   "catalog.loading": "Ielādē serveru sarakstu…",
   "catalog.empty": "Serveru saraksta vēl nav",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, tīkliem, kas bloķē VPN",
   "protocol.confirm": "Vai savienot vēlreiz, lai mainītu protokolu? Lai lietotu šīs izmaiņas, mēs tevi vēlreiz savienosim ar VPN",
   "protocol.confirmWithout": "Vai savienot vēlreiz, lai mainītu protokolu? %1 nav pieejams ar %2, tāpēc mēs tevi vēlreiz savienosim bez tā",
+  "protocol.confirmServer": "Vai savienot vēlreiz, lai mainītu protokolu? Serveris %1 nav pieejams ar %2, tāpēc mēs tevi vēlreiz savienosim ar citu serveri tajā pašā pilsētā",
   "protocol.reconnect": "Savienot",
   "protocol.postQuantumOn": "Šis iestatījums nav saderīgs ar postkvantu šifrēšanu. Lai to izmantotu, vispirms izslēdz postkvantu šifrēšanu",
 

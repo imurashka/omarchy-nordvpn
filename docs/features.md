@@ -29,11 +29,12 @@ When the time of a pause is up, NordVPN tries once to connect again. If that fai
 ## Search and saved places
 
 - **Search** finds countries by their local or English name, or by country code, including `UK`. It also finds cities and specialty servers. After the places it lists the specialty servers that are there: `netherlands` finds the Netherlands, then Double VPN and Onion Over VPN in the Netherlands. With the name of a group in it (`double netherlands`) it finds the place in that group only. Exact matches come first, followed by matches at the start of the name, at the start of a word, and anywhere else. Accents are optional. If nothing matches what you typed, search tries the same keys on your other keyboard layouts.
-- **Favorites** opens first when you have a favorite or a recent place. It shows the fastest server, your favorites, and then your recent places. A place in a server group has the icon and the name of the group (**Double VPN › Netherlands**), so you can tell it from the same place without it. Use `Delete` with an empty search field to unstar a favorite or remove a recent place.
+- **One server** is found by its number: `#318`, by its name in NordVPN's command: `pl318`, or by its place and number: `Poland 318`, `Warsaw 318`. The row shows the country with the number, and the city under it. Double VPN servers are named with both countries: **Sweden › Netherlands #18**. `Enter` connects at once only when you typed the number of exactly one server. Several countries have a server #1, and after half of a number the panel cannot know which one you mean: then choose the row with `↓` or the mouse. A search shows 50 servers at most and only those that work with your VPN protocol. It does not find dedicated IP servers.
+- **Favorites** opens first when you have a favorite or a recent place. It shows the fastest server, your favorites, and then your recent places. A place in a server group has the icon and the name of the group (**Double VPN › Netherlands**), so you can tell it from the same place without it. A server has its number in its name (**Poland #318**). When NordVPN does not have it any more, or your VPN protocol cannot use it, the row stays without its city, and a press shows what NordVPN says. Use `Delete` with an empty search field to unstar a favorite or remove a recent place.
 - **Locations** lists the fastest server and every country, with its server and city counts. Open a country to see its cities. Country names follow the shell language. City names stay in English.
 - **Specialty** lists the server groups for your VPN protocol and explains what each group does. Examples include Double VPN, Onion Over VPN, and Dedicated IP. Select a group to connect, and NordVPN picks the country. To pick it yourself, open the group: Double VPN, Onion Over VPN and, with NordWhisper, Obfuscated show the countries where they have servers, and a country with several cities opens too. For Double VPN it is the country that sites see. While you scroll through a long list, the group or country you are in stays at its top, and its arrow closes it. A search that starts on this tab lists the groups before the plain places. Dedicated IP and Dedicated Server do not open, since NordVPN takes those servers from your account, and **Standard VPN Servers** are the ones on **Locations**.
 
-A press on a place or a group always connects, as in NordVPN's own app. On the place you are connected to, it connects you there again, through another server. To turn the VPN off, use **Disconnect** or `d`.
+A press on a place, a group or a server always connects, as in NordVPN's own app. On the place you are connected to, it connects you there again, through another server. After you connect to one server, **Reconnect** and **Resume now** go to that same server. To turn the VPN off, use **Disconnect** or `d`.
 
 ## Settings and login
 
@@ -131,10 +132,11 @@ omarchy-shell imurashka.nordvpn connect c:DE        # "" for Quick connect
 omarchy-shell imurashka.nordvpn connect t:US:New\ York
 omarchy-shell imurashka.nordvpn connect g:Double_VPN
 omarchy-shell imurashka.nordvpn connect g:Double_VPN:NL
+omarchy-shell imurashka.nordvpn connect s:pl318
 omarchy-shell imurashka.nordvpn disconnect
 omarchy-shell imurashka.nordvpn toggleVpn
 omarchy-shell imurashka.nordvpn openView settings   # favorites, locations, specialty, settings
 omarchy-shell imurashka.nordvpn status              # disconnected, connecting, connected, paused, unknown
 ```
 
-Use `r` for the fastest server, `c:<ISO code>` for a country, `t:<ISO code>:<city>` for a city, or `g:<group>` for a server group, alone or with a place: `g:Double_VPN:NL`, `g:Double_VPN:US:New\ York`. While NordVPN connects, `connect` answers "Connecting to NordVPN is already in progress." and changes nothing. While NordVPN does not answer, `status` is `unknown`, and `toggleVpn` says why and changes nothing.
+Use `r` for the fastest server, `c:<ISO code>` for a country, `t:<ISO code>:<city>` for a city, `g:<group>` for a server group, alone or with a place: `g:Double_VPN:NL`, `g:Double_VPN:US:New\ York`, or `s:<server>` for one server by its name: `s:pl318`, `s:se-nl18`. While NordVPN connects, `connect` answers "Connecting to NordVPN is already in progress." and changes nothing. While NordVPN does not answer, `status` is `unknown`, and `toggleVpn` says why and changes nothing.

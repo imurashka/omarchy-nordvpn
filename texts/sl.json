@@ -54,6 +54,7 @@
   "favorites.empty": "Označite lokacijo z zvezdico ali se povežite z njo in prikazala se bo tukaj",
   "header.specialty": "Posebni strežniki",
   "header.places": "Države in mesta",
+  "header.servers": "Strežniki",
   "tab.favorites": "Priljubljene",
 
   "tab.locations": "Lokacije",
@@ -61,7 +62,9 @@
   "tab.settings": "Nastavitve",
 
   "search.placeholder": "Iščite lokacije in strežnike",
+  "search.placeholderPlaces": "Iščite lokacije",
   "search.none": "Ni lokacije ali strežnika s tem imenom",
+  "search.nonePlaces": "Ni lokacije s tem imenom",
   "catalog.loading": "Nalaganje seznama strežnikov…",
   "catalog.empty": "Seznama strežnikov še ni",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, za omrežja, ki blokirajo VPN",
   "protocol.confirm": "Znova vzpostaviti povezavo za menjavo protokola? Za uveljavitev spremembe vas bomo znova povezali z VPN",
   "protocol.confirmWithout": "Znova vzpostaviti povezavo za menjavo protokola? %1 ni na voljo z %2, zato vas bomo znova povezali brez te možnosti",
+  "protocol.confirmServer": "Znova vzpostaviti povezavo za menjavo protokola? Strežnik %1 ni na voljo z %2, zato vas bomo znova povezali z drugim strežnikom v istem mestu",
   "protocol.reconnect": "Znova poveži",
   "protocol.postQuantumOn": "Ta nastavitev ni združljiva s postkvantnim šifriranjem. Za njeno uporabo najprej izklopite postkvantno šifriranje",
 

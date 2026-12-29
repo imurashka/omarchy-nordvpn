@@ -54,6 +54,7 @@
   "favorites.empty": "Markiere einen Ort mit dem Stern oder verbinde dich mit ihm, dann erscheint er hier",
   "header.specialty": "Spezialserver",
   "header.places": "Länder und Städte",
+  "header.servers": "Server",
   "tab.favorites": "Favoriten",
 
   "tab.locations": "Standorte",
@@ -61,7 +62,9 @@
   "tab.settings": "Einstellungen",
 
   "search.placeholder": "Orte und Server suchen",
+  "search.placeholderPlaces": "Orte suchen",
   "search.none": "Kein Ort und kein Server mit diesem Namen",
+  "search.nonePlaces": "Kein Ort mit diesem Namen",
   "catalog.loading": "Serverliste wird geladen…",
   "catalog.empty": "Noch keine Serverliste",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, für Netze, die VPNs sperren",
   "protocol.confirm": "Neu verbinden, um das Protokoll zu wechseln? Um die Änderung zu übernehmen, verbinden wir dich neu mit dem VPN",
   "protocol.confirmWithout": "Neu verbinden, um das Protokoll zu wechseln? %1 ist mit %2 nicht verfügbar, deshalb verbinden wir dich ohne diese Option neu",
+  "protocol.confirmServer": "Neu verbinden, um das Protokoll zu wechseln? Der Server %1 ist mit %2 nicht verfügbar, deshalb verbinden wir dich neu mit einem anderen Server in derselben Stadt",
   "protocol.reconnect": "Neu verbinden",
   "protocol.postQuantumOn": "Dieses Protokoll ist nicht mit der Post-Quanten-Verschlüsselung kompatibel. Um es zu nutzen, schalte zuerst die Post-Quanten-Verschlüsselung aus",
 

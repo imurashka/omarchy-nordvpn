@@ -146,11 +146,14 @@ Panel {
   readonly property var catalog: Catalog.localize(vpn.catalog, function(c) { return Labels.countryName(c.code, c.name, root.tr) })
   // The server groups of the protocol in use, each with its places.
   readonly property var groups: Servers.withPlaces(vpn.groups, vpn.servers, catalog, vpn.protocol)
-  readonly property var favRows: Rows.favoriteRows(catalog, groups, favorites)
-  readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, groups, recents, favorites).length > 0
+  // What the list of servers knows of one, by its name, and those a query means.
+  function serverOf(name) { return Servers.server(vpn.servers, name, vpn.protocol) }
+  function serversFor(query) { return Servers.find(vpn.servers, catalog, query, vpn.protocol) }
+  readonly property var favRows: Rows.favoriteRows(catalog, groups, serverOf, favorites)
+  readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, groups, serverOf, recents, favorites).length > 0
   // Saved places need the full catalog: a names-only list (no API, no cache)
   // has no codes, so the Favorites tab says the list is missing instead.
-  readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^([ct]|g:[^:]+):/.test(String(k)) })
+  readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^([cts]|g:[^:]+):/.test(String(k)) })
   // A query searches over every tab and hides the tabs.
   readonly property bool searching: query.trim() !== ""
   // The content is a list of `rows`: every tab but Settings, a search, or the
@@ -161,8 +164,8 @@ Panel {
   readonly property var listing: ({
     id: searching ? "search " + query : picking ? "auto-connect" : view,
     rows: picking ? Rows.autoConnectRows(catalog, groups, openPath, query, vpn.layoutKeys)
-      : searching ? Rows.searchRows(catalog, groups, query, favorites, openPath, vpn.layoutKeys, view === "specialty")
-      : view === "favorites" ? Rows.favoritesTab(catalog, groups, favorites, recents, openPath)
+      : searching ? Rows.searchRows(catalog, groups, serversFor, query, favorites, openPath, vpn.layoutKeys, view === "specialty")
+      : view === "favorites" ? Rows.favoritesTab(catalog, groups, serverOf, favorites, recents, openPath)
       : view === "specialty" ? Rows.specialtyRows(groups, favorites, openPath) : Rows.locationRows(catalog, favorites, openPath)
   })
   readonly property var rows: listing.rows
@@ -223,7 +226,12 @@ Panel {
   // the way the connection was made, or its server group and the place it is or
   // was in (the status names none while paused), or the last place.
   readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog, vpn.apiServer) || root.lastTarget
-  readonly property var pendingTarget: vpn.pendingKey !== "" ? Catalog.targetFromKey(vpn.pendingKey, vpn.catalog) : null
+  readonly property var pendingTarget: vpn.pendingKey !== "" ? located(Catalog.targetFromKey(vpn.pendingKey, vpn.catalog)) : null
+  // A server's name does not say its city, which the map draws the way to.
+  function located(t) {
+    var known = t && t.kind === "server" ? serverOf(t.server) : null
+    return known ? Object.assign({}, t, { city: known.city }) : t
+  }
 
   // One layout in every state: only the words, glyphs and values change.
   readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { via: "", lead: "", text: Labels.stateText(vpn, tr) }
@@ -305,13 +313,28 @@ Panel {
   // Reconnect and Resume now.
   function reconnect() {
     if (vpn.connecting) return false
-    if (Catalog.groupLostWith(vpn.vpnSettings.protocol, root.resumeTarget) === "") return vpn.connectTo(root.resumeTarget)
-    // The protocol was changed elsewhere and does not have the group: NordVPN
-    // would refuse the connect, and that also ends a pause. So it asks first,
-    // in the panel.
+    if (!lostWith(vpn.vpnSettings.protocol)) return vpn.connectTo(root.resumeTarget)
+    // The protocol was changed elsewhere and does not have the group or the
+    // server: NordVPN would refuse the connect, and that also ends a pause. So
+    // it asks first, in the panel.
     open()
     askProtocol(vpn.vpnSettings.protocol)
     return true
+  }
+
+  // What a protocol does not have of the place that Reconnect and Resume now go
+  // to: its server group, or the one server, with the place to go to in its
+  // stead. Null when it has all of it. NordVPN is asked for a server that the
+  // list does not know.
+  //   { name, server, instead }
+  function lostWith(protocol) {
+    var t = root.resumeTarget
+    var group = Catalog.groupLostWith(protocol, t)
+    if (group !== "") return { name: Catalog.groupLabel(group), server: false, instead: Catalog.statusPlace(vpn.lastConnected, vpn.catalog) }
+    var known = t.kind === "server" ? Servers.server(vpn.servers, t.server, protocol) : null
+    if (!known || known.works) return null
+    var city = { kind: "city", code: t.code, name: t.name, city: known.city }
+    return { name: Labels.targetLabel(t, tr), server: true, instead: t.group ? Catalog.inGroup(t.group, city) : city }
   }
 
   // The bar icon's right click and the IPC call: off when on, else Quick
@@ -524,24 +547,24 @@ Panel {
   }
 
   // A protocol with the VPN up or paused, or the one that is set already, when
-  // it does not have the server group of the connection (reconnect). The yes
-  // goes to the same place, without a group that the protocol does not have.
+  // it does not have the server group or the server of the connection
+  // (reconnect). The yes goes to the same place, without what is lost.
   // While a connect from elsewhere runs NordVPN takes no other, so the
   // question waits for its end and says so. It ends with the VPN, and when the
   // protocol or the connection it asks about is another one.
   function askProtocol(value) {
     var set = vpn.vpnSettings.protocol
-    function lostGroup() { return Catalog.groupLostWith(value, root.resumeTarget) }
     ask({
-      text: function() { return vpn.connecting ? strings.t("state.connecting") : Labels.protocolQuestion(value, lostGroup(), root.tr) },
+      text: function() { return vpn.connecting ? strings.t("state.connecting") : Labels.protocolQuestion(value, lostWith(value), root.tr) },
       button: "protocol.reconnect",
       waits: function() { return vpn.connecting },
       stands: function() {
         if (vpn.vpnSettings.protocol !== set) return false
-        return vpn.connecting || ((vpn.connected || vpn.paused) && (value !== set || lostGroup() !== ""))
+        return vpn.connecting || ((vpn.connected || vpn.paused) && (value !== set || lostWith(value) !== null))
       },
       yes: function() {
-        var target = lostGroup() !== "" ? Catalog.statusPlace(vpn.lastConnected, vpn.catalog) : root.resumeTarget
+        var lost = lostWith(value)
+        var target = lost ? lost.instead : root.resumeTarget
         if (value === set) vpn.connectTo(target)
         else vpn.setProtocol(value, target)
       }
@@ -928,8 +951,9 @@ Panel {
     if (searchField && searchField.text !== query) searchField.text = query
     locIndex = Math.max(0, Rows.firstSelectable(rows))
     area = "content"
-    // query, not searching: that binding may not have caught up yet here.
-    cursorActive = query.trim() !== ""
+    // query, not searching: that binding may not have caught up yet here. Nor
+    // the rows, and then fitCursor looks at them.
+    cursorActive = query.trim() !== "" && (listing.id !== "search " + query || Rows.firstIsMeant(rows))
     if (locationList) locationList.positionViewAtBeginning()
   }
   // The list the cursor's row number is of (`id` as in `listing`).
@@ -940,7 +964,7 @@ Panel {
   // one of these lists can change before the others have a value.
   function fitCursor(resetMain) {
     if (!areas || !rows || !mainActions) return
-    var before = fitted && fitted.id === listing.id ? { rows: fitted.rows, taken: takenKey } : null
+    var before = fitted && fitted.id === listing.id ? { rows: fitted.rows, taken: takenKey } : searching ? { rows: [] } : null
     var c = Cursor.fit(cursorState(), cursorPage(), resetMain, before)
     var moved = listView && locIndex !== c.locIndex
     if (fitted && fitted.rows !== rows) takenKey = ""

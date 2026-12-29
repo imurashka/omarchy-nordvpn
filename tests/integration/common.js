@@ -123,8 +123,10 @@ function mainTexts(t) {
 // under an open row has only its own name; `rowPaths` tells it from the same
 // name elsewhere.
 function rowTitles(t) {
-  return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : (r.type === "quick" ? "Fastest server" : Rows.title(r, t.panel.tr)) })
+  return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : (r.type === "quick" ? "Fastest server" : plain(Rows.title(r, t.panel.tr))) })
 }
+// Without the marks that keep "#318" from left to right.
+function plain(text) { return text.replace(/[\u2066\u2069]/g, "") }
 function rowPaths(t) { return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : r.path }) }
 // The rows marked as the connection, as their keys.
 function currentKeys(t) { return t.panel.rows.filter(function(r) { return t.panel.rowIsCurrent(r) }).map(function(r) { return r.key }) }

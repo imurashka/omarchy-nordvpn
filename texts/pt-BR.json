@@ -54,6 +54,7 @@
   "favorites.empty": "Marque um local com a estrela ou conecte-se a um para que ele apareça aqui",
   "header.specialty": "Servidores especializados",
   "header.places": "Países e cidades",
+  "header.servers": "Servidores",
   "tab.favorites": "Favoritos",
 
   "tab.locations": "Locais",
@@ -61,7 +62,9 @@
   "tab.settings": "Configurações",
 
   "search.placeholder": "Buscar locais e servidores",
+  "search.placeholderPlaces": "Buscar locais",
   "search.none": "Nenhum local ou servidor com esse nome",
+  "search.nonePlaces": "Nenhum local com esse nome",
   "catalog.loading": "Carregando a lista de servidores…",
   "catalog.empty": "Ainda não há lista de servidores",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, para redes que bloqueiam VPNs",
   "protocol.confirm": "Reconectar para mudar o protocolo? Para aplicar essa mudança, vamos reconectar você à VPN",
   "protocol.confirmWithout": "Reconectar para mudar o protocolo? %1 não está disponível com %2, então vamos reconectar você sem isso",
+  "protocol.confirmServer": "Reconectar para mudar o protocolo? O servidor %1 não está disponível com %2, então vamos reconectar você a outro servidor na mesma cidade",
   "protocol.reconnect": "Reconectar já",
   "protocol.postQuantumOn": "Este protocolo não é compatível com a criptografia pós-quântica. Para usá-lo, desative primeiro a criptografia pós-quântica",
 
