@@ -1,6 +1,6 @@
 # What the NordVPN CLI does
 
-What NordVPN CLI 6.2.1 (`nordvpn-bin`) prints and does for every command the panel runs: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes (rc), the times a time limit depends on, what happens when two commands meet, and what a user sees while the daemon does not answer. Recorded on 2026-12-23 against the real client and Nord Account, signed in with an access token; the [network settings](#network-settings) and the [allowlist](#allowlist) on 2026-12-24. Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` open (see [the consent question](#the-consent-question)).
+What NordVPN CLI 6.2.1 (`nordvpn-bin`) prints and does for every command the panel runs: the texts a parser or [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh) matches, the exit codes (rc), the times a time limit depends on, what happens when two commands meet, and what a user sees while the daemon does not answer. Recorded on 2026-12-23 against the real client and Nord Account, signed in with an access token; the [network settings](#network-settings) and the [allowlist](#allowlist) on 2026-12-24, [a server by its name](#a-server-by-its-name), [the place of auto-connect](#the-place-of-auto-connect) and [the public API](#nordvpns-public-api) on 2026-12-29. Each command ran with no terminal and stdin `/dev/null`, unless said otherwise: the panel keeps the stdin of `login` open (see [the consent question](#the-consent-question)).
 
 How each fact was found:
 
@@ -75,10 +75,11 @@ Uptime: 44 minutes 57 seconds
 - `Post-quantum VPN:` shows with every protocol. Both lines tell about the tunnel that is up, not about the settings: after a `set` they keep the old value until the next connect.
 - `ECH: Enabled` or `Disabled` shows with NordWhisper, after `Post-quantum VPN:`; `Transfer:` only once it is not zero (source).
 - `Group:` is Double VPN, Onion Over VPN, Dedicated IP or Obfuscated (the name for `connect`, with spaces), and it is the group that was **asked for** last, not the group of the server (source: `client/status.go`, `RequestedConnParams` in `daemon/rpc_connect.go`):
-  - A connect to a server by its name (`connect uk-nl10`) has no `Group:` line, also when the server is a Double VPN, Onion Over VPN or dedicated IP server.
-  - A refused `connect` leaves the VPN up but changes the line: after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP`, and after a refused `connect Nowhere` a Double VPN connection says nothing (source).
+  - A connect to a server by its name has no `Group:` line, also when the server is a Double VPN one (seen with `connect se-nl18`), an Onion Over VPN or a dedicated IP one (source). `connect --group Double_VPN se-nl18` goes to the same server and has the line.
+  - A refused `connect` leaves the VPN up but changes the line: after a refused `connect pl99999` a Double VPN connection has no line any more, and after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP` (source).
   - `Standard_VPN_Servers` and `Dedicated_Server` never have the line. A dedicated server is the only one with no `Hostname:` line.
 - The server's own name says two of the groups: "United Kingdom - Netherlands #10" (`uk-nl10`) is Double VPN, "Switzerland Onion #2" (`ch-onion2`) is Onion Over VPN. So it was for all 141 and 5 of them in Nord's public API on 2026-12-23. The 1543 dedicated IP servers there have ordinary names; only the API tells them apart (group 9).
+- `Country:` and `City:` of a Double VPN server are its exit, the place sites see: Netherlands and Amsterdam for "Sweden - Netherlands #18". The entry is only in the server's name.
 - It answers at once also while a connect runs.
 
 ## `settings`
@@ -137,7 +138,7 @@ Connecting to Germany #1689 (de1689.nordvpn.com)
 You are connected to Germany #1689 (de1689.nordvpn.com)!
 ```
 
-The first line comes after 0.12-0.22 s, when the server is chosen. The whole command took 0.3-0.5 s with NordLynx (post-quantum on or off) and 1.5-1.6 s with OpenVPN.
+The first line comes after 0.12-0.22 s, when the server is chosen. The whole command took 0.3-0.6 s with NordLynx (post-quantum on or off) 1.5-1.6 s with OpenVPN and 0.7 s with NordWhisper. Two of six connects with post-quantum on took 8.4 s: the exchange of the post-quantum keys timed out after 8 s (the log of the daemon), and then the connect went through.
 
 - With no place it asks NordVPN for the recommended server. That can be another country: once it was the United States from Europe.
 - The place where the VPN already is connects again, to another server of it.
@@ -162,6 +163,30 @@ The first line comes after 0.12-0.22 s, when the server is chosen. The whole com
 | too many in a short time | [below](#too-many-connects) | 1 |
 
 These refusals take 0.05-0.13 s and leave a VPN that is up as it is. The two links hold a pass for the user's Nord Account when the daemon has one (`trusted_pass_token=`, source), and so does the link of an expired subscription: never show or log them.
+
+### A server by its name
+
+A server's name is the first part of its host name: `pl277`, `se-nl18`. Seen on 2026-12-29 with NordLynx and post-quantum on, unless the state says something else.
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| any | `connect pl277`, an ordinary server | `Connecting to Poland #277 (pl277.nordvpn.com)` and on the next line `You are connected to Poland #277 (pl277.nordvpn.com)!` | 0 |
+| connected to `pl277` | `connect pl277` | `Connecting to Poland #277 (pl277.nordvpn.com)` and on the next line `You are connected to Poland #277 (pl277.nordvpn.com)!` | 0 |
+| any | `connect se-nl18`, a Double VPN server | `Connecting to [...]` and on the next line `You are connected to [...]!`, both with "Sweden - Netherlands #18 (se-nl18.nordvpn.com)" | 0 |
+| any | `connect --group Double_VPN se-nl18` | `Connecting to [...]` and on the next line `You are connected to [...]!`, as without the group | 0 |
+| any | `connect pl99999`, no such server | `The specified server is not available at the moment or does not support your connection settings.` | 1 |
+| NordWhisper | `connect se-nl18` or `connect de678`, which do not have it | `The specified server is not available at the moment or does not support your connection settings.` | 1 |
+| NordLynx, no subscription for a dedicated IP | `connect de678`, a dedicated IP server | `You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser: ` and a link on the next line | 1 |
+| any | `connect "Poland #277"` | `The specified server does not exist.` | 1 |
+
+- With NordWhisper `connect nl1304` prints the same two lines, and `status` has no `Group:` line either; after `connect --group Obfuscated nl amsterdam` it says `Group: Obfuscated`.
+- **The server in use connects again**: the tunnel goes down and comes up to the same server in 0.4 s, and `Uptime:` starts again. The client never says that it is connected there already.
+- **A refusal leaves a VPN that is up on its server**, and takes 0.06-0.16 s. All of them come before the `Connecting to` line. Only the `Group:` line can [go](#status).
+- **A refusal ends a pause**: paused, `connect pl99999` printed its sentence, `status` said `Disconnected`, and the VPN stayed off.
+- One sentence stands for a server that does not exist, one that is offline (source) and one the protocol does not have. Only the [public API](#nordvpns-public-api) tells them apart.
+- A name is two letters, maybe a dash and more letters, and a number, in any case (source: `daemon/serverpicker/tag.go`). What does not look like one is taken for a place, so it "does not exist".
+- The daemon looks a name up in its own list of servers, which it renews about every hour, and then asks the API whether the server is online now (source). A server newer than the list is refused.
+- `--group` with a name is not checked: an ordinary server with `--group Double_VPN` connects, and `status` calls it Double VPN (source).
 
 ### Too many connects
 
@@ -212,7 +237,7 @@ Connection to Germany #1675 (de1675.nordvpn.com) canceled.
 
 - A pause cannot be made longer or shorter: a second `pause` is refused.
 - With Kill Switch on, the computer has **no internet** during the pause.
-- **A refused `connect` ends the pause.** Paused, `connect Nowhere` printed `The specified server does not exist.`, `status` said `Disconnected`, and the VPN does not come back by itself. Any `connect` drops the timer before it looks at the place (source).
+- **A refused `connect` ends the pause**, one to a server's name too. Paused, `connect Nowhere` printed `The specified server does not exist.`, `status` said `Disconnected`, and the VPN does not come back by itself. Any `connect` drops the timer before it looks at the place (source).
 - `connect` with no place ends the pause too, and goes to the recommended server, not to the one that was paused (source).
 - At its end the VPN comes back by itself, to the same place on another server (Poland #1277 before the pause, #1280 after it). `status`, asked every second through 5 minutes, went from `Pause time left: 00:01` to one answer with `Status: Paused` alone, with no time line, and then to `Connected`. It never said `Connecting` or `Disconnected`.
 - **The daemon tries once** (`daemon/reconnection_scheduler.go`). Seen with the ports of the servers blocked: after the one `Status: Paused` with no time line, `status` said `Connecting` for 31 s and then `Disconnected`, as after a disconnect, never `Disconnected` before `Connecting`. No command says that it failed, and with `notify` on and `tray` off no notification came. By the source, NordVPN's app opens a window: "It didn't work this time", "We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support." The tray icon sends the same sentence as a notification, only while both `notify` and `tray` are on.
@@ -238,8 +263,33 @@ Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect`, `on` and
 
 - While connected, a new protocol or post-quantum value prints a second line, `You're connected to the VPN. Please reconnect to apply the setting.` The tunnel stays as it is. Paused or disconnected, there is no second line.
 - `set killswitch on` or `off` with `Firewall: disabled` prints `Firewall must be enabled to use 'Kill Switch'.`, changes nothing and exits **0**.
-- `set autoconnect on <an unknown place>`: `The specified server does not exist.` rc 1; the old value and place stay. So they do after `Dedicated_IP` with no subscription, which is refused as `connect` refuses it.
 - A value or a name it does not know: `The command you entered is not valid. Run 'nordvpn set <name> --help' to view available options.` rc 1.
+
+### The place of auto-connect
+
+`set autoconnect on [<place>]` takes a country, a city, a group, and a group in a country or a city, written as for `connect`. It takes no server. Seen on 2026-12-29; what was saved was read from the daemon after each command, as `settings` [does not show it](#settings).
+
+| State | Command | Output | rc |
+|---|---|---|---|
+| NordLynx | `set autoconnect on --group Double_VPN nl` | `Auto-connect has been successfully set to 'enabled'.` | 0 |
+| NordLynx | `set autoconnect on --group Double_VPN nl amsterdam` | `Auto-connect has been successfully set to 'enabled'.` | 0 |
+| NordWhisper | `set autoconnect on --group Obfuscated nl` | `Auto-connect has been successfully set to 'enabled'.` | 0 |
+| any | `set autoconnect on pl277`, any server's name | `Auto-connect to a specific server is no longer supported. Use a country, city, or server group instead.` | 1 |
+| any | `set autoconnect on --group Double_VPN se-nl18` | `Auto-connect to a specific server is no longer supported. Use a country, city, or server group instead.` | 1 |
+| any | `set autoconnect on Nowhere`, an unknown place | `The specified server does not exist.` | 1 |
+| any | `set autoconnect on --group Nope nl` | `The specified group does not exist.` | 1 |
+| NordLynx | `set autoconnect on --group Double_VPN pl`, where the group has no server | `The specified server is not available at the moment or does not support your connection settings.` | 1 |
+| NordLynx | `set autoconnect on --group Obfuscated nl` | `The specified server is not available at the moment or does not support your connection settings.` | 1 |
+| NordWhisper | `set autoconnect on --group Double_VPN nl` | `The specified server is not available at the moment or does not support your connection settings.` | 1 |
+| no subscription for a dedicated IP | `set autoconnect on --group Dedicated_IP nl` | `You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser: ` and a link on the next line | 1 |
+| auto-connect to Double VPN in the Netherlands, post-quantum off | `set protocol nordwhisper` | `NordWhisper is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again.` | 1 |
+| auto-connect to Obfuscated in the Netherlands, NordWhisper | `set protocol nordlynx` | `NordLynx is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again.` | 1 |
+
+- **The daemon saves the group, the country and the city.** `nl` and `Netherlands` save the same. `--group Onion_Over_VPN se` and `se stockholm`, and `--group Double_VPN us new_york` were taken too.
+- **After a refusal the old place stays**, and auto-connect stays on.
+- `on` with no place saves no place, and auto-connect goes to the recommended server (source). `off` forgets the place.
+- The name of a server is refused before anything else: also a name that does not exist, a dedicated IP server's, and signed out (source).
+- The command asks the API for a server and connects nowhere, 0.1-0.2 s. A VPN that is up stays as it is.
 
 ### The protocol and post-quantum encryption
 
@@ -431,6 +481,33 @@ The range you are trying to add includes previously allowed subnets. To prevent 
 Only a first letter `n` or `N` is a no: nothing changes, nothing more is printed, rc 0. Anything else is a **yes**, a closed stdin too: the covered subnets are gone, the range is added, and its success text follows the question on the same line. So a program with no terminal deletes them with no question.
 
 **Two at once lose one.** Of an `add port` and an `add subnet` that waited together behind a connect, both said success and only the subnet was on the list afterwards: each saves the whole list as it was when the command came.
+
+## NordVPN's public API
+
+What `https://api.nordvpn.com/v1/servers` says about servers and groups, with no sign-in. The command `nordvpn` does not say where a group has servers, and the daemon asks the same API. Measured on 2026-12-29; the numbers change.
+
+**The list**, `/v1/servers?limit=0&fields[servers.name]&fields[...]`: every server in one answer, 6756 of them, in about half a second. The name, the host name, the groups, the technologies, the country code and the city are 51 KB on the wire and 1.7 MB of JSON; with `specifications` 54 KB and 2.3 MB. The answer holds only the fields that were asked for, and a field that does not exist is left out with no error.
+
+| Field | What it says |
+|---|---|
+| `name`, `hostname` | "Sweden - Netherlands #18", `se-nl18.nordvpn.com`; no two servers share one. The part before the first dot is the name for `connect` |
+| `status` | `online` for all 6756; the daemon asks for these alone, with `filters[servers.status]=online` |
+| `groups[].id` | 1 Double VPN (141 servers), 3 Onion Over VPN (5), 9 Dedicated IP (1543), 11 Standard VPN servers (5010); the others are regions and P2P |
+| `technologies[].id` | 35 NordLynx, 3 OpenVPN (UDP), 5 OpenVPN (TCP), 51 NordWhisper. With `technologies[].pivot.status` it says whether the server has it now |
+| `locations[0].country`, `.city` | `code`, `name` and `id`. One place for each server; for Double VPN it is the exit |
+| `specifications[]` with the identifier `entry_location_country_code` | the entry of a Double VPN server, as `SE`. All 141 have it, and it always is the country in the host name, where `GB` is `uk` |
+
+- **57 of them are no VPN servers**: `socks-nl1.nordvpn.com` and the like, with technology 7 and in none of the four groups. The daemon's own list had exactly the other 6699.
+- Every server but these has NordLynx and both OpenVPN. NordWhisper is missing on all Double VPN, Onion Over VPN and dedicated IP servers and on 28 ordinary ones, in Australia and Japan.
+- **Obfuscated is no group of the API.** It is group 11 with technology 51, and so the daemon asks for it.
+
+**The recommendations**, `/v1/servers/recommendations?limit=100&filters[servers_groups]=1&filters[country_id]=153&filters[servers_technologies]=35`: the servers of a group in a country (or `filters[country_city_id]`) with a technology, 0.2 s. The ids of the countries and cities are those of `/v1/servers/countries`.
+
+- **Nothing to give is an empty list**, `[]` with HTTP 200: a country or a city where the group has no server (Double VPN in Poland), an unknown country or city, an unknown technology, a technology the group does not have (Double VPN with 51), group 100 (the daemon's own number for Obfuscated).
+- **A filter it does not understand is ignored**, also with HTTP 200: `filters[servers_groups]=abc` gave ordinary servers, an empty `filters[country_id]=` gave the whole world, and a filter by the entry, the name or the host name changed nothing. So check that each server of the answer is what was asked for.
+- **`limit` is how many of the best come back, and their order is random.** Asked six times each, `limit=5` and `limit=10` gave the same servers every time, those with the lowest `load` in the city, in another order each time. The daemon asks for 10 and takes the first, so it takes one of the ten best at random.
+- So with a high `limit` the first server is any server, not the best one: with `limit=100` Double VPN in the Netherlands gave all its 20, and the first had a load from 4 to 18 (the lowest was 3). And a low one can leave a pair out: of the ten best only one came in from Switzerland, of the five best none.
+- With no `limit` there are 20 at most; `limit=0` gives all.
 
 ## When two commands meet
 
