@@ -385,7 +385,7 @@ var cases = [
       + "&fields[servers.specifications.identifier]&fields[servers.specifications.values.value]"
       + "&fields[servers.groups.id]&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"], "requests")
     t.eq(serversCache(t), "servers.json", "cache files")
-    t.eq(t.sh("cmp \"$CASES_WORK/cache/imurashka.nordvpn/servers.json\" \"$CASES_WORK/servers.json\" && echo same").trim(), "same", "the small list")
+    t.eq(t.sh("[ \"$(sha256sum <\"$CASES_WORK/cache/imurashka.nordvpn/servers.json\")\" = \"$(sha256sum <\"$CASES_WORK/servers.json\")\" ] && echo same").trim(), "same", "the small list")
     t.panel.close(); t.wait(200); t.panel.open(); t.wait(500)
     t.eq(serverLists(t).length, 1, "downloads")
   } },
