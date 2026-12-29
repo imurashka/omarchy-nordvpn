@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Sök platser",
   "search.none": "Ingen plats eller server med det namnet",
   "search.nonePlaces": "Ingen plats med det namnet",
+  "search.noneWith": "%1 kan inte användas med %2",
   "catalog.loading": "Läser in serverlistan…",
   "catalog.empty": "Ingen serverlista än",
 

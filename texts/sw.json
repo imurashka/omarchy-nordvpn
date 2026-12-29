@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Tafuta maeneo",
   "search.none": "Hakuna eneo wala seva kwa jina hilo",
   "search.nonePlaces": "Hakuna eneo kwa jina hilo",
+  "search.noneWith": "%1 haipatikani kwa %2",
   "catalog.loading": "Inapakia orodha ya seva…",
   "catalog.empty": "Bado hakuna orodha ya seva",
 

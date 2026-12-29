@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Pretražite lokacije",
   "search.none": "Nema lokacije ni poslužitelja s tim nazivom",
   "search.nonePlaces": "Nema lokacije s tim nazivom",
+  "search.noneWith": "%1 nije dostupan uz %2",
   "catalog.loading": "Učitavanje popisa poslužitelja…",
   "catalog.empty": "Popis poslužitelja još nije dostupan",
 

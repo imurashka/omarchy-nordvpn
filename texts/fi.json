@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Hae paikkoja",
   "search.none": "Tämännimistä paikkaa tai palvelinta ei löytynyt",
   "search.nonePlaces": "Tämännimistä paikkaa ei löytynyt",
+  "search.noneWith": "%1 ei ole käytettävissä, kun protokolla on %2",
   "catalog.loading": "Ladataan palvelinluetteloa…",
   "catalog.empty": "Palvelinluetteloa ei vielä ole",
 

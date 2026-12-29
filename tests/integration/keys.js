@@ -604,6 +604,12 @@ var cases = [
     })
     t.eq(out, ["favorites true", "locations true", "specialty true", "settings false"], "tab, focus")
   } },
+  { id: "KEY-195", state: "off", title: "2 on Settings after a row far down on Locations: the tab opens with the cursor on its first row, not on the old number", run: function(t) {
+    toView(t, "locations"); C.cursorTo(t, "Germany")
+    t.check(t.panel.locIndex > 5, "row " + t.panel.locIndex)
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: 0 }); t.key(Qt.Key_2); t.wait(100)
+    t.eq([t.panel.view, cur(t)], ["locations", "content:Fastest server"], "tab, cursor")
+  } },
   { id: "KEY-122", state: "connected", title: "d disconnects", run: function(t) {
     toView(t, "settings"); t.wait(100); t.clearCalls(); t.key(Qt.Key_D)
     t.check(C.called(t, "nordvpn disconnect"), "calls " + t.calls())

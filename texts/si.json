@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "ස්ථාන සොයන්න",
   "search.none": "එම නමින් ස්ථානයක් හෝ සේවාදායකයක් නැත",
   "search.nonePlaces": "එම නමින් ස්ථානයක් නැත",
+  "search.noneWith": "%2 සමඟ %1 නොමැත",
   "catalog.loading": "සේවාදායක ලැයිස්තුව පූරණය වෙමින්…",
   "catalog.empty": "තවම සේවාදායක ලැයිස්තුවක් නැත",
 

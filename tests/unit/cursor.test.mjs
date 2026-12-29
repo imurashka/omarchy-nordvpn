@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { load } from "./load.mjs"
 import { catalog } from "./fixtures.mjs"
 
+const Catalog = load("Catalog.js")
 const Cursor = load("Cursor.js")
 const Rows = load("Rows.js")
 
@@ -355,8 +356,10 @@ test("fit: the cursor leaves areas, headers and buttons that went away", () => {
 test("fit: the cursor stays close to a place removed from Favorites", () => {
   const c = { ...start, active: true, view: "favorites" }
   const recents = ["t:US:Seattle", "g:P2P"]
+  const tab = (fav, recent) => Rows.favoritesTab(catalog, [], unlisted, fav, recent, "")
+  const before = tab(favorites, recents)
   const after = (index, fav, recent) =>
-    Cursor.fit({ ...c, locIndex: index }, page({ rows: Rows.favoritesTab(catalog, [], unlisted, fav, recent, "") })).locIndex
+    Cursor.fit({ ...c, locIndex: index }, page({ rows: tab(fav, recent) }), false, { rows: before, taken: before[index].key }).locIndex
 
   assert.equal(after(2, ["c:DE", "t:DE:Berlin"], []), 2)
   assert.equal(after(3, favorites.slice(0, 2), []), 2)
@@ -381,9 +384,30 @@ test("fit: the cursor stays on its place when the list changes under it, and goe
   assert.equal(Cursor.activate(fitted({ view: "specialty", locIndex: on(open.rows, "Germany") }, open, tab), tab), null)
   // The cursor is on a button: it stays there, whatever the lists do.
   assert.equal(fitted({ ...gone, area: "main" }).active, true)
-  // Another list, and a place that the user has just taken out: the number stays.
-  assert.equal(fitted(gone, null).active, true)
+  // A place that the user has just taken out: the number stays.
   assert.equal(fitted(gone, { ...before, taken: "g:Double_VPN" }).active, true)
+})
+
+test("fit: another list starts at its first row, whatever row number the last one had", () => {
+  const places = page({ rows: Rows.locationRows(catalog, [], "") })
+  const tab = Cursor.fit({ ...start, active: true, locIndex: 3 }, places, false, null)
+  assert.deepEqual([tab.active, tab.locIndex], [true, 0])
+  // "p" had a header first, "po" has none: Enter must not take its second row.
+  const found = query => page({ areas: ["main", "content"], rows: Rows.searchRows(catalog, groups, () => [], query, [], "", null, false) })
+  const typed = (over, query) => Cursor.fit({ ...start, active: false, area: "main", ...over }, found(query), false, null, true)
+  for (const query of ["ger", "united"]) assert.deepEqual((c => [c.active, c.area, c.locIndex])(typed({ locIndex: 1 }, query)), [true, "content", 0], query)
+  const half = page({ areas: ["main", "content"], rows: [{ type: "header", label: "servers" }, { type: "server", key: "s:pl318", path: "s:pl318", meant: false }] })
+  assert.deepEqual((c => [c.active, c.locIndex])(Cursor.fit({ ...start, active: true }, half, false, null, true)), [false, 1])
+})
+
+test("fit: a plain country that gets its code stays the plain one, not the same country in a server group", () => {
+  const names = Catalog.localize(Catalog.catalogFromNames(["Germany"]), c => c.name)
+  const rows = (places, group) => Rows.searchRows(places, group, () => [], "germany", [], "", null, true)
+  const before = { rows: rows(names, []) }
+  const now = page({ rows: rows(catalog, [groups.find(g => g.group === "Double_VPN")]) })
+  assert.equal(now.rows.filter(r => r.target?.code === "DE" && r.type === "country").length, 2)
+  const c = Cursor.fit({ ...start, active: true, view: "specialty", locIndex: 0 }, now, false, before)
+  assert.deepEqual(Cursor.activate(c, now).row.key, "c:DE")
 })
 
 test("fit: results that come late get no cursor when the query does not name the first server", () => {

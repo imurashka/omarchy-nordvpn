@@ -233,21 +233,30 @@ function followPaste(cursor, page, hasText) {
 }
 
 // Fit the cursor to the new page. A new set of VPN buttons starts at the
-// first button. `before` is { rows }, what the list held until now: none for a
-// new query. It is null for another list (another tab). The cursor stays on its
-// place when the list changes under it (other server groups after a new
-// protocol, a new catalog, a new recent place), and goes away with the place:
+// first button. `before` is { rows }, what the list held until now. The cursor
+// stays on its place when the list changes under it (other server groups after a
+// new protocol, a new catalog, a new recent place), and goes away with the place:
 // Enter must act on no other one. A place that the user has just taken out
 // (`before.taken`, its key) leaves the cursor where it was, on the next one.
-// The first results of a query, also when they come late, have the cursor only
-// when Enter may take the first one (Rows.firstIsMeant).
-function fit(cursor, page, resetMain, before) {
+//
+// `before` is null for another list: another tab, or a new query (`newQuery`).
+// The row number of the old list says nothing there, so the cursor is on the
+// first row. The first results of a query, also when they come late, have it
+// only when Enter may take the first one (Rows.firstIsMeant).
+function fit(cursor, page, resetMain, before, newQuery) {
   var c = copy(cursor)
-  if (before) {
+  if (newQuery) {
+    c.area = "content"
+    c.active = Rows.firstIsMeant(page.rows)
+  }
+  var inList = c.area === "content" && page.list
+  if (!before || before.rows.length === 0) {
+    c.locIndex = Math.max(0, Rows.firstSelectable(page.rows))
+    if (inList && before && !Rows.firstIsMeant(page.rows)) c.active = false
+  } else {
     var row = Rows.follow(page.rows, before.rows, c.locIndex)
-    if (c.area === "content" && page.list && row < 0 && before.rows[c.locIndex].key !== before.taken) c.active = false
+    if (inList && row < 0 && before.rows[c.locIndex].key !== before.taken) c.active = false
     if (row >= 0) c.locIndex = row
-    if (c.area === "content" && page.list && before.rows.length === 0 && !Rows.firstIsMeant(page.rows)) c.active = false
   }
   if (page.areas.indexOf(c.area) < 0) c.area = page.areas.length > 0 ? page.areas[page.areas.length - 1] : "content"
   if (!Rows.isSelectable(page.rows[c.locIndex])) {

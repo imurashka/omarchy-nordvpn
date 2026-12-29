@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Търси места",
   "search.none": "Няма такова място или сървър",
   "search.nonePlaces": "Няма такова място",
+  "search.noneWith": "%1 не се предлага с %2",
   "catalog.loading": "Зареждане на списъка със сървъри…",
   "catalog.empty": "Все още няма списък със сървъри",
 

@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Найти место",
   "search.none": "Такого места или сервера нет",
   "search.nonePlaces": "Такого места нет",
+  "search.noneWith": "%1 не работает с %2",
   "catalog.loading": "Загрузка списка серверов…",
   "catalog.empty": "Списка серверов пока нет",
 

@@ -15,6 +15,12 @@ function lengths(t, text) { t.click(t.find(function(i) { return i.text === text 
 var REFUSED = "The specified server is not available at the moment or does not support your connection settings."
 
 var cases = [
+  { id: "ACT-79", state: "connected", vars: ["SETTINGS_FAIL=1", "SERVER=Poland #318", "HOST=pl318.nordvpn.com"], settings: { favorites: [], recent: ["s:pl318"], lastTarget: "s:pl318" }, title: "NordVPN's settings cannot be read: Reconnect and Resume now go back to the server they came from, with no question", run: function(t) {
+    C.connectsAgain(t, "nordvpn connect pl318", function() { t.click(t.button("Reconnect")) })
+    t.vpn.pause("5m"); t.check(C.state(t, "paused"), "state " + t.vpn.connectionState)
+    C.connectsAgain(t, "nordvpn connect pl318", function() { t.click(t.button("Resume now")) })
+    t.eq(t.panel.confirming, false, "a question")
+  } },
   { id: "ACT-01", state: "off", vars: ["CONNECT_SECONDS=2"], title: "Quick connect", run: function(t) {
     t.clearCalls()
     press(t, "Quick connect")

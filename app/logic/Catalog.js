@@ -280,11 +280,12 @@ function search(catalog, query) {
   return hits.slice(0, MAX_RESULTS)
 }
 
-// A Nord server name as `nordvpn status` prints it ("Germany #1671"),
+// A Nord server name as `nordvpn status` prints it ("Germany #1671"; one has no
+// space before the number, "Hong Kong - Taiwan#3"),
 // checked before it goes into an API query. The API ignores a hostname
 // filter and answers with some other server, but it does filter by name.
 function validServerName(name) {
-  return /^[A-Za-z][A-Za-z .'-]{1,60} #\d{1,6}$/.test(String(name || ""))
+  return /^[A-Za-z][A-Za-z .'-]{1,60}#\d{1,6}$/.test(String(name || ""))
 }
 
 // The load of one server, from api.nordvpn.com/v1/servers?filters[servers.name]=...
@@ -318,8 +319,8 @@ function serverIn(text, name) {
 // refused connect it is the refused one (docs/nordvpn-cli.md). `api` is what
 // Nord's API said of a server: { name, dedicatedIp } (Service.apiServer).
 function connectionGroup(status, api) {
-  if (/ - .+ #\d+$/.test(status.server)) return "Double_VPN"
-  if (/ Onion #\d+$/.test(status.server)) return "Onion_Over_VPN"
+  if (/ - .+#\d+$/.test(status.server)) return "Double_VPN"
+  if (/ Onion ?#\d+$/.test(status.server)) return "Onion_Over_VPN"
   // Only a dedicated server has no host name.
   if (status.server !== "" && status.host === "" && status.country !== "") return "Dedicated_Server"
   var group = status.group.replace(/ /g, "_")
@@ -330,7 +331,7 @@ function connectionGroup(status, api) {
 // The country where Double VPN goes in, or "". Only the server's name says it:
 // "Sweden - Netherlands #18" goes in through Sweden, and the status names the exit.
 function entryOf(status) {
-  var m = /^(.+) - .+ #\d+$/.exec(status.server)
+  var m = /^(.+) - .+#\d+$/.exec(status.server)
   return m ? m[1] : ""
 }
 
@@ -365,13 +366,17 @@ function reconnectTarget(last, status, catalog, api) {
   return inGroup(group, place)
 }
 
-// The group of a target, also of one server, that a protocol has no servers
-// for, or "" (`nordvpn groups` and `connect` in docs/nordvpn-cli.md).
+// The server groups that a protocol has no servers for (`nordvpn groups` and
+// `connect` in docs/nordvpn-cli.md).
+function lostGroups(protocol) {
+  if (!protocol) return []
+  return (protocol === "nordwhisper" ? ["Double_VPN", "Onion_Over_VPN", "Dedicated_IP"] : ["Obfuscated"])
+    .concat(protocol === "nordlynx" ? [] : ["Dedicated_Server"])
+}
+
+// The one of them that a target is in, also one server, or "".
 function groupLostWith(protocol, t) {
-  if (!t || !t.group || !protocol) return ""
-  var whisper = protocol === "nordwhisper"
-  var has = { Double_VPN: !whisper, Onion_Over_VPN: !whisper, Dedicated_IP: !whisper, Obfuscated: whisper, Dedicated_Server: protocol === "nordlynx" }
-  return has[t.group] === false ? t.group : ""
+  return t && lostGroups(protocol).indexOf(t.group) !== -1 ? t.group : ""
 }
 
 // The way the connection was made, when it was the panel's own connect and

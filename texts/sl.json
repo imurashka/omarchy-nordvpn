@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Iščite lokacije",
   "search.none": "Ni lokacije ali strežnika s tem imenom",
   "search.nonePlaces": "Ni lokacije s tem imenom",
+  "search.noneWith": "%1 ni na voljo z %2",
   "catalog.loading": "Nalaganje seznama strežnikov…",
   "catalog.empty": "Seznama strežnikov še ni",
 

@@ -64,6 +64,7 @@ test("search ranks prefix matches first and finds cities and codes", () => {
 test("server names and loads from the API", () => {
   assert.equal(Catalog.validServerName("Germany #1671"), true)
   assert.equal(Catalog.validServerName("United States #9001"), true)
+  assert.equal(Catalog.validServerName("Hong Kong - Taiwan#3"), true)
   assert.equal(Catalog.validServerName("Germany #1671&limit=999"), false)
   assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":4}]', "Germany #1671"), 4)
   assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":100}]', "Germany #1671"), 100)
@@ -146,6 +147,13 @@ test("reconnect keeps the server group of a connection made outside the panel", 
   assert.equal(back(connectedText, api(true)), "connect Dedicated_IP")
   assert.equal(back(group("Obfuscated"), api(false)), "connect --group Obfuscated Germany Frankfurt")
   assert.equal(back(group(markup)), "connect Germany Frankfurt")
+})
+
+test("Hong Kong - Taiwan#3, the one name of NordVPN's with no space before the number, is Double VPN as any other", () => {
+  const status = { server: "Hong Kong - Taiwan#3", host: "hk-tw3.nordvpn.com", country: "Taiwan", city: "Taipei", group: "", state: "connected" }
+  assert.deepEqual([Catalog.connectionGroup(status, null), Catalog.entryOf(status)], ["Double_VPN", "Hong Kong"])
+  assert.equal(Catalog.connectionGroup({ ...status, server: "Hong Kong Onion#3" }, null), "Onion_Over_VPN")
+  assert.deepEqual([Catalog.connectionGroup({ ...status, server: "Taiwan#3" }, null), Catalog.entryOf({ server: "Taiwan#3" })], ["", ""])
 })
 
 test("a city is not the connection when it goes through a server group", () => {

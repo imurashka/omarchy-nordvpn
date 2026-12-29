@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "חיפוש מקומות",
   "search.none": "אין מקום או שרת בשם הזה",
   "search.nonePlaces": "אין מקום בשם הזה",
+  "search.noneWith": "‏%1 לא זמין עם %2",
   "catalog.loading": "טוען את רשימת השרתים…",
   "catalog.empty": "אין עדיין רשימת שרתים",
 

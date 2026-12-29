@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "জায়গা খুঁজুন",
   "search.none": "এই নামে কোনো জায়গা বা সার্ভার নেই",
   "search.nonePlaces": "এই নামে কোনো জায়গা নেই",
+  "search.noneWith": "%2-এ %1 নেই",
   "catalog.loading": "সার্ভারের তালিকা লোড হচ্ছে…",
   "catalog.empty": "সার্ভারের তালিকা এখনও পাওয়া যায়নি",
 

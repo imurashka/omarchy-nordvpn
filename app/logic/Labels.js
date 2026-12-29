@@ -216,6 +216,13 @@ function heroLine(vpn, pendingTarget, tr) {
   return { via: "", lead: "", text: stateText(vpn, tr) }
 }
 
+// What a search says when only another protocol has what it looks for: the
+// server group of the target, or the one server.
+function notWith(target, protocol, tr) {
+  var group = Catalog.groupLostWith(protocol, target)
+  return tr.t("search.noneWith", group !== "" ? Catalog.groupLabel(group) : targetLabel(target, tr), PROTOCOL_LABELS[protocol].full)
+}
+
 // The question before a new protocol while the VPN is up or paused. `lost` is
 // the server group or the server that protocol does not have (Panel.lostWith).
 function protocolQuestion(protocol, lost, tr) {

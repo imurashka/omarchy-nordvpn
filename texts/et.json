@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Otsi kohti",
   "search.none": "Sellise nimega kohta ega serverit pole",
   "search.nonePlaces": "Sellise nimega kohta pole",
+  "search.noneWith": "%1 pole protokolliga %2 saadaval",
   "catalog.loading": "Serverite nimekirja laadimine…",
   "catalog.empty": "Serverite nimekirja veel pole",
 

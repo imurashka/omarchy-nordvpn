@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "بحث عن أماكن",
   "search.none": "لا يوجد مكان أو خادم بهذا الاسم",
   "search.nonePlaces": "لا يوجد مكان بهذا الاسم",
+  "search.noneWith": "لا يتوفر %1 مع %2",
   "catalog.loading": "جارٍ تحميل قائمة الخوادم…",
   "catalog.empty": "قائمة الخوادم غير متاحة بعد",
 

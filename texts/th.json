@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "ค้นหาสถานที่",
   "search.none": "ไม่พบสถานที่หรือเซิร์ฟเวอร์ชื่อนี้",
   "search.nonePlaces": "ไม่พบสถานที่ชื่อนี้",
+  "search.noneWith": "%1 ใช้กับ %2 ไม่ได้",
   "catalog.loading": "กำลังโหลดรายการเซิร์ฟเวอร์…",
   "catalog.empty": "ยังไม่มีรายการเซิร์ฟเวอร์",
 

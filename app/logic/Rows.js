@@ -39,6 +39,12 @@ function parentPath(path) {
   return path.slice(0, Math.max(0, path.lastIndexOf("/")))
 }
 
+// The server group that is open, also with a country in it, or "".
+function openGroup(open) {
+  var m = /^g:([^:/]+)(\/|$)/.exec(open)
+  return m ? m[1] : ""
+}
+
 function targetIn(group, place) {
   return group ? Catalog.inGroup(group, place) : place
 }
@@ -60,9 +66,9 @@ function countryRows(c, group, parent, favorites, open) {
 }
 
 // A pair of Double VPN. Like one server it is named the same everywhere, with
-// both countries: "Sweden › Netherlands".
+// both countries: "Sweden › Netherlands". Its flag is the exit, as in every row.
 function pairRow(target, servers, parent, favorites) {
-  return placed({ type: "pair", target: target, group: target.group, flag: Catalog.flag(target.entryCode), servers: servers, expandable: false }, parent, favorites, "")
+  return placed({ type: "pair", target: target, group: target.group, flag: Catalog.flag(target.code), servers: servers, expandable: false }, parent, favorites, "")
 }
 
 function cityRow(c, city, group, parent, favorites) {
@@ -196,8 +202,8 @@ function autoConnectRows(catalog, groups, open, query, layouts) {
 // open one comes first of all.
 function searchRows(catalog, groups, serversFor, query, favorites, open, layouts, specialty) {
   if (specialty) {
-    var opened = open.split("/")[0]
-    groups = groups.filter(function(g) { return "g:" + g.group === opened }).concat(groups.filter(function(g) { return "g:" + g.group !== opened }))
+    var opened = openGroup(open)
+    groups = groups.filter(function(g) { return g.group === opened }).concat(groups.filter(function(g) { return g.group !== opened }))
   }
   function found(q) {
     var servers = serversFor(q).map(function(s) {
@@ -232,30 +238,44 @@ function hitRows(hits, group, favorites, open) {
   })
 }
 
+// Does a text name the group, by the start of a word: "double", "vpn", "over v"?
 function isNamed(g, text) {
   var q = text.trim().toLowerCase()
-  return q !== "" && Catalog.groupLabel(g.group).toLowerCase().indexOf(q) !== -1
+  return q !== "" && (" " + Catalog.groupLabel(g.group).toLowerCase()).indexOf(" " + q) !== -1
 }
 
-// The places of a group for "netherlands", and for "double netherlands" or
-// "netherlands double vpn": the group's name before or after the place.
-function searchGroup(g, query) {
-  var hits = Catalog.search(g.places, query)
+// What `hitsFor(text)` finds for the query, else for what stands before or after
+// the group's name in it: "netherlands", "double netherlands", "netherlands
+// double vpn". Beside a place the name has three letters or more: "sweden d" is
+// on its way to Denmark.
+function hitsInGroup(g, query, hitsFor) {
+  var hits = hitsFor(query)
   var words = query.trim().split(/\s+/)
+  function names(text) { return text.length > 2 && isNamed(g, text) }
   for (var i = 1; hits.length === 0 && i < words.length; i++) {
     var before = words.slice(0, i).join(" "), after = words.slice(i).join(" ")
-    if (isNamed(g, before)) hits = Catalog.search(g.places, after)
-    else if (isNamed(g, after)) hits = Catalog.search(g.places, before)
+    if (names(before)) hits = hitsFor(after)
+    else if (names(after)) hits = hitsFor(before)
   }
   return hits
 }
 
-// The pairs of Double VPN for "sweden netherlands", "se-nl" or "Sweden ›
-// Netherlands": the entry first, as they are written everywhere.
+function searchGroup(g, query) {
+  return hitsInGroup(g, query, function(text) { return Catalog.search(g.places, text) })
+}
+
 function pairHits(g, query, favorites) {
-  var words = Catalog.fold(query).split(/[\s›>-]+/).filter(function(word) { return word !== "" })
+  return hitsInGroup(g, query, function(text) { return pairsFor(g, text, favorites) })
+}
+
+// The pairs of Double VPN for "sweden netherlands", "se-nl" or "Sweden ›
+// Netherlands": the entry first, as they are written everywhere. A hyphen can
+// stand between the two countries and inside a name ("Royaume-Uni › Pays-Bas").
+function pairsFor(g, text, favorites) {
+  function plain(name) { return Catalog.fold(name).replace(/[\s›>-]+/g, " ").trim() }
+  var words = plain(text).split(" ")
   function names(c, some) {
-    var score = Catalog.countryScore(c, some.join(" "))
+    var score = Catalog.countryScore({ code: c.code, name: plain(c.name), local: plain(c.local) }, some.join(" "))
     return score >= 0 && score < 3
   }
   return flat(g.places, function(c) {
@@ -271,9 +291,9 @@ function isSelectable(row) {
 }
 
 // Is this the same row in a newer list? A country has no code before the API's
-// catalog is there, only its name.
+// catalog is there, only its name, which it has in every server group too.
 function sameRow(a, b) {
-  if (a.type !== b.type || a.list !== b.list) return false
+  if (a.type !== b.type || a.list !== b.list || a.group !== b.group) return false
   return a.path === b.path || (a.type === "country" && a.depth + b.depth === 0 && !(a.target.code && b.target.code) && a.target.name === b.target.name)
 }
 

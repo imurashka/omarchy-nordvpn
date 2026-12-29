@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "위치 검색",
   "search.none": "해당 이름의 위치나 서버가 없음",
   "search.nonePlaces": "해당 이름의 위치가 없음",
+  "search.noneWith": "%2에서는 %1 사용 불가",
   "catalog.loading": "서버 목록을 불러오는 중…",
   "catalog.empty": "아직 서버 목록이 없음",
 

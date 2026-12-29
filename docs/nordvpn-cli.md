@@ -138,7 +138,7 @@ Connecting to Germany #1689 (de1689.nordvpn.com)
 You are connected to Germany #1689 (de1689.nordvpn.com)!
 ```
 
-The first line comes after 0.12-0.22 s, when the server is chosen. The whole command took 0.3-0.6 s with NordLynx (post-quantum on or off) 1.5-1.6 s with OpenVPN and 0.7 s with NordWhisper. Two of six connects with post-quantum on took 8.4 s: the exchange of the post-quantum keys timed out after 8 s (the log of the daemon), and then the connect went through.
+The first line comes after 0.12-0.22 s, when the server is chosen. The whole command took 0.3-0.6 s with NordLynx (post-quantum on or off), 1.5-1.6 s with OpenVPN and 0.7 s with NordWhisper. Two of six connects with post-quantum on took 8.4 s: the exchange of the post-quantum keys timed out after 8 s (the log of the daemon), and then the connect went through.
 
 - With no place it asks NordVPN for the recommended server. That can be another country: once it was the United States from Europe.
 - The place where the VPN already is connects again, to another server of it.

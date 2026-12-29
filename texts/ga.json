@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Cuardaigh áiteanna",
   "search.none": "Níl aon áit ná freastalaí den ainm sin ann",
   "search.nonePlaces": "Níl aon áit den ainm sin ann",
+  "search.noneWith": "Níl %1 ar fáil le %2",
   "catalog.loading": "Liosta na bhfreastalaithe á lódáil…",
   "catalog.empty": "Níl liosta freastalaithe ann fós",
 

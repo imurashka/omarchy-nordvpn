@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Rechercher un lieu",
   "search.none": "Aucun lieu ni serveur de ce nom",
   "search.nonePlaces": "Aucun lieu de ce nom",
+  "search.noneWith": "%1 n'est pas disponible avec %2",
   "catalog.loading": "Chargement de la liste des serveurs…",
   "catalog.empty": "Pas encore de liste de serveurs",
 

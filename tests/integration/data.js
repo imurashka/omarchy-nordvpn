@@ -87,7 +87,7 @@ function checkListGutters(t, checkRow) {
       C.toggleRow(t, C.rowTitles(t)[p.rows.findIndex(function(r) { return r.expandable })])
       t.wait(40)
     }
-    if (view === "search") t.type("a")
+    if (view === "search") t.type("s")
     var settings = view === "settings"
     var list = settings ? p.settingsFlick : p.locationList
     var cursor = settings ? "settingIndex" : "locIndex"

@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Helyek keresése",
   "search.none": "Nincs ilyen nevű hely vagy szerver",
   "search.nonePlaces": "Nincs ilyen nevű hely",
+  "search.noneWith": "A(z) %1 nem érhető el %2 protokollal",
   "catalog.loading": "Szerverlista betöltése…",
   "catalog.empty": "Még nincs szerverlista",
 

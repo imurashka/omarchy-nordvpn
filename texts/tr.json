@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Yer ara",
   "search.none": "Bu adda bir yer veya sunucu yok",
   "search.nonePlaces": "Bu adda bir yer yok",
+  "search.noneWith": "%1, %2 ile kullanılamıyor",
   "catalog.loading": "Sunucu listesi yükleniyor…",
   "catalog.empty": "Henüz sunucu listesi yok",
 

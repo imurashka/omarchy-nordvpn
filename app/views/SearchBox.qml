@@ -10,6 +10,9 @@ TextField {
   required property var panel
   foreground: panel.foreground
   placeholderText: panel.strings.t(panel.picking ? "search.placeholderPlaces" : "search.placeholder")
+  // More than any name has. The shell stood still for seconds while the panel
+  // searched for a whole page of pasted text.
+  maximumLength: 100
   onTextChanged: panel.query = text
 
   // Whether `key` (in reading order) acts on the list or the buttons rather

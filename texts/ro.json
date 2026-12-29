@@ -65,6 +65,7 @@
   "search.placeholderPlaces": "Caută locații",
   "search.none": "Nicio locație sau niciun server cu acest nume",
   "search.nonePlaces": "Nicio locație cu acest nume",
+  "search.noneWith": "%1 nu este disponibil cu %2",
   "catalog.loading": "Se încarcă lista de servere…",
   "catalog.empty": "Lista de servere nu este încă disponibilă",
 
