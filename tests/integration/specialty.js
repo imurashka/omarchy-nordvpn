@@ -629,5 +629,16 @@ var cases = [
     t.check(C.called(t, "nordvpn connect Dedicated_Server"), "calls " + t.calls())
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
     t.check(t.shows("Post-quantum encryption is not compatible with Dedicated Server."), "error " + t.vpn.lastError)
-  } }
+  } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "SPC-72", p: 1, bar: "NordLynx, connected to any place. On Specialty open Double VPN and Netherlands, press `Sweden › Netherlands`; then `Reconnect`; then `Pause` for 5m and `Resume now`; then `Pause` for 5m once more, close the panel and wait until the time is up. Look at `nordvpn status` after each",
+    expected: "Each time `nordvpn status` says a server `Sweden - Netherlands #…` and `Group: Double VPN`; the head has the two flags, Sweden first, and the recent place is `Sweden › Netherlands`. After the pause it is connected again by itself, to the server it had, and the panel shows no error",
+    why: "NordVPN's real API chooses the server, and the real daemon ends the pause" },
+  { id: "SPC-73", p: 1, bar: "In a terminal `nordvpn connect se-nl18` with the panel open on Specialty and Double VPN, Netherlands open in it, then `nordvpn connect --group Double_VPN nl` with the panel closed, and open it again",
+    expected: "Both times the shield and the head follow within 2 s of the command's end: `Amsterdam · #18` with the flags of Sweden and the Netherlands, then the server that NordVPN picked with its own two flags. Double VPN, Netherlands and the pair in use are marked. The recent places stay as they were",
+    why: "what the real `nordvpn status` says after a connect by a server's name and one through a group" },
+  { id: "SPC-74", p: 2, bar: "The VPN off, `nordvpn set post-quantum off`, `nordvpn set protocol nordwhisper`. On Specialty open Obfuscated, type `germany`, open it with its arrow and press a city; then `Reconnect`; then press NordLynx on Settings and `Reconnect now`. After it `nordvpn set post-quantum on`",
+    expected: "`nordvpn status` says that city and `Group: Obfuscated`, twice. The question says that Obfuscated is not available with NordLynx; after the yes the VPN is in the same city with NordLynx and no group",
+    why: "NordVPN's real daemon makes the group Obfuscated from its own list of servers" }
 ]

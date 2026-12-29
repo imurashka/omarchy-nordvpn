@@ -54,7 +54,9 @@ sandbox() {
 echo "curl \$*" >>"$work/fake/calls"
 load=\$(cat "$work/fake/load" 2>/dev/null || echo 42)
 [[ \$load == fail ]] && exit 7
-# In the background, so a signal ends it at once, as the real one.
+# As the real one in Omarchy's shell: SIGINT is ignored there, and so by all that the shell
+# starts. Any other signal ends it at once, since it waits in the background.
+trap '' INT
 [[ -f "$work/fake/curl-delay" ]] && { sleep "\$(cat "$work/fake/curl-delay")" >/dev/null 2>&1 & wait; }
 out=""
 for ((i = 1; i <= \$#; i++)); do [[ \${!i} == -o ]] && { j=\$((i + 1)); out=\${!j}; }; done

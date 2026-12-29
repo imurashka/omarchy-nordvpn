@@ -578,4 +578,9 @@ var cases = [
     t.check(account, "no account row")
     if (account) plainText(t, "<i>y</i>", "email", account)
   } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "DATA-88", p: 1, bar: "Delete `countries.json` and `servers.json` in `~/.cache/imurashka.nordvpn` and run `omarchy restart shell`. Open the panel on Specialty and type `pl277` (or another server of `nordvpn status`) at once",
+    expected: "First `Loading the server list…`, and within 5 s the row of the server with its city, with no other key. With the query deleted, Double VPN and Onion Over VPN have an arrow. Both files are there again, `servers.json` with about 70 KB",
+    why: "NordVPN's real API, its real answer of 3.6 MB and the real `curl` and `jq`" }
 ]

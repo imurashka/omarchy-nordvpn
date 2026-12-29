@@ -344,13 +344,13 @@ var cases = [
     t.eq([a, t.panel.rows.length, t.panel.searchField.text], [0, 0, "<b>x</b>"], "rows and text")
   } },
   { id: "SRC-23", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal during a search: the cursor stays on its result, and Enter connects there", run: function(t) {
-    search(t, "de")
-    C.cursorTo(t, "Denmark")
+    search(t, "on")
+    C.cursorTo(t, "London")
     var before = t.panel.locIndex
     C.whisperGroups(t)
-    t.check(C.rowIndex(t, "Denmark") !== before, "the results did not move: " + C.rowTitles(t))
+    t.check(C.rowIndex(t, "London") !== before, "the results did not move: " + C.rowTitles(t))
     t.clearCalls(); t.key(Qt.Key_Return)
-    t.check(C.called(t, "nordvpn connect dk"), "calls " + t.calls())
+    t.check(C.called(t, "nordvpn connect United_Kingdom London"), "calls " + t.calls())
   } },
   { id: "SRC-24", state: "off", title: "netherlands: the country first, then the groups that have it; Enter connects to the country, a click to the group there", run: function(t) {
     search(t, "netherlands")
@@ -559,6 +559,16 @@ var cases = [
     search(t, "po"); t.click(x()); t.wait(100)
     t.eq([t.panel.query, t.panel.searchField.activeFocus, t.shows("Locations"), !x()], ["", true, true, true], "query, keyboard, tabs, no x")
   } },
+  { id: "SRC-44", state: "paused", title: "The code of a country and Enter in a pause: it connects there, and never asks for a dedicated IP, which NordVPN refuses and which ends the pause", run: function(t) {
+    C.setView(t, "specialty"); search(t, "de")
+    t.eq(C.cursorKey(t), "c:DE", "on Specialty, where Double VPN has Denmark and no Germany: cursor")
+    t.panel.query = ""; C.setView(t, "locations")
+    t.clearCalls(); t.type("de")
+    t.eq(C.cursorKey(t), "c:DE", "cursor")
+    t.key(Qt.Key_Return)
+    t.check(C.state(t, "connected", 8000), "state " + t.vpn.connectionState)
+    t.eq(C.switches(t), ["nordvpn connect de"], "commands")
+  } },
   { id: "FAV-26", state: "off", title: "A click on a place far down on Favorites makes it the newest recent one: the list stays where it is", run: function(t) {
     var codes = t.panel.catalog.map(function(c) { return "c:" + c.code })
     t.rebuild({ settings: { favorites: codes.slice(0, 30), recent: codes.slice(30, 36) } })
@@ -596,5 +606,10 @@ var cases = [
     elsewhere("c:JP", "Japan")
     t.check(C.rowIndex(t, last) === -1, last + " is still there: " + C.rowTitles(t))
     t.eq(on(), "none", "cursor, its place gone")
-  } }
+  } },
+
+  // In the real bar, by hand (`bar`: the steps; tests/README.md)
+  { id: "SRC-45", p: 2, bar: "NordLynx. Type `pl277` (or another server that NordVPN has) and press `Enter`; then `nordvpn set post-quantum off`, press TCP on Settings and `Reconnect now`; type `germany`, press `Enter` and at once `Cancel`. After it NordLynx and `nordvpn set post-quantum on`",
+    expected: "`nordvpn status` says that server with NordLynx, then the same server with OpenVPN (TCP). After `Cancel` the panel says `Not secured` within 2 s, with no error, and nothing connects in the next minute",
+    why: "the real client's connect by name and its cancel; Omarchy starts the shell with SIGINT ignored, and the sandbox does not" }
 ]

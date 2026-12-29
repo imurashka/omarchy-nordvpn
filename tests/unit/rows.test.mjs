@@ -192,6 +192,17 @@ test("a search for a place: the place first, then the groups that have it", () =
   assert.deepEqual(names(search("germany", "g:Onion_Over_VPN", null, true)).slice(0, 3), ["header:specialty", "g:Onion_Over_VPN:DE", "g:Double_VPN:DE"])
 })
 
+test("a country's code is the country, also where a group's name starts with it", () => {
+  const own = [...groups, { group: "Dedicated_IP", places: [] }]
+  const code = (open, specialty) => names(Rows.searchRows(catalog, own, noServers, "de", [], open, null, specialty))
+  assert.deepEqual([code("", false)[0], code("", false).at(-1)], ["c:DE", "g:Dedicated_IP"])
+  assert.deepEqual(code("g:Double_VPN", true).slice(0, 2), ["header:specialty", "g:Double_VPN:DE"])
+  // From the Specialty tab too, when no group has the country itself.
+  const us = [{ group: "Double_VPN", places: DOUBLE.places.filter(c => c.code === "US") }, own.at(-1)]
+  assert.equal(names(Rows.searchRows(catalog, us, noServers, "de", [], "", null, true))[0], "c:DE")
+  assert.deepEqual(names(Rows.searchRows(catalog, own, noServers, "ded", [], "", null, false)).slice(0, 2), ["header:specialty", "g:Dedicated_IP"])
+})
+
 test("a search with the name of a group and a place finds the place in that group", () => {
   for (const query of ["double germany", "germany double", "double vpn germany", "  Double  VPN de ", "germany double vpn"])
     assert.deepEqual(names(search(query)), ["header:specialty", "g:Double_VPN:DE"], query)

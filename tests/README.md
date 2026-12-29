@@ -50,6 +50,11 @@ The cases left for the real bar (`tests/integration/run.sh --bar` prints them wi
 | MON-14 | the real shell starts and ends the service, and builds a panel for each monitor |
 | MON-15 | the real client's cancel, and the real windows of two monitors with the clicks on them |
 | MON-16 | Omarchy gives the plugin's service only to its own bar; a real clone of it has none |
+| SPC-72 | NordVPN's real API chooses the server of a pair, and the real daemon ends a pause |
+| SPC-73 | what the real `nordvpn status` says after a connect made in a terminal |
+| SPC-74 | the real daemon makes the group Obfuscated from its own list of servers |
+| SRC-45 | the real client's connect by a server's name, and its cancel under the shell that ignores SIGINT |
+| DATA-88 | NordVPN's real API and its real list of servers |
 | UPD-13 | only the real shell keeps the files it has loaded, and only a real clone gets an update |
 | BAR-29 | where the panel opens beside a vertical bar is laid out by the real bar's windows on a real monitor |
 
