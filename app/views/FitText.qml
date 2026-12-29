@@ -1,6 +1,6 @@
 import QtQuick
 
-// One line for a text that has up to two shorter forms: the first of `texts`
+// One line for a text that can have up to two shorter forms: the first of `texts`
 // that fits is shown. When none does, it is the last one, which ends in "…".
 Text {
   id: line

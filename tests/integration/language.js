@@ -222,7 +222,7 @@ function settingsFitCase(language) {
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
       // As NordVPN has them at first, and with the other lines that a row can have.
-      ;[[], ["FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112", "PORTS=22 3000-3010/TCP", "SUBNETS=198.51.100.0/24"]].forEach(function(vars) {
+      ;[[], ["AUTOCONNECT=enabled", "FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112", "PORTS=22 3000-3010/TCP", "SUBNETS=198.51.100.0/24"]].forEach(function(vars) {
       if (vars.length > 0) t.start("connected", { vars: vars })
       C.setView(t, "settings")
       ;[].concat.apply([], C.settingsPages().map(C.pageRows)).forEach(function(id) {
@@ -232,6 +232,7 @@ function settingsFitCase(language) {
         if (!row || !toggle) { bad.push(id + ": no row or switch"); return }
         var switchLeft = toggle.mapToItem(row, 0, 0).x
         ;[row.title, row.description].forEach(function(value) {
+          if (value === "" && id === "autoconnect-place") return
           var label = C.textItem(t, value, row)
           if (!label) { bad.push(id + ": no text " + value); return }
           var left = label.mapToItem(row, 0, 0).x
@@ -374,7 +375,39 @@ function messagesFitCase(language) {
   }
 }
 
-function languageCases(language) { return [layoutCase(language), settingsFitCase(language), noAnswerFitCase(language), messagesFitCase(language)] }
+// Double VPN has the longest names.
+function longPlacesCase(language) {
+  return { id: "L10N-20-" + language, language: language, state: "paused", vars: ["CONNECT_SECONDS=25"],
+    title: "Every place, pair and server of Double VPN is whole over Resume now, and in the head while the panel connects there",
+    run: function(t) {
+      var keys = [], bad = []
+      t.panel.groups.filter(function(g) { return g.group === "Double_VPN" })[0].places.forEach(function(c) {
+        keys.push("g:Double_VPN:" + c.code)
+        c.cities.forEach(function(city) { keys.push("g:Double_VPN:" + c.code + ":" + city.name) })
+        c.entries.forEach(function(entry) { keys.push("p:" + entry.code + ":" + c.code) })
+      })
+      t.vpn.servers.forEach(function(e) { if (e.entry !== "") keys.push("s:" + e.tag + e.numbers[0]) })
+      t.check(keys.length > 30, "only " + keys)
+      function whole(name, key) {
+        var item = t.find(function(i) { return i.objectName === name && i.visible })
+        if (!item || item.text === "" || item.truncated || item.contentWidth > item.width + 0.01) bad.push(name + " " + key + ": " + (item ? item.text : "none"))
+      }
+      keys.forEach(function(key) {
+        t.panel.saveSettings({ lastTarget: key }); t.wait(10)
+        t.check(t.panel.mainCaption !== "", "no caption"); whole("mainCaption", key)
+      })
+      // One connect that runs, named as if it went to each of them.
+      t.vpn.connectTo({ kind: "country", code: "PL", name: "Poland" })
+      keys.forEach(function(key) {
+        t.vpn.queue = Object.assign({}, t.vpn.queue, { commands: t.vpn.queue.commands.map(function(c) { return Object.assign({}, c, { key: key }) }) }); t.wait(10)
+        t.eq([t.vpn.connecting, t.vpn.pendingKey], [true, key], "connecting"); whole("heroStatus", key)
+      })
+      t.eq(bad, [], "cut")
+    }
+  }
+}
+
+function languageCases(language) { return [layoutCase(language), settingsFitCase(language), noAnswerFitCase(language), messagesFitCase(language), longPlacesCase(language)] }
 
 // Every state, every tab: no string key shows in place of a text.
 function noKeys(t) {

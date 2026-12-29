@@ -212,9 +212,10 @@ Panel {
   // The protocols for the next port of the allowlist, one of Cli.PORT_PROTOCOLS.
   property string portProtocols: Cli.PORT_PROTOCOLS[0]
   // The place NordVPN has just saved for auto-connect: its names, the whole one
-  // first (Labels.targetNames), or none while nobody knows it.
+  // first (Labels.targetNames), or none while nobody knows it. Each can start with
+  // the name or the icon of a server group, which are read from the left.
   readonly property var autoConnectTarget: located(Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog))
-  readonly property var autoConnectNames: autoConnectTarget ? Labels.targetNames(autoConnectTarget, tr) : []
+  readonly property var autoConnectNames: autoConnectTarget ? Labels.targetNames(autoConnectTarget, tr).map(function(name) { return (I18n.rightToLeft ? "\u200F" : "") + name }) : []
   readonly property var protocols: Labels.protocols(tr)
   // While connected the one the VPN runs on, which a protocol set elsewhere
   // does not change before the next connect; else the setting.
@@ -263,7 +264,8 @@ Panel {
   readonly property var stateActions: Labels.mainActions(vpn, false)
   readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
-  readonly property string mainCaption: Labels.mainCaption(vpn, pauseOpen, tr, located(resumeTarget))
+  readonly property var mainCaptions: Labels.mainCaptions(vpn, pauseOpen, tr, located(resumeTarget))
+  readonly property string mainCaption: mainCaptions[0]
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
   readonly property bool urgentState: Labels.urgent(vpn)
@@ -1034,9 +1036,15 @@ Panel {
     fitted = { id: listing.id, rows: listing.rows }
     if (rebuilt) {
       takenKey = ""
-      // The same list stays where it is, another one starts at its top.
-      if (before) keepListScroll()
-      else keptScroll = null
+      // The same list stays where it is, another one starts at its top. When rows
+      // over the one with the cursor come or go, that one stays where it is on the
+      // screen: a click must go to the lit row. A new recent place moves by itself.
+      if (before) {
+        keepListScroll()
+        var lit = before.rows[locIndex]
+        if (keptScroll && keptScroll.path === "" && moved && c.active && c.area === "content" && lit && lit.list !== "recent")
+          keptScroll = { y: keptScroll.y, path: listing.rows[c.locIndex].path, index: locIndex }
+      } else keptScroll = null
     }
     // A row that comes under a resting pointer does not get the cursor.
     if (rebuilt || (hot("content") && (moved || !c.active))) {

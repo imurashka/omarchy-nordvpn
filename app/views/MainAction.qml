@@ -34,22 +34,25 @@ ColumnLayout {
     }).join(" ") + " " + panel.tr.t("main.ip", "2001:db8::1")
   }
 
-  Text {
-    id: caption
+  // The room for the caption: its width never follows the text in it.
+  Item {
     Layout.fillWidth: true
     Layout.preferredHeight: captionSample.implicitHeight
-    textFormat: Text.PlainText
-    horizontalAlignment: Text.AlignLeft
-    verticalAlignment: Text.AlignVCenter
-    objectName: "mainCaption"
-    text: panel.mainCaption
-    // Routing is off, and the VPN protects nothing (Labels.routingWarning).
-    color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : panel.label
-    font.family: panel.fontFamily
-    font.pixelSize: Style.font.caption
-    // Arabic letters join, and a space between them tears the word.
-    font.letterSpacing: I18n.rightToLeft ? 0 : 1
-    elide: Text.ElideRight
+
+    FitText {
+      id: caption
+      anchors.fill: parent
+      horizontalAlignment: Text.AlignLeft
+      verticalAlignment: Text.AlignVCenter
+      objectName: "mainCaption"
+      texts: panel.mainCaptions
+      // Routing is off, and the VPN protects nothing (Labels.routingWarning).
+      color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : panel.label
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.caption
+      // Arabic letters join, and a space between them tears the word.
+      font.letterSpacing: I18n.rightToLeft ? 0 : 1
+    }
   }
 
   RowLayout {

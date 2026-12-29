@@ -122,13 +122,24 @@ function serverNumber(number) { return "\u2066#" + number + "\u2069" }
 // in a group has the icon of the group for its name, as its row has. In Double
 // VPN the entry that NordVPN picks goes last.
 function targetNames(t, tr) {
-  var label = targetLabel(t, tr)
-  if (!t || !t.name) return [label]
-  if (t.kind !== "group") return t.city ? [label, t.city] : [label]
+  if (!t || t.kind !== "group" || !t.name) return bareNames(t, tr)
   var icon = Catalog.groupIcon(t.group) + " ", country = countryName(t.code, t.name, tr)
   var whole = withGroup(t, inGroup(t, t.city ? tr.t("cityInCountry", t.city, country) : country, tr))
-  if (t.group === "Double_VPN") return [whole, icon + label, icon + (t.city || country)]
-  return (t.city ? [whole] : []).concat([label, icon + (t.city || country)])
+  var bare = bareNames(t, tr)
+  if (t.group === "Double_VPN") return [whole, icon + bare[0], icon + bare[1]]
+  return (t.city ? [whole] : []).concat([bare[0], icon + bare[1]])
+}
+
+// The same for a line that has the flag of the target before it, or the icon of its
+// group: the label, and a shorter one if there is one. Two countries that were
+// chosen have two flags then, as in the head of a connection.
+function bareNames(t, tr) {
+  var label = targetLabel(t, tr)
+  if (!t || !t.name) return [label]
+  if (t.kind === "group") return [label, t.city || countryName(t.code, t.name, tr)]
+  if (t.kind === "city") return [label, t.city]
+  if (!t.entryCode) return [label]
+  return [label, tr.t("placeInGroup", Catalog.flag(t.entryCode), Catalog.flag(t.code)) + (t.kind === "server" ? " " + serverNumber(t.number) : "")]
 }
 
 function targetFlag(t, catalog) {
@@ -204,14 +215,18 @@ function placeName(vpn, tr) {
 
 // The line under "NordVPN": the last action's error, or that a new setting
 // needs a reconnect or a restart of NordVPN's service, or a small flag (`lead`) and where you are, or the
-// state. `urgent` is a warning of NordVPN's, `named` a longer { via, lead }.
+// state. `urgent` is a warning of NordVPN's, `named` a longer { via, lead }, and
+// `texts` are the text and shorter forms of it.
 // Double VPN's server is "United Kingdom - Netherlands #10" and the status names
 // the exit; the lead shows both flags then.
 function heroLine(vpn, pendingTarget, tr) {
   if (vpn.lastError) return { via: "", lead: "", text: errorText(vpn.lastError, tr) }
   var s = vpn.status
   // A connect of the panel's while connected (a switch) says where it goes.
-  if (vpn.connecting && pendingTarget) return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: tr.t("hero.connectingTo", targetLabel(pendingTarget, tr)) }
+  if (vpn.connecting && pendingTarget) {
+    var texts = bareNames(pendingTarget, tr).map(function(name) { return tr.t("hero.connectingTo", name) })
+    return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: texts[0], texts: texts }
+  }
   if (vpn.reconnectNote && (vpn.connected || vpn.paused)) return { via: "", lead: "", text: tr.t("setting.reconnect") }
   if (vpn.routingNote && vpn.connected) return { via: "", lead: "", text: tr.t("setting.routing.reconnect") }
   if (vpn.restartNote) return { via: "", lead: "", text: tr.t("setting.fwmark.restart") }
@@ -284,13 +299,19 @@ function mainAction(id, tr) {
 // NordVPN does not say what was paused, so it names where Resume now goes
 // (`resumeTarget`). What is wrong comes first: a Kill Switch or a routing that
 // blocks, as last read, and then that the settings cannot be read.
-function mainCaption(vpn, pauseOpen, tr, resumeTarget) {
+//
+// The forms of the line, the whole one first: a place can be too long for it.
+function mainCaptions(vpn, pauseOpen, tr, resumeTarget) {
+  if (stateId(vpn) !== "paused" || vpn.blocked || vpn.settingsUnread || vpn.lastConnected) return [stateCaption(vpn, pauseOpen, tr)]
+  return targetNames(resumeTarget, tr).map(function(name) { return tr.t("main.resumeTo", name) })
+}
+
+function stateCaption(vpn, pauseOpen, tr) {
   var id = stateId(vpn)
   if (id === "connecting") return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
   if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || settingsWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
   if (id === "paused" && !vpn.blocked && vpn.settingsUnread) return settingsWarning(vpn, tr)
-  if (id === "paused" && !vpn.blocked && !vpn.lastConnected) return tr.t("main.resumeTo", withGroup(resumeTarget, targetLabel(resumeTarget, tr)))
   if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
   // The head says that Kill Switch is blocking the internet, unless it has an error or a note to show.
   if (id === "blocked" && (vpn.lastError || vpn.restartNote || vpn.subnetNote)) return tr.t("state.blocked")
@@ -370,9 +391,14 @@ function keyHints(view, tr, instead, tabKeys) {
 
 // What the arrow does on a row that opens, also on one under an open row, else on
 // an open row and what stands under it. It is turned around where one reads from
-// the right.
+// the right. The fastest server has no star, and Delete takes out only what is in a
+// list of its own (`list`), so not a city under a favorite.
 function rowHints(row, rightToLeft, tr) {
   if (!row || row.type === "header") return {}
-  if (row.expandable && !row.expanded) return { "↑↓": tr.t("keys.open", rightToLeft ? "←" : "→") }
-  return row.expanded || row.depth > 0 ? { "↑↓": tr.t("keys.close", rightToLeft ? "→" : "←") } : {}
+  var hints = {}
+  if (row.expandable && !row.expanded) hints["↑↓"] = tr.t("keys.open", rightToLeft ? "←" : "→")
+  else if (row.expanded || row.depth > 0) hints["↑↓"] = tr.t("keys.close", rightToLeft ? "→" : "←")
+  if (row.type === "quick") hints["Ctrl+S"] = ""
+  if (!row.list) hints["Delete"] = ""
+  return hints
 }

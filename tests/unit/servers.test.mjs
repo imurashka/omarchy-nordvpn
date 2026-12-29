@@ -292,6 +292,25 @@ test("the search gives 50 servers at most, the exact ones among them", () => {
 
 // --- the sandbox ---------------------------------------------------------------------
 
+test("what fits the query better comes first: a country's code or the start of its name never goes to another country in a group, nor to a group", () => {
+  const all = Catalog.localize(Catalog.parseCatalog(readFileSync(new URL("../../tools/look-panel/countries.json", import.meta.url), "utf8")), c => c.name)
+  const servers = Servers.parse(small(readFileSync(new URL("../../tools/look-panel/servers.json", import.meta.url), "utf8")).stdout)
+  const own = Servers.withPlaces(["Dedicated_IP", "Double_VPN", "Onion_Over_VPN", "Standard_VPN_Servers"], servers, all, "nordlynx")
+  assert.ok(all.length > 100 && own[1].places.length === 10)
+  const first = (query, specialty) => Rows.searchRows(all, own, () => [], query, [], "", null, specialty).find(Rows.isSelectable)
+  for (const specialty of [false, true]) {
+    for (const c of all) assert.equal(first(c.code.toLowerCase(), specialty).target.code, c.code, `${c.code}, Specialty ${specialty}`)
+    for (const c of all) assert.equal(first(c.name.toLowerCase(), specialty).target.code, c.code, `${c.name}, Specialty ${specialty}`)
+    // The first letters: what comes first starts with them too.
+    for (const c of all) for (const start of [c.name.slice(0, 3), c.name.slice(0, 4)]) {
+      const hit = first(start, specialty), name = hit.type === "group" ? hit.title : hit.target.city || hit.target.name
+      assert.ok(Catalog.matchScore(name, start.toLowerCase().trim()) <= 1 || hit.target.code === start.toUpperCase(), `${start}, Specialty ${specialty}: ${hit.key}`)
+    }
+  }
+  assert.deepEqual(["on", "vpn", "double", "ip", "ser"].map(q => first(q, false).key), ["g:Onion_Over_VPN", "g:Double_VPN", "g:Double_VPN", "g:Dedicated_IP", "c:RS"])
+  assert.deepEqual(["sweden", "it"].map(q => first(q, true).key), ["g:Double_VPN:SE", "c:IT"])
+})
+
 test("the sandbox's small list has every kind of server that the cases need", () => {
   const list = Servers.parse(small(readFileSync(new URL("../../tools/look-panel/servers.json", import.meta.url), "utf8")).stdout)
   const places = Catalog.parseCatalog(readFileSync(new URL("../../tools/look-panel/countries.json", import.meta.url), "utf8"))
