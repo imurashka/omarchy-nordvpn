@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../logic/Rows.js" as Rows
 
@@ -72,7 +73,7 @@ ColumnLayout {
       width: locationList.contentWidth
       height: locationList.slot
       // The color of the panel, never see-through.
-      color: Qt.rgba(Color.popups.background.r, Color.popups.background.g, Color.popups.background.b, 1)
+      color: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1)
       LocationRow {
         panel: view.panel
         width: parent.width
