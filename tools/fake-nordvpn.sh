@@ -37,6 +37,9 @@
 # end of the connect. A second `connect` is refused with exit 0. Only SIGINT to
 # the `connect` itself cancels it.
 #
+# The servers it knows by name, and the places of its server groups, are those of
+# tools/look-panel/servers.json, the same list that the panel gets in the sandbox.
+#
 # When the time of a pause is up the daemon connects once by itself, as any
 # connect does: `status` says Connecting for CONNECT_SECONDS, and the variables
 # below that make a connect fail leave the VPN off, with no message anywhere.
@@ -111,12 +114,13 @@ trap 'trap - INT; kill -INT $$' INT
 # A dot in decimals, whatever the language of the machine.
 export LC_ALL=C
 dir=${FAKE_NORDVPN_DIR:?FAKE_NORDVPN_DIR is not set}
+servers=$(dirname "${BASH_SOURCE[0]}")/look-panel/servers.json
 state_file=$dir/state
 
 VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
   TUNNEL_PROTOCOL TUNNEL_PQ TUNNEL_ECH STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
-  PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
+  PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE AUTOCONNECT_GROUP LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
   FLOOD FLOOD_RC SETTINGS_FAIL EMAIL_SPLIT LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
   GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
@@ -194,18 +198,52 @@ network() {
   done
 }
 
+# What the daemon takes for the name of a server (tag.go), and not for a place.
+server_name() { [[ $1 =~ ^[a-zA-Z]{2}-?[a-zA-Z]*[0-9]+$ ]]; }
+
+# The line of a server in the list, by its name.
+server_line() { grep -iFm1 "\"hostname\":\"$1.nordvpn.com\"" "$servers"; }
+
+# Can the protocol use the servers of these lines (stdin)? Prints those it can.
+usable() {
+  local id
+  case $PROTOCOL in openvpn_udp) id=3 ;; openvpn_tcp) id=5 ;; nordwhisper) id=51 ;; *) id=35 ;; esac
+  grep -F "{\"id\":$id,\"pivot\":{\"status\":\"online\"}}"
+}
+
+# The first server of the list in a country (code or name), a city ("" for any)
+# and a group (its id in the API): name, host, country, city, and an empty group.
+listed() {
+  local country=${1//_/ } city=${2//_/ } host
+  [[ $country == uk ]] && country=gb
+  # A place comes with no apostrophes, as the client takes it.
+  host=$(sed -e "s/'//g" -e "s/’//g" "$servers" | grep -iF -e "\"code\":\"$country\"" -e "\"country\":{\"name\":\"$country\"" |
+    grep -iF "\"city\":{\"name\":\"$city${city:+\"}" | grep -F "{\"id\":$3}" | usable | grep -oE '"hostname":"[^.]+' | head -1)
+  [[ -n $host ]] && server_line "${host##*\"}" | server_fields
+}
+
+server_fields() {
+  sed -E 's/.*"name":"([^"]*)","hostname":"([^"]*)\.nordvpn\.com".*"country":\{"name":"([^"]*)","code":"[^"]*","city":\{"name":"([^"]*)".*/\1|\2|\3|\4|/'
+}
+
 # The server a place lands on: server name, host, country, city, group. $3 is
-# the group of `--group`.
+# the group of `--group`, which the daemon does not compare with a server's name.
 place() {
-  local a=${1,,} b=${2,,} g=${3,,}
+  local a=${1,,} b=${2,,} g=${3,,} found
+  if server_name "$a"; then
+    found=$(server_line "$a") && echo "$(server_fields <<<"$found")$(group_name "$g")"
+    return
+  fi
+  [[ $b =~ ^#?[0-9]+$ ]] && return 1
   if [[ -n $g && -n $a ]]; then
-    case "$g $a $b" in
-      "double_vpn nl "|"double_vpn netherlands "|"double_vpn netherlands amsterdam") a=double_vpn ;;
-      "double_vpn us "|"double_vpn united_states "|"double_vpn united_states new_york") echo "Canada - United States #70|ca-us70|United States|New York|Double VPN"; return ;;
-      "onion_over_vpn ch "|"onion_over_vpn switzerland "|"onion_over_vpn switzerland zurich") a=onion_over_vpn ;;
-      obfuscated*) g=$(place "$a" "$b") && echo "${g}Obfuscated"; return ;;
+    case $g in
+      double_vpn) found=$(listed "$a" "$b" 1) ;;
+      onion_over_vpn) found=$(listed "$a" "$b" 3) ;;
+      obfuscated) found=$(place "$a" "$b") ;;
       *) return 1 ;;
     esac
+    [[ -n $found ]] && echo "$found$(group_name "$g")"
+    return
   elif [[ -n $g ]]; then a=$g
   fi
   case "$a" in
@@ -222,7 +260,7 @@ place() {
     double_vpn) echo "United Kingdom - Netherlands #10|uk-nl10|Netherlands|Amsterdam|Double VPN" ;;
     onion_over_vpn) echo "Switzerland Onion #2|ch-onion2|Switzerland|Zurich|Onion Over VPN" ;;
     obfuscated) echo "Poland #318|pl318|Poland|Warsaw|Obfuscated" ;;
-    *) return 1 ;;
+    *) found=$(listed "$a" "$b" 11); [[ -n $found ]] && echo "$found" ;;
   esac
 }
 
@@ -242,7 +280,11 @@ lacks() {
 # Why the daemon refuses a place, before it connects to it or saves it for
 # auto-connect ($1 is how its sentence starts); nothing when it does not.
 refusal() {
-  local what=$1 to=${2,,}
+  local what=$1 to=${2,,} server
+  if [[ $what == Auto-connect ]] && server_name "$2"; then
+    echo "Auto-connect to a specific server is no longer supported. Use a country, city, or server group instead."
+    return
+  fi
   if [[ -n $4 ]]; then
     to=${4,,}
     if [[ ! $to =~ ^(double_vpn|onion_over_vpn|obfuscated|dedicated_ip|dedicated_server|standard_vpn_servers|p2p)$ ]]; then
@@ -252,6 +294,13 @@ refusal() {
   fi
   if [[ $to == *p2p* ]]; then
     echo "P2P group is no longer available. All servers now support P2P."
+  elif server_name "$2"; then
+    server=$(server_line "$2" | usable)
+    if [[ -z $server ]]; then
+      echo "The specified server is not available at the moment or does not support your connection settings."
+    # A dedicated IP server.
+    elif [[ $server == *'{"id":9}'* ]]; then refusal "$what" Dedicated_IP
+    fi
   elif [[ $to == dedicated_server && $PROTOCOL != nordlynx ]]; then
     echo "$what to Dedicated Server requires NordLynx protocol."
   elif [[ $to == dedicated_server && $PQ == enabled ]]; then
@@ -305,7 +354,8 @@ do_connect() {
   fi
 
   IFS='|' read -r name host country city group <<<"$(place "$1" "$2" "$3")"
-  [[ $1 == paused || $name == "$SERVER" ]] && other_server
+  # The same place is another server of it; the name of a server is always that one.
+  [[ $1 == paused || $name == "$SERVER" ]] && ! server_name "$1" && other_server
   protocol=$PROTOCOL pq=$PQ ech=$(ech_now) takes=$CONNECT_SECONDS
   [[ -n $CONNECT_LIMIT ]] && (( CONNECTS >= CONNECT_LIMIT )) && limited=1
   # Over the limit NordWhisper says nothing: it gets nowhere.
@@ -688,7 +738,7 @@ do_allowlist() {
 
 # The daemon's side of `set`: do_set <name> <value> [<more>].
 do_set() {
-  local name=$1 value=$2 want="" to why
+  local name=$1 value=$2 want="" to why group=""
   [[ -n $SET_SECONDS ]] && nap "$SET_SECONDS"
   if [[ -n $SET_FAIL ]]; then echo "$SET_FAIL"; exit 1; fi
   case ${value,,} in
@@ -755,14 +805,15 @@ do_set() {
     tray) set_switch TRAY "Tray set to '%s' successfully." "Tray is already set to '%s'." ;;
     analytics) set_switch CONSENT "Analytics has been successfully set to '%s'." "Analytics is already set to '%s'." ;;
     autoconnect)
-      if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
+      if [[ $3 == --group ]]; then group=$4; set -- "$1" "$2" "$5" "$6"; fi
+      if [[ $LOGIN != yes ]] && ! { [[ $want == enabled ]] && server_name "$3"; }; then echo "You're not logged in."; exit 1; fi
       if [[ $want == disabled ]]; then
         set_switch AUTOCONNECT "Auto-connect has been successfully set to '%s'." "Auto-connect is already set to '%s'."
         exit 0
       fi
-      why=$(refusal Auto-connect "$3" "$4")
+      why=$(refusal Auto-connect "$3" "$4" "$group")
       if [[ -n $why ]]; then echo "$why"; exit 1; fi
-      AUTOCONNECT=enabled AUTOCONNECT_PLACE="$3${4:+ $4}"
+      AUTOCONNECT=enabled AUTOCONNECT_PLACE="$3${4:+ $4}" AUTOCONNECT_GROUP=$group
       save
       echo "Auto-connect has been successfully set to 'enabled'." ;;
     post-quantum|pq)
@@ -781,7 +832,7 @@ do_set() {
         echo "This setting is not compatible with post-quantum encryption. To use $to, turn off post-quantum encryption first."
         exit 1
       fi
-      if [[ $AUTOCONNECT == enabled ]] && lacks "$want" "$AUTOCONNECT_PLACE"; then
+      if [[ $AUTOCONNECT == enabled ]] && lacks "$want" "${AUTOCONNECT_GROUP:-$AUTOCONNECT_PLACE}"; then
         echo "$to is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again."
         exit 1
       fi
@@ -793,7 +844,7 @@ do_set() {
       # (docs/nordvpn-cli.md).
       STATUS=disconnected PAUSE_END=0
       forget
-      PROTOCOL=nordlynx FIREWALL=enabled AUTOCONNECT=disabled AUTOCONNECT_PLACE="" LAN=disabled PORTS="" SUBNETS="" PROTECTION=disabled DNS="" PQ=enabled NOTIFY=enabled TRAY=enabled
+      PROTOCOL=nordlynx FIREWALL=enabled AUTOCONNECT=disabled AUTOCONNECT_PLACE="" AUTOCONNECT_GROUP="" LAN=disabled PORTS="" SUBNETS="" PROTECTION=disabled DNS="" PQ=enabled NOTIFY=enabled TRAY=enabled
       FWMARK=0xe1f1 ROUTING=enabled ARP_IGNORE=enabled ECH=enabled
       save
       echo "Settings were successfully restored to defaults." ;;
@@ -961,8 +1012,8 @@ if [[ $1 == restart || $1 == crash ]]; then
   unlock
   if [[ $AUTOCONNECT == enabled && $LOGIN == yes ]]; then
     starts=$STARTS
-    # shellcheck disable=SC2086
-    (trap '' INT TERM HUP; nap "$seconds"; do_connect $AUTOCONNECT_PLACE) >/dev/null 2>&1 </dev/null &
+    read -r country city <<<"$AUTOCONNECT_PLACE"
+    (trap '' INT TERM HUP; nap "$seconds"; do_connect "$country" "$city" "$AUTOCONNECT_GROUP") >/dev/null 2>&1 </dev/null &
   fi
   exit 0
 fi

@@ -9,6 +9,7 @@ import "logic/Cli.js" as Cli
 import "logic/Pause.js" as Pause
 import "logic/Queue.js" as Queue
 import "logic/Release.js" as Release
+import "logic/Servers.js" as Servers
 
 // Everything the panels know about NordVPN, read from the nordvpn CLI, plus
 // the server catalog from Nord's public API. Every command runs as an argv
@@ -34,6 +35,7 @@ Item {
   onAwakeChanged: if (awake) {
     // The cached catalog shows at once; a fresh one replaces it when it lands.
     cacheRead.running = true
+    serversRead.running = true
     whichProcess.running = true
     zoneProcess.running = true
   }
@@ -72,6 +74,9 @@ Item {
   property var catalog: []
   property bool catalogFromApi: false
   property bool catalogLoading: false
+  // Every server with its groups (Servers.js), [] until its download has worked
+  // once. It says where a server group has servers, and finds one server.
+  property var servers: []
 
   // The commands the user asked for that run or wait (Queue.js).
   property var queue: Queue.none()
@@ -183,6 +188,13 @@ Item {
   readonly property string cachePath: cacheDir + "/countries.json"
   // When the last download that worked ended.
   property double catalogFetchedAt: 0
+  // limit=0 is every server; only what servers.jq reads is asked for.
+  readonly property string serversUrl: "https://api.nordvpn.com/v1/servers?limit=0&fields[servers.hostname]&fields[servers.status]"
+    + "&fields[servers.locations.country.code]&fields[servers.locations.country.city.name]"
+    + "&fields[servers.specifications.identifier]&fields[servers.specifications.values.value]"
+    + "&fields[servers.groups.id]&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"
+  readonly property string serversPath: cacheDir + "/servers.json"
+  property double serversFetchedAt: 0
 
   // Nord's privacy policy, linked from the consent step.
   readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
@@ -237,12 +249,13 @@ Item {
   }
 
   // What the panel needs when it opens: a poll, the groups, the account, and
-  // the catalog when it is a day old.
+  // the catalog and the servers when they are a day old.
   function refreshDetails() {
     refresh()
     groupsRead.ask()
     accountRead.ask()
     if (Date.now() - catalogFetchedAt > 24 * 3600 * 1000) fetchCatalog()
+    if (Date.now() - serversFetchedAt > 24 * 3600 * 1000) serversProcess.running = true
   }
 
   function fetchCatalog() {
@@ -886,6 +899,35 @@ Item {
         root.catalogFetchedAt = Date.now()
         cacheRead.running = true
       } else if (root.catalog.length === 0) countriesRead.ask()
+    }
+  }
+
+  // Downloads the list of all servers as the catalog is downloaded, with one
+  // step more: servers.jq makes it small outside the shell. curl counts its
+  // limit of 10 MB after it has unpacked the answer, which has 3.6 MB. An answer
+  // that breaks off or holds no server is an error of jq, and the old cache stays.
+  Process {
+    id: serversProcess
+    command: ["sh", "-c", "[ -n \"$(find \"$2\" -type f -mmin -1440 2>/dev/null)\" ] || { " + root.cachePart +
+      "curl -sfgL --compressed --max-redirs 0 --proto =https --max-time 20 --max-filesize 10000000 \"$3\" | jq -ce -f \"$4\" >\"$part\" && mv -T \"$part\" \"$2\"; }",
+      "sh", root.cacheDir, root.serversPath, root.serversUrl, decodeURIComponent(Qt.resolvedUrl("logic/servers.jq").toString().replace(/^file:\/\//, ""))]
+    onExited: function(exitCode) {
+      // One that failed is tried again when the panel opens next.
+      if (exitCode !== 0) return
+      root.serversFetchedAt = Date.now()
+      serversRead.running = true
+    }
+  }
+
+  // The cached servers, 70 KB; a file over the limit is cut and counts as none.
+  Process {
+    id: serversRead
+    command: ["head", "-c", "500000", root.serversPath]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var parsed = Servers.parse(text)
+        if (parsed.length > 0) root.servers = parsed
+      }
     }
   }
 }

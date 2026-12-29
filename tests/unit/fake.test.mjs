@@ -96,7 +96,7 @@ const tables = [
     "signed out": ["signed-out", [], [], "connect de"],
     "an unknown place": ["off", [], [], "connect Nowhere"],
     "an unknown server, or a group the protocol does not have (Double VPN with NordWhisper)": ["off", ["PROTOCOL=nordwhisper"], [], "connect Double_VPN"],
-    "`--group` with an unknown group": "the panel never runs --group",
+    "`--group` with an unknown group": ["off", [], [], "connect --group Nope nl"],
     "`P2P`": ["off", [], [], "connect P2P"],
     "`Dedicated_IP`, no subscription": ["off", [], [], "connect Dedicated_IP"],
     "`Dedicated_Server`, no subscription, NordLynx, post-quantum off": ["off", ["PQ=disabled"], [], "connect Dedicated_Server"],
@@ -115,6 +115,31 @@ const tables = [
     "connected": ["connected", [], [], "pause 5m"],
     "disconnected, or paused already": ["paused", [], [], "pause 5m"],
     "no duration or another one": ["connected", [], [], "pause 10m"]
+  }],
+  ["A server by its name", {
+    "any: `connect pl277`, an ordinary server": ["off", [], [], "connect pl277"],
+    "connected to `pl277`: `connect pl277`": ["off", [], ["connect pl277"], "connect pl277"],
+    "any: `connect se-nl18`, a Double VPN server": ["connected", [], [], "connect se-nl18"],
+    "any: `connect --group Double_VPN se-nl18`": ["off", [], [], "connect --group Double_VPN se-nl18"],
+    "any: `connect pl99999`, no such server": ["connected", [], [], "connect pl99999"],
+    "NordWhisper: `connect se-nl18` or `connect de678`, which do not have it": ["off", ["PROTOCOL=nordwhisper"], [], "connect de678"],
+    "NordLynx, no subscription for a dedicated IP: `connect de678`, a dedicated IP server": ["off", [], [], "connect de678"],
+    "any: `connect \"Poland #277\"`": ["off", [], [], ["connect", "Poland #277"]]
+  }],
+  ["The place of auto-connect", {
+    "NordLynx: `set autoconnect on --group Double_VPN nl`": ["off", [], [], "set autoconnect on --group Double_VPN nl"],
+    "NordLynx: `set autoconnect on --group Double_VPN nl amsterdam`": ["off", [], [], "set autoconnect on --group Double_VPN nl amsterdam"],
+    "NordWhisper: `set autoconnect on --group Obfuscated nl`": ["off", ["PROTOCOL=nordwhisper"], [], "set autoconnect on --group Obfuscated nl"],
+    "any: `set autoconnect on pl277`, any server's name": ["off", [], [], "set autoconnect on pl277"],
+    "any: `set autoconnect on --group Double_VPN se-nl18`": ["signed-out", [], [], "set autoconnect on --group Double_VPN se-nl18"],
+    "any: `set autoconnect on Nowhere`, an unknown place": ["off", [], [], "set autoconnect on Nowhere"],
+    "any: `set autoconnect on --group Nope nl`": ["off", [], [], "set autoconnect on --group Nope nl"],
+    "NordLynx: `set autoconnect on --group Double_VPN pl`, where the group has no server": ["off", [], [], "set autoconnect on --group Double_VPN pl"],
+    "NordLynx: `set autoconnect on --group Obfuscated nl`": ["off", [], [], "set autoconnect on --group Obfuscated nl"],
+    "NordWhisper: `set autoconnect on --group Double_VPN nl`": ["off", ["PROTOCOL=nordwhisper"], [], "set autoconnect on --group Double_VPN nl"],
+    "no subscription for a dedicated IP: `set autoconnect on --group Dedicated_IP nl`": ["off", [], [], "set autoconnect on --group Dedicated_IP nl"],
+    "auto-connect to Double VPN in the Netherlands, post-quantum off: `set protocol nordwhisper`": ["off", ["PQ=disabled"], ["set autoconnect on --group Double_VPN nl"], "set protocol nordwhisper"],
+    "auto-connect to Obfuscated in the Netherlands, NordWhisper: `set protocol nordlynx`": ["off", ["PROTOCOL=nordwhisper"], ["set autoconnect on --group Obfuscated nl"], "set protocol nordlynx"]
   }],
   ["The protocol and post-quantum encryption", {
     "post-quantum on: `set protocol openvpn_udp`": ["off", [], [], "set protocol openvpn_udp"],
@@ -550,6 +575,50 @@ test("fake: connect prints two lines; the same place is another server; a refusa
   f.run(["pause", "5m"])
   f.run(["connect", "Nowhere"])
   assert.equal(f.status(), "Disconnected")
+})
+
+test("fake: a server by its name is that one again and again, with no Group line; with --group it has one", t => {
+  const f = fresh(t, "off")
+  const now = () => ["Server", "Country", "City", "Group"].map(key => f.run(["status"]).stdout.match(new RegExp(`^${key}: (.*)$`, "m"))?.[1])
+  for (const name of ["pl277", "PL277"]) {
+    f.run(["connect", name])
+    assert.deepEqual(now(), ["Poland #277", "Poland", "Warsaw", undefined], name)
+  }
+  f.run(["connect", "--group", "Double_VPN", "se-nl18"])
+  assert.deepEqual(now(), ["Sweden - Netherlands #18", "Netherlands", "Amsterdam", "Double VPN"])
+  // A refused one leaves the VPN, but not the group.
+  f.run(["connect", "pl99999"])
+  assert.deepEqual(now(), ["Sweden - Netherlands #18", "Netherlands", "Amsterdam", undefined])
+  f.run(["connect", "ch-onion2"])
+  assert.deepEqual(now(), ["Switzerland Onion #2", "Switzerland", "Zurich", undefined])
+  f.run(["pause", "5m"])
+  assert.equal(f.run(["connect", "pl99999"]).status, 1)
+  assert.equal(f.status(), "Disconnected")
+})
+
+test("fake: a group in a place lands there, or is refused where it has no server", t => {
+  const f = fresh(t, "off")
+  const go = (...args) => { const r = f.run(["connect", "--group", ...args]); return r.status === 0 ? /to (.*) \(/.exec(r.stdout)[1] : r.stdout.trim() }
+  const none = said("The specified server is not available at the moment or does not support your connection settings.")
+  assert.equal(go("Double_VPN", "nl"), "United Kingdom - Netherlands #10")
+  assert.match(go("Double_VPN", "uk"), / - United Kingdom #\d+$/)
+  assert.match(go("Double_VPN", "United_States", "Ashburn"), /^Canada - United States #\d+$/)
+  assert.match(f.run(["status"]).stdout, /^City: Ashburn\nGroup: Double VPN$/m)
+  assert.match(go("Onion_Over_VPN", "Sweden", "Stockholm"), /^Sweden Onion #\d+$/)
+  assert.deepEqual([go("Double_VPN", "pl"), go("Onion_Over_VPN", "us"), go("Obfuscated", "nl"), go("Double_VPN", "Nowhere")], [none, none, none, "The specified server does not exist."])
+  const g = fresh(t, "off", "PROTOCOL=nordwhisper")
+  // The client takes a name with no apostrophe and prints it with one.
+  g.run(["connect", "--group", "Obfuscated", "Lao_Peoples_Democratic_Republic", "Vientiane"])
+  assert.match(g.run(["status"]).stdout, /^Country: Lao People's Democratic Republic\nCity: Vientiane\nGroup: Obfuscated$/m)
+})
+
+test("fake: auto-connect goes to the group in the place that was saved, and a refusal leaves it", async t => {
+  const f = fresh(t, "off")
+  f.run(["set", "autoconnect", "on", "--group", "Onion_Over_VPN", "se"])
+  assert.equal(f.run(["set", "autoconnect", "on", "se-nl18"]).status, 1)
+  f.run(["restart", "0"])
+  await until(() => f.status() === "Connected", "a connect after the restart")
+  assert.match(f.run(["status"]).stdout, /^Server: Sweden Onion #\d+$[\s\S]*^Group: Onion Over VPN$/m)
 })
 
 test("fake: a connect that fails late says so after its first line, and the old VPN is gone", t => {

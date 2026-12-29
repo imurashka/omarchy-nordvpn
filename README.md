@@ -36,7 +36,7 @@ Every feature of the NordVPN Linux client 6.2.1 and whether the panel has it. A 
 
 ## Network and privacy
 
-The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the country and city list once a day, the current server's load while the panel is open, and the number of its own latest release every six hours and when the network comes back. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`.
+The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the lists of countries, cities and servers once a day, the current server's load while the panel is open, and the number of its own latest release every six hours and when the network comes back. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`.
 
 An access token you paste goes into the NordVPN client's own hidden prompt, and the plugin saves it nowhere. If you copied it, it is still in your clipboard and in Omarchy's clipboard history. [How it works](docs/how-it-works.md)
 
