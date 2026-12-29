@@ -235,9 +235,11 @@ var cases = [
     t.check(card && !card.visible, "map card shows")
   } },
   { id: "MAP-12", state: "connected", vars: AMSTERDAM, title: "City labels leave room for the server and home rings", run: function(t) {
+    // No home, whatever the time zone of this computer is.
+    home(t, "UTC")
     var m = map(t)
     // Include the outer edge of the pulse at its largest size.
-    checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "left")
+    checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "right")
 
     t.start("off")
     home(t, "Europe/Warsaw")
