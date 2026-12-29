@@ -16,7 +16,7 @@ const groups = [P2P, DOUBLE, ONION]
 // No server is asked for, or known.
 const unlisted = () => null
 const noServers = () => []
-const search = (query, open = "", layouts = null, specialty = false) => Rows.searchRows(catalog, groups, noServers, query, [], open, layouts, specialty)
+const search = (query, open = "", layouts = null, specialty = false) => Rows.searchRows(catalog, groups, noServers, query, [], open, layouts, specialty, specialty ? Rows.openGroup(open) : "")
 const names = rows => rows.map(r => r.type === "header" ? "header:" + r.label : r.key)
 
 test("location rows: quick, countries, expansion", () => {
@@ -108,7 +108,7 @@ test("a search for a country in Double VPN finds both ways: out there, then in t
   // The country alone finds the places as before; on the Specialty tab the user looks at the groups.
   assert.deepEqual(names(search("germany")), ["c:DE", "header:specialty", "g:Double_VPN:DE"])
   assert.deepEqual(names(search("germany", true)), ["header:specialty", "g:Double_VPN:DE", "p:DE:US", "header:places", "c:DE"])
-  assert.deepEqual(names(Rows.searchRows(catalog, PAIRS, noServers, "germany", [], "g:Onion_Over_VPN", null, true)), ["header:specialty", "g:Double_VPN:DE", "header:places", "c:DE"], "another group is open")
+  assert.deepEqual(names(Rows.searchRows(catalog, PAIRS, noServers, "germany", [], "", null, true, "Onion_Over_VPN")), ["header:specialty", "g:Double_VPN:DE", "header:places", "c:DE"], "another group is open")
   assert.deepEqual(names(Rows.autoConnectRows(catalog, PAIRS, "", "double germany", null)), ["header:specialty", "g:Double_VPN:DE"])
 })
 
@@ -194,7 +194,7 @@ test("a search for a place: the place first, then the groups that have it", () =
 
 test("a country's code is the country, also where a group's name starts with it", () => {
   const own = [...groups, { group: "Dedicated_IP", places: [] }]
-  const code = (open, specialty) => names(Rows.searchRows(catalog, own, noServers, "de", [], open, null, specialty))
+  const code = (open, specialty) => names(Rows.searchRows(catalog, own, noServers, "de", [], open, null, specialty, specialty ? Rows.openGroup(open) : ""))
   assert.deepEqual([code("", false)[0], code("", false).at(-1)], ["c:DE", "g:Dedicated_IP"])
   assert.deepEqual(code("g:Double_VPN", true).slice(0, 2), ["header:specialty", "g:Double_VPN:DE"])
   // From the Specialty tab too, when no group has the country itself.

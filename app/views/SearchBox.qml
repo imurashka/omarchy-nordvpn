@@ -29,10 +29,7 @@ TextField {
     foreground: search.panel.dim
     hoverColor: search.panel.foreground
     fontFamily: search.panel.fontFamily
-    onClicked: {
-      search.text = ""
-      search.panel.focusSearch()
-    }
+    onClicked: search.panel.endSearch()
   }
 
   // Whether `key` (in reading order) acts on the list or the buttons rather
@@ -43,14 +40,14 @@ TextField {
   function arrowActs(key) {
     if (key === Qt.Key_Right) return cursorPosition === text.length
     if (key !== Qt.Key_Left) return false
-    if (panel.area !== "content") return text === ""
+    if (panel.area !== "content" || !panel.listView) return text === ""
     var row = panel.rows[panel.locIndex]
     return !!row && (row.expanded === true || row.depth > 0)
   }
   Keys.onPressed: function(event) {
     if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
       // Up and down walk the page: the buttons under the map, the tabs, the list.
-      if (panel.area === "content") panel.searchStep(event.key === Qt.Key_Down ? 1 : -1)
+      if (panel.area === "content" && panel.listView) panel.searchStep(event.key === Qt.Key_Down ? 1 : -1)
       else panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
       event.accepted = true
     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -60,7 +57,7 @@ TextField {
       event.accepted = true
     } else if (event.key === Qt.Key_Escape) {
       if (panel.pauseOpen) panel.pauseOpen = false
-      else if (text !== "") text = ""
+      else if (text !== "") panel.endSearch()
       else if (!panel.goBack()) panel.close()
       event.accepted = true
     } else if (event.key === Qt.Key_Delete && text === "" && panel.cursorActive) {

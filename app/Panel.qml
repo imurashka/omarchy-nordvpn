@@ -92,6 +92,12 @@ Panel {
   property string query: ""
   // The row that is open, a country or a server group: its path (Rows.js).
   property string openPath: ""
+  // The one of the tab, which a search leaves as it was: a row of the results
+  // that is opened is open in them only.
+  property string tabPath: ""
+  readonly property string openGroup: view === "specialty" ? Rows.openGroup(tabPath) : ""
+  onOpenPathChanged: if (!searching) tabPath = openPath
+  onSearchingChanged: if (!searching) openPath = tabPath
   // The list of places for auto-connect is open, in the place of Settings: the
   // rows and the search of the other lists, where a press saves the place and
   // never connects (chooseRow).
@@ -150,7 +156,7 @@ Panel {
   readonly property var groups: Servers.withPlaces(vpn.groups, vpn.servers, catalog, vpn.protocol)
   // What the list of servers knows of one, by its name, and those a query means.
   function serverOf(name) { return Servers.server(vpn.servers, name, vpn.protocol) }
-  function serversFor(query) { return Servers.find(vpn.servers, catalog, query, vpn.protocol, view === "specialty" ? Rows.openGroup(openPath) : "") }
+  function serversFor(query) { return Servers.find(vpn.servers, catalog, query, vpn.protocol, openGroup) }
   readonly property var favRows: Rows.favoriteRows(catalog, groups, serverOf, favorites)
   readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, groups, serverOf, recents, favorites).length > 0
   // Saved places need the full catalog: a names-only list (no API, no cache)
@@ -166,7 +172,7 @@ Panel {
   readonly property var listing: ({
     id: searching ? "search " + query : picking ? "auto-connect" : view,
     rows: picking ? Rows.autoConnectRows(catalog, groups, openPath, query, vpn.layoutKeys)
-      : searching ? Rows.searchRows(catalog, groups, serversFor, query, favorites, openPath, vpn.layoutKeys, view === "specialty")
+      : searching ? Rows.searchRows(catalog, groups, serversFor, query, favorites, openPath, vpn.layoutKeys, view === "specialty", openGroup)
       : view === "favorites" ? Rows.favoritesTab(catalog, groups, serverOf, favorites, recents, openPath)
       : view === "specialty" ? Rows.specialtyRows(groups, favorites, openPath) : Rows.locationRows(catalog, favorites, openPath)
   })
@@ -347,7 +353,7 @@ Panel {
   function lostWith(protocol) {
     var t = root.resumeTarget
     var group = Catalog.groupLostWith(protocol, t)
-    if (group !== "") return { name: Catalog.groupLabel(group), server: false, instead: Catalog.statusPlace(vpn.lastConnected, vpn.catalog) }
+    if (group !== "") return { name: Catalog.groupLabel(group), server: false, instead: vpn.lastConnected ? Catalog.statusPlace(vpn.lastConnected, vpn.catalog) : Catalog.placeOf(t) }
     var known = t.kind === "server" ? Servers.server(vpn.servers, t.server, protocol) : null
     if (!known || known.works) return null
     var city = { kind: "city", code: t.code, name: t.name, city: known.city }
@@ -641,6 +647,7 @@ Panel {
     // Each tab starts at its first row with nothing open: a group of 150
     // countries that is a favorite too would fill Favorites.
     openPath = ""
+    tabPath = ""
     if (listView) Qt.callLater(focusSearch)
     else if (keyCatcher) keyCatcher.forceActiveFocus()
   }
@@ -745,6 +752,14 @@ Panel {
 
   function focusSearch() {
     if (!question && searchField && searchField.visible) searchField.forceActiveFocus()
+  }
+
+  // Empties the search. Settings has the keyboard again then: its keys are not
+  // those of the field.
+  function endSearch() {
+    searchField.text = ""
+    if (listView) focusSearch()
+    else keyCatcher.forceActiveFocus()
   }
 
   // The chevron of a row.

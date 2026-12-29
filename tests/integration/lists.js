@@ -569,6 +569,19 @@ var cases = [
     t.check(C.state(t, "connected", 8000), "state " + t.vpn.connectionState)
     t.eq(C.switches(t), ["nordvpn connect de"], "commands")
   } },
+  { id: "SRC-47", state: "off", settings: { favorites: [], recent: [] }, title: "A search from Specialty with Onion Over VPN open: a row that is opened in the results changes nothing else in them, and after the search that group is open again", run: function(t) {
+    C.setView(t, "specialty"); C.toggleRow(t, "Onion Over VPN"); t.wait(100)
+    search(t, "united"); t.wait(100); var before = C.rowTitles(t)
+    C.toggleRow(t, "Any country › United Kingdom"); t.wait(150)
+    var after = C.rowTitles(t), at = before.indexOf("Any country › United Kingdom") + 1
+    t.check(after.length > before.length, "nothing opened")
+    t.eq(after.slice(0, at).concat(after.slice(at + after.length - before.length)), before, "the other rows")
+    t.check(after.slice(at, at + after.length - before.length).every(function(row) { return / › United Kingdom$/.test(row) }), "the rows of the United Kingdom: " + after)
+    t.key(Qt.Key_Escape); t.wait(150)
+    t.eq([t.panel.view, t.panel.openPath], ["specialty", "g:Onion_Over_VPN"], "after Esc: tab, open")
+    search(t, "united"); C.toggleRow(t, "Any country › United Kingdom"); C.ipc(t, "openView").openView("locations"); t.panel.searchField.text = ""; t.wait(150)
+    t.eq([t.panel.view, t.panel.openPath], ["locations", ""], "another tab out of the search: tab, open")
+  } },
   { id: "SRC-46", state: "off", vars: ["AUTOCONNECT=enabled"], title: "On Specialty, on Locations and among the places for auto-connect: the code or the start of a country's name goes to that country, and never to a country of Double VPN with these letters inside, nor to a group", run: function(t) {
     var short = { it: "c:IT", es: "c:ES", tr: "c:TR", in: "c:IN", dom: "c:DO", de: "c:DE", se: "c:SE", ser: "c:RS", uk: "c:GB" }
     ;["specialty", "locations", "auto-connect"].forEach(function(where) {
