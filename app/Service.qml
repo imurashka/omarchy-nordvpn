@@ -372,9 +372,9 @@ Item {
     Process {
       id: choice
       required property var start
-      // Never SIGINT. Omarchy's shell runs in the background of a script, where that is
-      // ignored, and so does curl; `nordvpn` alone asks for it.
-      function stop() { choice.signal(15) }
+      // Omarchy starts its shell in the background of a script. SIGINT is ignored there, and
+      // so by curl, which would go on after Cancel. `nordvpn` listens for it by itself.
+      function stop(signal) { choice.signal(signal === 2 ? 15 : signal) }
       function end(code) {
         if (root._processes[start.id] !== choice) return
         delete root._processes[start.id]

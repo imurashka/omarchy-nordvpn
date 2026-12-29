@@ -202,7 +202,8 @@ function autoConnectRows(catalog, groups, open, query, layouts) {
 // a place of theirs, else pairs of Double VPN, and servers. When it finds nothing, what the same keys find
 // typed on another keyboard layout (`layouts`, see KeyLayouts.js).
 //
-// The groups come first when the query names one. Else a place stands before
+// The groups come first when the query names one, but a country's code is the
+// country: "de" is Germany before Dedicated IP. Else a place stands before
 // the same place in a group, so Enter goes there as ever; but not from the
 // Specialty tab (`specialty`), where the user looks at the groups: there the
 // open one comes first of all.
@@ -220,13 +221,15 @@ function searchRows(catalog, groups, serversFor, query, favorites, open, layouts
   }
   function foundPlaces(q) {
     var places = hitRows(Catalog.search(catalog, q), "", favorites, open)
+    var isCode = Catalog.findCountry(catalog, q.trim().toUpperCase()) !== null
     var named = groups.filter(function(g) { return isNamed(g, q) })
-    var inGroups = named.length > 0 ? flat(named, function(g) { return groupRows(g, favorites, open) })
+    var inGroups = named.length > 0 && !isCode ? []
       : flat(groups, function(g) { return hitRows(searchGroup(g, q), g.group, favorites, open).concat(entryHits(g, q, favorites, specialty && (opened === "" || opened === g.group))) })
+    inGroups = inGroups.concat(flat(named, function(g) { return groupRows(g, favorites, open) }))
     if (places.length + inGroups.length === 0) inGroups = flat(groups, function(g) { return pairHits(g, q, favorites) })
     if (inGroups.length === 0) return places
     inGroups.unshift({ type: "header", label: "specialty" })
-    if (named.length === 0 && !specialty) return places.concat(inGroups)
+    if ((named.length === 0 || isCode) && !specialty) return places.concat(inGroups)
     return places.length === 0 ? inGroups : inGroups.concat([{ type: "header", label: "places" }], places)
   }
   var rows = found(query)
