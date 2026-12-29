@@ -293,6 +293,22 @@ var cases = [
     press(t, "Resume now")
     t.check(C.called(t, "nordvpn connect Sweden Stockholm") || C.called(t, "nordvpn connect se", 300), "calls " + t.calls())
   } },
+  { id: "ACT-77", state: "off", title: "Connected to one server by its name: Reconnect and Resume now go to it again, not to its city", run: function(t) {
+    C.ipc(t, "connect").connect("s:pl277")
+    t.check(C.state(t, "connected"), "not connected")
+    C.connectsAgain(t, "nordvpn connect pl277", function() { press(t, "Reconnect") })
+    press(t, "Pause"); lengths(t, "5m")
+    t.check(C.state(t, "paused"), "not paused")
+    C.connectsAgain(t, "nordvpn connect pl277", function() { press(t, "Resume now") })
+    t.eq(t.vpn.status.host, "pl277.nordvpn.com", "server")
+  } },
+  { id: "ACT-78", state: "connected", vars: ["SERVER=Sweden - Netherlands #18", "HOST=se-nl18.nordvpn.com", "COUNTRY=Netherlands", "CITY=Amsterdam"], settings: { favorites: [], recent: ["s:se-nl18"], lastTarget: "s:se-nl18" }, title: "After a restart of the shell Reconnect still goes to the server that was chosen, and after a connect elsewhere to that place", run: function(t) {
+    t.check(C.state(t, "connected"), "not connected")
+    C.connectsAgain(t, "nordvpn connect se-nl18", function() { press(t, "Reconnect") })
+    t.fake("connect pl"); t.vpn.refresh()
+    t.check(t.until(function() { return t.vpn.status.country === "Poland" && !t.vpn.busy }, 4000), "not in Poland"); t.wait(200)
+    C.connectsAgain(t, "nordvpn connect Poland Warsaw", function() { press(t, "Reconnect") })
+  } },
   { id: "ACT-62", state: "double", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Resume now after a pause of a Double VPN connection made outside the panel keeps the group and the place", run: function(t) {
     t.fake("pause 5m")
     t.check(C.state(t, "paused"), "not paused")

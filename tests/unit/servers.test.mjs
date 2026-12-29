@@ -49,7 +49,7 @@ function small(input) {
 
 const servers = Servers.parse(small(answer).stdout)
 const shape = list => list.map(c => `${c.code} ${c.servers}: ${c.cities.map(city => `${city.name} ${city.servers}`).join(", ")}`)
-const found = (query, protocol = "nordlynx") => Servers.find(servers, catalog, query, protocol).map(s => s.name + (s.exact ? "!" : ""))
+const found = (query, protocol = "nordlynx") => Servers.find(servers, catalog, query, protocol).map(s => s.name + (s.meant ? "!" : ""))
 
 // --- the list ----------------------------------------------------------------
 
@@ -161,10 +161,10 @@ test("a server by its name: where it is, its group, and whether the protocol can
   for (const name of ["pl319", "de318", "socks-nl1", "pl", "318", "", null, "pl318.nordvpn.com", "pl318 --group", "pl0318"]) assert.equal(Servers.server(servers, name, "nordlynx"), null, String(name))
 })
 
-test("the search finds a server by its number: the exact one first, then those that start with it", () => {
-  assert.deepEqual(found("#318"), ["uk318!", "pl318!", "pl3180"])
+test("the search finds a server by its number: the exact one first, then those that start with it; it is meant (!) when no other has it", () => {
+  assert.deepEqual(found("#318"), ["uk318", "pl318", "pl3180"])
   assert.deepEqual(found("#31"), ["pl31!", "uk318", "pl318", "pl3180"])
-  assert.deepEqual(found("#18"), ["se18!", "se-nl18!"])
+  assert.deepEqual(found("#18"), ["se18", "se-nl18"])
   assert.deepEqual(found("#0"), [])
   assert.deepEqual(found("#77"), [])
 })
@@ -174,6 +174,20 @@ test("the search finds a server by what people see: its name, its country in bot
   for (const query of ["uk318", "gb318", "United Kingdom #318", "kingdom 318"]) assert.deepEqual(found(query), ["uk318!"], query)
   for (const query of ["se-nl18", "Sweden - Netherlands #18", "Швеция - Нидерланды 18"]) assert.deepEqual(found(query), ["se-nl18!"], query)
   for (const query of ["ch-onion2", "Switzerland Onion #2"]) assert.deepEqual(found(query), ["ch-onion2!"], query)
+})
+
+test("the server that is meant: not after a half-typed number, nor when the words fit two countries as well", () => {
+  assert.deepEqual([found("pl3"), found("poland 3180"), found("nl90")], [["pl31", "pl318", "pl3180"], ["pl3180!"], ["nl900", "nl901"]])
+  // "Sweden #18" itself, before the pair whose name starts with it.
+  assert.deepEqual([found("sweden 18"), found("sw 18"), found("united 318")], [["se18!", "se-nl18"], ["se18", "se-nl18"], ["uk318!"]])
+})
+
+test("the search takes a number and a name as a keyboard, NordVPN and the panel write them", () => {
+  for (const query of ["№318", "＃３１８", "٣١٨", "۳۱۸", "३१८", "৩১৮", "௩௧௮"]) assert.deepEqual(found(query), found("#318"), query)
+  assert.deepEqual(found("польша №318"), ["pl318!", "pl3180"])
+  assert.deepEqual(found("pl318.nordvpn.com"), ["pl318!", "pl3180"])
+  assert.deepEqual(found("Sweden › Netherlands #18"), ["se-nl18!"])
+  assert.deepEqual([found("double vpn 18"), found("onion over vpn #2")], [["se-nl18!"], ["ch-onion2!"]])
 })
 
 test("the search never offers another server than the one that was typed, nor one that does not work", () => {
@@ -195,7 +209,7 @@ test("the search gives 50 servers at most, the exact ones among them", () => {
     { tag: "pl", code: "PL", city: "Warsaw", groups: [11], technologies: [35], numbers: Array.from({ length: 100 }, (_, i) => 100 + i) },
     { tag: "uk", code: "GB", city: "London", groups: [11], technologies: [35], numbers: [1] }]))
   const list = Servers.find(many, catalog, "#1", "nordlynx")
-  assert.deepEqual([list.length, list[0].name, list[0].exact, list[1].exact], [50, "uk1", true, false])
+  assert.deepEqual([list.length, list[0].name, list[0].meant, list[1].meant], [50, "uk1", true, false])
 })
 
 // --- the sandbox ---------------------------------------------------------------------

@@ -380,6 +380,75 @@ var cases = [
     search(t, "double"); t.key(Qt.Key_Right); t.wait(150)
     t.eq(C.rowTitles(t).slice(0, 4), ["# specialty", "Double VPN", "Canada", "Denmark"], "rows")
   } },
+  // One server
+  { id: "SRC-28", state: "off", vars: ["CONNECT_SECONDS=1.5"], settings: { favorites: [], recent: [] }, title: "pl318, Enter: connects to that server; the head, the marked rows, the last and the recent place say so", run: function(t) {
+    search(t, "pl318")
+    t.eq([C.rowTitles(t), sub(t, "Poland #318"), C.cursorKey(t)], [["# servers", "Poland #318"], "Warsaw", "s:pl318"], "rows, line, cursor")
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect pl318"), "calls " + t.calls())
+    t.check(t.until(function() { return C.plain(C.hero(t)) === "🇵🇱 Connecting to Poland #318…" }, 2000), "head while connecting " + C.hero(t))
+    t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    t.eq([C.plain(C.hero(t)), t.settings.lastTarget, t.vpn.lastError], ["🇵🇱 Warsaw · #318", "s:pl318", ""], "head, last place, error")
+    t.key(Qt.Key_Escape); C.setView(t, "favorites")
+    t.eq([C.rowTitles(t), sub(t, "Poland #318"), C.currentKeys(t)], [["Fastest server", "# recent", "Poland #318"], "Warsaw", ["s:pl318"]], "Favorites, line, marked")
+    C.setView(t, "locations")
+    t.eq(C.currentKeys(t), ["c:PL"], "marked on Locations")
+  } },
+  { id: "SRC-29", state: "off", title: "#1, which several countries have, and a half-typed pl3: no cursor and Enter does nothing; ↓ goes to the first server, and Enter connects to it", run: function(t) {
+    ;["#1", "pl3"].forEach(function(query) {
+      t.panel.query = ""; t.clearCalls(); search(t, query); t.key(Qt.Key_Return); t.wait(100)
+      t.eq([C.rowTitles(t)[0], C.cursorKey(t), C.switches(t)], ["# servers", "none", []], query + ": first row, cursor, commands")
+    })
+    t.eq(C.rowTitles(t), ["# servers", "Poland #318"], "rows")
+    t.key(Qt.Key_Down); t.wait(50)
+    t.eq(C.cursorKey(t), "s:pl318", "cursor after ↓")
+    t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect pl318"), "calls " + t.calls())
+  } },
+  { id: "SRC-30", state: "off", settings: { favorites: [], recent: [] }, title: "By mouse: Sweden 18 finds the Double VPN server too, a click connects to it, its star puts it on Favorites", run: function(t) {
+    search(t, "sweden 18")
+    t.eq([C.rowTitles(t), sub(t, "Sweden › Netherlands #18")], [["# servers", "Sweden › Netherlands #18"], "Double VPN · Amsterdam"], "rows, line")
+    t.clearCalls(); C.clickRow(t, "Sweden › Netherlands #18")
+    t.check(C.called(t, "nordvpn connect se-nl18") && C.state(t, "connected"), "calls " + t.calls())
+    t.eq([C.plain(C.hero(t)), t.vpn.status.group], ["🇸🇪 › 🇳🇱 Amsterdam · #18", ""], "head, the Group line")
+    t.key(Qt.Key_S, Qt.ControlModifier); t.wait(100)
+    t.eq(t.settings.favorites, ["s:se-nl18"], "favorites")
+    t.key(Qt.Key_Escape); C.setView(t, "favorites")
+    t.eq([C.rowTitles(t), C.currentKeys(t)], [["Fastest server", "Sweden › Netherlands #18"], ["s:se-nl18"]], "Favorites, marked")
+    C.setView(t, "specialty")
+    t.eq(C.currentKeys(t), ["g:Double_VPN"], "marked on Specialty")
+  } },
+  { id: "SRC-31", state: "off", title: "What people see somewhere finds the server: Poland #318, Warsaw · #318, №318, pl318.nordvpn.com; a place finds none", run: function(t) {
+    ;["Poland #318", "warsaw · #318", "№318", "pl318.nordvpn.com"].forEach(function(query) {
+      t.panel.searchField.text = query; t.wait(50)
+      t.eq([C.rowTitles(t), C.cursorKey(t)], [["# servers", "Poland #318"], "s:pl318"], query)
+    })
+    ;["poland", "pl", "warsaw", "double"].forEach(function(query) {
+      t.panel.searchField.text = query; t.wait(50)
+      t.eq([t.panel.rows.length > 0, C.rowTitles(t).indexOf("# servers")], [true, -1], query)
+    })
+  } },
+  { id: "SRC-32", state: "off", layouts: "us,ru,de", title: "зд318 on us,ru,de finds pl318; cz30, a server that does not exist, is not read as cy30, where the German Y is", run: function(t) {
+    search(t, "зд318"); t.until(function() { return t.panel.rows.length > 0 }, 4000); t.wait(100)
+    t.eq([C.rowTitles(t), C.cursorKey(t)], [["# servers", "Poland #318"], "s:pl318"], "зд318")
+    t.panel.searchField.text = "cz30"; t.wait(300)
+    t.eq(C.rowTitles(t), [], "cz30")
+    t.check(t.shows("No place or server by that name"), "no message")
+  } },
+  { id: "SRC-33", state: "off", language: "ru", title: "Russian: польша 318 and №318 find the server, named in Russian", run: function(t) {
+    ;["польша 318", "№318"].forEach(function(query) {
+      t.panel.query = ""; search(t, query)
+      t.eq(C.rowTitles(t), ["# servers", "Польша #318"], query)
+    })
+  } },
+  { id: "FAV-25", state: "connected", settings: { favorites: ["s:pl9999", "s:pl318", "c:PL"], recent: [] }, title: "A favorite server that is gone stays in the list without its city; a press gives NordVPN's sentence and leaves the VPN up; Delete takes it out", run: function(t) {
+    t.eq([C.rowTitles(t), sub(t, "Poland #9999"), sub(t, "Poland #318")], [["Fastest server", "Poland #9999", "Poland #318", "Poland"], "", "Warsaw"], "rows, lines")
+    t.clearCalls(); C.clickRow(t, "Poland #9999")
+    C.error(t, "The specified server is not available at the moment or does not support your connection settings.")
+    t.eq([C.switches(t), t.vpn.connectionState, t.vpn.status.host], [["nordvpn connect pl9999"], "connected", "pl282.nordvpn.com"], "commands, state, server")
+    C.cursorTo(t, "Poland #9999"); t.key(Qt.Key_Delete)
+    t.eq(t.settings.favorites, ["s:pl318", "c:PL"], "favorites")
+  } },
   { id: "FAV-24", state: "off", title: "A connect from elsewhere puts its place on top of the recent ones: the cursor stays on its place, and goes when the place has dropped out; Enter on a recent place keeps it too", run: function(t) {
     function on() { return t.panel.cursorActive ? C.rowTitles(t)[t.panel.locIndex] : "none" }
     function elsewhere(key, title) {

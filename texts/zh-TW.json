@@ -54,6 +54,7 @@
   "favorites.empty": "加入最愛或連線過的地點會顯示在這裡",
   "header.specialty": "特殊伺服器",
   "header.places": "國家與城市",
+  "header.servers": "伺服器",
   "tab.favorites": "最愛",
 
   "tab.locations": "地點",
@@ -61,7 +62,9 @@
   "tab.settings": "設定",
 
   "search.placeholder": "搜尋地點與伺服器",
+  "search.placeholderPlaces": "搜尋地點",
   "search.none": "找不到符合的地點或伺服器",
+  "search.nonePlaces": "找不到符合的地點",
   "catalog.loading": "正在載入伺服器清單…",
   "catalog.empty": "尚無伺服器清單",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper，適合在封鎖 VPN 的網路中使用",
   "protocol.confirm": "要重新連線以變更通訊協定嗎？為套用此變更，我們會重新連線至 VPN",
   "protocol.confirmWithout": "要重新連線以變更通訊協定嗎？%1 無法搭配 %2 使用，因此重新連線後將不再使用前者",
+  "protocol.confirmServer": "要重新連線以變更通訊協定嗎？%1 無法搭配 %2 使用，因此將重新連線到同一城市的其他伺服器",
   "protocol.reconnect": "立即重新連線",
   "protocol.postQuantumOn": "此設定與後量子加密不相容。若要使用，請先關閉後量子加密",
 

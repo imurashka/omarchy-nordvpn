@@ -54,6 +54,7 @@
   "favorites.empty": "Lokasi yang Anda beri bintang atau baru saja Anda gunakan akan muncul di sini",
   "header.specialty": "Server khusus",
   "header.places": "Negara dan kota",
+  "header.servers": "Server",
   "tab.favorites": "Favorit",
 
   "tab.locations": "Lokasi",
@@ -61,7 +62,9 @@
   "tab.settings": "Pengaturan",
 
   "search.placeholder": "Cari lokasi dan server",
+  "search.placeholderPlaces": "Cari lokasi",
   "search.none": "Tidak ada lokasi atau server dengan nama itu",
+  "search.nonePlaces": "Tidak ada lokasi dengan nama itu",
   "catalog.loading": "Memuat daftar server…",
   "catalog.empty": "Belum ada daftar server",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, untuk jaringan yang memblokir VPN",
   "protocol.confirm": "Hubungkan ulang untuk mengganti protokol? Untuk menerapkan perubahan ini, kami akan menghubungkan Anda kembali ke VPN",
   "protocol.confirmWithout": "Hubungkan ulang untuk mengganti protokol? %1 tidak tersedia dengan %2, jadi kami akan menghubungkan Anda kembali tanpa fitur tersebut",
+  "protocol.confirmServer": "Hubungkan ulang untuk mengganti protokol? Server %1 tidak tersedia dengan %2, jadi kami akan menghubungkan Anda kembali ke server lain di kota yang sama",
   "protocol.reconnect": "Hubungkan lagi",
   "protocol.postQuantumOn": "Protokol ini tidak kompatibel dengan enkripsi pascakuantum. Untuk menggunakannya, matikan enkripsi pascakuantum dulu",
 

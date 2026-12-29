@@ -54,6 +54,7 @@
   "favorites.empty": "סמנו מקום בכוכב, או התחברו אליו, והוא יופיע כאן",
   "header.specialty": "שרתים מיוחדים",
   "header.places": "מדינות וערים",
+  "header.servers": "שרתים",
   "tab.favorites": "מועדפים",
 
   "tab.locations": "מיקומים",
@@ -61,7 +62,9 @@
   "tab.settings": "הגדרות",
 
   "search.placeholder": "חיפוש מקומות ושרתים",
+  "search.placeholderPlaces": "חיפוש מקומות",
   "search.none": "אין מקום או שרת בשם הזה",
+  "search.nonePlaces": "אין מקום בשם הזה",
   "catalog.loading": "טוען את רשימת השרתים…",
   "catalog.empty": "אין עדיין רשימת שרתים",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "פרוטוקול NordWhisper, לרשתות שחוסמות VPN",
   "protocol.confirm": "להתחבר מחדש כדי לשנות את הפרוטוקול? כדי להחיל את השינוי, נחבר אתכם מחדש ל-VPN",
   "protocol.confirmWithout": "להתחבר מחדש כדי לשנות את הפרוטוקול? %1 לא זמין עם %2, ולכן נחבר אתכם מחדש בלעדיו",
+  "protocol.confirmServer": "להתחבר מחדש כדי לשנות את הפרוטוקול? השרת %1 לא זמין עם %2, ולכן נחבר אתכם מחדש לשרת אחר באותה עיר",
   "protocol.reconnect": "התחברות מחדש",
   "protocol.postQuantumOn": "הפרוטוקול הזה אינו תואם להצפנה פוסט-קוונטית. כדי להשתמש בו, כבו קודם את ההצפנה הפוסט-קוונטית",
 

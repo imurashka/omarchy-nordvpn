@@ -18,7 +18,7 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: panel.query.trim() !== "" && panel.rows.length === 0
     textFormat: Text.PlainText
-    text: panel.strings.t("search.none")
+    text: panel.strings.t(panel.picking ? "search.nonePlaces" : "search.none")
     color: panel.dim
     font.family: panel.fontFamily
     font.pixelSize: Style.font.bodySmall

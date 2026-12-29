@@ -54,6 +54,7 @@
   "favorites.empty": "Stjörnumerktu stað eða tengstu honum og þá birtist hann hér",
   "header.specialty": "Sérþjónar",
   "header.places": "Lönd og borgir",
+  "header.servers": "Þjónar",
   "tab.favorites": "Eftirlæti",
 
   "tab.locations": "Staðir",
@@ -61,7 +62,9 @@
   "tab.settings": "Stillingar",
 
   "search.placeholder": "Leita að stöðum og þjónum",
+  "search.placeholderPlaces": "Leita að stöðum",
   "search.none": "Enginn staður eða þjónn með þessu nafni",
+  "search.nonePlaces": "Enginn staður með þessu nafni",
   "catalog.loading": "Sækir þjónalistann…",
   "catalog.empty": "Enginn þjónalisti enn",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, fyrir net sem loka á VPN",
   "protocol.confirm": "Tengjast aftur til að skipta um samskiptareglu? Til að breytingin taki gildi tengjum við þig aftur við VPN",
   "protocol.confirmWithout": "Tengjast aftur til að skipta um samskiptareglu? %1 er ekki í boði með %2, svo við tengjum þig aftur án þess",
+  "protocol.confirmServer": "Tengjast aftur til að skipta um samskiptareglu? Þjónninn %1 er ekki í boði með %2, svo við tengjum þig aftur við annan þjón í sömu borg",
   "protocol.reconnect": "Tengja aftur",
   "protocol.postQuantumOn": "Þessi stilling virkar ekki með skammtaþolinni dulkóðun. Slökktu fyrst á dulkóðuninni til að nota stillinguna",
 

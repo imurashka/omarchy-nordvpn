@@ -54,6 +54,7 @@
   "favorites.empty": "Označte místo hvězdičkou nebo se k němu připojte a objeví se tady",
   "header.specialty": "Speciální servery",
   "header.places": "Země a města",
+  "header.servers": "Servery",
   "tab.favorites": "Oblíbené",
 
   "tab.locations": "Lokality",
@@ -61,7 +62,9 @@
   "tab.settings": "Nastavení",
 
   "search.placeholder": "Hledat místa a servery",
+  "search.placeholderPlaces": "Hledat místa",
   "search.none": "Žádné místo ani server s tímto názvem",
+  "search.nonePlaces": "Žádné místo s tímto názvem",
   "catalog.loading": "Načítání seznamu serverů…",
   "catalog.empty": "Seznam serverů zatím není k dispozici",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, pro sítě, které blokují VPN",
   "protocol.confirm": "Znovu připojit kvůli změně protokolu? Aby se změna projevila, znovu vás připojíme k VPN",
   "protocol.confirmWithout": "Znovu připojit kvůli změně protokolu? %1 není s protokolem %2 k dispozici, proto vás znovu připojíme bez této funkce",
+  "protocol.confirmServer": "Znovu připojit kvůli změně protokolu? Server %1 není s protokolem %2 k dispozici, proto vás znovu připojíme k jinému serveru ve stejném městě",
   "protocol.reconnect": "Znovu připojit",
   "protocol.postQuantumOn": "Tento protokol není kompatibilní s postkvantovým šifrováním. Chcete-li ho použít, nejdříve vypněte postkvantové šifrování",
 

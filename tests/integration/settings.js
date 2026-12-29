@@ -1054,6 +1054,7 @@ var cases = [
   } },
   { id: "SET-124", state: "off", vars: PLACE_ON.concat(["PROTOCOL=nordwhisper"]), title: "Auto-connect to with NordWhisper: Obfuscated opens and Double VPN is not there; the search finds a place in the group, and no single server, which NordVPN refuses here", run: function(t) {
     C.openPlaces(t)
+    t.eq(t.panel.searchField.placeholderText, "Search places", "the empty search field")
     t.eq(t.panel.rows.filter(function(r) { return r.type === "group" }).map(function(r) { return [r.key, r.expandable] }), [["g:Obfuscated", true], ["g:Standard_VPN_Servers", false], ["g:Dedicated_Server", false]], "groups, those that open")
     t.type("germany")
     t.eq(C.rowPaths(t).slice(0, 3), ["c:DE", "# specialty", "g:Obfuscated:DE"], "germany")
@@ -1062,7 +1063,7 @@ var cases = [
     t.eq(ran(t), ["nordvpn set autoconnect on --group Obfuscated de"], "commands")
     ;["#318", "pl318", "Poland 318", "se-nl18"].forEach(function(name) {
       t.key(Qt.Key_Escape); t.type(name); t.clearCalls()
-      t.check(t.shows("No place or server by that name"), name + " found " + C.rowPaths(t))
+      t.check(t.shows("No place by that name"), name + " found " + C.rowPaths(t))
       t.key(Qt.Key_Return); t.wait(100)
       t.eq(ran(t), [], name + ": commands")
     })
@@ -1142,6 +1143,20 @@ var cases = [
     t.check(t.until(function() { return t.vpn.status.group === "Obfuscated" }, 4000), "not Obfuscated")
     pick(t, "NordLynx")
     t.check(t.shows("Reconnect to change protocol? Obfuscated is not available with NordLynx, so we'll reconnect you without it"), "Obfuscated: " + JSON.stringify(t.texts().slice(0, 8)))
+  } },
+  { id: "SET-125", state: "off", vars: ["PQ=disabled"], title: "Connected to one server: the reconnect for a new protocol goes to it; with one that the server does not have the question says so, and the yes goes to its city", run: function(t) {
+    t.eq(C.ipc(t, "connect").connect("s:au1101"), "ok", "answer"); t.check(C.state(t, "connected"), "not connected")
+    open(t); t.clearCalls(); pick(t, "TCP")
+    t.check(t.shows(ASK), "question: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.click(dialogButton(t, "Reconnect now"))
+    t.check(C.called(t, "nordvpn connect au1101") && C.state(t, "connected"), "no reconnect: " + t.calls())
+    t.clearCalls(); pick(t, "Whisper")
+    t.check(t.until(function() { return t.texts().map(C.plain).indexOf("Reconnect to change protocol? Australia #1101 is not available with NordWhisper, so we'll reconnect you to another server in the same city") !== -1 }, 1000), "question: " + JSON.stringify(t.texts().slice(0, 8)))
+    t.click(dialogButton(t, "Cancel")); t.wait(300)
+    t.eq([ran(t), t.vpn.connectionState], [[], "connected"], "after Cancel")
+    pick(t, "Whisper"); t.click(dialogButton(t, "Reconnect now"))
+    t.check(C.called(t, "nordvpn connect") && C.state(t, "connected"), "no reconnect")
+    t.eq([ran(t), t.vpn.lastError], [["nordvpn set protocol nordwhisper", "nordvpn connect Australia Brisbane"], ""], "commands, error")
   } },
   { id: "SET-62", state: "off", vars: ["PQ=disabled"], title: "Paused in Double VPN of the panel's own, a protocol without it: the question says so, Cancel leaves the pause, Reconnect now ends with the VPN on at the same place", run: function(t) {
     C.ipc(t, "connect").connect("g:Double_VPN"); C.state(t, "connected")

@@ -128,8 +128,11 @@ function pairServers(servers, entry, exit, protocol) {
 // takes, `group` the group it is in ("" for an ordinary one), and `works` says
 // whether the protocol can use it.
 function described(entry, number, protocol) {
-  var group = ["Double_VPN", "Onion_Over_VPN", "Dedicated_IP"].filter(function(g) { return entry.groups.indexOf(GROUPS[g]) !== -1 })[0] || ""
-  return { name: entry.tag + number, number: number, code: entry.code, city: entry.city, entry: entry.entry, group: group, works: works(entry, protocol) }
+  return { name: entry.tag + number, number: number, code: entry.code, city: entry.city, entry: entry.entry, group: groupOf(entry), works: works(entry, protocol) }
+}
+
+function groupOf(entry) {
+  return ["Double_VPN", "Onion_Over_VPN", "Dedicated_IP"].filter(function(g) { return entry.groups.indexOf(GROUPS[g]) !== -1 })[0] || ""
 }
 
 // The server with this name ("pl318", in any case), or null when the list has none.
@@ -142,14 +145,30 @@ function server(servers, name, protocol) {
   return null
 }
 
+// What a query says when it is written as this file writes it. Shift+3 types "№"
+// on a Russian keyboard. Some keyboards type the digits of their own script, or
+// wide ones. "pl318.nordvpn.com" is what `nordvpn status` prints, and the panel
+// has "Sweden › Netherlands #18" where NordVPN has a dash.
+function plain(query) {
+  var s = String(query || "").replace(/№/g, "#").replace(/›/g, "-")
+  if (typeof s.normalize === "function") s = s.normalize("NFKC")
+  return s.replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0be6-\u0bef]/g, function(digit) {
+    var code = digit.charCodeAt(0)
+    return String((code & 15) - (code < 0x900 ? 0 : 6))
+  }).trim().replace(/\.nordvpn\.com$/i, "")
+}
+
 // The servers that a search means, MAX_FOUND at most: "#318", "pl318", "uk318",
 // "se-nl18", "Poland #318", "Warsaw 318", a country also in the user's language.
 // [] for a query that does not end with a number, so a search for a place finds
 // no server. As in NordVPN's app (gui/lib/widgets/searchable_servers_list.dart)
-// the servers with exactly that number come first (`exact`), then those whose
-// number starts with it, and there are no dedicated IPs. Only servers that work.
+// the servers with exactly that number come first, then those whose number
+// starts with it, and there are no dedicated IPs. Only servers that work.
+// `meant` is true for the first one when it has exactly that number and no
+// other fits the words before it as well: "Poland 318", but not "#318", which
+// several countries have.
 function find(servers, catalog, query, protocol) {
-  var m = /^(.*?)[\s·#]*([1-9]\d{0,5})$/.exec(String(query || "").trim())
+  var m = /^(.*?)[\s·#]*([1-9]\d{0,5})$/.exec(plain(query))
   if (!m) return []
   var text = Catalog.fold(m[1])
   // "de678" is a server of Germany or none, and never one of Sweden.
@@ -163,24 +182,22 @@ function find(servers, catalog, query, protocol) {
     var score = text === "" || hasTag(e, text) ? 0 : isTag ? -1 : nameScore(e, country, byCode[e.entry], text)
     if (score >= 0) named.push({ entry: e, score: score, special: e.tag.indexOf("-") !== -1 ? 1 : 0, country: country.local || country.name })
   })
-  named.sort(function(a, b) {
-    return a.score - b.score || a.special - b.special || a.country.localeCompare(b.country) || a.entry.city.localeCompare(b.entry.city)
+  function order(a, b) { return a.score - b.score || a.special - b.special || a.country.localeCompare(b.country) }
+  named.sort(order)
+  var hits = [], rank = 0
+  named.forEach(function(n, i) {
+    if (i > 0 && order(named[i - 1], n) !== 0) rank++
+    n.entry.numbers.forEach(function(number) {
+      if (String(number).indexOf(m[2]) === 0) hits.push({ entry: n.entry, score: n.score, rank: rank, number: number, exact: String(number) === m[2] })
+    })
   })
-  var out = []
-  function take(exact) {
-    for (var i = 0; i < named.length; i++) {
-      var numbers = named[i].entry.numbers
-      for (var j = 0; j < numbers.length; j++) {
-        var number = String(numbers[j])
-        if (exact ? number !== m[2] : number === m[2] || number.indexOf(m[2]) !== 0) continue
-        if (out.length === MAX_FOUND) return
-        out.push(Object.assign(described(named[i].entry, numbers[j], protocol), { exact: exact }))
-      }
-    }
-  }
-  take(true)
-  take(false)
-  return out
+  // In a country by their number, whatever their city.
+  hits.sort(function(a, b) { return b.exact - a.exact || a.rank - b.rank || a.number - b.number })
+  return hits.slice(0, MAX_FOUND).map(function(hit, i) {
+    var next = hits[1]
+    var meant = i === 0 && hit.exact && !(next && next.exact && next.score === hit.score)
+    return Object.assign(described(hit.entry, hit.number, protocol), { meant: meant })
+  })
 }
 
 // "uk", "gb" and "se-nl" are the start of a server's name.
@@ -189,15 +206,15 @@ function hasTag(e, text) {
 }
 
 // How well a text names the servers of an entry, as Catalog.matchScore says it:
-// the city, or what stands before the number in `nordvpn status`: "Poland",
-// "Sweden - Netherlands", "Switzerland Onion". A match inside a word is none,
-// since Enter connects to the first server found.
+// the city, the group, or what stands before the number in `nordvpn status`:
+// "Poland", "Sweden - Netherlands", "Switzerland Onion". A match inside a word
+// is none, since Enter can connect to the first server found.
 function nameScore(e, country, entryCountry, text) {
   function label(nameOf) {
     if (entryCountry) return nameOf(entryCountry) + " - " + nameOf(country)
     return nameOf(country) + (e.groups.indexOf(GROUPS.Onion_Over_VPN) !== -1 ? " Onion" : "")
   }
-  var scores = [label(function(c) { return c.name }), label(function(c) { return c.local || c.name }), e.city]
+  var scores = [label(function(c) { return c.name }), label(function(c) { return c.local || c.name }), e.city, Catalog.groupLabel(groupOf(e))]
     .map(function(name) { return Catalog.matchScore(name, text) }).filter(function(score) { return score >= 0 && score < 3 })
   return scores.length > 0 ? Math.min.apply(null, scores) : -1
 }

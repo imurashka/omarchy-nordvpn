@@ -3,13 +3,13 @@ import qs.Commons
 import qs.Ui
 
 // The search over every tab, above the tabs. A query hides the tabs and
-// lists places and specialty servers (Rows.searchRows), also while a place
-// for auto-connect is chosen.
+// lists places, specialty servers and single servers (Rows.searchRows), and only
+// places while one for auto-connect is chosen.
 TextField {
   id: search
   required property var panel
   foreground: panel.foreground
-  placeholderText: panel.strings.t("search.placeholder")
+  placeholderText: panel.strings.t(panel.picking ? "search.placeholderPlaces" : "search.placeholder")
   onTextChanged: panel.query = text
 
   // Whether `key` (in reading order) acts on the list or the buttons rather

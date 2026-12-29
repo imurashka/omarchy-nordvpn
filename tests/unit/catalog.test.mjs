@@ -173,6 +173,31 @@ test("a key and its target, a server group in a place included", () => {
   for (const key of ["", "c:ZZ", "g:Double_VPN:ZZ", "g:Double_VPN:DE:Atlantis", "g:Double_VPN:"]) assert.equal(Catalog.targetFromKey(key, catalog), null, key)
 })
 
+test("one server: its key, its command and what its name says", () => {
+  const de318 = Catalog.targetFromKey("s:de318", catalog)
+  assert.deepEqual(de318, { kind: "server", server: "de318", number: "318", code: "DE", name: "Germany", entryCode: "", entryName: "", group: "" })
+  assert.deepEqual([Catalog.targetKey(de318), Catalog.connectArgs(de318)], ["s:de318", ["connect", "de318"]])
+  const pair = Catalog.targetFromKey("s:us-de18", catalog)
+  assert.deepEqual([pair.entryCode, pair.code, pair.group, Catalog.connectArgs(pair)], ["US", "DE", "Double_VPN", ["connect", "us-de18"]])
+  assert.equal(Catalog.targetFromKey("s:de-onion2", catalog).group, "Onion_Over_VPN")
+  assert.equal(Catalog.targetFromKey("s:uk7", Catalog.parseCatalog('[{"name":"United Kingdom","code":"GB","cities":[]}]')).code, "GB")
+  for (const name of ["", "de", "318", "DE318", "de0318", "de1234567", "zz318", "zz-de1", "de-zz1", "de-tor1", "de318 us", "de318;id", "--de318", "de318\n", "socks-de1", "Germany #318"])
+    assert.equal(Catalog.targetFromKey("s:" + name, catalog), null, name)
+  assert.equal(Catalog.targetFromKey("s:de318", Catalog.catalogFromNames(["Germany"])), null, "names only")
+})
+
+test("reconnect goes to the server that was asked for by its name, and only while it is the connection", () => {
+  const back = (last, text) => Catalog.connectArgs(Catalog.reconnectTarget(Catalog.targetFromKey(last, catalog), Cli.parseStatus(text), catalog)).join(" ")
+  const double = connectedText.replace("Germany #1234", "United States - Germany #18").replace("de1234", "us-de18")
+  assert.equal(back("s:de1234", connectedText), "connect de1234")
+  assert.equal(back("s:de123", connectedText), "connect Germany Frankfurt")
+  assert.equal(back("s:us-de18", double), "connect us-de18")
+  assert.equal(back("s:us-de19", double), "connect --group Double_VPN Germany Frankfurt")
+  assert.equal(Catalog.viaTarget({ wayInKey: "s:de1234", catalog }), null)
+  assert.deepEqual(Catalog.viaTarget({ wayInKey: "s:de-onion2", catalog }), { kind: "group", group: "Onion_Over_VPN" })
+  assert.deepEqual(["s:us-de18", "s:de1234"].map(key => Catalog.groupLostWith("nordwhisper", Catalog.targetFromKey(key, catalog))), ["Double_VPN", ""])
+})
+
 test("whether a server is a dedicated IP, from the API", () => {
   const answer = groups => JSON.stringify([{ name: "Germany #1671", load: 4, groups }])
   const read = text => Catalog.parseDedicatedIp(text, "Germany #1671")

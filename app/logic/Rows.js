@@ -1,9 +1,12 @@
 .pragma library
 .import "Catalog.js" as Catalog
 .import "KeyLayouts.js" as KeyLayouts
+.import "Labels.js" as Labels
 
 // The rows the panel lists: the Favorites, Locations and Specialty tabs, the
 // search results, and the places for auto-connect.
+//
+// A row for one server is on Favorites and in a search only.
 //
 // A row can hold others: a country its cities, a server group its countries.
 //   path    says which row it is, also where a place stands twice: its key,
@@ -16,6 +19,8 @@
 //
 // `groups` below are the server groups of the protocol in use, each with the
 // countries it has servers in: [{ group, places }] (Servers.withPlaces).
+// `serverOf(name)` gives what the list of servers knows of one, or null
+// (Servers.server), and `serversFor(query)` those that a query means (Servers.find).
 
 // The rest of a row, from where it stands. `parent` is the row over it, or null.
 function placed(row, parent, favorites, open) {
@@ -62,6 +67,16 @@ function groupRows(g, favorites, open) {
   return [row].concat(row.expanded ? flat(g.places, function(c) { return countryRows(c, g.group, row, favorites, open) }) : [])
 }
 
+// One server. `known` is what serverOf() gives. Its city shows only while
+// NordVPN has the server and the protocol can use it, as a place with no servers
+// shows no number of them; NordVPN says why at a press.
+function serverRow(target, known, favorites) {
+  return placed({
+    type: "server", target: Object.assign({}, target, { city: known && known.works ? known.city : "" }), group: target.group,
+    flag: Catalog.flag(target.code), expandable: false
+  }, null, favorites, "")
+}
+
 function flat(list, rowsOf) {
   return Array.prototype.concat.apply([], list.map(rowsOf))
 }
@@ -71,9 +86,10 @@ function quickRow() {
 }
 
 // A saved place with what is open under it; [] when it left the catalog.
-function savedRows(key, catalog, groups, favorites, open) {
+function savedRows(key, catalog, groups, serverOf, favorites, open) {
   var t = Catalog.targetFromKey(key, catalog)
   if (!t || t.kind === "recommended") return []
+  if (t.kind === "server") return [serverRow(t, serverOf(t.server), favorites)]
   var g = t.kind === "group" ? groupOf(groups, t.group) : null
   if (g && !t.name) return groupRows(g, favorites, open)
   var c = Catalog.findCountry(catalog, t.code) || Catalog.findCountryByName(catalog, t.name)
@@ -90,14 +106,14 @@ function groupOf(groups, name) {
 
 // The favorites, in the order they were starred. Keys whose place left the
 // catalog are skipped.
-function favoriteRows(catalog, groups, favorites) {
-  return flat(favorites, function(key) { return savedRows(key, catalog, groups, favorites, "") })
+function favoriteRows(catalog, groups, serverOf, favorites) {
+  return flat(favorites, function(key) { return savedRows(key, catalog, groups, serverOf, favorites, "") })
 }
 
 // The recent places, newest first: the ones that are not favorites (those
 // are listed already) and not the recommended server.
-function recentRows(catalog, groups, recents, favorites) {
-  return flat(unstarred(recents, favorites), function(key) { return savedRows(key, catalog, groups, favorites, "") })
+function recentRows(catalog, groups, serverOf, recents, favorites) {
+  return flat(unstarred(recents, favorites), function(key) { return savedRows(key, catalog, groups, serverOf, favorites, "") })
 }
 
 function unstarred(recents, favorites) {
@@ -108,10 +124,10 @@ function unstarred(recents, favorites) {
 // places under a header. The tab's name heads the favorites, so they get no
 // header of their own. Each place says which list it is in (`list`), for
 // Delete; what is open under it is in none.
-function favoritesTab(catalog, groups, favorites, recents, open) {
+function favoritesTab(catalog, groups, serverOf, favorites, recents, open) {
   function listed(keys, list) {
     return flat(keys, function(key) {
-      var rows = savedRows(key, catalog, groups, favorites, open)
+      var rows = savedRows(key, catalog, groups, serverOf, favorites, open)
       if (rows.length > 0) rows[0].list = list
       return rows
     })
@@ -140,26 +156,33 @@ function specialtyRows(groups, favorites, open) {
 // query finds there. NordVPN takes every kind of row here and refuses a single
 // server, so the list knows of none.
 function autoConnectRows(catalog, groups, open, query, layouts) {
-  if (query.trim() !== "") return searchRows(catalog, groups, query, [], open, layouts, false)
+  if (query.trim() !== "") return searchRows(catalog, groups, function() { return [] }, query, [], open, layouts, false)
   var places = locationRows(catalog, [], open)
   if (groups.length === 0) return places
   return [places[0], { type: "header", label: "specialty" }].concat(specialtyRows(groups, [], open), places.slice(1))
 }
 
-// What a query finds over every tab: places, and server groups by their name
-// or by a place of theirs. When it finds nothing, what the same keys find
+// What a query finds over every tab: places, server groups by their name or by
+// a place of theirs, and servers. When it finds nothing, what the same keys find
 // typed on another keyboard layout (`layouts`, see KeyLayouts.js).
 //
 // The groups come first when the query names one. Else a place stands before
 // the same place in a group, so Enter goes there as ever; but not from the
 // Specialty tab (`specialty`), where the user looks at the groups: there the
 // open one comes first of all.
-function searchRows(catalog, groups, query, favorites, open, layouts, specialty) {
+function searchRows(catalog, groups, serversFor, query, favorites, open, layouts, specialty) {
   if (specialty) {
     var opened = open.split("/")[0]
     groups = groups.filter(function(g) { return "g:" + g.group === opened }).concat(groups.filter(function(g) { return "g:" + g.group !== opened }))
   }
   function found(q) {
+    var servers = serversFor(q).map(function(s) {
+      return Object.assign(serverRow(Catalog.targetFromKey("s:" + s.name, catalog), s, favorites), { meant: s.meant })
+    })
+    var rows = foundPlaces(q)
+    return servers.length === 0 ? rows : rows.concat([{ type: "header", label: "servers" }], servers)
+  }
+  function foundPlaces(q) {
     var places = hitRows(Catalog.search(catalog, q), "", favorites, open)
     var named = groups.filter(function(g) { return isNamed(g, q) })
     var inGroups = named.length > 0 ? flat(named, function(g) { return groupRows(g, favorites, open) })
@@ -170,7 +193,10 @@ function searchRows(catalog, groups, query, favorites, open, layouts, specialty)
     return places.length === 0 ? inGroups : inGroups.concat([{ type: "header", label: "places" }], places)
   }
   var rows = found(query)
-  var retyped = rows.length === 0 ? KeyLayouts.retypings(query, layouts) : []
+  // With us,de "cz50" is never cy50: what stands before the number names a
+  // country, so it was typed on the right layout and there is no such server.
+  var known = Catalog.search(catalog, query.replace(/[\s#]*\d+$/, "")).length > 0
+  var retyped = rows.length === 0 && !known ? KeyLayouts.retypings(query, layouts) : []
   for (var i = 0; rows.length === 0 && i < retyped.length; i++) rows = found(retyped[i])
   return rows
 }
@@ -253,6 +279,14 @@ function stepIndex(rows, index, delta) {
   }
 }
 
+// Does Enter take the first result of a search at once? A place yes. A server
+// only when the query names it and no other: after a half-typed number, and
+// after "#318" that several countries have, the user picks the row.
+function firstIsMeant(rows) {
+  var first = rows[firstSelectable(rows)]
+  return !first || first.type !== "server" || first.meant
+}
+
 function firstSelectable(rows) {
   for (var i = 0; i < rows.length; i++) if (isSelectable(rows[i])) return i
   return -1
@@ -304,8 +338,8 @@ function leadsTo(row, key) {
   return (key + ":").indexOf(row.key + ":") === 0
 }
 
-// A place in a server group that stands under no row of the group, on
-// Favorites and in a search: the row itself has to say which group.
+// A place in a server group, or a server of it, that stands under no row of the
+// group, on Favorites and in a search: the row itself has to say which group.
 function namesGroup(row) {
   return !!row.group && row.type !== "group" && row.depth === 0
 }
@@ -331,6 +365,7 @@ function subtitle(row, tr) {
   if (!row) return ""
   if (row.type === "quick") return tr.t("quick.help")
   if (row.type === "group" || row.type === "header") return ""
+  if (row.type === "server") return [Catalog.groupLabel(row.group), row.target.city].filter(function(part) { return part !== "" }).join(" · ")
   var parts = []
   if (row.type === "city" && row.depth === 0) parts.push(row.country)
   if (row.servers > 0) parts.push(tr.tn("servers", row.servers, tr.num(row.servers)))
@@ -340,6 +375,7 @@ function subtitle(row, tr) {
 
 function title(row, tr) {
   if (!row) return ""
+  if (row.type === "server") return Labels.targetLabel(row.target, tr)
   if (row.type === "quick") return tr.t("quick.title")
   if (row.type === "header") {
     if (row.label === "countries") return tr.tn("header.countries", row.count, tr.num(row.count))

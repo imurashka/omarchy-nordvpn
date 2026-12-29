@@ -54,6 +54,7 @@
   "favorites.empty": "Bintangkan sesuatu tempat atau sambung kepadanya, dan tempat itu akan muncul di sini",
   "header.specialty": "Pelayan khas",
   "header.places": "Negara dan bandar",
+  "header.servers": "Pelayan",
   "tab.favorites": "Kegemaran",
 
   "tab.locations": "Lokasi",
@@ -61,7 +62,9 @@
   "tab.settings": "Tetapan",
 
   "search.placeholder": "Cari tempat dan pelayan",
+  "search.placeholderPlaces": "Cari tempat",
   "search.none": "Tiada tempat atau pelayan dengan nama itu",
+  "search.nonePlaces": "Tiada tempat dengan nama itu",
   "catalog.loading": "Memuatkan senarai pelayan…",
   "catalog.empty": "Belum ada senarai pelayan",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, untuk rangkaian yang menyekat VPN",
   "protocol.confirm": "Sambung semula untuk menukar protokol? Untuk menggunakan perubahan ini, kami akan menyambungkan anda semula ke VPN",
   "protocol.confirmWithout": "Sambung semula untuk menukar protokol? %1 tidak tersedia dengan %2, jadi kami akan menyambungkan anda semula tanpanya",
+  "protocol.confirmServer": "Sambung semula untuk menukar protokol? Pelayan %1 tidak tersedia dengan %2, jadi kami akan menyambungkan anda semula ke pelayan lain di bandar yang sama",
   "protocol.reconnect": "Sambung semula",
   "protocol.postQuantumOn": "Tetapan ini tidak serasi dengan penyulitan pasca-kuantum. Untuk menggunakannya, matikan penyulitan pasca-kuantum dahulu",
 

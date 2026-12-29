@@ -54,6 +54,7 @@
   "favorites.empty": "Marca un lloc amb una estrella, o connecta-t'hi, i apareixerà aquí",
   "header.specialty": "Servidors especials",
   "header.places": "Països i ciutats",
+  "header.servers": "Servidors",
   "tab.favorites": "Preferits",
 
   "tab.locations": "Ubicacions",
@@ -61,7 +62,9 @@
   "tab.settings": "Configuració",
 
   "search.placeholder": "Cerca llocs i servidors",
+  "search.placeholderPlaces": "Cerca llocs",
   "search.none": "Cap lloc ni servidor amb aquest nom",
+  "search.nonePlaces": "Cap lloc amb aquest nom",
   "catalog.loading": "S'està carregant la llista de servidors…",
   "catalog.empty": "Encara no hi ha llista de servidors",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, per a xarxes que bloquegen les VPN",
   "protocol.confirm": "Vols reconnectar per canviar el protocol? Per aplicar aquest canvi, et reconnectarem a la VPN",
   "protocol.confirmWithout": "Vols reconnectar per canviar el protocol? %1 no està disponible amb %2, així que et reconnectarem sense",
+  "protocol.confirmServer": "Vols reconnectar per canviar el protocol? El servidor %1 no està disponible amb %2, així que et reconnectarem a un altre servidor de la mateixa ciutat",
   "protocol.reconnect": "Reconnecta ara",
   "protocol.postQuantumOn": "Aquesta opció no és compatible amb el xifratge postquàntic. Per fer-la servir, primer desactiva el xifratge postquàntic",
 

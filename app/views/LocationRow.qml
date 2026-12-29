@@ -4,7 +4,7 @@ import qs.Commons
 import qs.Ui
 import "../logic/Rows.js" as Rows
 
-// One list row: a header, server group, recommended server, country or city.
+// One list row: a header, server group, recommended server, country, city or server.
 // The header's text starts where the other rows' glyphs do.
 CursorSurface {
   required property var panel
@@ -103,8 +103,9 @@ CursorSurface {
         font.family: panel.fontFamily
         font.pixelSize: Style.font.body
         font.bold: locRow.isCurrent
-        // For a country with a very long name after the name of its group.
-        elide: Text.ElideRight
+        // For a country with a very long name after the name of its group. A
+        // server keeps its number, at the end.
+        elide: locRow.row && locRow.row.type === "server" ? Text.ElideMiddle : Text.ElideRight
       }
       Text {
         objectName: "rowDescription"

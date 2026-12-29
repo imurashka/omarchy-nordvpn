@@ -54,6 +54,7 @@
   "favorites.empty": "Địa điểm bạn gắn sao hoặc kết nối tới sẽ hiện ở đây",
   "header.specialty": "Máy chủ đặc biệt",
   "header.places": "Quốc gia và thành phố",
+  "header.servers": "Máy chủ",
   "tab.favorites": "Yêu thích",
 
   "tab.locations": "Vị trí",
@@ -61,7 +62,9 @@
   "tab.settings": "Cài đặt",
 
   "search.placeholder": "Tìm địa điểm và máy chủ",
+  "search.placeholderPlaces": "Tìm địa điểm",
   "search.none": "Không tìm thấy địa điểm hay máy chủ nào có tên này",
+  "search.nonePlaces": "Không tìm thấy địa điểm nào có tên này",
   "catalog.loading": "Đang tải danh sách máy chủ…",
   "catalog.empty": "Chưa có danh sách máy chủ",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, cho mạng chặn VPN",
   "protocol.confirm": "Kết nối lại để đổi giao thức? Để áp dụng thay đổi này, chúng tôi sẽ kết nối lại VPN cho bạn",
   "protocol.confirmWithout": "Kết nối lại để đổi giao thức? %1 không dùng được với %2, nên chúng tôi sẽ kết nối lại mà không dùng tính năng này",
+  "protocol.confirmServer": "Kết nối lại để đổi giao thức? Máy chủ %1 không dùng được với %2, nên chúng tôi sẽ kết nối lại đến một máy chủ khác trong cùng thành phố",
   "protocol.reconnect": "Kết nối lại",
   "protocol.postQuantumOn": "Cài đặt này không tương thích với mã hóa hậu lượng tử. Để dùng, hãy tắt mã hóa hậu lượng tử trước",
 

@@ -54,6 +54,7 @@
   "favorites.empty": "Marchează o locație cu o stea sau conectează-te la ea și va apărea aici",
   "header.specialty": "Servere speciale",
   "header.places": "Țări și orașe",
+  "header.servers": "Servere",
   "tab.favorites": "Favorite",
 
   "tab.locations": "Locații",
@@ -61,7 +62,9 @@
   "tab.settings": "Setări",
 
   "search.placeholder": "Caută locații și servere",
+  "search.placeholderPlaces": "Caută locații",
   "search.none": "Nicio locație sau niciun server cu acest nume",
+  "search.nonePlaces": "Nicio locație cu acest nume",
   "catalog.loading": "Se încarcă lista de servere…",
   "catalog.empty": "Lista de servere nu este încă disponibilă",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, pentru rețele care blochează VPN-uri",
   "protocol.confirm": "Te reconectezi pentru a schimba protocolul? Pentru a aplica modificarea, te vom reconecta la VPN",
   "protocol.confirmWithout": "Te reconectezi pentru a schimba protocolul? %1 nu este disponibil cu %2, așa că te vom reconecta fără el",
+  "protocol.confirmServer": "Te reconectezi pentru a schimba protocolul? Serverul %1 nu este disponibil cu %2, așa că te vom reconecta la alt server din același oraș",
   "protocol.reconnect": "Reconectează",
   "protocol.postQuantumOn": "Această setare nu este compatibilă cu criptarea post-cuantică. Pentru a o folosi, dezactivează mai întâi criptarea post-cuantică",
 

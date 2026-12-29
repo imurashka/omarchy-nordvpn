@@ -54,6 +54,7 @@
   "favorites.empty": "Jelölj meg egy helyet csillaggal, vagy csatlakozz hozzá, és itt megjelenik",
   "header.specialty": "Speciális szerverek",
   "header.places": "Országok és városok",
+  "header.servers": "Szerverek",
   "tab.favorites": "Kedvencek",
 
   "tab.locations": "Helyek",
@@ -61,7 +62,9 @@
   "tab.settings": "Beállítások",
 
   "search.placeholder": "Helyek és szerverek keresése",
+  "search.placeholderPlaces": "Helyek keresése",
   "search.none": "Nincs ilyen nevű hely vagy szerver",
+  "search.nonePlaces": "Nincs ilyen nevű hely",
   "catalog.loading": "Szerverlista betöltése…",
   "catalog.empty": "Még nincs szerverlista",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, ha a hálózat tiltja a VPN-t",
   "protocol.confirm": "Újracsatlakozol a protokoll módosításához? A módosítás alkalmazásához újra csatlakoztatunk a VPN-hez",
   "protocol.confirmWithout": "Újracsatlakozol a protokoll módosításához? A(z) %1 nem érhető el %2 protokollal, ezért nélküle csatlakoztatunk újra",
+  "protocol.confirmServer": "Újracsatlakozol a protokoll módosításához? A(z) %1 szerver nem érhető el %2 protokollal, ezért ugyanannak a városnak egy másik szerveréhez csatlakoztatunk újra",
   "protocol.reconnect": "Csatlakozás",
   "protocol.postQuantumOn": "Ez a beállítás nem kompatibilis a posztkvantum titkosítással. A használatához előbb kapcsold ki a posztkvantum titkosítást",
 

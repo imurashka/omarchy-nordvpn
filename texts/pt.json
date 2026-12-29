@@ -54,6 +54,7 @@
   "favorites.empty": "Os locais que marcares com a estrela ou a que te ligares aparecem aqui",
   "header.specialty": "Servidores especiais",
   "header.places": "Países e cidades",
+  "header.servers": "Servidores",
   "tab.favorites": "Favoritos",
 
   "tab.locations": "Locais",
@@ -61,7 +62,9 @@
   "tab.settings": "Definições",
 
   "search.placeholder": "Procurar locais e servidores",
+  "search.placeholderPlaces": "Procurar locais",
   "search.none": "Nenhum local ou servidor com esse nome",
+  "search.nonePlaces": "Nenhum local com esse nome",
   "catalog.loading": "A carregar a lista de servidores…",
   "catalog.empty": "Ainda sem lista de servidores",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, para redes que bloqueiam VPNs",
   "protocol.confirm": "Voltar a ligar para mudar o protocolo? Para aplicar esta alteração, vamos restabelecer a tua ligação à VPN",
   "protocol.confirmWithout": "Voltar a ligar para mudar o protocolo? %1 não está disponível com %2, por isso vamos restabelecer a ligação sem essa opção",
+  "protocol.confirmServer": "Voltar a ligar para mudar o protocolo? O servidor %1 não está disponível com %2, por isso vamos restabelecer a ligação a outro servidor na mesma cidade",
   "protocol.reconnect": "Voltar a ligar",
   "protocol.postQuantumOn": "Este protocolo não é compatível com a encriptação pós-quântica. Para o usares, desativa primeiro a encriptação pós-quântica",
 

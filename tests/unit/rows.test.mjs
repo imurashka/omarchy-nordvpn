@@ -13,7 +13,10 @@ const DOUBLE = { group: "Double_VPN", places: [{ ...country("DE"), servers: 3, c
 const ONION = { group: "Onion_Over_VPN", places: [{ ...country("DE"), servers: 2, cities: country("DE").cities.slice(0, 1) }] }
 const P2P = { group: "P2P", places: [] }
 const groups = [P2P, DOUBLE, ONION]
-const search = (query, open = "", layouts = null, specialty = false) => Rows.searchRows(catalog, groups, query, [], open, layouts, specialty)
+// No server is asked for, or known.
+const unlisted = () => null
+const noServers = () => []
+const search = (query, open = "", layouts = null, specialty = false) => Rows.searchRows(catalog, groups, noServers, query, [], open, layouts, specialty)
 const names = rows => rows.map(r => r.type === "header" ? "header:" + r.label : r.key)
 
 test("location rows: quick, countries, expansion", () => {
@@ -50,36 +53,36 @@ test("what is open: its path, the row over a row, and the one that is kept in si
   assert.deepEqual([[0, 1], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5], [5, 6], [6, 7]].map(([top, next]) => Rows.headIndex(rows, top, next)), [-1, 1, 1, 3, 3, 3, 3, -1])
   assert.equal(Rows.title(Rows.head(rows, 3), tr), "placeInGroup|Double VPN|United States")
   // On Favorites a group can be open while a country of it is a favorite too.
-  const both = Rows.favoritesTab(catalog, groups, ["g:Double_VPN:US", "g:Double_VPN"], [], "g:Double_VPN")
+  const both = Rows.favoritesTab(catalog, groups, unlisted, ["g:Double_VPN:US", "g:Double_VPN"], [], "g:Double_VPN")
   assert.deepEqual(both.filter(r => r.expanded).map(r => r.path), ["g:Double_VPN"])
   assert.deepEqual(both.map(r => r.depth), [0, 0, 0, 1, 1])
 })
 
 test("a group in a country is told from the plain country: the group's icon and name, no flag", () => {
-  const [, plain, inGroup, city] = Rows.favoritesTab(catalog, groups, ["c:US", "g:Double_VPN:US", "g:Double_VPN:US:Seattle"], [], "")
+  const [, plain, inGroup, city] = Rows.favoritesTab(catalog, groups, unlisted, ["c:US", "g:Double_VPN:US", "g:Double_VPN:US:Seattle"], [], "")
   assert.deepEqual([plain, inGroup].map(r => [Rows.title(r, tr), Rows.leadIsFlag(r)]), [["United States", true], ["placeInGroup|Double VPN|United States", false]])
   assert.equal(Rows.lead(inGroup), Catalog.groupIcon("Double_VPN"))
   assert.deepEqual([Rows.title(city, tr), Rows.subtitle(city, tr)], ["placeInGroup|Double VPN|Seattle", "United States · servers#90|90"])
   assert.equal(Rows.subtitle(inGroup, tr), "servers#5|5 · cities#2|2")
   // With a protocol that has nothing there the place stays, and says nothing it does not know.
-  const lost = Rows.favoriteRows(catalog, [], ["g:Double_VPN:US", "g:Double_VPN:US:Seattle"])
+  const lost = Rows.favoriteRows(catalog, [], unlisted, ["g:Double_VPN:US", "g:Double_VPN:US:Seattle"])
   assert.deepEqual(lost.map(r => [Rows.title(r, tr), Rows.subtitle(r, tr), r.expandable]),
     [["placeInGroup|Double VPN|United States", "", false], ["placeInGroup|Double VPN|Seattle", "United States", false]])
 })
 
 test("recent places: newest first, without favorites, the fastest server or lost places", () => {
-  const rows = Rows.recentRows(catalog, groups, ["c:LA", "c:US", "r", "c:ZZ", "g:P2P", "g:P2P:ZZ", "t:DE:Berlin"], ["c:US"])
+  const rows = Rows.recentRows(catalog, groups, unlisted, ["c:LA", "c:US", "r", "c:ZZ", "g:P2P", "g:P2P:ZZ", "t:DE:Berlin"], ["c:US"])
   assert.deepEqual(rows.map(t => t.key), ["c:LA", "g:P2P", "t:DE:Berlin"])
 })
 
 test("the Favorites tab: favorites, then recent places under a header", () => {
-  const rows = Rows.favoritesTab(catalog, groups, ["c:US", "t:DE:Berlin"], ["c:LA", "c:US", "g:P2P"], "")
+  const rows = Rows.favoritesTab(catalog, groups, unlisted, ["c:US", "t:DE:Berlin"], ["c:LA", "c:US", "g:P2P"], "")
   assert.deepEqual(names(rows), ["r", "c:US", "t:DE:Berlin", "header:recent", "c:LA", "g:P2P"])
   assert.deepEqual(rows.filter(r => r.list).map(r => r.list), ["favorites", "favorites", "recent", "recent"])
   // No recent place: no header either.
-  assert.deepEqual(Rows.favoritesTab(catalog, groups, ["c:US"], [], "").map(r => r.key), ["r", "c:US"])
+  assert.deepEqual(Rows.favoritesTab(catalog, groups, unlisted, ["c:US"], [], "").map(r => r.key), ["r", "c:US"])
   // A country with cities opens as in Locations; its cities are not places to remove.
-  const open = Rows.favoritesTab(catalog, groups, ["c:DE", "c:LA"], [], "c:DE")
+  const open = Rows.favoritesTab(catalog, groups, unlisted, ["c:DE", "c:LA"], [], "c:DE")
   assert.deepEqual(open.slice(1).map(r => r.title), ["Germany", "Berlin", "Frankfurt", "Hamburg", "Lao People's Democratic Republic"])
   assert.deepEqual([open[1].expandable, open[1].expanded, open[2].depth, open[2].list], [true, true, 1, undefined])
   assert.equal(open[5].expandable, false)
@@ -128,20 +131,20 @@ test("the places for auto-connect: the fastest server, the specialty servers, th
 })
 
 test("a country found by search can expand even when it is the only match", () => {
-  const rows = Rows.searchRows(catalog, [], "germany", ["t:DE:Berlin"], "c:DE", null, false)
+  const rows = Rows.searchRows(catalog, [], noServers, "germany", ["t:DE:Berlin"], "c:DE", null, false)
   assert.deepEqual(rows.map(row => row.key), ["c:DE", "t:DE:Berlin", "t:DE:Frankfurt", "t:DE:Hamburg"])
   assert.deepEqual(rows.slice(1).map(row => [row.depth, row.favorite]),
     [[1, true], [1, false], [1, false]])
 })
 
 test("favorites keep their order and skip what left the catalog", () => {
-  const rows = Rows.favoriteRows(catalog, groups, ["t:DE:Berlin", "c:ZZ", "g:Double_VPN", "c:US"])
+  const rows = Rows.favoriteRows(catalog, groups, unlisted, ["t:DE:Berlin", "c:ZZ", "g:Double_VPN", "c:US"])
   assert.deepEqual(rows.map(t => t.title), ["Berlin", "Double VPN", "United States"])
 })
 
 test("without the API, a favorite finds its country by name, not the first one", () => {
   const names = Catalog.catalogFromNames(["Albania", "Germany"])
-  assert.deepEqual(Rows.favoriteRows(names, [], ["n:Germany"]).map(t => t.title), ["Germany"])
+  assert.deepEqual(Rows.favoriteRows(names, [], unlisted, ["n:Germany"]).map(t => t.title), ["Germany"])
 })
 
 test("first, last and next selectable rows skip headers at both ends", () => {
@@ -165,8 +168,8 @@ test("a row is found again in a newer list by its place, not by its number", () 
   assert.notEqual(at(one, "Germany"), at(five, "Germany"))
   assert.equal(Rows.follow(one, five, at(five, "Double VPN")), -1)
   // On Favorites a city can be a favorite and stand under its country too.
-  const both = Rows.favoritesTab(catalog, [], ["t:DE:Berlin", "c:DE"], [], "c:DE")
-  const more = Rows.favoritesTab(catalog, [], ["c:US", "t:DE:Berlin", "c:DE"], [], "c:DE")
+  const both = Rows.favoritesTab(catalog, [], unlisted, ["t:DE:Berlin", "c:DE"], [], "c:DE")
+  const more = Rows.favoritesTab(catalog, [], unlisted, ["c:US", "t:DE:Berlin", "c:DE"], [], "c:DE")
   for (const depth of [0, 1]) assert.equal(Rows.follow(more, both, at(both, "Berlin", depth)), at(more, "Berlin", depth))
   // The names of the first start get their codes from the API's catalog.
   const names = Rows.locationRows(Catalog.catalogFromNames(["Andorra", "Germany"]), [], "")
@@ -234,7 +237,7 @@ test("a row's glyph, title and subtitle", () => {
   assert.equal(Rows.leadIsFlag(us), true)
   const nested = rows.find(r => r.type === "city" && r.title === "Seattle")
   assert.equal(Rows.subtitle(nested, tr), "servers#90|90")
-  const [found] = Rows.searchRows(catalog, [], "seattle", [], "", null, false)
+  const [found] = Rows.searchRows(catalog, [], noServers, "seattle", [], "", null, false)
   assert.equal(Rows.subtitle(found, tr), "United States · servers#90|90")
   assert.equal(Rows.title(rows.find(r => r.label === "countries"), tr), "header.countries#4|4")
   const [group] = Rows.groupRows(DOUBLE, ["g:Double_VPN"], "")
@@ -249,15 +252,59 @@ test("rows show the local name and fall back to the query retyped on another lay
   assert.equal(de.target.name, "Germany")
   // us,ru: the keys of "ger" type "пук".
   const layouts = [["g", "e", "r"], ["п", "у", "к"]]
-  const found = layouts => Rows.searchRows(local, [{ ...DOUBLE, places: local.filter(c => c.code === "DE") }], "пук", [], "", layouts, false)
+  const found = layouts => Rows.searchRows(local, [{ ...DOUBLE, places: local.filter(c => c.code === "DE") }], noServers, "пук", [], "", layouts, false)
   assert.deepEqual(found(null), [])
   assert.deepEqual(names(found(layouts)), ["c:DE", "header:specialty", "g:Double_VPN:DE"])
+})
+
+test("a server on Favorites: its city while it works, and it stays when it is gone", () => {
+  const list = { de318: { city: "Berlin", works: true }, us7: { city: "Seattle", works: false }, "us-de18": { city: "Frankfurt", works: true }, "de-onion2": { city: "Berlin", works: true } }
+  const [, berlin, ...rows] = Rows.favoritesTab(catalog, groups, name => list[name] || null, ["t:DE:Berlin", "s:de318", "s:us-de18", "s:de-onion2", "s:us7"], ["s:de99", "s:zz1", "s:DE1", "s:de318"], "")
+  const shown = rows.filter(r => r.type === "server").map(r => [r.key, Rows.title(r, tr).replace(/[\u2066\u2069]/g, ""), Rows.subtitle(r, tr), Rows.leadIsFlag(r), r.favorite, r.list])
+  assert.deepEqual(shown, [
+    ["s:de318", "Germany #318", "Berlin", true, true, "favorites"],
+    ["s:us-de18", "placeInGroup|United States|Germany #18", "Double VPN · Frankfurt", false, true, "favorites"],
+    ["s:de-onion2", "Germany #2", "Onion Over VPN · Berlin", false, true, "favorites"],
+    // One that the protocol cannot use, and one that is gone.
+    ["s:us7", "United States #7", "", true, true, "favorites"],
+    ["s:de99", "Germany #99", "", true, false, "recent"]
+  ])
+  assert.deepEqual([berlin, ...rows.slice(1, 3)].map(Rows.lead), ["🇩🇪", Catalog.groupIcon("Double_VPN"), Catalog.groupIcon("Onion_Over_VPN")])
+  assert.equal(rows.some(r => r.expandable), false)
+})
+
+test("a search for a server: under a header, after the places, and starred like them", () => {
+  const known = { name: "de318", city: "Berlin", works: true, meant: true }
+  const asked = []
+  const find = (query, layouts = null, places = catalog) => Rows.searchRows(places, groups, q => { asked.push(q); return q === "de318" ? [known] : [] }, query, ["s:de318"], "", layouts, false)
+  const [header, row] = find("de318")
+  assert.deepEqual([Rows.title(header, tr), row.key, row.favorite, row.meant, Rows.subtitle(row, tr)], ["header.servers", "s:de318", true, true, "Berlin"])
+  // us,ru: the keys of "de" type "ву". What names a country is never retyped into another one.
+  const layouts = [["d", "e", "3", "1", "8"], ["в", "у", "3", "1", "8"], ["u", "s", "3", "1", "8"]]
+  assert.deepEqual(names(find("ву318", layouts)), ["header:servers", "s:de318"])
+  asked.length = 0
+  assert.deepEqual([find("us318", layouts), asked], [[], ["us318"]])
+})
+
+test("Enter takes the first result at once, but a server only when it is the one that was meant", () => {
+  const first = meant => Rows.firstIsMeant([{ type: "header" }, { type: "server", meant }, { type: "server", meant: false }])
+  assert.deepEqual([first(true), first(false), Rows.firstIsMeant(search("germany")), Rows.firstIsMeant([])], [true, false, true, true])
+})
+
+test("the current row of a connection to one server: the server, and the places it is in", () => {
+  const list = Rows.favoriteRows(catalog, groups, unlisted, ["s:de1234", "s:de123", "c:DE", "t:DE:Berlin", "t:DE:Frankfurt", "s:us-de7", "g:Double_VPN:DE", "g:Double_VPN"])
+  const current = service => list.filter(r => Rows.isCurrent(r, service)).map(r => r.key)
+  assert.deepEqual(current(vpn("", { connecting: true, pendingKey: "s:de1234" })), ["s:de1234"])
+  for (const wayInKey of ["s:de1234", "", "c:DE"]) assert.deepEqual(current(vpn(connectedText, { wayInKey })), ["s:de1234", "c:DE", "t:DE:Frankfurt"], wayInKey)
+  assert.deepEqual(current(vpn(connectedText, { wayInKey: "r" })), [])
+  const double = connectedText.replace("Germany #1234", "United States - Germany #7").replace("de1234", "us-de7")
+  assert.deepEqual(current(vpn(double, { wayInKey: "s:us-de7" })), ["s:us-de7", "g:Double_VPN:DE", "g:Double_VPN"])
 })
 
 test("row titles and subtitles keep markup", () => {
   const places = [{ code: "US", name: "United States", local: markup, servers: 4,
     cities: [{ name: "<img src=x>", servers: 4 }] }]
-  const find = query => Rows.searchRows(places, [], query, [], "", null, false)
+  const find = query => Rows.searchRows(places, [], noServers, query, [], "", null, false)
   const [country] = find("United")
   assert.equal(Rows.title(country, tr), markup)
   const [city] = find("<img src=x>")

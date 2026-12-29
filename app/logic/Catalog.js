@@ -90,12 +90,14 @@ function fold(text) {
 //   "t:DE:Berlin"    a city
 //   "g:Double_VPN"   a server group, also in a place: "g:Double_VPN:NL" or
 //                    "g:Double_VPN:NL:Amsterdam"
+//   "s:pl318"        one server, by its name
 function targetKey(t) {
   if (!t) return ""
   if (t.kind === "recommended") return "r"
   if (t.kind === "country") return t.code ? "c:" + t.code : "n:" + t.name
   if (t.kind === "city") return "t:" + t.code + ":" + t.city
   if (t.kind === "group") return "g:" + t.group + (t.name ? ":" + t.code + (t.city ? ":" + t.city : "") : "")
+  if (t.kind === "server") return "s:" + t.server
   return ""
 }
 
@@ -136,7 +138,29 @@ function targetFromKey(key, catalog) {
     var place = targetFromKey((m[2].length > 2 ? "t:" : "c:") + m[2], catalog)
     return place ? inGroup(m[1], place) : null
   }
-  return null
+  return k.indexOf("s:") === 0 ? serverTarget(k.slice(2), catalog) : null
+}
+
+// One server, from its name. The name itself says the country ("pl318"), the
+// entry and the exit of Double VPN ("se-nl18"), or Onion Over VPN ("ch-onion2"),
+// so a server that NordVPN no longer has is still known by its name. Null for
+// what is no name of a server, and for a country that is not in the catalog.
+function serverTarget(name, catalog) {
+  var m = /^([a-z]{2})(?:-([a-z]{2}|onion))?([1-9]\d{0,5})$/.exec(String(name || ""))
+  if (!m) return null
+  var pair = m[2] && m[2] !== "onion"
+  var entry = pair ? tagCountry(m[1], catalog) : null
+  var c = tagCountry(pair ? m[2] : m[1], catalog)
+  if (!c || (pair && !entry)) return null
+  return {
+    kind: "server", server: m[0], number: m[3], code: c.code, name: c.name,
+    entryCode: pair ? entry.code : "", entryName: pair ? entry.name : "", group: pair ? "Double_VPN" : m[2] ? "Onion_Over_VPN" : ""
+  }
+}
+
+// The country of the two letters in a server's name: "uk" is GB.
+function tagCountry(letters, catalog) {
+  return findCountry(catalog, CODE_ALIASES[letters] || letters.toUpperCase())
 }
 
 // A server group in one country or city.
@@ -147,6 +171,7 @@ function inGroup(group, place) {
 // The arguments after `nordvpn` that connect to a target.
 function connectArgs(t) {
   if (!t || t.kind === "recommended") return ["connect"]
+  if (t.kind === "server") return ["connect", t.server]
   if (t.kind === "group" && !t.name) return ["connect", t.group]
   var place = t.city ? [tagName(t.name), tagName(t.city)] : [t.code ? t.code.toLowerCase() : tagName(t.name)]
   return (t.kind === "group" ? ["connect", "--group", t.group] : ["connect"]).concat(place)
@@ -177,6 +202,7 @@ function groupIcon(group) {
 // connectionGroup.
 function targetMatchesStatus(t, status, api) {
   if (!t || t.kind === "recommended" || !status || (status.state !== "connected" && status.state !== "connecting")) return false
+  if (t.kind === "server") return status.host === t.server + ".nordvpn.com"
   if (fold(t.group) !== fold(statusGroup(status, api))) return false
   if (t.kind === "group" && !t.name) return true
   return status.country !== "" && fold(t.name) === fold(status.country) && (!t.city || fold(t.city) === fold(status.city))
@@ -319,10 +345,10 @@ function reconnectTarget(last, status, catalog, api) {
   return inGroup(group, place)
 }
 
-// The group of a target that a protocol has no servers for, or ""
-// (`nordvpn groups` and `connect` in docs/nordvpn-cli.md).
+// The group of a target, also of one server, that a protocol has no servers
+// for, or "" (`nordvpn groups` and `connect` in docs/nordvpn-cli.md).
 function groupLostWith(protocol, t) {
-  if (!t || t.kind !== "group" || !protocol) return ""
+  if (!t || !t.group || !protocol) return ""
   var whisper = protocol === "nordwhisper"
   var has = { Double_VPN: !whisper, Onion_Over_VPN: !whisper, Dedicated_IP: !whisper, Obfuscated: whisper, Dedicated_Server: protocol === "nordlynx" }
   return has[t.group] === false ? t.group : ""

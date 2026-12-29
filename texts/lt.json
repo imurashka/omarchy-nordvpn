@@ -54,6 +54,7 @@
   "favorites.empty": "Pažymėkite vietą žvaigždute arba prisijunkite prie jos, ir ji atsiras čia",
   "header.specialty": "Specialūs serveriai",
   "header.places": "Šalys ir miestai",
+  "header.servers": "Serveriai",
   "tab.favorites": "Mėgstamiausi",
 
   "tab.locations": "Vietos",
@@ -61,7 +62,9 @@
   "tab.settings": "Nustatymai",
 
   "search.placeholder": "Ieškoti vietų ir serverių",
+  "search.placeholderPlaces": "Ieškoti vietų",
   "search.none": "Tokios vietos ar serverio nėra",
+  "search.nonePlaces": "Tokios vietos nėra",
   "catalog.loading": "Įkeliamas serverių sąrašas…",
   "catalog.empty": "Serverių sąrašo dar nėra",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, tinklams, kurie blokuoja VPN",
   "protocol.confirm": "Pakeisti protokolą ir jungtis iš naujo? Kad pakeitimas įsigaliotų, prijungsime jus prie VPN iš naujo",
   "protocol.confirmWithout": "Pakeisti protokolą ir jungtis iš naujo? %1 neveikia su %2, todėl prijungsime jus iš naujo be šios funkcijos",
+  "protocol.confirmServer": "Pakeisti protokolą ir jungtis iš naujo? Serveris %1 neveikia su %2, todėl prijungsime jus iš naujo prie kito to paties miesto serverio",
   "protocol.reconnect": "Jungtis vėl",
   "protocol.postQuantumOn": "Šis protokolas nesuderinamas su postkvantiniu šifravimu. Kad galėtumėte jį pasirinkti, pirmiausia išjunkite postkvantinį šifravimą",
 

@@ -54,6 +54,7 @@
   "favorites.empty": "Geef een locatie een ster of maak er verbinding mee, dan verschijnt die hier",
   "header.specialty": "Speciale servers",
   "header.places": "Landen en steden",
+  "header.servers": "Servers",
   "tab.favorites": "Favorieten",
 
   "tab.locations": "Locaties",
@@ -61,7 +62,9 @@
   "tab.settings": "Instellingen",
 
   "search.placeholder": "Locaties en servers zoeken",
+  "search.placeholderPlaces": "Locaties zoeken",
   "search.none": "Geen locatie of server met die naam",
+  "search.nonePlaces": "Geen locatie met die naam",
   "catalog.loading": "Serverlijst laden…",
   "catalog.empty": "Nog geen serverlijst",
 
@@ -170,6 +173,7 @@
   "protocol.whisper": "NordWhisper, voor netwerken die VPN's blokkeren",
   "protocol.confirm": "Opnieuw verbinden om het protocol te wijzigen? Om deze wijziging toe te passen, verbinden we je opnieuw met de VPN",
   "protocol.confirmWithout": "Opnieuw verbinden om het protocol te wijzigen? %1 is niet beschikbaar met %2, dus verbinden we je opnieuw zonder deze optie",
+  "protocol.confirmServer": "Opnieuw verbinden om het protocol te wijzigen? Server %1 is niet beschikbaar met %2, dus verbinden we je opnieuw met een andere server in dezelfde stad",
   "protocol.reconnect": "Nu verbinden",
   "protocol.postQuantumOn": "Dit protocol is niet compatibel met post-kwantumencryptie. Schakel die eerst uit om dit protocol te gebruiken",
 
