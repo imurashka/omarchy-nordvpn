@@ -1012,6 +1012,20 @@ var cases = [
     t.move(page, at.x, at.y); t.clickAt(page, at.x, at.y)
     t.eq([t.panel.picking, t.panel.view], [false, "specialty"], "a click on another tab at once: open, tab")
   } },
+  { id: "KEY-194", state: "connected", vars: PLACE_ON, title: "Auto-connect to a group in a country by keyboard: → opens Double VPN and a country of it, Enter saves the city there, ← goes back one level at a time; a search for the group and a country, then Enter, saves that", run: function(t) {
+    C.openPlaces(t); t.clearCalls()
+    C.cursorTo(t, "Double VPN"); t.key(K.right); t.wait(100)
+    C.cursorTo(t, "Canada"); t.key(K.right); t.wait(100); t.key(K.down)
+    t.eq(C.cursorKey(t), "g:Double_VPN:CA:Montreal", "cursor")
+    t.key(K.enter)
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Double VPN › Montreal, Canada" }, 3000), "says " + C.placeSaid(t))
+    t.key(K.left); t.wait(100); var one = C.cursorKey(t)
+    t.key(K.left); t.wait(100)
+    t.eq([one, C.cursorKey(t), t.panel.openPath], ["g:Double_VPN:CA", "g:Double_VPN", ""], "after ←, after ← again, open")
+    t.type("double neth"); t.key(K.enter)
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Double VPN › Netherlands" }, 3000), "says " + C.placeSaid(t))
+    t.eq(C.changes(t), ["nordvpn set autoconnect on --group Double_VPN Canada Montreal", "nordvpn set autoconnect on --group Double_VPN nl"], "commands")
+  } },
 
   { id: "KEY-188", state: "connected", title: "A page of Settings by keyboard: Enter opens it with no cursor, and Enter again presses nothing; Esc goes one level back to its row, and only the next Esc closes the panel; up over the first row is the way back, then the buttons", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: C.settingAt(t, "security") }); t.clearCalls()

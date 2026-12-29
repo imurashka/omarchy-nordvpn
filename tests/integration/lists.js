@@ -151,7 +151,7 @@ var cases = [
   { id: "LOC-03", state: "off", language: "ru", title: "Russian: sorted and named in Russian, cities in English", run: function(t) {
     C.setView(t, "locations")
     t.eq(t.panel.rows[2].title, "Австралия", "first country")
-    C.toggleRow(t, "Germany"); t.wait(100)
+    C.toggleRow(t, "Германия"); t.wait(100)
     t.check(C.rowIndex(t, "Berlin") !== -1, "cities translated")
   } },
   { id: "LOC-05", state: "off", title: "Each country row: flag, counts, chevron only with cities", run: function(t) {

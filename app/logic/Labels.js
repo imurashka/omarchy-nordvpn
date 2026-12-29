@@ -82,6 +82,18 @@ function targetLabel(t, tr) {
   return tr.t("placeInGroup", Catalog.groupLabel(t.group), t.city || countryName(t.code, t.name, tr))
 }
 
+// The names of a target from the whole one to the shortest, for a line that
+// shows the first that fits: a city goes without its country, and then a place
+// in a group has the icon of the group for its name, as its row has.
+function targetNames(t, tr) {
+  var label = targetLabel(t, tr)
+  if (!t || !t.name) return [label]
+  if (t.kind !== "group") return t.city ? [label, t.city] : [label]
+  var shorter = [label, Catalog.groupIcon(t.group) + " " + (t.city || countryName(t.code, t.name, tr))]
+  if (!t.city) return shorter
+  return [tr.t("placeInGroup", Catalog.groupLabel(t.group), tr.t("cityInCountry", t.city, countryName(t.code, t.name, tr)))].concat(shorter)
+}
+
 function targetFlag(t, catalog) {
   if (!t || t.kind === "recommended") return Catalog.QUICK
   if (t.kind === "group") return Catalog.groupIcon(t.group)

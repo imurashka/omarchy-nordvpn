@@ -132,7 +132,7 @@ Item {
   }
 
   // The place the panel has just given auto-connect, as a target's key, or ""
-  // (Panel.autoConnectName names it). NordVPN's command never says which place
+  // (Panel.autoConnectNames names it). NordVPN's command never says which place
   // is saved, and nothing tells the panel of a change made elsewhere. So this
   // is only what NordVPN has just taken, and it goes as soon as it can be old:
   // with the next change of auto-connect, and when the panel closes or loses

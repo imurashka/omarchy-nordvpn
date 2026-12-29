@@ -136,8 +136,11 @@ function specialtyRows(groups, favorites, open) {
 }
 
 // The list a place for auto-connect is chosen from: what the Locations and
-// the Specialty tab hold, the few groups before the many countries.
-function autoConnectRows(catalog, groups, open) {
+// the Specialty tab hold, the few groups before the many countries, or what a
+// query finds there. NordVPN takes every kind of row here and refuses a single
+// server, so the list knows of none.
+function autoConnectRows(catalog, groups, open, query, layouts) {
+  if (query.trim() !== "") return searchRows(catalog, groups, query, [], open, layouts, false)
   var places = locationRows(catalog, [], open)
   if (groups.length === 0) return places
   return [places[0], { type: "header", label: "specialty" }].concat(specialtyRows(groups, [], open), places.slice(1))

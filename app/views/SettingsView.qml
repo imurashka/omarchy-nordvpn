@@ -69,6 +69,7 @@ ScrollBox {
     var entry = Settings.entry(id)
     return entry !== null && entry.list === "dns" && Cli.dnsBlocked(entry.value, panel.vpn.vpnSettings)
   }
+  readonly property var placeSet: panel.autoConnectNames.map(function(name) { return panel.tr.t("setting.autoconnect-place.set", name) })
   function descriptionOf(id) {
     var entry = Settings.entry(id)
     if (entry && entry.list === "port") return Labels.portProtocols(entry.value.split("/")[1])
@@ -80,7 +81,7 @@ ScrollBox {
     if (id === "allowlist-subnet") return "IPv4"
     if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
     if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
-    if (id === "autoconnect-place" && panel.autoConnectName !== "") return panel.tr.t("setting.autoconnect-place.set", panel.autoConnectName)
+    if (id === "autoconnect-place" && placeSet.length > 0) return placeSet[0]
     // While the settings cannot be read, a line that hangs on no value.
     var set = panel.vpn.settingsOld ? { dns: [], allowedPorts: [], allowedSubnets: [], firewall: true, arpIgnore: true, ech: false } : panel.vpn.vpnSettings
     if (id === "dns") return set.dns.length > 0 ? Cli.distinct(set.dns).join(", ") : panel.strings.t("setting.dns-use.help")
@@ -168,6 +169,7 @@ ScrollBox {
         glyph: settingsBox.glyphOf(modelData)
         title: settingsBox.titleOf(modelData)
         description: invalid ? panel.strings.t(controlItem.error) : settingsBox.descriptionOf(modelData)
+        shorter: modelData === "autoconnect-place" ? settingsBox.placeSet.slice(1) : []
         note: modelData === "dns-add" || modelData === "allowlist-port" ? panel.strings.t("setting." + modelData + ".note") : ""
         hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === position
         onHovered: settingsBox.pointAt(modelData)

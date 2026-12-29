@@ -1020,6 +1020,53 @@ var cases = [
     t.type("po")
     t.eq(t.panel.query, "po", "query")
   } },
+  // A server group opens there as on the Specialty tab.
+  { id: "SET-122", state: "connected", vars: PLACE_ON, title: "Auto-connect to, by mouse: Double VPN opens its countries, and a press on a country, on a city or on the group itself runs one set autoconnect on and never a connect; the head and Settings name the group and the place", run: function(t) {
+    C.openPlaces(t)
+    function open(path) {
+      t.click(C.chevronAt(t, path))
+      t.until(function() { return !t.panel.listSwapped }, 1500)
+    }
+    function press(title, args, said, line) {
+      t.clearCalls(); C.clickRow(t, title)
+      t.check(t.until(function() { return C.placeSaid(t)[0] !== "" }, 3000), title + ": says nothing")
+      t.eq([ran(t), C.placeSaid(t)], [["nordvpn set autoconnect on " + args], [said, "Set to " + (line || said), [title]]], title + ": commands, what it says")
+    }
+    open("g:Double_VPN")
+    press("Netherlands", "--group Double_VPN nl", "Double VPN › Netherlands")
+    open("g:Double_VPN/g:Double_VPN:CA")
+    press("Montreal", "--group Double_VPN Canada Montreal", "Double VPN › Montreal, Canada")
+    open("g:Double_VPN/g:Double_VPN:US")
+    // Over the list there is no room for the country of this city.
+    press("New York", "--group Double_VPN United_States New_York", "Double VPN › New York", "Double VPN › New York, United States")
+    t.key(Qt.Key_Escape); t.wait(100)
+    t.eq([t.panel.picking, C.settingLine(t, C.placeRow(t))], [false, "Set to Double VPN › New York, United States"], "back in Settings: open, line")
+    C.openPlaces(t)
+    press("Double VPN", "Double_VPN", "Double VPN")
+    t.eq([t.vpn.connectionState, t.vpn.status.country, t.vpn.lastError, t.settings.lastTarget, t.panel.picking], ["connected", "Poland", "", undefined, true], "state, place, error, the last place, open")
+  } },
+  { id: "SET-123", state: "off", vars: PLACE_ON.concat(["PQ=disabled"]), title: "Auto-connect to Double VPN in the Netherlands, then NordWhisper, which does not have it: NordVPN's sentence in the head, and the protocol and the place stay", run: function(t) {
+    C.openPlaces(t); C.toggleRow(t, "Double VPN"); t.wait(100); C.clickRow(t, "Netherlands")
+    t.check(t.until(function() { return C.placeSaid(t)[0] !== "" }, 3000), "says nothing")
+    t.key(Qt.Key_Escape); t.clearCalls(); pick(t, "Whisper")
+    C.error(t, "NordWhisper is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again.")
+    t.eq([ran(t), selected(t), C.placeRow(t).description], [["nordvpn set protocol nordwhisper"], "nordlynx", "Set to Double VPN › Netherlands"], "commands, protocol, line")
+  } },
+  { id: "SET-124", state: "off", vars: PLACE_ON.concat(["PROTOCOL=nordwhisper"]), title: "Auto-connect to with NordWhisper: Obfuscated opens and Double VPN is not there; the search finds a place in the group, and no single server, which NordVPN refuses here", run: function(t) {
+    C.openPlaces(t)
+    t.eq(t.panel.rows.filter(function(r) { return r.type === "group" }).map(function(r) { return [r.key, r.expandable] }), [["g:Obfuscated", true], ["g:Standard_VPN_Servers", false], ["g:Dedicated_Server", false]], "groups, those that open")
+    t.type("germany")
+    t.eq(C.rowPaths(t).slice(0, 3), ["c:DE", "# specialty", "g:Obfuscated:DE"], "germany")
+    t.clearCalls(); C.clickRow(t, "Obfuscated › Germany")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Obfuscated › Germany" }, 3000), "says " + C.placeSaid(t))
+    t.eq(ran(t), ["nordvpn set autoconnect on --group Obfuscated de"], "commands")
+    ;["#318", "pl318", "Poland 318", "se-nl18"].forEach(function(name) {
+      t.key(Qt.Key_Escape); t.type(name); t.clearCalls()
+      t.check(t.shows("No place or server by that name"), name + " found " + C.rowPaths(t))
+      t.key(Qt.Key_Return); t.wait(100)
+      t.eq(ran(t), [], name + ": commands")
+    })
+  } },
 
   // Protocol
   { id: "SET-30", state: "off", title: "The protocol buttons and their tooltips", run: function(t) {

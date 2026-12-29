@@ -156,14 +156,15 @@ Panel {
   // The content is a list of `rows`: every tab but Settings, a search, or the
   // places for auto-connect.
   readonly property bool listView: searching || picking || view !== "settings"
-  // The groups do not open among the places for auto-connect.
-  readonly property var listedGroups: picking ? Servers.withPlaces(vpn.groups, [], catalog, vpn.protocol) : groups
   // `id` says which list it is: another tab or query is another list, a new
   // catalog or other server groups are not.
-  readonly property var listing: searching ? { id: "search " + query, rows: Rows.searchRows(catalog, listedGroups, query, favorites, openPath, vpn.layoutKeys, view === "specialty") }
-    : picking ? { id: "auto-connect", rows: Rows.autoConnectRows(catalog, listedGroups, openPath) }
-    : { id: view, rows: view === "favorites" ? Rows.favoritesTab(catalog, groups, favorites, recents, openPath)
-      : view === "specialty" ? Rows.specialtyRows(groups, favorites, openPath) : Rows.locationRows(catalog, favorites, openPath) }
+  readonly property var listing: ({
+    id: searching ? "search " + query : picking ? "auto-connect" : view,
+    rows: picking ? Rows.autoConnectRows(catalog, groups, openPath, query, vpn.layoutKeys)
+      : searching ? Rows.searchRows(catalog, groups, query, favorites, openPath, vpn.layoutKeys, view === "specialty")
+      : view === "favorites" ? Rows.favoritesTab(catalog, groups, favorites, recents, openPath)
+      : view === "specialty" ? Rows.specialtyRows(groups, favorites, openPath) : Rows.locationRows(catalog, favorites, openPath)
+  })
   readonly property var rows: listing.rows
   // A query that finds nothing may be typed on the wrong layout: read them.
   readonly property bool searchMissed: searching && rows.length === 0
@@ -195,10 +196,10 @@ Panel {
   })
   // The protocols for the next port of the allowlist, one of Cli.PORT_PROTOCOLS.
   property string portProtocols: Cli.PORT_PROTOCOLS[0]
-  // The place NordVPN has just saved for auto-connect, or "" while nobody knows it.
+  // The place NordVPN has just saved for auto-connect: its names, the whole one
+  // first (Labels.targetNames), or none while nobody knows it.
   readonly property var autoConnectTarget: Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog)
-  readonly property string autoConnectName: autoConnectTarget ? Labels.targetLabel(autoConnectTarget, tr) : ""
-  readonly property string autoConnectCity: autoConnectTarget && autoConnectTarget.kind === "city" ? autoConnectTarget.city : ""
+  readonly property var autoConnectNames: autoConnectTarget ? Labels.targetNames(autoConnectTarget, tr) : []
   readonly property var protocols: Labels.protocols(tr)
   // While connected the one the VPN runs on, which a protocol set elsewhere
   // does not change before the next connect; else the setting.

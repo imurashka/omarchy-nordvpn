@@ -366,8 +366,8 @@ test("fit: the cursor stays close to a place removed from Favorites", () => {
 
 test("fit: the cursor stays on its place when the list changes under it, and goes with the place", () => {
   const [p2p] = groups
-  const before = { rows: Rows.autoConnectRows(catalog, [{ group: "Dedicated_IP", places: [] }, ...groups], "") }
-  const now = page({ rows: Rows.autoConnectRows(catalog, [p2p], "") })
+  const before = { rows: Rows.autoConnectRows(catalog, [{ group: "Dedicated_IP", places: [] }, ...groups], "", "") }
+  const now = page({ rows: Rows.autoConnectRows(catalog, [p2p], "", "") })
   const on = (rows, title) => rows.findIndex(r => r.title === title)
   const fitted = (over, b = before, p = now) => Cursor.fit({ ...start, active: true, ...over }, p, false, b)
   const germany = fitted({ locIndex: on(before.rows, "Germany") })

@@ -134,16 +134,23 @@ function layoutCase(language) {
           t.panel.query = ""
         }
         if (state === "connected") {
-          // The place that was set: the fastest server, a city whose country may not fit, and a country.
-          ;["r", "t:DO:Santo Domingo", "c:GB"].forEach(function(key) {
-            t.vpn.autoConnectPlace = key
-            t.wait(40)
-            t.check(t.panel.autoConnectName !== "", "names no place for " + key)
-            checkText("the place that was set")
+          // The place that was set, over the list and then in Settings: the fastest server, a country,
+          // a city whose country may not fit, and Double VPN in each of its countries and in a city.
+          var places = ["r", "c:GB", "t:DO:Santo Domingo", "g:Double_VPN:US:New York"].concat(
+            t.panel.groups.filter(function(g) { return g.group === "Double_VPN" })[0].places.map(function(c) { return "g:Double_VPN:" + c.code }))
+          t.check(places.length > 8, "places " + places)
+          ;[true, false].forEach(function(picking) {
+            t.panel.picking = picking
+            places.forEach(function(key) {
+              t.vpn.autoConnectPlace = key
+              t.wait(40)
+              var said = picking ? C.placeSaid(t)[0] : C.settingLine(t, C.placeRow(t))
+              var place = t.panel.autoConnectTarget
+              // The country, or a city without it when there is no room.
+              if (place.name) t.check(said.indexOf(place.city || t.panel.strings.t("country." + place.code)) !== -1, "names no place for " + key + ": " + said)
+              checkText("the place that was set, " + (picking ? "over the list" : "in Settings"))
+            })
           })
-          t.panel.picking = false
-          t.wait(40)
-          checkText("the place that was set, in Settings")
           t.vpn.autoConnectPlace = ""
         }
         t.panel.picking = false
