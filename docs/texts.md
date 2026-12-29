@@ -105,7 +105,7 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 | **Head line**, a state | 45. Beside **Update** with "What's new in 1.2.0" under it, 35 | L10N-13, L10N-18, without the Update button |
 | **Head**, an error or a note | 46 in one line, 43 a line in two, 41 in three, 39 in four; beside **Update** 34 a line, and 42 when the error has a link | L10N-19 |
 | **Link** under an error | 45; beside the English **Update** 47 | L10N-19 |
-| **Caption** | 53. A longer place in `main.resumeTo` ends in "…" | L10N-13, L10N-18, without that place |
+| **Caption** | 53. A place in `main.resumeTo` that is too long gets a shorter form | L10N-13, L10N-18; L10N-20 for that place |
 | **Main buttons** | three share 36, two share 43, one alone has 50. A few characters more only eat the margins | L10N-13 |
 | **Pause lengths** | 8 each | L10N-13 |
 | **Numbers** | a label 12, the value 10 | L10N-13 |
@@ -152,7 +152,7 @@ A state shows in two places: on the head line, and as the first line of the bar 
 
 ## The head while connecting: `hero`
 
-- `hero.connectingTo`: "Connecting to %1…". The head line while a connect of the panel runs, after a flag or a glyph. %1 is the target: "Poland", "New York, United States", "Fastest server" (`quick.title`), "Double VPN" (a server group, in English), "Poland #318" (one server). Any gender, number and length, always in the base form; so no case and no article that fits only some of them. Same verb as `state.connecting`. Room: 43 with the place, then "…"; head line after a flag. No test.
+- `hero.connectingTo`: "Connecting to %1…". The head line while a connect of the panel runs, after a flag or a glyph. %1 is the target: "Poland", "New York, United States", "Fastest server" (`quick.title`), "Double VPN" (a server group, in English), "Poland #318" (one server), "Sweden › Netherlands" and "Any country › Netherlands" (`placeInGroup`). Any gender, number and length, always in the base form; so no case and no article that fits only some of them. Same verb as `state.connecting`. Room: 43 with the place; head line after a flag. A place of Double VPN that is too long gets a shorter form: two flags, or the exit country alone.
 
 ## The buttons and the caption: `main`
 
@@ -168,7 +168,7 @@ The buttons under the map depend on the state: **Quick connect** when the VPN is
 - `main.connectingHelp`: "Finding the server". NordVPN's words. The caption over `main.cancel` for as long as the VPN connects. NordVPN looks for a server; a process, no user action. Room: 53, caption.
 - `main.cancelWaits`: "Disconnects once this connect has ended". The caption after a press on `main.cancel` when the running connect was started elsewhere (a terminal, auto-connect). Such a connect cannot be stopped, so the panel turns the VPN off as soon as it has ended, 30 seconds at most. Subject: the panel or the VPN, not the user. "This connect" is a noun: the attempt that runs now. Room: 53, caption.
 - `main.pausedHelp`: "Back on by itself when the time is up". The caption in a normal pause. Subject: the VPN; it turns itself on again when the pause ends. Room: 53, caption. No test.
-- `main.resumeTo`: "Resume now: %1". The caption in a pause that began before the panel did (the desktop was restarted), instead of `main.pausedHelp`: it names where the button `main.resume` goes, so it starts with the words of that button. %1 is a target in its base form: "Poland", "Tokyo, Japan", "Fastest server", "Poland #318". Room: 53 with the place, caption; the longest place in English has 34.
+- `main.resumeTo`: "Resume now: %1". The caption in a pause that began before the panel did (the desktop was restarted), instead of `main.pausedHelp`: it names where the button `main.resume` goes, so it starts with the words of that button. %1 is a target in its base form: "Poland", "Tokyo, Japan", "Fastest server", "Poland #318", "Sweden › Netherlands", "Double VPN · Any country › Netherlands". Room: 53 with the place, caption. A place in a group that is too long gets a shorter form: the icon of the group for its name, then without the entry.
 - `main.pauseHow`: "Pause for how long?". The caption after a press on `main.pause`, over the five lengths of `pause.5m` and the others. A question to the user. Room: 53, caption.
 
 ## The link under an error: `errorPage`
@@ -205,7 +205,7 @@ Four labels over four values, on a card of their own. The value is "—" when th
 - `header.countries`: "%1 country" / "%1 countries". A plural entry. A small bold header over the countries on the **Locations** tab and in the list of places for auto-connect. %1 is how many countries NordVPN has servers in, for example "150 countries". Room: 60, list header.
 - `header.recent`: "Recent". The header on the **Favorites** tab over the places the user connected to lately and has not starred. "Recent places": plural, about countries, cities, server groups and single servers. Room: 60, list header.
 - `favorites.empty`: "Star a place, or connect to one, and it shows here". On the **Favorites** tab under Fastest server, while there is no favorite and no recent place. Tells the user how to fill the tab. "Star" is a verb: mark with the star at the end of a row, as `favorite.add`. "It" is the place, "here" is this tab. Room: 58 a line, wraps. No test.
-- `header.specialty`: "Specialty servers". NordVPN's words. The header over the server groups (Double VPN, Onion Over VPN...) and the places in them ("Double VPN › Netherlands") in search results, and over the groups in the list of places for auto-connect. Servers for a special purpose. The tab `tab.specialty` is the same thing in one word. Room: 60, list header.
+- `header.specialty`: "Specialty servers". NordVPN's words. The header over the server groups (Double VPN, Onion Over VPN...) and the places in them ("Onion Over VPN › Netherlands", and in Double VPN "Any country › Netherlands") in search results, and over the groups in the list of places for auto-connect. Servers for a special purpose. The tab `tab.specialty` is the same thing in one word. Room: 60, list header.
 - `header.places`: "Countries and cities". The header over the places in search results, only when server groups come first, so `header.specialty` stands above it: after a query that names a group ("vpn"), and in a search from the tab `tab.specialty`. Room: 60, list header. No test.
 - `header.servers`: "Servers". NordVPN's word. The header over the single servers in search results, after a search for a number ("Poland #318"). Computers of NordVPN's that the VPN goes through; a plural noun. Room: 60, list header.
 - `tab.favorites`: "Favorites". The first tab, after a star icon: the starred places and the recent ones. A plural noun, about places. Same word as in `favorite.add` and `favorite.remove`. Room: shares 45, tab.
@@ -260,7 +260,7 @@ The rows of the **Settings** tab, from top to bottom: Kill Switch, Auto-connect,
 - `setting.autoconnect.help`: "At startup: fastest server or chosen place". The line under it: where it connects when the computer starts. The fastest server after the switch goes on, another place when one is chosen in the next row. "Fastest server" as in `quick.title`. Not the start of the panel. Room: 47, switch row.
 - `setting.autoconnect-place`: "Auto-connect to". NordVPN's words. The row under it, which opens the list of places; and the title over that list, with the chosen place at the other end of the line ("Auto-connect to ... Poland"). The English preposition has no word after it; a noun such as "place for auto-connect" is fine. Room: 41, arrow row; over the list the title and the place share about 44. A city whose country does not fit there stands without it; a place in a server group then has the icon of the group for its name; and a longer country ends in "…". So keep the title short; L10N-13 checks that `quick.title` and every country of Double VPN fit beside it.
 - `setting.autoconnect-place.help`: "Choose a place. The saved one is not shown". Not in use any more; it stays until no release asks for it.
-- `setting.autoconnect-place.unsaid`: "NordVPN does not say which place is saved". The line under it at most times: why the panel does not name the place. NordVPN's command has saved it and does not tell it. A fact about NordVPN, no error, and nothing for the user to do. "Place" as in `setting.autoconnect.help`. Room: 50, arrow row.
+- `setting.autoconnect-place.unsaid`: "NordVPN does not say which place is saved". The line under it while auto-connect is on: why the panel does not name the place. NordVPN's command has saved it and does not tell it. A fact about NordVPN, no error, and nothing for the user to do. "Place" as in `setting.autoconnect.help`. Room: 50, arrow row.
 - `setting.autoconnect-place.set`: "Set to %1". In the place of the line above, right after the user has chosen a place, until the panel closes or another window is used. %1 is the target: "United Kingdom", "Tokyo, Japan", "Fastest server", "Double VPN", "Double VPN · Any country › Netherlands", in its base form and of any gender. A result ("the place is set"), not an order; "Set: %1" works in most languages. Room: 50 with the place, arrow row; a longer place gets shorter as over the list.
 
 ### LAN discovery and Real-time protection
@@ -460,7 +460,7 @@ One line in small grey letters at the bottom of the normal screen: which keys wo
   - **toggle**: turns the switch at the cursor on or off; it also presses the button of a row.
   - **press**: presses the button at the cursor, such as Reconnect.
   - **tabs**: the four tabs Favorites, Locations, Specialty, Settings; the keys change them. A plural noun, or a verb with it where the other parts have verbs.
-  - **open**, **close**: show and hide what is under a row (the cities of a country), or go to a page of **Settings**. A pair of opposites; for "close" the word of **back** is as good where there is no room. The longest line that they stand in is `keys.favorites`, in the place of its first part.
+  - **open**, **close**: show and hide what is under a row (the cities of a country), or go to a page of **Settings**. A pair of opposites; for "close" not the word of **back**, which another key has in the same line. The longest line that they stand in is `keys.favorites`, in the place of its first part.
   - **protocol**: chooses the protocol; in `keys.settings` that of the VPN, in `keys.allowlist` TCP or UDP for a port.
   - **back**: goes back one level.
   - **set**: saves the place at the cursor for auto-connect; it does not connect. As in `setting.autoconnect-place.set`.

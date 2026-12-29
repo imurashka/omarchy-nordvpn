@@ -536,6 +536,13 @@ var cases = [
     t.panel.settingsPage = "dns"; t.wait(100)
     t.eq([toggle(t, "Use custom DNS").checked, ran(t)], [false, []], "the page again: switch, commands")
   } },
+  { id: "SET-127", state: "off", vars: ["AUTOCONNECT=disabled"], title: "Auto-connect off: the row under it says nothing of a saved place, since there is none; on, it says that NordVPN does not name it", run: function(t) {
+    C.setView(t, "settings")
+    function line() { return C.placeSaid(t)[1] }
+    t.eq(line(), "", "off")
+    t.fake("set autoconnect on"); t.vpn.refresh()
+    t.check(t.until(function() { return line() === C.NO_PLACE[1] }, 3000), "on: " + line())
+  } },
   { id: "SET-126", state: "connected", vars: ["DNS=8.8.8.8"], title: "A DNS server added in a terminal comes under a resting pointer: the cursor stays where the keys put it, and Enter deletes no server", run: function(t) {
     open(t); t.panel.settingsPage = "dns"; t.wait(100)
     var row = t.panel.settingsFlick.rowAt(2)
@@ -913,7 +920,7 @@ var cases = [
     function looks() { return t.findAll(function(i) { return i.objectName === "rowTitle" && i.text === "Auto-connect to" && i.visible })[0].parent.parent.parent.opacity }
     t.clearCalls()
     t.click(row); t.panel.pointAt("content", { settingIndex: at(t, "autoconnect-place") }); t.key(Qt.Key_Return)
-    t.eq([t.panel.picking, looks(), row.description], [false, t.panel.metrics.offOpacity, C.NO_PLACE[1]], "off: open, opacity, line")
+    t.eq([t.panel.picking, looks(), row.description], [false, t.panel.metrics.offOpacity, ""], "off: open, opacity, line")
     t.fake("set autoconnect on de")
     t.check(t.until(function() { return looks() === 1 }, 3000), "still dimmed")
     t.clearCalls()
@@ -971,7 +978,7 @@ var cases = [
     t.key(Qt.Key_Escape)
     t.panel.askDefaults(); t.click(dialogButton(t, "Restore"))
     t.check(t.until(function() { return !t.vpn.vpnSettings.autoConnect }, 3000), "defaults not back")
-    t.eq(C.placeRow(t).description, C.NO_PLACE[1], "after the defaults")
+    t.eq(C.placeRow(t).description, "", "after the defaults, which turn auto-connect off")
   } },
   { id: "SET-77", state: "connected", vars: PLACE_ON, title: "A place that NordVPN refuses: its words in the head, no place named, and the list stays for another one", run: function(t) {
     C.openPlaces(t); C.clickRow(t, "Sweden")

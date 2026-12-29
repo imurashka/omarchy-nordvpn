@@ -199,14 +199,17 @@ function autoConnectRows(catalog, groups, open, query, layouts) {
 }
 
 // What a query finds over every tab: places, server groups by their name or by
-// a place of theirs, else pairs of Double VPN, and servers. When it finds nothing, what the same keys find
-// typed on another keyboard layout (`layouts`, see KeyLayouts.js).
+// a place of theirs, else pairs of Double VPN, and servers. When it finds nothing,
+// what the same keys find typed on another keyboard layout (`layouts`, see
+// KeyLayouts.js).
 //
-// The groups come first when the query names one, but a country's code is the
-// country: "de" is Germany before Dedicated IP. Else a place stands before
-// the same place in a group, so Enter goes there as ever; but not from the
-// Specialty tab (`specialty`), where the user looks at the groups: there the
-// open one comes first of all.
+// What fits the query better comes first (Catalog.matchScore), since Enter takes
+// it. So a group that is named goes before a place with these letters inside, but
+// "de" is Germany before Dedicated IP. A place stands before the same place in a
+// group, so Enter goes there as ever; but not from the Specialty tab
+// (`specialty`), where the user looks at the groups: there the open one comes
+// first of all, unless a plain place fits better. "it" is Italy, and not the
+// Switzerland of Double VPN.
 function searchRows(catalog, groups, serversFor, query, favorites, open, layouts, specialty) {
   var opened = specialty ? openGroup(open) : ""
   if (specialty) {
@@ -220,16 +223,22 @@ function searchRows(catalog, groups, serversFor, query, favorites, open, layouts
     return servers.length === 0 ? rows : rows.concat([{ type: "header", label: "servers" }], servers)
   }
   function foundPlaces(q) {
-    var places = hitRows(Catalog.search(catalog, q), "", favorites, open)
-    var code = q.trim().toUpperCase()
-    var isCode = Catalog.findCountry(catalog, code) !== null
+    var hits = Catalog.search(catalog, q)
+    var places = hitRows(hits, "", favorites, open)
+    function asGood(score) { return hits.length === 0 || score <= hits[0].score }
     var named = groups.filter(function(g) { return isNamed(g, q) })
-    var inGroups = named.length > 0 && !isCode ? []
-      : flat(groups, function(g) { return hitRows(searchGroup(g, q), g.group, favorites, open).concat(entryHits(g, q, favorites, specialty && (opened === "" || opened === g.group))) })
+    var byName = named.some(function(g) { return asGood(Catalog.matchScore(Catalog.groupLabel(g.group), Catalog.fold(q.trim()))) })
+    var score = -1
+    var inGroups = byName ? [] : flat(groups, function(g) {
+      var found = searchGroup(g, q)
+      // That of the first row under the header.
+      if (score < 0 && found.length > 0) score = found[0].score
+      return hitRows(found, g.group, favorites, open).concat(entryHits(g, q, favorites, specialty && (opened === "" || opened === g.group)))
+    })
     inGroups = inGroups.concat(flat(named, function(g) { return groupRows(g, favorites, open) }))
     if (places.length + inGroups.length === 0) inGroups = flat(groups, function(g) { return pairHits(g, q, favorites) })
     if (inGroups.length === 0) return places
-    var groupsFirst = isCode ? specialty && inGroups[0].target.code === code : specialty || named.length > 0
+    var groupsFirst = byName || places.length === 0 || (specialty && score >= 0 && asGood(score))
     inGroups.unshift({ type: "header", label: "specialty" })
     if (!groupsFirst) return places.concat(inGroups)
     return places.length === 0 ? inGroups : inGroups.concat([{ type: "header", label: "places" }], places)

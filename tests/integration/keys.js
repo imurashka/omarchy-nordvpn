@@ -816,13 +816,13 @@ var cases = [
 
   // Key hints
   { id: "KEY-160", state: "connected", title: "Favorites hints", run: function(t) {
-    C.cursorTo(t, "Fastest server")
+    C.cursorTo(t, "Poland")
     t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069 · \u2068Delete remove\u2069"), "hints")
   } },
   { id: "KEY-161", state: "connected", title: "Locations and search hints", run: function(t) {
     toView(t, "locations")
     var hints = "\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"
-    C.cursorTo(t, "Fastest server")
+    C.cursorTo(t, "Afghanistan")
     var a = t.shows(hints)
     t.type("alb")
     t.check(a && t.shows(hints) && !t.shows("Delete remove"), "hints")
@@ -835,7 +835,7 @@ var cases = [
     toView(t, "settings"); for (var i = 0; i < 2; i++) t.key(K.down)
     t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068←→ protocol\u2069"), "hints")
   } },
-  { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; the mouse changes none of it", run: function(t) {
+  { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; on Favorites Delete and Ctrl+S only where they do something; the mouse moves from row to row with one line", run: function(t) {
     var said = [C.hint(t)]
     function press(key) { t.key(key); t.wait(100); said.push(C.hint(t)) }
     t.eq(cur(t), "main:0", "cursor at the open")
@@ -844,11 +844,15 @@ var cases = [
     toView(t, "specialty"); said = []
     C.cursorTo(t, "Double VPN"); said.push(C.hint(t)); press(K.right); press(K.down); press(K.down)
     t.eq([said.map(function(line) { return line.replace(" · Enter connect · Ctrl+S star", "") }), C.cursorKey(t)], [["→ open", "← close", "→ open", "← close"], "g:Double_VPN:DK"], "a group, open, Canada that opens too, Denmark that does not")
+    toView(t, "favorites"); said = []
+    C.cursorTo(t, "Fastest server"); said.push(C.hint(t))
+    C.cursorTo(t, "United Kingdom"); said.push(C.hint(t)); press(K.right); press(K.down)
+    t.eq(said, ["↑↓ move · Enter connect", "→ open · Enter connect · Ctrl+S star · Delete remove", "← close · Enter connect · Ctrl+S star · Delete remove", "← close · Enter connect · Ctrl+S star"], "Favorites: the fastest server, a favorite, open, a city of it")
     toView(t, "settings"); t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: C.settingAt(t, "security") })); t.wait(100)
     t.eq(C.hint(t), "↑↓ move · Enter open · ←→ protocol", "Security and privacy")
-    toView(t, "locations"); var row = t.panel.locationList.itemAtIndex(C.rowIndex(t, "Albania") + 3)
+    toView(t, "locations"); var at = C.rowIndex(t, "Albania") + 1, row = t.panel.locationList.itemAtIndex(at)
     t.move(row, 40, 10); t.wait(50); t.move(row, 60, 14); t.wait(100)
-    t.eq([t.panel.area, t.panel.cursorActive, C.hint(t)], ["content", true, "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a row")
+    t.eq([t.panel.area, t.panel.cursorActive, t.panel.locIndex, C.hint(t)], ["content", true, at, "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a row")
     t.hover(t.button("Pause")); t.wait(50)
     t.eq([t.panel.area, C.hint(t)], ["main", "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a button")
   } },

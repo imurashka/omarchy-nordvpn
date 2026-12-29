@@ -451,7 +451,7 @@ var cases = [
     t.type("sweden netherlands")
     t.eq(t.panel.rows.length, 0, "found " + C.rowPaths(t))
   } },
-  { id: "SPC-66", state: "off", language: "ar", title: "Arabic: a pair reads from the right, the entry first, in its row, in the head and in the tooltip", run: function(t) {
+  { id: "SPC-66", state: "off", language: "ar", vars: ["AUTOCONNECT=enabled"], title: "Arabic: a pair reads from the right, the entry first, in its row, in the head, in both tooltips and over the places for auto-connect", run: function(t) {
     openPairs(t)
     t.check(t.shows("\u200fالسويد \u200f› هولندا"), "rows " + C.rowTitles(t))
     C.clickRow(t, "\u200fالسويد \u200f› هولندا"); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
@@ -460,6 +460,17 @@ var cases = [
     C.setView(t, "favorites")
     var line = t.find(function(i) { return i.objectName === "rowDescription" && i.visible && i.text.indexOf("Double VPN · ") !== -1 })
     t.check(line && line.text.charAt(0) === "\u200f", "line " + (line ? JSON.stringify(line.text) : "none"))
+    // So do the tooltip of the head, and the place that was just set.
+    var head = t.find(function(i) { return i.tip !== undefined })
+    t.move(head, head.width - 30, 8); t.wait(50); t.move(head, head.width - 34, 8)
+    t.check(t.until(function() { return head.tip !== "" }, 2000), "no tooltip")
+    t.eq(head.tip, "\u200fDouble VPN · \u200fالسويد \u200f› \u200fAmsterdam، هولندا", "tooltip of the head")
+    C.openPlaces(t)
+    ;["g:Double_VPN:NL", "g:Double_VPN:NL:Amsterdam", "g:Onion_Over_VPN:NL"].forEach(function(key) {
+      t.vpn.autoConnectPlace = key; t.wait(50)
+      var place = t.find(function(i) { return i.objectName === "autoConnectPlace" })
+      t.check(place.texts.length > 1 && place.texts.every(function(s) { return s.charAt(0) === "\u200f" }), key + ": " + JSON.stringify(place.texts))
+    })
   } },
   { id: "SPC-67", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "The new list of servers lands while Obfuscated is open and scrolled far down: the list stays, for the keyboard and for a click on the same spot", run: function(t) {
     open(t); t.panel.openPath = "g:Obfuscated"; t.wait(150)

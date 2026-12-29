@@ -102,7 +102,7 @@
   "setting.autoconnect.help": "Beim Start: schnellster Server oder Wunschort",
   "setting.autoconnect-place": "Automatisch verbinden mit",
   "setting.autoconnect-place.help": "Ort wählen. Der gespeicherte wird nicht angezeigt",
-  "setting.autoconnect-place.unsaid": "NordVPN verrät nicht, welcher Ort gespeichert ist",
+  "setting.autoconnect-place.unsaid": "NordVPN gibt nicht an, welcher Ort gespeichert ist",
   "setting.autoconnect-place.set": "Eingestellt: %1",
   "setting.lan-discovery": "LAN-Erkennung",
   "setting.lan-discovery.help": "Im Heimnetz Geräte erreichen und sichtbar sein",
@@ -241,7 +241,7 @@
   "update.restart": "Shell neu starten",
   "update.installed": "%1 ist installiert",
   "update.installedTip": "NordVPN-Plugin %1 ist installiert. Starte die Shell neu, um es zu nutzen",
-  "keys.favorites": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit · Delete entfernen",
+  "keys.favorites": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit · Delete löschen",
 
   "keys.locations": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit",
   "keys.specialty": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit",
@@ -252,7 +252,7 @@
   "keys.autoconnect": "↑↓ wählen · Enter einstellen · Esc zurück",
   "keys.main": "↑↓ wählen · Enter drücken · %1 Tabs",
   "keys.open": "%1 öffnen",
-  "keys.close": "%1 zurück",
+  "keys.close": "%1 schließen",
 
   "country.AD": "Andorra",
   "country.AE": "Vereinigte Arabische Emirate",

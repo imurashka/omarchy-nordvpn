@@ -78,8 +78,9 @@ RowLayout {
       readonly property var named: panel.heroLine.named || null
       readonly property var way: named && namedSample.implicitWidth + 2 * Style.spacing.sm + statusText.implicitWidth <= width ? named : panel.heroLine
       // What the pointer on the line tells: the flags in names, and the country of
-      // the city. With a flag the line is a place, no error and no note.
-      readonly property string tip: statusHover.hovered && panel.vpn.connected && !panel.vpn.connecting && panel.heroLine.lead !== "" ? Labels.connectionName(panel.vpn, panel.tr) : ""
+      // the city. With a flag the line is a place, no error and no note. It can start
+      // with the name of a server group, which is read from the left.
+      readonly property string tip: statusHover.hovered && panel.vpn.connected && !panel.vpn.connecting && panel.heroLine.lead !== "" ? (I18n.rightToLeft ? "\u200F" : "") + Labels.connectionName(panel.vpn, panel.tr) : ""
       Layout.fillWidth: true
       Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight,
         statusText.wraps ? statusText.implicitHeight : 0)
@@ -119,16 +120,18 @@ RowLayout {
         font.pixelSize: Style.font.body
         Pulse { target: lead; pulsing: panel.vpn.connecting }
       }
-      Text {
+      FitText {
         id: statusText
+        objectName: "heroStatus"
         // An error and a note are read whole; a place stays on one line.
         readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote || panel.vpn.routingNote || panel.vpn.restartNote || panel.vpn.subnetNote
         Layout.fillWidth: true
-        textFormat: Text.PlainText
+        // The width never follows the text, which is chosen by it.
+        Layout.preferredWidth: 0
         // Set, so a right-to-left language mirrors it to the right; unset, it
         // follows the text, and a Latin name like "Warsaw" stays on the left.
         horizontalAlignment: Text.AlignLeft
-        text: panel.heroLine.text
+        texts: panel.heroLine.texts || [panel.heroLine.text]
         color: panel.heroError || panel.heroLine.urgent === true ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall

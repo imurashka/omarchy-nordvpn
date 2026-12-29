@@ -569,6 +569,21 @@ var cases = [
     t.check(C.state(t, "connected", 8000), "state " + t.vpn.connectionState)
     t.eq(C.switches(t), ["nordvpn connect de"], "commands")
   } },
+  { id: "SRC-46", state: "off", vars: ["AUTOCONNECT=enabled"], title: "On Specialty, on Locations and among the places for auto-connect: the code or the start of a country's name goes to that country, and never to a country of Double VPN with these letters inside, nor to a group", run: function(t) {
+    var short = { it: "c:IT", es: "c:ES", tr: "c:TR", in: "c:IN", dom: "c:DO", de: "c:DE", se: "c:SE", ser: "c:RS", uk: "c:GB" }
+    ;["specialty", "locations", "auto-connect"].forEach(function(where) {
+      if (where === "auto-connect") C.openPlaces(t); else C.setView(t, where)
+      // On Specialty the group stays first where it has the country itself.
+      var own = where === "specialty" ? { se: "g:Double_VPN:SE", uk: "g:Double_VPN:GB" } : {}
+      Object.keys(short).forEach(function(q) { t.panel.query = ""; search(t, q); t.eq(C.cursorKey(t), own[q] || short[q], where + ", " + q) })
+      t.panel.query = ""
+    })
+    t.key(Qt.Key_Escape); C.setView(t, "specialty"); search(t, "sweden")
+    t.eq(C.cursorKey(t), "g:Double_VPN:SE", "sweden on Specialty")
+    t.panel.query = ""; search(t, "it"); t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.state(t, "connected", 8000), "state " + t.vpn.connectionState)
+    t.eq(C.switches(t), ["nordvpn connect it"], "commands")
+  } },
   { id: "FAV-26", state: "off", title: "A click on a place far down on Favorites makes it the newest recent one: the list stays where it is", run: function(t) {
     var codes = t.panel.catalog.map(function(c) { return "c:" + c.code })
     t.rebuild({ settings: { favorites: codes.slice(0, 30), recent: codes.slice(30, 36) } })
@@ -606,6 +621,18 @@ var cases = [
     elsewhere("c:JP", "Japan")
     t.check(C.rowIndex(t, last) === -1, last + " is still there: " + C.rowTitles(t))
     t.eq(on(), "none", "cursor, its place gone")
+  } },
+
+  { id: "LOC-22", state: "off", title: "A country far above goes with the list of the day while the pointer rests on a row: the row stays under it, and a click connects to the row that is lit", run: function(t) {
+    C.setView(t, "locations")
+    var list = t.panel.locationList
+    list.contentY = list.originY + 40 * list.slot; t.wait(100)
+    t.move(list, 100, 100); t.wait(50); t.move(list, 104, 104); t.wait(100)
+    var lit = C.cursorKey(t)
+    t.vpn.catalog = t.vpn.catalog.filter(function(c) { return c.code !== "AL" }); t.wait(200)
+    t.check(/^c:/.test(lit), "the pointer is on " + lit); t.eq(C.cursorKey(t), lit, "the lit row")
+    t.clearCalls(); t.clickAt(list, 104, 104); t.wait(300)
+    t.eq(C.switches(t), ["nordvpn connect " + lit.slice(2).toLowerCase()], "the click")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

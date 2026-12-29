@@ -68,6 +68,8 @@ The `L10N-18-<code>` case checks that the head's line fits before the first answ
 
 The `L10N-19-<code>` case checks in every language that the longest reason for a failed connect, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, an entry that was not added, the notes to reconnect and to restart and the warning about a large subnet are whole beside the Update button, the reason beside Restart shell too, that each link to NordVPN's page fits under its error, and that the questions about a new protocol, DNS servers, private subnets, covered subnets, the logout and the default settings fit their buttons.
 
+The `L10N-20-<code>` case checks in every language that each place, pair and server of Double VPN, the longest names there are, is whole over **Resume now** and in the head while the panel connects there, if need be in a shorter form.
+
 The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row, and from the arrow of each row that opens something, on every page, also with the lines that a row shows when its setting is off or needs another one, and the server groups of NordWhisper. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 
 DATA-67 and DATA-68 check the scrollbar gutter and equal cursor insets on all four tabs and in search, in English and Arabic. DATA-69 checks that lists that fit hide the scrollbar and keep the same row width.
