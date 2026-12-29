@@ -153,7 +153,7 @@ Panel {
   readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, groups, serverOf, recents, favorites).length > 0
   // Saved places need the full catalog: a names-only list (no API, no cache)
   // has no codes, so the Favorites tab says the list is missing instead.
-  readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^([cts]|g:[^:]+):/.test(String(k)) })
+  readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^([cpst]|g:[^:]+):/.test(String(k)) })
   // A query searches over every tab and hides the tabs.
   readonly property bool searching: query.trim() !== ""
   // The content is a list of `rows`: every tab but Settings, a search, or the

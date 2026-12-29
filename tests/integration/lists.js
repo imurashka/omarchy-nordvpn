@@ -441,6 +441,16 @@ var cases = [
       t.eq(C.rowTitles(t), ["# servers", "Польша #318"], query)
     })
   } },
+  { id: "SRC-34", state: "off", title: "sweden netherlands, se-nl and Sweden › Netherlands: the pair of Double VPN, and Enter connects through it; one country finds no pair", run: function(t) {
+    ;["Sweden › Netherlands", "se-nl", "sweden netherlands"].forEach(function(query) {
+      t.panel.query = ""; search(t, query)
+      t.eq([C.rowTitles(t), sub(t, "Sweden › Netherlands"), C.cursorKey(t)], [["# specialty", "Sweden › Netherlands"], "Double VPN · 2 servers", "p:SE:NL"], query)
+    })
+    t.clearCalls(); t.key(Qt.Key_Return)
+    t.check(C.called(t, "nordvpn connect --group Double_VPN se-nl15") && C.state(t, "connected"), "calls " + t.calls())
+    t.panel.query = ""; search(t, "sweden")
+    t.eq(C.rowTitles(t), ["Sweden", "# specialty", "Double VPN › Sweden", "Onion Over VPN › Sweden"], "sweden")
+  } },
   { id: "FAV-25", state: "connected", settings: { favorites: ["s:pl9999", "s:pl318", "c:PL"], recent: [] }, title: "A favorite server that is gone stays in the list without its city; a press gives NordVPN's sentence and leaves the VPN up; Delete takes it out", run: function(t) {
     t.eq([C.rowTitles(t), sub(t, "Poland #9999"), sub(t, "Poland #318")], [["Fastest server", "Poland #9999", "Poland #318", "Poland"], "", "Warsaw"], "rows, lines")
     t.clearCalls(); C.clickRow(t, "Poland #9999")

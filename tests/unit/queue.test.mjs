@@ -42,6 +42,8 @@ function service() {
   return s
 }
 
+const PAIR = { entry: "SE", exit: "NL", protocol: "nordlynx" }
+
 const CONNECTED = "Connecting to Germany #1 (de1.nordvpn.com)\nYou are connected to Germany #1 (de1.nordvpn.com)!"
 const CANCELED = "Connecting to Germany #1 (de1.nordvpn.com)\nConnection to Germany #1 (de1.nordvpn.com) canceled."
 
@@ -360,4 +362,49 @@ test("the end of a command that is not in the queue changes nothing", () => {
 test("which commands change what the VPN does", () => {
   for (const args of [["connect"], ["connect", "de"], ["disconnect"], ["logout"], ["set", "defaults"], ["pause", "5m"]]) assert.equal(Queue.movesVpn(args), true, args.join(" "))
   for (const args of [["set", "protocol", "nordlynx"], ["set", "autoconnect", "on", "de"], ["set", "killswitch", "on"], ["set", "notify", "off"]]) assert.equal(Queue.movesVpn(args), false, args.join(" "))
+})
+
+test("a connect to a pair of Double VPN is one command from the press on, also while its server is chosen", () => {
+  const s = service()
+  const r = Queue.step(s.queue, { press: ["connect"], key: "p:SE:NL", pair: PAIR }, s.now)
+  assert.deepEqual(r.start, [{ id: 1, args: ["connect"], key: "p:SE:NL", pair: PAIR, input: "" }])
+  s.press("connect", { key: "p:SE:NL", pair: PAIR })
+  assert.deepEqual([Queue.connectKey(s.queue), Queue.stopped(s.queue, 1)], ["p:SE:NL", false])
+  assert.equal(s.press("connect pl").accepted, false)
+  s.cancel()
+  assert.deepEqual([s.take(), Queue.stopped(s.queue, 1)], [["connect", "connect signal 2"], true])
+  s.end("connect", 1)
+  assert.deepEqual([s.done.error, s.done.landed, s.queue.commands.length], ["", false, 0])
+  assert.equal(Queue.stopped(s.queue, 1), true, "gone")
+})
+
+test("no server for a pair is an error of the connect, in the panel's words", () => {
+  const s = service()
+  s.press("connect", { key: "p:SE:NL", pair: PAIR })
+  s.step({ end: 1, code: 1, out: "", err: "pair.none" })
+  assert.deepEqual([s.done.error, s.done.landed], ["pair.none", false])
+})
+
+test("what would end the VPN waits for the connect to a pair, which the daemon may not know of yet; a setting does not", () => {
+  for (const line of ["logout", "set defaults"]) {
+    const s = service()
+    s.press("connect", { pair: PAIR })
+    s.press(line)
+    s.press("set killswitch on")
+    assert.deepEqual(s.take(), line === "logout" ? ["connect", "set killswitch on"] : ["connect"], line)
+    s.end("connect", 0, CONNECTED)
+    assert.equal(s.take()[0], line)
+  }
+  const s = service()
+  s.press("connect")
+  s.press("logout")
+  assert.deepEqual(s.take(), ["connect", "logout"], "a connect that the daemon has")
+})
+
+test("a new protocol, then the reconnect to a pair: what to choose the server by goes along", () => {
+  const s = service()
+  s.press("set protocol openvpn_udp", { then: { args: ["connect"], key: "p:SE:NL", pair: { ...PAIR, protocol: "openvpn_udp" } } })
+  assert.equal(Queue.connectKey(s.queue), "p:SE:NL")
+  const r = Queue.step(s.queue, { end: 1, code: 0, out: "", err: "" }, s.now)
+  assert.deepEqual(r.start.map(x => x.pair), [{ ...PAIR, protocol: "openvpn_udp" }])
 })

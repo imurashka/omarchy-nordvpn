@@ -8,7 +8,8 @@
 //
 // A row for one server is on Favorites and in a search only.
 //
-// A row can hold others: a country its cities, a server group its countries.
+// A row can hold others: a country its cities, a server group its countries, and
+// in Double VPN a country the pairs that end there, one for each entry.
 //   path    says which row it is, also where a place stands twice: its key,
 //           after the path of the row it stands under. "c:US" is on Locations,
 //           "g:Double_VPN/g:Double_VPN:US" under the open Double VPN
@@ -18,7 +19,8 @@
 // open too, and no other.
 //
 // `groups` below are the server groups of the protocol in use, each with the
-// countries it has servers in: [{ group, places }] (Servers.withPlaces).
+// countries it has servers in: [{ group, places }] (Servers.withPlaces). In
+// Double VPN each of these has its entries.
 // `serverOf(name)` gives what the list of servers knows of one, or null
 // (Servers.server), and `serversFor(query)` those that a query means (Servers.find).
 
@@ -41,20 +43,34 @@ function targetIn(group, place) {
   return group ? Catalog.inGroup(group, place) : place
 }
 
-// A country, and its cities while it is open.
+// A country, and what there is to choose in it while it is open: the pairs of
+// Double VPN that end there, then the cities. NordVPN has no country with
+// several of both today.
 function countryRows(c, group, parent, favorites, open) {
+  var pairs = c.entries && c.entries.length > 1 && !c.noPairs ? c.entries : []
+  var cities = c.cities.length > 1 ? c.cities : []
   var row = placed({
     type: "country", target: targetIn(group, { kind: "country", code: c.code, name: c.name }), group: group,
     flag: Catalog.flag(c.code), title: c.local || c.name, servers: c.servers, cities: c.cities.length,
-    expandable: c.cities.length > 1
+    entries: c.entries || [], opens: pairs.length > 0 ? "entries" : "cities", expandable: pairs.length + cities.length > 0
   }, parent, favorites, open)
-  return [row].concat(row.expanded ? c.cities.map(function(city) { return cityRow(c, city, group, row, favorites) }) : [])
+  if (!row.expanded) return [row]
+  return [row].concat(pairs.map(function(entry) { return pairRow(Catalog.pairTarget(entry, c), entry.servers, row, favorites) }),
+    cities.map(function(city) { return cityRow(c, city, group, row, favorites) }))
+}
+
+// A pair of Double VPN. Like one server it is named the same everywhere, with
+// both countries: "Sweden › Netherlands".
+function pairRow(target, servers, parent, favorites) {
+  return placed({ type: "pair", target: target, group: target.group, flag: Catalog.flag(target.entryCode), servers: servers, expandable: false }, parent, favorites, "")
 }
 
 function cityRow(c, city, group, parent, favorites) {
+  // With several entries nobody knows which of them this city has.
   return placed({
     type: "city", target: targetIn(group, { kind: "city", code: c.code, name: c.name, city: city.name }), group: group,
-    flag: Catalog.flag(c.code), title: city.name, country: c.local || c.name, servers: city.servers, expandable: false
+    flag: Catalog.flag(c.code), title: city.name, country: c.local || c.name, servers: city.servers,
+    entries: c.entries && c.entries.length === 1 ? c.entries : [], expandable: false
   }, parent, favorites, "")
 }
 
@@ -90,6 +106,11 @@ function savedRows(key, catalog, groups, serverOf, favorites, open) {
   var t = Catalog.targetFromKey(key, catalog)
   if (!t || t.kind === "recommended") return []
   if (t.kind === "server") return [serverRow(t, serverOf(t.server), favorites)]
+  if (t.kind === "pair") {
+    var exit = Catalog.findCountry(groupOf(groups, t.group).places, t.code)
+    var entry = exit ? Catalog.findCountry(exit.entries, t.entryCode) : null
+    return [pairRow(t, entry ? entry.servers : 0, null, favorites)]
+  }
   var g = t.kind === "group" ? groupOf(groups, t.group) : null
   if (g && !t.name) return groupRows(g, favorites, open)
   var c = Catalog.findCountry(catalog, t.code) || Catalog.findCountryByName(catalog, t.name)
@@ -154,8 +175,11 @@ function specialtyRows(groups, favorites, open) {
 // The list a place for auto-connect is chosen from: what the Locations and
 // the Specialty tab hold, the few groups before the many countries, or what a
 // query finds there. NordVPN takes every kind of row here and refuses a single
-// server, so the list knows of none.
+// server, and so a pair, so the list knows of none.
 function autoConnectRows(catalog, groups, open, query, layouts) {
+  groups = groups.map(function(g) {
+    return { group: g.group, places: g.places.map(function(c) { return Object.assign({}, c, { noPairs: true }) }) }
+  })
   if (query.trim() !== "") return searchRows(catalog, groups, function() { return [] }, query, [], open, layouts, false)
   var places = locationRows(catalog, [], open)
   if (groups.length === 0) return places
@@ -163,7 +187,7 @@ function autoConnectRows(catalog, groups, open, query, layouts) {
 }
 
 // What a query finds over every tab: places, server groups by their name or by
-// a place of theirs, and servers. When it finds nothing, what the same keys find
+// a place of theirs, else pairs of Double VPN, and servers. When it finds nothing, what the same keys find
 // typed on another keyboard layout (`layouts`, see KeyLayouts.js).
 //
 // The groups come first when the query names one. Else a place stands before
@@ -187,6 +211,7 @@ function searchRows(catalog, groups, serversFor, query, favorites, open, layouts
     var named = groups.filter(function(g) { return isNamed(g, q) })
     var inGroups = named.length > 0 ? flat(named, function(g) { return groupRows(g, favorites, open) })
       : flat(groups, function(g) { return hitRows(searchGroup(g, q), g.group, favorites, open) })
+    if (places.length + inGroups.length === 0) inGroups = flat(groups, function(g) { return pairHits(g, q, favorites) })
     if (inGroups.length === 0) return places
     inGroups.unshift({ type: "header", label: "specialty" })
     if (named.length === 0 && !specialty) return places.concat(inGroups)
@@ -223,6 +248,22 @@ function searchGroup(g, query) {
     else if (isNamed(g, after)) hits = Catalog.search(g.places, before)
   }
   return hits
+}
+
+// The pairs of Double VPN for "sweden netherlands", "se-nl" or "Sweden ›
+// Netherlands": the entry first, as they are written everywhere.
+function pairHits(g, query, favorites) {
+  var words = Catalog.fold(query).split(/[\s›>-]+/).filter(function(word) { return word !== "" })
+  function names(c, some) {
+    var score = Catalog.countryScore(c, some.join(" "))
+    return score >= 0 && score < 3
+  }
+  return flat(g.places, function(c) {
+    if (!c.entries || c.noPairs) return []
+    return c.entries.filter(function(entry) {
+      return words.some(function(word, i) { return i > 0 && names(entry, words.slice(0, i)) && names(c, words.slice(i)) })
+    }).map(function(entry) { return pairRow(Catalog.pairTarget(entry, c), entry.servers, null, favorites) })
+  })
 }
 
 function isSelectable(row) {
@@ -333,9 +374,11 @@ function isCurrent(row, vpn) {
   return Catalog.targetMatchesStatus(row.target, vpn.status, vpn.apiServer)
 }
 
-// Is this the row of a key, or of the group or its country that the key is a place of?
+// Is this the row of a key, or of the group or its country that the key is a
+// place of? A pair is one of its exit.
 function leadsTo(row, key) {
-  return (key + ":").indexOf(row.key + ":") === 0
+  var exit = /^p:[A-Z]{2}:([A-Z]{2})$/.exec(key)
+  return (key + ":").indexOf(row.key + ":") === 0 || (exit !== null && leadsTo(row, "g:Double_VPN:" + exit[1]))
 }
 
 // A place in a server group, or a server of it, that stands under no row of the
@@ -360,14 +403,29 @@ function leadIsFlag(row) {
   return !!row && !!row.flag && !namesGroup(row)
 }
 
+// How Double VPN gets to the country of a row: "Sweden › Denmark" with one entry,
+// else "Any of 3 countries › Netherlands", since NordVPN picks one. "" when the
+// row is not in Double VPN.
+function reach(row, tr) {
+  var entries = row.entries || []
+  if (entries.length === 0) return ""
+  var from = entries.length === 1 ? entries[0].local || entries[0].name : tr.tn("entries.any", entries.length, tr.num(entries.length))
+  return tr.t("placeInGroup", from, row.type === "city" ? row.country : row.title)
+}
+
 // The line under a row's title. `tr` is the panel's translator.
 function subtitle(row, tr) {
   if (!row) return ""
   if (row.type === "quick") return tr.t("quick.help")
-  if (row.type === "group" || row.type === "header") return ""
+  // While Double VPN is open its line says how to read those of its rows. The
+  // other groups have the panel's text, if there is one (LocationRow.qml).
+  if (row.type === "group") return row.expanded && row.group === "Double_VPN" ? tr.t("group.Double_VPN.order") : ""
+  if (row.type === "header") return ""
   if (row.type === "server") return [Catalog.groupLabel(row.group), row.target.city].filter(function(part) { return part !== "" }).join(" · ")
+  if (row.type === "country" && reach(row, tr) !== "") return reach(row, tr)
   var parts = []
-  if (row.type === "city" && row.depth === 0) parts.push(row.country)
+  if (row.type === "pair" && row.depth === 0) parts.push(Catalog.groupLabel(row.group))
+  if (row.type === "city" && row.depth === 0) parts.push(reach(row, tr) || row.country)
   if (row.servers > 0) parts.push(tr.tn("servers", row.servers, tr.num(row.servers)))
   if (row.type === "country" && row.cities > 1) parts.push(tr.tn("cities", row.cities, tr.num(row.cities)))
   return parts.join(" · ")
@@ -375,7 +433,7 @@ function subtitle(row, tr) {
 
 function title(row, tr) {
   if (!row) return ""
-  if (row.type === "server") return Labels.targetLabel(row.target, tr)
+  if (row.type === "server" || row.type === "pair") return Labels.targetLabel(row.target, tr)
   if (row.type === "quick") return tr.t("quick.title")
   if (row.type === "header") {
     if (row.label === "countries") return tr.tn("header.countries", row.count, tr.num(row.count))

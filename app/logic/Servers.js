@@ -74,10 +74,12 @@ function offers(entry, group, protocol) {
 // the cities that have some, and `servers` the number in the group. The shape is
 // the catalog's, so Rows.countryRow, Rows.cityRow and Catalog.search take it.
 // None for Dedicated IP and Dedicated Server: NordVPN takes those servers from
-// the account, whatever the place.
+// the account, whatever the place. A country of Double VPN also has its `entries`.
 function places(servers, catalog, group, protocol) {
   if (group === "Dedicated_IP") return []
-  return counted(catalog, servers.filter(function(e) { return offers(e, group, protocol) }), function(e) { return e.code })
+  var found = counted(catalog, servers.filter(function(e) { return offers(e, group, protocol) }), function(e) { return e.code })
+  if (group === "Double_VPN") found.forEach(function(c) { c.entries = entries(servers, catalog, c.code, protocol) })
+  return found
 }
 
 // The groups that `nordvpn groups` names, each with its places, as Rows.js takes
@@ -88,8 +90,8 @@ function withPlaces(names, servers, catalog, protocol) {
   })
 }
 
-// The countries through which Double VPN reaches an exit country (its code):
-// `servers` is the number of servers of the pair, and there are no cities.
+// The countries through which Double VPN reaches an exit country (its code), its
+// entries: `servers` is the number of servers of the pair, and there are no cities.
 function entries(servers, catalog, exit, protocol) {
   var pairs = servers.filter(function(e) { return e.entry !== "" && e.code === exit && offers(e, "Double_VPN", protocol) })
   return counted(catalog, pairs, function(e) { return e.entry }).map(function(c) { return Object.assign(c, { cities: [] }) })
@@ -122,6 +124,75 @@ function pairServers(servers, entry, exit, protocol) {
       e.numbers.forEach(function(n) { out.push(e.tag + n) })
   })
   return out
+}
+
+// --- the server of a pair ------------------------------------------------
+//
+// NordVPN's command takes a pair only by the name of one of its servers. Which
+// one, NordVPN says: its daemon asks the API for the BEST servers of the place,
+// those with the lowest load, which come in random order, and takes the first
+// (daemon/serverpicker/remote_server_selection.go). The API has no filter for
+// the entry, so the panel asks for all of the exit and does the rest here.
+// `pair` is { entry, exit, protocol }, two country codes and the protocol.
+var BEST = 10
+
+// The address to ask, or "" when it cannot be asked: with an empty filter the
+// API would answer for the whole world.
+function recommendationsUrl(catalog, pair) {
+  var exit = Catalog.findCountry(catalog, pair.exit)
+  if (!exit || !exit.id || !TECHNOLOGIES.hasOwnProperty(pair.protocol)) return ""
+  return "https://api.nordvpn.com/v1/servers/recommendations?limit=0&filters[servers_groups]=" + GROUPS.Double_VPN
+    + "&filters[country_id]=" + exit.id + "&filters[servers_technologies]=" + TECHNOLOGIES[pair.protocol]
+    + "&fields[servers.hostname]&fields[servers.load]&fields[servers.status]&fields[servers.locations.country.code]"
+    + "&fields[servers.specifications.identifier]&fields[servers.specifications.values.value]&fields[servers.groups.id]"
+    + "&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"
+}
+
+// The name of the server to connect to, or "" when the pair has none. `text` is
+// the answer of the API; `random` gives a number from 0 up to 1.
+//
+// The first of the pair among the BEST of the exit is what the daemon would
+// have taken with this entry. When all of those come in elsewhere, it is the
+// one of the pair with the lowest load. An answer with no Double VPN server of
+// the exit is no answer: then any server of the pair from the panel's own list,
+// as the daemon goes on with its list. NordVPN says so if it is gone.
+function chooseServer(text, servers, catalog, pair, random) {
+  var answer = recommended(text, catalog, pair)
+  if (answer.length === 0) {
+    var own = pairServers(servers, pair.entry, pair.exit, pair.protocol).filter(function(name) { return isBetween(name, catalog, pair.entry, pair.exit) })
+    return own.length > 0 ? own[Math.min(own.length - 1, Math.floor(random() * own.length))] : ""
+  }
+  var byLoad = answer.slice().sort(function(a, b) { return a.load - b.load })
+  var limit = byLoad[Math.min(BEST, byLoad.length) - 1].load
+  function first(list) { return (list.filter(function(s) { return s.entry === pair.entry })[0] || { name: "" }).name }
+  return first(answer.filter(function(s) { return s.load <= limit })) || first(byLoad)
+}
+
+// The Double VPN servers of the exit in an answer of the API, in its order,
+// checked field by field: the API ignores a filter that it does not know, and
+// says nothing of it.
+function recommended(text, catalog, pair) {
+  var data
+  try { data = JSON.parse(String(text || "")) } catch (e) { return [] }
+  function list(value) { return value instanceof Array ? value.filter(function(x) { return !!x && typeof x === "object" }) : [] }
+  function isOn(what) { return !!what.pivot && what.pivot.status === "online" }
+  return list(data).map(function(s) {
+    var name = String(s.hostname).replace(/\.nordvpn\.com$/, "")
+    var country = (list(s.locations)[0] || {}).country
+    var said = list(s.specifications).filter(function(x) { return x.identifier === "entry_location_country_code" })[0]
+    var entry = said ? (list(said.values)[0] || {}).value : ""
+    var ok = isBetween(name, catalog, entry, pair.exit) && s.status === "online" && !!country && country.code === pair.exit
+      && list(s.groups).some(function(g) { return g.id === GROUPS.Double_VPN })
+      && list(s.technologies).some(function(t) { return t.id === TECHNOLOGIES[pair.protocol] && isOn(t) })
+    return ok ? { name: name, entry: entry, load: typeof s.load === "number" ? s.load : 100 } : null
+  }).filter(function(s) { return s !== null })
+}
+
+// Does the name of a server say that it goes in and comes out there? What goes
+// into the command never means another pair than the row that was pressed.
+function isBetween(name, catalog, entry, exit) {
+  var t = Catalog.serverTarget(name, catalog)
+  return t !== null && t.group === "Double_VPN" && t.entryCode === entry && t.code === exit
 }
 
 // One server as the functions below give it. `name` is what `nordvpn connect`

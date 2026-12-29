@@ -73,14 +73,14 @@ test("the line under the title: an error, where you are, the target on the way, 
 
 test("Double VPN: both flags, then only the exit city", () => {
   const double = connectedText.replace("Server: Germany #1234", "Server: United States - Germany #10")
-  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "\u{1F1FA}\u{1F1F8} › \u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069" })
+  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "placeInGroup|\u{1F1FA}\u{1F1F8}|\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069" })
   const fastest = Labels.heroLine(vpn(connectedText, { wayInKey: "r" }), null, tr)
-  assert.equal(fastest.via, "\u{F140B} quick.title ›")
+  assert.equal(fastest.via, "placeInGroup|\u{F140B} quick.title|")
   assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|placeInGroup|quick.title|cityInCountry|Frankfurt|Germany")
   for (const wayInKey of ["", "g:Double_VPN", "g:Double_VPN:DE"]) {
     assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).via, "")
-    // The tooltip has no flags, so it says it in words.
-    assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|placeInGroup|Double VPN|cityInCountry|Frankfurt|Germany")
+    // The tooltip has no flags, so it says it in words: the group, the entry, the exit.
+    assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|placeInGroup|Double VPN|placeInGroup|United States|cityInCountry|Frankfurt|Germany")
   }
 })
 
@@ -90,7 +90,7 @@ test("a server group in a place: while it connects, and where Resume now goes", 
   assert.equal(Labels.targetLabel(Catalog.targetFromKey("g:Obfuscated:DE", catalog), tr), "placeInGroup|Obfuscated|Germany")
   assert.deepEqual(Labels.heroLine(vpn("Status: Connecting\n", { connecting: true }), target, tr),
     { via: "", lead: Catalog.groupIcon("Obfuscated"), text: "hero.connectingTo|placeInGroup|Obfuscated|Berlin" })
-  assert.equal(Labels.heroLine(vpn(connectedText, { wayInKey: "g:Obfuscated:DE:Berlin" }), null, tr).via, Catalog.groupIcon("Obfuscated") + " Obfuscated ›")
+  assert.equal(Labels.heroLine(vpn(connectedText, { wayInKey: "g:Obfuscated:DE:Berlin" }), null, tr).via, "placeInGroup|" + Catalog.groupIcon("Obfuscated") + " Obfuscated|")
 })
 
 test("the names of a place from the whole one to the shortest: the country of a city goes first, then a group has its icon", () => {
@@ -109,6 +109,13 @@ test("one server by its name: the country and the number, of Double VPN both cou
   assert.deepEqual(said("s:de318"), ["Germany \u2066#318\u2069", "🇩🇪", 1])
   assert.deepEqual(said("s:us-de18"), ["placeInGroup|United States|Germany \u2066#18\u2069", Catalog.groupIcon("Double_VPN"), 1])
   assert.deepEqual(said("s:de-onion2"), ["Germany \u2066#2\u2069", Catalog.groupIcon("Onion_Over_VPN"), 1])
+})
+
+test("a pair of Double VPN is named with the entry first, everywhere", () => {
+  const t = Catalog.targetFromKey("p:US:DE", catalog)
+  assert.deepEqual([Labels.targetLabel(t, tr), Labels.targetNames(t, tr), Labels.targetFlag(t, catalog)], ["placeInGroup|United States|Germany", ["placeInGroup|United States|Germany"], Catalog.groupIcon("Double_VPN")])
+  assert.equal(Labels.heroLine(vpn(connectedText, { connecting: true }), t, tr).text, "hero.connectingTo|placeInGroup|United States|Germany")
+  assert.equal(Labels.errorText("pair.none", tr), "pair.none")
 })
 
 test("the buttons under the map, for each state", () => {
@@ -254,7 +261,7 @@ test("the header and tooltip keep markup in errors and place names", () => {
   assert.equal(Labels.tooltip(vpn(`Status: Connected\nServer: ${markup}\n`), tr), `tooltip.connected|${markup}`)
 
   const grouped = vpn(connectedText + `Group: ${markup}\n`)
-  assert.equal(Labels.heroLine(grouped, null, tr).via, `\u{F0582} ${markup} ›`)
+  assert.equal(Labels.heroLine(grouped, null, tr).via, `placeInGroup|\u{F0582} ${markup}|`)
   assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|placeInGroup|${markup}|cityInCountry|Frankfurt|Germany`)
 })
 

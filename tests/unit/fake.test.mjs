@@ -648,7 +648,8 @@ test("auto-connect takes every place that its list has under a server group, and
     if (row.expandable) walk(row.path, query)
   })
   // A server that a search finds elsewhere is refused here, by its number and by its name.
-  for (const query of ["", "sweden", "double netherlands", "#18", "#318", "pl318", "Poland 318", "se-nl18"]) walk("", query)
+  for (const query of ["", "sweden", "double netherlands", "#18", "#318", "pl318", "Poland 318", "se-nl18", "sweden netherlands"]) walk("", query)
+  walk("g:Double_VPN/g:Double_VPN:NL", "")
   for (const key of ["g:Double_VPN", "g:Double_VPN:US:New York", "g:Onion_Over_VPN:SE", "c:SE"]) assert.ok(taken[key], key)
 })
 

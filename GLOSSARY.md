@@ -2,8 +2,13 @@
 
 The words the panel, the code and the tickets use for NordVPN things.
 
-**Target**: a place to connect to: the recommended server, a country, a city, a server group, alone or in a country or city ("Double VPN › Netherlands"), or one server. Each target has a key, the short text that favorites, recents and the last target are saved as.
+**Target**: a place to connect to: the recommended server, a country, a city, a server group, alone or in a country or city ("Double VPN › Netherlands"), a pair of Double VPN ("Sweden › Netherlands"), or one server. Each target has a key, the short text that favorites, recents and the last target are saved as.
 _Avoid_: destination, location (for one target).
+
+**Entry**, **exit**: the two countries of Double VPN. Traffic goes in at the entry and comes out at the exit, the one that sites see. They are always written in this order: "Sweden › Netherlands". The place in a server group ("Double VPN › Netherlands") and the country in `nordvpn status` are the exit.
+_Avoid_: via, hop, first and second country.
+
+**Pair**: an entry and an exit that Double VPN connects, a target of its own (key `p:SE:NL`). NordVPN's command knows no pairs, only their servers. In a text for users write both names, not "pair".
 
 **Server's name**: what `nordvpn connect` takes for one server, the first part of its host name: `pl318`, and `se-nl18` for Double VPN from Sweden to the Netherlands. The panel shows the same server as "Poland #318" and "Sweden › Netherlands #18".
 _Avoid_: hostname (for the name alone).
@@ -44,7 +49,7 @@ _Avoid_: disconnected, off, offline.
 
 **Cursor**: the keyboard's place on the page: an area, and inside it one item. The mouse moves it too.
 
-**Row**: one item of a list the panel shows: a header, the recommended server, a country, a city, a server group, or a server. A server group opens its countries and a country its cities; the rows that show then stand under it.
+**Row**: one item of a list the panel shows: a header, the recommended server, a country, a city, a server group, a pair, or a server. A server group opens its countries, and a country its cities or, in Double VPN, its pairs; the rows that show then stand under it.
 _Avoid_: nested row, child, submenu.
 
-**Way in**: how the panel's own connect was made: the place or the server that was pressed. When it is the fastest server or a server group, the head names it before the place (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.
+**Way in**: how the panel's own connect was made, not the country where Double VPN goes in (that is the entry): the place or the server that was pressed. When it is the fastest server or a server group, the head names it before the place (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.

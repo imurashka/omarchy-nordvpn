@@ -4,7 +4,7 @@ import qs.Commons
 import qs.Ui
 import "../logic/Rows.js" as Rows
 
-// One list row: a header, server group, recommended server, country, city or server.
+// One list row: a header, server group, recommended server, country, city, pair or server.
 // The header's text starts where the other rows' glyphs do.
 CursorSurface {
   required property var panel
@@ -18,7 +18,7 @@ CursorSurface {
   readonly property real placeOpacity: panel.placesOff ? panel.metrics.offOpacity : 1
   readonly property string leadText: Rows.lead(row)
   readonly property bool leadIsFlag: Rows.leadIsFlag(row)
-  readonly property string subtitle: row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : Rows.subtitle(row, panel.tr)
+  readonly property string subtitle: Rows.subtitle(row, panel.tr) || (row && row.type === "group" ? panel.strings.t("group." + row.target.group, "") : "")
   readonly property real naturalHeight: rowContent.implicitHeight + 2 * Style.spacing.hairline
 
   hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
@@ -104,8 +104,12 @@ CursorSurface {
         font.pixelSize: Style.font.body
         font.bold: locRow.isCurrent
         // For a country with a very long name after the name of its group. A
-        // server keeps its number, at the end.
-        elide: locRow.row && locRow.row.type === "server" ? Text.ElideMiddle : Text.ElideRight
+        // server keeps its number, at the end, and a pair its exit.
+        elide: named ? Text.ElideMiddle : Text.ElideRight
+        // Two long names of countries get smaller letters before they are cut.
+        fontSizeMode: named ? Text.HorizontalFit : Text.FixedSize
+        minimumPixelSize: Style.font.caption
+        readonly property bool named: !!locRow.row && (locRow.row.type === "server" || locRow.row.type === "pair")
       }
       Text {
         objectName: "rowDescription"
@@ -143,7 +147,7 @@ CursorSurface {
       Layout.alignment: Qt.AlignVCenter
       enabled: locRow.row && locRow.row.expandable === true
       iconText: !enabled ? "" : (locRow.row.expanded ? "\u{F0140}" : (I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"))
-      tooltipText: enabled ? panel.strings.t((locRow.row.type === "group" ? "countries." : "cities.") + (locRow.row.expanded ? "hide" : "show")) : ""
+      tooltipText: enabled ? panel.strings.t((locRow.row.type === "group" ? "countries" : locRow.row.opens) + (locRow.row.expanded ? ".hide" : ".show")) : ""
       foreground: panel.foreground
       fontFamily: panel.fontFamily
       // Another row can be under the pointer then.

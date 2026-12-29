@@ -100,7 +100,7 @@ var cases = [
     t.eq(hoverText(t), "NordVPN: Fastest server › Warsaw, Poland", "tooltip")
   } },
   { id: "BAR-12", state: "double", closed: true, title: "Tooltip through Double VPN names the exit", run: function(t) {
-    t.eq(hoverText(t), "NordVPN: Double VPN › Amsterdam, Netherlands", "tooltip")
+    t.eq(hoverText(t), "NordVPN: Double VPN › United Kingdom › Amsterdam, Netherlands", "tooltip")
   } },
 
   // Polling with the panel closed
@@ -320,7 +320,7 @@ var cases = [
   } },
   { id: "IPC-08", state: "off", title: "Unknown targets", run: function(t) {
     var ipc = C.ipc(t, "connect"); t.clearCalls()
-    var out = ["c:XX", "t:DE:Atlantis", "x", "c:de", "s:Poland #318", "s:zz1"].map(function(k) { return ipc.connect(k) })
+    var out = ["c:XX", "t:DE:Atlantis", "x", "c:de", "s:Poland #318", "s:zz1", "p:XX:NL", "p:SE", "p:se:nl"].map(function(k) { return ipc.connect(k) })
     t.eq(out.filter(function(answer) { return answer !== "unknown target" }), [], "other answers")
     t.check(C.notCalled(t, "nordvpn connect"), "ran")
   } },
