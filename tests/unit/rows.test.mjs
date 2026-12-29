@@ -113,13 +113,18 @@ test("a search with the name of a group and a place finds the place in that grou
 })
 
 test("the places for auto-connect: the fastest server, the specialty servers, then the countries; no row is starred", () => {
-  const rows = Rows.autoConnectRows(catalog, [P2P, { ...DOUBLE, places: [] }], "c:DE")
+  const list = (open, query = "") => Rows.autoConnectRows(catalog, [P2P, DOUBLE], open, query, null)
+  const rows = list("c:DE")
   assert.deepEqual(names(rows.slice(0, 5)), ["r", "header:specialty", "g:P2P", "g:Double_VPN", "header:countries"])
   // From there on they are the Locations tab, an open country too.
   assert.deepEqual(rows.slice(4), Rows.locationRows(catalog, [], "c:DE").slice(1))
   assert.equal(rows.some(r => r.favorite), false)
+  // The groups open as on the Specialty tab, and a search finds what it finds there.
+  const open = "g:Double_VPN/g:Double_VPN:US"
+  assert.deepEqual(list(open).slice(2, 8), Rows.specialtyRows([P2P, DOUBLE], [], open))
+  assert.deepEqual(names(list("", "germany")), ["c:DE", "header:specialty", "g:Double_VPN:DE"])
   // The groups are not read yet: no empty header.
-  assert.deepEqual(Rows.autoConnectRows(catalog, [], "").slice(0, 2).map(r => r.key || r.label), ["r", "countries"])
+  assert.deepEqual(Rows.autoConnectRows(catalog, [], "", "").slice(0, 2).map(r => r.key || r.label), ["r", "countries"])
 })
 
 test("a country found by search can expand even when it is the only match", () => {
@@ -154,8 +159,8 @@ test("first, last and next selectable rows skip headers at both ends", () => {
 
 test("a row is found again in a newer list by its place, not by its number", () => {
   const at = (rows, title, depth = 0) => rows.findIndex(r => r.title === title && r.depth === depth)
-  const five = Rows.autoConnectRows(catalog, [{ group: "Dedicated_IP", places: [] }, DOUBLE, P2P], "")
-  const one = Rows.autoConnectRows(catalog, [P2P], "")
+  const five = Rows.autoConnectRows(catalog, [{ group: "Dedicated_IP", places: [] }, DOUBLE, P2P], "", "")
+  const one = Rows.autoConnectRows(catalog, [P2P], "", "")
   assert.equal(Rows.follow(one, five, at(five, "Germany")), at(one, "Germany"))
   assert.notEqual(at(one, "Germany"), at(five, "Germany"))
   assert.equal(Rows.follow(one, five, at(five, "Double VPN")), -1)

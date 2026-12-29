@@ -11,6 +11,8 @@ CursorSurface {
   required property string glyph
   required property string title
   property string description: ""
+  // Shorter ways to say it, for when it does not fit.
+  property var shorter: []
   required property Component trailing
   property bool clickable: false
   // The whole row cannot be pressed now, not its control alone.
@@ -83,18 +85,16 @@ CursorSurface {
           font.pixelSize: Style.font.body
           clip: true
         }
-        Text {
+        FitText {
           id: descriptionText
           objectName: "settingDescription"
           Layout.fillWidth: true
           visible: text !== ""
-          textFormat: Text.PlainText
           horizontalAlignment: Text.AlignLeft
-          text: setting.description
+          texts: [setting.description].concat(setting.shorter)
           color: setting.wrong ? panel.urgent : panel.dim
           font.family: panel.fontFamily
           font.pixelSize: Style.font.caption
-          elide: Text.ElideRight
           clip: true
         }
       }

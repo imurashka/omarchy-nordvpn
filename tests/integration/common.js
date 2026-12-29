@@ -141,6 +141,13 @@ function chevronOf(t, row) {
     return false
   })
 }
+// The chevron of the row with this path, scrolled into sight and not under the
+// kept row.
+function chevronAt(t, path) {
+  var index = rowPaths(t).indexOf(path)
+  t.panel.locationList.showRow(index); t.wait(100)
+  return chevronOf(t, t.panel.locationList.itemAtIndex(index))
+}
 
 function rowIndex(t, title) { return rowTitles(t).indexOf(title) }
 // Its chevron, without the mouse.
@@ -218,6 +225,15 @@ function placeSaid(t) {
   return [head.text, placeRow(t).description, t.panel.picking ? rowTitles(t).filter(function(title, n) { return t.panel.rowIsCurrent(t.panel.rows[n]) }) : []]
 }
 var NO_PLACE = ["", "Choose a place. The saved one is not shown", []]
+
+// The line that a row of Settings shows, in the words there was room for.
+function settingLine(t, row) {
+  return t.find(function(i) {
+    if (i.objectName !== "settingDescription") return false
+    for (var parent = i.parent; parent; parent = parent.parent) if (parent === row) return true
+    return false
+  }).text
+}
 
 // The commands that change something.
 function changes(t) { return t.calls().filter(function(c) { return /^nordvpn (set |connect|disconnect|pause|logout|allowlist)/.test(c) }) }

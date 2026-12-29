@@ -12,7 +12,10 @@ import { fileURLToPath } from "node:url"
 import { load } from "./load.mjs"
 import { block, escaped, networkCalls, networkValues, outputPattern, quoted, rows as pageRows, said, section, table } from "./page.mjs"
 
+const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
+const Rows = load("Rows.js")
+const Servers = load("Servers.js")
 const fake = fileURLToPath(new URL("../../tools/fake-nordvpn.sh", import.meta.url))
 const TOKEN = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 const LINK = "nordvpn://login?action=login&exchange_token=abc&status=done"
@@ -619,6 +622,27 @@ test("fake: auto-connect goes to the group in the place that was saved, and a re
   f.run(["restart", "0"])
   await until(() => f.status() === "Connected", "a connect after the restart")
   assert.match(f.run(["status"]).stdout, /^Server: Sweden Onion #\d+$[\s\S]*^Group: Onion Over VPN$/m)
+})
+
+test("auto-connect takes every place that its list has under a server group, and all that a search there finds", t => {
+  const read = file => readFileSync(new URL("../../" + file, import.meta.url), "utf8")
+  const filter = fileURLToPath(new URL("../../app/logic/servers.jq", import.meta.url))
+  const catalog = Catalog.parseCatalog(read("tools/look-panel/countries.json"))
+  const servers = Servers.parse(spawnSync("jq", ["-c", "-f", filter], { input: read("tools/look-panel/servers.json"), encoding: "utf8" }).stdout)
+  const groups = Servers.withPlaces(["Double_VPN", "Onion_Over_VPN", "Standard_VPN_Servers"], servers, catalog, "nordlynx")
+  const f = fresh(t, "off")
+  const taken = {}
+  const walk = (open, query) => Rows.autoConnectRows(catalog, groups, open, query, null).forEach(row => {
+    // The countries of Locations are in it with no query: they are 150.
+    if (!row.target || taken[row.key] || !(row.group || query)) return
+    const args = Catalog.autoConnectArgs(row.target)
+    assert.equal(f.run(args).status, 0, args.join(" "))
+    taken[row.key] = true
+    if (row.expandable) walk(row.path, query)
+  })
+  // A server that a search finds elsewhere is refused here, by its number and by its name.
+  for (const query of ["", "sweden", "double netherlands", "#18", "#318", "pl318", "Poland 318", "se-nl18"]) walk("", query)
+  for (const key of ["g:Double_VPN", "g:Double_VPN:US:New York", "g:Onion_Over_VPN:SE", "c:SE"]) assert.ok(taken[key], key)
 })
 
 test("fake: a connect that fails late says so after its first line, and the old VPN is gone", t => {

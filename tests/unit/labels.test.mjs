@@ -93,6 +93,14 @@ test("a server group in a place: while it connects, and where Resume now goes", 
   assert.equal(Labels.heroLine(vpn(connectedText, { wayInKey: "g:Obfuscated:DE:Berlin" }), null, tr).via, Catalog.groupIcon("Obfuscated") + " Obfuscated ›")
 })
 
+test("the names of a place from the whole one to the shortest: the country of a city goes first, then a group has its icon", () => {
+  const names = key => Labels.targetNames(Catalog.targetFromKey(key, catalog), tr)
+  const icon = Catalog.groupIcon("Obfuscated")
+  assert.deepEqual(["r", "c:DE", "t:DE:Berlin", "g:Obfuscated"].map(names), [["quick.title"], ["Germany"], ["cityInCountry|Berlin|Germany", "Berlin"], ["Obfuscated"]])
+  assert.deepEqual(names("g:Obfuscated:DE"), ["placeInGroup|Obfuscated|Germany", icon + " Germany"])
+  assert.deepEqual(names("g:Obfuscated:DE:Berlin"), ["placeInGroup|Obfuscated|cityInCountry|Berlin|Germany", "placeInGroup|Obfuscated|Berlin", icon + " Berlin"])
+})
+
 test("the buttons under the map, for each state", () => {
   assert.deepEqual(Labels.mainActions(vpn(""), false), ["quick"])
   assert.deepEqual(Labels.mainActions(vpn("", { connecting: true }), false), ["cancel"])

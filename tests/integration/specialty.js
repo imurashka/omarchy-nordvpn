@@ -16,12 +16,6 @@
 // account, NordLynx and post-quantum off.
 
 function open(t) { C.setView(t, "specialty") }
-// The chevron of the row with this path, in sight.
-function chevron(t, path) {
-  var index = C.rowPaths(t).indexOf(path)
-  t.panel.locationList.positionViewAtIndex(index, 4); t.wait(100)
-  return C.chevronOf(t, t.panel.locationList.itemAtIndex(index))
-}
 // Clicks a protocol button in Settings and waits for the client to have it.
 function pickProtocol(t, label, value) {
   C.setView(t, "settings"); t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf("protocol")); t.wait(150)
@@ -132,12 +126,12 @@ var cases = [
   { id: "SPC-40", state: "off", title: "The chevron of Double VPN opens its countries with their numbers of servers in the group, and closes them; nothing connects", run: function(t) {
     open(t); t.clearCalls()
     t.eq(t.panel.rows.filter(function(r) { return r.expandable }).map(function(r) { return r.title }), ["Double VPN", "Onion Over VPN"], "groups that open")
-    t.click(chevron(t, "g:Double_VPN")); t.wait(200)
+    t.click(C.chevronAt(t, "g:Double_VPN")); t.wait(200)
     t.eq(C.rowTitles(t).slice(1, 13), ["Double VPN", "Canada", "Denmark", "France", "Hong Kong", "Netherlands", "Sweden", "Switzerland", "Taiwan", "United Kingdom", "United States", "Onion Over VPN"], "rows")
     t.eq(["Canada", "Netherlands"].map(function(n) { return C.subtitle(t, t.panel.rows[C.rowIndex(t, n)]) }), ["2 servers · 2 cities", "5 servers"], "lines")
-    t.click(chevron(t, "g:Double_VPN/g:Double_VPN:CA")); t.wait(200)
+    t.click(C.chevronAt(t, "g:Double_VPN/g:Double_VPN:CA")); t.wait(200)
     t.eq(C.rowTitles(t).slice(1, 6), ["Double VPN", "Canada", "Montreal", "Toronto", "Denmark"], "with Canada open")
-    t.click(chevron(t, "g:Double_VPN")); t.wait(200)
+    t.click(C.chevronAt(t, "g:Double_VPN")); t.wait(200)
     t.eq(C.rowTitles(t), C.groupTitles(t), "closed")
     t.eq(C.switches(t), [], "commands")
   } },
