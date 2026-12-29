@@ -44,6 +44,53 @@ test("the Specialty tab: a group opens its countries, a country its cities, one 
   assert.deepEqual(Catalog.connectArgs(german[0].target), ["connect", "--group", "Double_VPN", "de"])
 })
 
+// Germany can be reached through two countries, the United States through one.
+const entry = (code, servers) => ({ ...country(code), servers, cities: [] })
+const PAIRS = [{ group: "Double_VPN", places: [{ ...DOUBLE.places[0], entries: [entry("AD", 2), entry("US", 1)] }, { ...DOUBLE.places[1], entries: [entry("DE", 5)] }] }]
+
+test("a country of Double VPN opens its entries, and its cities when there is one entry; both when it has several of both", () => {
+  const shape = (groups, open) => Rows.specialtyRows(groups, [], open).map(r => "  ".repeat(r.depth) + r.key)
+  assert.deepEqual(shape(PAIRS, "g:Double_VPN/g:Double_VPN:DE"), ["g:Double_VPN", "  g:Double_VPN:DE", "    p:AD:DE", "    p:US:DE", "  g:Double_VPN:US"])
+  assert.deepEqual(shape(PAIRS, "g:Double_VPN/g:Double_VPN:US").slice(2), ["  g:Double_VPN:US", "    g:Double_VPN:US:New York", "    g:Double_VPN:US:Seattle"])
+  assert.deepEqual(Rows.specialtyRows(PAIRS, [], "g:Double_VPN").map(r => r.opens), [undefined, "entries", "cities"])
+  const both = [{ group: "Double_VPN", places: [{ ...PAIRS[0].places[0], cities: country("DE").cities.slice(0, 2) }] }]
+  assert.deepEqual(shape(both, "g:Double_VPN/g:Double_VPN:DE").slice(2), ["    p:AD:DE", "    p:US:DE", "    g:Double_VPN:DE:Berlin", "    g:Double_VPN:DE:Frankfurt"])
+})
+
+test("how a country of Double VPN is reached: through its one entry, or any of several; a pair and a favorite say it too", () => {
+  const said = rows => rows.map(r => [Rows.title(r, tr), Rows.subtitle(r, tr)])
+  assert.deepEqual(said(Rows.specialtyRows(PAIRS, [], "g:Double_VPN/g:Double_VPN:DE")), [
+    ["Double VPN", "group.Double_VPN.order"], ["Germany", "placeInGroup|entries.any#2|2|Germany"],
+    ["placeInGroup|Andorra|Germany", "servers#2|2"], ["placeInGroup|United States|Germany", "servers#1|1"],
+    ["United States", "placeInGroup|Germany|United States"]])
+  assert.equal(Rows.subtitle(Rows.specialtyRows(PAIRS, [], "")[0], tr), "", "the closed group has the panel's own line")
+  const saved = Rows.favoriteRows(catalog, PAIRS, unlisted, ["p:AD:DE", "p:DE:US", "g:Double_VPN:US:Seattle", "g:Double_VPN:DE", "p:XX:DE"])
+  assert.deepEqual(said(saved), [["placeInGroup|Andorra|Germany", "Double VPN · servers#2|2"], ["placeInGroup|Germany|United States", "Double VPN · servers#5|5"],
+    ["placeInGroup|Double VPN|Seattle", "placeInGroup|Germany|United States · servers#" + saved[2].servers + "|" + saved[2].servers],
+    ["placeInGroup|Double VPN|Germany", "placeInGroup|entries.any#2|2|Germany"]])
+  assert.deepEqual(saved.slice(0, 2).map(Rows.lead), Array(2).fill(Catalog.groupIcon("Double_VPN")))
+})
+
+test("a pair that is connected or connecting marks what it stands under, and not the pair beside it", () => {
+  const status = connectedText.replace("Germany #1234", "United States - Germany #10")
+  const marked = way => Rows.specialtyRows(PAIRS, [], "g:Double_VPN/g:Double_VPN:DE").filter(r => Rows.isCurrent(r, vpn(status, way))).map(r => r.key)
+  assert.deepEqual(marked({ connecting: true, pendingKey: "p:US:DE" }), ["g:Double_VPN", "g:Double_VPN:DE", "p:US:DE"])
+  assert.deepEqual(marked({ wayInKey: "p:US:DE" }), ["g:Double_VPN", "g:Double_VPN:DE", "p:US:DE"])
+  assert.deepEqual(marked({ wayInKey: "g:Double_VPN:DE" }), ["g:Double_VPN", "g:Double_VPN:DE"], "NordVPN has picked the entry")
+})
+
+test("a search for two countries finds the pair, the entry first, when it finds nothing else; not for auto-connect", () => {
+  const found = q => names(Rows.searchRows(catalog, PAIRS, noServers, q, [], "", null, false))
+  for (const q of ["united states germany", "us de", "us-de", "United States › Germany"]) assert.deepEqual(found(q), ["header:specialty", "p:US:DE"], q)
+  assert.deepEqual(found("germany united states"), ["header:specialty", "p:DE:US"])
+  for (const q of ["germany netherlands", "germany germany", "us xx", "-", "› germany"]) assert.deepEqual(found(q).filter(k => k.startsWith("p:")), [], q)
+  assert.deepEqual(found("united states")[0], "c:US", "a country of two words is no pair")
+  assert.deepEqual(Rows.autoConnectRows(catalog, PAIRS, "", "us-de", null), [])
+  const list = Rows.autoConnectRows(catalog, PAIRS, "g:Double_VPN/g:Double_VPN:DE", "", null).filter(r => r.group)
+  assert.deepEqual(list.map(r => [r.key, r.expandable]), [["g:Double_VPN", true], ["g:Double_VPN:DE", false], ["g:Double_VPN:US", true]])
+  assert.equal(Rows.subtitle(list[1], tr), "placeInGroup|entries.any#2|2|Germany")
+})
+
 test("what is open: its path, the row over a row, and the one that is kept in sight", () => {
   const rows = Rows.specialtyRows(groups, [], "g:Double_VPN/g:Double_VPN:US")
   assert.deepEqual(rows.filter(r => r.expanded).map(r => r.path), ["g:Double_VPN", "g:Double_VPN/g:Double_VPN:US"])

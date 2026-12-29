@@ -54,7 +54,8 @@ sandbox() {
 echo "curl \$*" >>"$work/fake/calls"
 load=\$(cat "$work/fake/load" 2>/dev/null || echo 42)
 [[ \$load == fail ]] && exit 7
-[[ -f "$work/fake/curl-delay" ]] && sleep "\$(cat "$work/fake/curl-delay")"
+# In the background, so a signal ends it at once, as the real one.
+[[ -f "$work/fake/curl-delay" ]] && { sleep "\$(cat "$work/fake/curl-delay")" >/dev/null 2>&1 & wait; }
 out=""
 for ((i = 1; i <= \$#; i++)); do [[ \${!i} == -o ]] && { j=\$((i + 1)); out=\${!j}; }; done
 url=\${!#}
@@ -75,6 +76,17 @@ elif [[ \$url == *"servers?limit=0"* ]]; then
   [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$repo/tools/look-panel/servers.json"; exit 18; }
   [[ -f "$work/fake/curl-redirect" ]] && exit 47
   cat "$repo/tools/look-panel/servers.json"
+elif [[ \$url == *servers/recommendations* ]]; then
+  # The servers of a group in a country that can do a protocol, as the filters
+  # of the address say, each with a load. \$work/fake/recommend: a filter of jq
+  # that makes another answer of it. A curl-delay over --max-time is no answer.
+  [[ -f "$work/fake/curl-delay" && " \$* " =~ " --max-time "([0-9]+) ]] && (( \$(printf %.0f "\$(cat "$work/fake/curl-delay")") >= BASH_REMATCH[1] )) && exit 28
+  filter() { grep -oE "filters\[\$1\]=[0-9]+" <<<"\$url" | grep -oE '[0-9]+\$'; }
+  jq -c --argjson group "\$(filter servers_groups)" --argjson country "\$(filter country_id)" --argjson technology "\$(filter servers_technologies)" \
+    --slurpfile countries "$work/catalog.json" \
+    '(\$countries[0][] | select(.id == \$country) | .code) as \$code
+    | [.[] | select(any(.groups[]; .id == \$group) and .locations[0].country.code == \$code and any(.technologies[]; .id == \$technology))]
+    | to_entries | map(.value + { load: (.key + 1) })' "$repo/tools/look-panel/servers.json" | jq -c "\$(cat "$work/fake/recommend" 2>/dev/null || echo .)"
 elif [[ \$url == *api.github.com* ]]; then
   # The plugin's latest release: \$work/fake/release holds its version; none is a 404.
   [[ -f "$work/fake/release" ]] || exit 22

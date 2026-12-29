@@ -48,7 +48,8 @@ function textProblems(t) {
     }
     // The note under a field has whole sentences and room for three lines.
     var note = i.objectName === "settingNote"
-    if (note) width = i.contentWidth
+    // The title of a server or of a pair gets smaller letters, and then "…".
+    if (note || (i.objectName === "rowTitle" && i.named)) width = i.contentWidth
     if (i.truncated || (note ? i.lineCount > 3 : i.lineCount !== 1) || width > room + 0.01 || i.contentHeight > i.height + 0.01)
       bad.push(i.objectName + " " + JSON.stringify(i.text) + " (" + i.lineCount + " lines, " + width + " of " + room + " px, height " + i.contentHeight + " of " + i.height + ")")
   })
@@ -87,11 +88,7 @@ function layoutCase(language) {
       t.check(Object.keys(expected).every(function(name) { return expected[name] > 0 }), "L10N-13: panel and block heights")
       var bad = {}
       function checkText(label) {
-        textProblems(t).forEach(function(problem) {
-          // The one title of a server that has no room: it loses 2 px in its middle, not the number.
-          if (language === "hr" && problem.indexOf("Nizozemska › Ujedinjeno Kraljevstvo") !== -1) return
-          if (!(problem in bad)) bad[problem] = label
-        })
+        textProblems(t).forEach(function(problem) { if (!(problem in bad)) bad[problem] = label })
       }
       LAYOUT_STATES.forEach(function(state, index) {
         if (index > 0) t.start(state)
@@ -129,6 +126,14 @@ function layoutCase(language) {
           t.wait(40)
           t.check(C.keptRow(t) !== null, "no row is kept at the top")
           checkText("an open group")
+          // Double VPN: how each country is reached, and every pair.
+          t.panel.groups.filter(function(g) { return g.group === "Double_VPN" })[0].places.forEach(function(c) {
+            t.panel.openPath = "g:Double_VPN/g:Double_VPN:" + c.code
+            t.wait(20)
+            t.panel.locationList.positionViewAtIndex(C.rowPaths(t).indexOf(t.panel.openPath), 0)
+            t.wait(40)
+            checkText("Double VPN to " + c.code)
+          })
           t.panel.query = "switzerland"
           t.wait(40)
           t.eq(C.rowPaths(t), ["# specialty", "g:Double_VPN:CH", "g:Onion_Over_VPN:CH", "# places", "c:CH"], "the search")
@@ -276,7 +281,7 @@ function messagesFitCase(language) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
       t.vpn.setProtocol("openvpn_udp")
       C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
-      ;["pause.failed", "firewall.killSwitchOn", "routing.meshnetOn", "list.changed"].forEach(function(key) {
+      ;["pause.failed", "firewall.killSwitchOn", "routing.meshnetOn", "list.changed", "pair.none"].forEach(function(key) {
         t.vpn.lastError = key
         C.error(t, t.panel.strings.t(key))
       })

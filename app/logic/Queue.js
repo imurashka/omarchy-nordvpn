@@ -27,11 +27,14 @@ var INT = 2
 var KILL = 9
 var TERM = 15
 
-// A command: { id, name, args, key, input, after, limit, since, canceled, timedOut, signal, signaledAt }
+// A command: { id, name, args, key, pair, input, after, limit, since, canceled, timedOut, signal, signaledAt }
 //   name       "connect", "disconnect", "pause", "logout", "defaults",
 //              "protocol", "fwmark", "dns", "allowlist" or a switch of Cli.OPTIONS
 //   args       the arguments after `nordvpn`
 //   key        a connect's place (Catalog.targetKey)
+//   pair       null, or for a connect to a pair of Double VPN what its server is
+//              chosen by (Servers.js): that is a part of the command, before
+//              `nordvpn` runs, so it can be cancelled and counts as connecting
 //   input      what it reads if it asks a question, or ""
 //   after      the id of the command it was pressed as one with, or 0: it runs
 //              only when that one succeeded
@@ -44,8 +47,8 @@ function none() {
 }
 
 // One event. `now` is a clock in milliseconds that only goes forward.
-//   { press: args, key, input, then, connecting, limit }
-//       the user asks for a command. `then`, { args, key }, is a second one
+//   { press: args, key, pair, input, then, connecting, limit }
+//       the user asks for a command. `then`, { args, key, pair }, is a second one
 //       of the same press: a new protocol, then the reconnect that applies
 //       it. `connecting`: the last `nordvpn status` said Connecting. `limit`
 //       replaces LIMIT_MS
@@ -56,7 +59,7 @@ function none() {
 //   queue      the queue after it
 //   accepted   false: this cannot be pressed now, and the panel shows it so
 //   signal     [{ id, signal }] to send
-//   start      [{ id, args, input }] to start, `id` for the end event
+//   start      [{ id, args, key, pair, input }] to start, `id` for the end event
 //   done       what the ended command means (finish), or null
 function step(queue, event, now) {
   var q = { last: queue.last, commands: queue.commands.map(copy) }
@@ -75,7 +78,7 @@ function step(queue, event, now) {
   q.commands.forEach(function(c, i) {
     if (c.since >= 0 || q.commands.slice(0, i).some(function(earlier) { return waitsFor(c, earlier) })) return
     c.since = now
-    out.start.push({ id: c.id, args: c.args, input: c.input })
+    out.start.push({ id: c.id, args: c.args, key: c.key, pair: c.pair, input: c.input })
   })
   return out
 }
@@ -108,6 +111,11 @@ function saving(queue, name) {
   return pending(queue, name) || (name !== "logout" && pending(queue, "defaults"))
 }
 
+// Has the user taken this command back, or is it over its limit?
+function stopped(queue, id) {
+  return !queue.commands.some(function(c) { return c.id === id && c.signal === 0 })
+}
+
 // Does this command change what the VPN does, so that a pause ends with it?
 function movesVpn(args) {
   return touches({ name: args[0] === "set" ? args[1] : args[0], args: args }).indexOf("vpn") !== -1
@@ -129,15 +137,14 @@ function press(q, event) {
   if ((name === "connect" || name === "protocol") && (event.connecting || pending(q, "connect"))) return false
   if ((args[0] === "set" || name === "logout" || name === "allowlist") && saving(q, name)) return false
   if (name === "disconnect") takeBack(q, ["connect", "pause", "disconnect"])
-  add(q, name, args, event.key, 0, event.limit)
-  q.commands[q.commands.length - 1].input = event.input || ""
-  if (event.then) add(q, event.then.args[0], event.then.args, event.then.key, q.last, event.limit)
+  add(q, name, args, event, 0, event.limit)
+  if (event.then) add(q, event.then.args[0], event.then.args, event.then, q.last, event.limit)
   return true
 }
 
-function add(q, name, args, key, after, limit) {
+function add(q, name, args, more, after, limit) {
   q.last += 1
-  q.commands.push({ id: q.last, name: name, args: args, key: key || "", input: "", after: after, limit: limit || LIMIT_MS,
+  q.commands.push({ id: q.last, name: name, args: args, key: more.key || "", pair: more.pair || null, input: more.input || "", after: after, limit: limit || LIMIT_MS,
     since: -1, canceled: false, timedOut: false, signal: 0, signaledAt: 0 })
 }
 
@@ -176,9 +183,11 @@ function touches(c) {
 // Does `later` start only after `earlier` has ended? A connect holds nothing
 // back: the daemon takes or orders what comes while it runs. Only a
 // disconnect follows the connect it has just cancelled, and it waits for
-// nothing else, so Disconnect works while another command hangs.
+// nothing else, so Disconnect works while another command hangs. While the
+// server of a pair is chosen the daemon knows of no connect yet, so a logout or
+// Restore that would end it waits here, or the VPN would go up after it.
 function waitsFor(later, earlier) {
-  if (earlier.name === "connect") return later.name === "disconnect"
+  if (earlier.name === "connect") return later.name === "disconnect" || (earlier.pair !== null && touches(later).indexOf("vpn") !== -1)
   if (later.name === "disconnect") return false
   var both = touches(earlier)
   return touches(later).some(function(t) { return both.indexOf(t) !== -1 })

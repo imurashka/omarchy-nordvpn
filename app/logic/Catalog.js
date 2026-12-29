@@ -46,7 +46,8 @@ function parseCatalog(text) {
       cities.push({ name: city.name.trim(), servers: count(city.serverCount), lat: placed ? lat : null, lon: placed ? lon : null })
     }
     cities.sort(function(a, b) { return a.name.localeCompare(b.name) })
-    out.push({ code: c.code, name: c.name.trim(), servers: count(c.serverCount), cities: cities })
+    // The id is for the API's own questions (Servers.recommendationsUrl).
+    out.push({ id: count(c.id), code: c.code, name: c.name.trim(), servers: count(c.serverCount), cities: cities })
   }
   out.sort(function(a, b) { return a.name.localeCompare(b.name) })
   return out
@@ -91,6 +92,7 @@ function fold(text) {
 //   "g:Double_VPN"   a server group, also in a place: "g:Double_VPN:NL" or
 //                    "g:Double_VPN:NL:Amsterdam"
 //   "s:pl318"        one server, by its name
+//   "p:SE:NL"        a pair of Double VPN: in through Sweden, out in the Netherlands
 function targetKey(t) {
   if (!t) return ""
   if (t.kind === "recommended") return "r"
@@ -98,6 +100,7 @@ function targetKey(t) {
   if (t.kind === "city") return "t:" + t.code + ":" + t.city
   if (t.kind === "group") return "g:" + t.group + (t.name ? ":" + t.code + (t.city ? ":" + t.city : "") : "")
   if (t.kind === "server") return "s:" + t.server
+  if (t.kind === "pair") return "p:" + t.entryCode + ":" + t.code
   return ""
 }
 
@@ -138,7 +141,13 @@ function targetFromKey(key, catalog) {
     var place = targetFromKey((m[2].length > 2 ? "t:" : "c:") + m[2], catalog)
     return place ? inGroup(m[1], place) : null
   }
+  if ((m = /^p:([A-Z]{2}):([A-Z]{2})$/.exec(k))) return pairTarget(findCountry(catalog, m[1]), findCountry(catalog, m[2]))
   return k.indexOf("s:") === 0 ? serverTarget(k.slice(2), catalog) : null
+}
+
+// Double VPN in through one country and out in another, or null without both.
+function pairTarget(entry, exit) {
+  return entry && exit ? { kind: "pair", code: exit.code, name: exit.name, entryCode: entry.code, entryName: entry.name, group: "Double_VPN" } : null
 }
 
 // One server, from its name. The name itself says the country ("pl318"), the
@@ -168,10 +177,13 @@ function inGroup(group, place) {
   return Object.assign({}, place, { kind: "group", group: group })
 }
 
-// The arguments after `nordvpn` that connect to a target.
+// The arguments after `nordvpn` that connect to a target. The client cannot be
+// asked for a pair, only for one of its servers: null until the target has one
+// (`server`, a name that Service._choose has found).
 function connectArgs(t) {
   if (!t || t.kind === "recommended") return ["connect"]
   if (t.kind === "server") return ["connect", t.server]
+  if (t.kind === "pair") return t.server ? ["connect", "--group", t.group, t.server] : null
   if (t.kind === "group" && !t.name) return ["connect", t.group]
   var place = t.city ? [tagName(t.name), tagName(t.city)] : [t.code ? t.code.toLowerCase() : tagName(t.name)]
   return (t.kind === "group" ? ["connect", "--group", t.group] : ["connect"]).concat(place)
@@ -203,6 +215,7 @@ function groupIcon(group) {
 function targetMatchesStatus(t, status, api) {
   if (!t || t.kind === "recommended" || !status || (status.state !== "connected" && status.state !== "connecting")) return false
   if (t.kind === "server") return status.host === t.server + ".nordvpn.com"
+  if (t.kind === "pair" && fold(t.entryName) !== fold(entryOf(status))) return false
   if (fold(t.group) !== fold(statusGroup(status, api))) return false
   if (t.kind === "group" && !t.name) return true
   return status.country !== "" && fold(t.name) === fold(status.country) && (!t.city || fold(t.city) === fold(status.city))
@@ -312,6 +325,13 @@ function connectionGroup(status, api) {
   var group = status.group.replace(/ /g, "_")
   if (api && api.name === status.server && api.dedicatedIp !== null && (api.dedicatedIp || group === "Dedicated_IP")) return api.dedicatedIp ? "Dedicated_IP" : ""
   return group === "Obfuscated" || group === "Dedicated_IP" ? group : ""
+}
+
+// The country where Double VPN goes in, or "". Only the server's name says it:
+// "Sweden - Netherlands #18" goes in through Sweden, and the status names the exit.
+function entryOf(status) {
+  var m = /^(.+) - .+ #\d+$/.exec(status.server)
+  return m ? m[1] : ""
 }
 
 // The group that a connection is shown with: the one above, or another one that

@@ -507,7 +507,7 @@ What `https://api.nordvpn.com/v1/servers` says about servers and groups, with no
 - **A filter it does not understand is ignored**, also with HTTP 200: `filters[servers_groups]=abc` gave ordinary servers, an empty `filters[country_id]=` gave the whole world, and a filter by the entry, the name or the host name changed nothing. So check that each server of the answer is what was asked for.
 - **`limit` is how many of the best come back, and their order is random.** Asked six times each, `limit=5` and `limit=10` gave the same servers every time, those with the lowest `load` in the city, in another order each time. The daemon asks for 10 and takes the first, so it takes one of the ten best at random.
 - So with a high `limit` the first server is any server, not the best one: with `limit=100` Double VPN in the Netherlands gave all its 20, and the first had a load from 4 to 18 (the lowest was 3). And a low one can leave a pair out: of the ten best only one came in from Switzerland, of the five best none.
-- With no `limit` there are 20 at most; `limit=0` gives all.
+- With no `limit` there are 20 at most; `limit=0` gives all. `fields[...]` works as for the list: the 20 of Double VPN in the Netherlands are 9 KB with what the panel reads, and 54 KB without it.
 
 ## When two commands meet
 

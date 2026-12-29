@@ -186,6 +186,24 @@ test("one server: its key, its command and what its name says", () => {
   assert.equal(Catalog.targetFromKey("s:de318", Catalog.catalogFromNames(["Germany"])), null, "names only")
 })
 
+test("a pair of Double VPN: its key, and no command without the name of one of its servers", () => {
+  const pair = Catalog.targetFromKey("p:US:DE", catalog)
+  assert.deepEqual(pair, { kind: "pair", code: "DE", name: "Germany", entryCode: "US", entryName: "United States", group: "Double_VPN" })
+  assert.equal(Catalog.targetKey(pair), "p:US:DE")
+  assert.equal(Catalog.connectArgs(pair), null)
+  assert.deepEqual(Catalog.connectArgs({ ...pair, server: "us-de18" }), ["connect", "--group", "Double_VPN", "us-de18"])
+  for (const key of ["p:US", "p:us:de", "p:US:XX", "p:XX:DE", "p:US:DE:Berlin"]) assert.equal(Catalog.targetFromKey(key, catalog), null, key)
+})
+
+test("a pair is the connection when the server's name has its entry and the status its exit; Reconnect goes to it then", () => {
+  const on = (server, country = "Germany") => ({ state: "connected", server, host: "", country, city: "Frankfurt", group: "" })
+  const pair = Catalog.targetFromKey("p:US:DE", catalog)
+  const matches = status => Catalog.targetMatchesStatus(pair, status, null)
+  assert.deepEqual([on("United States - Germany #10"), on("Netherlands - Germany #10"), on("Germany #10"), on("Germany - United States #10", "United States")].map(matches), [true, false, false, false])
+  assert.equal(Catalog.reconnectTarget(pair, on("United States - Germany #10"), catalog, null), pair)
+  assert.equal(Catalog.targetKey(Catalog.reconnectTarget(pair, on("Netherlands - Germany #10"), catalog, null)), "g:Double_VPN:DE:Frankfurt")
+})
+
 test("reconnect goes to the server that was asked for by its name, and only while it is the connection", () => {
   const back = (last, text) => Catalog.connectArgs(Catalog.reconnectTarget(Catalog.targetFromKey(last, catalog), Cli.parseStatus(text), catalog)).join(" ")
   const double = connectedText.replace("Germany #1234", "United States - Germany #18").replace("de1234", "us-de18")

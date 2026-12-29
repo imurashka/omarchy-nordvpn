@@ -275,10 +275,11 @@ Item {
   // Every command the user asks for goes through the queue: Queue.step says
   // what to start and what to signal. False when it cannot be pressed now.
   // `then` is a second command of the same press, `input` the answer to a
-  // question of the command (Queue.step).
-  function _press(args, key, then, input) {
+  // question of the command, `pair` what the server of a connect is chosen by
+  // (Queue.step).
+  function _press(args, key, then, input, pair) {
     if (!args) return false
-    var accepted = _step({ press: args, key: key || "", then: then, input: input || "", connecting: connectionState === "connecting", limit: commandLimitMs })
+    var accepted = _step({ press: args, key: key || "", pair: pair, then: then, input: input || "", connecting: connectionState === "connecting", limit: commandLimitMs })
     if (accepted) {
       lastError = ""
       _clearNotes()
@@ -293,11 +294,7 @@ Item {
     if (r.done && r.done.landed) _landingKey = r.done.key
     queue = r.queue
     r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].signal(s.signal) })
-    r.start.forEach(function(s) {
-      if (Queue.movesVpn(s.args)) pauseWatch = Pause.wish(pauseWatch)
-      _processes[s.id] = commandProcess.createObject(root, { commandId: s.id, input: s.input, command: ["nordvpn"].concat(s.args) })
-      _processes[s.id].running = true
-    })
+    r.start.forEach(function(s) { s.pair ? _choose(s) : _run(s.id, s.args, s.input) })
     var at = Queue.wakeAt(queue)
     queueTimer.stop()
     if (at >= 0) {
@@ -307,6 +304,32 @@ Item {
     if (r.done) _finished(r.done)
     return r.accepted
   }
+
+  function _run(id, args, input) {
+    if (Queue.movesVpn(args)) pauseWatch = Pause.wish(pauseWatch)
+    _processes[id] = commandProcess.createObject(root, { commandId: id, input: input, command: ["nordvpn"].concat(args) })
+    _processes[id].running = true
+  }
+
+  // A connect to a pair of Double VPN: NordVPN's API says which of its servers
+  // is a good one now (Servers.chooseServer), and then `nordvpn` connects to it.
+  // Until then the VPN stays as it is, also after Cancel.
+  function _choose(s) {
+    var url = Servers.recommendationsUrl(catalog, s.pair)
+    if (url === "") {
+      _chosen(s, "")
+      return
+    }
+    _processes[s.id] = choiceProcess.createObject(root, { start: s, command: ["curl", "-sfg", "--proto", "=https", "--max-time", String(choiceLimitSec), "--max-filesize", "500000", url] })
+    _processes[s.id].running = true
+  }
+  function _chosen(s, answer) {
+    var name = Queue.stopped(queue, s.id) ? "" : Servers.chooseServer(answer, servers, catalog, s.pair, Math.random)
+    if (name === "") _step({ end: s.id, code: 1, out: "", err: "pair.none" })
+    else _run(s.id, Catalog.connectArgs(Object.assign(Catalog.targetFromKey(s.key, catalog), { server: name })), "")
+  }
+  // The API answers in 0.2 s. A case shortens the limit.
+  property int choiceLimitSec: 3
 
   // The running commands of the queue, by id.
   property var _processes: ({})
@@ -341,10 +364,35 @@ Item {
     }
   }
 
+  Component {
+    id: choiceProcess
+    Process {
+      id: choice
+      required property var start
+      function end(code) {
+        if (root._processes[start.id] !== choice) return
+        delete root._processes[start.id]
+        root._chosen(start, code === 0 ? answer.answer : "")
+        destroy()
+      }
+      stdout: Output { id: answer; onFlooded: choice.signal(9) }
+      onExited: function(exitCode) { end(exitCode) }
+      onRunningChanged: if (!running) Qt.callLater(choice.end, 127)
+    }
+  }
+
   function connectTo(target) {
-    if (!target || !_press(Catalog.connectArgs(target), Catalog.targetKey(target))) return false
+    if (!target) return false
+    var c = _connect(target, vpnSettings.protocol)
+    if (!_press(c.args, c.key, null, "", c.pair)) return false
     _landingKey = ""
     return true
+  }
+  // The command that connects to a target with this protocol, as _press takes it.
+  // That of a pair is whole when its server is chosen (_chosen).
+  function _connect(target, protocol) {
+    var pair = target.kind === "pair" ? { entry: target.entryCode, exit: target.code, protocol: protocol } : null
+    return { args: pair ? ["connect"] : Catalog.connectArgs(target), key: Catalog.targetKey(target), pair: pair }
   }
 
   // Cancel: stops the panel's own connect; for one from elsewhere it runs
@@ -431,8 +479,7 @@ Item {
   // With a target the VPN reconnects to it once NordVPN has taken the
   // protocol, and stays as it is when NordVPN refuses.
   function setProtocol(value, target) {
-    var then = target ? { args: Catalog.connectArgs(target), key: Catalog.targetKey(target) } : null
-    if (_press(Cli.protocolArgs(value), "", then) && target) _landingKey = ""
+    if (_press(Cli.protocolArgs(value), "", target ? _connect(target, value) : null) && target) _landingKey = ""
   }
 
   // The server groups follow the protocol, whoever changed it.

@@ -152,6 +152,52 @@ test("the entries of an exit country, and the servers of a pair", () => {
 
 // --- one server --------------------------------------------------------------------
 
+test("every country of Double VPN has its entries, and no other group has any", () => {
+  const entries = group => Servers.places(servers, catalog, group, "nordlynx").map(c => c.code + " " + (c.entries || []).map(e => e.code + e.servers).join(" "))
+  assert.deepEqual(entries("Double_VPN"), ["US CA2", "NL GB1 SE2"])
+  assert.deepEqual(entries("Onion_Over_VPN"), ["CH "])
+})
+
+// --- the server of a pair -----------------------------------------------------
+
+const SE_NL = { entry: "SE", exit: "NL", protocol: "nordlynx" }
+const loaded = (host, load, more = {}) => raw(host, "NL", "Amsterdam", { ...double, entry: { se: "SE", uk: "GB", ch: "CH" }[host.slice(0, 2)], load, ...more })
+const choose = (list, pair = SE_NL, random = () => 0) => Servers.chooseServer(typeof list === "string" ? list : JSON.stringify(list), servers, catalog, pair, random)
+
+test("the API is asked for the servers of the exit that can do the protocol; never with an empty filter", () => {
+  const url = pair => Servers.recommendationsUrl(Catalog.parseCatalog('[{"id":153,"name":"Netherlands","code":"NL","cities":[]},{"name":"Poland","code":"PL","cities":[]}]'), pair)
+  assert.match(url(SE_NL), /^https:\/\/api\.nordvpn\.com\/v1\/servers\/recommendations\?limit=0&filters\[servers_groups\]=1&filters\[country_id\]=153&filters\[servers_technologies\]=35&fields\[servers\.hostname\]&fields\[servers\.load\]&/)
+  assert.match(url({ ...SE_NL, protocol: "openvpn_tcp" }), /filters\[servers_technologies\]=5&/)
+  for (const pair of [{ ...SE_NL, exit: "PL" }, { ...SE_NL, exit: "DE" }, { ...SE_NL, protocol: "" }, { ...SE_NL, protocol: "toString" }]) assert.equal(url(pair), "", JSON.stringify(pair))
+})
+
+test("the server of a pair: the first of the ten best of the exit that comes in there, else the one with the lowest load", () => {
+  // The order of the answer is random, and all of the ten best are as good.
+  assert.equal(choose([loaded("uk-nl10", 1), loaded("se-nl19", 9), loaded("se-nl18", 5)]), "se-nl19")
+  const best = Array.from({ length: 10 }, (_, i) => loaded("uk-nl" + (20 + i), 5 + i))
+  assert.equal(choose([loaded("se-nl18", 90), ...best, loaded("se-nl19", 14)]), "se-nl19", "as good as the tenth")
+  assert.equal(choose([loaded("se-nl18", 90), loaded("se-nl21", 30), ...best, loaded("se-nl19", 40)]), "se-nl21", "none among the ten")
+})
+
+test("an answer without the pair is none: another pair is never taken", () => {
+  assert.equal(choose([loaded("uk-nl10", 1), loaded("ch-nl17", 2)]), "")
+})
+
+test("what is no answer about the exit leaves it to the panel's own list, any server of the pair", () => {
+  const odd = [
+    raw("se-nl18", "NL", "Amsterdam", { technologies: NO_WHISPER, entry: "SE", load: 1 }),            // not Double VPN
+    loaded("se-nl18", 1, { status: "offline" }), loaded("se-nl18", 1, { technologies: [3, 5] }),
+    raw("se-nl18", "PL", "Warsaw", { ...double, entry: "SE", load: 1 }), raw("se-nl18", "NL", "Amsterdam", { ...double, load: 1 }),
+    loaded("se-nl18", 1, { specifications: loaded("uk-nl10", 1).specifications }),                      // the name says another entry
+    { ...loaded("se-nl18", 1), hostname: "--help.nordvpn.com" }, { ...loaded("se-nl18", 1), hostname: "se-nl18.nordvpn.com.example.org" }, null, 7, {}
+  ]
+  for (const answer of ["", "<html>", "{}", "[]", JSON.stringify(odd), ...odd.map(s => JSON.stringify([s]))]) {
+    assert.equal(choose(answer), "se-nl18", answer.slice(0, 80))
+    assert.equal(choose(answer, SE_NL, () => 0.99), "se-nl19", answer.slice(0, 80))
+  }
+  for (const pair of [{ ...SE_NL, protocol: "nordwhisper" }, { ...SE_NL, entry: "PL" }]) assert.equal(choose("", pair), "", JSON.stringify(pair))
+})
+
 test("a server by its name: where it is, its group, and whether the protocol can use it", () => {
   assert.deepEqual(Servers.server(servers, "PL318", "nordwhisper"), { name: "pl318", number: 318, code: "PL", city: "Warsaw", entry: "", group: "", works: true })
   assert.deepEqual(Servers.server(servers, "se-nl18", "nordlynx"), { name: "se-nl18", number: 18, code: "NL", city: "Amsterdam", entry: "SE", group: "Double_VPN", works: true })

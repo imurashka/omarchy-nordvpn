@@ -77,17 +77,21 @@ function targetLabel(t, tr) {
   if (t.kind === "country") return countryName(t.code, t.name, tr)
   if (t.kind === "city") return tr.t("cityInCountry", t.city, countryName(t.code, t.name, tr))
   if (t.kind === "server") return serverLabel(t, tr)
+  if (t.kind === "pair") return pairLabel(t, tr)
   if (t.kind !== "group") return ""
   if (!t.name) return Catalog.groupLabel(t.group)
   // A city stands without its country here: the head has no room for all three.
   return tr.t("placeInGroup", Catalog.groupLabel(t.group), t.city || countryName(t.code, t.name, tr))
 }
 
-// One server: "Poland #318", and of Double VPN "Sweden › Netherlands #18", the
-// entry first, as in the head.
+// A pair of Double VPN: "Sweden › Netherlands", the entry first, as in the head.
+function pairLabel(t, tr) {
+  return tr.t("placeInGroup", countryName(t.entryCode, t.entryName, tr), countryName(t.code, t.name, tr))
+}
+
+// One server: "Poland #318", and of Double VPN "Sweden › Netherlands #18".
 function serverLabel(t, tr) {
-  var exit = countryName(t.code, t.name, tr)
-  return (t.entryCode ? tr.t("placeInGroup", countryName(t.entryCode, t.entryName, tr), exit) : exit) + " " + serverNumber(t.number)
+  return (t.entryCode ? pairLabel(t, tr) : countryName(t.code, t.name, tr)) + " " + serverNumber(t.number)
 }
 
 // Isolated left to right, so a right-to-left language keeps "#282", not "282#".
@@ -193,17 +197,21 @@ function heroLine(vpn, pendingTarget, tr) {
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var flag = c ? Catalog.flag(c.code) : ""
-    var hops = s.server.split(" - ")
-    var entry = hops.length > 1 ? Catalog.findCountryByName(vpn.catalog, hops[0]) : null
+    var entry = Catalog.findCountryByName(vpn.catalog, Catalog.entryOf(s))
     // The flag names the country, so only the city follows it (the tooltip keeps the country).
     var text = flag !== "" && s.city !== "" ? s.city : placeName(vpn, tr)
     var number = /#(\d+)$/.exec(s.server)
     if (number) text += " · " + serverNumber(number[1])
     // The way in first: "Fastest server ›", or a group's, before where it landed.
-    // For Double VPN the two flags say it.
+    // For Double VPN the two flags say it. The arrow is the one of the text, which
+    // turns it around in a language that is read from the right: flags and Latin
+    // names alone would stand from left to right there.
     var both = entry && flag !== ""
     var via = both ? null : Catalog.viaTarget(vpn)
-    return { via: via ? targetFlag(via, vpn.catalog) + " " + targetLabel(via, tr) + " ›" : "", lead: both ? Catalog.flag(entry.code) + " › " + flag : flag, text: text }
+    return {
+      via: via ? tr.t("placeInGroup", targetFlag(via, vpn.catalog) + " " + targetLabel(via, tr), "").trim() : "",
+      lead: both ? tr.t("placeInGroup", Catalog.flag(entry.code), flag) : flag, text: text
+    }
   }
   return { via: "", lead: "", text: stateText(vpn, tr) }
 }
@@ -276,6 +284,8 @@ function tooltip(vpn, tr) {
   if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "") + unread
   var via = Catalog.viaTarget(vpn)
   var place = placeName(vpn, tr) || vpn.status.server
+  var entry = Catalog.findCountryByName(vpn.catalog, Catalog.entryOf(vpn.status))
+  if (entry) place = tr.t("placeInGroup", countryName(entry.code, entry.name, tr), place)
   return tr.t("tooltip.connected", via ? tr.t("placeInGroup", targetLabel(via, tr), place) : place)
     + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread
 }
@@ -297,7 +307,7 @@ function noAnswerHelp(vpn, tr) {
 // ("signin.timeout") in the user's language, else the client's own words as
 // they are.
 function errorText(error, tr) {
-  return /^(consent|signin|protocol|pause|firewall|routing|list)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
+  return /^(consent|signin|protocol|pause|firewall|routing|list|pair)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
 }
 
 // "UDP|TCP", as NordVPN writes it, is "TCP+UDP" here.
