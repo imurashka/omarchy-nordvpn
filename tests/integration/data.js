@@ -597,8 +597,11 @@ var cases = [
   // Shown text
   { id: "DATA-60", state: "connected", vars: ["COUNTRY=<b>country</b>", "CITY=<b>city</b>", "IP=<b>ip</b>", "GROUP=<b>group</b>"], title: "The place, group and IP from status show as plain text", run: function(t) {
     plainText(t, "<b>city</b>, <b>country</b> · " + C.LTR("#282"), "place in the head")
-    plainText(t, "\u{F0582} <b>group</b> ›", "group in the head")
     plainText(t, "Your IP <b>ip</b>", "caption")
+    // The group shows only beside a place that leaves it the room.
+    t.setVar("COUNTRY=Poland", "CITY=Warsaw")
+    t.check(t.until(function() { return t.vpn.status.city === "Warsaw" }, 3000), "city " + t.vpn.status.city)
+    plainText(t, "\u{F0582} <b>group</b> ›", "group in the head")
   } },
   { id: "DATA-64", state: "connected", vars: ["SERVER=<b>x</b> #282", "NO_COUNTRY=1"], title: "Without a place, the full server name reaches the bar tooltip as text", run: function(t) {
     t.panel.close()

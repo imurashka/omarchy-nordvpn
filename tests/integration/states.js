@@ -87,8 +87,8 @@ var cases = [
     t.wait(1200)
     t.check(C.hero(t).indexOf("Fastest server › ") !== -1, "line " + C.hero(t))
   } },
-  { id: "ST-02", state: "double", title: "Double VPN: entry flag, exit flag, exit place", run: function(t) {
-    t.eq(C.hero(t), "🇬🇧 › 🇳🇱 Amsterdam · " + C.LTR("#10"), "line")
+  { id: "ST-02", state: "double", title: "Double VPN: the entry, then the exit place", run: function(t) {
+    t.eq(C.hero(t), "🇬🇧 United Kingdom › 🇳🇱 Amsterdam · " + C.LTR("#10"), "line")
   } },
   { id: "ST-03", state: "off", title: "Off: crossed shield at 60%, Not secured, no flag", run: function(t) {
     var g = glyph(t)
@@ -599,5 +599,28 @@ var cases = [
     t.hover(row); t.move(row, 20, 8); t.wait(50)
     t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands\nuk-nl10.nordvpn.com\nPost-quantum encryption", "on the line")
     t.vpn.lastError = "Whoops"; t.wait(50); t.check(row.tip !== "", "an error takes the line's names away")
+  } },
+  { id: "ST-92", state: "off", vars: ["CONNECT_SECONDS=1"], title: "The title stands still from off through a connect and a pause to off again, and the shield is at 60% whenever the VPN is not connected", run: function(t) {
+    var title = t.find(function(i) { return i.text === "NordVPN" }), seen = []
+    function look() { seen.push([title.mapToItem(t.panel.keyCatcher, 0, 0).x, glyph(t).opacity]) }
+    var x = title.mapToItem(t.panel.keyCatcher, 0, 0).x
+    look()
+    quickConnect(t)
+    t.check(t.until(function() { return t.vpn.connecting }, 2000), "no connect")
+    t.eq(title.mapToItem(t.panel.keyCatcher, 0, 0).x, x, "the title while connecting")
+    C.state(t, "connected"); look()
+    t.fake("pause 5m"); t.check(t.until(function() { return t.vpn.paused }, 3000), "no pause"); look()
+    t.fake("disconnect"); t.check(C.state(t, "disconnected"), "not off"); look()
+    t.eq(seen, [[x, 0.6], [x, 1], [x, 0.6], [x, 0.6]], "the title's x and the shield's opacity: off, connected, paused, off")
+  } },
+  { id: "ST-91", state: "double", language: "ar", title: "Arabic: the entry, the flag and the city stand on one baseline, and a state on the same", run: function(t) {
+    var head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 }), line = t.find(function(i) { return i.objectName === "heroStatus" })
+    function baseline(i) { return Math.round(i.mapToItem(head, 0, i.baselineOffset).y * 100) / 100 }
+    var at = baseline(line), named = t.panel.heroLine.named
+    var parts = [named.via, named.lead].map(function(text) { return C.textItem(t, text, head) })
+    t.check(parts[0] && parts[1], "the line has no name of the entry")
+    if (parts[0] && parts[1]) t.eq(parts.map(baseline), [at, at], "the entry and the flag beside the city")
+    t.fake("disconnect"); t.check(C.state(t, "disconnected"), "not off")
+    t.eq(baseline(line), at, "the state")
   } },
 ]

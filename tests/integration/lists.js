@@ -455,7 +455,7 @@ var cases = [
     t.eq([C.rowTitles(t), sub(t, "Sweden › Netherlands #18")], [["# servers", "Sweden › Netherlands #18"], "Double VPN · Amsterdam"], "rows, line")
     t.clearCalls(); C.clickRow(t, "Sweden › Netherlands #18")
     t.check(C.called(t, "nordvpn connect se-nl18") && C.state(t, "connected"), "calls " + t.calls())
-    t.eq([C.plain(C.hero(t)), t.vpn.status.group], ["🇸🇪 › 🇳🇱 Amsterdam · #18", ""], "head, the Group line")
+    t.eq([C.plain(C.hero(t)), t.vpn.status.group], ["🇸🇪 Sweden › 🇳🇱 Amsterdam · #18", ""], "head, the Group line")
     t.key(Qt.Key_S, Qt.ControlModifier); t.wait(100)
     t.eq(t.settings.favorites, ["s:se-nl18"], "favorites")
     t.key(Qt.Key_Escape); C.setView(t, "favorites")

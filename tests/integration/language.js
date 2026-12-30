@@ -326,10 +326,24 @@ function messagesFitCase(language) {
   return { id: "L10N-19-" + language, language: language, state: "connected", release: "99.0.0",
     // DNS servers and subnets of the user's, which the questions are about: an Object.assign to the settings would last until the next read of them.
     vars: ["CONNECT_LIMIT=0", "LAN=disabled", "DNS=1.1.1.1", "SUBNETS=192.0.2.0/26 10.0.0.0/8 " + [1, 2, 3, 4, 5, 6].map(function(n) { return "203.0.113." + n + "0/32" }).join(" ")],
-    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the note to restart are whole over the map, with the Update button and with Restart shell in the head, and the note to reconnect over the buttons; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
+    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the note to restart are whole over the map, with the Update button and with Restart shell in the head, where the place and the state are whole beside both, and the note to reconnect over the buttons; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
-      var head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 }), high = head.height
+      var head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 }), release = t.vpn.latestRelease
+      // With the cup.
+      t.vpn.latestRelease = null; t.wait(50)
+      var high = head.height
+      t.vpn.latestRelease = release
+      // The place or the state is whole beside the button, which stays on the page.
+      function headFits(when) {
+        t.wait(50)
+        var line = t.find(function(i) { return i.objectName === "heroStatus" })
+        t.check(!line.truncated && line.implicitWidth <= line.width + 0.01, when + ": " + line.text + ", " + line.implicitWidth + " of " + line.width + " px")
+        t.check(C.inside(t.find(function(i) { return i.objectName === "updateButton" && i.visible })), when + ": the button leaves the page")
+        t.eq(head.height, high, when + ": the height of the head")
+      }
+      t.vpn.wayInServer = t.vpn.status.server; t.vpn.wayInKey = "r"
+      headFits("Update")
       t.vpn.setProtocol("openvpn_udp")
       C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
       // The title for each command, and NordVPN's longest sentence, with a line for each.
@@ -407,6 +421,9 @@ function messagesFitCase(language) {
       t.check(t.until(function() { return C.textItem(t, t.panel.strings.t("update.restart")) !== null }, 2000), "no Restart shell")
       C.error(t, C.TOO_MANY)
       t.check(C.errorPage(t) !== "", "no link beside Restart shell")
+      headFits("Restart shell")
+      t.fake("init blocked"); t.check(t.until(function() { return t.vpn.blocked }, 3000), "not blocked")
+      headFits("Restart shell, blocked")
     }
   }
 }
@@ -512,6 +529,7 @@ var cases = [
     var hero = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 })
     var glyph = hero.children[0]
     t.check(glyph.mapToItem(hero, 0, 0).x > hero.width / 2, "the state's glyph is not on the right")
+    t.check(C.textItem(t, "NordVPN", hero).mapToItem(hero, 0, 0).x > hero.width / 2, "the title is not on the right")
     var line = C.textItem(t, t.panel.heroLine.text, hero)
     t.check(line, "no line in the head")
     if (!line) return

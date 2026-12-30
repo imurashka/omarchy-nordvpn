@@ -97,6 +97,27 @@ var cases = [
 ]
 
 cases.push(
+  { id: "UPD-16", state: "off", release: "99.0.0", language: "de", title: "German: the place is whole beside Update, and beside Restart shell, whose note takes the room of the way in; the button moves nothing, and the pointer on the link does not name the place", run: function(t) {
+    var line = named(t, "heroStatus"), title = t.find(function(i) { return i.text === "NordVPN" }), row = t.find(function(i) { return i.tip !== undefined })
+    function whole(when) {
+      t.wait(50)
+      t.check(line.text.indexOf("Warsaw") === 0 && !line.truncated, when + ": " + line.text + ", " + line.implicitWidth + " px in " + line.width)
+      t.check(C.inside(named(t, "updateButton")), when + ": the button leaves the page")
+    }
+    t.key(Qt.Key_Return); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    t.check(found(t), "no update found")
+    whole("Update")
+    t.check(row.way.via, "no way in beside a short link")
+    t.hover(named(t, "releaseNotes")); t.eq(row.tip, "", "the pointer on the link")
+    t.hover(row); t.check(row.tip !== "", "the pointer on the place says nothing")
+    C.installFiles(t, "99.0.0")
+    t.check(t.until(function() { return shown(t, "restartNote") }, 2000), "no word of the restart")
+    whole("Restart shell")
+    t.eq(row.way.via, undefined, "the way in beside the note")
+    var y = title.mapToItem(t.panel.keyCatcher, 0, 0).y
+    t.start("connected", { release: "0.0.1" })
+    t.eq(t.find(function(i) { return i.text === "NordVPN" }).mapToItem(t.panel.keyCatcher, 0, 0).y, y, "the title with the cup and with the button")
+  } },
   { id: "UPD-09", state: "connected", title: "No update: the cup and Support; both open the page and close the panel; the cup stands still with the shell's animations off; an update takes their place", run: function(t) {
     t.wait(800)
     t.check(shown(t, "coffeeCup") && shown(t, "supportText") && named(t, "supportText").text === "Support", "no cup or Support")

@@ -265,7 +265,7 @@ Panel {
   }
 
   // One layout in every state: only the words, glyphs and values change.
-  readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { via: "", lead: "", text: Labels.stateText(vpn, tr) }
+  readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { lead: "", text: Labels.stateText(vpn, tr) }
   // Over the map on the normal panel only; the other screens show their errors in place.
   readonly property var notice: ready ? Labels.notice(vpn, tr) : null
   function closeNotice() { vpn[notice.of] = notice.of === "lastError" ? "" : false }

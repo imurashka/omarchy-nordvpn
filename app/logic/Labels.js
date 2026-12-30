@@ -226,8 +226,8 @@ function placeName(vpn, tr) {
 }
 
 // The line under "NordVPN": a small flag (`lead`) and where you are, or the
-// state. `named` is a longer { via, lead }, and `texts` are the text and shorter
-// forms of it.
+// state. `named` is a longer way to begin it, { via, lead }, and `texts` are the text
+// and shorter forms of it.
 // Double VPN's server is "United Kingdom - Netherlands #10" and the status names
 // the exit; the lead shows both flags then.
 function heroLine(vpn, pendingTarget, tr) {
@@ -235,7 +235,7 @@ function heroLine(vpn, pendingTarget, tr) {
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) {
     var texts = bareNames(pendingTarget, tr).map(function(name) { return tr.t("hero.connectingTo", name) })
-    return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: texts[0], texts: texts }
+    return { lead: targetFlag(pendingTarget, vpn.catalog), text: texts[0], texts: texts }
   }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
@@ -245,22 +245,23 @@ function heroLine(vpn, pendingTarget, tr) {
     var text = flag !== "" && s.city !== "" ? s.city : placeName(vpn, tr)
     var number = /#(\d+)$/.exec(s.server)
     if (number) text += " · " + serverNumber(number[1])
-    // The way in first: "Fastest server ›", or a group's, before where it landed.
-    // For Double VPN the two flags say it, and where there is room (`named`) the
-    // entry has its name too, as the exit has its city. The arrow is the one of the
-    // text, which turns it around in a language that is read from the right: flags
-    // and Latin names alone would stand from left to right there.
+    // The way in stands first, where there is room for all of it (`named`): "Fastest
+    // server ›", or a group's, before where it landed. For Double VPN it is the entry
+    // with its name, and without the room its flag. The arrow is the one of the text,
+    // which turns it around in a language that is read from the right: flags and Latin
+    // names alone would stand from left to right there.
     var both = entry && flag !== ""
     var via = both ? null : Catalog.viaTarget(vpn)
     function before(sign, name) { return tr.t("placeInGroup", sign + " " + name, "").trim() }
-    var line = {
-      via: via ? before(targetFlag(via, vpn.catalog), targetLabel(via, tr)) : "",
-      lead: both ? tr.t("placeInGroup", Catalog.flag(entry.code), flag) : flag, text: text
-    }
+    var line = { lead: both ? tr.t("placeInGroup", Catalog.flag(entry.code), flag) : flag, text: text }
     if (both) line.named = { via: before(Catalog.flag(entry.code), countryName(entry.code, entry.name, tr)), lead: flag }
+    else if (via) line.named = { via: before(targetFlag(via, vpn.catalog), targetLabel(via, tr)), lead: flag }
     return line
   }
-  return { via: "", lead: "", text: stateText(vpn, tr) }
+  var state = { lead: "", text: stateText(vpn, tr) }
+  // "Kill Switch is blocking the internet" has no room beside Update in some languages.
+  if (stateId(vpn) === "blocked") state.texts = [state.text, tr.t("state.disconnected")]
+  return state
 }
 
 // What the panel says over the map, or null for nothing: the last action's error,

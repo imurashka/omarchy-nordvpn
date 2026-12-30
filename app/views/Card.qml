@@ -47,7 +47,7 @@ BorderSurface {
       text: card.glyph
       color: panel.dim
       pixelSize: Style.font.heading
-      Pulse { target: glyphText; pulsing: card.pulsing }
+      Pulse { target: glyphText; pulsing: panel.opened && card.pulsing }
     }
 
     ColumnLayout {

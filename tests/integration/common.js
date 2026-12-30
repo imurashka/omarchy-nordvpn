@@ -13,8 +13,8 @@ var QUICK = "\u{F140B}"
 var DOUBLE = Catalog.groupIcon("Double_VPN")
 var LTR = function(s) { return "⁦" + s + "⁩" }
 
-// The head's line, lead and text together.
-function hero(t) { var h = t.panel.heroLine; return (h.via ? h.via + " " : "") + (h.lead ? h.lead + " " : "") + h.text }
+// The head's line, the way in, the lead and the text together, as it reads where there is room.
+function hero(t) { var h = t.panel.heroLine, way = h.named || h; return (way.via ? way.via + " " : "") + (way.lead ? way.lead + " " : "") + h.text }
 
 // What the panel says over the map, an error or a note, or "".
 function told(t) { return t.panel.notice ? t.panel.notice.text : "" }

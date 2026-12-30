@@ -2,7 +2,7 @@
 
 ## Connection and map
 
-The panel shows the VPN protocol, the country's flag, the city, and the server number. After a connect to **Fastest server** or to a server group, that name stands before the place (**Fastest server › 🇵🇱 Warsaw**). Double VPN shows [both countries](#search-and-saved-places). Hold the pointer on the line, or on the shield in the bar, to read the whole of it: both names, the host name of the server (`se-nl18.nordvpn.com`), and **Post-quantum encryption** or **Encrypted Client Hello** when this connection has it. A change of these two in **Settings** shows there after the next connect. While connected, you can see your IP address, uptime, traffic in both directions, and server load.
+The panel shows the VPN protocol, the country's flag, the city, and the server number. After a connect to **Fastest server** or to a server group, that name stands before the place where there is room (**Fastest server › 🇵🇱 Warsaw**). Double VPN shows [both countries](#search-and-saved-places). Hold the pointer on the line, or on the shield in the bar, to read the whole of it: both names, the host name of the server (`se-nl18.nordvpn.com`), and **Post-quantum encryption** or **Encrypted Client Hello** when this connection has it. A change of these two in **Settings** shows there after the next connect. While connected, you can see your IP address, uptime, traffic in both directions, and server load.
 
 With more than one monitor, each bar has the shield and the panel, and all show the same: a connect you start on one monitor can be cancelled on another.
 
