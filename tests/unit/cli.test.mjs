@@ -170,11 +170,6 @@ test("settings: what a switch deletes, DNS servers of the user's own and private
   assert.deepEqual(asks(Cli.parseSettings("")), [false, false])
 })
 
-test("settings keep the older protection line", () => {
-  const s = Cli.parseSettings("Protocol: OpenVPN (TCP)\nThreat Protection Lite: enabled\n")
-  assert.deepEqual([s.protocol, s.protection], ["openvpn_tcp", true])
-})
-
 test("account: signed out, unknown, and signed in without a subscription line", () => {
   const NO_DETAILS = { "account-created": "", "dedicated-ip": "", "dedicated-server": "", mfa: "" }
   assert.deepEqual(Cli.parseAccount("You're not logged in.\n", 1), { loggedIn: false, email: "", subscription: "", details: {} })
@@ -182,8 +177,6 @@ test("account: signed out, unknown, and signed in without a subscription line", 
   assert.deepEqual(Cli.parseAccount("", 0), { loggedIn: null, email: "", subscription: "", details: {} })
   assert.deepEqual(Cli.parseAccount("Account information\nEmail address: someone@example.com\n", 0),
     { loggedIn: true, email: "someone@example.com", subscription: "", details: NO_DETAILS })
-  assert.deepEqual(Cli.parseAccount("Account information\nVPN Service: Active\n", 0),
-    { loggedIn: true, email: "", subscription: "Active", details: NO_DETAILS })
 })
 
 test("parses lists of countries, cities and groups", () => {

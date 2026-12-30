@@ -8,17 +8,6 @@
 // shortcut: copied from Omarchy's menu (omacom/omarchy#21289); when Omarchy
 // ships it as a shared helper, use that and drop this file and layout_keys.py.
 
-function characters(text) {
-  var out = []
-  for (var i = 0; i < text.length; i++) {
-    var code = text.charCodeAt(i)
-    var paired = code >= 0xd800 && code <= 0xdbff && i + 1 < text.length
-    out.push(paired ? text.substr(i, 2) : text[i])
-    if (paired) i++
-  }
-  return out
-}
-
 // What the same key presses type on the other layouts, in configured order.
 // A layout counts as the one typed on only when it types every character of
 // the query, so "ger" on us,ru reads as "пук" and never the other way round.
@@ -26,7 +15,8 @@ function retypings(query, layouts) {
   var text = String(query || "")
   var out = []
   if (!text.trim() || !(layouts instanceof Array)) return out
-  var chars = characters(text)
+  // Not Array.from: Qt cuts an emoji in two there.
+  var chars = [...text]
   for (var typed = 0; typed < layouts.length; typed++) {
     var row = layouts[typed]
     if (!(row instanceof Array)) continue
