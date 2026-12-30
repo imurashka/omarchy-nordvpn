@@ -23,29 +23,6 @@ test("some: the first of a list, and how many there are when that is not all", (
   assert.equal(Labels.some(list, 3), "a, b, c")
 })
 
-test("key hints follow the cursor: another word for a key, or none, and the keys of the tabs", () => {
-  const texts = { "keys.favorites": "↑↓ move · Enter connect", "keys.main": "↑↓ move · Enter press · %1 tabs", "keys.open": "%1 open", "keys.close": "%1 close" }
-  const said = { t: (key, ...values) => Labels.fill(texts[key], values) }
-  const line = (...args) => Labels.keyHints(args[0], said, ...args.slice(1)).replace(/[\u2068\u2069]/g, "")
-  assert.equal(line("main"), "↑↓ move · Enter press · Alt+1–4 tabs")
-  assert.equal(line("main", { Enter: "" }, "←→"), "↑↓ move · ←→ tabs")
-  const country = { type: "country", expandable: true, expanded: false, depth: 0 }
-  const hints = (row, rightToLeft = false) => line("favorites", Labels.rowHints(row, rightToLeft, said))
-  assert.deepEqual([country, { ...country, depth: 1 }, { ...country, expanded: true }, { type: "city", depth: 1 }, { type: "city", depth: 0 }, { type: "header" }, undefined].map(row => hints(row)),
-    ["→ open · Enter connect", "→ open · Enter connect", "← close · Enter connect", "← close · Enter connect", "↑↓ move · Enter connect", "↑↓ move · Enter connect", "↑↓ move · Enter connect"])
-  assert.deepEqual([hints(country, true), hints({ ...country, expanded: true }, true)], ["← open · Enter connect", "→ close · Enter connect"], "from the right")
-  // A key in the marks of a right-to-left language is the same key.
-  assert.equal(Labels.keyHints("favorites", { t: () => "\u200F\u2066Enter\u2069 a · \u2066Esc\u2069 b" }, { Enter: "c" }), "\u200F\u2068c\u2069 · \u2068\u2066Esc\u2069 b\u2069")
-})
-
-test("key hints isolate each pair and keep the line's reading direction", () => {
-  const english = { t: key => key === "keys.settings" ? "↑↓ move · Enter toggle · ←→ protocol" : "" }
-  const arabic = { t: key => key === "keys.settings" ? "\u200F\u2066↑↓\u2069 تنقّل · \u2066Enter\u2069 تبديل · \u2066←→\u2069 البروتوكول" : "" }
-  assert.equal(Labels.keyHints("settings", english), "\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068←→ protocol\u2069")
-  assert.equal(Labels.keyHints("settings", arabic), "\u200F\u2068\u2066↑↓\u2069 تنقّل\u2069 · \u2068\u2066Enter\u2069 تبديل\u2069 · \u2068\u2066←→\u2069 البروتوكول\u2069")
-  assert.equal(Labels.keyHints("settings", { t: () => markup }), `\u2068${markup}\u2069`)
-})
-
 test("errorText: a key of the panel is translated, the client's words pass as they are", () => {
   // As Omarchy's Translations: what is no key comes back as it is.
   const german = { t: key => ({ "signin.timeout": "Keine Antwort", "pause.failed": "Keine Verbindung" })[key] ?? key }

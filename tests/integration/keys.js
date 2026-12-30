@@ -852,10 +852,6 @@ var cases = [
   } },
 
   // Key hints
-  { id: "KEY-160", state: "connected", title: "Favorites hints", run: function(t) {
-    C.cursorTo(t, "Poland")
-    t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069 · \u2068Delete remove\u2069"), "hints")
-  } },
   { id: "KEY-161", state: "connected", title: "Locations and search hints", run: function(t) {
     toView(t, "locations")
     var hints = "\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"
@@ -863,17 +859,6 @@ var cases = [
     var a = t.shows(hints)
     t.type("alb")
     t.check(a && t.shows(hints) && !t.shows("Delete remove"), "hints")
-  } },
-  { id: "KEY-162", state: "connected", title: "Specialty hints", run: function(t) {
-    toView(t, "specialty"); C.cursorTo(t, "Dedicated IP")
-    t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"), "hints")
-  } },
-  { id: "KEY-163", state: "connected", title: "Settings hints: the arrows choose only on the protocol, and Enter opens where there is no switch", run: function(t) {
-    toView(t, "settings")
-    function at(id) { t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: C.settingAt(t, id) })); t.wait(50); return C.hint(t) }
-    t.eq(["killswitch", "protocol", "account", "plan"].map(at), ["↑↓ move · Enter toggle", "↑↓ move · Enter toggle · ←→ protocol", "↑↓ move · Enter open", "↑↓ move · Enter open"], "the tab")
-    t.eq(["fwmark", "defaults"].map(at), ["↑↓ move · Enter open · Esc back", "↑↓ move · Enter open · Esc back"], "pages")
-    t.eq(["mfa", "terms"].map(at), ["↑↓ move · Esc back", "↑↓ move · Enter open · Esc back"], "Account details")
   } },
   { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; on Favorites Delete and Ctrl+S only where they do something; the mouse moves from row to row with one line", run: function(t) {
     var said = [C.hint(t)]

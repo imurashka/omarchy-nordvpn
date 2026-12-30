@@ -231,14 +231,3 @@ function lines(id, vpn, ui, tr) {
   if (now.url) return [now.url.split("/")[2]]
   return [tr.t("setting." + id + ".help")]
 }
-
-// The key hints on a row (Labels.keyHints): Enter turns a switch, chooses a
-// protocol and deletes an entry; on any other row it opens a page, a question or
-// the field, and on one that only says something it does nothing. The arrows
-// choose only where there are protocols.
-function hints(id, tr) {
-  var now = kind(id), out = {}
-  if (["switch", "protocol", "entry"].indexOf(now) === -1) out["Enter"] = now === "info" ? "" : tr.t("keys.open", "Enter")
-  if (now !== "protocol" && id !== "allowlist-port") out["←→"] = ""
-  return out
-}
