@@ -427,6 +427,7 @@ var cases = [
     t.clearCalls()
     t.type(TOKEN)
     t.check(field(t).text.length === TOKEN.length, "the field did not take the typed token")
+    t.check(field(t).displayText.indexOf(TOKEN.slice(0, 4)) === -1, "the field shows the token")
     t.check(t.panel.signinItems[t.panel.signinIndex] === "paste" && submit(t) && submit(t).hasCursor, "the cursor did not follow the text")
     t.eq(caption(t), "", "caption")
     t.eq(leaks(t, TOKEN), [], "the token shows in")

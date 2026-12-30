@@ -501,6 +501,8 @@ var cases = [
     t.eq([t.panel.pauseOpen, C.told(t)], [false, REFUSED], "Esc over the lengths closes only them")
     t.type("ge"); t.key(Qt.Key_Escape)
     t.eq([t.panel.query, C.told(t)], ["", REFUSED], "Esc in a search only empties it")
+    C.setView(t, "locations"); t.panel.toggleFavorite("c:SE"); C.setView(t, "favorites")
+    t.eq([t.settings.favorites.indexOf("c:SE") !== -1, C.told(t)], [true, REFUSED], "another tab and a star leave it")
     // Reconnect: the error goes with the press, not with the end of the connect.
     t.setVar("CONNECT_FAIL=", "CONNECT_SECONDS=1"); press(t, "Reconnect")
     t.eq([C.told(t), t.vpn.connecting, C.mainTexts(t)], ["", true, ["Cancel"]], "right after Reconnect: over the map, connecting, buttons")

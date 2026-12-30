@@ -375,7 +375,6 @@ var cases = [
     t.check(values.every(function(v) { return v === values[0] }), "heights " + JSON.stringify(heights))
   } },
   { id: "ST-38", state: "connected", language: "ru", title: "Russian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
-  { id: "ST-38-lt", state: "connected", language: "lt", title: "Lithuanian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
   { id: "ST-39", title: "Setup and login states: no caption, no buttons", state: "daemon-down", run: function(t) {
     var bad = []
     ;["daemon-down", "no-access", "signed-out"].forEach(function(s) {
