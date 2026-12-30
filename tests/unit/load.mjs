@@ -1,12 +1,12 @@
 // Loads an app/logic/*.js library in node the way QML does: `.pragma library`
-// dropped, and each `.import "X.js" as Name` given the loaded X as Name.
-// Loaded in this realm, not a vm context, so `instanceof Array` and deep
-// equality see the same Array as the tests. The code keeps its lines and the
-// file's URL, so `node --test --experimental-test-coverage` counts app/logic/*.js.
+// blanked, and each `.import "X.js" as Name` given the loaded X as Name.
+// The coverage takes offsets in the text that ran for offsets in the file, so
+// every character stays where it is, with nothing put in front.
 import { readFileSync } from "node:fs"
-import { runInThisContext } from "node:vm"
+import { compileFunction } from "node:vm"
 
 const loaded = {}
+const blank = line => " ".repeat(line.length)
 
 // `file` is relative to `base`, as QML resolves an `.import` against the file that has it.
 export function load(file, base = new URL("../../app/logic/", import.meta.url)) {
@@ -14,10 +14,9 @@ export function load(file, base = new URL("../../app/logic/", import.meta.url)) 
   if (loaded[url.href]) return loaded[url.href]
   const deps = {}
   const source = readFileSync(url, "utf8")
-    .replace(/^\.pragma library[ \t]*$/m, "")
-    .replace(/^\.import "([\w./]+\.js)" as (\w+)[ \t]*$/gm, (_, dep, name) => { deps[name] = load(dep, url); return "" })
+    .replace(/^\.pragma library[ \t]*$/m, blank)
+    .replace(/^\.import "([\w./]+\.js)" as (\w+)[ \t]*$/gm, (line, dep, name) => { deps[name] = load(dep, url); return blank(line) })
   const names = [...source.matchAll(/^(?:function|var) (\w+)/gm)].map(m => m[1])
-  const code = `(function (${Object.keys(deps).join(", ")}) {${source}\nreturn { ${names.join(", ")} }\n})`
-  loaded[url.href] = runInThisContext(code, { filename: url.href })(...Object.values(deps))
+  loaded[url.href] = compileFunction(`${source}\nreturn { ${names.join(", ")} }`, Object.keys(deps), { filename: url.href })(...Object.values(deps))
   return loaded[url.href]
 }
