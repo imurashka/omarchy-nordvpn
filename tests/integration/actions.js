@@ -536,7 +536,7 @@ var cases = [
     t.wait(500); twice("Pause"); t.eq([t.panel.pauseOpen, ran()], [true, []], "Pause: the lengths, commands")
     t.wait(500); twice("1h"); t.check(C.state(t, "paused"), "after 1h: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn pause 1h"], "1h")
     t.wait(500); twice("Disconnect"); t.check(C.state(t, "disconnected"), "after Disconnect: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn disconnect"], "Disconnect")
-    t.wait(500); t.panel.pointAt("main", { mainIndex: 0 })
+    t.wait(500); t.panel.gate.hover("main", { mainIndex: 0 })
     t.key(Qt.Key_Return); t.key(Qt.Key_Return); t.check(C.state(t, "connected"), "after Enter twice: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn connect"], "Enter twice")
     // Pause, to the right, the next length: three keys as fast as a hand can.
     t.wait(500); t.eq([t.panel.area, t.panel.mainIndex], ["main", 0], "cursor on Reconnect")

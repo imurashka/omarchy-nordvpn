@@ -108,7 +108,7 @@ var cases = [
   } },
   { id: "SET-65", state: "off", vars: ["FIREWALL=disabled"], title: "NordVPN's firewall off: Kill Switch is dimmed with no hand over it, its line says why, and a press or Enter runs nothing; it works again once the firewall is on", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch")
-    t.panel.pointAt("content", { settingIndex: at(t, "killswitch") }); t.key(Qt.Key_Return)
+    t.panel.gate.hover("content", { settingIndex: at(t, "killswitch") }); t.key(Qt.Key_Return)
     t.check(C.notCalled(t, "nordvpn set "), "calls " + t.calls())
     t.eq([toggle(t, "Kill Switch").description, look(t, "Kill Switch"), hand(t, "killswitch"), t.vpn.lastError], ["Needs Firewall (Security and privacy)", t.panel.metrics.offOpacity, false, ""], "line, opacity, hand, error")
     t.setVar("FIREWALL=enabled")
@@ -282,7 +282,7 @@ var cases = [
     t.check(!t.panel.confirming && t.until(function() { return !toggle(t, "Real-time protection").checked }, 3000), "off asks, or did not follow")
   } },
   { id: "SET-57", state: "off", vars: ["LAN=disabled", "SUBNETS=8.8.8.0/24 192.168.1.0/24 169.254.0.0/16"], title: "LAN discovery on with private subnets on the allowlist, by keys: Enter at once cancels; → and Enter turn it on, and only the public subnet is left", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "lan-discovery") }); t.clearCalls()
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "lan-discovery") }); t.clearCalls()
     t.key(Qt.Key_Return)
     t.check(t.panel.confirming && t.shows(ASK_LAN), "no dialog")
     t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Continue"], "Cancel selected, the confirm button")
@@ -330,10 +330,10 @@ var cases = [
         t.eq([t.panel.settingsPage, C.pageHead(t).text, t.shows(page[2]), t.shows("Favorites"), t.shows("Auto-connect")], [page[0], page[1], true, false, false], page[1] + ", " + part)
         t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068Esc back\u2069"), "hints")
         t.eq(t.panel.keyCatcher.implicitHeight, height, "height")
-        t.until(function() { return !t.panel.listSwapped }, 1500)
+        t.until(function() { return !t.panel.gate.swapped }, 1500)
         t.click(C.pageHead(t)); t.wait(50)
         t.eq([t.panel.settingsPage, t.shows("Favorites")], ["", true], "back")
-        t.until(function() { return !t.panel.listSwapped }, 1500)
+        t.until(function() { return !t.panel.gate.swapped }, 1500)
       })
     })
   } },
@@ -348,7 +348,7 @@ var cases = [
       if (s[1] === "arp-ignore") t.eq(toggle(t, s[0]).description, "Turn it on unless your network needs ARP", "line")
       if (s[1] === "firewall") t.eq(toggle(t, "Route traffic through the VPN").description, "When off: traffic is not in the VPN", "the line of routing")
       t.until(function() { return !t.vpn.saving(s[1]) }, 2000)
-      t.clearCalls(); t.panel.pointAt("content", { settingIndex: at(t, s[1]) }); t.key(Qt.Key_Return)
+      t.clearCalls(); t.panel.gate.hover("content", { settingIndex: at(t, s[1]) }); t.key(Qt.Key_Return)
       t.check(t.until(function() { return toggle(t, s[0]).checked }, 3000), s[0] + ": on did not follow")
       t.eq(ran(t), ["nordvpn set " + s[1] + " on"], s[0] + ": on")
     })
@@ -369,7 +369,7 @@ var cases = [
     C.error(t, "Meshnet uses traffic routing. Turn it off first: nordvpn set meshnet off")
   } },
   { id: "SET-85", state: "connected", title: "The firewall mark by keys: Enter puts the keyboard in the field, a wrong mark says so and runs nothing, Esc puts the saved one back and stays on the page, Enter saves; the panel asks for a restart until NordVPN's service has restarted", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.clearCalls()
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "fwmark") }); t.clearCalls()
     t.check(!field(t).activeFocus, "the field has the keyboard at once")
     t.key(Qt.Key_Return)
     t.eq([field(t).activeFocus, field(t).text, field(t).selectedText], [true, "0xe1f1", "0xe1f1"], "keyboard, text, selected")
@@ -410,7 +410,7 @@ var cases = [
     t.check(C.told(t) !== RESTART, "the note outlived the panel")
   } },
   { id: "SET-87", state: "off", vars: ["FIREWALL=disabled"], title: "The firewall mark with the firewall off: dimmed, its line says why, and Enter gives it no keyboard; with the firewall on it works", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
     t.eq([field(t).enabled, field(t).activeFocus, field(t).parent.opacity, markLine(t).text], [false, false, t.panel.metrics.offOpacity, "Only available with NordVPN's firewall on"], "enabled, keyboard, opacity, line")
     click(t, "Firewall")
     t.check(t.until(function() { return field(t).enabled }, 3000), "still off")
@@ -459,7 +459,7 @@ var cases = [
     open(t)
     var list = t.panel.settingsFlick
     function y(id) { return Math.round(list.rowAt(t.panel.settingIds.indexOf(id)).mapToItem(list, 0, 0).y) }
-    function into(id) { t.until(function() { return !t.panel.listSwapped }, 1500); t.click(list.rowAt(t.panel.settingIds.indexOf(id))); t.wait(100); t.eq(t.panel.settingsPage, id, "page") }
+    function into(id) { t.until(function() { return !t.panel.gate.swapped }, 1500); t.click(list.rowAt(t.panel.settingIds.indexOf(id))); t.wait(100); t.eq(t.panel.settingsPage, id, "page") }
     var end = list.contentHeight - list.height
     list.contentY = end; t.wait(50)
     var general = y("general")
@@ -479,7 +479,7 @@ var cases = [
 
   // Custom DNS
   { id: "SET-91", state: "off", title: "Custom DNS by keys: its page, the switch on puts the keyboard in the field, Enter adds and stays for the next; a wrong and a double address say so and run nothing; pasted text; with three the field is off and the arrows work", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
     t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_Return)
     t.eq([t.panel.settingsPage, C.pageHead(t).text, t.panel.cursorActive, dns(t).enabled], ["dns", "Custom DNS", false, false], "page, head, cursor, field")
     t.clearCalls(); t.key(Qt.Key_Down); t.key(Qt.Key_Return); t.wait(100)
@@ -506,9 +506,9 @@ var cases = [
     hasDns(t, "1.1.1.1, 8.8.8.8"); t.wait(300)
     t.eq([ran(t), t.panel.cursorActive], [["nordvpn set dns 1.1.1.1 8.8.8.8"], false], "a double click: commands, cursor")
     t.clearCalls(); t.key(Qt.Key_Return); t.key(Qt.Key_Delete); t.check(C.notCalled(t, "nordvpn set "), "a key with no cursor ran " + t.calls())
-    t.panel.pointAt("content", { settingIndex: 2 }); t.key(Qt.Key_Return); hasDns(t, "8.8.8.8"); t.key(Qt.Key_Return); t.wait(300)
+    t.panel.gate.hover("content", { settingIndex: 2 }); t.key(Qt.Key_Return); hasDns(t, "8.8.8.8"); t.key(Qt.Key_Return); t.wait(300)
     t.eq(ran(t), ["nordvpn set dns 8.8.8.8"], "Enter, Enter")
-    t.clearCalls(); t.panel.pointAt("content", { settingIndex: 2 }); t.key(Qt.Key_Delete); hasDns(t, "disabled")
+    t.clearCalls(); t.panel.gate.hover("content", { settingIndex: 2 }); t.key(Qt.Key_Delete); hasDns(t, "disabled")
     t.eq([ran(t), t.vpn.lastError, dns(t).enabled], [["nordvpn set dns off"], "", false], "the last one: commands, error, field")
     t.check(!toggle(t, "Use custom DNS").checked, "the switch is on with no server")
   } },
@@ -519,7 +519,7 @@ var cases = [
     dns(t).text = "9.9.9.9"; t.click(dnsAdd(t)); hasDns(t, "1.1.1.1, 8.8.8.8, 9.9.9.9")
     t.fake("set dns 1.1.1.1 8.8.4.4"); t.clearCalls()
     t.click(bin(t, "1.1.1.1")); hasDns(t, "8.8.4.4")
-    t.until(function() { return !t.panel.listSwapped }, 1500); t.setVar("SET_SECONDS=0.5"); t.clearCalls()
+    t.until(function() { return !t.panel.gate.swapped }, 1500); t.setVar("SET_SECONDS=0.5"); t.clearCalls()
     dns(t).text = "9.9.9.9"; t.click(dnsAdd(t))
     t.eq([t.vpn.saving("dns"), t.panel.settingOff("protection"), bin(t, "8.8.4.4").enabled], [true, true, false], "while it is saved: saving, Real-time protection off, button")
     t.panel.activateSetting("dns:8.8.4.4"); t.panel.activateSetting("protection")
@@ -596,7 +596,7 @@ var cases = [
 
   // The allowlist
   { id: "SET-97", state: "off", title: "The allowlist by keys: its page, the switch on puts the keyboard in the field for a port; a port, a range with one protocol and a subnet are added; wrong and double ones say so and run nothing", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
     t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.eq(cursorId(t), "allowlist", "cursor"); t.key(Qt.Key_Return)
     t.eq([t.panel.settingsPage, C.pageHead(t).text, t.panel.cursorActive, item(t, "portField").enabled, item(t, "subnetField").enabled], ["allowlist", "Allowlist", false, false, false], "page, head, cursor, fields")
     t.clearCalls(); t.key(Qt.Key_Down); t.key(Qt.Key_Return); t.wait(100)
@@ -630,12 +630,12 @@ var cases = [
     t.eq([ran(t), t.panel.cursorActive], [["nordvpn allowlist remove ports 3000 3010 protocol TCP"], false], "a double click: commands, cursor")
     t.clearCalls()
     ;[["port:53/UDP", Qt.Key_Return], ["port:80/UDP|TCP", Qt.Key_Delete], ["subnet:192.0.2.77/24", Qt.Key_Return]].forEach(function(one) {
-      t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf(one[0]) }); t.key(one[1]); t.key(one[1])
+      t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf(one[0]) }); t.key(one[1]); t.key(one[1])
       t.check(t.until(function() { return t.panel.settingIds.indexOf(one[0]) === -1 && !t.vpn.saving("allowlist") }, 3000), one[0] + " stays"); t.key(one[1])
     })
     t.wait(300)
     t.eq(ran(t), ["nordvpn allowlist remove port 53 protocol UDP", "nordvpn allowlist remove port 80", "nordvpn allowlist remove subnet 192.0.2.77/24"], "keys")
-    t.panel.pointAt("content", { settingIndex: 3 }); t.key(Qt.Key_Delete); onList(t, [])
+    t.panel.gate.hover("content", { settingIndex: 3 }); t.key(Qt.Key_Delete); onList(t, [])
     t.eq([toggle(t, "Use allowlist").checked, item(t, "portField").enabled, t.vpn.lastError], [false, false, ""], "the last one: switch, field, error")
   } },
   { id: "SET-99", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 192.0.2.64/26"], title: "A subnet that covers others asks and names them: Cancel changes nothing, Remove replaces them; one that came from a terminal since the last read is never deleted unasked", run: function(t) {
@@ -729,7 +729,7 @@ var cases = [
       t.type("0xd1c2/f"); t.wait(300)
       t.eq([ran(t), t.panel.view, t.panel.settingsPage], [[], "settings", "security"], what + ": commands, tab, page")
     }
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.clearCalls()
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "fwmark") }); t.clearCalls()
     typed("with no Enter first")
     t.key(Qt.Key_Return); t.type("0xd"); C.silentOnce(t); t.clearCalls()
     t.eq([field(t).text, field(t).activeFocus, cursorId(t)], ["0xd", true, "fwmark"], "after no answer: text, keyboard, cursor")
@@ -875,11 +875,11 @@ var cases = [
   { id: "SET-110", state: "off", vars: ["DNS=1.1.1.1", "PORTS=22"], title: "Deleting the only entry keeps a half-typed one: the field is off with its text, and the switch opens it again", run: function(t) {
     ;[["dns", "dns-add", "dnsField", "9.9.9", "dns:1.1.1.1", "Use custom DNS"], ["allowlist", "allowlist-port", "portField", "300", "port:22/UDP|TCP", "Use allowlist"]].forEach(function(one) {
       open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[3])
-      t.until(function() { return !t.panel.listSwapped }, 1500); show(t, t.panel.settingIds.indexOf(one[4]))
+      t.until(function() { return !t.panel.gate.swapped }, 1500); show(t, t.panel.settingIds.indexOf(one[4]))
       t.click(t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf(one[4])).controlItem)
       t.check(t.until(function() { return t.panel.entryIds.length === 0 && !item(t, one[2]).enabled }, 3000), one[0] + ": not deleted")
       t.eq(item(t, one[2]).text, one[3], one[0] + ": text")
-      t.until(function() { return !t.panel.listSwapped }, 1500); show(t, 0); t.click(toggle(t, one[5])); t.wait(150); t.type("1")
+      t.until(function() { return !t.panel.gate.swapped }, 1500); show(t, 0); t.click(toggle(t, one[5])); t.wait(150); t.type("1")
       t.eq([item(t, one[2]).activeFocus, item(t, one[2]).text], [true, one[3] + "1"], one[0] + ": on again, keyboard, text")
     })
   } },
@@ -911,7 +911,7 @@ var cases = [
     ;[["dns", "dns:1.1.1.1", "set dns off"], ["allowlist", "port:53/UDP|TCP", "allowlist remove all"], ["allowlist", "subnet:192.0.2.0/24", "allowlist remove all"]].forEach(function(one) {
       t.start("off", { vars: ["DNS=1.1.1.1", "PORTS=53", "SUBNETS=192.0.2.0/24"] }); open(t); t.panel.settingsPage = one[0]; t.wait(100)
       C.pollSlowly(t); t.wait(1200); t.fake(one[2]); t.clearCalls()
-      t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf(one[1]) }); t.key(Qt.Key_Delete)
+      t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf(one[1]) }); t.key(Qt.Key_Delete)
       t.check(t.until(function() { return t.panel.settingIds.indexOf(one[1]) === -1 }, 3000), one[1] + " stays"); t.wait(300)
       t.eq([ran(t), C.told(t)], [[], ""], one[1] + " deleted: commands, over the map")
     })
@@ -920,12 +920,12 @@ var cases = [
     function hint() { return item(t, "keyHints").text.replace(/[\u2068\u2069]/g, "") }
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100)
     t.eq(hint(), "↑↓ move · Enter toggle · ←→ protocol · Esc back", "at first")
-    t.panel.pointAt("content", { settingIndex: 3 }); t.eq(hint(), "↑↓ move · Enter/Delete remove · Esc back", "on an entry")
+    t.panel.gate.hover("content", { settingIndex: 3 }); t.eq(hint(), "↑↓ move · Enter/Delete remove · Esc back", "on an entry")
     var high = item(t, "portField").height
     t.eq(["TCP+UDP", "TCP", "UDP"].map(function(p) { return t.button(p).height }).concat(item(t, "portButton").height), [high, high, high, high], "heights")
     t.panel.settingsPage = "dns"; t.wait(100)
-    t.panel.pointAt("content", { settingIndex: 0 }); t.eq(hint(), "↑↓ move · Enter toggle · Esc back", "on the switch of DNS")
-    t.panel.pointAt("content", { settingIndex: t.panel.settingRowIds.length }); t.eq(hint(), "↑↓ move · Enter/Delete remove · Esc back", "on a server")
+    t.panel.gate.hover("content", { settingIndex: 0 }); t.eq(hint(), "↑↓ move · Enter toggle · Esc back", "on the switch of DNS")
+    t.panel.gate.hover("content", { settingIndex: t.panel.settingRowIds.length }); t.eq(hint(), "↑↓ move · Enter/Delete remove · Esc back", "on a server")
   } },
   { id: "SET-116", state: "off", vars: ["PORTS=22"], title: "A port typed right after Enter, while the one before is being saved, is a port of its own; a refused one stays, not selected", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.setVar("SET_SECONDS=1"); t.clearCalls()
@@ -952,8 +952,8 @@ var cases = [
     t.check(t.shows("Using third-party DNS may limit website availability. NordVPN's own DNS may answer in place of some servers, and then their filters do not work"), "note")
   } },
   { id: "SET-115", state: "connected", title: "The firewall goes off in a terminal under the field of the mark while the mouse rests on another row: what is typed next does nothing", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
-    t.panel.pointAt("content", { settingIndex: at(t, "arp-ignore") }); t.fake("set firewall off"); t.clearCalls()
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
+    t.panel.gate.hover("content", { settingIndex: at(t, "arp-ignore") }); t.fake("set firewall off"); t.clearCalls()
     t.check(t.until(function() { return !field(t).enabled }, 3000), "still on"); t.wait(100)
     t.type("0d1"); t.wait(300)
     t.eq([ran(t), t.panel.view, cursorId(t)], [[], "settings", "arp-ignore"], "commands, tab, cursor")
@@ -980,7 +980,7 @@ var cases = [
     var row = C.placeRow(t)
     function looks() { return t.findAll(function(i) { return i.objectName === "rowTitle" && i.text === "Auto-connect to" && i.visible })[0].parent.parent.parent.opacity }
     t.clearCalls()
-    t.click(row); t.panel.pointAt("content", { settingIndex: at(t, "autoconnect-place") }); t.key(Qt.Key_Return)
+    t.click(row); t.panel.gate.hover("content", { settingIndex: at(t, "autoconnect-place") }); t.key(Qt.Key_Return)
     t.eq([t.panel.picking, looks(), row.controlItem.enabled, row.description], [false, t.panel.metrics.offOpacity, false, ""], "off: open, opacity, arrow, line")
     t.fake("set autoconnect on de")
     t.check(t.until(function() { return looks() === 1 && row.controlItem.enabled }, 3000), "still dimmed")
@@ -1103,7 +1103,7 @@ var cases = [
     C.openPlaces(t)
     function open(path) {
       t.click(C.chevronAt(t, path))
-      t.until(function() { return !t.panel.listSwapped }, 1500)
+      t.until(function() { return !t.panel.gate.swapped }, 1500)
     }
     function press(title, args, said, line) {
       t.clearCalls(); C.clickRow(t, title)
@@ -1434,7 +1434,7 @@ var cases = [
   } },
   { id: "SET-48", state: "connected", vars: ["KILLSWITCH=enabled", "PROTOCOL=openvpn_tcp", "AUTOCONNECT=enabled", "LAN=enabled", "PROTECTION=enabled", "PQ=disabled", "ROUTING=disabled", "ARP_IGNORE=disabled"],
     title: "Restore by keys: Enter at once cancels; → and Enter run set defaults, the switches show the defaults, Kill Switch stays", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") }); t.clearCalls()
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "defaults") }); t.clearCalls()
     t.key(Qt.Key_Return); t.key(Qt.Key_Return)
     t.check(!t.panel.confirming && C.notCalled(t, "nordvpn set defaults"), "Enter at once ran it, or the dialog stayed")
     t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
@@ -1460,13 +1460,13 @@ var cases = [
     t.check(!t.panel.confirming, "dialog")
   } },
   { id: "SET-50", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed restore shows the client's error, urgent", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "defaults") })
     t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
     C.warned(t, "Something went wrong.")
   } },
   { id: "SET-63", state: "off", title: "A question that opens under a resting pointer keeps Cancel, so Enter, Enter changes nothing; the arrows and a moved pointer pick Restore", run: function(t) {
-    open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
+    open(t); t.panel.gate.hover("content", { settingIndex: at(t, "defaults") })
     t.key(Qt.Key_Return)
     var restore = dialogButton(t, "Restore")
     t.hover(restore)
@@ -1485,7 +1485,7 @@ var cases = [
     var card = item(t, "lookPanelCard"), list = t.panel.settingsFlick
     var bar = t.find(function(i) { return i.parent === list && i.minimumSize !== undefined && i.policy !== undefined })
     ;[["Support", card, card.width - 40, 10], ["the scrollbar", bar, bar.width - 2, bar.height - 4]].forEach(function(press) {
-      t.panel.activateSetting("account"); t.until(function() { return !t.panel.listSwapped }, 1500)
+      t.panel.activateSetting("account"); t.until(function() { return !t.panel.gate.swapped }, 1500)
       t.clickAt(press[1], press[2], press[3]); t.wait(100)
       t.eq([t.panel.confirming, t.panel.opened, list.contentY], [false, true, 0], press[0] + ": question, panel, scrolled")
     })

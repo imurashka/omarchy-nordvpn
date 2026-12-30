@@ -33,7 +33,7 @@ ColumnLayout {
 
   readonly property bool hot: panel.hot("signin")
   function hasCursor(id) { return hot && panel.signinItems[panel.signinIndex] === id }
-  function point(id) { panel.pointAt("signin", { signinIndex: panel.signinItems.indexOf(id) }) }
+  function point(id) { panel.gate.hover("signin", { signinIndex: panel.signinItems.indexOf(id) }) }
 
   // Kill Switch blocks the browser while the VPN is down, and signed out
   // the VPN cannot come up; the panel has no Settings tab here. The token
@@ -59,9 +59,9 @@ ColumnLayout {
     onHovered: function(on) { if (on) signin.point(signin.killSwitchItem) }
     // The other button comes under the pointer.
     onClicked: {
-      if (panel.secondClick()) return
+      if (panel.gate.second()) return
       panel.vpn.setKillSwitchAtSignIn(!signin.blocked)
-      panel.clickSwapped()
+      panel.gate.swap()
     }
   }
 

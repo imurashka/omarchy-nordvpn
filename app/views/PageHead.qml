@@ -58,17 +58,15 @@ CursorSurface {
     }
   }
 
-  MouseArea {
+  PressArea {
+    panel: head.panel
     anchors.fill: parent
     hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
-    onEntered: panel.pointAt("back")
-    // The page behind has a head of its own when it is a page too.
-    property bool secondClick: false
-    onPressed: secondClick = panel.secondClick()
-    onClicked: if (!secondClick) {
+    onEntered: panel.gate.hover("back")
+    onFirstClicked: {
       panel.goBack()
-      panel.clickSwapped()
+      // The page behind has a head of its own when it is a page too.
+      panel.gate.swap()
     }
   }
 }

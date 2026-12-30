@@ -46,13 +46,13 @@ ScrollBox {
   function click(id) {
     var page = panel.settingsPage
     panel.activateSetting(id)
-    if (panel.settingsPage !== page || Settings.entry(id)) panel.clickSwapped()
+    if (panel.settingsPage !== page || Settings.entry(id)) panel.gate.swap()
   }
   // Beside the protocol buttons the cursor is on the protocol in use, as by keys.
   function pointAt(id, protocol) {
     var at = { settingIndex: panel.settingIds.indexOf(id) }
     if (id === "protocol") at.protocolIndex = protocol === undefined ? Labels.protocolIndex(panel.vpn.vpnSettings.protocol) : protocol
-    panel.pointAt("content", at)
+    panel.gate.hover("content", at)
   }
 
   // Takes the second click of a double click that has opened or closed a page, or
@@ -63,7 +63,7 @@ ScrollBox {
     z: 1
     width: settingsBox.contentWidth
     height: settingsColumn.height
-    onPressed: function(mouse) { mouse.accepted = panel.secondClick() }
+    onPressed: function(mouse) { mouse.accepted = panel.gate.second() }
   }
 
   Column {

@@ -30,14 +30,14 @@ CursorSurface {
   implicitHeight: panel.metrics.rowHeight
   // A scroll changes which row the kept one is (LocationsView.qml), with no hover
   // for a pointer that is on it already.
-  onRowIndexChanged: if (rowHover.hovered && rowIndex >= 0) panel.pointAt("content", { locIndex: rowIndex })
+  onRowIndexChanged: if (rowHover.hovered && rowIndex >= 0) panel.gate.hover("content", { locIndex: rowIndex })
 
   // Not the MouseArea: it lies under the star and the chevron, and hears of no
   // pointer that is on one of them.
   HoverHandler {
     id: rowHover
     enabled: !locRow.isHeader
-    onHoveredChanged: if (hovered) panel.pointAt("content", { locIndex: locRow.rowIndex })
+    onHoveredChanged: if (hovered) panel.gate.hover("content", { locIndex: locRow.rowIndex })
   }
 
   Rectangle {
@@ -66,13 +66,12 @@ CursorSurface {
     elide: Text.ElideRight
   }
 
-  MouseArea {
+  PressArea {
+    panel: locRow.panel
     anchors.fill: parent
     enabled: !locRow.isHeader
     cursorShape: panel.placesOff ? Qt.ArrowCursor : Qt.PointingHandCursor
-    property bool secondClick: false
-    onPressed: secondClick = panel.secondClick()
-    onClicked: if (!secondClick) panel.chooseRow(locRow.row)
+    onFirstClicked: panel.chooseRow(locRow.row)
   }
 
   RowLayout {
@@ -153,8 +152,8 @@ CursorSurface {
       fontFamily: panel.fontFamily
       // On Favorites the next row comes under the pointer, and a double click would take out both.
       onClicked: {
-        if (panel.secondClick()) return
-        if (panel.view === "favorites") panel.clickSwapped()
+        if (panel.gate.second()) return
+        if (panel.view === "favorites") panel.gate.swap()
         panel.toggleFavorite(locRow.row.key)
       }
     }
@@ -170,7 +169,7 @@ CursorSurface {
       fontFamily: panel.fontFamily
       // Another row can be under the pointer then.
       onClicked: {
-        panel.clickSwapped()
+        panel.gate.swap()
         panel.toggleExpand(locRow.row)
       }
     }

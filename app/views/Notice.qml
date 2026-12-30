@@ -73,7 +73,7 @@ ColumnLayout {
     visible: notice.panel.errorPage !== null
     text: visible ? panel.tr.t(panel.errorPage.label) : ""
     hasCursor: panel.hot("main") && panel.mainIndex === Cursor.PAGE
-    onPointed: panel.pointAt("main", { mainIndex: Cursor.PAGE })
+    onPointed: panel.gate.hover("main", { mainIndex: Cursor.PAGE })
     onClicked: panel.openPage(panel.errorPage.url)
   }
 }
