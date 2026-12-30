@@ -4,7 +4,7 @@ How work leaves a session: the commit, the branch, the PR and the merge. A relea
 
 ## `develop` and `main`
 
-Every PR targets `develop` (`gh pr create --base develop`): changes only through a PR, the check `test` green, admins included. What CI runs is in [tests/README.md](../../tests/README.md#ci-and-the-badges).
+Every PR targets `develop` (`gh pr create --base develop`): changes only through a PR, the check `test` green, admins included. What CI runs is in [ci.md](ci.md).
 
 The branch protection of `develop` requires the check by its name, and `test` passes only when every job it `needs` in `.github/workflows/tests.yml` passed. A new check is a new job in that list, so the protection stays as it is.
 

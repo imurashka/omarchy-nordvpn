@@ -7,7 +7,7 @@
 //
 //   node .github/ci/badges.mjs <unit TAP output> <run.sh output> <out dir>
 //
-// How each number is counted is in tests/README.md, "CI and the badges".
+// How each number is counted is in docs/agents/ci.md.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 import { featureColumns, featureCounts, featureShare, parseFeatures } from "./features-card.mjs"

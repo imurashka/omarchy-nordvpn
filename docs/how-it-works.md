@@ -140,7 +140,7 @@ The head of each file says what it holds. The map:
 | `tools/check.mjs` | Checks the manifest, the version, `texts/` and the links of the docs |
 | `tools/look-panel.sh`, `tools/sandbox/`, `tools/fake-nordvpn.sh` | The panel drawn offscreen, and the sandbox and the fake `nordvpn` that the integration cases use too |
 | `tools/make-world-mask.mjs` | Makes `WorldMask.js` |
-| `.github/ci/` | CI's scripts, here because the Marketplace's security scan skips `.github/` (an installer elsewhere makes every listing need a review): [tests/README.md](../tests/README.md#ci-and-the-badges), [docs/agents/git.md](agents/git.md) |
+| `.github/ci/` | CI's scripts, here because the Marketplace's security scan skips `.github/` (an installer elsewhere makes every listing need a review): [docs/agents/ci.md](agents/ci.md), [docs/agents/git.md](agents/git.md) |
 
 How the code is put together:
 

@@ -10,7 +10,7 @@ How each fact was found:
 
 The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
 
-Every week CI compares this page with the client of the day and names what changed ([tests/README.md](../tests/README.md#the-weekly-run)). It runs the client signed out, so it sees no sign-in that works and no connect, and of the times only the 20 s of a daemon that hangs.
+Every week CI compares this page with the client of the day and names what changed ([docs/agents/ci.md](agents/ci.md#the-weekly-run)). It runs the client signed out, so it sees no sign-in that works and no connect, and of the times only the 20 s of a daemon that hangs.
 
 ## Rules for every command
 
