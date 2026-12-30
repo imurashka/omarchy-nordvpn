@@ -20,10 +20,14 @@ on:
       client:
         description: A version of the package nordvpn-bin, like 6.1.1-1 (empty is the latest)
         default: ""
-  # A change of the page or of the check meets the real client before the merge.
+  # A change of the page, of the parser or of the check meets the real client
+  # before the merge.
   pull_request:
     paths:
       - docs/nordvpn-cli.md
+      - app/logic/Cli.js
+      - app/logic/Answer.js
+      - tests/unit/load.mjs
       - tests/unit/page.mjs
       - .github/ci/client-*
       - .github/ci/omarchy-repo.sh
