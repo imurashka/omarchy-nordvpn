@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "../logic/Labels.js" as Labels
 import "../logic/Login.js" as Login
 
 // Logged out, with NordVPN's analytics consent given: the ways to log in,
@@ -166,7 +165,7 @@ ColumnLayout {
     objectName: "signinError"
     Layout.fillWidth: true
     visible: text !== ""
-    text: Labels.errorText(panel.vpn.lastError, panel.tr)
+    text: panel.tr.t(panel.vpn.lastError)
     color: panel.urgent
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap

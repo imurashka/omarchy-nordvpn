@@ -8,7 +8,6 @@
 var GLOBE = "\u{F01E7}"
 var QUICK = "\u{F140B}"
 
-var MAX_NAME = Cli.MAX_NAME
 var MAX_COUNTRIES = 400
 var MAX_CITIES = 300
 var MAX_RESULTS = 120
@@ -16,7 +15,7 @@ var MAX_RESULTS = 120
 function validName(value) {
   // A leading "-" would reach `nordvpn connect` as an option, also behind the
   // apostrophes that tagName() drops.
-  return typeof value === "string" && value.trim() !== "" && value.length <= MAX_NAME && !/[\u0000-\u001f\u007f<>]|^[\s'’]*-/.test(value)
+  return typeof value === "string" && value.trim() !== "" && value.length <= Cli.MAX_NAME && !/[\u0000-\u001f\u007f<>]|^[\s'’]*-/.test(value)
 }
 
 function count(value) {
@@ -56,12 +55,7 @@ function parseCatalog(text) {
 // Without the API the panel still lists what `nordvpn countries` prints:
 // names only, no flags, cities or counts.
 function catalogFromNames(names) {
-  var out = []
-  for (var i = 0; i < names.length; i++) {
-    var name = String(names[i]).replace(/_/g, " ")
-    out.push({ code: "", name: name, servers: 0, cities: [] })
-  }
-  return out
+  return names.map(function(name) { return { code: "", name: name.replace(/_/g, " "), servers: 0, cities: [] } })
 }
 
 function flag(code) {
@@ -88,15 +82,12 @@ function fold(text) {
 
 function findCountry(catalog, code) {
   // Without the API every country's code is "".
-  if (!code) return null
-  for (var i = 0; i < catalog.length; i++) if (catalog[i].code === code) return catalog[i]
-  return null
+  return (code && catalog.find(function(c) { return c.code === code })) || null
 }
 
 function findCountryByName(catalog, name) {
   var f = fold(String(name || "").replace(/_/g, " "))
-  for (var i = 0; i < catalog.length; i++) if (fold(catalog[i].name) === f) return catalog[i]
-  return null
+  return catalog.find(function(c) { return fold(c.name) === f }) || null
 }
 
 function groupLabel(group) {
@@ -117,13 +108,8 @@ function groupIcon(group) {
 // The catalog with each country's name in the UI language as `local`,
 // sorted by it. `nameOf(country)` gives that name.
 function localize(catalog, nameOf) {
-  var out = catalog.map(function(c) {
-    var copy = Object.assign({}, c)
-    copy.local = nameOf(c)
-    return copy
-  })
-  out.sort(function(a, b) { return a.local.localeCompare(b.local) })
-  return out
+  return catalog.map(function(c) { return Object.assign({}, c, { local: nameOf(c) }) })
+    .sort(function(a, b) { return a.local.localeCompare(b.local) })
 }
 
 function matchScore(name, q) {

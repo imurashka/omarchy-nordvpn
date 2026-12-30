@@ -58,12 +58,6 @@ function homeFromZone(zonePath, catalog) {
   return near
 }
 
-// Lays a point on the dotted map: an equirectangular strip from `north` to
-// `south`, `width` by `height` pixels.
-function project(lat, lon, width, height, north, south) {
-  return { x: (lon + 180) / 360 * width, y: (north - lat) / (north - south) * height }
-}
-
 // The map's mode: "connecting", "on", "paused" or "off". `vpn` is the Service.
 function mapMode(vpn) {
   return vpn.connecting ? "connecting" : (vpn.connected ? "on" : (vpn.paused ? "paused" : "off"))
@@ -83,17 +77,13 @@ function serverPlace(vpn, pendingTarget) {
 
 // The favorite tiles' places, drawn as rings.
 function favoritePlaces(catalog, tiles) {
-  var out = []
-  for (var i = 0; i < tiles.length; i++) {
-    var p = placeOfTarget(catalog, tiles[i].target)
-    if (p) out.push(p)
-  }
-  return out
+  return tiles.map(function(tile) { return placeOfTarget(catalog, tile.target) }).filter(function(place) { return place !== null })
 }
 
+// A place on the dotted map: an equirectangular strip from `north` to `south`,
+// `width` by `height` pixels.
 function pointFor(place, width, height, north, south) {
-  if (!place || place.lat === null || place.lat === undefined) return null
-  return project(place.lat, place.lon, width, height, north, south)
+  return place ? { x: (place.lon + 180) / 360 * width, y: (north - place.lat) / (north - south) * height } : null
 }
 
 // An arc is drawn only between two points more than two dots apart.

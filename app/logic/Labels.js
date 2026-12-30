@@ -10,8 +10,6 @@
 //   tr.tn(key, count, a, b...) the plural form for count, filled in
 //   tr.num(n)                  a number in the user's language
 
-var GLOBE = Catalog.GLOBE
-
 // %1, %2... in a string, filled with values in one pass, so a value that
 // holds "%2" itself stays as it is (String.arg would fill it again).
 function fill(s, values) {
@@ -65,7 +63,7 @@ function size(text, tr) {
 function tabs(tr) {
   return [
     { value: "favorites", label: tr.t("tab.favorites"), icon: "\u{F04CE}" },
-    { value: "locations", label: tr.t("tab.locations"), icon: GLOBE },
+    { value: "locations", label: tr.t("tab.locations"), icon: Catalog.GLOBE },
     { value: "specialty", label: tr.t("tab.specialty"), icon: "\u{F0F58}" },
     { value: "settings", label: tr.t("tab.settings"), icon: "\u{F0493}" }
   ]
@@ -146,7 +144,7 @@ function bareNames(t, tr) {
 function targetFlag(t) {
   if (!t || t.kind === "recommended") return Catalog.QUICK
   if (t.group) return Catalog.groupIcon(t.group)
-  return Catalog.flag(t.code) || GLOBE
+  return Catalog.flag(t.code) || Catalog.GLOBE
 }
 
 // Service.problem, as a state.
@@ -269,6 +267,7 @@ function heroLine(vpn, pendingTarget, tr) {
 //   name   what Notices.js calls it, for its close button
 //   title  what did not work, by the command, since NordVPN's reasons are many;
 //          for the others the name of the setting
+//   text   an error can be NordVPN's own words: Omarchy's t() gives back what is no key
 //   page   NordVPN's page for it (Cli.errorPage), or null
 function notice(vpn, tr) {
   function note(name, setting, text, urgent) { return { name: name, title: tr.t(setting), text: tr.t(text), urgent: urgent, page: null } }
@@ -276,7 +275,7 @@ function notice(vpn, tr) {
     var command = ["connect", "disconnect", "pause", "logout"].indexOf(vpn.lastErrorOf) !== -1 ? vpn.lastErrorOf : "setting"
     // After no answer NordVPN may still do it. Restore can work in part.
     var title = vpn.lastError === "signin.timeout" ? "state.noAnswer" : vpn.lastErrorOf === "defaults" ? "defaults.title" : "error." + command
-    return { name: "error", title: tr.t(title), text: errorText(vpn.lastError, tr), urgent: true, page: Cli.errorPage(vpn.lastError) }
+    return { name: "error", title: tr.t(title), text: tr.t(vpn.lastError), urgent: true, page: Cli.errorPage(vpn.lastError) }
   }
   if (vpn.routingNote && vpn.connected) return note("routing", "setting.routing", "setting.routing.reconnect", false)
   if (vpn.restartNote) return note("restart", "setting.fwmark", "setting.fwmark.restart", false)
@@ -296,12 +295,8 @@ function protocolQuestion(protocol, lost, tr) {
   return lost ? tr.t(lost.server ? "protocol.confirmServer" : "protocol.confirmWithout", lost.name, PROTOCOL_LABELS[protocol].full) : tr.t("protocol.confirm")
 }
 
-// The buttons under the map, as ids, for the state.
-//   off          quick                 connect to the fastest server
-//   connecting   cancel
-//   connected    reconnect, pause, disconnect   pause opens the lengths
-//   paused       resume, disconnect
-//   signed out, or nobody knows how the VPN is   none
+// The ids of the buttons under the map: none while signed out, or while nobody
+// knows how the VPN is.
 function mainActions(vpn) {
   var id = stateId(vpn)
   if (id === "connecting") return ["cancel"]
@@ -406,13 +401,6 @@ function setupHelp(vpn, tr) {
 // and what to do. Setup would not help: the service does run.
 function noAnswerHelp(vpn, tr) {
   return stateId(vpn) === "noAnswer" ? tr.t("state.noAnswerHelp") : ""
-}
-
-// An error (Service.lastError): a key of this panel's texts
-// ("signin.timeout") in the user's language, else the client's own words as
-// they are: Omarchy's t() gives back what is no key.
-function errorText(error, tr) {
-  return tr.t(String(error || ""))
 }
 
 // "UDP|TCP", as NordVPN writes it, is "TCP+UDP" here.

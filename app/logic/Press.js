@@ -113,7 +113,7 @@ function clearList(list, tr, stands) {
 // of the VPN and Kill Switch; NordVPN only warns when it is on the list.
 // After a yes and a Cancel the keyboard is in the field with the text.
 function subnet(value, vpn, tr) {
-  if (vpn.vpnSettings.lanDiscovery && Cli.isPrivateSubnet(value)) return { ask: {
+  if (vpn.vpnSettings.lanDiscovery && Cli.PRIVATE_SUBNET.test(value)) return { ask: {
     field: "allowlist-subnet",
     text: function() { return tr.t("setting.allowlist-subnet.confirmPrivate") },
     button: "setting.protection.confirmYes",

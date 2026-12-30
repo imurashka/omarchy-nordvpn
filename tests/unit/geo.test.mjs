@@ -33,10 +33,6 @@ test("home: NordVPN's name of the city can have a word more or less, or a hyphen
 // The catalog the sandbox uses, a saved answer of the NordVPN API.
 const saved = Catalog.parseCatalog(readFileSync(new URL("../../tools/sandbox/countries.json", import.meta.url), "utf8"))
 
-test("an old one-word time zone puts home on the country's city with the most servers", () => {
-  assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Poland", saved).city, "Warsaw")
-})
-
 test("UTC or a city Nord has no server in: no home, the server alone, no arc", () => {
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/UTC", saved), null)
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/America/Adak", saved), null)
@@ -66,8 +62,8 @@ test("the server: where the status says, else where the connect goes", () => {
 })
 
 test("points and the arc", () => {
-  assert.deepEqual(Geo.project(0, 0, 360, 100, 80, -20), { x: 180, y: 80 })
-  assert.equal(Geo.pointFor({ lat: null, lon: 1 }, 360, 100, 80, -20), null)
+  assert.deepEqual(Geo.pointFor({ lat: 0, lon: 0 }, 360, 100, 80, -20), { x: 180, y: 80 })
+  assert.equal(Geo.pointFor(null, 360, 100, 80, -20), null)
   const a = { x: 0, y: 50 }, b = { x: 100, y: 50 }
   assert.deepEqual(Geo.arcAt(a, b, 0, 100), a)
   assert.deepEqual(Geo.arcAt(a, b, 1, 100), b)

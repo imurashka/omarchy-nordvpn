@@ -23,16 +23,6 @@ test("some: the first of a list, and how many there are when that is not all", (
   assert.equal(Labels.some(list, 3), "a, b, c")
 })
 
-test("errorText: a key of the panel is translated, the client's words pass as they are", () => {
-  // As Omarchy's Translations: what is no key comes back as it is.
-  const german = { t: key => ({ "signin.timeout": "Keine Antwort", "pause.failed": "Keine Verbindung" })[key] ?? key }
-  assert.equal(Labels.errorText("signin.timeout", german), "Keine Antwort")
-  assert.equal(Labels.errorText("pause.failed", german), "Keine Verbindung")
-  for (const client of ["Setting analytics failed. Please try again. If the problem persists, contact our customer support.", "signin.timeout is not a key here", "%1 of 2", markup, ""])
-    assert.equal(Labels.errorText(client, german), client)
-  assert.equal(Labels.errorText(undefined, german), "")
-})
-
 test("clock: in the user's digits", () => {
   assert.equal(Labels.clock(245, tr), "4:05")
   assert.equal(Labels.clock(3723, tr), "1:02:03")
@@ -150,7 +140,6 @@ test("a pair of Double VPN is named with the entry first, everywhere", () => {
   const t = Target.targetFromKey("p:US:DE", catalog)
   assert.deepEqual([Labels.targetLabel(t, tr), Labels.targetNames(t, tr), Labels.targetFlag(t)], ["placeInGroup|United States|Germany", ["placeInGroup|United States|Germany", "placeInGroup|🇺🇸|🇩🇪"], Catalog.groupIcon("Double_VPN")])
   assert.equal(Labels.heroLine(vpn(connectedText, { connecting: true }), t, tr).text, "hero.connectingTo|placeInGroup|United States|Germany")
-  assert.equal(Labels.errorText("pair.none", tr), "pair.none")
 })
 
 test("the head while it connects and the line over Resume now have shorter forms for a long place", () => {

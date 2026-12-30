@@ -148,15 +148,8 @@ function moveInContent(c, page, dx, dy) {
   return c
 }
 
-// Enter: what the item under the cursor does, or null.
-//   { action: "setup" }
-//   { action: "killSwitchOff" | "killSwitchOn" | "login" | "paste" | "tokens" }   the sign-in screen
-//   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
-//   { action: "main", id }          a button under the map
-//   { action: "errorPage" }         the link under the error over the map
-//   { action: "back" }              one level back, from a page of Settings or the places for auto-connect
-//   { action: "choose", row }       the row: connect to it, or give it to auto-connect
-//   { action: "setting", id }       a Settings card
+// Enter: what the item under the cursor does, for Panel.activateCursor, or null:
+// { action }, with the `id` of a button or a row of Settings, or the `row` of a list.
 function activate(c, page) {
   if (!c.active) return null
   if (c.area === "setup") return { action: "setup" }

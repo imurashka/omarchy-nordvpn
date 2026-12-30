@@ -26,13 +26,13 @@ test("auto-connect takes a place as connect does, and is turned on with it", () 
   assert.equal(args({ kind: "group", group: "Onion_Over_VPN" }), "set autoconnect on Onion_Over_VPN")
 })
 
-test("keys round-trip through targetFromKey", () => {
-  for (const t of [{ kind: "recommended" }, { kind: "country", code: "DE", name: "Germany" }, { kind: "city", code: "DE", name: "Germany", city: "Berlin" }, { kind: "group", group: "Onion_Over_VPN" }, { kind: "group", group: "Double_VPN", code: "DE", name: "Germany" }, { kind: "group", group: "Double_VPN", code: "DE", name: "Germany", city: "Berlin" }]) {
-    assert.deepEqual(Target.targetFromKey(Target.targetKey(t), catalog), t)
-  }
-  assert.equal(Target.targetFromKey("", catalog), null)
-  assert.equal(Target.targetFromKey("t:DE:Atlantis", catalog), null)
-  assert.equal(Target.targetFromKey("g:$(rm -rf)", catalog), null)
+test("a key and its target, a server group in a place included", () => {
+  const germany = { code: "DE", name: "Germany" }
+  for (const [key, target] of Object.entries({
+    r: { kind: "recommended" }, "c:DE": { kind: "country", ...germany }, "t:DE:Berlin": { kind: "city", ...germany, city: "Berlin" },
+    "g:Double_VPN": { kind: "group", group: "Double_VPN" }, "g:Double_VPN:DE": { kind: "group", group: "Double_VPN", ...germany }, "g:Double_VPN:DE:Berlin": { kind: "group", group: "Double_VPN", ...germany, city: "Berlin" }
+  })) assert.deepEqual([Target.targetFromKey(key, catalog), Target.targetKey(target)], [target, key])
+  for (const key of ["", "c:ZZ", "t:DE:Atlantis", "g:$(rm -rf)", "g:Double_VPN:ZZ", "g:Double_VPN:DE:Atlantis", "g:Double_VPN:"]) assert.equal(Target.targetFromKey(key, catalog), null, key)
 })
 
 test("the way in uses the status group after a connect outside the panel", () => {
@@ -112,12 +112,6 @@ test("the server groups a protocol does not have", () => {
   assert.deepEqual(lost("nordwhisper"), ["Double_VPN", "Onion_Over_VPN", "Dedicated_IP", "Dedicated_Server"])
   assert.equal(Target.groupLostWith("nordwhisper", { kind: "recommended" }), "")
   assert.deepEqual(lost(""), [], "the settings are not read yet")
-})
-
-test("a key and its target, a server group in a place included", () => {
-  for (const key of ["r", "c:DE", "t:DE:Berlin", "g:Double_VPN", "g:Double_VPN:DE", "g:Double_VPN:DE:Berlin"])
-    assert.equal(Target.targetKey(Target.targetFromKey(key, catalog)), key)
-  for (const key of ["", "c:ZZ", "g:Double_VPN:ZZ", "g:Double_VPN:DE:Atlantis", "g:Double_VPN:"]) assert.equal(Target.targetFromKey(key, catalog), null, key)
 })
 
 test("a country saved from the list of names is the same place in the full catalog, once", () => {

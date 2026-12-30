@@ -43,7 +43,7 @@ function step(out, waiting) {
 //   { consent: true }   it asked the consent question (re-read the settings, no error)
 //   { signedIn: true }  signed in, or "You're already logged in." (read the account)
 //   { url }             the page to open in the browser
-//   { error }           a `signin.*` key (Labels.errorText) or the client's first line
+//   { error }           a `signin.*` key, or the client's first line
 // `token` is the pasted one, "" for the login in the browser.
 function result(exitCode, out, token) {
   if (asksConsent(out)) return { consent: true }
@@ -84,20 +84,12 @@ function asksToken(out) {
 }
 
 // The page `nordvpn login` prints after "Continue in the browser:", or ""
-// unless it is https on nordvpn.com or nordaccount.com (or
-// a subdomain), printable ASCII with no space, 1000 characters at most: it
-// goes to xdg-open.
+// unless it is https on nordvpn.com or nordaccount.com (or a subdomain),
+// printable ASCII with no space, 1000 characters at most: it goes to xdg-open.
+// The host has letters, digits, dots and hyphens only: a browser reads a
+// backslash as a slash, so "https://evil\.nordvpn.com" would open evil.
 function page(out) {
   var m = /Continue in the browser:[ \t]*(\S+)/.exec(out)
   var url = m ? m[1] : ""
-  if (url.length > 1000 || /[^\x21-\x7e]/.test(url)) return ""
-  return /(^|\.)(nordvpn|nordaccount)\.com$/i.test(httpsHost(url)) ? url : ""
-}
-
-// The host of an https address, or "". Letters, digits, dots and hyphens
-// only: a browser reads a backslash as a slash, so "https://evil\.nordvpn.com"
-// would open evil.
-function httpsHost(url) {
-  var m = /^https:\/\/([A-Za-z0-9.-]+)(?:[\/?#]|$)/i.exec(url)
-  return m ? m[1] : ""
+  return url.length <= 1000 && /^https:\/\/([a-z0-9.-]*\.)?(nordvpn|nordaccount)\.com([\/?#][\x21-\x7e]*)?$/i.test(url) ? url : ""
 }
