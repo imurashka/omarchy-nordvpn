@@ -26,12 +26,12 @@ Canvas {
   onPaint: {
     var ctx = getContext("2d")
     ctx.reset()
-    var p = Coffee.pick(now), rows = p.cup.frames[p.frame]
+    var p = Coffee.pick(now)
     var dot = Math.min(width, height) / Coffee.SIZE
     var left = (width - dot * Coffee.SIZE) / 2, top = (height - dot * Coffee.SIZE) / 2
-    for (var y = 0; y < rows.length; y++) {
-      for (var x = 0; x < rows[y].length; x++) {
-        var a = Coffee.level(rows[y][x])
+    for (var y = 0; y < Coffee.SIZE; y++) {
+      for (var x = 0; x < Coffee.SIZE; x++) {
+        var a = Coffee.level(p.cup.rows[y][p.left + x])
         if (a === 0) continue
         ctx.fillStyle = Qt.rgba(cup.color.r, cup.color.g, cup.color.b, a)
         ctx.beginPath()
