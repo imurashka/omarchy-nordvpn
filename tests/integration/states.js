@@ -11,8 +11,6 @@ function glyph(t) { return t.find(function(i) { return String(i.parent).indexOf(
 // The protocol beside the title, or "".
 function protocolText(t) { var i = t.find(function(i) { return i.font && i.font.letterSpacing > 1 && i.text !== undefined && String(i.parent).indexOf("QQuickRow") === 0 && i.text !== "NordVPN" }); return i ? i.text : "" }
 function quickConnect(t) { t.key(Qt.Key_Return) }
-// The world map, and what its canvases draw (WorldMap.qml).
-function map(t) { return t.find(function(i) { return i.serverPoint !== undefined && i.arcShown !== undefined }) }
 // Home on the map from the time zone `zone`, over whatever the machine's is.
 function home(t, zone) {
   t.until(function() { return t.vpn.zonePath !== "" }, 300)
@@ -33,10 +31,9 @@ function checkMapLabel(t, m, city, point, radius, side) {
   t.check(at.x >= 0 && right <= m.width && at.y >= 0 && at.y + label.height <= m.height, city + ": label leaves the map")
 }
 function terminalRan(t, line) { return t.until(function() { return t.calls().indexOf("terminal " + line) !== -1 }, 3000) }
-function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
 // The buttons under the map fit their labels uncut, and fill the row.
 function buttonsFit(t) {
-  var main = t.find(function(i) { return String(i).indexOf("MainAction") === 0 })
+  var main = C.block(t, "MainAction")
   var buttons = t.findAll(function(i) { return i.iconText !== undefined && i.visible && i.width > 0 && i.parent && i.parent.parent === main })
   t.eq(buttons.length, 3, "buttons")
   t.eq(buttons.filter(function(b) { return b.implicitWidth > b.width + 0.5 }).map(function(b) { return b.text + " " + Math.ceil(b.implicitWidth) + " in " + b.width }), [], "cut buttons")
@@ -48,7 +45,7 @@ function buttonsFit(t) {
 // What must be so while NordVPN does not answer: nothing that says how the
 // VPN is, and nothing to press.
 function checkNoAnswer(t) {
-  var g = glyph(t), m = map(t)
+  var g = glyph(t), m = C.map(t)
   t.check(g && g.text === "\u{F0ECD}" && C.sameColor(g.color, t.panel.urgent), "glyph")
   t.check(t.shows("Your VPN may still be on"), "no help")
   t.eq([t.vpn.connectionState, m.mode, m.serverShown, C.mainTexts(t)], ["unknown", "off", false, []], "state, map, server, buttons")
@@ -57,7 +54,7 @@ function checkNoAnswer(t) {
 }
 
 var cases = [
-  { id: "ST-01", state: "connected", title: "The head while connected", run: function(t) {
+  { id: "ST-01", state: "connected", title: "Connected: the shield in the accent, the protocol, the flag and the place with its server", run: function(t) {
     var g = glyph(t)
     t.check(g && C.sameColor(g.color, t.panel.accent) && g.opacity === 1, "glyph not accent at full opacity")
     t.check(t.shows("NordVPN"), "no title")
@@ -90,10 +87,10 @@ var cases = [
     t.eq(t.panel.heroLine.lead, "", "lead")
     t.eq(t.panel.heroLine.text, "Not secured", "line")
   } },
-  { id: "ST-07", state: "connecting", title: "Connecting started from a terminal", run: function(t) {
+  { id: "ST-07", state: "connecting", title: "Connecting started from a terminal: the head says Connecting… and no place", run: function(t) {
     t.eq(C.hero(t), "Connecting…", "line")
   } },
-  { id: "ST-08", state: "paused", vars: ["PAUSE_LEFT=279"], title: "Paused with time left, counting down", run: function(t) {
+  { id: "ST-08", state: "paused", vars: ["PAUSE_LEFT=279"], title: "Paused: the head has the time left, which counts down", run: function(t) {
     var g = glyph(t)
     t.check(g && Math.abs(g.opacity - 0.6) < 0.01, "glyph opacity")
     t.check(/^Paused · 4:3[0-9] left$/.test(C.hero(t)), "line " + C.hero(t))
@@ -101,10 +98,10 @@ var cases = [
     t.wait(1100)
     t.check(C.hero(t) !== first, "does not count down")
   } },
-  { id: "ST-09", state: "paused", vars: ["PAUSE_LEFT=3729"], title: "Paused for over an hour", run: function(t) {
+  { id: "ST-09", state: "paused", vars: ["PAUSE_LEFT=3729"], title: "Paused for over an hour: the time left has hours", run: function(t) {
     t.check(/^Paused · 1:02:0[0-9] left$/.test(C.hero(t)), "line " + C.hero(t))
   } },
-  { id: "ST-11", state: "blocked", title: "Kill Switch blocking", run: function(t) {
+  { id: "ST-11", state: "blocked", title: "Kill Switch blocks the internet: the head says so in the urgent color, and Quick connect is there", run: function(t) {
     var g = glyph(t)
     t.check(g && C.sameColor(g.color, t.panel.urgent), "glyph not urgent")
     t.eq(g ? g.text : "", "\u{F0ECC}", "glyph")
@@ -120,27 +117,27 @@ var cases = [
     })
     t.eq(seen, ["UDP", "TCP", "WHISPER"], "protocols")
   } },
-  { id: "ST-17", state: "off", title: "Off still shows the protocol", run: function(t) {
+  { id: "ST-17", state: "off", title: "Off: the head still has the protocol", run: function(t) {
     t.eq(protocolText(t), "NORDLYNX", "protocol")
   } },
-  { id: "ST-18", state: "connected", vars: ["NO_COUNTRY=1"], title: "Connected without a Country line", run: function(t) {
+  { id: "ST-18", state: "connected", vars: ["NO_COUNTRY=1"], title: "Connected with no Country line in the status: the head says Secured", run: function(t) {
     t.eq(C.hero(t), "Secured", "line")
   } },
-  { id: "ST-19", state: "connected", catalog: "none", title: "Connected to a country the catalog does not know", run: function(t) {
+  { id: "ST-19", state: "connected", catalog: "none", title: "Connected to a country the catalog does not know: its place in words, with no flag", run: function(t) {
     t.eq(C.hero(t), "Warsaw, Poland · " + C.LTR("#282"), "line")
   } },
 
   // The map
   { id: "MAP-01", state: "off", title: "Off: home on Warsaw, favorites as rings, no server, no arc", run: function(t) {
     home(t, "Europe/Warsaw")
-    var m = map(t)
+    var m = C.map(t)
     t.eq([m.mode, m.home ? m.home.city : null, !!m.homePoint], ["off", "Warsaw", true], "mode, home")
     t.eq(cities(m.markers), ["Warsaw", "London", "New York"], "rings")
     t.eq([m.serverShown, m.arcShown], [false, false], "server, arc")
   } },
   { id: "MAP-02", state: "connected", vars: AMSTERDAM, title: "Connected to Amsterdam: the server in the accent, the arc, the packet moving", run: function(t) {
     home(t, "Europe/Warsaw")
-    var m = map(t)
+    var m = C.map(t)
     t.until(function() { return m.server && m.server.city === "Amsterdam" }, 2000)
     t.eq([m.mode, m.server ? m.server.city : null, m.serverShown, m.arcShown, m.animating], ["on", "Amsterdam", true, true, true], "mode, server, dot, arc, motion")
     t.check(C.sameColor(m.accent, t.panel.accent), "not in the accent")
@@ -149,14 +146,14 @@ var cases = [
   } },
   { id: "MAP-03", state: "connected", title: "Connected to Warsaw from Warsaw: the server dot, no arc", run: function(t) {
     home(t, "Europe/Warsaw")
-    var m = map(t)
+    var m = C.map(t)
     t.eq([m.server ? m.server.city : null, m.serverShown, m.hasArc, m.arcShown], ["Warsaw", true, false, false], "server, dot, arc")
   } },
   { id: "MAP-04", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Connecting to Germany: the arc grows toward it", run: function(t) {
     home(t, "Europe/Warsaw")
     C.clickRow(t, "Germany")
     t.until(function() { return t.vpn.connecting }, 2000)
-    var m = map(t)
+    var m = C.map(t)
     t.eq([m.mode, m.server ? m.server.country : null, m.arcShown, m.animating], ["connecting", "Germany", true, true], "mode, server, arc, motion")
     t.check(C.sameColor(m.accent, t.panel.accent), "not in the accent")
     var p = m.phase
@@ -167,20 +164,20 @@ var cases = [
     t.click(t.button("Pause"))
     t.click(t.button("5m"))
     C.state(t, "paused")
-    var m = map(t)
+    var m = C.map(t)
     t.eq([m.mode, m.server ? m.server.city : null, m.arcShown, m.animating], ["paused", "Amsterdam", true, false], "mode, server, arc, motion")
   } },
   { id: "MAP-06", state: "blocked", title: "Blocked: the accent parts of the map in the urgent color", run: function(t) {
-    t.check(C.sameColor(map(t).accent, t.panel.urgent), "map not urgent")
+    t.check(C.sameColor(C.map(t).accent, t.panel.urgent), "map not urgent")
   } },
   { id: "MAP-09", state: "connected", language: "ar", title: "Arabic: the map is not mirrored, America on the left", run: function(t) {
-    var m = map(t)
+    var m = C.map(t)
     var ny = m.pointFor(m.markers[2])
     t.eq([m.mirrored, m.markers[2] ? m.markers[2].city : null], [false, "New York"], "mirrored, ring")
     t.check(ny && ny.x < m.width / 2, "New York not on the left")
   } },
   { id: "MAP-10", state: "connected", title: "The map moves while open; closing the panel stops it", run: function(t) {
-    var m = map(t)
+    var m = C.map(t)
     t.check(m.animating, "no motion while open")
     t.panel.close()
     t.check(t.until(function() { return !m.animating }, 1000), "still moves when closed")
@@ -188,24 +185,24 @@ var cases = [
   { id: "MAP-12", state: "connected", vars: AMSTERDAM, title: "City labels leave room for the server and home rings", run: function(t) {
     // No home, whatever the time zone of this computer is.
     home(t, "UTC")
-    var m = map(t)
+    var m = C.map(t)
     // Include the outer edge of the pulse at its largest size.
     checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "right")
 
     t.start("off")
     home(t, "Europe/Warsaw")
-    m = map(t)
+    m = C.map(t)
     checkMapLabel(t, m, HOUSE + "WARSAW", m.homePoint, Math.max(2.2, m.step * 0.5) + m.step * 0.9 + 0.5, "right")
   } },
   { id: "MAP-13", state: "connected", language: "ar",
     vars: ["COUNTRY=India", "CITY=Mumbai", "SERVER=India #100", "HOST=in100.nordvpn.com"],
     title: "In Arabic, a map label goes on the right when it fits and on the left at the edge",
     run: function(t) {
-      var m = map(t)
+      var m = C.map(t)
       checkMapLabel(t, m, "MUMBAI", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "right")
 
       t.start("connected", { vars: ["COUNTRY=New Zealand", "CITY=Auckland", "SERVER=New Zealand #100", "HOST=nz100.nordvpn.com"] })
-      m = map(t)
+      m = C.map(t)
       checkMapLabel(t, m, "AUCKLAND", m.serverPoint, Math.max(2.8, m.step * 0.65) + m.step * 2.6 + 0.75, "left")
     }
   },
@@ -213,21 +210,21 @@ var cases = [
   { id: "MAP-14", state: "connected", vars: AMSTERDAM, title: "The name of a city stands away from the other dot: Amsterdam with home in Warsaw, London, Berlin and, far away, Tokyo", run: function(t) {
     ;[["Europe/Warsaw", "WARSAW", "left", "right"], ["Europe/London", "LONDON", "right", "left"], ["Europe/Berlin", "BERLIN", "left", "right"], ["Asia/Tokyo", "TOKYO", "right", "left"]].forEach(function(one) {
       home(t, one[0])
-      var m = map(t)
+      var m = C.map(t)
       t.check(t.until(function() { return C.textItem(t, HOUSE + one[1], m) !== null }, 2000), "no name at home in " + one[1])
       checkMapLabel(t, m, "AMSTERDAM", m.serverPoint, m.serverDotRadius + m.serverPulseReach + 0.75, one[2])
       checkMapLabel(t, m, HOUSE + one[1], m.homePoint, m.homeDotRadius + m.homePulseReach + 0.5, one[3])
     })
   } },
   { id: "MAP-15", state: "connected", vars: ["COUNTRY=Fiji", "CITY=Suva", "SERVER=Fiji #100", "HOST=fj100.nordvpn.com"], title: "At the map's edge the server's dot and ring are whole: Suva", run: function(t) {
-    var m = map(t), canvas = t.find(function(i) { return i.reach !== undefined && i.parent === m })
+    var m = C.map(t), canvas = t.find(function(i) { return i.reach !== undefined && i.parent === m })
     t.check(m.serverPoint && m.serverPoint.x + m.serverDotRadius > m.width - 2, "Suva is not at the edge")
     t.check(canvas.x + canvas.width >= m.serverPoint.x + m.serverDotRadius + m.serverPulseReach + 0.7, "the ring ends at " + (canvas.x + canvas.width))
   } },
-  { id: "MAP-16", state: "connected", vars: ["COUNTRY=Australia", "CITY=Melbourne", "SERVER=Australia #100", "HOST=au100.nordvpn.com"], title: "The arc does not run through the name of a city that has room on its other side: Warsaw on the way to Melbourne, Reykjavik", run: function(t) {
+  { id: "MAP-16", state: "connected", vars: ["COUNTRY=Australia", "CITY=Melbourne", "SERVER=Australia #100", "HOST=au100.nordvpn.com"], title: "The arc does not run through the name of a city that has room on its other side", run: function(t) {
     function look(name, side) {
       home(t, "Europe/Warsaw")
-      var m = map(t), label = null
+      var m = C.map(t), label = null
       t.check(t.until(function() { return (label = C.textItem(t, name, m)) !== null && m.arcShown }, 2000), "no " + name + ", or no arc")
       if (!label) return
       t.eq(label.onRight ? "right" : "left", side, name + " stands on the")
@@ -243,7 +240,7 @@ var cases = [
   } },
   { id: "MAP-17", state: "connected", vars: AMSTERDAM, title: "The arc of a new connect starts at home, wherever the packet of the last one was", run: function(t) {
     home(t, "Europe/Warsaw")
-    var m = map(t), seen = []
+    var m = C.map(t), seen = []
     t.check(t.until(function() { return m.phase > 0.6 && m.phase < 0.9 }, 5000), "the packet does not move")
     m.phaseChanged.connect(function() { seen.push(m.phase) })
     m.mode = "connecting"
@@ -255,13 +252,13 @@ var cases = [
     t.style.reduceMotion = true
     C.clickRow(t, "Germany")
     t.until(function() { return t.vpn.connecting }, 2000)
-    var m = map(t), still = [m.arcShown, m.arcEnd, m.packetShown, m.animating]
+    var m = C.map(t), still = [m.arcShown, m.arcEnd, m.packetShown, m.animating]
     t.style.reduceMotion = false
     t.eq(still, [true, 1, false, false], "arc, how much of it, packet, motion")
     t.check(t.until(function() { return m.packetShown && m.arcEnd < 1 }, 1000), "the arc does not grow again")
   } },
   { id: "MAP-19", state: "connected", title: "The map is dark at once under an error, and comes back with a fade", run: function(t) {
-    var m = map(t)
+    var m = C.map(t)
     C.say(t, { error: "Whoops" })
     t.eq(m.opacity, 0.16, "in the frame of the error")
     C.say(t, { error: "" })
@@ -298,14 +295,14 @@ var cases = [
     t.check(b && b.selected, "5m not lit")
   } },
   { id: "ST-36", state: "connected", vars: ["NO_IP=1"], title: "No IP line: empty caption, same row height", run: function(t) {
-    var main = t.find(function(i) { return String(i).indexOf("MainAction") === 0 }), height = main.height
+    var main = C.block(t, "MainAction"), height = main.height
     t.eq(t.panel.mainCaption, "", "caption")
     t.setVar("NO_IP=")
     t.check(t.until(function() { return t.shows("Your IP 187.15.162.116") }, 3000), "no IP: " + t.panel.mainCaption)
     t.wait(100); t.eq(main.height, height, "height with an IP")
   } },
-  { id: "ST-37", state: "off", title: "One height in every state", run: function(t) {
-    function height() { return Math.round(t.find(function(i) { return i.objectName === "lookPanelCard" }).height) }
+  { id: "ST-37", state: "off", title: "The panel has one height in every state of the VPN, and with the lengths open", run: function(t) {
+    function height() { return Math.round(C.named(t, "lookPanelCard").height) }
     var heights = {}
     heights.off = height()
     ;["connecting", "connected", "paused", "blocked"].forEach(function(s) {
@@ -326,7 +323,7 @@ var cases = [
   { id: "ST-38", state: "connected", language: "ru", title: "Russian: Reconnect, Pause, Disconnect fit uncut, the row full", run: buttonsFit },
 
   // The numbers
-  { id: "ST-50", state: "connected", title: "Connected: the four numbers", run: function(t) {
+  { id: "ST-50", state: "connected", title: "Connected: uptime, both directions of the traffic and the load of the server", run: function(t) {
     t.until(function() { return t.vpn.serverLoad >= 0 }, 3000)
     var s = t.panel.stats.map(function(x) { return x.label + " " + x.value })
     t.check(/^Uptime 3:2\d:\d\d$/.test(s[0]), "uptime " + s[0])
@@ -337,7 +334,7 @@ var cases = [
     var up = t.panel.stats[0].value
     t.check(t.until(function() { return t.panel.stats[0].value !== up }, 1500), "uptime stands still at " + up)
     t.clearCalls()
-    t.check(t.until(function() { return count(t, "nordvpn status") >= 2 }, 2500), "status read " + count(t, "nordvpn status") + " times in 2.5 s")
+    t.check(t.until(function() { return C.count(t, "nordvpn status") >= 2 }, 2500), "status read " + C.count(t, "nordvpn status") + " times in 2.5 s")
   } },
   { id: "ST-53", state: "connected", load: 85, title: "Load over 80% in the urgent color", run: function(t) {
     t.until(function() { return t.vpn.serverLoad === 85 }, 3000)
@@ -348,33 +345,31 @@ var cases = [
   { id: "ST-55", state: "paused", title: "Paused: four dashes", run: function(t) {
     t.eq(t.panel.stats.map(function(x) { return x.value }), ["—", "—", "—", "—"], "values")
   } },
-  { id: "ST-56", state: "connected", title: "Uptime under an hour", run: function(t) {
+  { id: "ST-56", state: "connected", title: "An uptime under an hour has no hours", run: function(t) {
     t.setVar("CONNECTED_AT=" + (Math.floor(Date.now() / 1000) - 241))
     t.wait(1300)
     t.check(/^4:0[1-9]$/.test(t.panel.stats[0].value), "uptime " + t.panel.stats[0].value)
   } },
 
   // An error
-  { id: "ST-60", state: "off", vars: ["CONNECT_FAIL=Something broke: the server said no."], title: "A failed connect shows its first line over the map, as a warning; the head keeps the state, and the place is no recent one", run: function(t) {
+  { id: "ST-60", state: "off", vars: ["CONNECT_FAIL=Something broke: the server said no."], title: "A failed connect: the reason over the map as a warning; the head keeps the state, and the place is no recent one", run: function(t) {
     var before = t.settings.recent.slice()
     C.clickRow(t, "Germany")
-    t.until(function() { return t.vpn.lastError !== "" }, 4000)
     C.warned(t, "Something broke: the server said no.")
     t.eq([C.hero(t), t.settings.recent], ["Not secured", before], "head, recent places")
   } },
 
   // Setup and login
-  { id: "ST-93", state: "daemon-down", title: "NordVPN is stopped, shut to this user, not installed or logged out: the head says which, and of the rest only its card shows, with the cursor on it", run: function(t) {
+  { id: "ST-93", state: "daemon-down", title: "NordVPN stopped, no access, not installed or logged out: the head says which, and only its card shows, with the cursor", run: function(t) {
     ;[["daemon-down", {}, "\u{F0ADD}", true, "Service not running", "Set up NordVPN", "The nordvpnd service is not running. Opens a terminal that starts it and asks for your password", "setup", "terminal "],
       ["no-access", {}, "\u{F0BC5}", true, "No access to the service", "Set up NordVPN", "You are not allowed to use nordvpnd. Opens a terminal that adds you to the nordvpn group; then reboot", "setup", "terminal "],
       ["off", { installed: false }, "\u{F099C}", false, "Not installed", "Set up NordVPN", "The client is not installed. Opens a terminal that installs it and asks for your password", "setup", "terminal "],
       ["signed-out", {}, "\u{F099C}", false, "Logged out", "Log in to NordVPN", "Opens the login page in your browser. Allow it to open NordVPN when it asks", "signin", "nordvpn login"]].forEach(function(s, n) {
-      function shown(type) { return t.find(function(i) { return String(i).indexOf(type) === 0 }).visible }
       if (n > 0) t.start(s[0], s[1])
       var g = glyph(t)
       t.eq([g.text, C.sameColor(g.color, t.panel.urgent), C.hero(t), protocolText(t)], [s[2], s[3], s[4], ""], s[4] + ": glyph, urgent, line, protocol")
       t.check(t.card(s[5]) && t.shows(s[6]), s[4] + ": no card")
-      t.eq([shown("MapCard"), shown("StatsCard"), t.panel.searchField.visible, t.shows("Favorites"), t.shows("↑↓")], [t.vpn.installed, false, false, false, false], s[4] + ": map, numbers, search, tabs, key hints")
+      t.eq([!!C.block(t, "MapCard"), !!C.block(t, "StatsCard"), t.panel.searchField.visible, t.shows("Favorites"), t.shows("↑↓")], [t.vpn.installed, false, false, false, false], s[4] + ": map, numbers, search, tabs, key hints")
       t.eq([C.mainTexts(t), t.panel.mainCaption !== "" && t.shows(t.panel.mainCaption)], [[], false], s[4] + ": buttons, caption")
       t.clearCalls()
       t.check(t.panel.hot(s[7]), s[4] + ": no cursor on the card")
@@ -401,7 +396,7 @@ var cases = [
     t.check(terminalRan(t, "omarchy-install-service-nordvpn"), "no installer in a terminal")
     C.closedFor(t, "the terminal")
     t.clearCalls()
-    t.until(function() { return count(t, "nordvpn status") >= 2 }, 3000)
+    t.until(function() { return C.count(t, "nordvpn status") >= 2 }, 3000)
     t.eq(C.hero(t), "No access to the service", "line")
     t.check(t.shows("then reboot"), "the card does not say to reboot")
   } },
@@ -437,7 +432,7 @@ var cases = [
   } },
 
   // NordVPN does not answer: never "Not secured", as nobody knows (#177)
-  { id: "ST-80", state: "off", title: "NordVPN freezes while connected: the last state for 5 s, then that it does not answer, with no VPN state and no buttons; the next answer brings all back, the way in too", run: function(t) {
+  { id: "ST-80", state: "off", title: "NordVPN freezes: the last state for 5 s, then that it does not answer, with no state and no buttons, until it does", run: function(t) {
     quickConnect(t)
     C.state(t, "connected")
     var line = C.hero(t)
@@ -448,10 +443,10 @@ var cases = [
     t.check(t.until(function() { return C.hero(t) === "NordVPN does not answer" }, 5000), "line " + C.hero(t))
     checkNoAnswer(t)
     t.clearCalls()
-    t.check(t.until(function() { return count(t, "nordvpn status") >= 1 }, 2000), "does not ask again")
+    t.check(t.until(function() { return C.count(t, "nordvpn status") >= 1 }, 2000), "does not ask again")
     t.setVar("FROZEN=")
     t.check(t.until(function() { return C.hero(t) === line }, 2000), "line after the freeze: " + C.hero(t))
-    t.eq([C.mainTexts(t), map(t).mode, t.settings.lastTarget], [["Reconnect", "Pause", "Disconnect"], "on", "r"], "buttons, map, last place")
+    t.eq([C.mainTexts(t), C.map(t).mode, t.settings.lastTarget], [["Reconnect", "Pause", "Disconnect"], "on", "r"], "buttons, map, last place")
   } },
   { id: "ST-81", state: "connected", vars: ["FROZEN=1"], unanswered: true, title: "Before the first answer: Connecting to the service, with no VPN state; after 5 s NordVPN does not answer", run: function(t) {
     var g = glyph(t)
@@ -498,7 +493,7 @@ var cases = [
     t.setVar("FROZEN=")
     C.state(t, "connected")
     t.check(t.until(function() { return C.hero(t).indexOf("Fastest server › ") !== -1 }, 1500), "line " + C.hero(t))
-    t.eq(t.vpn.lastError, "", "error")
+    t.eq(C.told(t), "", "error")
   } },
   { id: "ST-84", state: "connected", title: "The client says that it cannot reach the service: NordVPN does not answer, not Service not running", run: function(t) {
     t.setVar("FROZEN_SECONDS=0", "FROZEN=1")
@@ -521,12 +516,12 @@ var cases = [
   { id: "ST-87", state: "connected", title: "A question on the screen goes when NordVPN stops answering", run: function(t) {
     C.setView(t, "settings")
     t.panel.activateSetting("account")
-    t.check(t.panel.confirming, "no question")
+    t.check(C.asks(t), "no question")
     t.setVar("FROZEN_SECONDS=0", "FROZEN=1")
     t.check(t.until(function() { return !t.panel.ready }, 2500), "still the normal panel")
     t.setVar("FROZEN=")
     t.check(t.until(function() { return t.panel.ready }, 2500), "not back")
-    t.eq(t.panel.confirming, false, "the question is back")
+    t.eq(C.asks(t), false, "the question is back")
   } },
   { id: "ST-88", state: "connected", vars: ["PQ=disabled"], title: "Another protocol set in a terminal while connected: the head keeps the one the VPN runs on until the reconnect", run: function(t) {
     var head = function() { return protocolText(t) }
@@ -536,7 +531,7 @@ var cases = [
     t.fake("connect Poland")
     t.check(t.until(function() { return head() === "TCP" }, 2500), "protocol after the reconnect: " + head())
   } },
-  { id: "ST-89", state: "double", title: "Double VPN in the head: the entry has its name while all of the line fits, else its flag alone; the pointer on the line names both countries, the server's host and the encryption", run: function(t) {
+  { id: "ST-89", state: "double", title: "Double VPN in the head: the entry by its name or, with no room, its flag; the pointer on it gives all details", run: function(t) {
     function line() { var i = t.find(function(i) { return i.lineCount !== undefined && i.visible && /^🇬🇧/.test(i.text) }); return i ? i.text : "" }
     var row = t.find(function(i) { return i.tip !== undefined })
     t.eq(line(), "🇬🇧 United Kingdom ›", "with room")
@@ -549,7 +544,7 @@ var cases = [
     t.setVar("CONNECT_SECONDS=2"); t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
     t.check(t.until(function() { return t.vpn.connecting }, 2000), "no connect"); t.eq(row.tip, "", "while it connects elsewhere")
   } },
-  { id: "ST-92", state: "off", vars: ["CONNECT_SECONDS=1"], title: "The title stands still from off through a connect and a pause to off again, and the shield is at 60% whenever the VPN is not connected", run: function(t) {
+  { id: "ST-92", state: "off", vars: ["CONNECT_SECONDS=1"], title: "The title stands still from off to connected to paused, and the shield is at 60% whenever the VPN is not connected", run: function(t) {
     var title = t.find(function(i) { return i.text === "NordVPN" }), seen = []
     function look() { seen.push([title.mapToItem(t.panel.keyCatcher, 0, 0).x, glyph(t).opacity]) }
     var x = title.mapToItem(t.panel.keyCatcher, 0, 0).x
@@ -563,7 +558,7 @@ var cases = [
     t.eq(seen, [[x, 0.6], [x, 1], [x, 0.6], [x, 0.6]], "the title's x and the shield's opacity: off, connected, paused, off")
   } },
   { id: "ST-91", state: "double", language: "ar", title: "Arabic: the entry, the flag and the city stand on one baseline, and a state on the same", run: function(t) {
-    var head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 }), line = t.find(function(i) { return i.objectName === "heroStatus" })
+    var head = C.block(t, "HeroBar"), line = C.named(t, "heroStatus")
     function baseline(i) { return Math.round(i.mapToItem(head, 0, i.baselineOffset).y * 100) / 100 }
     var at = baseline(line), named = t.panel.heroLine.named
     var parts = [named.via, named.lead].map(function(text) { return C.textItem(t, text, head) })

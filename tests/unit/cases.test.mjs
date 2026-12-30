@@ -32,3 +32,7 @@ test("an ID names one case, or a script and its entry for the real bar", () => {
     assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], kind)
   }
 })
+
+test("a title is short enough to be read under a failure", () => {
+  assert.deepEqual(integrationCases(["en"]).filter(c => c.run && c.title.length > 120).map(c => c.id), [])
+})

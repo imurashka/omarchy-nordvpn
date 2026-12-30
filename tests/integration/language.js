@@ -13,11 +13,12 @@ var HEIGHT_BLOCKS = ["HeroBar", "MapCard", "MainAction", "StatsCard", "SearchBox
 function heights(t) {
   var sizes = {}
   HEIGHT_BLOCKS.forEach(function(name) {
+    // Not C.block: a page hides the tabs.
     sizes[name] = t.find(function(item) { return String(item).startsWith(name) }).height
   })
   sizes.list = t.panel.metrics.tabHeight
-  sizes.hints = t.find(function(item) { return item.objectName === "keyHints" }).height
-  sizes.panel = t.find(function(item) { return item.objectName === "lookPanelCard" }).height
+  sizes.hints = C.named(t, "keyHints").height
+  sizes.panel = C.named(t, "lookPanelCard").height
   return sizes
 }
 
@@ -237,7 +238,7 @@ function layoutCase(language) {
 
 function settingsFitCase(language) {
   return { id: "L10N-17-" + language, language: language, state: "connected",
-    title: "Each Settings switch, and the arrow of each row that opens something, has a gap beside its full title and description, on every page",
+    title: "The title and the description of each row of Settings are whole and stand off the switch or the arrow",
     run: function(t) {
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
@@ -310,7 +311,7 @@ function settingsFitCase(language) {
 
 function noAnswerFitCase(language) {
   return { id: "L10N-18-" + language, language: language, state: "connected", vars: ["FROZEN=1"], unanswered: true,
-    title: "The head's line fits before the first answer and while NordVPN does not answer; Kill Switch in a pause, routing that is off and settings that cannot be read fit over the buttons",
+    title: "The states without an answer fit in the head, and what is wrong with the VPN over the buttons",
     run: function(t) {
       var bad = []
       function fits(key) {
@@ -339,10 +340,10 @@ function messagesFitCase(language) {
   return { id: "L10N-19-" + language, language: language, state: "connected", release: "99.0.0",
     // DNS servers and subnets of the user's, which the questions are about: an Object.assign to the settings would last until the next read of them.
     vars: ["CONNECT_LIMIT=0", "LAN=disabled", "DNS=1.1.1.1", "SUBNETS=192.0.2.0/26 10.0.0.0/8 " + [1, 2, 3, 4, 5, 6].map(function(n) { return "203.0.113." + n + "0/32" }).join(" ")],
-    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the note to restart are whole over the map, with the Update button and with Restart shell in the head, where the place and the state are whole beside both, and the note to reconnect over the buttons; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
+    title: "The longest errors, notes and questions are whole where they stand, also beside Update and Restart shell",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
-      var head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 }), release = t.vpn.latestRelease
+      var head = C.block(t, "HeroBar"), release = t.vpn.latestRelease
       // With the cup.
       t.vpn.latestRelease = null; t.wait(50)
       var high = head.height
@@ -350,9 +351,9 @@ function messagesFitCase(language) {
       // The place or the state is whole beside the button, which stays on the page.
       function headFits(when) {
         t.wait(50)
-        var line = t.find(function(i) { return i.objectName === "heroStatus" })
+        var line = C.named(t, "heroStatus")
         t.check(!line.truncated && line.implicitWidth <= line.width + 0.01, when + ": " + line.text + ", " + line.implicitWidth + " of " + line.width + " px")
-        t.check(C.inside(t.find(function(i) { return i.objectName === "updateButton" && i.visible })), when + ": the button leaves the page")
+        t.check(C.inside(C.named(t, "updateButton")), when + ": the button leaves the page")
         t.eq(head.height, high, when + ": the height of the head")
       }
       t.vpn.wayInServer = t.vpn.status.server; t.vpn.wayInKey = "r"
@@ -421,7 +422,7 @@ function messagesFitCase(language) {
         t.wait(20)
         C.noticeFits(t)
         var link = C.errorLink(t)
-        var update = t.find(function(i) { return i.objectName === "updateButton" && i.visible })
+        var update = C.named(t, "updateButton")
         t.check(link && link.text !== "" && link.text.indexOf("errorPage.") === -1 && link.lineCount === 1 && C.inside(link) && C.inside(update),
           "link: " + (link ? link.text + " " + link.implicitWidth + " px" : "none for " + error))
       })
@@ -500,7 +501,7 @@ function latinAlignsRight(t, item, label) {
 
 var cases = [
   { id: "L10N-02", state: "off", title: "English: no key shows", run: noKeys },
-  { id: "L10N-03", language: "ru", state: "off", title: "Russian plurals", run: function(t) {
+  { id: "L10N-03", language: "ru", state: "off", title: "Russian: one, two, five and twenty-one servers have their own forms", run: function(t) {
     t.eq([1, 2, 5, 21].map(function(n) { return t.panel.tr.tn("servers", n, n) }), ["1 сервер", "2 сервера", "5 серверов", "21 сервер"], "forms")
   } },
   { id: "L10N-04", language: "fa", state: "connected", title: "Persian digits (the shell writes Arabic with Latin ones, ar-AE)", run: function(t) {
@@ -509,7 +510,7 @@ var cases = [
   } },
   { id: "L10N-05", language: "ar", state: "connected", title: "Arabic: the panel mirrors, chevron points left, #282 left to right", run: function(t) {
     // The map is drawn on a canvas, which mirroring never flips; WorldMap.qml turns it off for its children too.
-    var hero = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 })
+    var hero = C.block(t, "HeroBar")
     var glyph = hero.children[0]
     t.check(glyph.mapToItem(hero, 0, 0).x > hero.width / 2, "the state's glyph is not on the right")
     t.check(C.textItem(t, "NordVPN", hero).mapToItem(hero, 0, 0).x > hero.width / 2, "the title is not on the right")
@@ -522,7 +523,7 @@ var cases = [
     t.check(t.findAll(function(i) { return i.iconText === "\u{F0141}" && i.visible }).length > 0, "no left chevron")
   } },
   { id: "L10N-21", language: "ar", state: "connected", title: "Arabic: the page stands as far from both edges of the panel, and a rule stands between two pause lengths", run: function(t) {
-    var card = t.find(function(i) { return i.objectName === "lookPanelCard" }), map = t.find(function(i) { return String(i).indexOf("MapCard") === 0 })
+    var card = C.named(t, "lookPanelCard"), map = C.block(t, "MapCard")
     var left = map.mapToItem(card, 0, 0).x
     t.check(Math.abs(left - (card.width - left - map.width)) < 0.01, "left " + left + ", right " + (card.width - left - map.width))
     t.click(t.button(t.panel.strings.t("main.pause")))
@@ -539,7 +540,7 @@ var cases = [
     var en = t.until(function() { return t.panel.searchField.placeholderText === "Search places and servers" }, 3000)
     t.eq([de, en], [true, true], "German, then English again")
   } },
-  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows, cards, the login and the consent step, and so do the search and the paste field, empty and with a text", run: function(t) {
+  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text stands on the right in every part of the panel, and so do the fields, empty and with a text", run: function(t) {
     function fieldAlignsRight(field, label) {
       ;["", "ab"].forEach(function(text) {
         field.text = text; t.wait(40)
@@ -548,8 +549,8 @@ var cases = [
       field.text = ""; t.wait(40)
     }
     fieldAlignsRight(t.panel.searchField, "the search")
-    var head = t.find(function(i) { return String(i).startsWith("HeroBar_") && i.visible })
-    var actions = t.find(function(i) { return String(i).startsWith("MainAction_") && i.visible })
+    var head = C.block(t, "HeroBar")
+    var actions = C.block(t, "MainAction")
     latinAlignsRight(t, head && C.textItem(t, t.panel.heroLine.text, head), "head")
     latinAlignsRight(t, actions && C.textItem(t, t.panel.mainCaption, actions), "caption")
 
@@ -570,7 +571,7 @@ var cases = [
 
     ;["daemon-down", "signed-out"].forEach(function(state) {
       t.start(state)
-      var card = t.find(function(i) { return String(i).startsWith("Card_") && i.visible })
+      var card = C.block(t, "Card")
       t.check(card, state + ": no card")
       if (card) {
         latinAlignsRight(t, C.textItem(t, card.title, card), state + " title")
@@ -579,23 +580,23 @@ var cases = [
     })
 
     t.start("signed-out", { vars: ["KILLSWITCH=enabled"] })
-    var signin = t.find(function(i) { return String(i).startsWith("SignInView_") && i.visible })
+    var signin = C.block(t, "SignInView")
     t.check(signin, "signed-out: no login view")
     if (signin) latinAlignsRight(t, C.textItem(t, t.panel.strings.t("signin.killSwitch"), signin), "Kill Switch line")
     fieldAlignsRight(t.panel.pasteField, "the paste field")
     if (signin) {
       // The paste field's caption says the text is not a token.
       t.panel.pasteField.text = "https://example.com"
-      latinAlignsRight(t, t.find(function(i) { return i.objectName === "signinCaption" && i.visible }), "paste caption")
+      latinAlignsRight(t, C.named(t, "signinCaption"), "paste caption")
       // The note after a logout by token.
       C.say(t, { token: true })
       t.wait(40)
-      latinAlignsRight(t, t.find(function(i) { return i.objectName === "tokenNote" && i.visible }), "token note")
+      latinAlignsRight(t, C.named(t, "tokenNote"), "token note")
     }
 
     t.start("consent")
     t.check(t.until(function() { return t.panel.screen === "consent" }, 3000), "no consent step")
-    var consent = t.find(function(i) { return String(i).startsWith("ConsentView_") && i.visible })
+    var consent = C.block(t, "ConsentView")
     t.check(consent, "consent: no step")
     if (consent) {
       latinAlignsRight(t, C.textItem(t, t.panel.strings.t("consent.title"), consent), "consent title")

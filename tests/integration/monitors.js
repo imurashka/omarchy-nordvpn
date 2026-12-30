@@ -7,8 +7,6 @@
 
 var QUICK_POLL = { favorites: [], recent: [], refreshIntervalSec: 3 }
 
-function icon(t) { return t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }).text }
-
 // Opens the panel of monitor `n` and goes on there; the bar keeps only one open.
 function openOn(t, n) {
   t.monitor(1 - n)
@@ -32,10 +30,10 @@ var cases = [
     var n = polls(t, 6500)
     t.check(n >= 1 && n <= 3, n + " polls in 6.5 s with one every 3 s")
     var first = t.vpn
-    var seen = [icon(t)]
+    var seen = [C.icon(t).text]
     t.monitor(1)
     t.check(t.vpn === first && first === t.service, "two services")
-    seen.push(icon(t))
+    seen.push(C.icon(t).text)
     t.eq(seen, ["\u{F099D}", "\u{F099D}"], "icons")
   } },
   { id: "MON-02", state: "connected", monitors: 2, closed: true, release: "99.0.0", title: "A new version of the plugin: one notification, a dot on every monitor", run: function(t) {
@@ -44,7 +42,7 @@ var cases = [
     t.eq(t.calls().filter(function(c) { return c.indexOf("notify ") === 0 }).length, 1, "notifications")
     ;[0, 1].forEach(function(n) {
       t.monitor(n)
-      t.check(t.find(function(i) { return i.objectName === "updateDot" }).visible, "no dot on monitor " + n)
+      t.check(C.named(t, "updateDot").visible, "no dot on monitor " + n)
     })
   } },
   { id: "MON-03", state: "off", monitors: 2, vars: ["CONNECT_SECONDS=6"], title: "A connect started on one monitor is cancelled at once on the other", run: function(t) {
@@ -61,7 +59,7 @@ var cases = [
     t.click(t.button("Disconnect"))
     C.state(t, "disconnected")
     t.monitor(1)
-    t.eq(icon(t), "\u{F0ECC}", "icon")
+    t.eq(C.icon(t).text, "\u{F0ECC}", "icon")
     openOn(t, 1)
     C.setView(t, "settings")
     t.check(t.vpn.vpnSettings.killSwitch, "the other panel shows Kill Switch off")
@@ -104,7 +102,7 @@ var cases = [
     C.error(t, C.TOO_MANY)
     t.panel.close()
     t.wait(100)
-    t.eq(t.vpn.lastError, "", "error after the close")
+    t.eq(C.told(t), "", "error after the close")
   } },
   { id: "MON-09", state: "signed-out", monitors: 2, title: "The browser login on the second monitor closes the panel there", run: function(t) {
     openOn(t, 1)
@@ -142,7 +140,7 @@ var cases = [
     t.eq(t.calls(), [], "calls with no monitor")
     t.setVar("STATUS=disconnected")
     t.plug(0)
-    t.check(t.until(function() { return icon(t) === "\u{F099C}" }, 1500), "icon " + icon(t))
+    t.check(t.until(function() { return C.icon(t).text === "\u{F099C}" }, 1500), "icon " + C.icon(t).text)
     t.check(t.vpn === service, "another service")
   } },
   { id: "MON-13", state: "connected", monitors: 2, title: "The plugin is turned off: the panels go, and the service right after them, with no QML warning (run.sh sees it)", run: function(t) {
@@ -154,7 +152,7 @@ var cases = [
     t.eq(t.calls(), [], "calls after it")
   } },
 
-  { id: "MON-17", state: "connected", monitors: 2, vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], title: "The place given to auto-connect on one monitor is not named on the other, unless NordVPN takes it while the panel there is the open one; the list is open on one monitor only", run: function(t) {
+  { id: "MON-17", state: "connected", monitors: 2, vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], title: "The place given to auto-connect is named only in the panel that set it, or in the one that is open when it is saved", run: function(t) {
     C.openPlaces(t); C.clickRow(t, "Sweden")
     t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
     openOn(t, 1)
@@ -167,7 +165,7 @@ var cases = [
     C.setView(t, "settings")
     t.check(t.until(function() { return C.placeRow(t).description === "Set to France" }, 3000), "the first monitor says " + C.placeRow(t).description)
   } },
-  { id: "MON-18", state: "connected", monitors: 2, vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], title: "The monitor whose panel has just set the place of auto-connect is unplugged: no other panel names that place, which can be another one by then", run: function(t) {
+  { id: "MON-18", state: "connected", monitors: 2, vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], title: "The monitor that set the place of auto-connect is unplugged: no other panel names that place", run: function(t) {
     C.openPlaces(t); C.clickRow(t, "Sweden")
     t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
     t.unplug(0)
