@@ -547,7 +547,7 @@ var cases = [
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect nl"), "calls " + t.calls())
   } },
-  { id: "FAV-29", state: "off", catalog: "names", settings: { favorites: [], recent: ["n:Germany", "c:DE"] }, title: "Poland is starred while there are only names of countries, then the catalog comes: one Poland with its star, one Germany among the recent places, and Delete takes them out", run: function(t) {
+  { id: "FAV-29", state: "off", catalog: "names", settings: { favorites: [], recent: ["n:Germany", "c:DE", "c:SE"] }, title: "Poland is starred while there are only names of countries, then the catalog comes: one Poland with its star, one Germany among the recent places, and Delete takes each out and keeps the cursor", run: function(t) {
     t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
     search(t, "poland"); t.eq(C.cursorKey(t), "n:Poland", "cursor"); t.key(Qt.Key_S, Qt.ControlModifier); t.wait(100)
     t.eq(t.settings.favorites, ["n:Poland"], "starred")
@@ -555,9 +555,10 @@ var cases = [
     t.panel.close(); t.wait(200); t.panel.open()
     t.check(t.until(function() { return t.vpn.catalogFromApi }, 4000), "no catalog at the next open")
     t.wait(100); C.setView(t, "favorites")
-    t.eq([C.rowPaths(t), t.panel.rows[1].favorite], [["r", "c:PL", "# recent", "c:DE"], true], "rows, the star")
-    C.cursorTo(t, "Poland"); t.key(Qt.Key_Delete); t.wait(100)
-    t.eq([C.cursorKey(t), t.settings.recent], ["c:DE", ["n:Germany", "c:DE"]], "cursor after Delete, while the other list is saved as it was")
+    t.eq([C.rowPaths(t), t.panel.rows[1].favorite], [["r", "c:PL", "# recent", "c:DE", "c:SE"], true], "rows, the star")
+    C.cursorTo(t, "Germany"); t.key(Qt.Key_Delete); t.wait(100)
+    t.eq([C.cursorKey(t), t.settings.favorites, t.settings.recent], ["c:SE", ["n:Poland"], ["c:SE"]], "cursor after Delete, while the favorites are saved as they were")
+    t.key(Qt.Key_Delete); t.wait(100); t.eq(C.cursorKey(t), "c:PL", "cursor after the last recent place")
     t.key(Qt.Key_Delete); t.wait(100)
     t.eq([t.settings.favorites, t.settings.recent, C.rowPaths(t)], [[], [], ["r"]], "saved favorites, saved recent places, rows")
   } },
