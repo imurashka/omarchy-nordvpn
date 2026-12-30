@@ -79,7 +79,9 @@ var cases = [
     t.click(named(t, "updateButton"))
     t.check(C.called(t, "terminal " + t.vpn.updateCommand), "update " + t.calls())
     C.closedFor(t, "the terminal")
-    t.click(named(t, "releaseNotes"))
+    // At the end of the cursor's box, which is wider than the text, and under the line.
+    var link = named(t, "releaseNotes")
+    t.clickAt(link, -3, link.height + 1)
     t.check(C.called(t, "open " + URL), "page " + t.calls())
     C.closedFor(t, "the browser")
   } },

@@ -53,14 +53,14 @@ TextField {
     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
       // Enter acts on what the cursor shows: a button, or a row (with a
       // query, the first result has it). With no cursor shown, nothing.
-      panel.activateCursor()
+      if (!event.isAutoRepeat) panel.activateCursor()
       event.accepted = true
     } else if (event.key === Qt.Key_Escape) {
       if (text !== "" && !panel.pauseOpen) panel.endSearch()
       else panel.stepOut()
       event.accepted = true
     } else if (event.key === Qt.Key_Delete && text === "" && panel.cursorActive) {
-      panel.removeCursor()
+      if (!event.isAutoRepeat) panel.removeCursor()
       event.accepted = true
     } else if (panel.cursorActive && arrowActs(Util.readingKey(event))) {
       // On the list or the buttons, not the text: a country's cities, or the next button.

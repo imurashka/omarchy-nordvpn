@@ -112,7 +112,7 @@ Row {
     }
     TextMetrics { id: sample; font: input.font; text: field.longest }
     Keys.onPressed: function(event) {
-      if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) field.submit()
+      if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { if (!event.isAutoRepeat) field.submit() }
       else if (event.key === Qt.Key_Escape) {
         field.reset()
         field.leave()

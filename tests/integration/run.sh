@@ -76,10 +76,14 @@ shard() {
   # The plugin's own modules, for the cases that ask what a row says.
   mkdir -p "$work/config/app" && cp -r "$repo"/app/logic "$work/config/app/"
   echo "$language" >"$work/language"
+  # The keyboard of t.hold (shell.qml): Qt reads its events from this pipe. Its
+  # plugin takes only a path that starts with /dev/.
+  mkfifo "$work/keys"
   local after="" results="$work/results"
   : >"$results"
   while true; do
     env "${sandbox_env[@]}" OMARCHY_LANGUAGE_FILE="$work/language" \
+      QT_QPA_GENERIC_PLUGINS="evdevkeyboard:/dev/..$work/keys" \
       CASES_WORK="$work" CASES_FAKE="$repo/tools/fake-nordvpn.sh" CASES_PANEL_URL="$url" \
       CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" CASES_PART="$part" CASES_SHARD="$index/$count" \
       env --default-signal=INT timeout 1800 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null

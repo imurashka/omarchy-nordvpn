@@ -589,7 +589,7 @@ var cases = [
     t.click(dns(t)); t.type("9.9.9"); t.fake("set dns 1.1.1.1 8.8.8.8")
     t.check(t.until(function() { return t.panel.settingIds.length === 4 }, 3000), "not read")
     t.eq([dns(t).text, dns(t).activeFocus], ["9.9.9", true], "text, keyboard")
-    t.key(Qt.Key_Escape); t.panel.pointAt("content", { settingIndex: 2 }); t.eq(cursorId(t), "dns:1.1.1.1", "cursor")
+    t.key(Qt.Key_Escape); C.settingCursor(t, "dns:1.1.1.1"); t.eq(cursorId(t), "dns:1.1.1.1", "cursor")
     t.fake("set dns 8.8.4.4 1.1.1.1 8.8.8.8")
     t.check(t.until(function() { return t.panel.settingIds.length === 5 }, 3000), "not read")
     t.eq([cursorId(t), t.panel.cursorActive], ["dns:1.1.1.1", true], "the cursor moves with its row")
@@ -743,7 +743,7 @@ var cases = [
     t.eq([field(t).text, field(t).activeFocus, cursorId(t)], ["0xd", true, "fwmark"], "after no answer: text, keyboard, cursor")
     t.panel.keyCatcher.forceActiveFocus(); t.panel.cursorActive = false; typed("with a text that is not saved")
     t.key(Qt.Key_Escape); t.panel.settingsPage = "security"; t.wait(100)
-    t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return); t.type("0xd")
+    C.settingCursor(t, "fwmark"); t.key(Qt.Key_Return); t.type("0xd")
     t.fake("set firewall off"); t.clearCalls()
     t.check(t.until(function() { return !field(t).enabled }, 3000), "still on"); t.wait(100); typed("with the firewall off")
     t.fake("set firewall on"); t.clearCalls()
@@ -1529,7 +1529,7 @@ var cases = [
     var card = item(t, "lookPanelCard"), list = t.panel.settingsFlick
     var bar = t.find(function(i) { return i.parent === list && i.minimumSize !== undefined && i.policy !== undefined })
     ;[["Support", card, card.width - 40, 10], ["the scrollbar", bar, bar.width - 2, bar.height - 4]].forEach(function(press) {
-      t.panel.askSignOut(); t.wait(100)
+      t.panel.askSignOut(); t.until(function() { return !t.panel.listSwapped }, 1500)
       t.clickAt(press[1], press[2], press[3]); t.wait(100)
       t.eq([t.panel.confirming, t.panel.opened, list.contentY], [false, true, 0], press[0] + ": question, panel, scrolled")
     })

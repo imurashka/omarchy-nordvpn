@@ -234,6 +234,11 @@ function settingAt(t, id) {
 // The pages of Settings, "" for the tab itself, and the rows of one.
 function settingsPages() { return Object.keys(Settings.PAGES) }
 function pageRows(page) { return Settings.rows(page) }
+// Puts the cursor on a row of the page on show, as the arrow keys do: pointAt()
+// waits for a pointer that rests to move.
+function settingCursor(t, id) {
+  t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: t.panel.settingIds.indexOf(id) }))
+}
 function pageHead(t) { return t.find(function(i) { return i.objectName === "pageTitle" && i.visible }) }
 
 // The row of Settings that opens the places for auto-connect, and a click on

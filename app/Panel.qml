@@ -53,8 +53,9 @@ Panel {
   // the item a hover asked for since then (pointAt).
   property point keyPointer: Qt.point(-1, -1)
   property var heldPoint: null
-  // The panel has just opened, maybe under a pointer that rests: its first
-  // place counts as no move, as in the shell's own lists (PointerMoveGate).
+  // The panel has just opened, or another screen has come, maybe under a pointer
+  // that rests: its first place counts as no move, as in the shell's own lists
+  // (PointerMoveGate).
   property bool pointerUnseen: false
   // The mouse put the cursor where it is. The key hints then stay as they are.
   property bool pointed: false
@@ -433,6 +434,8 @@ Panel {
     askedInField = next.field || (settingsFlick && !listView ? settingsFlick.typedIn() : "")
     askedInSearch = listView || (searchField !== null && searchField.focus)
     question = next
+    // Null before the first open (reconnect).
+    if (pointer) clickSwapped()
   }
   function endQuestion() { question = null }
   readonly property bool questionStands: !question || !question.stands || question.stands()
@@ -906,6 +909,12 @@ Panel {
     applyCursor(Cursor.move(cursorState(), cursorPage(), dx, dy))
   }
 
+  // A key that presses or deletes, held down: every press after the first is the
+  // keyboard's, not the user's.
+  function heldKey(event) {
+    return event.isAutoRepeat && [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space, Qt.Key_Delete].indexOf(event.key) !== -1
+  }
+
   function activateCursor() {
     var a = Cursor.activate(cursorState(), cursorPage())
     if (!a) return
@@ -1005,12 +1014,19 @@ Panel {
 
   onOpenedChanged: {
     if (opened) {
+      // A query or an open country must not survive the panel: reopening to
+      // a filtered list looks like countries are missing. Not at the close: the
+      // shell fades the panel out, and it would show other rows then.
+      if (searchField) searchField.text = ""
+      openPath = ""
+      picking = false
+      settingsPage = ""
+      pauseOpen = false
       // The cursor starts on the main button of the state (Reconnect, Quick
       // connect, Resume now, Cancel); the keyboard stays in the search field,
       // so typing searches at once.
       cursorActive = true
       pointed = false
-      pointerUnseen = true
       heldPoint = null
       // The tab openView asked for, else Favorites while there is a favorite
       // or a recent place.
@@ -1022,15 +1038,9 @@ Panel {
       if (locationList) locationList.positionViewAtBeginning()
       if (settingsFlick) settingsFlick.contentY = 0
     } else {
-      // A query or an open country must not survive the panel: reopening to
-      // a filtered list looks like countries are missing.
-      if (searchField) searchField.text = ""
+      // A token must not wait in a closed panel.
       if (pasteField) pasteField.text = ""
-      openPath = ""
-      picking = false
-      settingsPage = ""
       endQuestion()
-      pauseOpen = false
     }
   }
 
@@ -1099,6 +1109,7 @@ Panel {
   // KeyboardPanel applies focusTarget only at the open.
   function enterScreen() {
     if (screen !== "main" && settingsPage !== "" && settingsFlick && settingsFlick.typedIn() !== "") lostField = settingsFlick.typedIn()
+    pointerUnseen = true
     area = screen
     // The places for auto-connect, a page of Settings and a search outlive a
     // moment without an answer. Enter is meant for them, not for the first button.
@@ -1349,16 +1360,26 @@ Panel {
         }
         Keys.onPressed: function(event) {
           byKey = true
-          handleKey(event)
+          if (!root.heldKey(event)) handleKey(event)
           byKey = false
           event.accepted = true
         }
-        onCanceled: root.endQuestion()
+        // What stood under the question is under the pointer again.
+        onCanceled: {
+          if (!byKey) root.clickSwapped()
+          root.endQuestion()
+        }
         onConfirmed: {
           var asked = root.question
           if (asked.waits && asked.waits()) return
+          if (!byKey) root.clickSwapped()
           root.endQuestion()
           asked.yes()
+        }
+        // Takes the second click of the double click that asked.
+        MouseArea {
+          anchors.fill: parent
+          onPressed: function(mouse) { mouse.accepted = root.secondClick() }
         }
       }
 
@@ -1371,7 +1392,7 @@ Panel {
       Keys.forwardTo: [firstKeys]
       Item {
         id: firstKeys
-        Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.tabKey(event) || root.typeKey(event)) }
+        Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.heldKey(event) || root.tabKey(event) || root.typeKey(event)) }
       }
 
       // The whole page scrolls on a short screen; on a tall one it fits.
@@ -1475,7 +1496,10 @@ Panel {
         onPressed: function(mouse) {
           if (mapCard.contains(mapCard.mapFromItem(pauseCatcher, mouse.x, mouse.y))) mouse.accepted = false
         }
-        onReleased: root.pauseOpen = false
+        onReleased: {
+          root.pauseOpen = false
+          root.clickSwapped()
+        }
       }
     }
   }

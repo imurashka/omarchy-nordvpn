@@ -127,6 +127,16 @@ ShellRoot {
       qt.keyClick(key, modifiers === undefined ? Qt.NoModifier : modifiers)
       qt.wait(20)
     },
+    // Holds a key down for `ms`, with the repeats that a keyboard sends (after
+    // 250 ms, 40 times a second, as in Omarchy). QtTest has none, so these are
+    // events of Linux for the pipe of run.sh: struct input_event, with the number
+    // of the key in octal, then 1 for down, 2 for a repeat and 0 for up.
+    hold: function(key, ms) {
+      var number = ({ [Qt.Key_Return]: "34", [Qt.Key_Space]: "71", [Qt.Key_Down]: "154", [Qt.Key_Delete]: "157" })[key]
+      root.t.sh("event() { printf '" + "\\0".repeat(16) + "\\1\\0\\" + number + "\\0\\'$1'\\0\\0\\0' >>\"$CASES_WORK/keys\"; }; "
+        + "event 1; sleep 0.25; for ((i = 0; i < " + Math.round((ms - 250) / 25) + "; i++)); do event 2; sleep 0.025; done; event 0")
+      qt.wait(20)
+    },
     // QTest::keyClick(char) aborts the whole process (QTEST_ASSERT in
     // qasciikey.cpp) on a character outside ASCII, so only printable ASCII
     // goes through it. Any other character is inserted at the caret of the
@@ -153,15 +163,20 @@ ShellRoot {
         at = now
         qt.wait(40)
       }
-      // The panel asks where the pointer is at a press on a button under the map (pressMain).
-      // A pause length is in an item that holds its name.
-      var actions = root.widget.mainActions || []
-      if (actions.indexOf(item.modelData) !== -1 || (item.parent && actions.indexOf(item.parent.modelData) !== -1)) qt.mouseMove(item, item.width / 2, item.height / 2)
+      // As a hand does: the panel asks where the pointer is. It takes a click at the
+      // spot of the last one for the second of a double click, and this one is not.
+      qt.mouseMove(item, item.width / 2, item.height / 2)
+      if (root.widget.listSwapped && root.widget.secondClick()) root.until(function() { return !root.widget.listSwapped }, 1500)
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
       qt.wait(50)
     },
     // A click at a point, at once: two of them are a double click.
     clickAt: function(item, x, y) { qt.mouseClick(item, x, y); qt.wait(30) },
+    doubleClick: function(item, x, y) {
+      qt.mouseMove(item, x - 1, y); qt.wait(20); qt.mouseMove(item, x, y); qt.wait(20)
+      var p = item.mapToItem(root.widget.keyCatcher, x, y)
+      for (var i = 0; i < 2; i++) root.t.clickAt(root.widget.keyCatcher, p.x, p.y)
+    },
     press: function(item, x, y) { qt.mousePress(item, x, y) },
     move: function(item, x, y) { qt.mouseMove(item, x, y) },
     release: function(item, x, y) { qt.mouseRelease(item, x, y); qt.wait(50) },

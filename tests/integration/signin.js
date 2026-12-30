@@ -42,7 +42,7 @@ function tokenNote(t) { return t.find(function(i) { return i.objectName === "tok
 // Log out as the keys do it: Settings, Account, Enter, then Log out in the dialog.
 function signOut(t) {
   C.setView(t, "settings")
-  t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") })
+  C.settingCursor(t, "account")
   t.key(Qt.Key_Return)
   t.key(Qt.Key_Right)
   t.key(Qt.Key_Return)
