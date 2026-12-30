@@ -254,22 +254,22 @@ function heroLine(vpn, pendingTarget, tr) {
 
 // What the panel says over the map, or null for nothing: the last action's error,
 // else what a change of a setting still needs, else NordVPN's warning about one.
-//   { of, title, text, urgent, page }
-//   of     the property of the service that holds it, for its close button
+//   { name, title, text, urgent, page }
+//   name   what Notices.js calls it, for its close button
 //   title  what did not work, by the command, since NordVPN's reasons are many;
 //          for the others the name of the setting
 //   page   NordVPN's page for it (Cli.errorPage), or null
 function notice(vpn, tr) {
-  function note(of, setting, text, urgent) { return { of: of, title: tr.t(setting), text: tr.t(text), urgent: urgent, page: null } }
+  function note(name, setting, text, urgent) { return { name: name, title: tr.t(setting), text: tr.t(text), urgent: urgent, page: null } }
   if (vpn.lastError) {
     var command = ["connect", "disconnect", "pause", "logout"].indexOf(vpn.lastErrorOf) !== -1 ? vpn.lastErrorOf : "setting"
     // After no answer NordVPN may still do it. Restore can work in part.
     var title = vpn.lastError === "signin.timeout" ? "state.noAnswer" : vpn.lastErrorOf === "defaults" ? "defaults.title" : "error." + command
-    return { of: "lastError", title: tr.t(title), text: errorText(vpn.lastError, tr), urgent: true, page: Cli.errorPage(vpn.lastError) }
+    return { name: "error", title: tr.t(title), text: errorText(vpn.lastError, tr), urgent: true, page: Cli.errorPage(vpn.lastError) }
   }
-  if (vpn.routingNote && vpn.connected) return note("routingNote", "setting.routing", "setting.routing.reconnect", false)
-  if (vpn.restartNote) return note("restartNote", "setting.fwmark", "setting.fwmark.restart", false)
-  return vpn.subnetNote ? note("subnetNote", "setting.allowlist", "setting.allowlist-subnet.large", true) : null
+  if (vpn.routingNote && vpn.connected) return note("routing", "setting.routing", "setting.routing.reconnect", false)
+  if (vpn.restartNote) return note("restart", "setting.fwmark", "setting.fwmark.restart", false)
+  return vpn.subnetNote ? note("subnet", "setting.allowlist", "setting.allowlist-subnet.large", true) : null
 }
 
 // What a search says when only another protocol has what it looks for: the

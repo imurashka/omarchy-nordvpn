@@ -42,10 +42,10 @@ To see a screen in a language, draw it into a picture (nothing shows on the real
 | The places for auto-connect | `--set view=settings --set settingsPage=autoconnect-place --set vpn.autoConnectPlace=c:PL` |
 | An open server group, and a country open in it | `--set view=specialty --set openPath=g:Double_VPN`, `g:Double_VPN/g:Double_VPN:NL`; with `--set locationList.contentY=264` further down |
 | The pause lengths, a search | `--set pauseOpen=true`, `--set query=dub` |
-| An error over the map | `--state off --set vpn.lastError=pause.failed --set vpn.lastErrorOf=connect` |
-| A note over the map; over the buttons | `--set vpn.routingNote=true`, `vpn.restartNote`, `vpn.subnetNote`; `vpn.reconnectNote` |
+| An error over the map | `--state off --set vpn.notices.error=pause.failed --set vpn.notices.of=connect` |
+| A note over the map; over the buttons | `--set vpn.notices.routing=true`, `restart`, `subnet`; `reconnect` |
 | The Update button | `--release 9.0.0` |
-| The login with Kill Switch on, after a logout by token | `--state signed-out --var KILLSWITCH=enabled`, `--set vpn.tokenNote=true` |
+| The login with Kill Switch on, after a logout by token | `--state signed-out --var KILLSWITCH=enabled`, `--set vpn.notices.token=true` |
 
 A question, a tooltip and the screen of `state.notInstalled` cannot be drawn this way.
 

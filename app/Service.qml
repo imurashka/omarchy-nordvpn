@@ -6,6 +6,7 @@ import qs.Commons
 import "logic/Answer.js" as Answer
 import "logic/Catalog.js" as Catalog
 import "logic/Cli.js" as Cli
+import "logic/Notices.js" as Notices
 import "logic/Pause.js" as Pause
 import "logic/Queue.js" as Queue
 import "logic/Release.js" as Release
@@ -97,50 +98,23 @@ Item {
   property string wayInServer: ""
   // The status while last connected: the place a pause left, for the map and Resume.
   property var lastConnected: null
-  // The first line of the last failed command, and that command's name
-  // (Queue.js): the panel shows both over the map (Labels.notice).
-  property string lastError: ""
-  property string lastErrorOf: ""
-  function _fail(name, error) {
-    lastErrorOf = name
-    lastError = error
-  }
+  // The error and the notes of the last commands: Notices.js says what each one
+  // is, and which event makes and ends it.
+  property var notices: Notices.none()
+  function notice(event, what) { notices = Notices.next(notices, event, what) }
+  readonly property string lastError: notices.error
+  readonly property string lastErrorOf: notices.of
+  readonly property bool reconnectNote: notices.reconnect
+  readonly property bool routingNote: notices.routing
+  readonly property bool restartNote: notices.restart
+  readonly property bool subnetNote: notices.subnet
+  readonly property bool tokenNote: notices.token
   // Did the VPN come back when the time of a pause was up (Pause.js)? The panel
   // says that it did not until the next press, or until the VPN is not off any
   // more; seen by a closed panel, it waits for the next opening.
   property var pauseWatch: Pause.none()
   readonly property bool pauseFailed: pauseWatch.failed
-  onPauseFailedChanged: {
-    if (pauseFailed) _fail("connect", "pause.failed")
-    else if (lastError === "pause.failed") lastError = ""
-  }
-  // The last sign-out left the access token valid: the sign-in says so
-  // until no panel is open or a sign-in starts.
-  property bool tokenNote: false
-  // A changed setting waits for a reconnect: the line over the buttons says so until the next
-  // press, another tunnel or none, or until the panel that shows it closes.
-  property bool reconnectNote: false
-  // Routing has gone on under a VPN that is up. When NordVPN's service started
-  // with routing off, nothing gets out before a reconnect, and NordVPN does not
-  // say so (docs/nordvpn-cli.md, "set routing"). Said as long as reconnectNote.
-  property bool routingNote: false
-  // NordVPN has saved a firewall mark that its service uses only after a
-  // restart: the panel says so until the next press, a restart that is seen, or
-  // until the panel that shows it closes. NordVPN never says which mark is in use.
-  property bool restartNote: false
-  // The mark before Restore, which can put back another one, until the settings
-  // after it are read.
-  property string _markBefore: ""
-  property bool _restored: false
-  // NordVPN has added a subnet that it calls too large: the panel says so until
-  // the next press, or until the panel that shows it closes.
-  property bool subnetNote: false
-  function _clearNotes() {
-    reconnectNote = false
-    routingNote = false
-    restartNote = false
-    subnetNote = false
-  }
+  onPauseFailedChanged: notice("pause", { failed: pauseFailed })
 
   // The place the panel has just given auto-connect, as a target's key, or ""
   // (Panel.autoConnectNames names it). NordVPN's command never says which place
@@ -152,30 +126,6 @@ Item {
   property string autoConnectPlace: ""
   readonly property bool autoConnect: vpnSettings.autoConnect
   onAutoConnectChanged: if (!autoConnect) autoConnectPlace = ""
-
-  // The error and the note are about the VPN as the first status after their
-  // command finds it (`_headRead`: that one is read). Once the VPN changes
-  // after that, wherever the change was made, the note is old. So is an error
-  // that no open panel has shown yet; an open one keeps it to be read. A
-  // status with no answer says nothing of a change: the next one is compared
-  // with the last that NordVPN gave.
-  property bool _headRead: false
-  property var _headStatus: null
-  property bool _wasOpen: false
-  onLastErrorChanged: _headRead = false
-  onReconnectNoteChanged: _headRead = false
-  onRoutingNoteChanged: _headRead = false
-  function followHead() {
-    if (_headRead && Answer.changed(_headStatus, status)) {
-      reconnectNote = false
-      routingNote = false
-      if (!_wasOpen) lastError = ""
-    }
-    // With one more read to follow, this one began before the command ended.
-    if (!statusRead.again) _headRead = true
-    _headStatus = status
-    _wasOpen = panelOpen
-  }
 
   // "connected", "paused", "connecting", "disconnected", or "unknown" while
   // there is a problem. Nothing below is true then.
@@ -266,8 +216,7 @@ Item {
     if (event.read && queue.commands.length === 0) return true
     var r = Queue.step(queue, event, clock.elapsedMs())
     if (event.press && r.accepted) {
-      lastError = ""
-      _clearNotes()
+      notice("pressed")
       if (event.press[1] === "autoconnect" || event.press[1] === "defaults") autoConnectPlace = ""
     }
     queue = r.queue
@@ -370,8 +319,7 @@ Item {
   // Cancel: stops the panel's own connect; for one from elsewhere it runs
   // `nordvpn disconnect`, which waits for its end.
   function cancel() {
-    lastError = ""
-    _clearNotes()
+    notice("pressed")
     _step({ cancel: true, limit: commandLimitMs })
   }
 
@@ -418,8 +366,7 @@ Item {
     if (loggedIn === true) {
       killSwitchOffHere = false
       browserWait.stop()
-      // That of a login that failed is over, also when no panel is open to see it.
-      lastError = ""
+      notice("loggedIn")
     } else if (loggedIn === false) pauseWatch = Pause.none()
   }
 
@@ -436,7 +383,7 @@ Item {
   // Every setting back to NordVPN's own; the client drops the VPN. Kill
   // Switch, the sign-in and the analytics consent stay (docs/nordvpn-cli.md).
   function restoreDefaults() {
-    if (_press(["set", "defaults"])) _markBefore = vpnSettings.firewallMark
+    if (_press(["set", "defaults"])) notice("restoring", { mark: vpnSettings.firewallMark })
   }
 
   // Sign in in the browser: `nordvpn login` prints a page and exits; the
@@ -455,7 +402,7 @@ Item {
   // the login ends, and never shown or logged.
   function signInWith(text) {
     var r = Cli.accessToken(text)
-    if (r.error) lastError = r.error
+    if (r.error) notice("notLoggedIn", { error: r.error })
     else _startSignin(Cli.TOKEN_LOGIN, r.token)
   }
 
@@ -464,12 +411,11 @@ Item {
     // The consent is not known until `settings` answers: ask it again, and
     // say so, rather than drop the press (or a pasted secret) silently.
     if (!vpnSettings.known) {
-      lastError = "signin.timeout"
+      notice("notLoggedIn", { error: "signin.timeout" })
       settingsRead.ask()
       return
     }
-    lastError = ""
-    tokenNote = false
+    notice("login")
     _signinOut = ""
     _consentAsked = false
     _signinTimedOut = false
@@ -513,7 +459,7 @@ Item {
       panels.forEach(function(p) { p.close() })
       browserWait.restart()
     } else {
-      lastError = r.error
+      notice("notLoggedIn", { error: r.error })
       // A sign-in stopped or refused may still have reached the daemon.
       accountRead.askAfter()
     }
@@ -533,7 +479,7 @@ Item {
 
   // NordVPN answers for the first time, or again: what was read before is stale.
   onProblemChanged: {
-    if (problem === "daemon" || problem === "access") restartNote = false
+    if (problem === "daemon" || problem === "access") notice("down")
     // They may be other ones when NordVPN answers again.
     if (problem !== "") {
       settingsOld = true
@@ -547,20 +493,11 @@ Item {
 
   // A command of the queue ended (Queue.finish).
   function _finished(done) {
-    if (done.error !== "") _fail(done.name, done.error)
-    // The command says it of a VPN that is up, NordVPN's app of a paused one
-    // too. Not when the reconnect is on its way.
-    if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true
-    if (done.name === "routing" && done.changed && connected && done.args[2] === "on" && !Queue.pending(queue, "connect")) routingNote = true
-    if (done.needsRestart) restartNote = true
-    if (done.largeSubnet) subnetNote = true
-    if (done.name === "defaults") _restored = done.error === ""
+    notice("ended", { done: done, state: connectionState, connects: Queue.pending(queue, "connect"), open: panelOpen })
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
     if (done.rereadSettings) settingsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
-    // A sign-out that ends after the panel closed: its note would show days later.
-    if (done.name === "logout") tokenNote = panelOpen && done.tokenStillValid
     statusRead.askAfter()
   }
 
@@ -631,10 +568,7 @@ Item {
       return
     }
     if (!layoutsRead.running) layoutKeys = null
-    // The error and the notes this opening has shown are stale at the next.
-    lastError = ""
-    tokenNote = false
-    _clearNotes()
+    notice("closed")
   }
 
   function fetchLoad() {
@@ -798,7 +732,7 @@ Item {
     onEnded: function(code) {
       var now = clock.elapsedMs()
       root.answer = Answer.next(root.answer, { code: code, out: out + "\n" + err, late: late }, now)
-      if (root.problem === "") root.followHead()
+      root.notice("status", { status: root.status, again: again, open: root.panelOpen })
       root.pauseWatch = Pause.next(root.pauseWatch, root.answer.status, now)
       if (root.problem === "") root.followWayIn()
       if (code === 127) {
@@ -820,10 +754,7 @@ Item {
       // With one more read to follow, this one began before the change.
       if (again) return
       root._settingsFailed = !read && root.problem === ""
-      if (read && root._restored) {
-        root._restored = false
-        if (parsed.firewallMark !== root._markBefore) root.restartNote = true
-      }
+      if (read) root.notice("settings", { mark: parsed.firewallMark })
       root._step({ read: "settings", settings: read ? parsed : null })
     }
   }

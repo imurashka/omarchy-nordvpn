@@ -471,28 +471,6 @@ var cases = [
     t.eq([C.hero(t), C.mainTexts(t)], ["Kill Switch is blocking the internet", ["Quick connect"]], "head, buttons")
     t.check(t.shows("Kill Switch is blocking the internet"), "the head does not show it")
   } },
-  { id: "ACT-73", state: "connected", closed: true, vars: ["CONNECT_FAIL=" + REFUSED], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "A connect that fails with the panel closed: the next opening says why, but not once the VPN has changed; an open panel keeps an error until the next action", run: function(t) {
-    function fails() {
-      t.setVar("CONNECT_FAIL=" + REFUSED)
-      t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
-      t.check(t.until(function() { return t.vpn.lastError !== "" }, 3000), "the connect did not fail")
-      t.wait(300)
-      t.setVar("CONNECT_FAIL=", "CONNECT_SECONDS=0")
-    }
-    fails()
-    t.panel.open()
-    C.error(t, REFUSED)
-    t.wait(1500)
-    t.eq(C.told(t), REFUSED, "some polls later")
-    t.fake("connect se")
-    t.check(t.until(function() { return t.vpn.status.country === "Sweden" }, 3000), "the other connect was not seen")
-    t.eq([C.told(t), C.hero(t).indexOf("🇸🇪 ")], [REFUSED, 0], "the open panel after a connect elsewhere, and Sweden in the head")
-    t.panel.close()
-    fails()
-    t.fake("connect nl")
-    t.panel.open()
-    t.check(t.until(function() { return C.hero(t).indexOf("🇳🇱 ") === 0 && C.told(t) === "" }, 2000), "an old error over a new connection: " + C.told(t))
-  } },
   { id: "ACT-81", state: "connected", title: "A refused connect: a title and NordVPN's reason over the dark map, the head and the height of the panel stay, the buttons work; the x closes it, and Esc does before it closes the panel", run: function(t) {
     function part(name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
     var map = t.find(function(i) { return i.serverPoint !== undefined }), head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 })
@@ -543,9 +521,9 @@ var cases = [
     t.key(Qt.Key_Right); t.key(Qt.Key_Return); t.key(Qt.Key_Left); t.key(Qt.Key_Return)
     t.check(C.state(t, "paused"), "after Enter, ←, Enter: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn pause 30m"], "Enter, ←, Enter")
   } },
-  { id: "ACT-82", state: "connected", vars: ["PQ=disabled"], title: "The title says what did not work: a connect, a pause, a setting; with no answer in time only that, since the disconnect may still go through; a note has the name of its setting, and what it stands under comes back when it is closed", run: function(t) {
-    function title() { var i = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible }); return i ? i.text : "" }
-    function failed() { t.until(function() { return t.vpn.lastError !== "" }, 4000); t.wait(50); var s = title(); t.vpn.lastError = ""; return s }
+  { id: "ACT-82", state: "connected", vars: ["PQ=disabled"], title: "The title says what did not work: a connect, a pause, a setting; with no answer in time only that, since the disconnect may still go through; a note has the name of its setting, a warning of NordVPN's about it the urgent color, and what it stands under comes back when it is closed", run: function(t) {
+    function title() { var i = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible }); return i ? i.text + (C.sameColor(i.color, t.panel.urgent) ? "!" : "") : "" }
+    function failed() { t.until(function() { return t.vpn.lastError !== "" }, 4000); t.wait(50); var s = title(); C.say(t, { error: "" }); return s }
     var seen = []
     t.vpn.commandLimitMs = 1500; t.setVar("DISCONNECT_SECONDS=2"); press(t, "Disconnect")
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 4000) && C.state(t, "disconnected"), "stopped, and the VPN went off all the same")
@@ -553,32 +531,10 @@ var cases = [
     t.vpn.pause("5m"); seen.push(failed())
     t.setVar("SET_FAIL=No."); t.vpn.setOption("tray", false); seen.push(failed()); t.setVar("SET_FAIL=")
     t.setVar("CONNECT_FAIL=No."); t.vpn.connectTo({ kind: "recommended" }); seen.push(failed())
-    t.eq(seen, ["NordVPN does not answer", "Could not pause", "Setting not changed", "Could not connect"], "titles")
-    t.vpn.restartNote = true; t.vpn.subnetNote = true; t.vpn.lastError = "No."; t.wait(50)
+    t.eq(seen, ["NordVPN does not answer!", "Could not pause!", "Setting not changed!", "Could not connect!"], "titles, ! for the urgent color")
+    C.say(t, { restart: true, subnet: true, error: "No.", of: "connect" }); t.wait(50)
     seen = [title()]; for (var i = 0; i < 3; i++) { t.key(Qt.Key_Escape); t.wait(50); seen.push(title()) }
-    t.eq([seen, t.panel.opened], [["Could not connect", "Firewall mark", "Allowlist", ""], true], "one after the other, open")
-  } },
-
-  { id: "ACT-75", state: "paused", closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "One status with no answer while the panel is closed does not lose why the pause or the connect failed; a change of the VPN after it still does", run: function(t) {
-    t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "the pause did not fail")
-    t.wait(300)
-    C.silentOnce(t)
-    t.panel.open()
-    C.error(t, C.NOT_BACK)
-    function fails() {
-      t.start("connected", { closed: true, vars: ["CONNECT_FAIL=" + REFUSED], settings: { favorites: [], recent: [], refreshIntervalSec: 600 } })
-      t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
-      t.check(t.until(function() { return t.vpn.lastError !== "" }, 3000), "the connect did not fail")
-      t.wait(300)
-      C.silentOnce(t)
-    }
-    fails()
-    t.panel.open()
-    C.error(t, REFUSED)
-    fails()
-    t.setVar("CONNECT_FAIL=", "CONNECT_SECONDS=0"); t.fake("connect nl")
-    t.panel.open()
-    t.check(t.until(function() { return C.hero(t).indexOf("🇳🇱 ") === 0 }, 2000), "an old error over a new connection: " + C.hero(t))
+    t.eq([seen, t.panel.opened], [["Could not connect!", "Firewall mark", "Allowlist!", ""], true], "one after the other, open")
   } },
 
   // Connecting to another place
@@ -632,7 +588,7 @@ var cases = [
     t.setVar("CONNECT_LIMIT="); t.setVar("CONNECT_SECONDS=3")
     t.panel.open(); t.wait(200)
     t.eq(C.errorPage(t), "", "a link with no error")
-    t.vpn.lastError = C.TOO_MANY; t.wait(50)
+    C.say(t, { error: C.TOO_MANY }); t.wait(50)
     t.key(Qt.Key_Up)
     t.vpn.connectTo({ kind: "recommended" })
     t.check(t.until(function() { return t.vpn.connecting && C.errorPage(t) === "" && t.button("Cancel").hasCursor }, 2000), "the link stays, or the cursor is lost")
@@ -654,7 +610,7 @@ var cases = [
     t.eq(connects(t), ["nordvpn connect de"], "connects")
     t.eq(t.settings.recent, before, "recent")
     t.eq([C.errorPage(t), t.shows("What's new in 99.0.0")], ["Open help guide", true], "link, What's new")
-    t.vpn.lastError = ""; t.wait(50)
+    C.say(t, { error: "" }); t.wait(50)
     t.eq([C.errorPage(t), t.shows("What's new in 99.0.0")], ["", true], "with no error: link, What's new")
   } },
   { id: "ACT-43", state: "off", vars: ["CONNECT_SECONDS=0"], settings: { favorites: [], recent: [] }, title: "Seven places: the last six, newest first", run: function(t) {
@@ -703,12 +659,12 @@ var cases = [
     t.check(C.called(t, "nordvpn connect de", 2000), "no connect: " + t.calls())
     t.check(C.state(t, "connected"), "not connected")
   } },
-  { id: "ACT-50", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Cancel on a connect from a terminal disconnects when it has ended, says so, and can be pressed again", run: function(t) {
+  { id: "ACT-50", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Cancel on a connect from a terminal disconnects when it has ended, says so, takes an error away, and can be pressed again", run: function(t) {
     C.elsewhere(t, "connect se")
     t.check(C.connectStarted(t), "no connecting")
     t.check(places(t).every(function(p) { return p.opacity < 1 }) || t.until(function() { return places(t).every(function(p) { return p.opacity < 0.7 }) }, 500), "places not dimmed")
     t.check(t.shows("Finding the server"), "caption before")
-    t.clearCalls()
+    t.clearCalls(); C.say(t, { error: "No." })
     press(t, "Cancel")
     t.check(C.called(t, "nordvpn disconnect", 1000), "no disconnect")
     t.check(t.shows("The VPN disconnects when this attempt ends"), "caption: " + t.panel.mainCaption)

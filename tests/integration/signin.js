@@ -806,7 +806,7 @@ var cases = [
     t.check(signinShown(t), "no login card")
     var said = [["You’re offline.", "You're offline. Please check your internet connection and try again"], ["Something went wrong.", "Something went wrong."]].map(function(e) {
       t.setVar("LOGIN_FAIL=" + e[0])
-      t.vpn.lastError = ""
+      C.say(t, { error: "" })
       paste(t, TOKEN)
       t.key(Qt.Key_Return)
       t.check(t.until(function() { return signinError(t) !== null && !t.vpn.signingIn }, 3000), "no error line for " + e[0])

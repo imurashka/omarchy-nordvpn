@@ -980,7 +980,7 @@ var cases = [
     C.error(t, C.TOO_MANY)
     var link = C.errorLink(t), page = t.panel.keyCatcher
     var at = link.mapToItem(page, link.width / 2, link.height / 2)
-    t.vpn.lastError = ""; t.wait(100)
+    C.say(t, { error: "" }); t.wait(100)
     t.move(page, at.x, at.y); t.wait(50)
     t.key(K.down)
     var row = cur(t)

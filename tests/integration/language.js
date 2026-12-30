@@ -360,40 +360,35 @@ function messagesFitCase(language) {
       C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
       // The title for each command, and NordVPN's longest sentence, with a line for each.
       ;["connect", "disconnect", "pause", "logout", "set"].forEach(function(command) {
-        t.vpn.lastErrorOf = command
-        t.vpn.lastError = "Some default settings could not be applied. The reset finished, but these settings may not be active: firewall, routing. Run 'nordvpn set defaults' again to retry. If the problem continues, contact support."
+        C.say(t, { of: command, error: "Some default settings could not be applied. The reset finished, but these settings may not be active: firewall, routing. Run 'nordvpn set defaults' again to retry. If the problem continues, contact support." })
         t.wait(20)
         C.noticeFits(t)
       })
       ;["pause.failed", "firewall.killSwitchOn", "routing.meshnetOn", "list.changed", "pair.none"].forEach(function(key) {
-        t.vpn.lastError = key
+        C.say(t, { error: key })
         C.error(t, t.panel.strings.t(key))
       })
-      t.vpn.lastError = ""
-      t.vpn.restartNote = true
+      C.say(t, { error: "", restart: true })
       t.wait(50)
       var restart = C.textItem(t, t.panel.strings.t("setting.fwmark.restart"))
       t.check(restart && !restart.truncated, "the note to restart is cut or does not show")
       C.noticeFits(t)
-      t.vpn.restartNote = false
-      t.vpn.reconnectNote = true
+      C.say(t, { restart: false, reconnect: true })
       t.wait(50)
       var note = C.textItem(t, t.panel.strings.t("setting.reconnect"))
       t.check(note && !note.truncated, "the note to reconnect is cut or does not show")
-      t.vpn.reconnectNote = false
-      t.vpn.routingNote = true
+      C.say(t, { reconnect: false, routing: true })
       t.wait(50)
       var again = C.textItem(t, t.panel.strings.t("setting.routing.reconnect"))
       t.check(again && !again.truncated, "the note after routing on is cut or does not show")
       C.noticeFits(t)
-      t.vpn.routingNote = false
-      t.vpn.subnetNote = true
+      C.say(t, { routing: false, subnet: true })
       t.wait(50)
       var large = C.textItem(t, t.panel.strings.t("setting.allowlist-subnet.large"))
       t.check(large && !large.truncated, "the note about a large subnet is cut or does not show")
       C.noticeFits(t)
       t.eq(head.height, high, "the height of the head")
-      t.vpn.subnetNote = false
+      C.say(t, { subnet: false })
       var tr = t.panel.tr
       ;[["protocol.reconnect", function() { t.panel.take(Press.askProtocol("openvpn_udp", t.vpn, t.panel.settingsUi, tr)) }],
         ["protocol.reconnect", function() { t.vpn.wayInKey = "s:au1101"; t.vpn.wayInServer = t.vpn.status.server; t.panel.take(Press.askProtocol("nordwhisper", t.vpn, t.panel.settingsUi, tr)) }],
@@ -421,7 +416,7 @@ function messagesFitCase(language) {
       C.error(t, C.TOO_MANY)
       // Under it one line more, for every link.
       ;["Too many connection attempts", "We couldn't connect you to the VPN", "Your account has expired", "You don’t have a dedicated IP subscription", "select the preferred server location for your dedicated IP"].forEach(function(error) {
-        t.vpn.lastError = error
+        C.say(t, { error: error })
         t.wait(20)
         C.noticeFits(t)
         var link = C.errorLink(t)
@@ -429,7 +424,7 @@ function messagesFitCase(language) {
         t.check(link && link.text !== "" && link.text.indexOf("errorPage.") === -1 && link.lineCount === 1 && C.inside(link) && C.inside(update),
           "link: " + (link ? link.text + " " + link.implicitWidth + " px" : "none for " + error))
       })
-      t.vpn.lastError = C.TOO_MANY
+      C.say(t, { error: C.TOO_MANY })
       C.installFiles(t, "99.0.0")
       t.check(t.until(function() { return C.textItem(t, t.panel.strings.t("update.restart")) !== null }, 2000), "no Restart shell")
       C.error(t, C.TOO_MANY)
@@ -624,7 +619,7 @@ var cases = [
       t.panel.pasteField.text = "https://example.com"
       latinAlignsRight(t, t.find(function(i) { return i.objectName === "signinCaption" && i.visible }), "paste caption")
       // The note after a logout by token.
-      t.vpn.tokenNote = true
+      C.say(t, { token: true })
       t.wait(40)
       latinAlignsRight(t, t.find(function(i) { return i.objectName === "tokenNote" && i.visible }), "token note")
     }
