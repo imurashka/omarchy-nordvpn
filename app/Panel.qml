@@ -145,8 +145,8 @@ Panel {
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
 
-  // Text first: a save makes both lists anew, and one that says the same must not
-  // change the rows a second time, which loses the cursor after a Delete (takenKey).
+  // Text first: every save gives both lists anew, and the one that says the same must
+  // not change the rows a second time, which loses the cursor after a Delete (takenKey).
   readonly property string favoriteText: Catalog.currentKeys(arrayOf(setting("favorites", [])), vpn.catalog).join("\n")
   readonly property string recentText: Catalog.currentKeys(arrayOf(setting("recent", [])), vpn.catalog).join("\n")
   readonly property var favorites: favoriteText === "" ? [] : favoriteText.split("\n")
@@ -413,6 +413,8 @@ Panel {
   // Each set of VPN buttons starts with a different action.
   onFirstStateActionChanged: {
     pauseOpen = false
+    // Disconnect can come under a pointer that rests, and must not take the cursor.
+    listChanged(function() { return true })
     fitCursor(true)
   }
 
