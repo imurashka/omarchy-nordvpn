@@ -1,5 +1,5 @@
 // Reads docs/nordvpn-cli.md, the one list of what the real client prints: the
-// fake is held to it by fake.test.mjs on every PR, and the client of the day by
+// fake is held to it by fake-*.test.mjs on every PR, and the client of the day by
 // .github/ci/client-check.mjs every week.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -79,7 +79,7 @@ export function said(text) {
 }
 
 // The rows that a client prints signed out: the calls that lead there from the
-// default settings, the last one is compared. fake.test.mjs and client-check.mjs
+// default settings, the last one is compared. fake-tables.test.mjs and client-check.mjs
 // both walk through them.
 const port53 = "allowlist add port 53 protocol TCP"
 const ports3000 = "allowlist add ports 3000 3010 protocol TCP"

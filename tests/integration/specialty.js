@@ -138,7 +138,7 @@ var cases = [
     t.eq(C.changes(t), [], "commands")
   } },
   // A group opens its countries, and a country its cities. The sandbox has a
-  // small list of servers (tools/look-panel/servers.json).
+  // small list of servers (tools/sandbox/servers.json).
   { id: "SPC-40", state: "off", title: "The chevron of Double VPN opens its countries, the one of a country its cities, and they close; nothing connects", run: function(t) {
     open(t); t.clearCalls()
     t.eq(t.panel.rows.filter(function(r) { return r.expandable }).map(function(r) { return r.title }), ["Double VPN", "Onion Over VPN"], "groups that open")

@@ -21,7 +21,7 @@ import "update.js" as Update
 import "signin.js" as Signin
 import "monitors.js" as Monitors
 
-// tests/integration/run.sh runs this in the sandbox (tools/look-panel/sandbox.sh):
+// tests/integration/run.sh runs this in the sandbox (tools/sandbox/sandbox.sh):
 // for each scripted case of tests/integration/*.js in the language CASES_LANGUAGE whose ID
 // matches CASES_ONLY, it starts the fake in the case's state, builds the
 // panel (CASES_PANEL_URL) afresh, opens it, runs the case's steps with

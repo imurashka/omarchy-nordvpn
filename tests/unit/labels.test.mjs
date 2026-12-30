@@ -110,6 +110,7 @@ test("the line under the title: where you are, the target on the way, or the sta
   const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
   assert.deepEqual(going, { via: "", lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States", texts: ["hero.connectingTo|United States"] })
   assert.deepEqual(Labels.heroLine(vpn("Status: Paused\nPause time left: 04:59\n"), null, tr), { via: "", lead: "", text: "state.pausedLeft|4:59" })
+  assert.equal(Labels.heroLine(vpn("Status: Paused\n"), null, tr).text, "state.paused")
   assert.deepEqual(Labels.heroLine(vpn(""), null, tr), { via: "", lead: "", text: "state.disconnected" })
 })
 

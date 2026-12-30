@@ -4,7 +4,7 @@
 # bin folder that goes first on the PATH.
 # Nothing in it reaches the real client, the screen or the network.
 #
-#   source tools/look-panel/sandbox.sh
+#   source tools/sandbox/sandbox.sh
 #   sandbox <work dir> <shell.qml>
 #
 # It leaves:
@@ -34,8 +34,8 @@ sandbox() {
   for item in "$omarchy"/shell/Ui/*; do
     [[ $(basename "$item") == KeyboardPanel.qml ]] || ln -s "$item" "$work/config/Ui/"
   done
-  cp "$repo/tools/look-panel/KeyboardPanel.qml" "$work/config/Ui/"
-  cp "$repo/tools/look-panel/SandboxBar.qml" "$work/config/"
+  cp "$repo/tools/sandbox/KeyboardPanel.qml" "$work/config/Ui/"
+  cp "$repo/tools/sandbox/SandboxBar.qml" "$work/config/"
   cp "$shell" "$work/config/shell.qml"
 
   export FAKE_NORDVPN_DIR="$work/fake"
@@ -75,9 +75,9 @@ if [[ \$url == *servers/countries* ]]; then
 elif [[ \$url == *"servers?limit=0"* ]]; then
   # Every server, to stdout; no-catalog, curl-partial and curl-redirect as above.
   [[ -f "$work/fake/no-catalog" ]] && exit 7
-  [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$repo/tools/look-panel/servers.json"; exit 18; }
+  [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$repo/tools/sandbox/servers.json"; exit 18; }
   [[ -f "$work/fake/curl-redirect" ]] && exit 47
-  cat "$repo/tools/look-panel/servers.json"
+  cat "$repo/tools/sandbox/servers.json"
 elif [[ \$url == *servers/recommendations* ]]; then
   # The servers of a group in a country that can do a protocol, as the filters
   # of the address say, each with a load. \$work/fake/recommend: a filter of jq
@@ -88,7 +88,7 @@ elif [[ \$url == *servers/recommendations* ]]; then
     --slurpfile countries "$work/catalog.json" \
     '(\$countries[0][] | select(.id == \$country) | .code) as \$code
     | [.[] | select(any(.groups[]; .id == \$group) and .locations[0].country.code == \$code and any(.technologies[]; .id == \$technology))]
-    | to_entries | map(.value + { load: (.key + 1) })' "$repo/tools/look-panel/servers.json" | jq -c "\$(cat "$work/fake/recommend" 2>/dev/null || echo .)"
+    | to_entries | map(.value + { load: (.key + 1) })' "$repo/tools/sandbox/servers.json" | jq -c "\$(cat "$work/fake/recommend" 2>/dev/null || echo .)"
 elif [[ \$url == *api.github.com* ]]; then
   # The plugin's latest release: \$work/fake/release holds its version; none is a 404.
   [[ -f "$work/fake/release" ]] || exit 22
@@ -121,11 +121,11 @@ EOF
 
   # The server catalog: a copy of the API's answer kept beside this file, so
   # every machine and CI show the same places, and the panel finds it cached.
-  cp "$repo/tools/look-panel/countries.json" "$work/cache/imurashka.nordvpn/"
-  cp "$repo/tools/look-panel/countries.json" "$work/catalog.json"
+  cp "$repo/tools/sandbox/countries.json" "$work/cache/imurashka.nordvpn/"
+  cp "$repo/tools/sandbox/countries.json" "$work/catalog.json"
   # The servers: a small part of another answer, one on each line, with the names
   # that tools/fake-nordvpn.sh prints. In the cache as the service leaves them.
-  jq -c -f "$repo/app/logic/servers.jq" "$repo/tools/look-panel/servers.json" >"$work/servers.json"
+  jq -c -f "$repo/app/logic/servers.jq" "$repo/tools/sandbox/servers.json" >"$work/servers.json"
   cp "$work/servers.json" "$work/cache/imurashka.nordvpn/"
 
   # The folder is the user's alone, or Qt warns.

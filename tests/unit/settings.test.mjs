@@ -22,13 +22,8 @@ test("every page has a row that opens it, and going back ends on the tab", () =>
     for (let n = 0; at !== "" && n < pages.length; n++) at = Settings.pageOf(at)
     assert.equal(at, "", page)
   }
-})
-
-test("a page inside a page goes back one level", () => {
-  const own = load("Settings.js")
-  own.PAGES.security.push("inner")
-  own.PAGES.inner = ["protocol"]
-  assert.deepEqual([own.kind("inner"), own.pageOf("inner"), own.pageOf("security")], ["opens", "security", ""])
+  // A page inside a page goes back one level.
+  assert.deepEqual([Settings.pageOf("allowlist"), Settings.pageOf("security")], ["security", ""])
 })
 
 test("what a row does", () => {

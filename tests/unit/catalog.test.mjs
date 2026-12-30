@@ -6,6 +6,7 @@ import { catalog, connectedText, markup, withCoords } from "./fixtures.mjs"
 
 const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
+const Labels = load("Labels.js")
 
 test("drops malformed and markup-shaped catalog entries", () => {
   assert.deepEqual(catalog.map(c => c.code), ["AD", "DE", "LA", "US"])
@@ -14,7 +15,13 @@ test("drops malformed and markup-shaped catalog entries", () => {
   // tagName() drops the apostrophes, and "--group" would be left.
   for (const name of ["-x", " -x", "'-x", "’--group", "' ’-x"]) assert.equal(Catalog.validName(name), false, name)
   assert.equal(Catalog.validName("A\u007fB"), false)
+  assert.equal(Catalog.validName("A\u0001"), false)
+  assert.deepEqual([80, 81].map(length => Catalog.validName("x".repeat(length))), [true, false])
   assert.equal(Catalog.validName("Bosnia-Herzegovina"), true)
+  const cities = Catalog.parseCatalog(JSON.stringify([{ name: "Germany", code: "DE", cities: [{ name: "-rf" }, { name: "--help" }, { name: "Berlin" }] }]))[0].cities
+  assert.deepEqual(cities.map(c => c.name), ["Berlin"])
+  // Not JSON, or not a list.
+  for (const text of ["<html>", '{"a":1}']) assert.deepEqual(Catalog.parseCatalog(text), [], text)
 })
 
 test("the catalog keeps the first country per code and rounds server counts down", () => {
@@ -35,10 +42,17 @@ test("a city without two numbers in range has no place on the map", () => {
   for (const [lat, lon] of [[null, 13.4], [52.5, null], ["", ""], [[], []], ["52.5", 13.4], [undefined, 13.4], [91, 0], [0, 181]]) assert.deepEqual(place(lat, lon), [null, null], JSON.stringify([lat, lon]))
 })
 
+test("a country without a translation keeps its English name, and sorts by it", () => {
+  const ru = { t: key => ({ "country.DE": "Германия" })[key] ?? key }
+  const places = Catalog.localize([{ name: "Germany", code: "DE" }, { name: "Atlantis", code: "XA" }], c => Labels.countryName(c.code, c.name, ru))
+  assert.deepEqual(places.map(c => c.local), ["Atlantis", "Германия"])
+})
+
 test("connect arguments", () => {
   assert.deepEqual(Catalog.connectArgs({ kind: "recommended" }), ["connect"])
   assert.deepEqual(Catalog.connectArgs({ kind: "country", code: "DE", name: "Germany" }), ["connect", "de"])
   assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "LA", name: "Lao People's Democratic Republic", city: "Vientiane" }), ["connect", "Lao_Peoples_Democratic_Republic", "Vientiane"])
+  assert.deepEqual(Catalog.connectArgs({ kind: "city", code: "US", name: "United States", city: "New York" }), ["connect", "United_States", "New_York"])
   assert.deepEqual(Catalog.connectArgs({ kind: "group", group: "Double_VPN" }), ["connect", "Double_VPN"])
 })
 
@@ -71,8 +85,17 @@ test("search ranks prefix matches first and finds cities and codes", () => {
   assert.deepEqual(Catalog.search(catalog, "   "), [])
 })
 
+test("search: exact, then name starts, then word starts, then anywhere; at most 120", () => {
+  const names = ["Anan", "An", "Bandar", "Big Anse", "Andorra"]
+  const big = Catalog.parseCatalog(JSON.stringify(names.map((name, i) => ({ name, code: String.fromCharCode(65 + i) + "Z", cities: [] }))))
+  assert.deepEqual(Catalog.search(big, "an").map(h => h.country.name), ["An", "Anan", "Andorra", "Big Anse", "Bandar"])
+  const many = Catalog.parseCatalog(JSON.stringify([{ name: "Atlantis", code: "AT", cities: Array.from({ length: 200 }, (_, i) => ({ name: "Ancity " + i })) }]))
+  assert.equal(Catalog.search(many, "an").length, 120)
+})
+
 test("server names and loads from the API", () => {
   assert.equal(Catalog.validServerName("Germany #1671"), true)
+  assert.equal(Catalog.validServerName("pl282.nordvpn.com"), false)
   assert.equal(Catalog.validServerName("United States #9001"), true)
   assert.equal(Catalog.validServerName("Hong Kong - Taiwan#3"), true)
   assert.equal(Catalog.validServerName("Germany #1671&limit=999"), false)

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs the integration cases of tests/integration/ (tests/README.md): the
-# whole panel in an offscreen quickshell (tools/look-panel/sandbox.sh), the
+# whole panel in an offscreen quickshell (tools/sandbox/sandbox.sh), the
 # fake `nordvpn` keeping its state between calls, QtTest pressing the keys
 # and clicking. Nothing shows on screen, no keyboard focus moves, and the
 # real client, terminal and network are never touched.
@@ -60,8 +60,8 @@ fi
 top=$(mktemp -d)
 trap 'rm -rf "$top"' EXIT
 
-# shellcheck source=tools/look-panel/sandbox.sh
-source "$repo/tools/look-panel/sandbox.sh"
+# shellcheck source=tools/sandbox/sandbox.sh
+source "$repo/tools/sandbox/sandbox.sh"
 url=$(jq -Rrn --arg path "$repo/app/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
 
 # One shard of the cases of one language, in a sandbox of its own: the

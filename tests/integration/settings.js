@@ -1269,7 +1269,7 @@ var cases = [
       t.eq([t.vpn.connectionState, C.mainTexts(t)[0], selected(t), toggle(t, PQ).checked], [s[0], s[1], "nordlynx", true], "state, button, protocol, post-quantum")
     })
   } },
-  { id: "SET-126", state: "connected", vars: ["SET_SECONDS=1"], title: "Connected, post-quantum turned off and UDP clicked before NordVPN has saved it: the question comes, since the protocol will be taken", run: function(t) {
+  { id: "SET-138", state: "connected", vars: ["SET_SECONDS=1"], title: "Connected, post-quantum turned off and UDP clicked before NordVPN has saved it: the question comes, since the protocol will be taken", run: function(t) {
     open(t); click(t, PQ)
     t.check(t.vpn.saving("post-quantum") && t.vpn.vpnSettings.postQuantum, "saved already")
     pick(t, "UDP")

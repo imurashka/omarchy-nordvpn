@@ -3,7 +3,7 @@
 # and keeps its state between calls, so the sandbox (tools/look-panel.sh,
 # tests/integration/run.sh) can connect, pause and change settings without the
 # real client. The texts, exit codes and where the fake differs are in
-# docs/nordvpn-cli.md; tests/unit/fake.test.mjs holds the fake to it.
+# docs/nordvpn-cli.md; tests/unit/fake-*.test.mjs hold the fake to it.
 #
 #   fake-nordvpn.sh init <preset> [VAR=value...]   start a state
 #   fake-nordvpn.sh <nordvpn arguments...>          what `nordvpn` does
@@ -39,7 +39,7 @@
 # the `connect` itself cancels it.
 #
 # The servers it knows by name, and the places of its server groups, are those of
-# tools/look-panel/servers.json, the same list that the panel gets in the sandbox.
+# tools/sandbox/servers.json, the same list that the panel gets in the sandbox.
 #
 # When the time of a pause is up the daemon connects once by itself, as any
 # connect does: `status` says Connecting for CONNECT_SECONDS, and the variables
@@ -52,7 +52,7 @@ trap 'trap - INT; kill -INT $$' INT
 # A dot in decimals, whatever the language of the machine.
 export LC_ALL=C
 dir=${FAKE_NORDVPN_DIR:?FAKE_NORDVPN_DIR is not set}
-servers=${BASH_SOURCE[0]%/*}/look-panel/servers.json
+servers=${BASH_SOURCE[0]%/*}/sandbox/servers.json
 state_file=$dir/state
 
 # The state, each variable with its default. A case may set any of them after the
