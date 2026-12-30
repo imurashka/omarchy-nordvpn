@@ -66,8 +66,7 @@ while (( $# )); do
     *) echo "$usage" >&2; exit 2 ;;
   esac
 done
-[[ -n $language ]] || language=$(head -n 1 "${OMARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}" 2>/dev/null)
-language=${language:-en}
+[[ -n $language ]] || language=$(OMARCHY_PATH=$omarchy omarchy-language)
 if ! jq -e --arg code "$language" 'has($code)' "$omarchy/default/i18n/locales.json" >/dev/null 2>&1; then
   echo "Unknown language '$language'; one of: $(jq -r 'keys | join(" ")' "$omarchy/default/i18n/locales.json")" >&2
   exit 2

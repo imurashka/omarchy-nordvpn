@@ -144,9 +144,13 @@ EOF
   scale=${SANDBOX_SCALE:-$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)}
   [[ $scale =~ ^[0-9.]+$ ]] || scale=1
   sandbox_scale=$scale
+  # Omarchy sets LANG with the language, and fontconfig picks the shell's font by
+  # it: Noto Naskh Arabic for ar_AE, whose lines are higher.
+  local locale
+  locale=$(jq -r --arg code "$language" '.[$code].locale' "$omarchy/default/i18n/locales.json")
   local url
   url=$(jq -Rrn --arg path "$repo/app/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
-  sandbox_shell=(env PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" OMARCHY_LANGUAGE_FILE="$work/language"
+  sandbox_shell=(env -u LC_ALL -u LC_CTYPE LANG="$locale" PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" OMARCHY_LANGUAGE_FILE="$work/language"
     XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/run" FAKE_NORDVPN_DIR="$work/fake"
     QS_DISABLE_CRASH_HANDLER=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= QT_SCALE_FACTOR="$scale"
     QT_QPA_GENERIC_PLUGINS="evdevkeyboard:/dev/..$work/keys"
