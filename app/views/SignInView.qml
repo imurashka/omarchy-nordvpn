@@ -105,7 +105,7 @@ ColumnLayout {
           signin.panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
           event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-          signin.panel.activateCursor()
+          if (!event.isAutoRepeat) signin.panel.activateCursor()
           event.accepted = true
         } else if (event.key === Qt.Key_Escape) {
           if (text !== "") text = ""

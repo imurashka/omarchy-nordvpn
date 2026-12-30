@@ -31,7 +31,8 @@ Item {
         Layout.preferredWidth: 1
         Layout.minimumWidth: icon.implicitWidth + body.spacing + boldLabel.advanceWidth + Style.spacing.md
         implicitHeight: body.implicitHeight + 2 * Style.spacing.lg
-        hasCursor: panel.hot("tabs") && open
+        // By keys the open one, under the mouse the one it is on.
+        hasCursor: panel.hot("tabs") && (panel.pointed ? tabMouse.containsMouse : open)
         foreground: panel.foreground
         radius: 0
         color: hasCursor ? fill : "transparent"
@@ -76,6 +77,7 @@ Item {
           visible: tab.open
         }
         MouseArea {
+          id: tabMouse
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor

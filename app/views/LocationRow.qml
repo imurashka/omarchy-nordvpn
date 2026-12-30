@@ -30,7 +30,15 @@ CursorSurface {
   implicitHeight: panel.metrics.rowHeight
   // A scroll changes which row the kept one is (LocationsView.qml), with no hover
   // for a pointer that is on it already.
-  onRowIndexChanged: if (locMouse.containsMouse && rowIndex >= 0) panel.pointAt("content", { locIndex: rowIndex })
+  onRowIndexChanged: if (rowHover.hovered && rowIndex >= 0) panel.pointAt("content", { locIndex: rowIndex })
+
+  // Not the MouseArea: it lies under the star and the chevron, and hears of no
+  // pointer that is on one of them.
+  HoverHandler {
+    id: rowHover
+    enabled: !locRow.isHeader
+    onHoveredChanged: if (hovered) panel.pointAt("content", { locIndex: locRow.rowIndex })
+  }
 
   Rectangle {
     objectName: "currentFillUnderCursor"
@@ -59,12 +67,9 @@ CursorSurface {
   }
 
   MouseArea {
-    id: locMouse
     anchors.fill: parent
     enabled: !locRow.isHeader
-    hoverEnabled: true
     cursorShape: panel.placesOff ? Qt.ArrowCursor : Qt.PointingHandCursor
-    onEntered: panel.pointAt("content", { locIndex: locRow.rowIndex })
     property bool secondClick: false
     onPressed: secondClick = panel.secondClick()
     onClicked: if (!secondClick) panel.chooseRow(locRow.row)
