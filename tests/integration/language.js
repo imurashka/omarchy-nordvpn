@@ -345,8 +345,8 @@ function messagesFitCase(language) {
       C.noticeFits(t)
       t.eq(head.height, high, "the height of the head")
       t.vpn.subnetNote = false
-      ;[["protocol.reconnect", function() { t.panel.pickProtocol("openvpn_udp") }],
-        ["protocol.reconnect", function() { t.vpn.wayInKey = "s:au1101"; t.vpn.wayInServer = t.vpn.status.server; t.panel.pickProtocol("nordwhisper") }],
+      ;[["protocol.reconnect", function() { t.panel.askProtocol("openvpn_udp") }],
+        ["protocol.reconnect", function() { t.vpn.wayInKey = "s:au1101"; t.vpn.wayInServer = t.vpn.status.server; t.panel.askProtocol("nordwhisper") }],
         ["setting.protection.confirmYes", function() { t.panel.askSwitch("protection") }],
         ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }],
         ["account.signOut", function() { t.panel.askSignOut() }],

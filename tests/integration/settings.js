@@ -219,7 +219,7 @@ var cases = [
     t.eq(toggle(t, "App performance data").checked, false, "switch")
   } },
 
-  { id: "SET-15", state: "off", vars: ["CONNECT_SECONDS=2.5"], title: "While it connects, Kill Switch goes to NordVPN at once and the protocol buttons cannot be pressed and look so", run: function(t) {
+  { id: "SET-15", state: "off", vars: ["CONNECT_SECONDS=2.5", "PQ=disabled"], title: "While it connects, Kill Switch goes to NordVPN at once and the protocol buttons cannot be pressed and look so", run: function(t) {
     function group() { return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }) }
     t.click(t.button("Quick connect")); open(t)
     C.connectStarted(t)
@@ -1184,12 +1184,23 @@ var cases = [
     t.check(C.state(t, "connected"), "the VPN is " + t.vpn.connectionState + ": " + C.hero(t))
     t.eq([ran(t), t.vpn.lastError], [["nordvpn set protocol nordwhisper", "nordvpn connect Netherlands Amsterdam"], ""], "commands, error")
   } },
-  { id: "SET-36", state: "connected", title: "Connected with post-quantum on, Reconnect now for UDP: refused, no reconnect, the VPN stays", run: function(t) {
-    open(t); t.clearCalls(); pick(t, "UDP"); t.click(dialogButton(t, "Reconnect now"))
-    C.error(t, PQ_ON)
-    t.wait(800)
-    t.eq(ran(t), ["nordvpn set protocol openvpn_udp"], "commands")
-    t.eq([t.vpn.connectionState, C.mainTexts(t)[0], selected(t), toggle(t, PQ).checked], ["connected", "Reconnect", "nordlynx", true], "state, button, protocol, post-quantum")
+  { id: "SET-36", state: "connected", title: "Connected or paused with post-quantum on, click UDP: refused with no question before, no reconnect, the VPN stays", run: function(t) {
+    open(t)
+    ;[["connected", "Reconnect"], ["paused", "Resume now"]].forEach(function(s) {
+      if (s[0] === "paused") { t.vpn.pause("5m"); C.state(t, "paused") }
+      t.clearCalls(); pick(t, "UDP")
+      t.check(!t.panel.confirming, s[0] + ": a question")
+      C.error(t, PQ_ON)
+      t.wait(800)
+      t.eq(ran(t), ["nordvpn set protocol openvpn_udp"], s[0] + ": commands")
+      t.eq([t.vpn.connectionState, C.mainTexts(t)[0], selected(t), toggle(t, PQ).checked], [s[0], s[1], "nordlynx", true], "state, button, protocol, post-quantum")
+    })
+  } },
+  { id: "SET-126", state: "connected", vars: ["SET_SECONDS=1"], title: "Connected, post-quantum turned off and UDP clicked before NordVPN has saved it: the question comes, since the protocol will be taken", run: function(t) {
+    open(t); click(t, PQ)
+    t.check(t.vpn.saving("post-quantum") && t.vpn.vpnSettings.postQuantum, "saved already")
+    pick(t, "UDP")
+    t.check(t.panel.confirming && t.shows(ASK), "no question")
   } },
   { id: "SET-37", state: "connected", vars: ["PQ=disabled", "AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=Onion_Over_VPN"], title: "Auto-connect refuses the protocol: NordVPN's sentence whole over the map, no reconnect", run: function(t) {
     open(t); t.clearCalls(); pick(t, "Whisper"); t.click(dialogButton(t, "Reconnect now"))
