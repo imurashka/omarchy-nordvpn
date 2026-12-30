@@ -24,7 +24,7 @@ RowLayout {
     Layout.rightMargin: Math.max(0, Style.heroIconSlot - Math.ceil(implicitWidth))
     textFormat: Text.PlainText
     text: panel.barGlyph
-    color: panel.urgentState ? panel.urgent : (panel.vpn.connected && !panel.vpn.protectionUnknown ? panel.accent : panel.foreground)
+    color: panel.tone === "urgent" ? panel.urgent : panel.tone === "safe" ? panel.accent : panel.foreground
     opacity: glyphPulse.rest
     font.family: panel.fontFamily
     font.pixelSize: Style.font.display
@@ -115,10 +115,7 @@ RowLayout {
       visible: false
       textFormat: Text.PlainText
       font: statusText.font
-      text: ["connected", "disconnected", "connecting", "paused", "blocked"].map(function(state) {
-        return panel.tr.t("state." + state)
-      }).join(" ") + " " + panel.tr.t("state.pausedLeft", panel.tr.num(1234567890))
-        + " " + panel.tr.t("hero.connectingTo", panel.tr.t("quick.title")) + " 🇵🇱"
+      text: Labels.HEAD_LINES.map(function(key) { return panel.tr.t(key, panel.tr.num(1234567890)) }).join(" ") + " 🇵🇱"
     }
 
     // The status and, under the button, its link or note: only that one takes room from

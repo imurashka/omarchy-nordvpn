@@ -264,6 +264,16 @@ var cases = [
     t.check(t.panel.pauseOpen, "lengths closed")
     t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "lengths")
   } },
+  { id: "ACT-84", state: "connected", title: "The frame of the lengths has the border that a theme gives to the buttons, each side of its own width", run: function(t) {
+    function sides(item) { return [String(item.borderSpec.color), item.borderTop, item.borderRight, item.borderBottom, item.borderLeft] }
+    var theme = t.style.styleOverrides
+    t.style.styleOverrides = Object.assign({}, theme, { "normal-border": "#ff0000", "normal-border-width": "0 0 2 0" })
+    var button = sides(t.button("Pause"))
+    press(t, "Pause")
+    var frame = sides(t.find(function(i) { return i.objectName === "pauseFrame" }))
+    t.style.styleOverrides = theme
+    t.eq([button.slice(1), frame], [[0, 0, 2, 0], button], "the button's sides, the frame")
+  } },
   { id: "ACT-26", state: "connected", title: "The lengths close when the connection drops", run: function(t) {
     press(t, "Pause")
     t.fake("disconnect")

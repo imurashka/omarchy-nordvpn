@@ -6,7 +6,7 @@ import { catalog, connectedText, markup, tr, vpn } from "./fixtures.mjs"
 
 const Labels = load("Labels.js")
 // The whole form of the line over the buttons.
-const mainCaption = (...args) => Labels.mainCaptions(...args)[0]
+const mainCaption = (...args) => Labels.mainCaptions(...args).texts[0]
 const Catalog = load("Catalog.js")
 const Target = load("Target.js")
 
@@ -179,7 +179,7 @@ test("a pair of Double VPN is named with the entry first, everywhere", () => {
 test("the head while it connects and the line over Resume now have shorter forms for a long place", () => {
   const forms = key => {
     const t = Target.targetFromKey(key, catalog)
-    return [Labels.heroLine(vpn(connectedText, { connecting: true }), t, tr).texts, Labels.mainCaptions(vpn("Status: Paused\n", { vpnSettings: {} }), false, tr, t)]
+    return [Labels.heroLine(vpn(connectedText, { connecting: true }), t, tr).texts, Labels.mainCaptions(vpn("Status: Paused\n", { vpnSettings: {} }), false, tr, t).texts]
       .map(texts => texts.map(text => text.replace(/^[a-z.]+To\|/i, "")))
   }
   const icon = Catalog.groupIcon("Double_VPN") + " "
@@ -288,6 +288,32 @@ test("the icon, the tooltip, the head, the caption and the buttons say the same 
     assert.deepEqual([Labels.barGlyph(service), Labels.urgent(service), Labels.stateText(service, tr), Labels.tooltip(service, tr),
       mainCaption(service, false, tr), Labels.mainActions(service)], [glyph, urgent, text, text + tip, caption, buttons], what)
   }
+})
+
+test("the color of the state and of the line over the buttons, and every line of the head and of the caption is in its sample", () => {
+  const paused = "Status: Paused\nPause time left: 04:59\n", routing = firewall => ({ notRouted: true, vpnSettings: { firewall } })
+  const heads = new Set(), captions = new Set()
+  for (const [text, more, open, tone, caption] of [
+    [connectedText, {}, false, "safe", ""], [connectedText, {}, true, "safe", ""],
+    [connectedText, { reconnectNote: true }, false, "safe", "bright"], [connectedText, { reconnectNote: true }, true, "safe", ""],
+    [connectedText, { connecting: true }, false, "safe", ""],
+    [connectedText, { settingsUnread: true, protectionUnknown: true }, false, "", ""],
+    [connectedText, routing(true), false, "urgent", "urgent"], [connectedText, { ...routing(false), reconnectNote: true }, false, "urgent", "urgent"],
+    [connectedText, routing(true), true, "urgent", ""],
+    ["Status: Connecting\n", {}, false, "", ""], ["Status: Connecting\n", { cancelWaits: true }, false, "", ""],
+    [paused, {}, false, "", ""], ["Status: Paused\n", { lastConnected: vpn(connectedText).status }, false, "", ""],
+    [paused, { reconnectNote: true }, false, "", "bright"], [paused, { blocked: true }, false, "urgent", ""],
+    ["", {}, false, "", ""], ["", { blocked: true }, false, "urgent", ""], ["", { loggedIn: false }, false, "", ""], ["", { installed: false }, false, "", ""],
+    ["", { problem: "starting" }, false, "", ""], ...["silent", "daemon", "access"].map(problem => ["", { problem }, false, "urgent", ""])
+  ]) {
+    const service = vpn(text, more), what = JSON.stringify([text.split("\n")[0], more, open])
+    assert.deepEqual([Labels.tone(service), Labels.mainCaptions(service, open, tr).tone], [tone, caption], what)
+    heads.add(Labels.stateText(service, tr).split("|")[0])
+    captions.add(mainCaption(service, open, tr).split("|")[0])
+  }
+  // The head says the place while it is connected, and the way to one.
+  assert.deepEqual([...Labels.HEAD_LINES].sort(), [...heads, "hero.connectingTo"].sort())
+  assert.deepEqual([...Labels.CAPTIONS].sort(), [...captions].filter(key => key !== "").sort())
 })
 
 test("option lists", () => {
