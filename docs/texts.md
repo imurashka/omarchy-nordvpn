@@ -39,7 +39,7 @@ To see a screen in a language, draw it into a picture (nothing shows on the real
 | A tab | `--set view=favorites`, `locations`, `specialty`, `settings` |
 | A page of Settings | `--set view=settings --set settingsPage=security`, `allowlist`, `dns`, `general`, `account-details` |
 | Entries on the lists | `--var "DNS=192.168.1.1"`, `--var "PORTS=22 3000-3010/TCP"`, `--var "SUBNETS=198.51.100.0/24"` |
-| The places for auto-connect | `--set view=settings --set picking=true --set vpn.autoConnectPlace=c:PL` |
+| The places for auto-connect | `--set view=settings --set settingsPage=autoconnect-place --set vpn.autoConnectPlace=c:PL` |
 | An open server group, and a country open in it | `--set view=specialty --set openPath=g:Double_VPN`, `g:Double_VPN/g:Double_VPN:NL`; with `--set locationList.contentY=264` further down |
 | The pause lengths, a search | `--set pauseOpen=true`, `--set query=dub` |
 | An error over the map | `--state off --set vpn.lastError=pause.failed --set vpn.lastErrorOf=connect` |

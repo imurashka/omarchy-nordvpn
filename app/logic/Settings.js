@@ -13,6 +13,8 @@
 // NordVPN's comes after the rows of its page (entries).
 var PAGES = {
   "": ["killswitch", "autoconnect", "autoconnect-place", "protocol", "security", "protection", "general", "account", "plan", "account-details"],
+  // Its rows are places (Rows.autoConnectRows).
+  "autoconnect-place": [],
   "security": ["post-quantum", "allowlist", "dns", "lan-discovery", "firewall", "routing", "fwmark", "arp-ignore", "ech"],
   "allowlist": ["allowlist-use", "allowlist-port", "allowlist-subnet"],
   "dns": ["dns-use", "dns-add"],
@@ -46,7 +48,7 @@ function entry(id) {
 
 // What a row does, which is also what stands at its end:
 //   "switch"    turns a setting of Cli.OPTIONS on or off
-//   "opens"     goes one level deeper: a page, or the places for auto-connect
+//   "opens"     goes one level deeper, to its page
 //   "protocol"  the protocol buttons
 //   "field"     a text field with Save, under the texts
 //   "entry"     deletes the entry of a list
@@ -55,7 +57,7 @@ function entry(id) {
 function kind(id) {
   if (entry(id)) return "entry"
   if (Cli.OPTIONS.hasOwnProperty(id) || id === "dns-use" || id === "allowlist-use") return "switch"
-  if (id === "autoconnect-place" || (id !== "" && PAGES.hasOwnProperty(id))) return "opens"
+  if (id !== "" && PAGES.hasOwnProperty(id)) return "opens"
   return { protocol: "protocol", fwmark: "field", "dns-add": "field", "allowlist-port": "field", "allowlist-subnet": "field",
     "account-created": "info", "dedicated-ip": "info", "dedicated-server": "info", mfa: "info" }[id] || "button"
 }

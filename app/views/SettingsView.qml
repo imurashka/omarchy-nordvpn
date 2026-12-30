@@ -153,7 +153,7 @@ ScrollBox {
   function click(id) {
     var page = panel.settingsPage
     panel.activateSetting(id)
-    if (panel.picking || panel.settingsPage !== page || Settings.entry(id)) panel.clickSwapped()
+    if (panel.settingsPage !== page || Settings.entry(id)) panel.clickSwapped()
   }
   // Beside the protocol buttons the cursor is on the protocol in use, as by keys.
   function pointAt(id, protocol) {
