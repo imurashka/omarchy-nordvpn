@@ -144,7 +144,6 @@ Panel {
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property color label: Qt.darker(foreground, 1.5)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
 
   // Text first: every save gives both lists anew, and the one that says the same must
   // not change the rows a second time, which loses the cursor after a Delete (takenKey).
@@ -168,7 +167,7 @@ Panel {
   function serverOf(name) { return Servers.server(vpn.servers, name, vpn.protocol) }
   function serversFor(query) { return Servers.find(vpn.servers, catalog, query, vpn.protocol, openGroup) }
   readonly property var favRows: Rows.favoriteRows(catalog, groups, serverOf, favorites)
-  readonly property bool hasPlaces: favRows.length > 0 || Rows.recentRows(catalog, groups, serverOf, recents, favorites).length > 0
+  readonly property bool hasPlaces: favRows.length > 0 || Rows.favoriteRows(catalog, groups, serverOf, recents).length > 0
   // Saved places need the full catalog: a names-only list (no API, no cache)
   // has no codes, so the Favorites tab says the list is missing instead.
   readonly property bool placesWaiting: !vpn.catalogFromApi && favorites.concat(recents).some(function(k) { return /^([cpst]|g:[^:]+):/.test(String(k)) })
@@ -237,7 +236,6 @@ Panel {
   // While connected the one the VPN runs on, which a protocol set elsewhere
   // does not change before the next connect; else the setting.
   readonly property string protocolName: Labels.protocolName(vpn.connected && vpn.status.protocol !== "" ? vpn.status.protocol : vpn.vpnSettings.protocol)
-  readonly property var pauseOptions: Labels.pauseOptions(tr)
   readonly property var tabOptions: Labels.tabs(tr)
   readonly property var areas: Cursor.areas(vpn, searching, deeper)
   // The screen on show: setup, waiting, consent, signin, or main (the normal panel).
@@ -282,7 +280,7 @@ Panel {
     if (!errorPage && heldPoint && heldPoint.indexes && heldPoint.indexes.mainIndex === Cursor.PAGE) heldPoint = null
     fitCursor()
   }
-  readonly property var stateActions: Labels.mainActions(vpn, false)
+  readonly property var stateActions: Labels.mainActions(vpn)
   readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
   readonly property var mainCaptions: Labels.mainCaptions(vpn, pauseOpen, tr, located(resumeTarget))
@@ -382,7 +380,7 @@ Panel {
 
   // A press on a button under the map, by the pointer or by Enter. Other buttons
   // stand there right after it, so the second click of a double click and a second
-  // Enter press none of them: it cancelled the connect, or made a pause a disconnect.
+  // Enter press none of them: they would cancel the connect, or end a pause.
   function pressMain(id, byEnter) {
     if (byEnter ? enterSwap.running : secondClick()) return
     runMain(id)
@@ -1034,7 +1032,7 @@ Panel {
   }
 
   onQueryChanged: {
-    // A query set from outside (tools/look-panel.sh --set query=...) shows in the field.
+    // The query can change without the field: a key of a tab, a page of Settings.
     if (searchField && searchField.text !== query) searchField.text = query
     // A key has changed the list, so a resting pointer points at nothing in it.
     keyMoved()
@@ -1160,7 +1158,7 @@ Panel {
 
   // What the service asks of the first panel only.
   function rememberPlace(key) {
-    saveSettings({ lastTarget: key, recent: Rows.pushRecent(recents, key, 6) })
+    saveSettings({ lastTarget: key, recent: Rows.pushRecent(recents, key) })
   }
   function tellUpdate(version) {
     vpn.notifyUpdate(version, tr.t("update.toastTitle", version), tr.t("update.toastBody", vpn.installedVersion), tr.t("update.action"))

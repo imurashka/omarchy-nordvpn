@@ -396,8 +396,8 @@ function groupLostWith(protocol, t) {
 // The way the connection was made, when it was the panel's own connect and
 // the server is still the one it landed on (Service.wayInKey): the fastest
 // server, a group, or a place. Null otherwise.
-function wayInTarget(vpn, catalog) {
-  return vpn && vpn.wayInKey ? targetFromKey(vpn.wayInKey, catalog || vpn.catalog) : null
+function wayInTarget(vpn) {
+  return vpn.wayInKey ? targetFromKey(vpn.wayInKey, vpn.catalog) : null
 }
 
 // The way in the head and tooltip name before the place: the fastest server,
@@ -406,6 +406,6 @@ function wayInTarget(vpn, catalog) {
 function viaTarget(vpn) {
   var t = wayInTarget(vpn)
   if (t && t.kind === "recommended") return t
-  var group = t ? t.group : vpn && vpn.status ? statusGroup(vpn.status, vpn.apiServer) : ""
+  var group = t ? t.group : statusGroup(vpn.status, vpn.apiServer)
   return group ? { kind: "group", group: group } : null
 }

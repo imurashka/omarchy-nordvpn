@@ -62,11 +62,6 @@ function size(text, tr) {
   return text.replace(/\d/g, function(digit) { return tr.num(digit) })
 }
 
-// The pause lengths, for the pause buttons.
-function pauseOptions(tr) {
-  return Cli.PAUSES.map(function(v) { return { value: v, label: tr.t("pause." + v) } })
-}
-
 function tabs(tr) {
   return [
     { value: "favorites", label: tr.t("tab.favorites"), icon: "\u{F04CE}" },
@@ -110,12 +105,6 @@ function wayTo(entry, place, tr) {
   return tr.t("placeInGroup", entry || tr.t("entries.anyCountry"), place)
 }
 
-// The same with the group's name, for a line that has no icon of the group:
-// "Double VPN · Any country › Sweden".
-function withGroup(t, label) {
-  return t && t.kind === "group" && t.name && t.group === "Double_VPN" ? Catalog.groupLabel(t.group) + " · " + label : label
-}
-
 // A pair of Double VPN: "Sweden › Netherlands", the entry first, as in the head.
 function pairLabel(t, tr) {
   return tr.t("placeInGroup", countryName(t.entryCode, t.entryName, tr), countryName(t.code, t.name, tr))
@@ -136,9 +125,9 @@ function serverNumber(number) { return "\u2066#" + number + "\u2069" }
 function targetNames(t, tr) {
   if (!t || t.kind !== "group" || !t.name) return bareNames(t, tr)
   var icon = Catalog.groupIcon(t.group) + " ", country = countryName(t.code, t.name, tr)
-  var whole = withGroup(t, inGroup(t, t.city ? tr.t("cityInCountry", t.city, country) : country, tr))
+  var whole = inGroup(t, t.city ? tr.t("cityInCountry", t.city, country) : country, tr)
   var bare = bareNames(t, tr)
-  if (t.group === "Double_VPN") return [whole, icon + bare[0], icon + bare[1]]
+  if (t.group === "Double_VPN") return [Catalog.groupLabel(t.group) + " · " + whole, icon + bare[0], icon + bare[1]]
   return (t.city ? [whole] : []).concat([bare[0], icon + bare[1]])
 }
 
@@ -154,11 +143,10 @@ function bareNames(t, tr) {
   return [label, tr.t("placeInGroup", Catalog.flag(t.entryCode), Catalog.flag(t.code)) + (t.kind === "server" ? " " + serverNumber(t.number) : "")]
 }
 
-function targetFlag(t, catalog) {
+function targetFlag(t) {
   if (!t || t.kind === "recommended") return Catalog.QUICK
   if (t.group) return Catalog.groupIcon(t.group)
-  var c = Catalog.findCountry(catalog, t.code)
-  return c ? Catalog.flag(c.code) || GLOBE : GLOBE
+  return Catalog.flag(t.code) || GLOBE
 }
 
 // Service.problem, as a state.
@@ -235,7 +223,7 @@ function heroLine(vpn, pendingTarget, tr) {
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) {
     var texts = bareNames(pendingTarget, tr).map(function(name) { return tr.t("hero.connectingTo", name) })
-    return { lead: targetFlag(pendingTarget, vpn.catalog), text: texts[0], texts: texts }
+    return { lead: targetFlag(pendingTarget), text: texts[0], texts: texts }
   }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
@@ -255,7 +243,7 @@ function heroLine(vpn, pendingTarget, tr) {
     function before(sign, name) { return tr.t("placeInGroup", sign + " " + name, "").trim() }
     var line = { lead: both ? tr.t("placeInGroup", Catalog.flag(entry.code), flag) : flag, text: text }
     if (both) line.named = { via: before(Catalog.flag(entry.code), countryName(entry.code, entry.name, tr)), lead: flag }
-    else if (via) line.named = { via: before(targetFlag(via, vpn.catalog), targetLabel(via, tr)), lead: flag }
+    else if (via) line.named = { via: before(targetFlag(via), targetLabel(via, tr)), lead: flag }
     return line
   }
   var state = { lead: "", text: stateText(vpn, tr) }
@@ -297,17 +285,16 @@ function protocolQuestion(protocol, lost, tr) {
   return lost ? tr.t(lost.server ? "protocol.confirmServer" : "protocol.confirmWithout", lost.name, PROTOCOL_LABELS[protocol].full) : tr.t("protocol.confirm")
 }
 
-// The buttons under the map, as ids, for the state. While the pause lengths
-// are open (`pauseOpen`), the lengths (Cli.PAUSES) instead.
+// The buttons under the map, as ids, for the state.
 //   off          quick                 connect to the fastest server
 //   connecting   cancel
 //   connected    reconnect, pause, disconnect   pause opens the lengths
 //   paused       resume, disconnect
 //   signed out, or nobody knows how the VPN is   none
-function mainActions(vpn, pauseOpen) {
+function mainActions(vpn) {
   var id = stateId(vpn)
   if (id === "connecting") return ["cancel"]
-  if (id === "connected") return pauseOpen ? Cli.PAUSES.slice() : ["reconnect", "pause", "disconnect"]
+  if (id === "connected") return ["reconnect", "pause", "disconnect"]
   if (id === "paused") return ["resume", "disconnect"]
   return id === "disconnected" || id === "blocked" ? ["quick"] : []
 }

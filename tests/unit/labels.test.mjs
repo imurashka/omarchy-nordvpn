@@ -161,7 +161,7 @@ test("a place in Double VPN is named with its entry, or any, and never with the 
 test("one server by its name: the country and the number, of Double VPN both countries; the head has the group's icon or the flag", () => {
   const said = key => {
     const t = Catalog.targetFromKey(key, catalog)
-    return [Labels.targetLabel(t, tr), Labels.targetFlag(t, catalog), Labels.targetNames(t, tr).length]
+    return [Labels.targetLabel(t, tr), Labels.targetFlag(t), Labels.targetNames(t, tr).length]
   }
   assert.deepEqual(said("s:de318"), ["Germany \u2066#318\u2069", "🇩🇪", 1])
   assert.deepEqual(said("s:us-de18"), ["placeInGroup|United States|Germany \u2066#18\u2069", Catalog.groupIcon("Double_VPN"), 2])
@@ -170,7 +170,7 @@ test("one server by its name: the country and the number, of Double VPN both cou
 
 test("a pair of Double VPN is named with the entry first, everywhere", () => {
   const t = Catalog.targetFromKey("p:US:DE", catalog)
-  assert.deepEqual([Labels.targetLabel(t, tr), Labels.targetNames(t, tr), Labels.targetFlag(t, catalog)], ["placeInGroup|United States|Germany", ["placeInGroup|United States|Germany", "placeInGroup|🇺🇸|🇩🇪"], Catalog.groupIcon("Double_VPN")])
+  assert.deepEqual([Labels.targetLabel(t, tr), Labels.targetNames(t, tr), Labels.targetFlag(t)], ["placeInGroup|United States|Germany", ["placeInGroup|United States|Germany", "placeInGroup|🇺🇸|🇩🇪"], Catalog.groupIcon("Double_VPN")])
   assert.equal(Labels.heroLine(vpn(connectedText, { connecting: true }), t, tr).text, "hero.connectingTo|placeInGroup|United States|Germany")
   assert.equal(Labels.errorText("pair.none", tr), "pair.none")
 })
@@ -190,11 +190,10 @@ test("the head while it connects and the line over Resume now have shorter forms
 })
 
 test("the buttons under the map, for each state", () => {
-  assert.deepEqual(Labels.mainActions(vpn(""), false), ["quick"])
-  assert.deepEqual(Labels.mainActions(vpn("", { connecting: true }), false), ["cancel"])
-  assert.deepEqual(Labels.mainActions(vpn(connectedText), false), ["reconnect", "pause", "disconnect"])
-  assert.deepEqual(Labels.mainActions(vpn(connectedText), true), ["5m", "15m", "30m", "1h", "24h"])
-  assert.deepEqual(Labels.mainActions(vpn("Status: Paused\n"), true), ["resume", "disconnect"])
+  assert.deepEqual(Labels.mainActions(vpn("")), ["quick"])
+  assert.deepEqual(Labels.mainActions(vpn("", { connecting: true })), ["cancel"])
+  assert.deepEqual(Labels.mainActions(vpn(connectedText)), ["reconnect", "pause", "disconnect"])
+  assert.deepEqual(Labels.mainActions(vpn("Status: Paused\n")), ["resume", "disconnect"])
   assert.deepEqual(Labels.mainAction("quick", tr), { text: "main.quick", icon: "\u{F140B}", primary: true })
   assert.deepEqual(Labels.mainAction("resume", tr), { text: "main.resume", icon: "\u{F040A}", primary: true })
   assert.deepEqual(Labels.mainAction("disconnect", tr).primary, false)
@@ -286,12 +285,11 @@ test("the icon, the tooltip, the head, the caption and the buttons say the same 
     ["paused, blocked", vpn(paused, { blocked: true }), "\u{F199B}", true, "state.pausedLeft|4:59", "\nstate.blocked", "state.blocked", ["resume", "disconnect"]]
   ]) {
     assert.deepEqual([Labels.barGlyph(service), Labels.urgent(service), Labels.stateText(service, tr), Labels.tooltip(service, tr),
-      mainCaption(service, false, tr), Labels.mainActions(service, false)], [glyph, urgent, text, text + tip, caption, buttons], what)
+      mainCaption(service, false, tr), Labels.mainActions(service)], [glyph, urgent, text, text + tip, caption, buttons], what)
   }
 })
 
 test("option lists", () => {
-  assert.deepEqual(Labels.pauseOptions(tr).map(o => o.value), ["5m", "15m", "30m", "1h", "24h"])
   assert.equal(Labels.protocolName("openvpn_tcp"), "TCP")
   assert.equal(Labels.protocolIndex("nordwhisper"), 3)
   assert.equal(Labels.protocols(tr)[0].tooltip, "protocol.nordlynx")

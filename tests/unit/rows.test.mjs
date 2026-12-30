@@ -155,8 +155,8 @@ test("a group in a country is told from the plain country: the group's icon and 
   assert.equal(Rows.title(onion[0], tr), "placeInGroup|Onion Over VPN|United States")
 })
 
-test("recent places: newest first, without favorites, the fastest server or lost places", () => {
-  const rows = Rows.recentRows(catalog, groups, unlisted, ["c:LA", "c:US", "r", "c:ZZ", "g:P2P", "g:P2P:ZZ", "t:DE:Berlin"], ["c:US"])
+test("saved places: in their order, without the fastest server or lost places", () => {
+  const rows = Rows.favoriteRows(catalog, groups, unlisted, ["c:LA", "r", "c:ZZ", "g:P2P", "g:P2P:ZZ", "t:DE:Berlin"])
   assert.deepEqual(rows.map(t => t.key), ["c:LA", "g:P2P", "t:DE:Berlin"])
 })
 
@@ -278,10 +278,10 @@ test("a row is found again in a newer list by its place, not by its number", () 
 test("favorites toggle and recents stay short", () => {
   assert.deepEqual(Rows.toggleKey(["c:DE"], "c:US"), ["c:DE", "c:US"])
   assert.deepEqual(Rows.toggleKey(["c:DE", "c:US"], "c:DE"), ["c:US"])
-  assert.deepEqual(Rows.pushRecent(["a", "b", "c"], "b", 3), ["b", "a", "c"])
-  assert.deepEqual(Rows.pushRecent(["a", "b", "c"], "d", 3), ["d", "a", "b"])
+  assert.deepEqual(Rows.pushRecent(["a", "b", "c"], "b"), ["b", "a", "c"])
+  assert.deepEqual(Rows.pushRecent(["a", "b", "c"], "d"), ["d", "a", "b", "c"])
   assert.deepEqual(Rows.pushRecent(["a", "b", "c", "d", "e", "f"], "g"), ["g", "a", "b", "c", "d", "e"])
-  assert.deepEqual(Rows.pushRecent(["a", "b"], "r", 3), ["a", "b"])
+  assert.deepEqual(Rows.pushRecent(["a", "b"], "r"), ["a", "b"])
   const fifty = Array.from({ length: 50 }, (_, i) => "c:" + i)
   assert.deepEqual(Rows.toggleKey(fifty, "c:new"), fifty.slice(1).concat(["c:new"]))
 })

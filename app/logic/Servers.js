@@ -229,9 +229,7 @@ function server(servers, name, protocol) {
 // wide ones. "pl318.nordvpn.com" is what `nordvpn status` prints, and the panel
 // has "Sweden › Netherlands #18" where NordVPN has a dash.
 function plain(query) {
-  var s = String(query || "").replace(/№/g, "#").replace(/›/g, "-")
-  if (typeof s.normalize === "function") s = s.normalize("NFKC")
-  return s.replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0be6-\u0bef]/g, function(digit) {
+  return String(query || "").replace(/№/g, "#").replace(/›/g, "-").normalize("NFKC").replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0be6-\u0bef]/g, function(digit) {
     var code = digit.charCodeAt(0)
     return String((code & 15) - (code < 0x900 ? 0 : 6))
   }).trim().replace(/\.nordvpn\.com$/i, "")
