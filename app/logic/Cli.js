@@ -178,7 +178,7 @@ function protocolValue(display) {
 
 // `nordvpn account`: logged in when it prints the account block. `details` are
 // the lines that have a row on the page Account details, by the id of the row;
-// "" for a line that is not there. The links to the terms are Service.legalUrls.
+// "" for a line that is not there. The links to the terms are in Settings.ROWS.
 function parseAccount(text, exitCode) {
   var plain = stripAnsi(text)
   if (/not logged in/i.test(plain)) return { loggedIn: false, email: "", subscription: "", details: {} }

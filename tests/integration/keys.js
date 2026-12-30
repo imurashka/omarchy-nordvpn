@@ -938,7 +938,7 @@ var cases = [
     toView(t, "settings"); t.panel.settingsPage = "dns"; t.wait(100); t.panel.editSetting("dns-add"); t.wait(100)
     t.type("1.1"); t.key(Qt.Key_1, Qt.AltModifier); t.wait(150)
     t.eq([t.panel.view, t.panel.settingsPage, searchFocused(t), t.panel.query], ["favorites", "", true, ""], "tab, page, keyboard in the search, query")
-    toView(t, "settings"); t.panel.askSignOut(); t.wait(100); t.key(Qt.Key_2, Qt.AltModifier); t.wait(100)
+    toView(t, "settings"); t.panel.activateSetting("account"); t.wait(100); t.key(Qt.Key_2, Qt.AltModifier); t.wait(100)
     t.eq([t.panel.view, t.panel.confirming], ["settings", true], "a question")
     // The French layout has "&" on the key of 1, and none of its digits without Shift.
     t.panel.endQuestion(); t.wait(50)
@@ -1339,7 +1339,7 @@ var cases = [
   } },
   { id: "KEY-203", state: "connected", vars: ["PQ=disabled"], title: "A double click beside a question, or away from the open lengths of a pause, connects to no place under it; a click there after it does", run: function(t) {
     var row = t.row("New York")
-    ;[["a question", function() { t.panel.askProtocol("openvpn_tcp") }], ["the lengths", function() { t.panel.pauseOpen = true }]].forEach(function(over) {
+    ;[["a question", function() { t.panel.pickProtocol("openvpn_tcp") }], ["the lengths", function() { t.panel.pauseOpen = true }]].forEach(function(over) {
       over[1](); t.wait(100); t.until(function() { return !t.panel.listSwapped }, 1500); t.clearCalls()
       t.doubleClick(row, 60, row.height / 2); t.wait(300)
       t.eq([t.panel.confirming, t.panel.pauseOpen, C.changes(t)], [false, false, []], over[0] + ": question, lengths, commands")
@@ -1353,7 +1353,7 @@ var cases = [
     t.type("ger"); t.key(K.right); var rows = C.rowTitles(t)
     closed(); t.eq([t.panel.query, C.rowTitles(t)], ["ger", rows], "a search")
     t.panel.open(); t.wait(100); t.eq([t.panel.query, t.panel.openPath, cur(t)], ["", "", "main:0"], "opened: query, country, cursor")
-    toView(t, "settings"); C.settingAt(t, "account"); t.panel.askSignOut(); t.wait(50)
+    toView(t, "settings"); C.settingAt(t, "account"); t.panel.activateSetting("account"); t.wait(50)
     closed(); t.eq([t.panel.confirming, t.panel.view], [false, "settings"], "a question")
     t.panel.open(); t.wait(100); C.settingAt(t, "notify"); closed()
     t.eq([t.panel.settingsPage, t.panel.settingIds.indexOf("notify") !== -1], ["general", true], "a page")

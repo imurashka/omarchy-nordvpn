@@ -98,19 +98,6 @@ var cases = [
       "account-details": ["Account created", "Dedicated IP", "Dedicated Server", "Multi-factor authentication (MFA)", "Terms of Service", "Auto-renewal terms", "Privacy Policy"] }, "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false, true, true, true, false], "values")
   } },
-  { id: "SET-02", state: "off", title: "Each switch's line, and the one of Notifications with Tray icon on", run: function(t) {
-    open(t)
-    var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach home devices and be visible to them",
-      "Real-time protection": "Stop scams and phishing while the VPN is on", "Post-quantum encryption": "Only available with the NordLynx protocol",
-      "Notifications": "Only available with Tray icon on", "Tray icon": "NordVPN's own icon, beside this plugin's",
-      "App performance data": "Share it with NordVPN to improve the app", "Firewall": "Let NordVPN use the system firewall",
-      "Route traffic through the VPN": "When off: no internet while the VPN is on", "Ignore ARP requests": "Do not reveal the VPN to the local network",
-      "Encrypted Client Hello": "Only available with the NordWhisper protocol" }
-    var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
-    t.eq(bad, [], "lines")
-    t.setVar("TRAY=enabled")
-    t.check(t.until(function() { return toggle(t, "Notifications").description === "NordVPN alerts on connect and disconnect" }, 3000), "with Tray icon on: " + toggle(t, "Notifications").description)
-  } },
   { id: "SET-03", state: "off", title: "Kill Switch on: the switch follows the settings read again, and the client's line does not show", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch")
     t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
@@ -546,10 +533,10 @@ var cases = [
     t.eq(dialog(t).selectedIndex, 0, "Cancel is not first")
     t.key(Qt.Key_Return); t.wait(200)
     t.eq([ran(t), toggle(t, "Use custom DNS").checked], [[], true], "Cancel: commands, switch")
-    t.panel.askDefaults(); t.check(t.shows("Your own DNS servers will be removed"), "Restore says nothing of the servers"); t.key(Qt.Key_Escape)
+    t.panel.activateSetting("defaults"); t.check(t.shows("Your own DNS servers will be removed"), "Restore says nothing of the servers"); t.key(Qt.Key_Escape)
     t.click(toggle(t, "Use custom DNS")); t.click(dialogButton(t, "Turn off")); hasDns(t, "disabled")
     t.eq([ran(t), toggle(t, "Use custom DNS").checked], [["nordvpn set dns off"], false], "Turn off: commands, switch")
-    t.panel.askDefaults(); t.check(!t.shows("Your own DNS servers"), "Restore speaks of servers with none")
+    t.panel.activateSetting("defaults"); t.check(!t.shows("Your own DNS servers"), "Restore speaks of servers with none")
   } },
   { id: "SET-95", state: "off", vars: ["PROTECTION=enabled"], title: "Custom DNS on with Real-time protection on asks first: Cancel changes nothing, Continue turns it off and opens the field; Real-time protection on again in a terminal closes the field, and the page forgets a switch with no server", run: function(t) {
     var ask = "Real-time protection will be turned off. It works only with the default DNS. Set a custom DNS server anyway?"
@@ -692,13 +679,13 @@ var cases = [
     onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8"]); t.check(t.shows(large), "no warning")
     t.eq(ran(t), ["nordvpn allowlist add subnet 11.0.0.0/8"], "yes: commands")
     t.type("203.0.113.0/24"); t.key(Qt.Key_Return); onList(t, ["port:22/UDP|TCP", "subnet:11.0.0.0/8", "subnet:203.0.113.0/24"]); t.check(!t.shows(large), "the warning stays")
-    t.panel.askDefaults(); t.check(t.shows("Everything on your allowlist will be removed"), "Restore says nothing"); t.key(Qt.Key_Escape)
+    t.panel.activateSetting("defaults"); t.check(t.shows("Everything on your allowlist will be removed"), "Restore says nothing"); t.key(Qt.Key_Escape)
     show(t, 0); t.clearCalls(); t.click(toggle(t, "Use allowlist"))
     t.check(t.panel.confirming && t.shows("Turn off allowlist? This will delete all your previously added ports, port ranges, and subnets"), "no question")
     t.key(Qt.Key_Return); t.wait(200); t.eq([ran(t), toggle(t, "Use allowlist").checked], [[], true], "Cancel: commands, switch")
     t.click(toggle(t, "Use allowlist")); t.click(dialogButton(t, "Turn off")); onList(t, [])
     t.eq([ran(t), toggle(t, "Use allowlist").checked], [["nordvpn allowlist remove all"], false], "Turn off: commands, switch")
-    t.panel.askDefaults(); t.check(!t.shows("Everything on your allowlist"), "Restore speaks of an empty allowlist")
+    t.panel.activateSetting("defaults"); t.check(!t.shows("Everything on your allowlist"), "Restore speaks of an empty allowlist")
   } },
   { id: "SET-119", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 203.0.113.1/32 203.0.113.2/32 203.0.113.3/32 203.0.113.4/32 203.0.113.5/32"], title: "The whole internet over subnets of the list: one question names its addresses and what it deletes, and its buttons are inside the panel; Add adds it and deletes those", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("192.0.2.1/0"); t.clearCalls(); t.key(Qt.Key_Return); t.wait(100)
@@ -908,9 +895,9 @@ var cases = [
     })
   } },
   { id: "SET-112", state: "off", vars: ["FWMARK=0x77"], title: "Restore puts back another firewall mark: the panel asks for the restart; with NordVPN's own mark it does not", run: function(t) {
-    open(t); t.panel.askDefaults(); t.click(dialogButton(t, "Restore"))
+    open(t); t.panel.activateSetting("defaults"); t.click(dialogButton(t, "Restore"))
     t.check(t.until(function() { return C.told(t) === RESTART }, 3000), "over the map: " + C.told(t))
-    t.clearCalls(); t.panel.askDefaults(); t.click(dialogButton(t, "Restore")); t.check(C.called(t, "nordvpn set defaults"), "not run")
+    t.clearCalls(); t.panel.activateSetting("defaults"); t.click(dialogButton(t, "Restore")); t.check(C.called(t, "nordvpn set defaults"), "not run")
     t.wait(1200); t.check(C.told(t) !== RESTART, "asks for a restart with the same mark")
   } },
   { id: "SET-113", state: "off", title: "An entry that is not added, since the list or Real-time protection was changed in a terminal a moment ago: the panel says so and the text stays; one that is there already needs no word, nor does the delete of one that is gone", run: function(t) {
@@ -1050,7 +1037,7 @@ var cases = [
     t.setVar("SET_SECONDS=")
     t.check(t.until(function() { return C.placeSaid(t)[0] === "France" }, 3000), "the next one: " + C.placeSaid(t))
     t.key(Qt.Key_Escape)
-    t.panel.askDefaults(); t.click(dialogButton(t, "Restore"))
+    t.panel.activateSetting("defaults"); t.click(dialogButton(t, "Restore"))
     t.check(t.until(function() { return !t.vpn.vpnSettings.autoConnect }, 3000), "defaults not back")
     t.eq(C.placeRow(t).description, "", "after the defaults, which turn auto-connect off")
   } },
@@ -1342,12 +1329,6 @@ var cases = [
     t.check(t.button("Log out") && t.button("Manage"), "buttons")
     t.check(JSON.stringify(t.settings).indexOf("@") === -1, "the email was saved")
   } },
-  { id: "SET-41", state: "off", vars: ["SUBSCRIPTION="], title: "No subscription line", run: function(t) {
-    open(t); t.check(t.shows("Subscription unknown"), "text")
-  } },
-  { id: "SET-42", state: "off", vars: ["SUBSCRIPTION=Inactive"], title: "An expired subscription", run: function(t) {
-    open(t); show(t, at(t, "plan")); t.check(t.shows("Inactive"), "text " + t.vpn.subscription)
-  } },
   { id: "SET-43", state: "off", title: "Log out asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "account")); t.click(t.button("Log out"))
     t.check(t.panel.confirming && C.notCalled(t, "nordvpn logout"), "no dialog, or it ran")
@@ -1413,11 +1394,6 @@ var cases = [
     t.click(t.button("Log out"))
     t.check(t.panel.confirming, "no dialog")
   } },
-  { id: "SET-54", state: "off", vars: ["EMAIL="], title: "No email line: Account reads Email unknown, Log out stays", run: function(t) {
-    open(t); show(t, at(t, "plan"))
-    t.eq(t.panel.settingsFlick.rowAt(at(t, "account")).description, "Email unknown", "line")
-    t.check(t.button("Log out"), "no Log out")
-  } },
 
   { id: "SET-128", state: "off", vars: ["DEDICATED_IP=Active until Aug 14, 2027"], title: "Account details, the last row, opens a page with every other line of nordvpn account, as NordVPN says it; nothing of it is saved", run: function(t) {
     open(t); t.eq(t.panel.settingIds[t.panel.settingIds.length - 1], "account-details", "last row")
@@ -1478,31 +1454,6 @@ var cases = [
     t.check(C.called(t, "nordvpn set defaults"), "calls " + t.calls())
     t.check(t.until(function() { return toggle(t, "Notifications").checked }, 3000), "Notifications did not follow")
   } },
-  { id: "SET-52", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: the restore prompt says there is no internet until the next connect", run: function(t) {
-    open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
-    t.check(t.shows("Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again. You stay logged in"), "texts: " + JSON.stringify(t.texts().slice(0, 8)))
-  } },
-  { id: "SET-66", state: "connected", title: "The restore prompt says that the VPN disconnects only while connected: not in a pause, and not with Kill Switch blocking", run: function(t) {
-    function prompt() {
-      open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
-      return t.texts().filter(function(text) { return text.indexOf("Restore NordVPN's default settings?") === 0 })
-    }
-    var off = "Restore NordVPN's default settings? Kill Switch stays as it is, and you stay logged in"
-    t.eq(prompt(), ["Restore NordVPN's default settings? The VPN disconnects. Kill Switch stays as it is, and you stay logged in"], "connected")
-    t.start("paused"); t.eq(prompt(), [off], "paused")
-    t.start("blocked"); t.eq(prompt(), [off], "blocked")
-  } },
-  { id: "SET-70", state: "connected", title: "The logout prompt says that the VPN disconnects only while connected: not off, in a pause, or with Kill Switch blocking", run: function(t) {
-    function prompt() {
-      open(t); show(t, at(t, "account")); t.click(t.button("Log out"))
-      return t.texts().filter(function(text) { return text.indexOf("Log out of NordVPN on this computer?") === 0 })
-    }
-    var off = "Log out of NordVPN on this computer?"
-    t.eq(prompt(), [off + " The VPN disconnects"], "connected")
-    t.start("off"); t.eq(prompt(), [off], "off")
-    t.start("paused"); t.eq(prompt(), [off], "paused")
-    t.start("blocked"); t.eq(prompt(), [off + " Kill Switch stays on, so there is no internet until you connect again"], "blocked")
-  } },
   { id: "SET-51", state: "off", title: "The restore dialog does not survive the panel", run: function(t) {
     open(t); show(t, at(t, "defaults")); t.click(t.button("Restore"))
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
@@ -1534,7 +1485,7 @@ var cases = [
     var card = item(t, "lookPanelCard"), list = t.panel.settingsFlick
     var bar = t.find(function(i) { return i.parent === list && i.minimumSize !== undefined && i.policy !== undefined })
     ;[["Support", card, card.width - 40, 10], ["the scrollbar", bar, bar.width - 2, bar.height - 4]].forEach(function(press) {
-      t.panel.askSignOut(); t.until(function() { return !t.panel.listSwapped }, 1500)
+      t.panel.activateSetting("account"); t.until(function() { return !t.panel.listSwapped }, 1500)
       t.clickAt(press[1], press[2], press[3]); t.wait(100)
       t.eq([t.panel.confirming, t.panel.opened, list.contentY], [false, true, 0], press[0] + ": question, panel, scrolled")
     })

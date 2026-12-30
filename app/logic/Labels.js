@@ -1,7 +1,6 @@
 .pragma library
 .import "Cli.js" as Cli
 .import "Catalog.js" as Catalog
-.import "Settings.js" as Settings
 
 // What the bar icon and the panel say: the state, the line under the title,
 // the buttons under the map, the numbers, and the option lists. `vpn` is the
@@ -292,7 +291,7 @@ function notWith(target, protocol, tr) {
 }
 
 // The question before a new protocol while the VPN is up or paused. `lost` is
-// the server group or the server that protocol does not have (Panel.lostWith).
+// the server group or the server that protocol does not have (Press.lostWith).
 function protocolQuestion(protocol, lost, tr) {
   return lost ? tr.t(lost.server ? "protocol.confirmServer" : "protocol.confirmWithout", lost.name, PROTOCOL_LABELS[protocol].full) : tr.t("protocol.confirm")
 }
@@ -436,16 +435,5 @@ function rowHints(row, rightToLeft, tr) {
   else if (row.expanded || row.depth > 0) hints["↑↓"] = tr.t("keys.close", rightToLeft ? "→" : "←")
   if (row.type === "quick") hints["Ctrl+S"] = ""
   if (!row.list) hints["Delete"] = ""
-  return hints
-}
-
-// The same on a row of Settings: Enter turns a switch, chooses a protocol and
-// deletes an entry; on any other row it opens a page, a question or the field, and
-// on one that only says something it does nothing. The arrows choose only where
-// there are protocols.
-function settingHints(id, tr) {
-  var kind = Settings.kind(id), hints = {}
-  if (["switch", "protocol", "entry"].indexOf(kind) === -1) hints["Enter"] = kind === "info" ? "" : tr.t("keys.open", "Enter")
-  if (kind !== "protocol" && id !== "allowlist-port") hints["←→"] = ""
   return hints
 }

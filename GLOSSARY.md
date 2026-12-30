@@ -67,4 +67,6 @@ _Avoid_: disconnected, off, offline.
 **Row**: one item of a list the panel shows: a header, the fastest server, a country, a city, a server group, a pair, a server, or a setting. A server group opens its countries, and a country its cities or, in Double VPN, its pairs; the rows that show then stand under it.
 _Avoid_: nested row, child, submenu.
 
+**Step**: what a press does, as a value that `Press.js` returns and the panel takes: a call of the service, a page, or a question. The yes of a question is the next step.
+
 **Way in**: how the panel's own connect was made, not the country where Double VPN goes in (that is the entry): the place or the server that was pressed. When it is the fastest server or a server group, the head names it before the place where there is room (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.
