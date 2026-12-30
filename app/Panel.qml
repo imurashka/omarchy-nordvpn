@@ -393,6 +393,8 @@ Panel {
     else vpn.disconnect()
   }
   onPauseOpenChanged: {
+    // Other buttons come under a pointer that rests on the one just pressed.
+    keyMoved()
     if (pauseOpen) mainIndex = Math.max(0, Cli.PAUSES.indexOf(pauseLast))
     else if (firstStateAction === "reconnect") mainIndex = stateActions.indexOf("pause")
   }

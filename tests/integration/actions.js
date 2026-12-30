@@ -193,12 +193,15 @@ var cases = [
   } },
 
   // Pause and Resume
-  { id: "ACT-20", state: "connected", title: "Pause opens the lengths; nothing runs", run: function(t) {
+  { id: "ACT-20", state: "connected", title: "Pause opens the lengths; nothing runs, and the one that comes under the resting pointer takes no cursor until the pointer moves", run: function(t) {
     t.clearCalls()
-    press(t, "Pause")
+    var page = t.panel.keyCatcher, button = t.button("Pause"), at = button.mapToItem(page, button.width / 2, button.height / 2)
+    t.move(page, at.x, at.y); t.wait(50); t.clickAt(page, at.x, at.y); t.wait(200)
     t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "lengths")
-    t.check(t.panel.hot("main") && t.panel.mainIndex === 0, "cursor not on 5m")
+    t.eq([t.panel.hot("main"), t.panel.mainIndex], [true, 0], "cursor on 5m")
     t.check(C.notCalled(t, "nordvpn pause"), "pause ran")
+    t.move(page, at.x + 2, at.y); t.wait(50)
+    t.check(t.panel.mainIndex > 0, "the pointer moved, cursor " + t.panel.mainIndex)
   } },
   { id: "ACT-21", state: "connected", title: "Pause for 15m", run: function(t) {
     t.clearCalls()
