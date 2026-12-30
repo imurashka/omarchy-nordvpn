@@ -801,8 +801,9 @@ Panel {
   // back into sight when it closes itself, far down in its rows.
   property var keptScroll: null
   function keepListScroll(path) {
-    if (!locationList || keptScroll) return
-    var y = locationList.contentY - locationList.originY
+    // New rows can come in the moment of a press on a chevron: its row stays.
+    if (!locationList || (keptScroll && (keptScroll.path || !path))) return
+    var y = keptScroll ? keptScroll.y : locationList.contentY - locationList.originY
     // From its top the list is at the top again by itself.
     if (y <= 0 && !path) return
     keptScroll = { y: y, path: path || "", index: indexOfPath(path) }

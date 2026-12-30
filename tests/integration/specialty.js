@@ -503,6 +503,16 @@ var cases = [
       t.eq([t.panel.openPath, at()], ["", y], where + ": closed, place of the row")
     })
   } },
+  { id: "SPC-75", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Obfuscated", "c:DE", "c:US"], recent: ["c:PL", "c:FR", "c:CA"] }, title: "New rows from a poll in the moment that a chevron closes the long Obfuscated above it: the country stays under the pointer", run: function(t) {
+    var list = t.panel.locationList
+    t.panel.toggleExpand(t.panel.rows.filter(function(r) { return r.path === "g:Obfuscated" })[0]); t.wait(200)
+    C.chevronAt(t, "c:US")
+    var us = t.panel.rows.filter(function(r) { return r.path === "c:US" })[0]
+    t.vpn.catalog = t.vpn.catalog.slice()
+    t.panel.toggleExpand(us); t.wait(200)
+    var item = list.itemAtIndex(C.rowPaths(t).indexOf("c:US"))
+    t.eq([t.panel.openPath, item ? Math.round(item.mapToItem(list, 0, 0).y) : "out of sight"], ["c:US", 3 * list.slot], "open, place of the row")
+  } },
   { id: "SPC-69", state: "off", vars: ["PROTOCOL=nordwhisper"], title: "The row kept at the top of the list: under a resting pointer it has the cursor when a scroll makes it another row, and the strip under it lets no click through to the list", run: function(t) {
     open(t); t.panel.openPath = "g:Obfuscated/g:Obfuscated:US"; t.wait(150)
     var list = t.panel.locationList, us = C.rowPaths(t).indexOf("g:Obfuscated/g:Obfuscated:US")
