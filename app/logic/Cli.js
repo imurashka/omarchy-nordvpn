@@ -151,12 +151,12 @@ function parseSettings(text) {
     ech: kv["ECH"] === undefined ? null : isEnabled(kv["ECH"]),
     autoConnect: isEnabled(kv["Auto-connect"]),
     lanDiscovery: isEnabled(kv["LAN Discovery"]),
-    protection: isEnabled(kv["Real-time protection"] || kv["Threat Protection Lite"]),
+    protection: isEnabled(kv["Real-time protection"]),
     postQuantum: isEnabled(kv["Post-quantum VPN"]),
     notify: isEnabled(kv["Notify"]),
     tray: isEnabled(kv["Tray"]),
     analytics: isEnabled(kv["User Consent"]),
-    // "enabled", "disabled", "undefined" (not asked yet), or "" from a client without the line.
+    // "enabled", "disabled", "undefined" (not asked yet), or "" without the line.
     consent: kv["User Consent"] || "",
     // DNS servers of the user's own, in their order: "1.1.1.1, 8.8.8.8", else "disabled".
     dns: (kv["DNS"] || "").split(/,\s*/).filter(function(s) { return /^\d{1,3}(\.\d{1,3}){3}$/.test(s) }),
@@ -186,7 +186,7 @@ function parseAccount(text, exitCode) {
   var kv = parseKeyValues(plain)
   function line(key) { return clean(kv[key] || "", 80) }
   return {
-    loggedIn: true, email: kv["Email address"] || "", subscription: line("Subscription") || line("VPN Service"),
+    loggedIn: true, email: kv["Email address"] || "", subscription: line("Subscription"),
     details: {
       "account-created": line("Account created"),
       "dedicated-ip": line("Dedicated IP"),
