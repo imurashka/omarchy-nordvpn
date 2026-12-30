@@ -34,7 +34,7 @@ To see a screen in a language, draw it into a picture (nothing shows on the real
 
 | What | `tools/look-panel.sh --language <code> --out file.png` and |
 |---|---|
-| A state | `--state connected`, `double`, `off`, `connecting`, `paused`, `signed-out`, `consent`, `daemon-down`, `no-access`, `blocked` |
+| A state | `--state connected`, `double`, `off`, `connecting`, `paused`, `signed-out`, `consent`, `daemon-down`, `no-access`, `blocked`, `not-installed` |
 | NordVPN that does not answer | `--var FROZEN=1 --var FROZEN_SECONDS=0` |
 | A tab | `--set view=favorites`, `locations`, `specialty`, `settings` |
 | A page of Settings | `--set view=settings --set settingsPage=security`, `allowlist`, `dns`, `general`, `account-details` |
@@ -45,9 +45,10 @@ To see a screen in a language, draw it into a picture (nothing shows on the real
 | An error over the map | `--state off --set vpn.notices.error=pause.failed --set vpn.notices.of=connect` |
 | A note over the map; over the buttons | `--set vpn.notices.routing=true`, `restart`, `subnet`; `reconnect` |
 | The Update button | `--release 9.0.0` |
+| A question | `--set view=settings --do 't.panel.activateSetting("account")'`, `"defaults"`, or other steps of an [integration case](../tests/README.md#a-regression-case) that open it |
 | The login with Kill Switch on, after a logout by token | `--state signed-out --var KILLSWITCH=enabled`, `--set vpn.notices.token=true` |
 
-A question, a tooltip and the screen of `state.notInstalled` cannot be drawn this way.
+A tooltip cannot be drawn this way.
 
 ## Rules for every language
 
