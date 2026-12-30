@@ -46,9 +46,9 @@ _Avoid_: hero (in a text).
 **Notice**: what the panel says over the map, which goes dark behind it: an error, what a change of a setting still needs, or a warning of NordVPN's. It has a title, a text, sometimes a link, and an x.
 _Avoid_: message, banner.
 
-**Area**: one part of the panel that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page and while a place for auto-connect is chosen), content.
+**Area**: one part of the panel that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page), content.
 
-**Page**: a group of rows one level deeper than the Settings tab, opened by a row and closed by `Esc`: Security and privacy, General, Account details, and on Security and privacy the pages Allowlist and Custom DNS.
+**Page**: a group of rows one level deeper than the Settings tab, opened by a row and closed by `Esc`: the places for auto-connect, Security and privacy, General, Account details, and on Security and privacy the pages Allowlist and Custom DNS.
 _Avoid_: submenu, section.
 
 **No answer**: the last `nordvpn status` failed or took more than 5 s, so nobody knows how the VPN is. The panel then shows no state of the VPN. When the client says that the service is not running or that the user may not use it, the panel shows Set up NordVPN instead.

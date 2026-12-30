@@ -90,6 +90,7 @@ var cases = [
       order[page] = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     })
     t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan", "Account details"],
+      "autoconnect-place": [],
       security: ["Post-quantum encryption", "Allowlist", "Custom DNS", "LAN discovery", "Firewall", "Route traffic through the VPN", "Firewall mark", "Ignore ARP requests", "Encrypted Client Hello"],
       allowlist: ["Use allowlist", "Add a port or a range", "Add a subnet"],
       dns: ["Use custom DNS", "Add a DNS server"],
@@ -467,16 +468,20 @@ var cases = [
     open(t); click2(t, "security"); t.wait(200)
     t.eq([t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY)], ["security", 0], "page, scrolled")
   } },
-  { id: "SET-131", state: "off", title: "Back from a page the list is scrolled as it was, two levels deep too; the tab opened by its keys starts anew", run: function(t) {
+  { id: "SET-131", state: "off", vars: PLACE_ON, title: "Back from a page or the places for auto-connect the list is scrolled as it was, two levels deep too; the tab opened by its keys starts anew", run: function(t) {
     open(t)
     var list = t.panel.settingsFlick
     function y(id) { return Math.round(list.rowAt(t.panel.settingIds.indexOf(id)).mapToItem(list, 0, 0).y) }
     function into(id) { t.until(function() { return !t.panel.listSwapped }, 1500); t.click(list.rowAt(t.panel.settingIds.indexOf(id))); t.wait(100); t.eq(t.panel.settingsPage, id, "page") }
     var end = list.contentHeight - list.height
     list.contentY = end; t.wait(50)
-    var general = y("general"), security = y("security")
+    var general = y("general")
     into("general"); t.eq(list.contentY, 0, "a page starts at its top")
     t.key(Qt.Key_Escape); t.wait(100); t.eq([cursorId(t), y("general")], ["general", general], "back on the tab: cursor, place of the row")
+    list.contentY = 60; t.wait(50)
+    var place = y("autoconnect-place")
+    into("autoconnect-place"); t.key(Qt.Key_Escape); t.wait(100); t.eq([cursorId(t), y("autoconnect-place")], ["autoconnect-place", place], "back from the places: cursor, place of the row")
+    var security = y("security")
     into("security"); list.contentY = 80; t.wait(50)
     var dns = y("dns")
     into("dns"); t.key(Qt.Key_Escape); t.wait(100); t.eq([cursorId(t), y("dns")], ["dns", dns], "back on the page: cursor, place of the row")

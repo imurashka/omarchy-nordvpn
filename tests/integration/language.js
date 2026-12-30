@@ -133,15 +133,8 @@ function layoutCase(language) {
           t.wait(40)
           t.eq(heights(t), expected, "L10N-13 " + state + "/" + page)
           checkText(state + "/" + page)
-          firstViewFits(t, "settings", "L10N-15 " + state + "/" + page)
+          firstViewFits(t, page === "autoconnect-place" ? page : "settings", "L10N-15 " + state + "/" + page)
         })
-        // The places for auto-connect, with the head in the place of the tabs.
-        C.setView(t, "settings")
-        t.panel.picking = true
-        t.wait(40)
-        t.eq(heights(t), expected, "L10N-13 " + state + "/auto-connect")
-        checkText(state + "/auto-connect")
-        firstViewFits(t, "auto-connect", "L10N-15 " + state + "/auto-connect")
         if (state === "off") {
           // Two levels open, scrolled to the row that stays at the top, and places of the groups in a search.
           C.setView(t, "specialty")
@@ -193,7 +186,7 @@ function layoutCase(language) {
             t.panel.groups.filter(function(g) { return g.group === "Double_VPN" })[0].places.map(function(c) { return "g:Double_VPN:" + c.code }))
           t.check(places.length > 8, "places " + places)
           ;[true, false].forEach(function(picking) {
-            t.panel.picking = picking
+            t.panel.settingsPage = picking ? "autoconnect-place" : ""
             places.forEach(function(key) {
               t.vpn.autoConnectPlace = key
               t.wait(40)
@@ -206,7 +199,7 @@ function layoutCase(language) {
           })
           t.vpn.autoConnectPlace = ""
         }
-        t.panel.picking = false
+        t.panel.settingsPage = ""
         if (state === "connected") {
           var list = t.panel.settingsFlick
           list.contentY = list.contentHeight - list.height

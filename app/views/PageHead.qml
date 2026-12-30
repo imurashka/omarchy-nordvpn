@@ -33,7 +33,7 @@ CursorSurface {
     Text {
       objectName: "pageTitle"
       textFormat: Text.PlainText
-      text: panel.strings.t("setting." + (panel.picking ? "autoconnect-place" : panel.settingsPage))
+      text: panel.strings.t("setting." + panel.settingsPage)
       color: panel.foreground
       font.family: panel.fontFamily
       font.pixelSize: Style.font.body

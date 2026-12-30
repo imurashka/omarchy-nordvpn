@@ -17,7 +17,8 @@ test("every page has a row that opens it, and going back ends on the tab", () =>
   for (const page of pages.filter(p => p !== "")) {
     assert.equal(Settings.kind(page), "opens", page)
     assert.ok(all.includes(page), page)
-    assert.ok(Settings.rows(page).length > 0, page)
+    // Its rows are places.
+    if (page !== "autoconnect-place") assert.ok(Settings.rows(page).length > 0, page)
     let at = page
     for (let n = 0; at !== "" && n < pages.length; n++) at = Settings.pageOf(at)
     assert.equal(at, "", page)

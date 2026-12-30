@@ -102,7 +102,7 @@ Panel {
   // The list of places for auto-connect is open, in the place of Settings: the
   // rows and the search of the other lists, where a press saves the place and
   // never connects (chooseRow).
-  property bool picking: false
+  readonly property bool picking: settingsPage === "autoconnect-place"
   // The page of Settings on show (Settings.js), "" for the tab itself. Every
   // way into and out of a page only sets it; onSettingsPageChanged does the rest.
   property string settingsPage: ""
@@ -110,8 +110,8 @@ Panel {
   // How far each page was scrolled when a row of it opened another one.
   property var settingsTops: ({})
   // The way back stands where the tabs are: over a page of Settings, unless a
-  // search covers it, and over the places for auto-connect.
-  readonly property bool deeper: picking || (view === "settings" && settingsPage !== "" && !searching)
+  // search covers it. The places for auto-connect have a search of their own.
+  readonly property bool deeper: settingsPage !== "" && (picking || !searching)
   // A click has just opened or closed one of them, and other things are under the
   // pointer now: the second click of a double click is meant for none of them.
   // A row or a tab asks at its press (secondClick), since the second press can
@@ -610,7 +610,6 @@ Panel {
     else if (id === "plan") openPage(vpn.subscriptionsUrl)
     else if (vpn.legalUrls[id]) openPage(vpn.legalUrls[id])
     else if (id === "defaults") askDefaults()
-    else if (id === "autoconnect-place") picking = true
     else if (Settings.kind(id) === "opens") {
       settingsTops[settingsPage] = settingsFlick.contentY
       settingsPage = id
@@ -639,13 +638,12 @@ Panel {
   function setView(next) {
     if (searching) query = ""
     keyMoved()
-    if (view === next && !picking && settingsPage === "") {
+    if (view === next && settingsPage === "") {
       if (ready && !listView && !question && keyCatcher) keyCatcher.forceActiveFocus()
       return
     }
     endQuestion()
-    if (picking || settingsPage !== "") {
-      picking = false
+    if (settingsPage !== "") {
       settingsTops = {}
       settingsPage = ""
       // An Enter meant for what was open must press no row of the tab.
@@ -660,24 +658,6 @@ Panel {
     else if (keyCatcher) keyCatcher.forceActiveFocus()
   }
 
-  // The places for auto-connect open with the keyboard in the search, and with
-  // no cursor, so a second Enter chooses nothing. They close with their query: its first result would
-  // be a place to connect to.
-  onPickingChanged: {
-    query = ""
-    openPath = ""
-    keyMoved()
-    area = "content"
-    cursorActive = !picking
-    if (picking) {
-      if (locationList) locationList.positionViewAtBeginning()
-      focusSearch()
-    } else {
-      settingIndex = settingIds.indexOf("autoconnect-place")
-      if (!question && keyCatcher) keyCatcher.forceActiveFocus()
-    }
-  }
-
   // Esc closes the pause lengths first, then what stands over the map, then goes
   // one level back, then closes the panel. Without an answer from NordVPN no level
   // shows, so it closes at once.
@@ -687,20 +667,22 @@ Panel {
     else if (!ready || !goBack()) close()
   }
 
-  // One level back: from the places for auto-connect, or from a page of
-  // Settings to the page with its row. False on a tab, where there is none.
+  // One level back, to the page with the row of this one. False on a tab,
+  // where there is none.
   function goBack() {
-    if (picking) picking = false
-    else if (settingsPage !== "") settingsPage = Settings.pageOf(settingsPage)
-    else return false
+    if (settingsPage === "") return false
+    settingsPage = Settings.pageOf(settingsPage)
     return true
   }
 
   // A page opens at its first row with no cursor, so a second Enter presses
   // nothing on it. Back on the page before, the cursor is on the row it left by,
   // and the page is scrolled as it was.
-  // Settings.rows, not settingIds: that binding may not have caught up yet here.
+  // `settingIds` and `picking` are not read here: they may not have caught up yet.
   onSettingsPageChanged: {
+    // The first result of a search for a place to save would be one to connect to.
+    query = ""
+    openPath = ""
     lostField = ""
     listWanted = false
     portProtocols = Cli.PORT_PROTOCOLS[0]
@@ -712,7 +694,10 @@ Panel {
     cursorActive = left !== -1
     if (settingsFlick) settingsFlick.contentY = left === -1 ? 0 : settingsTops[settingsPage] || 0
     scrollSettingIntoView(settingIndex)
-    if (!question && keyCatcher) keyCatcher.forceActiveFocus()
+    if (settingsPage === "autoconnect-place") {
+      if (locationList) locationList.positionViewAtBeginning()
+      focusSearch()
+    } else if (!question && keyCatcher) keyCatcher.forceActiveFocus()
   }
 
   // Puts the keyboard into the field of a row, and the cursor on the row.
@@ -1026,7 +1011,6 @@ Panel {
       // shell fades the panel out, and it would show other rows then.
       if (searchField) searchField.text = ""
       openPath = ""
-      picking = false
       settingsPage = ""
       pauseOpen = false
       // The cursor starts on the main button of the state (Reconnect, Quick
@@ -1143,7 +1127,6 @@ Panel {
     endQuestion()
     if (screen === "consent" || screen === "signin") {
       query = ""
-      picking = false
       settingsPage = ""
       // What has just closed took the cursor with it.
       cursorActive = true

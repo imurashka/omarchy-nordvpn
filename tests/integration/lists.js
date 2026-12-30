@@ -575,7 +575,7 @@ var cases = [
         "Double VPN is not available with NordWhisper", "No place or server by that name"], "NordWhisper")
     t.panel.query = ""; C.openPlaces(t)
     t.eq([said("double vpn"), said("se-nl18")], ["Double VPN is not available with NordWhisper", "No place by that name"], "places for auto-connect")
-    t.vpn.servers = []; t.panel.picking = false; t.wait(100)
+    t.vpn.servers = []; t.panel.settingsPage = ""; t.wait(100)
     t.eq([said("pl318"), said("zzz")], ["No server list yet", "No place or server by that name"], "no list of servers")
     t.vpn.catalogFromApi = false
     t.eq(said("zzz"), "No server list yet", "no catalog")
