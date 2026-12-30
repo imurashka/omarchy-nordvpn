@@ -975,11 +975,13 @@ Item {
     }
   }
 
-  // The start of a shell line that downloads the cache's file $2, unless that is
-  // under a day old (its mtime, so a shell restart does not download it again)
-  // and this shell could read it ($4 is "true"). A time in the future, from a
+  // In a shell line: is the cache's file $2 under a day old (its mtime, so a
+  // shell restart does not download it again)? A time in the future, from a
   // clock that was wrong, counts as old, or it would stay fresh until then.
-  readonly property string unlessFresh: "[ \"$4\" = true ] && [ -n \"$(find \"$2\" -type f -mmin -1440 ! -newermt '1 minute' 2>/dev/null)\" ] || "
+  // A download also asks if this shell could read the file ($4 is "true"). It
+  // asks in its own text: the Marketplace's scan leaves the properties out, and
+  // takes a `sh -c` that starts with curl for one that runs what it downloads.
+  readonly property string fresh: "[ -n \"$(find \"$2\" -type f -mmin -1440 ! -newermt '1 minute' 2>/dev/null)\" ]"
 
   // Downloads the catalog into the cache; the cacheRead above picks it up. HTTPS
   // only, 20 seconds, 2 MB at most, and no other host: with -L and no redirect
@@ -988,7 +990,7 @@ Item {
   // cache stays.
   Process {
     id: catalogProcess
-    command: ["sh", "-c", root.unlessFresh + "{ " + root.cachePart +
+    command: ["sh", "-c", "[ \"$4\" = true ] && " + root.fresh + " || { " + root.cachePart +
       "curl -sfL --max-redirs 0 --proto =https --max-time 20 --max-filesize 2000000 -o \"$part\" \"$3\" && jq -e '.[0].cities' \"$part\" >/dev/null && mv -T \"$part\" \"$2\"; }",
       "sh", root.cacheDir, root.cachePath, root.catalogUrl, String(root.catalogFromApi)]
     onExited: function(exitCode) {
@@ -1007,7 +1009,7 @@ Item {
   // that breaks off or holds no server is an error of jq, and the old cache stays.
   Process {
     id: serversProcess
-    command: ["sh", "-c", root.unlessFresh + "{ " + root.cachePart +
+    command: ["sh", "-c", "[ \"$4\" = true ] && " + root.fresh + " || { " + root.cachePart +
       "curl -sfgL --compressed --max-redirs 0 --proto =https --max-time 20 --max-filesize 10000000 \"$3\" | jq -ce -f \"$5\" >\"$part\" && mv -T \"$part\" \"$2\"; }",
       "sh", root.cacheDir, root.serversPath, root.serversUrl, String(root.servers.length > 0), decodeURIComponent(Qt.resolvedUrl("logic/servers.jq").toString().replace(/^file:\/\//, ""))]
     onExited: function(exitCode) {
