@@ -1014,11 +1014,10 @@ Panel {
 
   Button { id: buttonSample; visible: false; text: "Ag"; iconText: "\u{F040A}"; bordered: true; fontFamily: root.fontFamily; fontSize: Style.font.bodySmall }
 
-  // The panel. Every block is a file of its own (or a component at the end
-  // of this one), and the page lists them in order, like the sections of an
-  // HTML page. Each file gets this Panel as `panel`. The blocks are the same
-  // in every state of the connection; only their words, glyphs and values
-  // change:
+  // The panel. Every block is a file of its own, and the page lists them in
+  // order, like the sections of an HTML page. Each file gets this Panel as
+  // `panel`. The blocks are the same in every state of the connection; only
+  // their words, glyphs and values change:
   //
   //   page
   //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, or the state
@@ -1032,7 +1031,7 @@ Panel {
   //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
   //     PageHead      in the place of the tabs over a page of Settings and the places for auto-connect
   //     the tab       LocationsView (every list of places: Favorites, Locations, Specialty, a search, the places for auto-connect) or SettingsView
-  //     KeyHints      the keys of the tab
+  //     KeyHints      the keys that work now
   KeyboardPanel {
     id: panel
     anchorItem: button
@@ -1201,46 +1200,39 @@ Panel {
           SignInView { panel: root; id: signinView; Layout.fillWidth: true; visible: root.screen === "signin" }
 
           SearchBox { panel: root; id: searchBox; Layout.fillWidth: true; visible: root.ready }
-          Tabs { panel: root; id: tabRow; Layout.fillWidth: true; visible: root.ready && !root.searching && !root.deeper }
-          PageHead { panel: root; Layout.fillWidth: true; Layout.preferredHeight: tabRow.implicitHeight; visible: root.ready && root.deeper }
-
-          // The tabs are one height, so the panel keeps its size from tab to
-          // tab; a search takes the tabs' row too.
-          LocationsView {
-            panel: root
-            id: locationsView
+          // One height, so the panel keeps its size from tab to tab, and in a search,
+          // whose list has the room of the tabs too.
+          ColumnLayout {
+            id: tabArea
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: metrics.leastTabHeight
-            Layout.preferredHeight: metrics.tabHeight + (root.searching && !root.picking ? tabRow.implicitHeight + metrics.section : 0)
+            Layout.preferredHeight: tabRow.implicitHeight + metrics.section + metrics.tabHeight
             Layout.maximumHeight: Layout.preferredHeight
-            visible: root.ready && root.listView
-          }
-          SettingsView {
-            panel: root
-            id: settingsView
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: metrics.leastTabHeight
-            Layout.preferredHeight: metrics.tabHeight
-            Layout.maximumHeight: metrics.tabHeight
-            visible: root.ready && !root.listView
+            spacing: metrics.section
+            visible: root.ready
+
+            Tabs { panel: root; id: tabRow; Layout.fillWidth: true; visible: !root.searching && !root.deeper }
+            PageHead { panel: root; Layout.fillWidth: true; Layout.preferredHeight: tabRow.implicitHeight; visible: root.deeper }
+            LocationsView {
+              panel: root
+              id: locationsView
+              searchHeight: tabArea.Layout.preferredHeight
+              Layout.fillWidth: true
+              Layout.fillHeight: true
+              Layout.minimumHeight: metrics.leastTabHeight
+              visible: root.listView
+            }
+            SettingsView {
+              panel: root
+              id: settingsView
+              Layout.fillWidth: true
+              Layout.fillHeight: true
+              Layout.minimumHeight: metrics.leastTabHeight
+              visible: !root.listView
+            }
           }
 
-          KeyHints {
-            id: keyHints
-            Layout.fillWidth: true
-            Layout.preferredHeight: hintSample.implicitHeight
-            visible: root.ready
-          }
-          Text {
-            id: hintSample
-            visible: false
-            textFormat: Text.PlainText
-            font: keyHints.font
-            text: ["main", "favorites", "locations", "settings", "page", "allowlist", "entries", "autoconnect"]
-              .map(function(view) { return Labels.keyHints(view, root.tr) }).join(" ")
-          }
+          KeyHints { panel: root; Layout.fillWidth: true; visible: root.ready }
         }
       }
 
@@ -1260,35 +1252,5 @@ Panel {
         }
       }
     }
-  }
-
-  // The keys of a page of Settings. On an entry of a list Enter deletes it, as
-  // Delete does; elsewhere on the allowlist the arrows choose the protocols of a port.
-  readonly property string pageKeys: cursorActive && area === "content" && settingIndex >= settingRowIds.length ? "entries"
-    : settingsPage === "allowlist" ? "allowlist" : "page"
-
-  // The keys of the tab on show, and what they do where the arrow keys have put
-  // the cursor: over the list the way to the tabs, and on a row that opens the
-  // key for it, in the place of the arrows that have just been used.
-  readonly property bool overTabs: !gate.leads && cursorActive && !deeper && (area === "main" || area === "tabs")
-  readonly property var keysHere: {
-    if (overTabs) return area === "tabs" ? { "Enter": "" } : {}
-    // No row of this page is a switch, so Enter opens there.
-    if (gate.leads || !hot("content")) return settingsPage === "account-details" && !listView ? Settings.hints("terms", tr) : {}
-    if (listView) return Labels.rowHints(rows[locIndex], I18n.rightToLeft, tr)
-    return Settings.hints(settingIds[settingIndex] || "", tr)
-  }
-
-  // Under everything.
-  component KeyHints: Text {
-    objectName: "keyHints"
-    textFormat: Text.PlainText
-    text: Labels.keyHints(root.overTabs ? "main" : root.picking ? "autoconnect" : root.searching || root.view === "specialty" ? "locations" : root.deeper ? root.pageKeys : root.view, root.tr, root.keysHere, root.area === "tabs" ? "←→" : "")
-    color: root.dim
-    font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
-    horizontalAlignment: Text.AlignHCenter
-    verticalAlignment: Text.AlignVCenter
-    clip: true
   }
 }

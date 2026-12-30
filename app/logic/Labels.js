@@ -417,33 +417,3 @@ function errorText(error, tr) {
 
 // "UDP|TCP", as NordVPN writes it, is "TCP+UDP" here.
 function portProtocols(value) { return value === "UDP|TCP" ? "TCP+UDP" : value }
-
-// The keys that work now, one line. `instead` gives another hint for a key where
-// the cursor is, or "" for none (rowHints). `tabKeys` are the keys that change the
-// tab there, Alt with a digit when it is left out.
-function keyHints(view, tr, instead, tabKeys) {
-  var text = tr.t("keys." + view, tabKeys || "Alt+1–4")
-  // Keep the catalog's right-to-left mark outside the pairs, so it
-  // still sets the reading direction of the whole line.
-  var direction = text.charAt(0) === "\u200F" ? "\u200F" : ""
-  return direction + text.slice(direction.length).split(" · ").map(function(hint) {
-    for (var key in instead || {}) if (hint.replace(/[\u2066-\u2069]/g, "").indexOf(key + " ") === 0) return instead[key]
-    return hint
-  }).filter(function(hint) { return hint !== "" }).map(function(hint) {
-    return "\u2068" + hint + "\u2069"
-  }).join(" · ")
-}
-
-// What the arrow does on a row that opens, also on one under an open row, else on
-// an open row and what stands under it. It is turned around where one reads from
-// the right. The fastest server has no star, and Delete takes out only what is in a
-// list of its own (`list`), so not a city under a favorite.
-function rowHints(row, rightToLeft, tr) {
-  if (!row || row.type === "header") return {}
-  var hints = {}
-  if (row.expandable && !row.expanded) hints["↑↓"] = tr.t("keys.open", rightToLeft ? "←" : "→")
-  else if (row.expanded || row.depth > 0) hints["↑↓"] = tr.t("keys.close", rightToLeft ? "→" : "←")
-  if (row.type === "quick") hints["Ctrl+S"] = ""
-  if (!row.list) hints["Delete"] = ""
-  return hints
-}

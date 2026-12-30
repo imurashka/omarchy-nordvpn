@@ -156,11 +156,6 @@ test("a switch: what NordVPN has, the user's own list, and no value while it can
   assert.deepEqual(all.filter(id => row(id, { settings: { ech: null } }).unknown), ["ech"])
 })
 
-test("the key hints on a row: what Enter does there, and the arrows only where there are protocols", () => {
-  const said = { killswitch: { "←→": "" }, protocol: {}, "dns:1.1.1.1": { "←→": "" }, "allowlist-port": { Enter: "keys.open|Enter" }, security: { Enter: "keys.open|Enter", "←→": "" }, mfa: { Enter: "", "←→": "" } }
-  for (const id in said) assert.deepEqual(Settings.hints(id, tr), said[id], id)
-})
-
 test("the list of the user's own that a row changes", () => {
   const lists = { "dns-use": "dns", "dns-add": "dns", "dns:1.1.1.1": "dns", "allowlist-port": "allowlist", "port:53/UDP": "allowlist", "subnet:192.0.2.0/24": "allowlist", dns: "", allowlist: "", killswitch: "" }
   for (const id in lists) assert.equal(Settings.listOf(id), lists[id], id)

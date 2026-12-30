@@ -11,6 +11,8 @@ ColumnLayout {
   id: view
   required property var panel
   readonly property Item list: locationList
+  // How high it is in a search, on a screen with room for the whole panel.
+  required property real searchHeight
   // Why there is nothing, or not all of it: a search with no result, no server
   // list yet, or no saved place and how to get one.
   readonly property string message: {
@@ -25,10 +27,9 @@ ColumnLayout {
     id: locationList
     Layout.fillWidth: true
     Layout.fillHeight: true
-    // In a search a seventh row takes the place of the tabs. They are a little lower
+    // In a search one more row takes the place of the tabs. They are a little lower
     // than a row, so the gaps share what is missing.
-    readonly property int shown: panel.metrics.slots + (panel.searching && !panel.picking ? 1 : 0)
-    spacing: Math.floor((view.Layout.preferredHeight - shown * panel.metrics.rowHeight) / (shown - 1))
+    spacing: panel.searching && !panel.picking ? Math.floor((view.searchHeight - (panel.metrics.slots + 1) * panel.metrics.rowHeight) / panel.metrics.slots) : panel.metrics.row
     model: panel.rows
 
     // Every row is as high as the others.
