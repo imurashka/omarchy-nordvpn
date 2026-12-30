@@ -57,6 +57,16 @@ function textProblems(t) {
     if (i.clip && i.effectiveHorizontalAlignment === Qt.AlignLeft && t.textInk(i).x < -0.01)
       bad.push(i.objectName + " " + JSON.stringify(i.text) + ": its first letter is cut")
   })
+  // A row with two lines has them where the other rows have theirs, whatever the letters.
+  var levels = {}
+  // The list builds a row that is out of sight bit by bit, and only a whole one is an item of it.
+  function whole(row) { return row.rowIndex === undefined || row.parent.objectName === "keptRow" || t.panel.locationList.itemAtIndex(row.rowIndex) === row }
+  texts.filter(function(i) { return i.objectName === "rowDescription" }).forEach(function(line) {
+    var title = line.parent.children[0]
+    for (var row = line; row.hasCursor === undefined;) row = row.parent
+    if (whole(row)) levels[[title, line].map(function(i) { return i.mapToItem(row, 0, i.baselineOffset).y.toFixed(1) }).join(" and ")] = title.text
+  })
+  if (Object.keys(levels).length > 1) bad.push("the baselines of the rows: " + JSON.stringify(levels))
   return bad
 }
 

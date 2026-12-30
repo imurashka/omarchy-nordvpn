@@ -31,7 +31,7 @@ CursorSurface {
   signal hovered()
 
   readonly property bool stacked: below || !clickable
-    && (Math.max(titleText.implicitWidth, descriptionText.implicitWidth) + controlSpace
+    && (words.implicitWidth + controlSpace
       > width - 2 * panel.metrics.listRowInset - lead.Layout.preferredWidth - row.spacing
       || control.implicitHeight > panel.metrics.rowHeight)
   readonly property real controlSpace: control.width + panel.metrics.group
@@ -72,31 +72,13 @@ CursorSurface {
         pixelSize: Style.font.heading
       }
 
-      ColumnLayout {
+      RowText {
+        id: words
+        panel: setting.panel
         Layout.fillWidth: true
-        spacing: Style.spacing.hairline
-        Text {
-          id: titleText
-          objectName: "rowTitle"
-          Layout.fillWidth: true
-          textFormat: Text.PlainText
-          horizontalAlignment: Text.AlignLeft
-          text: setting.title
-          color: panel.foreground
-          font.family: panel.fontFamily
-          font.pixelSize: Style.font.body
-        }
-        FitText {
-          id: descriptionText
-          objectName: "settingDescription"
-          Layout.fillWidth: true
-          visible: text !== ""
-          horizontalAlignment: Text.AlignLeft
-          texts: [setting.description].concat(setting.shorter)
-          color: setting.wrong ? panel.urgent : panel.dim
-          font.family: panel.fontFamily
-          font.pixelSize: Style.font.caption
-        }
+        title: setting.title
+        lines: [setting.description].concat(setting.shorter)
+        lineColor: setting.wrong ? panel.urgent : panel.dim
       }
     }
   }
