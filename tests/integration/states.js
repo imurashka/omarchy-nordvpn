@@ -417,7 +417,7 @@ var cases = [
     t.check(t.shows("The nordvpnd service is not running. Opens a terminal that starts it and asks for your password"), "card")
   } },
   { id: "ST-72", state: "no-access", title: "No access: the setup card", run: function(t) {
-    t.check(t.shows("You may not use the nordvpnd service. Opens a terminal that adds you to the nordvpn group; then reboot"), "card")
+    t.check(t.shows("You are not allowed to use nordvpnd. Opens a terminal that adds you to the nordvpn group; then reboot"), "card")
   } },
   { id: "ST-73", state: "signed-out", title: "Logged out: the login card, the paste field and Get an access token alone", run: function(t) {
     t.check(t.card("Log in to NordVPN") && t.shows("Opens the login page in your browser. Allow it to open NordVPN when it asks"), "card")

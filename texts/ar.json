@@ -175,6 +175,7 @@
   "setting.reconnect": "أعد الاتصال لتطبيق التغييرات",
   "setting.notify": "الإشعارات",
   "setting.notify.help": "تنبيهات NordVPN عند الاتصال وقطعه",
+  "setting.notify.needsTray": "متاحة فقط عند تشغيل أيقونة علبة النظام",
   "setting.tray": "أيقونة علبة النظام",
   "setting.tray.help": "أيقونة تطبيق NordVPN، إلى جانب أيقونة هذه اللوحة",
   "setting.analytics": "بيانات أداء التطبيق",

@@ -1463,7 +1463,7 @@ Panel {
             visible: false
             textFormat: Text.PlainText
             font: keyHints.font
-            text: ["main", "favorites", "locations", "specialty", "settings", "page", "allowlist", "entries", "autoconnect"]
+            text: ["main", "favorites", "locations", "settings", "page", "allowlist", "entries", "autoconnect"]
               .map(function(view) { return Labels.keyHints(view, root.tr) }).join(" ")
           }
         }
@@ -1505,7 +1505,7 @@ Panel {
   component KeyHints: Text {
     objectName: "keyHints"
     textFormat: Text.PlainText
-    text: Labels.keyHints(root.overTabs ? "main" : root.picking ? "autoconnect" : root.searching ? "locations" : root.deeper ? root.pageKeys : root.view, root.tr, root.keysHere, root.area === "tabs" ? "←→" : "")
+    text: Labels.keyHints(root.overTabs ? "main" : root.picking ? "autoconnect" : root.searching || root.view === "specialty" ? "locations" : root.deeper ? root.pageKeys : root.view, root.tr, root.keysHere, root.area === "tabs" ? "←→" : "")
     color: root.dim
     font.family: root.fontFamily
     font.pixelSize: Style.font.caption

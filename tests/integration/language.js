@@ -222,7 +222,7 @@ function settingsFitCase(language) {
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
       // As NordVPN has them at first, and with the other lines that a row can have.
-      ;[[], ["AUTOCONNECT=enabled", "FIREWALL=disabled", "ARP_IGNORE=disabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112", "PORTS=22 3000-3010/TCP", "SUBNETS=198.51.100.0/24"]].forEach(function(vars) {
+      ;[[], ["AUTOCONNECT=enabled", "FIREWALL=disabled", "ARP_IGNORE=disabled", "TRAY=enabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112", "PORTS=22 3000-3010/TCP", "SUBNETS=198.51.100.0/24"]].forEach(function(vars) {
       if (vars.length > 0) t.start("connected", { vars: vars })
       C.setView(t, "settings")
       ;[].concat.apply([], C.settingsPages().map(C.pageRows)).forEach(function(id) {
@@ -358,7 +358,8 @@ function messagesFitCase(language) {
         t.wait(50)
         ;[t.panel.strings.t("main.cancel"), t.panel.strings.t(question[0])].forEach(function(text, index) {
           var label = t.find(function(i) { return i.lineCount !== undefined && i.visible && i.parent && i.parent.destructive === (index === 1) })
-          t.check(label && label.implicitWidth <= label.parent.width, "button: " + text + " " + (label ? label.implicitWidth + " of " + label.parent.width : "none"))
+          // The button does not grow, and 4 px at each side keep the text off its outline.
+          t.check(label && label.implicitWidth <= label.parent.width - 8, "button: " + text + " " + (label ? label.implicitWidth + " of " + label.parent.width : "none"))
           if (index === 1) t.eq(label.text, text, "the yes")
           for (var card = label; card && card.selectedIndex === undefined;) card = card.parent
           var top = card ? label.parent.mapToItem(card, 0, 0).y : -1

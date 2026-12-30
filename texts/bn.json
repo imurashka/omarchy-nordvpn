@@ -175,6 +175,7 @@
   "setting.reconnect": "পরিবর্তন প্রয়োগ করতে পুনঃসংযোগ করুন",
   "setting.notify": "বিজ্ঞপ্তি",
   "setting.notify.help": "VPN সংযুক্ত বা বিচ্ছিন্ন হলে NordVPN জানায়",
+  "setting.notify.needsTray": "শুধু ট্রে আইকন চালু থাকলে পাওয়া যায়",
   "setting.tray": "ট্রে আইকন",
   "setting.tray.help": "এই প্যানেলের আইকন ছাড়াও ট্রেতে NordVPN-এর আইকন দেখায়",
   "setting.analytics": "অ্যাপের পারফরম্যান্স ডেটা",

@@ -40,15 +40,13 @@ test("key hints isolate each pair and keep the line's reading direction", () => 
 })
 
 test("errorText: a key of the panel is translated, the client's words pass as they are", () => {
-  assert.equal(Labels.errorText("signin.timeout", tr), "signin.timeout")
-  assert.equal(Labels.errorText("consent.title", { t: () => "translated" }), "translated")
-  assert.equal(Labels.errorText("protocol.postQuantumOn", { t: () => "translated" }), "translated")
-  assert.equal(Labels.errorText("pause.failed", { t: () => "translated" }), "translated")
-  const client = "Setting analytics failed. Please try again. If the problem persists, contact our customer support."
-  assert.equal(Labels.errorText(client, { t: () => "translated" }), client)
-  assert.equal(Labels.errorText("setting.analytics is not a key here", { t: () => "translated" }), "setting.analytics is not a key here")
-  assert.equal(Labels.errorText(markup, tr), markup)
-  assert.equal(Labels.errorText("", tr), "")
+  // As Omarchy's Translations: what is no key comes back as it is.
+  const german = { t: key => ({ "signin.timeout": "Keine Antwort", "pause.failed": "Keine Verbindung" })[key] ?? key }
+  assert.equal(Labels.errorText("signin.timeout", german), "Keine Antwort")
+  assert.equal(Labels.errorText("pause.failed", german), "Keine Verbindung")
+  for (const client of ["Setting analytics failed. Please try again. If the problem persists, contact our customer support.", "signin.timeout is not a key here", "%1 of 2", markup, ""])
+    assert.equal(Labels.errorText(client, german), client)
+  assert.equal(Labels.errorText(undefined, german), "")
 })
 
 test("clock: in the user's digits", () => {

@@ -175,6 +175,7 @@
   "setting.reconnect": "請重新連線以套用變更",
   "setting.notify": "通知",
   "setting.notify.help": "VPN 連線或中斷連線時顯示 NordVPN 通知",
+  "setting.notify.needsTray": "僅在系統匣圖示開啟時可用",
   "setting.tray": "系統匣圖示",
   "setting.tray.help": "在系統匣另外顯示 NordVPN 自己的圖示",
   "setting.analytics": "應用程式效能資料",

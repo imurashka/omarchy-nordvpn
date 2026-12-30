@@ -175,6 +175,7 @@
   "setting.reconnect": "Свържи се отново, за да приложиш промените",
   "setting.notify": "Известия",
   "setting.notify.help": "Известия от NordVPN при свързване и прекъсване",
+  "setting.notify.needsTray": "Само с включена икона в трея",
   "setting.tray": "Икона в трея",
   "setting.tray.help": "Икона на NordVPN, отделна от тази на панела",
   "setting.analytics": "Данни за работата на приложението",

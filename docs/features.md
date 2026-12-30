@@ -91,7 +91,7 @@ The list is the one NordVPN has saved, also when you change it in a terminal. No
 
 ### General
 
-- **Notifications** are NordVPN's own, on connect and disconnect.
+- **Notifications** are NordVPN's own, on connect and disconnect, only while **Tray icon** is on: NordVPN's tray icon sends them.
 - **Tray icon** is NordVPN's own icon in the tray.
 - **App performance data** says whether NordVPN gets it (its analytics consent).
 - **Default settings**: **Restore** runs `nordvpn set defaults` after a prompt that selects **Cancel** first: the settings go back to NordVPN's own, and the VPN disconnects; Kill Switch, App performance data and the login stay. The prompt speaks of the disconnect only while you are connected. With Kill Switch on, it also says then that the computer has no internet until the next connect. With DNS servers of your own or with an allowlist, it says that they will be removed. When Restore puts back another **Firewall mark**, the panel then asks for the restart that it needs.

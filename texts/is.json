@@ -175,6 +175,7 @@
   "setting.reconnect": "Tengstu aftur til að breytingarnar taki gildi",
   "setting.notify": "Tilkynningar",
   "setting.notify.help": "Tilkynningar NordVPN við tengingu og aftengingu",
+  "setting.notify.needsTray": "Aðeins í boði þegar kveikt er á bakkatákni",
   "setting.tray": "Bakkatákn",
   "setting.tray.help": "Eigið tákn NordVPN í bakkanum, auk þessa hér",
   "setting.analytics": "Afkastagögn forritsins",
