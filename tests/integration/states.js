@@ -529,6 +529,18 @@ var cases = [
     t.check(seen.indexOf("No access to the service") === -1 && seen.indexOf("Service not running") === -1, "a wrong reason: " + JSON.stringify(seen))
     t.check(t.vpn.connected && C.mainTexts(t).length === 3, "auto-connect not seen: " + C.hero(t))
   } },
+  { id: "ST-90", state: "connected", title: "nordvpnd crashes and starts again: with its first answer nothing says that its settings could not be read", run: function(t) {
+    var gone = false, said = 0
+    function watch() {
+      if (t.vpn.problem !== "") gone = true
+      else if (gone && t.vpn.settingsUnread) said += 1
+    }
+    t.vpn.problemChanged.connect(watch); t.vpn.settingsUnreadChanged.connect(watch)
+    t.fake("crash 1.5")
+    t.check(t.until(function() { return gone && t.vpn.problem === "" && !t.vpn.settingsOld }, 6000), "no crash seen, or not back: " + t.vpn.problem)
+    t.vpn.problemChanged.disconnect(watch); t.vpn.settingsUnreadChanged.disconnect(watch)
+    t.eq(said, 0, "said that the settings could not be read")
+  } },
   { id: "ST-83", state: "off", vars: ["CONNECT_SECONDS=3"], title: "NordVPN freezes while the panel connects: it does not answer; after it the connect goes on, and its way in shows", run: function(t) {
     t.vpn.answerLimitMs = 800
     quickConnect(t)

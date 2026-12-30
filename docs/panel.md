@@ -39,8 +39,9 @@ One decision is one bullet, under the area of its cases. One that changes is wri
 - **A new protocol with the VPN up or paused asks first** ([#179](https://github.com/imurashka/omarchy-nordvpn/issues/179)), as the app does. When the new protocol does not have the server group or the server of the connection, the question says so, and the yes goes to the same place without it. Reconnect and Resume now ask the same when the protocol was changed elsewhere. The app does not name what is lost: its reconnect is refused after the protocol was changed, and a refused connect also ends a pause, so the VPN would stay off. While a connect from elsewhere runs, the question takes no yes ([#212](https://github.com/imurashka/omarchy-nordvpn/issues/212)): the app knows from the daemon where that connect goes, the command does not say it.
 - **While it connects, Cancel is the only VPN button**, as in the app, since NordVPN refuses a second connect. Places and protocols are dimmed; everything else works.
 - **Cancel stops only a connect of the panel's own.** For one from elsewhere the panel runs `nordvpn disconnect`, which waits for its end, 30 s at most, and says so. A cancelled switch leaves the VPN off, as NordVPN does not bring the old place back. No note says that (2026-12-30): the crossed shield, "Not secured", the grey map and **Quick connect** say it already.
-- **Only the control that is being saved is dimmed**, with the value that NordVPN has. Behind a running connect that can take 30 s ([measured](nordvpn-cli.md#when-two-commands-meet)).
-- **A connect lasts until the status says how it ended**, and a login with a token until the account does. The command ends a moment earlier, and the panel would show "Not secured" in between.
+- **Only the control that is being saved is dimmed**, with the value that NordVPN has, until the new one is read. Behind a running connect that can take 30 s ([measured](nordvpn-cli.md#when-two-commands-meet)).
+- **A connect lasts until the status says how it ended.** The command ends a moment earlier, and the panel would show "Not secured" in between.
+- **A login with a token ends when NordVPN says that it worked.** An account that cannot be read then does not bring the login back.
 
 ## Lists and search
 

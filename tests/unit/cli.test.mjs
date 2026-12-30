@@ -299,7 +299,7 @@ test("a subnet for the allowlist, and the subnets of the list that it would dele
 })
 
 test("the command for a change of the allowlist, and none that would delete what the user was not told", () => {
-  const settings = Cli.parseSettings("Protocol: NordLynx\nAllowlisted ports:\n\t53 (TCP)\nAllowlisted subnets:\n\t192.0.2.0/26\n\t192.0.2.64/26\n")
+  const settings = Cli.parseSettings("Protocol: NordLynx\nAllowlisted ports:\n\t53 (TCP)\n\t3000 - 3010 (UDP|TCP)\nAllowlisted subnets:\n\t192.0.2.0/26\n\t192.0.2.64/26\n")
   const args = change => { const a = Cli.allowlistArgs(settings, change); return a && a.join(" ") }
   const port = (what, value) => args({ kind: "port", [what]: value })
   const subnet = (what, value, told) => args({ kind: "subnet", [what]: value, told })
@@ -310,12 +310,16 @@ test("the command for a change of the allowlist, and none that would delete what
   assert.equal(port("add", "53/TCP"), null)
   assert.equal(port("remove", "3000-3010/UDP|TCP"), "allowlist remove ports 3000 3010")
   assert.equal(port("remove", "53/TCP"), "allowlist remove port 53 protocol TCP")
+  // Gone already, or only in part: NordVPN says what it does with the rest.
+  for (const gone of ["80/TCP", "53/UDP", "2990-2999/UDP|TCP"]) assert.equal(port("remove", gone), null, gone)
+  assert.equal(port("remove", "3005-3020/TCP"), "allowlist remove ports 3005 3020 protocol TCP")
   assert.equal(port("add", "all"), null)
   assert.equal(subnet("add", "198.51.100.0/24"), "allowlist add subnet 198.51.100.0/24")
   assert.equal(subnet("add", "192.0.2.0/24"), null)
   assert.equal(subnet("add", "192.0.2.0/24", ["192.0.2.0/26"]), null)
   assert.equal(subnet("add", "192.0.2.0/24", ["192.0.2.0/26", "192.0.2.64/26"]), "allowlist add subnet 192.0.2.0/24")
   assert.equal(subnet("remove", "192.0.2.0/26"), "allowlist remove subnet 192.0.2.0/26")
+  assert.equal(subnet("remove", "192.0.2.128/26"), null)
   assert.equal(subnet("remove", "--help"), null)
 })
 

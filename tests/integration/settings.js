@@ -162,7 +162,7 @@ var cases = [
     t.check(toggle(t, "App performance data").checked, "consent enabled, switch off")
     t.clearCalls(); click(t, "App performance data")
     t.check(C.called(t, "nordvpn set analytics off"), "calls " + t.calls())
-    t.check(t.until(function() { return !t.vpn.busy && !toggle(t, "App performance data").checked }, 3000), "switch did not follow")
+    t.check(t.until(function() { return !t.vpn.saving("analytics") && !toggle(t, "App performance data").checked }, 3000), "switch did not follow")
     t.eq([t.vpn.vpnSettings.consent, t.vpn.lastError], ["disabled", ""], "consent, error")
     t.clearCalls(); click(t, "App performance data")
     t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
@@ -252,18 +252,22 @@ var cases = [
     t.check(t.until(function() { return t.vpn.groups[0] === "Obfuscated" }, 3000), "groups " + t.vpn.groups)
     t.eq(C.hero(t), "Kill Switch is blocking the internet", "head")
   } },
-  { id: "SET-17", state: "off", vars: ["SET_SECONDS=2.5"], title: "Polls while a switch is being saved: it goes over once, and never back", run: function(t) {
+  { id: "SET-17", state: "off", vars: ["SET_SECONDS=2.5"], title: "Polls while a switch is being saved: it goes over once, and never back; until it shows the new value it takes no press, after Restore too", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch")
-    var seen = []
+    var seen = [], live = false
     function note() {
       var now = toggle(t, "Kill Switch").checked
       if (seen[seen.length - 1] !== now) seen.push(now)
+      if (!now && !t.panel.settingOff("killswitch")) live = true
       return false
     }
     t.until(note, 2000)
     t.check(t.vpn.saving("killswitch") && t.calls().filter(function(c) { return c === "nordvpn settings" }).length >= 1, "no poll while it is saved: " + t.calls())
     t.until(note, 2500)
-    t.eq([seen, t.vpn.saving("killswitch")], [[false, true], false], "the switch, being saved")
+    t.eq([seen, t.vpn.saving("killswitch"), live], [[false, true], false, false], "the switch, being saved, a press with the old value")
+    t.setVar("SET_SECONDS="); at(t, "notify"); t.vpn.restoreDefaults()
+    var states = C.seen(t, function() { return toggle(t, "Notifications").checked + (t.panel.settingOff("notify") ? ", off" : "") }, function() { return !t.panel.settingOff("notify") && toggle(t, "Notifications").checked }, 5000)
+    t.eq([states.indexOf("false"), states.slice(-1)], [-1, ["true"]], "after Restore: " + states)
   } },
 
   // What a switch deletes
@@ -350,7 +354,7 @@ var cases = [
       t.eq([ran(t), t.vpn.lastError], [["nordvpn set " + s[1] + " off"], ""], s[0] + ": off")
       if (s[1] === "arp-ignore") t.eq(toggle(t, s[0]).description, "Turn it on unless your network needs ARP", "line")
       if (s[1] === "firewall") t.eq(toggle(t, "Route traffic through the VPN").description, "When off: traffic is not in the VPN", "the line of routing")
-      t.until(function() { return !t.vpn.busy }, 1000)
+      t.until(function() { return !t.vpn.saving(s[1]) }, 2000)
       t.clearCalls(); t.panel.pointAt("content", { settingIndex: at(t, s[1]) }); t.key(Qt.Key_Return)
       t.check(t.until(function() { return toggle(t, s[0]).checked }, 3000), s[0] + ": on did not follow")
       t.eq(ran(t), ["nordvpn set " + s[1] + " on"], s[0] + ": on")
@@ -430,7 +434,7 @@ var cases = [
     t.clearCalls(); click(t, "Encrypted Client Hello")
     t.check(t.until(function() { return !toggle(t, "Encrypted Client Hello").checked && t.panel.mainCaption === RECONNECT }, 3000), "switch or caption: " + t.panel.mainCaption)
     t.eq(ran(t), ["nordvpn set ech off"], "commands")
-    t.setVar("ECH_BLOCKED=1"); t.until(function() { return !t.vpn.busy }, 1000)
+    t.setVar("ECH_BLOCKED=1"); t.until(function() { return !t.vpn.saving("ech") }, 2000)
     click(t, "Encrypted Client Hello")
     C.error(t, "ECH is currently unavailable for all connections.")
   } },
@@ -848,13 +852,20 @@ var cases = [
     t.clearCalls(); t.panel.askDefaults(); t.click(dialogButton(t, "Restore")); t.check(C.called(t, "nordvpn set defaults"), "not run")
     t.wait(1200); t.check(C.told(t) !== RESTART, "asks for a restart with the same mark")
   } },
-  { id: "SET-113", state: "off", title: "An entry that is not added, since the list or Real-time protection was changed in a terminal a moment ago: the panel says so and the text stays; one that is there already needs no word", run: function(t) {
+  { id: "SET-113", state: "off", title: "An entry that is not added, since the list or Real-time protection was changed in a terminal a moment ago: the panel says so and the text stays; one that is there already needs no word, nor does the delete of one that is gone", run: function(t) {
     var not = "Not added: NordVPN's settings have just been changed elsewhere. Check them and try again"
     ;[["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set protection on", not], ["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set dns 1.1.1.1 8.8.8.8 8.8.4.4", not],
       ["allowlist", "allowlist-subnet", "192.0.2.0/24", "subnetField", ["PORTS=22"], "allowlist add subnet 192.0.2.0/26", not], ["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set dns 1.1.1.1 9.9.9.9", ""]].forEach(function(one) {
       t.start("off", { vars: one[4] }); open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[2])
       C.pollSlowly(t); t.wait(1200); t.fake(one[5]); t.clearCalls(); t.key(Qt.Key_Return); t.wait(700)
       t.eq([ran(t), C.told(t), item(t, one[3]).text], [[], one[6], one[6] === "" ? "" : one[2]], one[5] + ": commands, over the map, text")
+    })
+    ;[["dns", "dns:1.1.1.1", "set dns off"], ["allowlist", "port:53/UDP|TCP", "allowlist remove all"], ["allowlist", "subnet:192.0.2.0/24", "allowlist remove all"]].forEach(function(one) {
+      t.start("off", { vars: ["DNS=1.1.1.1", "PORTS=53", "SUBNETS=192.0.2.0/24"] }); open(t); t.panel.settingsPage = one[0]; t.wait(100)
+      C.pollSlowly(t); t.wait(1200); t.fake(one[2]); t.clearCalls()
+      t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf(one[1]) }); t.key(Qt.Key_Delete)
+      t.check(t.until(function() { return t.panel.settingIds.indexOf(one[1]) === -1 }, 3000), one[1] + " stays"); t.wait(300)
+      t.eq([ran(t), C.told(t)], [[], ""], one[1] + " deleted: commands, over the map")
     })
   } },
   { id: "SET-114", state: "off", vars: ["PORTS=22", "DNS=9.9.9.9"], title: "The allowlist names the arrows that choose the protocols; on an entry there and on a DNS server Enter and Delete remove; the protocol buttons are as high as the field and Add", run: function(t) {
