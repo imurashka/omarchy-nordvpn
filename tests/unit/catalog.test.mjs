@@ -232,9 +232,8 @@ test("a key and its target, a server group in a place included", () => {
 test("a country saved from the list of names is the same place in the full catalog, once", () => {
   const saved = ["n:Germany", "c:US", "c:DE", "n:Lao Peoples Democratic Republic", "s:de318", "n:Atlantis"]
   assert.deepEqual(Catalog.currentKeys(saved, catalog), ["c:DE", "c:US", "c:LA", "s:de318", "n:Atlantis"])
-  // The same list, not a copy, when there is nothing to change.
-  assert.equal(Catalog.currentKeys(saved, Catalog.catalogFromNames(["Germany"])), saved, "names only")
-  assert.equal(Catalog.currentKeys(saved, []), saved, "no catalog yet")
+  assert.deepEqual(Catalog.currentKeys(saved, Catalog.catalogFromNames(["Germany"])), saved, "names only")
+  assert.deepEqual(Catalog.currentKeys(saved, []), saved, "no catalog yet")
 })
 
 test("one server: its key, its command and what its name says", () => {

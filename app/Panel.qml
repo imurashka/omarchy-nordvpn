@@ -145,8 +145,12 @@ Panel {
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
 
-  readonly property var favorites: Catalog.currentKeys(arrayOf(setting("favorites", [])), vpn.catalog)
-  readonly property var recents: Catalog.currentKeys(arrayOf(setting("recent", [])), vpn.catalog)
+  // Text first: a save makes both lists anew, and one that says the same must not
+  // change the rows a second time, which loses the cursor after a Delete (takenKey).
+  readonly property string favoriteText: Catalog.currentKeys(arrayOf(setting("favorites", [])), vpn.catalog).join("\n")
+  readonly property string recentText: Catalog.currentKeys(arrayOf(setting("recent", [])), vpn.catalog).join("\n")
+  readonly property var favorites: favoriteText === "" ? [] : favoriteText.split("\n")
+  readonly property var recents: recentText === "" ? [] : recentText.split("\n")
   readonly property string lastTargetKey: String(setting("lastTarget", "r"))
   // The pause length picked last, lit when Pause opens the lengths; 5m at first.
   readonly property string pauseLast: Cli.PAUSES.indexOf(String(setting("pauseLast", ""))) !== -1 ? String(setting("pauseLast", "")) : Cli.PAUSES[0]

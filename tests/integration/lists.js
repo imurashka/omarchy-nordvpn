@@ -557,7 +557,8 @@ var cases = [
     t.wait(100); C.setView(t, "favorites")
     t.eq([C.rowPaths(t), t.panel.rows[1].favorite], [["r", "c:PL", "# recent", "c:DE"], true], "rows, the star")
     C.cursorTo(t, "Poland"); t.key(Qt.Key_Delete); t.wait(100)
-    C.cursorTo(t, "Germany"); t.key(Qt.Key_Delete); t.wait(100)
+    t.eq([C.cursorKey(t), t.settings.recent], ["c:DE", ["n:Germany", "c:DE"]], "cursor after Delete, while the other list is saved as it was")
+    t.key(Qt.Key_Delete); t.wait(100)
     t.eq([t.settings.favorites, t.settings.recent, C.rowPaths(t)], [[], [], ["r"]], "saved favorites, saved recent places, rows")
   } },
   { id: "SRC-39", state: "off", vars: ["PQ=disabled", "AUTOCONNECT=enabled"], title: "A search does not deny what exists: it says that there is no list yet, or that the protocol does not have the group or the server", run: function(t) {

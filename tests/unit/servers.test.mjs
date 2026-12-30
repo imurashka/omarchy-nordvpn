@@ -219,6 +219,7 @@ test("the search finds a server by its number: the exact one first, then those t
 test("the search finds a server by what people see: its name, its country in both languages, its city", () => {
   for (const query of ["pl318", "PL318", "pl #318", "Poland #318", "poland 318", "Польша 318", "польша #318", "Warsaw · #318", "pol 318"]) assert.deepEqual(found(query), ["pl318!", "pl3180"], query)
   for (const query of ["uk318", "gb318", "United Kingdom #318", "kingdom 318"]) assert.deepEqual(found(query), ["uk318!"], query)
+  for (const query of ["us5000", "usa 5000", "USA5000", "double vpn usa 70"]) assert.deepEqual(found(query), [query.includes("70") ? "ca-us70!" : "us5000!"], query)
   for (const query of ["se-nl18", "Sweden - Netherlands #18", "Швеция - Нидерланды 18"]) assert.deepEqual(found(query), ["se-nl18!"], query)
   for (const query of ["ch-onion2", "Switzerland Onion #2"]) assert.deepEqual(found(query), ["ch-onion2!"], query)
 })
@@ -248,6 +249,17 @@ test("a pair whose entry alone is named comes after all others, and is never mea
   const list = Servers.parse(JSON.stringify([["se-ca", "CA", "Toronto", "SE"], ["uk-se", "SE", "Stockholm", "GB"]]
     .map(([tag, code, city, entry]) => ({ tag, code, city, entry, groups: [1], technologies: [35], numbers: [1] }))))
   assert.deepEqual(Servers.find(list, catalog, "double vpn sweden 1", "nordlynx").map(s => s.name), ["uk-se1", "se-ca1"])
+})
+
+test("the name of a country means that country: a server in a city with this word in its name comes last, and is never meant", () => {
+  const places = Catalog.localize(Catalog.parseCatalog(JSON.stringify([
+    ["India", "IN", "Mumbai"], ["Indonesia", "ID", "Jakarta"], ["Mexico", "MX", "Mexico"], ["Spain", "ES", "Madrid"], ["Trinidad and Tobago", "TT", "Port of Spain"], ["United States", "US", "Indianapolis"]
+  ].map(([name, code, city]) => ({ name, code, cities: [{ name: city }] })))), c => ({ IN: "インド", ID: "インドネシア" })[c.code] || c.name)
+  const list = Servers.parse(JSON.stringify([["es", "ES", "Madrid", 30], ["id", "ID", "Jakarta", 5], ["mx", "MX", "Mexico", 3], ["tt", "TT", "Port of Spain", 3], ["us", "US", "Indianapolis", 5]]
+    .map(([tag, code, city, number]) => ({ tag, code, city, groups: [11], technologies: [35], numbers: [number] }))))
+  const names = query => Servers.find(list, places, query, "nordlynx").map(s => s.name + (s.meant ? "!" : ""))
+  assert.deepEqual(["Spain 3", "spai 3", "India 5", "インド 5"].map(names), [["es30", "tt3"], ["es30", "tt3"], ["us5"], ["id5"]])
+  assert.deepEqual(["Port of Spain 3", "Trinidad 3", "Mexico 3", "Indianapolis 5", "インドネシア 5"].map(names), [["tt3!"], ["tt3!"], ["mx3!"], ["us5!"], ["id5!"]])
 })
 
 test("the search takes a number and a name as a keyboard, NordVPN and the panel write them", () => {
