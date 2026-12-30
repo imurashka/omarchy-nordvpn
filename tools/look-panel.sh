@@ -33,7 +33,6 @@ set -uo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
 usage="Usage: tools/look-panel.sh [--state <state>] [--language <code>] [--out file.png] [--set property=value]... [--settings JSON] [--release <version>] [--var NAME=value]..."
-states="connected double off connecting paused signed-out consent daemon-down no-access blocked"
 
 state=connected
 language=""
@@ -60,10 +59,6 @@ while (( $# )); do
     *) echo "$usage" >&2; exit 2 ;;
   esac
 done
-if [[ " $states " != *" $state "* ]]; then
-  echo "Unknown state '$state'; one of: $states" >&2
-  exit 2
-fi
 if [[ -n $language ]] && ! jq -e --arg code "$language" 'has($code)' "$omarchy/default/i18n/locales.json" >/dev/null 2>&1; then
   echo "Unknown language '$language'; one of: $(jq -r 'keys | join(" ")' "$omarchy/default/i18n/locales.json")" >&2
   exit 2
@@ -72,7 +67,6 @@ if ! jq -e 'type == "object"' >/dev/null 2>&1 <<<"$settings"; then
   echo "--settings takes a JSON object" >&2
   exit 2
 fi
-[[ -n $out ]] || out=$(mktemp --suffix=.png -p "${TMPDIR:-/tmp}" look-panel-XXXXXX)
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -80,7 +74,7 @@ trap 'rm -rf "$work"' EXIT
 # shellcheck source=tools/look-panel/sandbox.sh
 source "$repo/tools/look-panel/sandbox.sh"
 sandbox "$work" "$repo/tools/look-panel/shell.qml"
-bash "$repo/tools/fake-nordvpn.sh" init "$state" "${vars[@]}"
+bash "$repo/tools/fake-nordvpn.sh" init "$state" "${vars[@]}" || exit
 [[ -n ${release:-} ]] && echo "$release" >"$work/fake/release"
 
 # The language: Commons.I18n takes the file OMARCHY_LANGUAGE_FILE names over
@@ -106,6 +100,7 @@ if [[ ! -s $work/shot.png ]]; then
   [[ -n $problems ]] && echo "$problems" >&2
   exit 1
 fi
+[[ -n $out ]] || out=$(mktemp --suffix=.png -p "${TMPDIR:-/tmp}" look-panel-XXXXXX)
 cp "$work/shot.png" "$out"
 echo "screenshot: $out ($state${language:+, $language}, $(grep -oE 'LOOK_SAVED [0-9]+x[0-9]+' "$work/log" | cut -d' ' -f2) at scale $scale)"
 if [[ -n $problems ]]; then

@@ -7,6 +7,7 @@
 #
 #   fake-nordvpn.sh init <preset> [VAR=value...]   start a state
 #   fake-nordvpn.sh <nordvpn arguments...>          what `nordvpn` does
+#   fake-nordvpn.sh put VAR=value...                change the state as it is now
 #   fake-nordvpn.sh browser-continue                what the browser gives back
 #     after the last `login`: a new exchange token, printed in the Continue
 #     link (nordvpn://login?...) that NordVPN's nordvpn:// handler passes to
@@ -17,7 +18,7 @@
 #     "Error reading from server: EOF."
 #   fake-nordvpn.sh crash [seconds]                 the same, but the socket is
 #     missing for that long (5.2)
-# The last three are not logged as calls, like init.
+# Only what `nordvpn` does is logged as a call.
 #
 # The state lives in $FAKE_NORDVPN_DIR/state, a file of shell variables;
 # every call is added to $FAKE_NORDVPN_DIR/calls, one line each.
@@ -116,7 +117,7 @@ trap 'trap - INT; kill -INT $$' INT
 # A dot in decimals, whatever the language of the machine.
 export LC_ALL=C
 dir=${FAKE_NORDVPN_DIR:?FAKE_NORDVPN_DIR is not set}
-servers=$(dirname "${BASH_SOURCE[0]}")/look-panel/servers.json
+servers=${BASH_SOURCE[0]%/*}/look-panel/servers.json
 state_file=$dir/state
 
 VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
@@ -153,6 +154,19 @@ load() {
 # One change of the state at a time. It reads the state again first.
 lock() { exec {lock_fd}>"$dir/lock"; flock "$lock_fd"; load; }
 unlock() { exec {lock_fd}>&-; }
+
+# Gives variables the values a case asks for: NAME=value... A misspelt name would
+# leave the state as it was, and the case would test nothing.
+assign() {
+  local pair
+  for pair in "$@"; do
+    if [[ $pair != [A-Z]*=* || " $VARIABLES " != *[[:space:]]"${pair%%=*}"[[:space:]]* ]]; then
+      echo "fake-nordvpn: no variable for '$pair'" >&2
+      exit 2
+    fi
+    printf -v "${pair%%=*}" '%s' "${pair#*=}"
+  done
+}
 
 # Sleeps without a program of its own, so a stopped command leaves none behind.
 nap() {
@@ -217,12 +231,13 @@ usable() {
 # The first server of the list in a country (code or name), a city ("" for any)
 # and a group (its id in the API): name, host, country, city, and an empty group.
 listed() {
-  local country=${1//_/ } city=${2//_/ } host
+  local country=${1//_/ } city=${2//_/ }
   [[ $country == uk ]] && country=gb
   # A place comes with no apostrophes, as the client takes it.
-  host=$(sed -e "s/'//g" -e "s/’//g" "$servers" | grep -iF -e "\"code\":\"$country\"" -e "\"country\":{\"name\":\"$country\"" |
-    grep -iF "\"city\":{\"name\":\"$city${city:+\"}" | grep -F "{\"id\":$3}" | usable | grep -oE '"hostname":"[^.]+' | head -1)
-  [[ -n $host ]] && server_line "${host##*\"}" | server_fields
+  usable <"$servers" | awk -v country="$country" -v city="$city" -v group="{\"id\":$3}" '
+    { line = tolower($0); gsub(/\047|’/, "", line) }
+    index($0, group) && (index(line, "\"code\":\"" country "\"") || index(line, "\"country\":{\"name\":\"" country "\"")) &&
+      (city == "" || index(line, "\"city\":{\"name\":\"" city "\"")) { print; exit }' | server_fields
 }
 
 server_fields() {
@@ -252,14 +267,6 @@ place() {
   case "$a" in
     paused) echo "$LAST_SERVER|${LAST_HOST%.nordvpn.com}|$LAST_COUNTRY|$LAST_CITY|$LAST_GROUP" ;;
     ""|standard_vpn_servers) echo "Poland #318|pl318|Poland|Warsaw|" ;;
-    pl|poland) [[ $b == krakow ]] && echo "Poland #250|pl250|Poland|Krakow|" || echo "Poland #282|pl282|Poland|Warsaw|" ;;
-    de|germany) [[ $b == berlin ]] && echo "Germany #1100|de1100|Germany|Berlin|" || echo "Germany #1234|de1234|Germany|Frankfurt|" ;;
-    nl|netherlands) echo "Netherlands #900|nl900|Netherlands|Amsterdam|" ;;
-    se|sweden) echo "Sweden #400|se400|Sweden|Stockholm|" ;;
-    gb|uk|united_kingdom) echo "United Kingdom #2000|uk2000|United Kingdom|London|" ;;
-    fr|france) echo "France #700|fr700|France|Paris|" ;;
-    us|united_states) [[ $b == new_york ]] && echo "United States #5000|us5000|United States|New York|" || echo "United States #6000|us6000|United States|Chicago|" ;;
-    jp|japan) echo "Japan #600|jp600|Japan|Tokyo|" ;;
     double_vpn) echo "United Kingdom - Netherlands #10|uk-nl10|Netherlands|Amsterdam|Double VPN" ;;
     onion_over_vpn) echo "Switzerland Onion #2|ch-onion2|Switzerland|Zurich|Onion Over VPN" ;;
     obfuscated) echo "Poland #318|pl318|Poland|Warsaw|Obfuscated" ;;
@@ -751,10 +758,10 @@ do_set() {
     0|false|disable|disabled|off) want=disabled ;;
   esac
   case $name in
-    protocol|technology) [[ ${value,,} =~ ^(nordlynx|openvpn_udp|openvpn_tcp|nordwhisper)$ ]] && want=${value,,} || want="" ;;
+    protocol) [[ ${value,,} =~ ^(nordlynx|openvpn_udp|openvpn_tcp|nordwhisper)$ ]] && want=${value,,} || want="" ;;
     defaults) want=defaults ;;
     dns|fwmark) ;;
-    killswitch|autoconnect|lan-discovery|protection|threatprotectionlite|tplite|post-quantum|pq|notify|tray|firewall|routing|arp-ignore|ech|analytics) ;;
+    killswitch|autoconnect|lan-discovery|protection|post-quantum|notify|tray|firewall|routing|arp-ignore|ech|analytics) ;;
     *) want="" ;;
   esac
   if [[ ( $# -gt 2 && ! $name =~ ^(autoconnect|dns)$ ) || ( $# == 1 && ! $name =~ ^(defaults|analytics)$ ) ]]; then
@@ -778,7 +785,7 @@ do_set() {
     firewall) [[ $want == disabled && $FIREWALL == enabled && $KILLSWITCH == enabled ]] && { echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; } ;;
   esac
   case $name in
-    killswitch|lan-discovery|protection|threatprotectionlite|tplite|defaults|firewall|arp-ignore) unlock; network ;;
+    killswitch|lan-discovery|protection|defaults|firewall|arp-ignore) unlock; network ;;
   esac
   case $name in
     killswitch)
@@ -803,7 +810,7 @@ do_set() {
     lan-discovery)
       [[ $want == enabled && $LAN != enabled ]] && drop_private_subnets
       set_switch LAN "LAN Discovery has been successfully set to '%s'." "LAN discovery is already set to %s." ;;
-    protection|threatprotectionlite|tplite)
+    protection)
       if [[ $want == enabled && $PROTECTION != enabled && -n $DNS ]]; then DNS=""; echo "Disabling DNS."; fi
       set_switch PROTECTION "Real-time protection has been successfully set to '%s'." "Real-time protection is already set to \`%s\`." ;;
     notify) set_switch NOTIFY "Notifications are set to '%s' successfully." "Notifications are already set to '%s'." ;;
@@ -821,7 +828,7 @@ do_set() {
       AUTOCONNECT=enabled AUTOCONNECT_PLACE="$3${4:+ $4}" AUTOCONNECT_GROUP=$group
       save
       echo "Auto-connect has been successfully set to 'enabled'." ;;
-    post-quantum|pq)
+    post-quantum)
       if [[ $PROTOCOL != nordlynx && $want == enabled ]]; then
         echo "Post-quantum encryption is not compatible with $(protocol_name "$PROTOCOL"). Switch to NordLynx to use this encryption."
         exit 1
@@ -830,7 +837,7 @@ do_set() {
       PQ=$want
       save
       applied "Post-quantum VPN has been successfully set to '$want'." reconnect ;;
-    protocol|technology)
+    protocol)
       to=$(protocol_name "$want")
       if [[ $PROTOCOL == "$want" ]]; then echo "VPN Protocol is already set to '$to'."; exit 0; fi
       if [[ $PROTOCOL == nordlynx && $PQ == enabled ]]; then
@@ -913,6 +920,7 @@ login_callback() {
     echo "The exchange token is missing. Please try logging in again. If the issue persists, contact our customer support."
     exit 1
   fi
+  lock
   if [[ " $EXCHANGE_TOKENS " != *" $token "* ]]; then
     echo "[Code 905159] Invalid exchange token: Bad Request."
     exit 1
@@ -948,13 +956,14 @@ login_token() {
     echo "We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support."
     exit 1
   fi
+  lock
   LOGIN=yes LOGIN_BY=token
   save
   welcome
 }
 
 if [[ $1 == browser-continue ]]; then
-  load
+  lock
   if [[ -z $ATTEMPT ]]; then
     echo "fake-nordvpn: no login ran, so there is no attempt to continue" >&2
     exit 1
@@ -972,7 +981,8 @@ if [[ $1 == init ]]; then
   # What still runs on the state before (a connect, a command that waits) must
   # not land in this one: stop every fake call on this folder. One grep looks at
   # all processes; one for each took 1.6 s.
-  mapfile -t running < <(grep -lsaF fake-nordvpn /proc/[0-9]*/cmdline)
+  running=()
+  [[ -e $state_file ]] && mapfile -t running < <(grep -lsaF fake-nordvpn /proc/[0-9]*/cmdline)
   if (( ${#running[@]} )); then
     grep -lszxF -- "FAKE_NORDVPN_DIR=$dir" "${running[@]/%cmdline/environ}" | while IFS=/ read -r _ _ pid _; do
       [[ $pid == "$$" || $pid == "$PPID" || $pid == "$BASHPID" ]] || kill -KILL "$pid" 2>/dev/null
@@ -996,14 +1006,19 @@ if [[ $1 == init ]]; then
     off) ;;
     *) echo "fake-nordvpn: unknown preset '$preset'" >&2; exit 2 ;;
   esac
-  for assignment in "$@"; do
-    printf -v "${assignment%%=*}" '%s' "${assignment#*=}"
-  done
+  assign "$@"
   [[ -n $PAUSE_LEFT ]] && PAUSE_END=$(($(date +%s) + PAUSE_LEFT))
   TUNNEL_PROTOCOL=${TUNNEL_PROTOCOL:-$PROTOCOL} TUNNEL_PQ=${TUNNEL_PQ:-$PQ} TUNNEL_ECH=${TUNNEL_ECH:-$(ech_now)}
   save
   : >"$dir/calls"
   : >"$dir/parents"
+  exit 0
+fi
+
+if [[ $1 == put ]]; then
+  lock
+  assign "${@:2}"
+  save
   exit 0
 fi
 
@@ -1025,7 +1040,7 @@ fi
 
 echo "nordvpn $*" >>"$dir/calls"
 # What started this call, so a case can tell an argument list from a shell line.
-cat "/proc/$PPID/comm" >>"$dir/parents" 2>/dev/null
+{ read -r comm <"/proc/$PPID/comm" && echo "$comm" >>"$dir/parents"; } 2>/dev/null
 load
 
 # Every command asks the daemon for a sign of life first. While it is frozen
@@ -1086,11 +1101,11 @@ case "$1" in
       echo "Transfer: 1.81 GiB received, 3.26 GiB sent"
       echo "Uptime: $(duration $(($(date +%s) - CONNECTED_AT)))"
     fi ;;
-  connect|c)
+  connect)
     trap cancel INT
     if [[ $2 == --group ]]; then daemon do_connect "$4" "$5" "$3"
     else daemon do_connect "$2" "$3"; fi ;;
-  disconnect|d) daemon do_disconnect ;;
+  disconnect) daemon do_disconnect ;;
   pause)
     case $2 in 5m) s=300 ;; 15m) s=900 ;; 30m) s=1800 ;; 1h) s=3600 ;; 24h) s=86400 ;;
       *)
@@ -1157,7 +1172,7 @@ case "$1" in
     printf '%s\n' Germany Lao_Peoples_Democratic_Republic Netherlands Poland Sweden United_Kingdom United_States ;;
   logout)
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
-    if [[ -n $LOGOUT_FAIL ]]; then STATUS=disconnected PAUSE_END=0; forget; save; echo "$LOGOUT_FAIL"; exit 1; fi
+    if [[ -n $LOGOUT_FAIL ]]; then lock; STATUS=disconnected PAUSE_END=0; forget; save; echo "$LOGOUT_FAIL"; exit 1; fi
     daemon do_logout ;;
   login)
     # Consent comes before every other check, then the sign-in.
@@ -1166,6 +1181,7 @@ case "$1" in
     if [[ $LOGIN == yes ]]; then echo "You're already logged in."; exit 1; fi
     if [[ $2 == --callback ]]; then login_callback "$3"; exit 0; fi
     if [[ $2 == --token ]]; then login_token "$3"; exit 0; fi
+    lock
     ATTEMPT=$(</proc/sys/kernel/random/uuid)
     save
     echo "Continue in the browser: https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=$ATTEMPT" ;;
