@@ -51,6 +51,11 @@ function clock(seconds, tr) {
   return h > 0 ? tr.num(h) + ":" + two(m) + ":" + two(sec) : tr.num(m) + ":" + two(sec)
 }
 
+// A size as NordVPN writes it, "1.81 GiB", in the user's digits.
+function size(text, tr) {
+  return text.replace(/\d/g, function(digit) { return tr.num(digit) })
+}
+
 // The pause lengths, for the pause buttons.
 function pauseOptions(tr) {
   return Cli.PAUSES.map(function(v) { return { value: v, label: tr.t("pause." + v) } })
@@ -341,8 +346,8 @@ function stats(vpn, tr) {
   var live = vpn.connected || vpn.paused
   return [
     { label: tr.t("stat.uptime"), value: live && s.uptime >= 0 ? clock(s.uptime, tr) : "—" },
-    { label: tr.t("stat.down"), value: live && s.received ? s.received : "—" },
-    { label: tr.t("stat.up"), value: live && s.sent ? s.sent : "—" },
+    { label: tr.t("stat.down"), value: live && s.received ? size(s.received, tr) : "—" },
+    { label: tr.t("stat.up"), value: live && s.sent ? size(s.sent, tr) : "—" },
     { label: tr.t("stat.load"), value: live && vpn.serverLoad >= 0 ? tr.t("stat.loadValue", tr.num(vpn.serverLoad)) : "—", meter: live && vpn.serverLoad >= 0 ? vpn.serverLoad / 100 : 0 }
   ]
 }

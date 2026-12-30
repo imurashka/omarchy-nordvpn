@@ -11,30 +11,13 @@ ColumnLayout {
   id: view
   required property var panel
   readonly property Item list: locationList
-  spacing: panel.metrics.group
-
-
-  Text {
-    Layout.fillWidth: true
-    visible: panel.searchMissed
-    textFormat: Text.PlainText
-    text: visible ? panel.searchNone() : ""
-    color: panel.dim
-    font.family: panel.fontFamily
-    font.pixelSize: Style.font.bodySmall
-    horizontalAlignment: Text.AlignHCenter
-    wrapMode: Text.WordWrap
-  }
-
-  Text {
-    Layout.fillWidth: true
-    visible: panel.query.trim() === "" && (panel.vpn.catalog.length === 0 || (panel.view === "favorites" && panel.placesWaiting))
-    textFormat: Text.PlainText
-    text: panel.vpn.catalogLoading ? panel.strings.t("catalog.loading") : panel.strings.t("catalog.empty")
-    color: panel.dim
-    font.family: panel.fontFamily
-    font.pixelSize: Style.font.bodySmall
-    horizontalAlignment: Text.AlignHCenter
+  // Why there is nothing, or not all of it: a search with no result, no server
+  // list yet, or no saved place and how to get one.
+  readonly property string message: {
+    if (panel.searching) return panel.searchMissed ? panel.searchNone() : ""
+    if (panel.vpn.catalog.length === 0 || (panel.view === "favorites" && panel.placesWaiting))
+      return panel.strings.t(panel.vpn.catalogLoading ? "catalog.loading" : "catalog.empty")
+    return panel.view === "favorites" && !panel.hasPlaces ? panel.strings.t("favorites.empty") : ""
   }
 
   ScrollList {
@@ -90,18 +73,17 @@ ColumnLayout {
       PanelSeparator { anchors.bottom: parent.bottom; foreground: panel.foreground; strength: 0.18 }
     }
 
-    // The Favorites tab with nothing saved: how to fill it, under Fastest server.
+    // Under the rows, so they stay where they are when the server list lands.
     footer: Item {
-      readonly property bool shown: panel.view === "favorites" && !panel.searching && !panel.hasPlaces && !panel.placesWaiting
       width: locationList.contentWidth
-      height: shown ? emptyHint.implicitHeight + panel.metrics.group : 0
+      height: messageText.text === "" ? 0 : messageText.implicitHeight
       Text {
-        id: emptyHint
-        visible: parent.shown
-        y: panel.metrics.group
+        id: messageText
+        objectName: "listMessage"
         width: parent.width
+        topPadding: locationList.count > 0 ? panel.metrics.group : 0
         textFormat: Text.PlainText
-        text: panel.strings.t("favorites.empty")
+        text: view.message
         color: panel.dim
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall

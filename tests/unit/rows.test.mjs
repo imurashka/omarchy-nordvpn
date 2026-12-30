@@ -66,7 +66,7 @@ test("how a country of Double VPN is reached: through its one entry, or any of s
   assert.equal(Rows.subtitle(Rows.specialtyRows(PAIRS, [], "")[0], tr), "", "the closed group has the panel's own line")
   const saved = Rows.favoriteRows(catalog, PAIRS, unlisted, ["p:AD:DE", "p:DE:US", "g:Double_VPN:US:Seattle", "g:Double_VPN:DE", "p:XX:DE"])
   assert.deepEqual(said(saved), [["placeInGroup|Andorra|Germany", "Double VPN · servers#2|2"], ["placeInGroup|Germany|United States", "Double VPN · servers#5|5"],
-    ["placeInGroup|Germany|Seattle", "Double VPN · United States · servers#" + saved[2].servers + "|" + saved[2].servers],
+    ["placeInGroup|Germany|Seattle", "Double VPN · United States"],
     ["placeInGroup|entries.anyCountry|Germany", "Double VPN · servers#3|3"]])
   // With one entry a place says it, in the head and in Settings too (Panel.located).
   assert.deepEqual(["g:Double_VPN:US:Seattle", "g:Double_VPN:US", "g:Double_VPN:DE"].map(key => Rows.onlyEntry(PAIRS, Catalog.targetFromKey(key, catalog))?.code), ["DE", "DE", undefined])
@@ -144,7 +144,7 @@ test("a group in a country is told from the plain country: the group's icon and 
   const [, plain, inGroup, city] = Rows.favoritesTab(catalog, groups, unlisted, ["c:US", "g:Double_VPN:US", "g:Double_VPN:US:Seattle"], [], "")
   assert.deepEqual([plain, inGroup].map(r => [Rows.title(r, tr), Rows.leadIsFlag(r)]), [["United States", true], ["placeInGroup|entries.anyCountry|United States", false]])
   assert.equal(Rows.lead(inGroup), Catalog.groupIcon("Double_VPN"))
-  assert.deepEqual([Rows.title(city, tr), Rows.subtitle(city, tr)], ["placeInGroup|entries.anyCountry|Seattle", "Double VPN · United States · servers#90|90"])
+  assert.deepEqual([Rows.title(city, tr), Rows.subtitle(city, tr)], ["placeInGroup|entries.anyCountry|Seattle", "Double VPN · United States"])
   assert.equal(Rows.subtitle(inGroup, tr), "Double VPN · servers#5|5")
   // With a protocol that has nothing there the place stays, and says nothing it does not know.
   const lost = Rows.favoriteRows(catalog, [], unlisted, ["g:Double_VPN:US", "g:Double_VPN:US:Seattle"])
@@ -321,6 +321,11 @@ test("after a connect to the fastest server, its row stays current", () => {
   const on = vpn(connectedText, { wayInKey: "r" })
   assert.equal(Rows.isCurrent(rows.find(row => row.key === "r"), on), true)
   assert.equal(Rows.isCurrent(rows.find(row => row.key === "c:DE"), on), false)
+})
+
+test("with no server list Locations has the fastest server alone, and does not say 0 countries", () => {
+  assert.deepEqual(names(Rows.locationRows([], [], "")), ["r"])
+  assert.deepEqual(names(Rows.autoConnectRows([], [], "", "", null)), ["r"])
 })
 
 test("a row's glyph, title and subtitle", () => {

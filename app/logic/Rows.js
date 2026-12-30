@@ -171,12 +171,12 @@ function favoritesTab(catalog, groups, serverOf, favorites, recents, open) {
   return [quickRow()].concat(listed(favorites, "favorites"), recent.length > 0 ? [{ type: "header", label: "recent" }] : [], recent)
 }
 
-// The Locations tab: the recommended server, then every country. Headers
-// carry a `label` key the panel translates; every other row is something to
-// connect to.
+// The Locations tab: the recommended server, then every country, with no header
+// while there is no server list. Headers carry a `label` key the panel
+// translates; every other row is something to connect to.
 function locationRows(catalog, favorites, open) {
-  return [quickRow(), { type: "header", label: "countries", count: catalog.length }]
-    .concat(flat(catalog, function(c) { return countryRows(c, "", null, favorites, open) }))
+  return [quickRow()].concat(catalog.length > 0 ? [{ type: "header", label: "countries", count: catalog.length }] : [],
+    flat(catalog, function(c) { return countryRows(c, "", null, favorites, open) }))
 }
 
 // The Specialty tab: the server groups, in the client's order.
@@ -502,7 +502,8 @@ function subtitle(row, tr) {
   var parts = []
   if (isWay(row) && row.depth === 0) parts.push(Catalog.groupLabel(row.group))
   if (row.type === "city" && row.depth === 0) parts.push(row.country)
-  if (row.servers > 0) parts.push(tr.tn("servers", row.servers, tr.num(row.servers)))
+  // A city of Double VPN has its country here, and in some languages no room for more.
+  if (row.servers > 0 && !(row.type === "city" && isWay(row))) parts.push(tr.tn("servers", row.servers, tr.num(row.servers)))
   if (row.type === "country" && row.cities > 1 && !isWay(row)) parts.push(tr.tn("cities", row.cities, tr.num(row.cities)))
   return parts.join(" · ")
 }
