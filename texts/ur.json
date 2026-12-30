@@ -15,7 +15,9 @@
   "state.starting": "سروس سے جڑ رہا ہے…",
   "state.noAnswer": "‏NordVPN جواب نہیں دے رہا",
   "state.noAnswerHelp": "ہو سکتا ہے آپ کا VPN اب بھی آن ہو۔ پینل جواب لینے کی کوشش کرتا رہے گا۔ اگر کچھ نہ بدلے تو کمپیوٹر ری بوٹ کریں",
+
   "hero.connectingTo": "‏%1 سے جڑ رہا ہے…",
+
   "main.quick": "فوری کنکشن",
   "main.reconnect": "دوبارہ جڑیں",
   "main.cancel": "منسوخ کریں",
@@ -60,8 +62,8 @@
   "header.specialty": "خصوصی سرورز",
   "header.places": "ممالک اور شہر",
   "header.servers": "سرورز",
-  "tab.favorites": "پسندیدہ",
 
+  "tab.favorites": "پسندیدہ",
   "tab.locations": "مقامات",
   "tab.specialty": "خصوصی",
   "tab.settings": "ترتیبات",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "‏NordVPN پروگرام انسٹال نہیں ہے۔ ٹرمینل کھلے گا جو اسے انسٹال کرے گا اور آپ کا پاس ورڈ پوچھے گا",
   "setup.daemonDown": "‏nordvpnd سروس نہیں چل رہی۔ ٹرمینل کھلے گا جو اسے شروع کرے گا اور آپ کا پاس ورڈ پوچھے گا",
   "setup.noAccess": "آپ کو nordvpnd سروس استعمال کرنے کی اجازت نہیں ہے۔ ٹرمینل کھلے گا جو آپ کو nordvpn گروپ میں شامل کرے گا۔ اس کے بعد کمپیوٹر ری بوٹ کریں",
+
   "update.action": "اپ ڈیٹ کریں",
   "update.notes": "%1 میں نیا کیا ہے",
   "update.toastTitle": "‏NordVPN پلگ ان %1 آ گیا ہے",
@@ -252,8 +255,8 @@
   "update.restart": "شیل دوبارہ شروع کریں",
   "update.installed": "%1 انسٹال ہو گیا ہے",
   "update.installedTip": "‏NordVPN پلگ ان %1 انسٹال ہو گیا ہے۔ اسے استعمال کرنے کے لیے شیل دوبارہ شروع کریں",
-  "keys.favorites": "‏⁦↑↓⁩ اوپر/نیچے · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ پسندیدہ · ⁦Delete⁩ ہٹائیں",
 
+  "keys.favorites": "‏⁦↑↓⁩ اوپر/نیچے · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ پسندیدہ · ⁦Delete⁩ ہٹائیں",
   "keys.locations": "‏⁦↑↓⁩ اوپر/نیچے · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ پسندیدہ",
   "keys.specialty": "‏⁦↑↓⁩ اوپر/نیچے · ⁦Enter⁩ جڑیں · ⁦Ctrl+S⁩ پسندیدہ",
   "keys.settings": "‏⁦↑↓⁩ اوپر/نیچے · ⁦Enter⁩ آن/بند · ⁦←→⁩ پروٹوکول",

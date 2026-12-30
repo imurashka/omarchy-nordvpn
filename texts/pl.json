@@ -15,7 +15,9 @@
   "state.starting": "Łączenie z usługą…",
   "state.noAnswer": "NordVPN nie odpowiada",
   "state.noAnswerHelp": "VPN może być nadal włączony. Panel wciąż próbuje uzyskać odpowiedź. Jeśli nic się nie zmieni, uruchom ponownie komputer",
+
   "hero.connectingTo": "Łączenie z: %1…",
+
   "main.quick": "Szybkie łączenie",
   "main.reconnect": "Połącz ponownie",
   "main.cancel": "Anuluj",
@@ -60,8 +62,8 @@
   "header.specialty": "Serwery specjalistyczne",
   "header.places": "Kraje i miasta",
   "header.servers": "Serwery",
-  "tab.favorites": "Ulubione",
 
+  "tab.favorites": "Ulubione",
   "tab.locations": "Lokalizacje",
   "tab.specialty": "Specjalistyczne",
   "tab.settings": "Ustawienia",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klient NordVPN nie jest zainstalowany. Otworzy się terminal, który go zainstaluje i poprosi o hasło",
   "setup.daemonDown": "Usługa nordvpnd nie działa. Otworzy się terminal, który ją uruchomi i poprosi o hasło",
   "setup.noAccess": "Nie masz uprawnień do korzystania z usługi nordvpnd. Otworzy się terminal, który doda Cię do grupy nordvpn; potem uruchom ponownie komputer",
+
   "update.action": "Aktualizuj",
   "update.notes": "Co nowego w %1",
   "update.toastTitle": "Dostępna jest wtyczka NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Uruchom ponownie powłokę",
   "update.installed": "Zainstalowano %1",
   "update.installedTip": "Zainstalowano wtyczkę NordVPN %1. Aby zaczęła działać, uruchom ponownie powłokę",
-  "keys.favorites": "↑↓ przejdź · Enter połącz · Ctrl+S oznacz gwiazdką · Delete usuń",
 
+  "keys.favorites": "↑↓ przejdź · Enter połącz · Ctrl+S oznacz gwiazdką · Delete usuń",
   "keys.locations": "↑↓ przejdź · Enter połącz · Ctrl+S oznacz gwiazdką",
   "keys.specialty": "↑↓ przejdź · Enter połącz · Ctrl+S oznacz gwiazdką",
   "keys.settings": "↑↓ przejdź · Enter przełącz · ←→ protokół",

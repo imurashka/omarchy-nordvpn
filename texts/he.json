@@ -15,7 +15,9 @@
   "state.starting": "מתחבר לשירות…",
   "state.noAnswer": "אין תגובה מ-NordVPN",
   "state.noAnswerHelp": "ייתכן שה-VPN שלכם עדיין פועל. הפאנל ממשיך לבדוק. אם שום דבר לא משתנה, הפעילו מחדש את המחשב",
+
   "hero.connectingTo": "מתחבר אל %1…",
+
   "main.quick": "התחברות מהירה",
   "main.reconnect": "התחברות מחדש",
   "main.cancel": "ביטול",
@@ -60,8 +62,8 @@
   "header.specialty": "שרתים מיוחדים",
   "header.places": "מדינות וערים",
   "header.servers": "שרתים",
-  "tab.favorites": "מועדפים",
 
+  "tab.favorites": "מועדפים",
   "tab.locations": "מיקומים",
   "tab.specialty": "מיוחדים",
   "tab.settings": "הגדרות",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "תוכנת הלקוח של NordVPN אינה מותקנת. לחיצה תפתח מסוף שיתקין אותה ויבקש את סיסמת המחשב שלכם",
   "setup.daemonDown": "השירות nordvpnd אינו פועל. לחיצה תפתח מסוף שיפעיל אותו ויבקש את סיסמת המחשב שלכם",
   "setup.noAccess": "אין לכם הרשאה להשתמש בשירות nordvpnd. לחיצה תפתח מסוף שיוסיף אתכם לקבוצה nordvpn; לאחר מכן הפעילו מחדש את המחשב",
+
   "update.action": "עדכון",
   "update.notes": "מה חדש ב-%1",
   "update.toastTitle": "יצאה גרסה %1 של תוסף NordVPN",
@@ -252,8 +255,8 @@
   "update.restart": "הפעלת המעטפת מחדש",
   "update.installed": "גרסה %1 הותקנה",
   "update.installedTip": "גרסה %1 של תוסף NordVPN הותקנה. הפעילו מחדש את המעטפת כדי להשתמש בה",
-  "keys.favorites": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ סימון בכוכב · ⁦Delete⁩ הסרה",
 
+  "keys.favorites": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ סימון בכוכב · ⁦Delete⁩ הסרה",
   "keys.locations": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ סימון בכוכב",
   "keys.specialty": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ התחברות · ⁦Ctrl+S⁩ סימון בכוכב",
   "keys.settings": "‏⁦↑↓⁩ ניווט · ⁦Enter⁩ הפעלה/כיבוי · ⁦←→⁩ פרוטוקול",

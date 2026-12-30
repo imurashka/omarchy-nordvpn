@@ -15,7 +15,9 @@
   "state.starting": "Ühendumine teenusega…",
   "state.noAnswer": "NordVPN ei vasta",
   "state.noAnswerHelp": "Sinu VPN võib endiselt sees olla. Paneel proovib edasi. Kui midagi ei muutu, taaskäivita arvuti",
+
   "hero.connectingTo": "Ühendumine: %1…",
+
   "main.quick": "Ühenda kohe",
   "main.reconnect": "Ühenda uuesti",
   "main.cancel": "Loobu",
@@ -60,8 +62,8 @@
   "header.specialty": "Eriserverid",
   "header.places": "Riigid ja linnad",
   "header.servers": "Serverid",
-  "tab.favorites": "Lemmikud",
 
+  "tab.favorites": "Lemmikud",
   "tab.locations": "Asukohad",
   "tab.specialty": "Eriserverid",
   "tab.settings": "Seaded",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klient pole paigaldatud. Vajutades avaneb terminal, mis selle paigaldab ja küsib sinu parooli",
   "setup.daemonDown": "Teenus nordvpnd ei tööta. Vajutades avaneb terminal, mis selle käivitab ja küsib sinu parooli",
   "setup.noAccess": "Sul pole õigust teenust nordvpnd kasutada. Vajutades avaneb terminal, mis lisab sind gruppi nordvpn; seejärel taaskäivita arvuti",
+
   "update.action": "Uuenda",
   "update.notes": "Uut versioonis %1",
   "update.toastTitle": "NordVPN-i plugin %1 on saadaval",
@@ -252,8 +255,8 @@
   "update.restart": "Taaskäivita kest",
   "update.installed": "%1 on paigaldatud",
   "update.installedTip": "NordVPN-i plugin %1 on paigaldatud. Selle kasutamiseks taaskäivita kest",
-  "keys.favorites": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik · Delete eemalda",
 
+  "keys.favorites": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik · Delete eemalda",
   "keys.locations": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik",
   "keys.specialty": "↑↓ liigu · Enter ühendu · Ctrl+S lemmik",
   "keys.settings": "↑↓ liigu · Enter lülita · ←→ protokoll",

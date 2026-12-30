@@ -15,7 +15,9 @@
   "state.starting": "Menyambung ke perkhidmatan…",
   "state.noAnswer": "NordVPN tidak memberi respons",
   "state.noAnswerHelp": "VPN anda mungkin masih aktif. Panel akan terus mencuba. Jika tiada perubahan, mulakan semula komputer",
+
   "hero.connectingTo": "Menyambung ke %1…",
+
   "main.quick": "Sambung pantas",
   "main.reconnect": "Sambung semula",
   "main.cancel": "Batal",
@@ -60,8 +62,8 @@
   "header.specialty": "Pelayan khas",
   "header.places": "Negara dan bandar",
   "header.servers": "Pelayan",
-  "tab.favorites": "Kegemaran",
 
+  "tab.favorites": "Kegemaran",
   "tab.locations": "Lokasi",
   "tab.specialty": "Khas",
   "tab.settings": "Tetapan",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klien tidak dipasang. Membuka terminal untuk memasangnya dan meminta kata laluan anda",
   "setup.daemonDown": "Perkhidmatan nordvpnd tidak berjalan. Membuka terminal untuk memulakannya dan meminta kata laluan anda",
   "setup.noAccess": "Anda tiada kebenaran menggunakan perkhidmatan nordvpnd. Membuka terminal untuk menambah anda ke kumpulan nordvpn; kemudian mulakan semula komputer",
+
   "update.action": "Kemas kini",
   "update.notes": "Apa yang baharu dalam %1",
   "update.toastTitle": "Plugin NordVPN %1 kini tersedia",
@@ -252,8 +255,8 @@
   "update.restart": "Mulakan semula shell",
   "update.installed": "%1 sudah dipasang",
   "update.installedTip": "Plugin NordVPN %1 sudah dipasang. Mulakan semula shell untuk menggunakannya",
-  "keys.favorites": "↑↓ gerak · Enter sambung · Ctrl+S bintangkan · Delete buang",
 
+  "keys.favorites": "↑↓ gerak · Enter sambung · Ctrl+S bintangkan · Delete buang",
   "keys.locations": "↑↓ gerak · Enter sambung · Ctrl+S bintangkan",
   "keys.specialty": "↑↓ gerak · Enter sambung · Ctrl+S bintangkan",
   "keys.settings": "↑↓ gerak · Enter togol · ←→ protokol",

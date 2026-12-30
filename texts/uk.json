@@ -15,7 +15,9 @@
   "state.starting": "Підключення до служби…",
   "state.noAnswer": "NordVPN не відповідає",
   "state.noAnswerHelp": "Можливо, VPN досі ввімкнено. Панель і далі надсилає запити. Якщо нічого не зміниться, перезавантажте комп’ютер",
+
   "hero.connectingTo": "Підключення: %1…",
+
   "main.quick": "Швидке підключення",
   "main.reconnect": "Перепідключитися",
   "main.cancel": "Скасувати",
@@ -60,8 +62,8 @@
   "header.specialty": "Спецсервери",
   "header.places": "Країни та міста",
   "header.servers": "Сервери",
-  "tab.favorites": "Обране",
 
+  "tab.favorites": "Обране",
   "tab.locations": "Локації",
   "tab.specialty": "Спецсервери",
   "tab.settings": "Налаштування",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Клієнт не встановлено. Відкриється термінал: він встановить клієнт і запитає пароль",
   "setup.daemonDown": "Служба nordvpnd не запущена. Відкриється термінал: він запустить її і запитає пароль",
   "setup.noAccess": "Ви не маєте дозволу користуватися службою nordvpnd. Відкриється термінал: він додасть вас до групи nordvpn. Потім перезавантажте комп’ютер",
+
   "update.action": "Оновити",
   "update.notes": "Що нового в %1",
   "update.toastTitle": "Вийшов плагін NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Перезапустити оболонку",
   "update.installed": "%1 встановлено",
   "update.installedTip": "Плагін NordVPN %1 встановлено. Перезапустіть оболонку, щоб він запрацював",
-  "keys.favorites": "↑↓ рух · Enter підключити · Ctrl+S обране · Delete прибрати",
 
+  "keys.favorites": "↑↓ рух · Enter підключити · Ctrl+S обране · Delete прибрати",
   "keys.locations": "↑↓ рух · Enter підключити · Ctrl+S обране",
   "keys.specialty": "↑↓ рух · Enter підключити · Ctrl+S обране",
   "keys.settings": "↑↓ рух · Enter перемкнути · ←→ протокол",

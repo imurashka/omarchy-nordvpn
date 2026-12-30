@@ -15,7 +15,9 @@
   "state.starting": "Menghubungkan ke layanan…",
   "state.noAnswer": "NordVPN tidak merespons",
   "state.noAnswerHelp": "VPN Anda mungkin masih aktif. Panel terus mencoba menghubungi NordVPN. Jika tidak ada perubahan, mulai ulang komputer",
+
   "hero.connectingTo": "Menghubungkan ke %1…",
+
   "main.quick": "Hubungkan cepat",
   "main.reconnect": "Hubungkan ulang",
   "main.cancel": "Batal",
@@ -60,8 +62,8 @@
   "header.specialty": "Server khusus",
   "header.places": "Negara dan kota",
   "header.servers": "Server",
-  "tab.favorites": "Favorit",
 
+  "tab.favorites": "Favorit",
   "tab.locations": "Lokasi",
   "tab.specialty": "Khusus",
   "tab.settings": "Pengaturan",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klien belum terpasang. Membuka terminal untuk memasangnya; kata sandi Anda akan diminta",
   "setup.daemonDown": "Layanan nordvpnd tidak berjalan. Membuka terminal untuk menjalankannya; kata sandi Anda akan diminta",
   "setup.noAccess": "Anda tidak memiliki izin untuk memakai layanan nordvpnd. Membuka terminal untuk menambahkan Anda ke grup nordvpn; setelah itu, mulai ulang komputer",
+
   "update.action": "Perbarui",
   "update.notes": "Yang baru di %1",
   "update.toastTitle": "Plugin NordVPN %1 sudah dirilis",
@@ -252,8 +255,8 @@
   "update.restart": "Mulai ulang shell",
   "update.installed": "%1 sudah terpasang",
   "update.installedTip": "Plugin NordVPN %1 sudah terpasang. Mulai ulang shell untuk memakainya",
-  "keys.favorites": "↑↓ geser · Enter hubungkan · Ctrl+S favorit · Delete hapus",
 
+  "keys.favorites": "↑↓ geser · Enter hubungkan · Ctrl+S favorit · Delete hapus",
   "keys.locations": "↑↓ geser · Enter hubungkan · Ctrl+S favorit",
   "keys.specialty": "↑↓ geser · Enter hubungkan · Ctrl+S favorit",
   "keys.settings": "↑↓ geser · Enter ubah · ←→ protokol",

@@ -15,7 +15,9 @@
   "state.starting": "Verbindung zum Dienst wird hergestellt…",
   "state.noAnswer": "NordVPN antwortet nicht",
   "state.noAnswerHelp": "Dein VPN ist möglicherweise noch aktiv. Das Panel fragt weiter nach. Wenn sich nichts ändert, starte den Computer neu",
+
   "hero.connectingTo": "Verbinden: %1…",
+
   "main.quick": "Schnell verbinden",
   "main.reconnect": "Neu verbinden",
   "main.cancel": "Abbrechen",
@@ -60,8 +62,8 @@
   "header.specialty": "Spezialserver",
   "header.places": "Länder und Städte",
   "header.servers": "Server",
-  "tab.favorites": "Favoriten",
 
+  "tab.favorites": "Favoriten",
   "tab.locations": "Standorte",
   "tab.specialty": "Spezialserver",
   "tab.settings": "Einstellungen",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Der Client ist nicht installiert. Öffnet ein Terminal, das ihn installiert und nach deinem Passwort fragt",
   "setup.daemonDown": "Der Dienst nordvpnd läuft nicht. Öffnet ein Terminal, das ihn startet und nach deinem Passwort fragt",
   "setup.noAccess": "Du hast keine Berechtigung für den Dienst nordvpnd. Öffnet ein Terminal, das dich der Gruppe nordvpn hinzufügt. Starte danach den Computer neu",
+
   "update.action": "Aktualisieren",
   "update.notes": "Neu in %1",
   "update.toastTitle": "NordVPN-Plugin %1 ist da",
@@ -252,8 +255,8 @@
   "update.restart": "Shell neu starten",
   "update.installed": "%1 ist installiert",
   "update.installedTip": "NordVPN-Plugin %1 ist installiert. Starte die Shell neu, um es zu nutzen",
-  "keys.favorites": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit · Delete löschen",
 
+  "keys.favorites": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit · Delete löschen",
   "keys.locations": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit",
   "keys.specialty": "↑↓ wählen · Enter verbinden · Ctrl+S Favorit",
   "keys.settings": "↑↓ wählen · Enter umschalten · ←→ Protokoll",

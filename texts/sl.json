@@ -15,7 +15,9 @@
   "state.starting": "Povezovanje s storitvijo…",
   "state.noAnswer": "NordVPN se ne odziva",
   "state.noAnswerHelp": "Vaš VPN je morda še vedno vklopljen. Plošča še naprej preverja stanje. Če se nič ne spremeni, znova zaženite računalnik",
+
   "hero.connectingTo": "Povezovanje: %1…",
+
   "main.quick": "Hitro poveži",
   "main.reconnect": "Znova poveži",
   "main.cancel": "Prekliči",
@@ -60,8 +62,8 @@
   "header.specialty": "Posebni strežniki",
   "header.places": "Države in mesta",
   "header.servers": "Strežniki",
-  "tab.favorites": "Priljubljene",
 
+  "tab.favorites": "Priljubljene",
   "tab.locations": "Lokacije",
   "tab.specialty": "Posebni",
   "tab.settings": "Nastavitve",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Odjemalec ni nameščen. Odprl se bo terminal, ki ga bo namestil in zahteval vaše geslo",
   "setup.daemonDown": "Storitev nordvpnd ni zagnana. Odprl se bo terminal, ki jo bo zagnal in zahteval vaše geslo",
   "setup.noAccess": "Nimate dovoljenja za uporabo storitve nordvpnd. Odprl se bo terminal, ki vas bo dodal v skupino nordvpn; nato znova zaženite računalnik",
+
   "update.action": "Posodobi",
   "update.notes": "Novosti v %1",
   "update.toastTitle": "Izšel je vtičnik NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Znova zaženi lupino",
   "update.installed": "%1 je nameščena",
   "update.installedTip": "Vtičnik NordVPN %1 je nameščen. Za uporabo znova zaženite lupino",
-  "keys.favorites": "↑↓ premik · Enter poveži · Ctrl+S zvezdica · Delete odstrani",
 
+  "keys.favorites": "↑↓ premik · Enter poveži · Ctrl+S zvezdica · Delete odstrani",
   "keys.locations": "↑↓ premik · Enter poveži · Ctrl+S zvezdica",
   "keys.specialty": "↑↓ premik · Enter poveži · Ctrl+S zvezdica",
   "keys.settings": "↑↓ premik · Enter preklopi · ←→ protokol",

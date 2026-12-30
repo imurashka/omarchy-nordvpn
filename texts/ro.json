@@ -15,7 +15,9 @@
   "state.starting": "Se așteaptă serviciul NordVPN…",
   "state.noAnswer": "NordVPN nu răspunde",
   "state.noAnswerHelp": "Este posibil ca VPN-ul să fie încă pornit. Panoul verifică în continuare. Dacă nu se schimbă nimic, repornește calculatorul",
+
   "hero.connectingTo": "Se conectează la %1…",
+
   "main.quick": "Conectare rapidă",
   "main.reconnect": "Reconectează",
   "main.cancel": "Anulează",
@@ -60,8 +62,8 @@
   "header.specialty": "Servere speciale",
   "header.places": "Țări și orașe",
   "header.servers": "Servere",
-  "tab.favorites": "Favorite",
 
+  "tab.favorites": "Favorite",
   "tab.locations": "Locații",
   "tab.specialty": "Speciale",
   "tab.settings": "Setări",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Clientul NordVPN nu este instalat. Apasă pentru a deschide un terminal care îl instalează și îți cere parola",
   "setup.daemonDown": "Serviciul nordvpnd nu rulează. Apasă pentru a deschide un terminal care îl pornește și îți cere parola",
   "setup.noAccess": "Nu ai permisiunea de a folosi serviciul nordvpnd. Apasă pentru a deschide un terminal care te adaugă în grupul nordvpn; apoi repornește calculatorul",
+
   "update.action": "Actualizează",
   "update.notes": "Noutăți în %1",
   "update.toastTitle": "A apărut pluginul NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Repornește shell-ul",
   "update.installed": "%1 este instalată",
   "update.installedTip": "Pluginul NordVPN %1 este instalat. Repornește shell-ul ca să îl folosești",
-  "keys.favorites": "↑↓ alege · Enter conectează · Ctrl+S favorit · Delete elimină",
 
+  "keys.favorites": "↑↓ alege · Enter conectează · Ctrl+S favorit · Delete elimină",
   "keys.locations": "↑↓ alege · Enter conectează · Ctrl+S favorit",
   "keys.specialty": "↑↓ alege · Enter conectează · Ctrl+S favorit",
   "keys.settings": "↑↓ alege · Enter comută · ←→ protocol",

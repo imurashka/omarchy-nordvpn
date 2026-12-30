@@ -15,7 +15,9 @@
   "state.starting": "Kumokonekta sa serbisyo…",
   "state.noAnswer": "Hindi sumasagot ang NordVPN",
   "state.noAnswerHelp": "Maaaring naka-on pa ang VPN mo. Patuloy na sumusubok ang panel. Kung walang magbago, i-restart ang computer",
+
   "hero.connectingTo": "Kumokonekta sa %1…",
+
   "main.quick": "Kumonekta agad",
   "main.reconnect": "Kumonekta muli",
   "main.cancel": "Kanselahin",
@@ -60,8 +62,8 @@
   "header.specialty": "Mga espesyal na server",
   "header.places": "Mga bansa at lungsod",
   "header.servers": "Mga server",
-  "tab.favorites": "Paborito",
 
+  "tab.favorites": "Paborito",
   "tab.locations": "Lokasyon",
   "tab.specialty": "Espesyal",
   "tab.settings": "Mga setting",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Hindi naka-install ang client. Magbubukas ng terminal na mag-i-install nito at hihingi ng password mo",
   "setup.daemonDown": "Hindi tumatakbo ang serbisyong nordvpnd. Magbubukas ng terminal na magsisimula nito at hihingi ng password mo",
   "setup.noAccess": "Wala kang pahintulot na gamitin ang serbisyong nordvpnd. Magbubukas ng terminal na magdadagdag sa iyo sa grupong nordvpn; saka i-restart ang computer",
+
   "update.action": "I-update",
   "update.notes": "Bago sa %1",
   "update.toastTitle": "Labas na ang NordVPN plugin %1",
@@ -252,8 +255,8 @@
   "update.restart": "I-restart ang shell",
   "update.installed": "Naka-install na ang %1",
   "update.installedTip": "Naka-install na ang NordVPN plugin %1. I-restart ang shell para magamit ito",
-  "keys.favorites": "↑↓ lumipat · Enter kumonekta · Ctrl+S i-star · Delete alisin",
 
+  "keys.favorites": "↑↓ lumipat · Enter kumonekta · Ctrl+S i-star · Delete alisin",
   "keys.locations": "↑↓ lumipat · Enter kumonekta · Ctrl+S i-star",
   "keys.specialty": "↑↓ lumipat · Enter kumonekta · Ctrl+S i-star",
   "keys.settings": "↑↓ lumipat · Enter i-toggle · ←→ protocol",

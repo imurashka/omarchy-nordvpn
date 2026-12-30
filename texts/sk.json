@@ -15,7 +15,9 @@
   "state.starting": "Pripája sa k službe…",
   "state.noAnswer": "NordVPN neodpovedá",
   "state.noAnswerHelp": "Vaša VPN môže byť stále zapnutá. Panel to skúša ďalej. Ak sa nič nezmení, reštartujte počítač",
+
   "hero.connectingTo": "Pripája sa: %1…",
+
   "main.quick": "Rýchle pripojenie",
   "main.reconnect": "Znova pripojiť",
   "main.cancel": "Zrušiť",
@@ -60,8 +62,8 @@
   "header.specialty": "Špeciálne servery",
   "header.places": "Krajiny a mestá",
   "header.servers": "Servery",
-  "tab.favorites": "Obľúbené",
 
+  "tab.favorites": "Obľúbené",
   "tab.locations": "Lokality",
   "tab.specialty": "Špeciálne",
   "tab.settings": "Nastavenia",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klient nie je nainštalovaný. Otvorí sa terminál, ktorý ho nainštaluje a vypýta si heslo",
   "setup.daemonDown": "Služba nordvpnd nebeží. Otvorí sa terminál, ktorý ju spustí a vypýta si heslo",
   "setup.noAccess": "Nemáte oprávnenie používať službu nordvpnd. Otvorí sa terminál, ktorý vás pridá do skupiny nordvpn; potom reštartujte počítač",
+
   "update.action": "Aktualizovať",
   "update.notes": "Novinky v %1",
   "update.toastTitle": "Vyšla verzia %1 pluginu NordVPN",
@@ -252,8 +255,8 @@
   "update.restart": "Reštartovať shell",
   "update.installed": "Nainštalované: %1",
   "update.installedTip": "Plugin NordVPN %1 je nainštalovaný. Reštartujte shell, aby sa spustil",
-  "keys.favorites": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička · Delete odobrať",
 
+  "keys.favorites": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička · Delete odobrať",
   "keys.locations": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička",
   "keys.specialty": "↑↓ pohyb · Enter pripojiť · Ctrl+S hviezdička",
   "keys.settings": "↑↓ pohyb · Enter prepnúť · ←→ protokol",

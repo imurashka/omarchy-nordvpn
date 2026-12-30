@@ -15,7 +15,9 @@
   "state.starting": "Свързване с услугата…",
   "state.noAnswer": "NordVPN не отговаря",
   "state.noAnswerHelp": "VPN може все още да е включен. Панелът продължава да опитва. Ако нищо не се промени, рестартирай компютъра",
+
   "hero.connectingTo": "Свързване към %1…",
+
   "main.quick": "Бързо свързване",
   "main.reconnect": "Свържи отново",
   "main.cancel": "Отказ",
@@ -60,8 +62,8 @@
   "header.specialty": "Специални сървъри",
   "header.places": "Държави и градове",
   "header.servers": "Сървъри",
-  "tab.favorites": "Любими",
 
+  "tab.favorites": "Любими",
   "tab.locations": "Локации",
   "tab.specialty": "Специални",
   "tab.settings": "Настройки",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Клиентът не е инсталиран. Ще се отвори терминал, който го инсталира и иска паролата ти",
   "setup.daemonDown": "Услугата nordvpnd не работи. Ще се отвори терминал, който я стартира и иска паролата ти",
   "setup.noAccess": "Нямаш права за достъп до услугата nordvpnd. Ще се отвори терминал, който те добавя към групата nordvpn; след това рестартирай компютъра",
+
   "update.action": "Обнови",
   "update.notes": "Какво ново в %1",
   "update.toastTitle": "Излезе версия %1 на добавката NordVPN",
@@ -252,8 +255,8 @@
   "update.restart": "Рестартирай обвивката",
   "update.installed": "%1 е инсталирана",
   "update.installedTip": "Версия %1 на добавката NordVPN е инсталирана. Рестартирай обвивката, за да я стартираш",
-  "keys.favorites": "↑↓ избери · Enter свържи · Ctrl+S отбележи · Delete премахни",
 
+  "keys.favorites": "↑↓ избери · Enter свържи · Ctrl+S отбележи · Delete премахни",
   "keys.locations": "↑↓ избери · Enter свържи · Ctrl+S отбележи",
   "keys.specialty": "↑↓ избери · Enter свържи · Ctrl+S отбележи",
   "keys.settings": "↑↓ избери · Enter превключи · ←→ протокол",

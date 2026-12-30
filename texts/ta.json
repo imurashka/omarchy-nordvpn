@@ -15,7 +15,9 @@
   "state.starting": "சேவையுடன் இணைக்கிறது…",
   "state.noAnswer": "NordVPN பதிலளிக்கவில்லை",
   "state.noAnswerHelp": "உங்கள் VPN இன்னும் இயங்கிக்கொண்டிருக்கலாம். பேனல் தொடர்ந்து முயல்கிறது. எதுவும் மாறாவிட்டால், கணினியை மறுதொடக்கம் செய்யவும்",
+
   "hero.connectingTo": "இணைக்கிறது: %1…",
+
   "main.quick": "விரைவு இணைப்பு",
   "main.reconnect": "மீண்டும் இணை",
   "main.cancel": "ரத்து செய்",
@@ -60,8 +62,8 @@
   "header.specialty": "சிறப்புச் சேவையகங்கள்",
   "header.places": "நாடுகள், நகரங்கள்",
   "header.servers": "சேவையகங்கள்",
-  "tab.favorites": "பிடித்தவை",
 
+  "tab.favorites": "பிடித்தவை",
   "tab.locations": "இடங்கள்",
   "tab.specialty": "சிறப்பு",
   "tab.settings": "அமைப்புகள்",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "கிளையன்ட் நிறுவப்படவில்லை. முனையம் திறந்து, உங்கள் கடவுச்சொல்லைக் கேட்டு, அதை நிறுவும்",
   "setup.daemonDown": "nordvpnd சேவை இயங்கவில்லை. முனையம் திறந்து, உங்கள் கடவுச்சொல்லைக் கேட்டு, அதைத் தொடங்கும்",
   "setup.noAccess": "nordvpnd சேவையைப் பயன்படுத்த உங்களுக்கு அனுமதி இல்லை. முனையம் திறந்து, உங்களை nordvpn குழுவில் சேர்க்கும்; பின்னர் கணினியை மறுதொடக்கம் செய்யவும்",
+
   "update.action": "புதுப்பி",
   "update.notes": "%1 இல் புதியவை",
   "update.toastTitle": "NordVPN செருகுநிரல் %1 வெளியானது",
@@ -252,8 +255,8 @@
   "update.restart": "ஷெல் மறுதொடக்கம்",
   "update.installed": "%1 நிறுவப்பட்டது",
   "update.installedTip": "NordVPN செருகுநிரல் %1 நிறுவப்பட்டது. அதைப் பயன்படுத்த ஷெல்லை மறுதொடக்கம் செய்யவும்",
-  "keys.favorites": "↑↓ நகர்த்து · Enter இணை · Ctrl+S நட்சத்திரமிடு · Delete நீக்கு",
 
+  "keys.favorites": "↑↓ நகர்த்து · Enter இணை · Ctrl+S நட்சத்திரமிடு · Delete நீக்கு",
   "keys.locations": "↑↓ நகர்த்து · Enter இணை · Ctrl+S நட்சத்திரமிடு",
   "keys.specialty": "↑↓ நகர்த்து · Enter இணை · Ctrl+S நட்சத்திரமிடு",
   "keys.settings": "↑↓ நகர்த்து · Enter மாற்று · ←→ நெறிமுறை",

@@ -15,7 +15,9 @@
   "state.starting": "Подключение к службе…",
   "state.noAnswer": "NordVPN не отвечает",
   "state.noAnswerHelp": "Возможно, VPN ещё включён. Панель продолжает опрашивать NordVPN. Если ничего не изменится, перезагрузите компьютер",
+
   "hero.connectingTo": "Подключение: %1…",
+
   "main.quick": "Быстрое подключение",
   "main.reconnect": "Переподключиться",
   "main.cancel": "Отмена",
@@ -60,8 +62,8 @@
   "header.specialty": "Спецсерверы",
   "header.places": "Страны и города",
   "header.servers": "Серверы",
-  "tab.favorites": "Избранное",
 
+  "tab.favorites": "Избранное",
   "tab.locations": "Локации",
   "tab.specialty": "Спецсерверы",
   "tab.settings": "Настройки",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Клиент не установлен. Откроется терминал: он установит клиент и спросит пароль",
   "setup.daemonDown": "Служба nordvpnd не запущена. Откроется терминал: он запустит её и спросит пароль",
   "setup.noAccess": "У вас нет доступа к службе nordvpnd. Откроется терминал: он добавит вас в группу nordvpn. После этого перезагрузите компьютер",
+
   "update.action": "Обновить",
   "update.notes": "Что нового в %1",
   "update.toastTitle": "Вышел плагин NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Перезапустить оболочку",
   "update.installed": "%1 установлена",
   "update.installedTip": "Плагин NordVPN %1 установлен. Перезапустите оболочку, чтобы новая версия заработала",
-  "keys.favorites": "↑↓ выбор · Enter подключить · Ctrl+S избранное · Delete убрать",
 
+  "keys.favorites": "↑↓ выбор · Enter подключить · Ctrl+S избранное · Delete убрать",
   "keys.locations": "↑↓ выбор · Enter подключить · Ctrl+S избранное",
   "keys.specialty": "↑↓ выбор · Enter подключить · Ctrl+S избранное",
   "keys.settings": "↑↓ выбор · Enter переключить · ←→ протокол",

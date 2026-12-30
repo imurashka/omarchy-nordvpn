@@ -15,7 +15,9 @@
   "state.starting": "Повезивање са сервисом…",
   "state.noAnswer": "NordVPN не одговара",
   "state.noAnswerHelp": "VPN је можда и даље укључен. Панел наставља да проверава. Ако се ништа не промени, поново покрените рачунар",
+
   "hero.connectingTo": "Повезивање: %1…",
+
   "main.quick": "Брзо повезивање",
   "main.reconnect": "Повежи поново",
   "main.cancel": "Откажи",
@@ -60,8 +62,8 @@
   "header.specialty": "Посебни сервери",
   "header.places": "Земље и градови",
   "header.servers": "Сервери",
-  "tab.favorites": "Омиљене",
 
+  "tab.favorites": "Омиљене",
   "tab.locations": "Локације",
   "tab.specialty": "Посебни",
   "tab.settings": "Подешавања",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Клијент није инсталиран. Отвара терминал који га инсталира и тражи вашу лозинку",
   "setup.daemonDown": "Сервис nordvpnd није покренут. Отвара терминал који га покреће и тражи вашу лозинку",
   "setup.noAccess": "Немате дозволу да користите сервис nordvpnd. Отвара терминал који вас додаје у групу nordvpn; затим поново покрените рачунар",
+
   "update.action": "Ажурирај",
   "update.notes": "Шта је ново у %1",
   "update.toastTitle": "Изашао је додатак NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Поново покрени љуску",
   "update.installed": "%1 је инсталирана",
   "update.installedTip": "Додатак NordVPN %1 је инсталиран. Поново покрените љуску да бисте га користили",
-  "keys.favorites": "↑↓ избор · Enter повежи · Ctrl+S омиљено · Delete уклони",
 
+  "keys.favorites": "↑↓ избор · Enter повежи · Ctrl+S омиљено · Delete уклони",
   "keys.locations": "↑↓ избор · Enter повежи · Ctrl+S омиљено",
   "keys.specialty": "↑↓ избор · Enter повежи · Ctrl+S омиљено",
   "keys.settings": "↑↓ избор · Enter промени · ←→ протокол",

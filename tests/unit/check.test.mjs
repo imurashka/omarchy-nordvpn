@@ -39,7 +39,7 @@ function editTexts(root, name, edit) {
   const file = join(root, "texts", name)
   const strings = JSON.parse(readFileSync(file, "utf8"))
   edit(strings)
-  writeFileSync(file, JSON.stringify(strings))
+  writeFileSync(file, "{\n" + Object.entries(strings).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(",\n") + "\n}\n")
 }
 const editGerman = (root, edit) => editTexts(root, "de.json", edit)
 const editAll = (root, edit) => readdirSync(join(root, "texts")).forEach(name => editTexts(root, name, edit))
@@ -63,6 +63,10 @@ const broken = [
   ["a missing language", root => rmSync(join(root, "texts/ja.json")), /texts\/ja\.json: missing/],
   ["a missing key", root => editGerman(root, s => delete s["tab.favorites"]), /texts\/de\.json: no "tab\.favorites"/],
   ["an extra key", root => editGerman(root, s => s["tab.extra"] = "Extra"), /texts\/de\.json: "tab\.extra" is not in texts\/en\.json/],
+  ["a key on another line than in English", root => {
+    const file = join(root, "texts/de.json")
+    writeFileSync(file, readFileSync(file, "utf8").replace("\n\n", "\n"))
+  }, /texts\/de\.json: line \d+ is "[\w.]+", in texts\/en\.json it is blank/],
   ["a wrong plural category", root => editGerman(root, s => {
     s.servers.few = s.servers.one
     delete s.servers.one

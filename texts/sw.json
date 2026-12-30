@@ -15,7 +15,9 @@
   "state.starting": "Inaunganisha na huduma…",
   "state.noAnswer": "NordVPN haijibu",
   "state.noAnswerHelp": "Huenda VPN yako bado imewashwa. Paneli inaendelea kujaribu. Kusipokuwa na mabadiliko, washa upya kompyuta",
+
   "hero.connectingTo": "Inaunganisha na %1…",
+
   "main.quick": "Unganisha haraka",
   "main.reconnect": "Unganisha tena",
   "main.cancel": "Ghairi",
@@ -60,8 +62,8 @@
   "header.specialty": "Seva maalum",
   "header.places": "Nchi na miji",
   "header.servers": "Seva",
-  "tab.favorites": "Vipendwa",
 
+  "tab.favorites": "Vipendwa",
   "tab.locations": "Maeneo",
   "tab.specialty": "Maalum",
   "tab.settings": "Mipangilio",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Programu haijasakinishwa. Hufungua terminali inayoisakinisha na kuomba nenosiri lako",
   "setup.daemonDown": "Huduma ya nordvpnd haijaanzishwa. Hufungua terminali inayoianzisha na kuomba nenosiri lako",
   "setup.noAccess": "Huna ruhusa ya kutumia huduma ya nordvpnd. Hufungua terminali inayokuongeza kwenye kikundi cha nordvpn; kisha washa upya kompyuta",
+
   "update.action": "Sasisha",
   "update.notes": "Mapya katika %1",
   "update.toastTitle": "Programu-jalizi ya NordVPN %1 imetoka",
@@ -252,8 +255,8 @@
   "update.restart": "Anzisha upya shell",
   "update.installed": "%1 imesakinishwa",
   "update.installedTip": "Programu-jalizi ya NordVPN %1 imesakinishwa. Anzisha upya shell ili kuitumia",
-  "keys.favorites": "↑↓ sogeza · Enter unganisha · Ctrl+S weka nyota · Delete ondoa",
 
+  "keys.favorites": "↑↓ sogeza · Enter unganisha · Ctrl+S weka nyota · Delete ondoa",
   "keys.locations": "↑↓ sogeza · Enter unganisha · Ctrl+S weka nyota",
   "keys.specialty": "↑↓ sogeza · Enter unganisha · Ctrl+S weka nyota",
   "keys.settings": "↑↓ sogeza · Enter washa/zima · ←→ itifaki",

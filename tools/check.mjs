@@ -51,10 +51,12 @@ if (existsSync(`${omarchy}/shell/Commons/Plural.js`)) {
 }
 
 // The string tables: every Omarchy language has a file in texts/, and every
-// file has every English key, the plural categories of its language, and the
-// placeholders of the English string.
+// file has every English key, on the line it has in English, the plural
+// categories of its language, and the placeholders of the English string.
 const placeholders = (s) => (s.match(/%\d+/g) ?? []).sort().join(" ");
 const en = read("texts/en.json");
+const lines = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").split("\n").map((line) => /^\s*("[^"]+"):/.exec(line)?.[1] ?? (line.trim() || "blank"));
+const layout = lines("texts/en.json");
 const files = readdirSync(new URL("../texts", import.meta.url)).sort();
 for (const code of Object.keys(plural)) if (!files.includes(`${code}.json`)) errors.push(`texts/${code}.json: missing`);
 for (const file of files) {
@@ -64,6 +66,9 @@ for (const file of files) {
   let t;
   try { t = read(where); } catch (e) { errors.push(`${where}: ${e.message}`); continue; }
   for (const k of Object.keys(t)) if (!(k in en)) errors.push(`${where}: "${k}" is not in texts/en.json`);
+  const mine = lines(where);
+  const at = Array.from({ length: Math.max(mine.length, layout.length) }).findIndex((_, i) => mine[i] !== layout[i]);
+  if (at !== -1) errors.push(`${where}: line ${at + 1} is ${mine[at] ?? "missing"}, in texts/en.json it is ${layout[at] ?? "missing"}. Give the file the lines of the English one`);
   for (const [k, source] of Object.entries(en)) {
     if (!(k in t)) { errors.push(`${where}: no "${k}"`); continue; }
     const value = t[k];

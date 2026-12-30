@@ -15,7 +15,9 @@
   "state.starting": "Kontaktar tjänsten…",
   "state.noAnswer": "NordVPN svarar inte",
   "state.noAnswerHelp": "VPN:et kan fortfarande vara på. Panelen fortsätter att försöka. Starta om datorn om inget ändras",
+
   "hero.connectingTo": "Ansluter till %1…",
+
   "main.quick": "Snabbanslutning",
   "main.reconnect": "Återanslut",
   "main.cancel": "Avbryt",
@@ -60,8 +62,8 @@
   "header.specialty": "Specialservrar",
   "header.places": "Länder och städer",
   "header.servers": "Servrar",
-  "tab.favorites": "Favoriter",
 
+  "tab.favorites": "Favoriter",
   "tab.locations": "Platser",
   "tab.specialty": "Specialservrar",
   "tab.settings": "Inställningar",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klienten är inte installerad. Öppnar en terminal som installerar den och ber om ditt lösenord",
   "setup.daemonDown": "Tjänsten nordvpnd körs inte. Öppnar en terminal som startar den och ber om ditt lösenord",
   "setup.noAccess": "Du saknar behörighet till tjänsten nordvpnd. Öppnar en terminal som lägger till dig i gruppen nordvpn; starta sedan om datorn",
+
   "update.action": "Uppdatera",
   "update.notes": "Nyheter i %1",
   "update.toastTitle": "NordVPN-pluginen %1 är tillgänglig",
@@ -252,8 +255,8 @@
   "update.restart": "Starta om skalet",
   "update.installed": "%1 är installerad",
   "update.installedTip": "NordVPN-pluginen %1 är installerad. Starta om skalet för att använda den",
-  "keys.favorites": "↑↓ navigera · Enter anslut · Ctrl+S stjärnmärk · Delete ta bort",
 
+  "keys.favorites": "↑↓ navigera · Enter anslut · Ctrl+S stjärnmärk · Delete ta bort",
   "keys.locations": "↑↓ navigera · Enter anslut · Ctrl+S stjärnmärk",
   "keys.specialty": "↑↓ navigera · Enter anslut · Ctrl+S stjärnmärk",
   "keys.settings": "↑↓ navigera · Enter växla · ←→ protokoll",

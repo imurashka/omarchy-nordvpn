@@ -15,7 +15,9 @@
   "state.starting": "S'està connectant al servei…",
   "state.noAnswer": "NordVPN no respon",
   "state.noAnswerHelp": "Pot ser que la VPN encara estigui activa. El panell ho continua comprovant. Si no canvia res, reinicia l'ordinador",
+
   "hero.connectingTo": "S'està connectant: %1…",
+
   "main.quick": "Connexió ràpida",
   "main.reconnect": "Reconnecta",
   "main.cancel": "Cancel·la",
@@ -60,8 +62,8 @@
   "header.specialty": "Servidors especials",
   "header.places": "Països i ciutats",
   "header.servers": "Servidors",
-  "tab.favorites": "Preferits",
 
+  "tab.favorites": "Preferits",
   "tab.locations": "Ubicacions",
   "tab.specialty": "Especials",
   "tab.settings": "Configuració",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "El client no està instal·lat. Obre un terminal que l'instal·la i et demana la contrasenya",
   "setup.daemonDown": "El servei nordvpnd no s'està executant. Obre un terminal que l'inicia i et demana la contrasenya",
   "setup.noAccess": "No tens permís per usar el servei nordvpnd. Obre un terminal que t'afegeix al grup nordvpn; després, reinicia l'ordinador",
+
   "update.action": "Actualitza",
   "update.notes": "Novetats de la %1",
   "update.toastTitle": "Ja ha sortit el complement NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Reinicia el shell",
   "update.installed": "La %1 està instal·lada",
   "update.installedTip": "El complement NordVPN %1 està instal·lat. Reinicia el shell per fer-lo servir",
-  "keys.favorites": "↑↓ mou · Enter connecta · Ctrl+S preferit · Delete treu",
 
+  "keys.favorites": "↑↓ mou · Enter connecta · Ctrl+S preferit · Delete treu",
   "keys.locations": "↑↓ mou · Enter connecta · Ctrl+S preferit",
   "keys.specialty": "↑↓ mou · Enter connecta · Ctrl+S preferit",
   "keys.settings": "↑↓ mou · Enter commuta · ←→ protocol",

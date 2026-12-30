@@ -15,7 +15,9 @@
   "state.starting": "正在等待服務回應…",
   "state.noAnswer": "NordVPN 沒有回應",
   "state.noAnswerHelp": "你的 VPN 可能仍處於開啟狀態。面板會持續嘗試取得回應。如果一直沒有變化，請重新開機",
+
   "hero.connectingTo": "正在連線至 %1…",
+
   "main.quick": "快速連線",
   "main.reconnect": "重新連線",
   "main.cancel": "取消",
@@ -60,8 +62,8 @@
   "header.specialty": "特殊伺服器",
   "header.places": "國家與城市",
   "header.servers": "伺服器",
-  "tab.favorites": "最愛",
 
+  "tab.favorites": "最愛",
   "tab.locations": "地點",
   "tab.specialty": "特殊伺服器",
   "tab.settings": "設定",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "用戶端未安裝。將開啟終端機進行安裝，並要求輸入密碼",
   "setup.daemonDown": "nordvpnd 服務未執行。將開啟終端機啟動服務，並要求輸入密碼",
   "setup.noAccess": "你無權使用 nordvpnd 服務。將開啟終端機把你加入 nordvpn 群組，之後請重新開機",
+
   "update.action": "更新",
   "update.notes": "%1 更新內容",
   "update.toastTitle": "NordVPN 外掛 %1 已推出",
@@ -252,8 +255,8 @@
   "update.restart": "重新啟動 shell",
   "update.installed": "已安裝 %1",
   "update.installedTip": "NordVPN 外掛 %1 已安裝。重新啟動 shell 後生效",
-  "keys.favorites": "↑↓ 移動 · Enter 連線 · Ctrl+S 加入最愛 · Delete 移除",
 
+  "keys.favorites": "↑↓ 移動 · Enter 連線 · Ctrl+S 加入最愛 · Delete 移除",
   "keys.locations": "↑↓ 移動 · Enter 連線 · Ctrl+S 加入最愛",
   "keys.specialty": "↑↓ 移動 · Enter 連線 · Ctrl+S 加入最愛",
   "keys.settings": "↑↓ 移動 · Enter 切換 · ←→ 通訊協定",
