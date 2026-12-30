@@ -410,7 +410,8 @@ Panel {
   // for one more, and those of the allowlist with it off. While the settings
   // cannot be read, all of NordVPN's: a press would change a value nobody knows.
   function settingOff(id) {
-    if (vpn.settingsOld && (Settings.kind(id) !== "opens" || id === "autoconnect-place") && id !== "account" && id !== "plan") return true
+    if (vpn.settingsOld && (Settings.kind(id) !== "opens" || id === "autoconnect-place")
+      && id !== "account" && id !== "plan" && Settings.pageOf(id) !== "account-details") return true
     // It deletes servers, ports or subnets of the user's, and the question
     // would not name what is being saved.
     if (id === "defaults" && (vpn.saving("dns") || vpn.saving("allowlist"))) return true
@@ -615,13 +616,14 @@ Panel {
       settingsFlick.edit(settingIds.indexOf(id))
       return
     }
-    if (settingOff(id)) return
+    if (settingOff(id) || Settings.kind(id) === "info") return
     if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
     else if (Settings.entry(id)) removeEntry(Settings.entry(id))
     else if (id === "dns-use") switchDns()
     else if (id === "allowlist-use") switchAllowlist()
     else if (id === "account") askSignOut()
     else if (id === "plan") openPage(vpn.subscriptionsUrl)
+    else if (vpn.legalUrls[id]) openPage(vpn.legalUrls[id])
     else if (id === "defaults") askDefaults()
     else if (id === "autoconnect-place") picking = true
     else if (Settings.kind(id) === "opens") settingsPage = id
@@ -1490,7 +1492,8 @@ Panel {
   readonly property bool overTabs: !pointed && cursorActive && !deeper && (area === "main" || area === "tabs")
   readonly property var keysHere: {
     if (overTabs) return area === "tabs" ? { "Enter": "" } : {}
-    if (pointed || !hot("content")) return {}
+    // No row of this page is a switch, so Enter opens there.
+    if (pointed || !hot("content")) return settingsPage === "account-details" && !listView ? Labels.settingHints("terms", tr) : {}
     if (listView) return Labels.rowHints(rows[locIndex], I18n.rightToLeft, tr)
     return Labels.settingHints(settingIds[settingIndex] || "", tr)
   }

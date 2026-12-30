@@ -428,11 +428,12 @@ function rowHints(row, rightToLeft, tr) {
 }
 
 // The same on a row of Settings: Enter turns a switch, chooses a protocol and
-// deletes an entry; on any other row it opens a page, a question or the field. The
-// arrows choose only where there are protocols.
+// deletes an entry; on any other row it opens a page, a question or the field, and
+// on one that only says something it does nothing. The arrows choose only where
+// there are protocols.
 function settingHints(id, tr) {
   var kind = Settings.kind(id), hints = {}
-  if (["switch", "protocol", "entry"].indexOf(kind) === -1) hints["Enter"] = tr.t("keys.open", "Enter")
+  if (["switch", "protocol", "entry"].indexOf(kind) === -1) hints["Enter"] = kind === "info" ? "" : tr.t("keys.open", "Enter")
   if (kind !== "protocol" && id !== "allowlist-port") hints["←→"] = ""
   return hints
 }

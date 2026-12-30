@@ -695,6 +695,8 @@ Auto-renewal terms - https://my.nordaccount.com/legal/terms-of-service/subscript
 Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli
 ```
 
+Not seen (source: `cli/cli_account.go`, `daemon/rpc_account.go`): a line `Username:` before the email, only when it differs from the email; `Dedicated IP` and `Dedicated Server` with a date, in the words of the subscription; MFA as `Turned off`, or `unknown`. The line of the subscription or of an add-on is left out when NordVPN gives it another status.
+
 When NordVPN does not take the access token any more (it was revoked, or its time is over), the daemon signs the user out and takes the VPN down. The command that found it out prints `You're not logged in.` or `Your current access token has expired or been revoked. Please request a new one to continue.`, rc 1 (source).
 
 ## `countries`

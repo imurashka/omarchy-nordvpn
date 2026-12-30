@@ -32,7 +32,7 @@ test("a page inside a page goes back one level", () => {
 })
 
 test("what a row does", () => {
-  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", fwmark: "field", dns: "opens", "dns-use": "switch", "dns-add": "field", "dns:1.1.1.1": "entry", allowlist: "opens", "allowlist-use": "switch", "allowlist-port": "field", "allowlist-subnet": "field", "port:53/UDP": "entry", defaults: "button", account: "button", plan: "button" }
+  const kinds = { killswitch: "switch", "post-quantum": "switch", security: "opens", "autoconnect-place": "opens", protocol: "protocol", fwmark: "field", dns: "opens", "dns-use": "switch", "dns-add": "field", "dns:1.1.1.1": "entry", allowlist: "opens", "allowlist-use": "switch", "allowlist-port": "field", "allowlist-subnet": "field", "port:53/UDP": "entry", defaults: "button", account: "button", plan: "button", "account-details": "opens", "account-created": "info", "dedicated-ip": "info", "dedicated-server": "info", mfa: "info", terms: "button", renewal: "button", privacy: "button" }
   for (const id in kinds) assert.equal(Settings.kind(id), kinds[id], id)
 })
 
@@ -44,6 +44,11 @@ test("the entries of a list: the servers in their order, each once, on their own
   assert.equal(Settings.entry("dns"), null)
   const allowlist = { allowedPorts: [{ from: 53, to: 53, protocols: ["UDP", "TCP"] }, { from: 3000, to: 3010, protocols: ["TCP"] }], allowedSubnets: ["192.0.2.0/24"] }
   assert.deepEqual(Array.from(Settings.entries("allowlist", allowlist)), ["port:53/UDP|TCP", "port:3000-3010/TCP", "subnet:192.0.2.0/24"])
+})
+
+test("the page of the account has a row for each line that nordvpn account adds to the tab", () => {
+  const details = Object.keys(Cli.parseAccount("Account information\n", 0).details)
+  assert.deepEqual(Array.from(Settings.rows("account-details")).filter(id => Settings.kind(id) === "info"), details)
 })
 
 test("a page that does not exist has no rows", () => {

@@ -70,6 +70,8 @@ Item {
   // In memory only: never saved.
   property string email: ""
   property string subscription: ""
+  // The other lines of `nordvpn account`, by the id of their row (Cli.parseAccount).
+  property var accountDetails: ({})
   property var groups: []
   property var catalog: []
   property bool catalogFromApi: false
@@ -209,6 +211,12 @@ Item {
   readonly property string tokensUrl: "https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
   // The subscriptions in Nord Account, where Manage of NordVPN's app goes too.
   readonly property string subscriptionsUrl: "https://my.nordaccount.com/billing/my-subscriptions/"
+  // The documents that `nordvpn account` links, by the id of their row in Settings.
+  readonly property var legalUrls: ({
+    terms: "https://my.nordaccount.com/legal/terms-of-service/",
+    renewal: "https://my.nordaccount.com/legal/terms-of-service/subscription/",
+    privacy: privacyUrl
+  })
 
   // The plugin's own updates (Release.js): the code that runs, the files on
   // the disk, and the latest GitHub release.
@@ -926,6 +934,7 @@ Item {
       root.loggedIn = parsed.loggedIn
       root.email = parsed.email
       root.subscription = parsed.subscription
+      root.accountDetails = parsed.details
     }
   }
 

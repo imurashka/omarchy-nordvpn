@@ -564,8 +564,8 @@ var cases = [
     t.check(t.until(function() { return C.textItem(t, "<b>x</b>") }, 4000), "the CLI error did not show")
     plainText(t, "<b>x</b>", "error in the head")
   } },
-  { id: "DATA-66", state: "off", title: "The account email and plan show as plain text", run: function(t) {
-    t.fake("init off 'EMAIL=<i>y</i>' 'SUBSCRIPTION=<b>x</b>'")
+  { id: "DATA-66", state: "off", title: "The account email, plan and details show as plain text", run: function(t) {
+    t.fake("init off 'EMAIL=<i>y</i>' 'SUBSCRIPTION=<b>x</b>' 'MFA=<b>z</b>'")
     t.rebuild()
     C.setView(t, "settings")
     var index = t.panel.settingIds.indexOf("plan")
@@ -577,6 +577,9 @@ var cases = [
     var account = t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf("account"))
     t.check(account, "no account row")
     if (account) plainText(t, "<i>y</i>", "email", account)
+    var mfa = t.panel.settingsFlick.rowAt(C.settingAt(t, "mfa"))
+    t.check(mfa, "no MFA row")
+    if (mfa) plainText(t, "<b>z</b>", "MFA", mfa)
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

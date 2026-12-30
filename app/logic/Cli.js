@@ -176,15 +176,24 @@ function protocolValue(display) {
   return ""
 }
 
-// `nordvpn account`: logged in when it prints the account block. The email
-// and subscription lines are kept.
+// `nordvpn account`: logged in when it prints the account block. `details` are
+// the lines that have a row on the page Account details, by the id of the row;
+// "" for a line that is not there. The links to the terms are Service.legalUrls.
 function parseAccount(text, exitCode) {
   var plain = stripAnsi(text)
-  if (/not logged in/i.test(plain)) return { loggedIn: false, email: "", subscription: "" }
-  if (exitCode !== 0 || !/Account information/i.test(plain)) return { loggedIn: null, email: "", subscription: "" }
+  if (/not logged in/i.test(plain)) return { loggedIn: false, email: "", subscription: "", details: {} }
+  if (exitCode !== 0 || !/Account information/i.test(plain)) return { loggedIn: null, email: "", subscription: "", details: {} }
   var kv = parseKeyValues(plain)
-  var sub = clean(kv["Subscription"] || kv["VPN Service"] || "", 80)
-  return { loggedIn: true, email: kv["Email address"] || "", subscription: sub }
+  function line(key) { return clean(kv[key] || "", 80) }
+  return {
+    loggedIn: true, email: kv["Email address"] || "", subscription: line("Subscription") || line("VPN Service"),
+    details: {
+      "account-created": line("Account created"),
+      "dedicated-ip": line("Dedicated IP"),
+      "dedicated-server": line("Dedicated Server"),
+      mfa: line("Multi-factor authentication (MFA)")
+    }
+  }
 }
 
 // One name per line, as `nordvpn groups` and `nordvpn countries` print them

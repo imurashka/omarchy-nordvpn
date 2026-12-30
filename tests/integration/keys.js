@@ -581,9 +581,9 @@ var cases = [
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     t.check(t.panel.confirming, "no dialog")
   } },
-  { id: "KEY-119", state: "connected", title: "↓ on Plan, the last setting, stays", run: function(t) {
-    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("plan") }); t.key(K.down)
-    t.eq(cur(t), "content:plan", "cursor")
+  { id: "KEY-119", state: "connected", title: "↓ on Account details, the last setting, stays", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("account-details") }); t.key(K.down)
+    t.eq(cur(t), "content:account-details", "cursor")
   } },
   { id: "KEY-174", state: "connected", title: "Enter on Plan opens Nord Account's subscriptions and closes the panel", run: function(t) {
     toView(t, "settings"); t.panel.pointAt("content", { settingIndex: t.panel.settingIds.indexOf("plan") }); t.clearCalls(); t.key(K.enter)
@@ -841,6 +841,7 @@ var cases = [
     function at(id) { t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: C.settingAt(t, id) })); t.wait(50); return C.hint(t) }
     t.eq(["killswitch", "protocol", "account", "plan"].map(at), ["↑↓ move · Enter toggle", "↑↓ move · Enter toggle · ←→ protocol", "↑↓ move · Enter open", "↑↓ move · Enter open"], "the tab")
     t.eq(["fwmark", "defaults"].map(at), ["↑↓ move · Enter open · Esc back", "↑↓ move · Enter open · Esc back"], "pages")
+    t.eq(["mfa", "terms"].map(at), ["↑↓ move · Esc back", "↑↓ move · Enter open · Esc back"], "Account details")
   } },
   { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; on Favorites Delete and Ctrl+S only where they do something; the mouse moves from row to row with one line", run: function(t) {
     var said = [C.hint(t)]
@@ -1143,6 +1144,18 @@ var cases = [
     t.key(K.esc)
     t.eq(t.panel.opened, false, "a second Esc: panel")
   } },
+  { id: "KEY-200", state: "connected", title: "Account details by keyboard: Enter on a line that only says something does nothing, on a document it opens the browser", run: function(t) {
+    toView(t, "settings"); t.panel.pointAt("content", { settingIndex: C.settingAt(t, "account-details") }); t.clearCalls()
+    t.key(K.enter); t.wait(100)
+    t.eq([cur(t), C.hint(t)], ["none", "↑↓ move · Enter open · Esc back"], "opened: cursor, hints")
+    ;["account-created", "dedicated-ip", "dedicated-server", "mfa"].forEach(function(id) {
+      t.key(K.down); t.key(K.enter); t.wait(50)
+      t.eq([cur(t), t.panel.opened, t.panel.settingsPage, t.panel.confirming, C.changes(t)], ["content:" + id, true, "account-details", false, []], id + ": cursor, panel, page, question, commands")
+    })
+    t.key(K.down); t.key(K.enter)
+    t.check(C.called(t, "open https://my.nordaccount.com/legal/terms-of-service/"), "no terms: " + t.calls())
+    t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
+  } },
   { id: "KEY-189", state: "connected", title: "A double click on General, fast or slow, opens the page and does not press Restore, which comes under the pointer; one on the way back opens no tab; after it a click works", run: function(t) {
     toView(t, "settings")
     var page = t.panel.keyCatcher
@@ -1157,7 +1170,8 @@ var cases = [
     }
     ;[false, true].forEach(function(slow) {
       var index = C.settingAt(t, "general"), list = t.panel.settingsFlick
-      list.contentY = list.contentHeight - list.height; t.wait(50)
+      // General stands where Restore, the fourth row, comes on its page.
+      list.contentY = list.rowAt(index - 3).y; t.wait(50)
       var row = list.rowAt(index)
       var at = twice(row, row.width - 40, slow)
       t.eq([t.panel.settingsPage, t.panel.confirming], ["general", false], "open, question")
