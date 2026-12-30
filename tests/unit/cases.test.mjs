@@ -161,3 +161,14 @@ test("L10N-08: brand and feature names stay in English in every language", () =>
   })
   assert.deepEqual(bad, [])
 })
+
+test("L10N-21: docs/texts.md has an entry for each text, with its English, and none for a text that is gone", () => {
+  const en = JSON.parse(read("texts/en.json")), doc = read("docs/texts.md")
+  for (const [key, value] of Object.entries(en)) {
+    // The names of the countries share one entry.
+    if (key.startsWith("country.")) continue
+    const text = typeof value === "string" ? value : value.one
+    assert.ok(doc.includes(`\`${key}\`: "${text}"`) || doc.includes(`\`${key}\` "${text}"`), `docs/texts.md: no \`${key}\` with "${text}"`)
+  }
+  for (const [, key] of doc.matchAll(/^- `([\w.-]+)`/gm)) assert.ok(key in en, `docs/texts.md: "${key}" is not in texts/en.json`)
+})

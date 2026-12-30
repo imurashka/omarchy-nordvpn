@@ -57,5 +57,5 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then add a one-line gist with the link at the top of the map's `## Decisions so far`, newest first.
 - **Edit a map body**: other sessions edit it too, and an edit replaces it whole. Fetch it right before, write it with `gh issue edit <n> --body-file <file>`, fetch it again and check that nothing of theirs was lost.
-- **Research findings**: a research ticket's findings live in its resolution comment: `## Resolution` with the answer, then `## Findings` with the evidence. A fact a later reader needs goes into a doc or an ADR in the PR that acts on it.
+- **Research findings**: a research ticket's findings live in its resolution comment: `## Resolution` with the answer, then `## Findings` with the evidence. A fact a later reader needs goes into a doc in the PR that acts on it.
 - **Prototype ticket**: variants live on a branch `prototype/<slug>` off `develop`, never merged. Once the maintainer has picked, the pick lands on `develop` through a PR, and the session deletes the branch.
