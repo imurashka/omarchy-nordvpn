@@ -125,8 +125,10 @@ var cases = [
     var map = t.find(function(i) { return i.serverPoint !== undefined })
     t.check(map && C.sameColor(map.accent, t.panel.urgent), "map accent not urgent")
   } },
-  { id: "SET-05", state: "blocked", title: "Blocked, then connect: nothing urgent, the connected shield", run: function(t) {
-    t.key(Qt.Key_Return); C.state(t, "connected")
+  { id: "SET-05", state: "blocked", vars: ["CONNECT_SECONDS=1"], title: "Blocked, then connect: nothing urgent, while it connects and then, and the connected shield", run: function(t) {
+    t.key(Qt.Key_Return); C.connectStarted(t)
+    t.eq([t.panel.urgentState, t.panel.tooltip], [false, "Connecting…"], "while it connects: urgent, tooltip")
+    C.state(t, "connected")
     var icon = t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined })
     t.eq(icon ? [icon.text, icon.active, t.vpn.blocked] : [], ["\u{F099D}", false, false], "icon glyph, urgent, blocked")
     var map = t.find(function(i) { return i.serverPoint !== undefined })
@@ -360,6 +362,8 @@ var cases = [
     })
     t.key(Qt.Key_Escape)
     t.eq([field(t).text, field(t).activeFocus, t.panel.settingsPage, t.panel.opened, markLine(t).text], ["0xe1f1", false, "security", true, "Mark VPN packets for your firewall rules"], "Esc: text, keyboard, page, open, line")
+    t.key(Qt.Key_Return); field(t).text = ""; t.key(Qt.Key_Down); t.wait(50)
+    t.eq(field(t).text, "0xe1f1", "emptied and left"); t.key(Qt.Key_Up)
     t.wait(300); t.eq(ran(t), [], "commands before a good mark")
     t.key(Qt.Key_Return); field(t).text = "0x00AB"; t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.vpn.vpnSettings.firewallMark === "0xab" && field(t).text === "0xab" }, 3000), "not saved: " + field(t).text)
@@ -585,7 +589,9 @@ var cases = [
     open(t); t.panel.gate.hover("content", { settingIndex: at(t, "security") }); t.key(Qt.Key_Return)
     t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.eq(cursorId(t), "allowlist", "cursor"); t.key(Qt.Key_Return)
     t.eq([t.panel.settingsPage, C.pageHead(t).text, t.panel.cursorActive, item(t, "portField").enabled, item(t, "subnetField").enabled], ["allowlist", "Allowlist", false, false, false], "page, head, cursor, fields")
-    t.clearCalls(); t.key(Qt.Key_Down); t.key(Qt.Key_Return); t.wait(100)
+    C.settingCursor(t, "allowlist-port"); t.key(Qt.Key_Right)
+    t.eq(t.panel.portProtocols, "UDP|TCP", "→ on the row of a port that is off")
+    C.settingCursor(t, "allowlist-use"); t.clearCalls(); t.key(Qt.Key_Return); t.wait(100)
     t.eq([item(t, "portField").activeFocus, toggle(t, "Use allowlist").checked, ran(t)], [true, true, []], "keyboard, switch, commands")
     ;[["0", BAD_PORT], ["70000", BAD_PORT], ["abc", BAD_PORT], ["5000-4000", "Start port can't be greater than end port"]].forEach(function(wrong) {
       item(t, "portField").text = wrong[0]; t.key(Qt.Key_Return)
@@ -603,8 +609,9 @@ var cases = [
     t.type("/24"); t.key(Qt.Key_Return); onList(t, ["port:53/UDP|TCP", "port:3000-3010/TCP", "subnet:192.0.2.1/24"])
     t.type("192.0.2.128/25"); t.key(Qt.Key_Return); t.eq(line(t, "allowlist-subnet"), DOUBLE, "a subnet inside another")
     t.eq(ran(t), ["nordvpn allowlist add port 53", "nordvpn allowlist add ports 3000 3010 protocol TCP", "nordvpn allowlist add subnet 192.0.2.1/24"], "commands")
-    t.key(Qt.Key_Escape); t.key(Qt.Key_Escape)
+    t.click(t.button("UDP")); t.key(Qt.Key_Escape); t.key(Qt.Key_Escape)
     t.eq([cursorId(t), line(t, "allowlist")], ["allowlist", "53, 3000-3010, 192.0.2.1/24"], "the row that opens the page")
+    t.key(Qt.Key_Return); t.eq(t.panel.portProtocols, "UDP|TCP", "the protocols at the next opening of the page")
   } },
   { id: "SET-98", state: "off", vars: ["PORTS=53/UDP 80 3000-3010/TCP", "SUBNETS=192.0.2.77/24 198.51.100.0/24"], title: "Deleting from the allowlist: a double click deletes one entry as NordVPN has it, Enter and Delete too, and the cursor goes with the row; without the last one the allowlist is off", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100)
@@ -763,6 +770,7 @@ var cases = [
         t.panel.settingIds.forEach(function(id, index) {
           var row = t.panel.settingsFlick.rowAt(index)
           if (row.kind === "switch") t.eq([row.unknown, row.controlItem.text], [true, "—"], what + ", " + id + ": control")
+          if (id === "protocol") t.eq(selected(t), "", what + ": the protocol that is lit")
           if (id === "notify") t.eq(row.description, "NordVPN alerts on connect and disconnect", what + ": the line of Notifications")
           if (["button", "entry", "opens"].indexOf(row.kind) !== -1) t.eq(row.controlItem.enabled, !t.panel.settingOff(id), what + ", " + id + ": can be pressed")
           if (["switch", "field", "protocol", "entry"].indexOf(row.kind) === -1) return

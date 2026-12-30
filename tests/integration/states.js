@@ -158,6 +158,7 @@ var cases = [
     t.until(function() { return t.vpn.connecting }, 2000)
     var m = map(t)
     t.eq([m.mode, m.server ? m.server.country : null, m.arcShown, m.animating], ["connecting", "Germany", true, true], "mode, server, arc, motion")
+    t.check(C.sameColor(m.accent, t.panel.accent), "not in the accent")
     var p = m.phase
     t.check(t.until(function() { return m.phase > p }, 1000), "the arc does not grow")
   } },
@@ -545,6 +546,8 @@ var cases = [
     t.hover(row); t.move(row, 20, 8); t.wait(50)
     t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands\nuk-nl10.nordvpn.com\nPost-quantum encryption", "on the line")
     C.say(t, { error: "Whoops" }); t.wait(50); t.check(row.tip !== "", "an error takes the line's names away")
+    t.setVar("CONNECT_SECONDS=2"); t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
+    t.check(t.until(function() { return t.vpn.connecting }, 2000), "no connect"); t.eq(row.tip, "", "while it connects elsewhere")
   } },
   { id: "ST-92", state: "off", vars: ["CONNECT_SECONDS=1"], title: "The title stands still from off through a connect and a pause to off again, and the shield is at 60% whenever the VPN is not connected", run: function(t) {
     var title = t.find(function(i) { return i.text === "NordVPN" }), seen = []

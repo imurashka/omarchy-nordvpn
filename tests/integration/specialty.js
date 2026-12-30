@@ -513,7 +513,8 @@ var cases = [
     // In one step, as a fast wheel does: with a pause between the two rows Qt sends a hover.
     list.contentY = list.originY + (us + 2) * list.slot; t.wait(100)
     t.eq([C.title(t, C.keptRow(t).row), C.cursorKey(t), C.keptRow(t).hasCursor], ["Obfuscated › United States", "g:Obfuscated:US", true], "kept row, cursor, lit after the scroll")
-    t.move(list, 103, list.slot - 2); t.wait(80)
+    // So that a row is under the strip, and not the gap between two.
+    list.contentY += 20; t.move(list, 103, list.slot - 2); t.wait(80)
     t.clearCalls(); t.clickAt(list, 103, list.slot - 2)
     t.check(C.notCalled(t, "nordvpn connect"), "calls " + t.calls())
   } },

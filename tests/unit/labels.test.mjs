@@ -228,6 +228,7 @@ test("settings that cannot be read: over the buttons and in the tooltip, after w
   for (const text of [connectedText, paused, "Status: Disconnected\n"]) assert.deepEqual(says(text), [unread, unread], text)
   assert.deepEqual(says(connectedText, { notRouted: true, vpnSettings: { firewall: true } }), ["state.routingOff", "state.routingOff," + unread])
   assert.deepEqual(says(paused, { blocked: true }), ["state.blocked", "state.blocked," + unread])
+  assert.deepEqual(says("Status: Disconnected\n", { blocked: true }), [unread, unread])
   assert.deepEqual(says("Status: Connecting\n"), ["main.connectingHelp", ""])
   assert.equal(Labels.urgent(vpn(connectedText, { settingsUnread: true })), false)
   // Nobody knows if the traffic goes into the VPN: an empty shield, never "Secured".

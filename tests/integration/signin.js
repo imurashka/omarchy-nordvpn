@@ -66,13 +66,17 @@ function caption(t) {
 }
 
 // Where a pasted secret shows besides the field: the panel's texts and the
-// Service's string properties. Names only, so a failure never prints it.
+// string properties of the Service and of its login. Names only, so a failure
+// never prints it.
 function leaks(t, secret) {
   var out = t.findAll(function(i) { return i !== field(t) && typeof i.text === "string" && i.text.indexOf(secret) !== -1 })
     .map(function(i) { return String(i).split("(")[0] })
-  for (var k in t.vpn) {
-    try { if (typeof t.vpn[k] === "string" && t.vpn[k].indexOf(secret) !== -1) out.push("vpn." + k) } catch (e) {}
-  }
+  var login = Array.prototype.filter.call(t.vpn.data, function(o) { return o && o.withToken !== undefined })[0]
+  ;[t.vpn, login].forEach(function(owner) {
+    for (var k in owner) {
+      try { if (typeof owner[k] === "string" && owner[k].indexOf(secret) !== -1) out.push((owner === login ? "login." : "vpn.") + k) } catch (e) {}
+    }
+  })
   return out
 }
 
@@ -155,10 +159,11 @@ var cases = [
     t.eq(height, t.button("Quick connect").height, "button height")
     t.check(consent < panelHeight(t), "consent panel " + consent + " not shorter than off " + panelHeight(t))
   } },
-  { id: "SIGN-04", state: "consent", title: "Don't allow: set analytics off, then the login card with the cursor, the keyboard in the paste field", run: function(t) {
+  { id: "SIGN-04", state: "consent", vars: ["SET_SECONDS=0.5"], title: "Don't allow: set analytics off, then the login card with the cursor, the keyboard in the paste field", run: function(t) {
     consentShown(t)
     t.clearCalls()
     t.click(t.button("Don't allow"))
+    t.eq(t.button("Allow").opacity, t.panel.metrics.offOpacity, "Allow while NordVPN saves it: opacity")
     t.check(C.called(t, "nordvpn set analytics off"), "calls " + t.calls())
     t.check(t.until(function() { return t.panel.screen !== "consent" && t.card("Log in to NordVPN") !== null }, 3000), "no login card: " + JSON.stringify(t.texts().slice(0, 8)))
     t.eq(t.vpn.vpnSettings.consent, "disabled", "consent")
@@ -311,7 +316,7 @@ var cases = [
     t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
     t.eq(signinError(t).text, "You're offline. Please check your internet connection and try again", "error text")
   } },
-  { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: a line says why, the browser card and Get an access token are off, the cursor starts on Turn off Kill Switch; Enter turns it off, a line says it stays off, and it is still off after a token login", run: function(t) {
+  { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled", "SET_SECONDS=0.5"], title: "Kill Switch on: a line says why, the browser card and Get an access token are off, the cursor starts on Turn off Kill Switch; Enter turns it off, a line says it stays off, and it is still off after a token login", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.check(t.shows("Kill Switch is blocking the login. Turn it off for now to continue, or paste an access token"), "no Kill Switch line")
     t.eq(t.panel.signinItems, ["killSwitchOff", "paste"], "items")
@@ -319,11 +324,13 @@ var cases = [
     t.clearCalls()
     var card = t.card("Log in to NordVPN")
     t.check(card && !card.enabled, "the card is not off")
+    t.eq([card.opacity, t.button("Get an access token").opacity], [t.panel.metrics.offOpacity, t.panel.metrics.offOpacity], "opacity of the card and of Get an access token")
     t.click(card)
     t.click(t.button("Get an access token"))
     t.wait(300)
     t.eq([count(t, "nordvpn login"), t.calls().filter(function(c) { return c.indexOf("open ") === 0 }), t.panel.opened], [0, [], true], "a way through the browser works")
-    t.key(Qt.Key_Return)
+    t.key(Qt.Key_Return); t.wait(100)
+    t.eq(t.button("Turn off Kill Switch").opacity, t.panel.metrics.offOpacity, "Turn off Kill Switch while NordVPN saves it: opacity")
     t.check(C.called(t, "nordvpn set killswitch off"), "calls " + t.calls())
     t.check(t.until(function() { return t.shows("Kill Switch is off, and stays off after you log in") }, 3000), "no line that it stays off")
     t.check(!t.shows("Kill Switch is blocking") && t.button("Turn off Kill Switch") === null, "the first line stayed")
@@ -611,7 +618,8 @@ var cases = [
   } },
   { id: "SIGN-41", state: "signed-out", title: "A refused token login reads the account again: the daemon may have logged in after all", run: function(t) {
     t.check(signinShown(t), "no login card")
-    t.clearCalls()
+    // An open panel reads the account every second anyway.
+    C.pollSlowly(t); t.wait(1200); t.clearCalls()
     paste(t, "0000000000000000000000000000000000000000000000000000000000000000")
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
