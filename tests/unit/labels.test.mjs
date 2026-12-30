@@ -16,6 +16,12 @@ test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill(`<b>%1</b> · ${markup}`, [markup]), `<b>${markup}</b> · ${markup}`)
 })
 
+test("some: the first of a list, and how many there are when that is not all", () => {
+  const list = ["a", "b", "c"]
+  assert.deepEqual([0, 2, 3, 4].map(n => Labels.some(list.slice(0, n), 2)), ["", "a, b", "a, b …\u00a0(3)", "a, b …\u00a0(3)"])
+  assert.equal(Labels.some(list, 3), "a, b, c")
+})
+
 test("key hints follow the cursor: another word for a key, or none, and the keys of the tabs", () => {
   const texts = { "keys.favorites": "↑↓ move · Enter connect", "keys.main": "↑↓ move · Enter press · %1 tabs", "keys.open": "%1 open", "keys.close": "%1 close" }
   const said = { t: (key, ...values) => Labels.fill(texts[key], values) }

@@ -12,7 +12,6 @@ ListField {
   longest: "65535-65535"
   placeholder: "3000-3010"
   busy: panel.vpn.saving("allowlist") || panel.vpn.saving("lan-discovery")
-  off: !busy && panel.settingOff(row)
   entries: panel.vpn.vpnSettings.allowedPorts.map(Cli.portsValue).join(" ")
   read: function(text) { return Cli.newPorts(text, panel.portProtocols, panel.vpn.vpnSettings.allowedPorts) }
   onSubmitted: function(value) { panel.vpn.changeList("allowlist", { kind: "port", add: value }) }
@@ -30,6 +29,8 @@ ListField {
         model: Cli.PORT_PROTOCOLS
         Button {
           required property string modelData
+          // A side between two pixels is blurred with rounded corners.
+          width: Math.ceil(implicitWidth)
           height: protocols.height
           text: Labels.portProtocols(modelData)
           selected: modelData === port.panel.portProtocols

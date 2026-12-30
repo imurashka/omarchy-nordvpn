@@ -21,6 +21,12 @@ function fill(s, values) {
   })
 }
 
+// The first n of a list on one line, and how many there are when that is not all.
+// The number stays with its "…" when the line wraps.
+function some(list, n) {
+  return list.slice(0, n).join(", ") + (list.length > n ? " …\u00a0(" + list.length + ")" : "")
+}
+
 // Each of Cli.PROTOCOLS: its short name, NordVPN's name and the key of its tooltip.
 var PROTOCOL_LABELS = {
   nordlynx: { label: "NordLynx", full: "NordLynx", tip: "protocol.nordlynx" },

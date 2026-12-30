@@ -55,7 +55,7 @@ CursorSurface {
     text: locRow.isHeader ? Rows.title(locRow.row, panel.tr) : ""
     foreground: panel.foreground
     fontFamily: panel.fontFamily
-    clip: true
+    elide: Text.ElideRight
   }
 
   MouseArea {
@@ -128,7 +128,7 @@ CursorSurface {
         color: panel.dim
         font.family: panel.fontFamily
         font.pixelSize: Style.font.caption
-        clip: true
+        elide: Text.ElideRight
       }
     }
 

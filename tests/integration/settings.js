@@ -8,6 +8,11 @@
 function open(t) { C.setView(t, "settings") }
 function toggle(t, label) { at(t, IDS[label]); return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
 function show(t, index) { t.panel.scrollSettingIntoView(index); t.wait(150) }
+// The pointer over a row: a hand where a press does something.
+function hand(t, id) {
+  var row = t.panel.settingsFlick.rowAt(at(t, id))
+  return t.find(function(i) { return i.parent === row && i.cursorShape !== undefined }).cursorShape === Qt.PointingHandCursor
+}
 function at(t, id) { return C.settingAt(t, id) }
 function click(t, label) { show(t, at(t, IDS[label])); t.click(toggle(t, label)) }
 function autoLine(t) { var a = toggle(t, "Auto-connect"); return a ? a.description : "" }
@@ -113,14 +118,14 @@ var cases = [
     t.check(calls.indexOf("nordvpn settings", calls.indexOf("nordvpn set killswitch on")) !== -1, "settings not read again " + calls)
     t.check(!t.shows("Kill Switch has been successfully set to 'enabled'."), "the client's line shows")
   } },
-  { id: "SET-65", state: "off", vars: ["FIREWALL=disabled"], title: "NordVPN's firewall off: Kill Switch is dimmed, its line says why, and a press or Enter runs nothing; it works again once the firewall is on", run: function(t) {
+  { id: "SET-65", state: "off", vars: ["FIREWALL=disabled"], title: "NordVPN's firewall off: Kill Switch is dimmed with no hand over it, its line says why, and a press or Enter runs nothing; it works again once the firewall is on", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch")
     t.panel.pointAt("content", { settingIndex: at(t, "killswitch") }); t.key(Qt.Key_Return)
     t.check(C.notCalled(t, "nordvpn set "), "calls " + t.calls())
-    t.eq([toggle(t, "Kill Switch").description, look(t, "Kill Switch"), t.vpn.lastError], ["Needs Firewall (Security and privacy)", t.panel.metrics.offOpacity, ""], "line, opacity, error")
+    t.eq([toggle(t, "Kill Switch").description, look(t, "Kill Switch"), hand(t, "killswitch"), t.vpn.lastError], ["Needs Firewall (Security and privacy)", t.panel.metrics.offOpacity, false, ""], "line, opacity, hand, error")
     t.setVar("FIREWALL=enabled")
     t.check(t.until(function() { return look(t, "Kill Switch") === 1 }, 3000), "still dimmed")
-    t.eq(toggle(t, "Kill Switch").description, "Block the internet whenever the VPN is down", "line")
+    t.eq([toggle(t, "Kill Switch").description, hand(t, "killswitch")], ["Block the internet whenever the VPN is down", true], "line, hand")
     click(t, "Kill Switch")
     t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
   } },
@@ -184,7 +189,7 @@ var cases = [
     ;["openvpn_udp", "nordwhisper"].forEach(function(p) {
       t.setVar("PROTOCOL=" + p); t.vpn.refreshDetails()
       t.until(function() { return t.vpn.vpnSettings.protocol === p }, 3000)
-      t.eq([toggle(t, PQ).checked, look(t, PQ) < 0.7, look(t, "Notifications")], [false, true, 1], p + ": switch, dimmed, another one")
+      t.eq([toggle(t, PQ).checked, look(t, PQ) < 0.7, hand(t, "post-quantum"), look(t, "Notifications")], [false, true, false, 1], p + ": switch, dimmed, hand, another one")
       t.clearCalls(); click(t, PQ); t.key(Qt.Key_Return)
       t.check(C.notCalled(t, "nordvpn set ", 300), p + ": ran " + t.calls())
     })
@@ -462,6 +467,23 @@ var cases = [
     open(t); click2(t, "security"); t.wait(200)
     t.eq([t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY)], ["security", 0], "page, scrolled")
   } },
+  { id: "SET-131", state: "off", title: "Back from a page the list is scrolled as it was, two levels deep too; the tab opened by its keys starts anew", run: function(t) {
+    open(t)
+    var list = t.panel.settingsFlick
+    function y(id) { return Math.round(list.rowAt(t.panel.settingIds.indexOf(id)).mapToItem(list, 0, 0).y) }
+    function into(id) { t.until(function() { return !t.panel.listSwapped }, 1500); t.click(list.rowAt(t.panel.settingIds.indexOf(id))); t.wait(100); t.eq(t.panel.settingsPage, id, "page") }
+    var end = list.contentHeight - list.height
+    list.contentY = end; t.wait(50)
+    var general = y("general"), security = y("security")
+    into("general"); t.eq(list.contentY, 0, "a page starts at its top")
+    t.key(Qt.Key_Escape); t.wait(100); t.eq([cursorId(t), y("general")], ["general", general], "back on the tab: cursor, place of the row")
+    into("security"); list.contentY = 80; t.wait(50)
+    var dns = y("dns")
+    into("dns"); t.key(Qt.Key_Escape); t.wait(100); t.eq([cursorId(t), y("dns")], ["dns", dns], "back on the page: cursor, place of the row")
+    t.key(Qt.Key_Escape); t.wait(100); t.eq([cursorId(t), y("security")], ["security", security], "back from two levels: cursor, place of the row")
+    into("security"); t.key(Qt.Key_4, Qt.AltModifier); t.wait(100)
+    t.check(t.panel.settingsPage === "" && list.contentY < end, "the tab by its keys: page " + t.panel.settingsPage + ", scrolled " + list.contentY)
+  } },
 
   // Custom DNS
   { id: "SET-91", state: "off", title: "Custom DNS by keys: its page, the switch on puts the keyboard in the field, Enter adds and stays for the next; a wrong and a double address say so and run nothing; pasted text; with three the field is off and the arrows work", run: function(t) {
@@ -507,7 +529,7 @@ var cases = [
     t.click(bin(t, "1.1.1.1")); hasDns(t, "8.8.4.4")
     t.until(function() { return !t.panel.listSwapped }, 1500); t.setVar("SET_SECONDS=0.5"); t.clearCalls()
     dns(t).text = "9.9.9.9"; t.click(dnsAdd(t))
-    t.eq([t.vpn.saving("dns"), t.panel.settingOff("protection"), bin(t, "8.8.4.4").opacity], [true, true, t.panel.metrics.offOpacity], "while it is saved: saving, Real-time protection off, button")
+    t.eq([t.vpn.saving("dns"), t.panel.settingOff("protection"), bin(t, "8.8.4.4").enabled], [true, true, false], "while it is saved: saving, Real-time protection off, button")
     t.panel.activateSetting("dns:8.8.4.4"); t.panel.activateSetting("protection")
     hasDns(t, "8.8.4.4, 9.9.9.9"); t.wait(700)
     t.eq([ran(t), setting(t, "DNS")], [["nordvpn set dns 8.8.4.4 9.9.9.9"], "8.8.4.4, 9.9.9.9"], "commands, DNS")
@@ -676,7 +698,7 @@ var cases = [
   { id: "SET-119", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 203.0.113.1/32 203.0.113.2/32 203.0.113.3/32 203.0.113.4/32 203.0.113.5/32"], title: "The whole internet over subnets of the list: one question names its addresses and what it deletes, and its buttons are inside the panel; Add adds it and deletes those", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("192.0.2.1/0"); t.clearCalls(); t.key(Qt.Key_Return); t.wait(100)
     var text = t.panel.confirming ? t.panel.question.text() : ""
-    t.check(/^\u2066?0\.0\.0\.0 - 255\.255\.255\.255/.test(text) && text.indexOf("bypass the VPN and Kill Switch") !== -1 && text.indexOf("192.0.2.0/26, 198.51.100.0/24") !== -1 && / \(7\)$/.test(text), "question " + text)
+    t.check(/^\u2066?0\.0\.0\.0 - 255\.255\.255\.255/.test(text) && text.indexOf("bypass the VPN and Kill Switch") !== -1 && text.indexOf("192.0.2.0/26, 198.51.100.0/24") !== -1 && / …\u00a0\(7\)$/.test(text), "question " + text)
     ;["Add", "Cancel"].forEach(function(name) {
       var b = dialogButton(t, name), at = b.mapToItem(dialog(t), 0, 0)
       t.check(at.y >= 0 && at.y + b.height <= dialog(t).height && b.width > 0, name + " is outside: " + at.y + " + " + b.height + " of " + dialog(t).height)
@@ -764,6 +786,7 @@ var cases = [
           var row = t.panel.settingsFlick.rowAt(index)
           if (row.kind === "switch") t.eq([row.unknown, row.controlItem.text], [true, "—"], what + ", " + id + ": control")
           if (id === "notify") t.eq(row.description, "NordVPN alerts on connect and disconnect", what + ": the line of Notifications")
+          if (["button", "entry", "opens"].indexOf(row.kind) !== -1) t.eq(row.controlItem.enabled, !t.panel.settingOff(id), what + ", " + id + ": can be pressed")
           if (["switch", "field", "protocol", "entry"].indexOf(row.kind) === -1) return
           t.check(t.panel.settingOff(id), what + ", " + id + " is not off")
           t.panel.activateSetting(id)
@@ -966,9 +989,9 @@ var cases = [
     function looks() { return t.findAll(function(i) { return i.objectName === "rowTitle" && i.text === "Auto-connect to" && i.visible })[0].parent.parent.parent.opacity }
     t.clearCalls()
     t.click(row); t.panel.pointAt("content", { settingIndex: at(t, "autoconnect-place") }); t.key(Qt.Key_Return)
-    t.eq([t.panel.picking, looks(), row.description], [false, t.panel.metrics.offOpacity, ""], "off: open, opacity, line")
+    t.eq([t.panel.picking, looks(), row.controlItem.enabled, row.description], [false, t.panel.metrics.offOpacity, false, ""], "off: open, opacity, arrow, line")
     t.fake("set autoconnect on de")
-    t.check(t.until(function() { return looks() === 1 }, 3000), "still dimmed")
+    t.check(t.until(function() { return looks() === 1 && row.controlItem.enabled }, 3000), "still dimmed")
     t.clearCalls()
     t.click(row)
     t.check(t.panel.picking, "did not open")
@@ -1339,6 +1362,8 @@ var cases = [
       t.panel.settingIds.forEach(function(id, index) {
         var row = list.rowAt(index)
         t.check(row.glyph !== "" && row.glyph !== undefined, id + ": glyph")
+        // A side between two pixels is blurred with rounded corners.
+        if (row.kind === "button" || row.kind === "field") t.eq(row.controlItem.width % 1, 0, id + ": width of its control")
         // A field has a line of its own, and so has the note under two of them.
         var slots = { fwmark: 2, "dns-add": 3, "allowlist-port": 3, "allowlist-subnet": 2 }[id] || 1
         t.eq(row.height, slots * metrics.rowHeight + (slots - 1) * metrics.row, id + ": row height")
@@ -1348,6 +1373,7 @@ var cases = [
     open(t)
     var firstTitle = t.find(function(i) { return i.objectName === "rowTitle" && i.text === "Kill Switch" && i.visible })
     t.eq(firstTitle.mapToItem(null, 0, 0).x, titleX, "title inset")
+    t.eq([t.button("Log out").height, t.button("Manage").height], [t.button("UDP").height, t.button("UDP").height], "buttons at the end of a row: height")
     show(t, t.panel.settingIds.length - 1)
     for (var index = at(t, "general"); index <= at(t, "account-details"); index++) {
       var row = list.rowAt(index)
@@ -1497,6 +1523,28 @@ var cases = [
     t.eq(dialog(t).selectedIndex, 1, "the arrow under a resting pointer")
     t.key(Qt.Key_Left); t.key(Qt.Key_Return)
     t.check(!t.panel.confirming && C.notCalled(t, "nordvpn set defaults"), "the question stayed, or it ran")
+  } },
+  { id: "SET-132", state: "off", title: "A question covers the whole card: a press on the Support box in the padding, or on the list's scrollbar, only cancels it", run: function(t) {
+    open(t); t.clearCalls()
+    var card = item(t, "lookPanelCard"), list = t.panel.settingsFlick
+    var bar = t.find(function(i) { return i.parent === list && i.minimumSize !== undefined && i.policy !== undefined })
+    ;[["Support", card, card.width - 40, 10], ["the scrollbar", bar, bar.width - 2, bar.height - 4]].forEach(function(press) {
+      t.panel.askSignOut(); t.wait(100)
+      t.clickAt(press[1], press[2], press[3]); t.wait(100)
+      t.eq([t.panel.confirming, t.panel.opened, list.contentY], [false, true, 0], press[0] + ": question, panel, scrolled")
+    })
+    t.check(C.notCalled(t, "open ") && ran(t).length === 0, "calls " + t.calls())
+  } },
+  { id: "SET-133", state: "off", vars: ["PROTOCOL=openvpn_tcp", "PQ=disabled"], title: "The pointer on the title of Protocol is on the protocol in use, so Enter changes nothing; a button at the end of a row, reached at once, takes the cursor", run: function(t) {
+    open(t); show(t, at(t, "protocol")); t.clearCalls()
+    var title = C.textItem(t, "Protocol")
+    t.hover(title); t.eq([cursorId(t), t.panel.protocolIndex], ["protocol", 2], "on the title")
+    t.key(Qt.Key_Return); t.check(C.notCalled(t, "nordvpn set protocol"), "Enter ran " + t.calls())
+    t.hover(t.button("UDP")); t.eq([cursorId(t), t.panel.protocolIndex], ["protocol", 1], "on a button")
+    t.hover(title); t.eq(t.panel.protocolIndex, 2, "on the title again")
+    show(t, at(t, "account-details"))
+    ;["Manage", "Log out"].forEach(function(name, n) { t.hover(t.button(name)); t.eq(cursorId(t), ["plan", "account"][n], name) })
+    t.hover(t.panel.settingsFlick.rowAt(at(t, "general")).controlItem); t.eq(cursorId(t), "general", "an arrow")
   } },
   { id: "SET-64", state: "off", vars: ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_VPN_Servers Dedicated_Server Extra_Group Last_Group"], title: "Settings and Specialty open at their first row, however far they were scrolled", run: function(t) {
     open(t); show(t, at(t, "plan"))

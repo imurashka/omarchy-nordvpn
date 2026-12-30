@@ -52,6 +52,9 @@ function textProblems(t) {
     if (note || (i.objectName === "rowTitle" && i.named)) width = i.contentWidth
     if (i.truncated || (note ? i.lineCount > 3 : i.lineCount !== 1) || width > room + 0.01 || i.contentHeight > i.height + 0.01)
       bad.push(i.objectName + " " + JSON.stringify(i.text) + " (" + i.lineCount + " lines, " + width + " of " + room + " px, height " + i.contentHeight + " of " + i.height + ")")
+    // The accent of a Greek capital stands left of the text's box.
+    if (i.clip && i.effectiveHorizontalAlignment === Qt.AlignLeft && t.textInk(i).x < -0.01)
+      bad.push(i.objectName + " " + JSON.stringify(i.text) + ": its first letter is cut")
   })
   return bad
 }
@@ -225,8 +228,9 @@ function settingsFitCase(language) {
     run: function(t) {
       var rtl = ["ar", "fa", "he", "ur"].indexOf(language) !== -1
       var bad = []
-      // As NordVPN has them at first, and with the other lines that a row can have.
-      ;[[], ["AUTOCONNECT=enabled", "FIREWALL=disabled", "ARP_IGNORE=disabled", "TRAY=enabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112", "PORTS=22 3000-3010/TCP", "SUBNETS=198.51.100.0/24"]].forEach(function(vars) {
+      // As NordVPN has them at first, and with the other lines that a row can have: ten entries on the allowlist.
+      ;[[], ["AUTOCONNECT=enabled", "FIREWALL=disabled", "ARP_IGNORE=disabled", "TRAY=enabled", "PQ=disabled", "PROTOCOL=nordwhisper", "DNS=208.67.222.222, 208.67.220.220, 149.112.112.112",
+        "PORTS=22 53 80 443 3000-3010/TCP 60000-65535", "SUBNETS=192.168.100.0/24 198.51.100.0/24 203.0.113.128/25 203.0.113.101/32"]].forEach(function(vars) {
       if (vars.length > 0) t.start("connected", { vars: vars })
       C.setView(t, "settings")
       ;[].concat.apply([], C.settingsPages().map(C.pageRows)).forEach(function(id) {
@@ -237,8 +241,9 @@ function settingsFitCase(language) {
         var switchLeft = toggle.mapToItem(row, 0, 0).x
         ;[row.title, row.description].forEach(function(value) {
           if (value === "" && id === "autoconnect-place") return
-          var label = C.textItem(t, value, row)
-          if (!label) { bad.push(id + ": no text " + value); return }
+          var many = id === "allowlist" && vars.length > 0 && value === row.description
+          var label = many ? row.shorter.map(function(s) { return C.textItem(t, s, row) }).filter(Boolean)[0] : C.textItem(t, value, row)
+          if (!label || (many && !/\(10\)$/.test(label.text))) { bad.push(id + ": no text " + value); return }
           var left = label.mapToItem(row, 0, 0).x
           var gap = rtl ? left - (switchLeft + toggle.width) : switchLeft - (left + label.width)
           var needed = Math.max(label.implicitWidth, label.contentWidth)
@@ -270,6 +275,14 @@ function settingsFitCase(language) {
           var label = C.textItem(t, value, row)
           if (!label || label.truncated || label.implicitWidth > label.width + 0.01) bad.push(line[1] + ": " + value)
         })
+      })
+      // The note under a field stands in the middle between it and the row's edge.
+      ;["dns-add", "allowlist-port"].forEach(function(id) {
+        var row = t.panel.settingsFlick.rowAt(C.settingAt(t, id)); t.wait(20)
+        var note = t.find(function(i) { return i.objectName === "settingNote" && i.parent === row })
+        var top = note.mapToItem(row, 0, 0).y
+        var over = top - row.controlItem.mapToItem(row, 0, row.controlItem.height).y, under = row.height - top - note.height
+        if (over < 4 || Math.abs(over - under) >= 1) bad.push(id + ": note " + over + " px under the field, " + under + " over the edge")
       })
       // The line under a DNS server that NordVPN blocks, beside its delete button.
       t.panel.settingsPage = "dns"; t.wait(50)
