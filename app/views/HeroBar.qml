@@ -6,10 +6,7 @@ import qs.Ui
 import "../logic/Coffee.js" as Coffee
 import "../logic/Labels.js" as Labels
 
-// The panel's head: the state's glyph; "NordVPN" with the protocol beside
-// it, small and grey; under it a small flag and where you are, or the state,
-// always on one line: what went wrong is over the map (Notice). There is no power
-// switch: the buttons under the map (MainAction) connect, pause and disconnect.
+// The panel's head: the state, and where you are. What went wrong is over the map (Notice).
 RowLayout {
   id: hero
   required property var panel
@@ -62,9 +59,6 @@ RowLayout {
           font.letterSpacing: 1.2
         }
       }
-      // A newer release: a filled Update button at the right, and a link to its
-      // release notes under it. Installed, but the old code still runs: the same
-      // button restarts the shell, and the line under it says why.
       Rectangle {
         objectName: "updateButton"
         visible: hero.updating
@@ -105,12 +99,8 @@ RowLayout {
       }
     }
 
-    // Measure one line with the fonts used for status text and flags.
-    Text {
+    Sample {
       id: statusSample
-      visible: false
-      textFormat: Text.PlainText
-      font: statusText.font
       text: Labels.HEAD_LINES.map(function(key) { return panel.tr.t(key, panel.tr.num(1234567890)) }).join(" ") + " 🇵🇱"
     }
 
@@ -148,16 +138,9 @@ RowLayout {
           color: panel.dim
           font.pixelSize: Style.font.bodySmall
         }
-        Text { id: viaSample; visible: false; textFormat: Text.PlainText; font: statusText.font; text: statusRow.named ? statusRow.named.via : "" }
-        Text { id: leadSample; visible: false; textFormat: Text.PlainText; font: lead.font; text: statusRow.named ? statusRow.named.lead : "" }
-        Text {
-          id: flagSample
-          visible: false
-          textFormat: Text.PlainText
-          font.family: panel.fontFamily
-          font.pixelSize: Style.font.body
-          text: "🇵🇱 › 🇳🇱"
-        }
+        Sample { id: viaSample; text: statusRow.named ? statusRow.named.via : "" }
+        Sample { id: leadSample; font.pixelSize: Style.font.body; text: statusRow.named ? statusRow.named.lead : "" }
+        Sample { id: flagSample; font.pixelSize: Style.font.body; text: "🇵🇱 › 🇳🇱" }
         Flag {
           id: lead
           text: statusRow.way.lead
@@ -207,11 +190,8 @@ RowLayout {
     }
   }
 
-  // No update waiting: an animated dot cup (CoffeeCup) with "Support" under
-  // it, no frame; it opens the author's Buy Me a Coffee page. The word
-  // stays English, so the block is the same in every language. It reaches
-  // up into the panel padding (its slot in the row keeps the head's height)
-  // and stands a little in from the map's right edge.
+  // The word stays English, so the block is the same in every language. It reaches
+  // up into the panel padding, and its slot in the row keeps the head's height.
   Item {
     objectName: "support"
     visible: !hero.updating
@@ -257,6 +237,8 @@ RowLayout {
     }
   }
 
+  // A line that is only measured, in the font of the status.
+  component Sample: Text { visible: false; textFormat: Text.PlainText; font.family: hero.panel.fontFamily; font.pixelSize: Style.font.bodySmall }
   // A flag of the line under the title, or the icon of a place with none.
   component Flag: Text {
     Layout.alignment: Qt.AlignTop

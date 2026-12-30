@@ -7,12 +7,6 @@ import "../logic/WorldMask.js" as Mask
 // The dotted world map at the top of the panel: land as a grid of dots,
 // home, the server, and the arc between them.
 //
-//   mode "off"         home alone, favorites as rings
-//   mode "connecting"  the arc grows from home toward the server
-//   mode "on"          the arc in full, a packet running along it, the
-//                      server pulsing
-//   mode "paused"      the arc dashed and still
-//
 // Two canvases: the dots repaint only when the size, the colors or the
 // server change; the overlay repaints every frame while `live` animates.
 Item {
@@ -25,7 +19,7 @@ Item {
   property var home: null       // { lat, lon, city, country, code }
   property var server: null
   property var markers: []      // favorites, drawn as rings
-  property string mode: "off"
+  property string mode: "off"   // "off", "connecting", "on" or "paused"
   property bool live: false
 
   readonly property real north: 74

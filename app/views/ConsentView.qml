@@ -15,14 +15,6 @@ import "../logic/Settings.js" as Settings
 // the browsing line is its app's, and the two rows are the split of the app's
 // Customize view, which this step leaves out: its only control is the same on
 // and off.
-//
-//   Allow NordVPN to collect limited ... data?
-//   [glyph] Browsing activity      private whatever the answer
-//   [glyph] Essential data         always sent ...
-//   [glyph] App performance data   what it is for ...
-//   Privacy Policy
-//   the error of the last answer, if any
-//   [ Don't allow ] [ Allow ]
 Rectangle {
   id: consent
   required property var panel
@@ -49,7 +41,6 @@ Rectangle {
       wrapMode: Text.WordWrap
     }
 
-    // Rows like the Settings rows: a glyph column, then the text.
     Paragraph { glyph: "\u{F0209}"; heading: panel.strings.t("consent.privateTitle"); detail: panel.strings.t("consent.private") }
     Paragraph { glyph: "\u{F033E}"; heading: panel.strings.t("consent.essentialTitle"); detail: panel.strings.t("consent.essential") }
     Paragraph { glyph: "\u{F0128}"; heading: panel.strings.t("setting.analytics"); detail: panel.strings.t("consent.performance") }
@@ -108,8 +99,7 @@ Rectangle {
     }
   }
 
-  // A caption that wraps, under a bold line, after a glyph column as wide as a
-  // Settings row's.
+  // Like a row of Settings, but its text wraps.
   component Paragraph: RowLayout {
     id: paragraph
     required property string glyph

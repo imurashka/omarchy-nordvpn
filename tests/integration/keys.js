@@ -303,7 +303,7 @@ var cases = [
       t.key(K.down)
       t.eq(cur(t), "content:Berlin", label)
       var berlin = t.row("Berlin")
-      t.check(berlin && berlin.row.depth === 1 && berlin.rowHot, label + ": Berlin is not highlighted")
+      t.check(berlin && berlin.row.depth === 1 && berlin.hasCursor, label + ": Berlin is not highlighted")
     }
     toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right)
     t.check(searchFocused(t), "no focus in the search field")

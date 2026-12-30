@@ -4,14 +4,8 @@ import qs.Commons
 import qs.Ui
 import "../logic/Labels.js" as Labels
 
-// The buttons under the map, across the whole width: a caption, then the
-// buttons of the state (Labels.mainActions), one row high in every state.
-//   off          [ Quick connect ]               selected fill
-//   connecting   [ Cancel ]
-//   connected    [ Reconnect ] [ Pause ] [ Disconnect ]
-//   paused       [ Resume now ] [ Disconnect ]   Resume in the selected fill
-// Pause turns the row into one frame of lengths, 5m | 15m | 30m | 1h | 24h, the
-// one picked last lit (5m at first); Esc or a click elsewhere closes it.
+// The buttons of the state under the map (Labels.mainActions), and a caption over
+// them. One row high in every state: Pause turns the row into one frame of lengths.
 ColumnLayout {
   id: main
   required property var panel
