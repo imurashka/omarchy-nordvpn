@@ -7,6 +7,7 @@
 #
 #   fake-nordvpn.sh init <preset> [VAR=value...]   start a state
 #   fake-nordvpn.sh <nordvpn arguments...>          what `nordvpn` does
+#   fake-nordvpn.sh put VAR=value...                change the state as it is now
 #   fake-nordvpn.sh browser-continue                what the browser gives back
 #     after the last `login`: a new exchange token, printed in the Continue
 #     link (nordvpn://login?...) that NordVPN's nordvpn:// handler passes to
@@ -17,7 +18,7 @@
 #     "Error reading from server: EOF."
 #   fake-nordvpn.sh crash [seconds]                 the same, but the socket is
 #     missing for that long (5.2)
-# The last three are not logged as calls, like init.
+# Only what `nordvpn` does is logged as a call.
 #
 # The state lives in $FAKE_NORDVPN_DIR/state, a file of shell variables;
 # every call is added to $FAKE_NORDVPN_DIR/calls, one line each.
@@ -44,104 +45,92 @@
 # connect does: `status` says Connecting for CONNECT_SECONDS, and the variables
 # below that make a connect fail leave the VPN off, with no message anywhere.
 #
-# Variables a case may set after the preset, or later:
-#   CONNECT_SECONDS  how long a connect takes (default 0.2 s)
-#   CONNECT_TIMEOUT  when the daemon gives a connect up (default 30 s). A connect
-#                    that gets nowhere: CONNECT_SECONDS=99 CONNECT_TIMEOUT=2
-#   LOOKUP_SECONDS   how long the daemon looks for a server at the start of a
-#                    connect (default at once; the real one 0.1 s). Until then
-#                    the command prints nothing, a SIGINT is lost, and
-#                    `disconnect` says there is no VPN while the connect goes on
-#   CONNECT_FAIL     the error of a connect that is refused before it starts, exit 1
-#   CONNECT_FAIL_LATE the error of a connect that fails after its `Connecting
-#                    to` line, exit 1; a VPN that was up is gone
-#   CONNECT_LIMIT    how many connects get through before NordVPN's servers say
-#                    "Too many connection attempts" (default no limit; the real
-#                    one was 7). CONNECTS=0 forgives
-#   DISCONNECT_SECONDS how long a `disconnect` takes (default at once); 999: it hangs
-#   FROZEN           1: the daemon hangs. Every new command prints nothing for
-#                    FROZEN_SECONDS (default 20) and then fails; one given up
-#                    before changes nothing. Empty again: all goes on
-#   FIREWALL         disabled: `set killswitch` changes nothing and exits 0
-#   FWMARK           the firewall mark, as `settings` prints it (default 0xe1f1)
-#   ROUTING, ARP_IGNORE, ECH  enabled (default) or disabled. The ECH line shows
-#                    with PROTOCOL=nordwhisper only
-#   ECH_BLOCKED      1: NordVPN turned ECH off for everybody
-#   DNS              the user's own DNS servers, as `settings` prints them:
-#                    "1.1.1.1, 8.8.8.8" (default none). `set protection on`
-#                    deletes them
-#   SUBNETS          the subnets on the allowlist, space separated (default
-#                    none). `set lan-discovery on` deletes the private ones
-#   PORTS            the ports on the allowlist, in rising order, each with its
-#                    protocol unless it has both: "22 80/UDP 3000-3010/TCP"
-#                    (default none)
-#   GROUPS_FAIL      1: `groups` exits 1
-#   COUNTRIES_FAIL   1: `countries` exits 1
-#   SET_FAIL         the error every `set` and `allowlist` prints, exit 1
-#   LOGIN_FAIL       the error every `login` prints after the consent
-#                    question, exit 1
-#   LOGIN_SECONDS    how long the daemon checks a token (default at once; the
-#                    real one 0.2-0.8 s); 999: it hangs
-#   LOGOUT_FAIL      the error `logout` prints while signed in, exit 1; the
-#                    user stays signed in, and the VPN is down already
-#   NO_IP, NO_COUNTRY 1: status leaves out that line
-#   PAUSE_LEFT       seconds of pause left (paused preset)
-#   EMAIL            the text after `Email address:`, or "" for no line
-#   SUBSCRIPTION     the text after `Subscription:`, or "" for no line
-#   CREATED, DEDICATED_IP, DEDICATED_SERVER, MFA  the same for the other lines
-#                    of `account`
-#   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
-#   SET_SECONDS      how long a `set` or `allowlist` takes (default at once)
-#   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
-#                    for the state when it started, as a slow read does
-#   ACCOUNT_FAIL     the error `account` prints while signed in, exit 1: Nord's
-#                    API gives the daemon no answer
-#   FLOOD            a command (`settings`, `set`) that prints a million characters
-#                    with no line break and then hangs, or ends with FLOOD_RC
-#   SETTINGS_FAIL    1: `settings` prints its first two lines and exits 1
-#   EMAIL_SPLIT      the email comes in two parts, the first with so many bytes
-#   LATEST           a newer version of the client, which every command names
-#                    first when it runs in a terminal
-#   CONSENT          enabled, disabled (default) or undefined. Undefined: every
-#                    `login` first asks the consent question and
-#                    reads one character from stdin. It waits on an open stdin;
-#                    at EOF it loops as the real client does, but stops after
-#                    2000 lines with exit 124 (the real loop never ends)
-#   VALID_TOKENS     the access tokens `login --token` takes, space separated
-#   LOGIN_BY         browser (default) or token: how the user signed in, for
-#                    what `logout` prints
+# The variables that a case may set are in STATE, below.
 
 # SIGINT ends a command, also while bash runs a program for it.
 trap 'trap - INT; kill -INT $$' INT
 # A dot in decimals, whatever the language of the machine.
 export LC_ALL=C
 dir=${FAKE_NORDVPN_DIR:?FAKE_NORDVPN_DIR is not set}
-servers=$(dirname "${BASH_SOURCE[0]}")/look-panel/servers.json
+servers=${BASH_SOURCE[0]%/*}/look-panel/servers.json
 state_file=$dir/state
 
-VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
-  LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP BY_NAME CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
-  TUNNEL_PROTOCOL TUNNEL_PQ TUNNEL_ECH STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
-  PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE AUTOCONNECT_GROUP LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION CREATED DEDICATED_IP DEDICATED_SERVER MFA
-  FLOOD FLOOD_RC SETTINGS_FAIL EMAIL_SPLIT LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
-  CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
-  GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
+# The state, each variable with its default. A case may set any of them after the
+# preset, or later with `put`. An empty time is at once.
+STATE=(
+  CONNECT_SECONDS=0.2      # how long a connect takes
+  CONNECT_TIMEOUT=30       # when the daemon gives a connect up. One that gets nowhere: CONNECT_SECONDS=99 CONNECT_TIMEOUT=2
+  # How long the daemon looks for a server at the start of a connect (the real one
+  # 0.1 s). Until then the command prints nothing, a SIGINT is lost, and
+  # `disconnect` says there is no VPN while the connect goes on.
+  LOOKUP_SECONDS=
+  CONNECT_FAIL=            # the error of a connect that is refused before it starts, exit 1
+  CONNECT_FAIL_LATE=       # the error of a connect that fails after its `Connecting to` line, exit 1; a VPN that was up is gone
+  # How many connects get through before NordVPN's servers say "Too many connection
+  # attempts" (the real limit was 7; empty: no limit). CONNECTS=0 forgives.
+  CONNECT_LIMIT= CONNECTS=0
+  DISCONNECT_SECONDS=      # how long a `disconnect` takes; 999: it hangs
+  # 1: the daemon hangs. Every new command prints nothing for FROZEN_SECONDS and then
+  # fails; one given up before changes nothing. Empty again: all goes on.
+  FROZEN= FROZEN_SECONDS=20
+  PAUSE_LEFT=              # seconds of pause left, for the preset `paused`
+
+  FIREWALL=enabled         # disabled: `set killswitch` changes nothing and exits 0
+  FWMARK=0xe1f1            # the firewall mark, as `settings` prints it
+  ROUTING=enabled ARP_IGNORE=enabled
+  ECH=enabled              # its line shows with PROTOCOL=nordwhisper only
+  ECH_BLOCKED=             # 1: NordVPN turned ECH off for everybody
+  DNS=                     # the user's own servers, as `settings` prints them: "1.1.1.1, 8.8.8.8". `set protection on` deletes them
+  SUBNETS=                 # the subnets on the allowlist, space separated. `set lan-discovery on` deletes the private ones
+  PORTS=                   # the ports there, in rising order, each with its protocol unless it has both: "22 80/UDP 3000-3010/TCP"
+  SET_SECONDS=             # how long a `set` or `allowlist` takes
+  SET_FAIL=                # the error every `set` and `allowlist` prints, exit 1
+  SETTINGS_FAIL=           # 1: `settings` prints its first two lines and exits 1
+  GROUPS_FAIL=             # 1: `groups` exits 1
+  COUNTRIES_FAIL=          # 1: `countries` exits 1
+  GROUP_LIST=              # the groups `groups` prints, space separated, over the real lists
+  NO_IP= NO_COUNTRY=       # 1: `status` leaves out that line
+
+  # What `account` prints after the name of each line, or empty for no line.
+  EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027" CREATED="Jan 3, 2020"
+  DEDICATED_IP=Inactive DEDICATED_SERVER=Inactive MFA="Turned on"
+  EMAIL_SPLIT=             # the email comes in two parts, the first with so many bytes
+  ACCOUNT_SECONDS=         # how long `account` takes; it answers for the state when it started, as a slow read does
+  ACCOUNT_FAIL=            # the error `account` prints while signed in, exit 1: Nord's API gives the daemon no answer
+
+  # Enabled, disabled or undefined. Undefined: every `login` first asks the consent
+  # question and reads one character from stdin. It waits on an open stdin; at EOF it
+  # loops as the real client does, but stops after 2000 lines with exit 124 (the real
+  # loop never ends).
+  CONSENT=disabled
+  VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855   # what `login --token` takes, space separated
+  LOGIN_BY=browser         # or token: how the user signed in, for what `logout` prints
+  LOGIN_SECONDS=           # how long the daemon checks a token (the real one 0.2-0.8 s); 999: it hangs
+  LOGIN_FAIL=              # the error every `login` prints after the consent question, exit 1
+  LOGOUT_FAIL=             # the error `logout` prints while signed in, exit 1; the user stays signed in, and the VPN is down already
+
+  # A command (`settings`, `set`) that prints a million characters with no line break
+  # and then hangs, or ends with FLOOD_RC.
+  FLOOD= FLOOD_RC=
+  LATEST=                  # a newer version of the client, which every command names first when it runs in a terminal
+
+  STATUS=disconnected SERVER= HOST= IP= COUNTRY= CITY= GROUP= PAUSE_END=0
+  LAST_SERVER= LAST_HOST= LAST_COUNTRY= LAST_CITY= LAST_GROUP= BY_NAME=
+  CONNECTED_AT=0 CONNECT_ID= CHOSEN_AT=0 DISCONNECTS=0
+  TUNNEL_PROTOCOL= TUNNEL_PQ= TUNNEL_ECH= STARTS=0 DOWN= DOWN_UNTIL=0 PROBLEM=
+  PROTOCOL=nordlynx PQ=enabled KILLSWITCH=disabled LAN=enabled PROTECTION=disabled NOTIFY=disabled TRAY=disabled
+  AUTOCONNECT=disabled AUTOCONNECT_PLACE= AUTOCONNECT_GROUP=
+  LOGIN=yes ATTEMPT= EXCHANGE_TOKENS=
+)
 
 defaults() {
   local v
-  for v in $VARIABLES; do printf -v "$v" ''; done
-  STATUS=disconnected PAUSE_END=0 CONNECTED_AT=0 CHOSEN_AT=0 CONNECTS=0 DISCONNECTS=0 STARTS=0 DOWN_UNTIL=0
-  PROTOCOL=nordlynx FIREWALL=enabled KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=enabled NOTIFY=disabled TRAY=disabled
-  FWMARK=0xe1f1 ROUTING=enabled ARP_IGNORE=enabled ECH=enabled
-  LOGIN=yes EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027" CONSENT=disabled LOGIN_BY=browser
-  CREATED="Jan 3, 2020" DEDICATED_IP=Inactive DEDICATED_SERVER=Inactive MFA="Turned on"
-  VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  CONNECT_SECONDS=0.2 CONNECT_TIMEOUT=30 FROZEN_SECONDS=20
+  for v in "${STATE[@]}"; do printf -v "${v%%=*}" '%s' "${v#*=}"; done
 }
 
 save() {
   local v
-  for v in $VARIABLES; do printf '%s=%q\n' "$v" "${!v}"; done >"$state_file.$BASHPID" && mv "$state_file.$BASHPID" "$state_file"
+  for v in "${STATE[@]%%=*}"; do printf '%s=%q\n' "$v" "${!v}"; done >"$state_file.$BASHPID" && mv "$state_file.$BASHPID" "$state_file"
 }
 
 load() {
@@ -153,6 +142,19 @@ load() {
 # One change of the state at a time. It reads the state again first.
 lock() { exec {lock_fd}>"$dir/lock"; flock "$lock_fd"; load; }
 unlock() { exec {lock_fd}>&-; }
+
+# Gives variables the values a case asks for: NAME=value... A misspelt name would
+# leave the state as it was, and the case would test nothing.
+assign() {
+  local pair
+  for pair in "$@"; do
+    if [[ $pair != [A-Z]*=* || " ${STATE[*]%%=*} " != *" ${pair%%=*} "* ]]; then
+      echo "fake-nordvpn: no variable for '$pair'" >&2
+      exit 2
+    fi
+    printf -v "${pair%%=*}" '%s' "${pair#*=}"
+  done
+}
 
 # Sleeps without a program of its own, so a stopped command leaves none behind.
 nap() {
@@ -217,12 +219,13 @@ usable() {
 # The first server of the list in a country (code or name), a city ("" for any)
 # and a group (its id in the API): name, host, country, city, and an empty group.
 listed() {
-  local country=${1//_/ } city=${2//_/ } host
+  local country=${1//_/ } city=${2//_/ }
   [[ $country == uk ]] && country=gb
   # A place comes with no apostrophes, as the client takes it.
-  host=$(sed -e "s/'//g" -e "s/’//g" "$servers" | grep -iF -e "\"code\":\"$country\"" -e "\"country\":{\"name\":\"$country\"" |
-    grep -iF "\"city\":{\"name\":\"$city${city:+\"}" | grep -F "{\"id\":$3}" | usable | grep -oE '"hostname":"[^.]+' | head -1)
-  [[ -n $host ]] && server_line "${host##*\"}" | server_fields
+  usable <"$servers" | awk -v country="$country" -v city="$city" -v group="{\"id\":$3}" '
+    { line = tolower($0); gsub(/\047|’/, "", line) }
+    index($0, group) && (index(line, "\"code\":\"" country "\"") || index(line, "\"country\":{\"name\":\"" country "\"")) &&
+      (city == "" || index(line, "\"city\":{\"name\":\"" city "\"")) { print; exit }' | server_fields
 }
 
 server_fields() {
@@ -252,14 +255,6 @@ place() {
   case "$a" in
     paused) echo "$LAST_SERVER|${LAST_HOST%.nordvpn.com}|$LAST_COUNTRY|$LAST_CITY|$LAST_GROUP" ;;
     ""|standard_vpn_servers) echo "Poland #318|pl318|Poland|Warsaw|" ;;
-    pl|poland) [[ $b == krakow ]] && echo "Poland #250|pl250|Poland|Krakow|" || echo "Poland #282|pl282|Poland|Warsaw|" ;;
-    de|germany) [[ $b == berlin ]] && echo "Germany #1100|de1100|Germany|Berlin|" || echo "Germany #1234|de1234|Germany|Frankfurt|" ;;
-    nl|netherlands) echo "Netherlands #900|nl900|Netherlands|Amsterdam|" ;;
-    se|sweden) echo "Sweden #400|se400|Sweden|Stockholm|" ;;
-    gb|uk|united_kingdom) echo "United Kingdom #2000|uk2000|United Kingdom|London|" ;;
-    fr|france) echo "France #700|fr700|France|Paris|" ;;
-    us|united_states) [[ $b == new_york ]] && echo "United States #5000|us5000|United States|New York|" || echo "United States #6000|us6000|United States|Chicago|" ;;
-    jp|japan) echo "Japan #600|jp600|Japan|Tokyo|" ;;
     double_vpn) echo "United Kingdom - Netherlands #10|uk-nl10|Netherlands|Amsterdam|Double VPN" ;;
     onion_over_vpn) echo "Switzerland Onion #2|ch-onion2|Switzerland|Zurich|Onion Over VPN" ;;
     obfuscated) echo "Poland #318|pl318|Poland|Warsaw|Obfuscated" ;;
@@ -751,10 +746,10 @@ do_set() {
     0|false|disable|disabled|off) want=disabled ;;
   esac
   case $name in
-    protocol|technology) [[ ${value,,} =~ ^(nordlynx|openvpn_udp|openvpn_tcp|nordwhisper)$ ]] && want=${value,,} || want="" ;;
+    protocol) [[ ${value,,} =~ ^(nordlynx|openvpn_udp|openvpn_tcp|nordwhisper)$ ]] && want=${value,,} || want="" ;;
     defaults) want=defaults ;;
     dns|fwmark) ;;
-    killswitch|autoconnect|lan-discovery|protection|threatprotectionlite|tplite|post-quantum|pq|notify|tray|firewall|routing|arp-ignore|ech|analytics) ;;
+    killswitch|autoconnect|lan-discovery|protection|post-quantum|notify|tray|firewall|routing|arp-ignore|ech|analytics) ;;
     *) want="" ;;
   esac
   if [[ ( $# -gt 2 && ! $name =~ ^(autoconnect|dns)$ ) || ( $# == 1 && ! $name =~ ^(defaults|analytics)$ ) ]]; then
@@ -778,7 +773,7 @@ do_set() {
     firewall) [[ $want == disabled && $FIREWALL == enabled && $KILLSWITCH == enabled ]] && { echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; } ;;
   esac
   case $name in
-    killswitch|lan-discovery|protection|threatprotectionlite|tplite|defaults|firewall|arp-ignore) unlock; network ;;
+    killswitch|lan-discovery|protection|defaults|firewall|arp-ignore) unlock; network ;;
   esac
   case $name in
     killswitch)
@@ -803,7 +798,7 @@ do_set() {
     lan-discovery)
       [[ $want == enabled && $LAN != enabled ]] && drop_private_subnets
       set_switch LAN "LAN Discovery has been successfully set to '%s'." "LAN discovery is already set to %s." ;;
-    protection|threatprotectionlite|tplite)
+    protection)
       if [[ $want == enabled && $PROTECTION != enabled && -n $DNS ]]; then DNS=""; echo "Disabling DNS."; fi
       set_switch PROTECTION "Real-time protection has been successfully set to '%s'." "Real-time protection is already set to \`%s\`." ;;
     notify) set_switch NOTIFY "Notifications are set to '%s' successfully." "Notifications are already set to '%s'." ;;
@@ -821,7 +816,7 @@ do_set() {
       AUTOCONNECT=enabled AUTOCONNECT_PLACE="$3${4:+ $4}" AUTOCONNECT_GROUP=$group
       save
       echo "Auto-connect has been successfully set to 'enabled'." ;;
-    post-quantum|pq)
+    post-quantum)
       if [[ $PROTOCOL != nordlynx && $want == enabled ]]; then
         echo "Post-quantum encryption is not compatible with $(protocol_name "$PROTOCOL"). Switch to NordLynx to use this encryption."
         exit 1
@@ -830,7 +825,7 @@ do_set() {
       PQ=$want
       save
       applied "Post-quantum VPN has been successfully set to '$want'." reconnect ;;
-    protocol|technology)
+    protocol)
       to=$(protocol_name "$want")
       if [[ $PROTOCOL == "$want" ]]; then echo "VPN Protocol is already set to '$to'."; exit 0; fi
       if [[ $PROTOCOL == nordlynx && $PQ == enabled ]]; then
@@ -913,6 +908,7 @@ login_callback() {
     echo "The exchange token is missing. Please try logging in again. If the issue persists, contact our customer support."
     exit 1
   fi
+  lock
   if [[ " $EXCHANGE_TOKENS " != *" $token "* ]]; then
     echo "[Code 905159] Invalid exchange token: Bad Request."
     exit 1
@@ -948,13 +944,14 @@ login_token() {
     echo "We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support."
     exit 1
   fi
+  lock
   LOGIN=yes LOGIN_BY=token
   save
   welcome
 }
 
 if [[ $1 == browser-continue ]]; then
-  load
+  lock
   if [[ -z $ATTEMPT ]]; then
     echo "fake-nordvpn: no login ran, so there is no attempt to continue" >&2
     exit 1
@@ -972,7 +969,8 @@ if [[ $1 == init ]]; then
   # What still runs on the state before (a connect, a command that waits) must
   # not land in this one: stop every fake call on this folder. One grep looks at
   # all processes; one for each took 1.6 s.
-  mapfile -t running < <(grep -lsaF fake-nordvpn /proc/[0-9]*/cmdline)
+  running=()
+  [[ -e $state_file ]] && mapfile -t running < <(grep -lsaF fake-nordvpn /proc/[0-9]*/cmdline)
   if (( ${#running[@]} )); then
     grep -lszxF -- "FAKE_NORDVPN_DIR=$dir" "${running[@]/%cmdline/environ}" | while IFS=/ read -r _ _ pid _; do
       [[ $pid == "$$" || $pid == "$PPID" || $pid == "$BASHPID" ]] || kill -KILL "$pid" 2>/dev/null
@@ -996,14 +994,19 @@ if [[ $1 == init ]]; then
     off) ;;
     *) echo "fake-nordvpn: unknown preset '$preset'" >&2; exit 2 ;;
   esac
-  for assignment in "$@"; do
-    printf -v "${assignment%%=*}" '%s' "${assignment#*=}"
-  done
+  assign "$@"
   [[ -n $PAUSE_LEFT ]] && PAUSE_END=$(($(date +%s) + PAUSE_LEFT))
   TUNNEL_PROTOCOL=${TUNNEL_PROTOCOL:-$PROTOCOL} TUNNEL_PQ=${TUNNEL_PQ:-$PQ} TUNNEL_ECH=${TUNNEL_ECH:-$(ech_now)}
   save
   : >"$dir/calls"
   : >"$dir/parents"
+  exit 0
+fi
+
+if [[ $1 == put ]]; then
+  lock
+  assign "${@:2}"
+  save
   exit 0
 fi
 
@@ -1025,7 +1028,7 @@ fi
 
 echo "nordvpn $*" >>"$dir/calls"
 # What started this call, so a case can tell an argument list from a shell line.
-cat "/proc/$PPID/comm" >>"$dir/parents" 2>/dev/null
+{ read -r comm <"/proc/$PPID/comm" && echo "$comm" >>"$dir/parents"; } 2>/dev/null
 load
 
 # Every command asks the daemon for a sign of life first. While it is frozen
@@ -1086,11 +1089,11 @@ case "$1" in
       echo "Transfer: 1.81 GiB received, 3.26 GiB sent"
       echo "Uptime: $(duration $(($(date +%s) - CONNECTED_AT)))"
     fi ;;
-  connect|c)
+  connect)
     trap cancel INT
     if [[ $2 == --group ]]; then daemon do_connect "$4" "$5" "$3"
     else daemon do_connect "$2" "$3"; fi ;;
-  disconnect|d) daemon do_disconnect ;;
+  disconnect) daemon do_disconnect ;;
   pause)
     case $2 in 5m) s=300 ;; 15m) s=900 ;; 30m) s=1800 ;; 1h) s=3600 ;; 24h) s=86400 ;;
       *)
@@ -1157,7 +1160,7 @@ case "$1" in
     printf '%s\n' Germany Lao_Peoples_Democratic_Republic Netherlands Poland Sweden United_Kingdom United_States ;;
   logout)
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
-    if [[ -n $LOGOUT_FAIL ]]; then STATUS=disconnected PAUSE_END=0; forget; save; echo "$LOGOUT_FAIL"; exit 1; fi
+    if [[ -n $LOGOUT_FAIL ]]; then lock; STATUS=disconnected PAUSE_END=0; forget; save; echo "$LOGOUT_FAIL"; exit 1; fi
     daemon do_logout ;;
   login)
     # Consent comes before every other check, then the sign-in.
@@ -1166,6 +1169,7 @@ case "$1" in
     if [[ $LOGIN == yes ]]; then echo "You're already logged in."; exit 1; fi
     if [[ $2 == --callback ]]; then login_callback "$3"; exit 0; fi
     if [[ $2 == --token ]]; then login_token "$3"; exit 0; fi
+    lock
     ATTEMPT=$(</proc/sys/kernel/random/uuid)
     save
     echo "Continue in the browser: https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=$ATTEMPT" ;;

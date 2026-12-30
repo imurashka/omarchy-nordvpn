@@ -178,15 +178,8 @@ ShellRoot {
     get fakeScript() { return root.fakeScript },
     get work() { return root.work },
     fake: function(args) { return root.t.sh("bash " + JSON.stringify(root.fakeScript) + " " + args) },
-    // Changes the fake's state: setVar("STATUS=disconnected", ...). Under the
-    // fake's own lock, so a command that saves at the same time keeps it.
-    setVar: function() {
-      var lines = Array.prototype.slice.call(arguments).map(function(a) {
-        var at = a.indexOf("=")
-        return "printf '%s=%q\\n' " + JSON.stringify(a.slice(0, at)) + " " + JSON.stringify(a.slice(at + 1)) + " >>\"$FAKE_NORDVPN_DIR/state\""
-      })
-      root.t.sh("{ flock 9; " + lines.join("; ") + "; } 9>\"$FAKE_NORDVPN_DIR/lock\"")
-    },
+    // Changes the fake's state: setVar("STATUS=disconnected", ...).
+    setVar: function() { root.setFake("put", Array.prototype.slice.call(arguments)) },
     texts: function() { return root.texts(root.widget) },
     shows: function(text) { return root.texts(root.widget).some(function(s) { return s.indexOf(text) !== -1 }) },
     find: function(fn) { return root.findItem(root.widget, fn) },
@@ -253,6 +246,12 @@ ShellRoot {
     return out.map(function(i) { return String(i.text) })
   }
 
+  // `init <preset>` or `put` with variables: the fake prints only what it refuses.
+  function setFake(command, vars) {
+    var refused = t.fake(command + " " + vars.map(function(v) { return JSON.stringify(v) }).join(" ") + " 2>&1").trim()
+    if (refused !== "") fail(refused)
+  }
+
   // The fake in `preset` (with `opts.vars`), then the panel built and opened.
   //   opts.settings   the widget's entry (the default favorites and recents unless given)
   //   opts.vars       ["CONNECT_SECONDS=3", ...] for the fake
@@ -271,7 +270,7 @@ ShellRoot {
     // The last case goes first: its service would read the state of this one,
     // and its calls would be counted here.
     stop()
-    t.fake("init " + preset + " " + (opts.vars || []).map(function(v) { return JSON.stringify(v) }).join(" "))
+    setFake("init " + preset, opts.vars || [])
     var catalog = opts.catalog || "api"
     var bin = JSON.stringify(work + "/bin/nordvpn")
     t.sh("cd \"$FAKE_NORDVPN_DIR\" && rm -f curl-delay curl-partial curl-redirect no-catalog recommend release " + (opts.keepNotified ? "" : JSON.stringify(cachePath.replace(/[^/]*$/, "notified-version")))

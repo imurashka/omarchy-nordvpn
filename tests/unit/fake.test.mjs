@@ -5,7 +5,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -57,7 +57,7 @@ function fresh(t, preset, ...vars) {
     const ended = new Promise(resolve => child.on("close", (status, signal) => resolve({ stdout, status, signal, ms: Date.now() - began })))
     return { child, ended, get stdout() { return stdout } }
   }
-  const set = (...lines) => appendFileSync(join(dir, "state"), lines.join("\n") + "\n")
+  const set = (...vars) => assert.equal(run(["put", ...vars]).stderr, "")
   const clock = seconds => {
     mkdirSync(join(dir, "bin"), { recursive: true })
     writeFileSync(join(dir, "bin/date"), `#!/bin/bash\necho ${seconds}\n`, { mode: 0o755 })
@@ -277,7 +277,7 @@ test("fake: set, what the tables do not say", t => {
     r = f.run(["set", "autoconnect", value])
     assert.deepEqual([r.stdout, r.status], ["You're not logged in.\n", 1])
   }
-  f.set("SET_FAIL='It failed.'")
+  f.set("SET_FAIL=It failed.")
   r = f.run(["set", "analytics", "on"])
   assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
 })
@@ -342,7 +342,7 @@ test("fake: a range that covers subnets of the allowlist asks, and only n is a n
   assert.match(f.run(["allowlist", "add", "subnet", "10.0.0.0/16"]).stdout, /^Allowlisting a private subnet is not available/)
   const r = f.run(["allowlist", "remove", "subnet", "10.0.0.0/24"])
   assert.deepEqual([r.stdout, r.status], ["", 0])
-  f.set("SET_FAIL='It failed.'")
+  f.set("SET_FAIL=It failed.")
   assert.deepEqual([f.run(["allowlist", "remove", "all"]).stdout, f.run(["allowlist", "add", "port", "1"]).status], ["It failed.\n", 1])
 })
 
@@ -422,7 +422,7 @@ test("fake: a token sign-in, and the sign-out after it", t => {
   const f = fresh(t, "connected", "LOGIN=no", "VALID_TOKENS=aaa bbb")
   let r = f.run(["login", "--token", "  bbb "])
   assert.deepEqual([r.stdout, r.status], [WELCOME, 0])
-  f.set("LOGOUT_FAIL='It failed.'")
+  f.set("LOGOUT_FAIL=It failed.")
   r = f.run(["logout"])
   assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
   assert.match(f.run(["account"]).stdout, /^Account information$/m, "still signed in")
@@ -430,7 +430,7 @@ test("fake: a token sign-in, and the sign-out after it", t => {
   f.set("LOGOUT_FAIL=")
   r = f.run(["logout"])
   assert.deepEqual([r.stdout, r.status, f.status(), f.setting("User Consent")], [TOKEN_LOGOUT, 0, "Disconnected", "disabled"])
-  f.set("LOGIN_FAIL='You’re offline.'")
+  f.set("LOGIN_FAIL=You’re offline.")
   r = f.run(["login"])
   assert.deepEqual([r.stdout, r.status], ["You’re offline.\n", 1])
 })
@@ -767,6 +767,25 @@ test("fake: a disconnect that waits takes the new VPN down", async t => {
   const c = await connecting(f, "de")
   assert.equal(f.run(["disconnect"]).stdout, "You are disconnected from NordVPN.\n")
   assert.deepEqual([(await c.ended).status, f.status()], [0, "Disconnected"])
+})
+
+test("fake: a slow login keeps what changed while NordVPN looked at the token", async t => {
+  const f = fresh(t, "signed-out", "LOGIN_SECONDS=0.5")
+  const login = f.start("login", "--token", TOKEN)
+  await sleep(100)
+  f.run(["set", "tray", "on"])
+  assert.equal((await login.ended).stdout, WELCOME)
+  assert.equal(f.setting("Tray"), "enabled")
+})
+
+test("fake: init and put refuse a variable that does not exist, and change nothing", t => {
+  const f = fresh(t, "connected")
+  for (const args of [["init", "off", "CONNECT_FAILL=No."], ["put", "STATUS=disconnected", "CTIY=Paris"], ["put", "tray"], ["init", "nope"]]) {
+    const r = f.run(args)
+    assert.deepEqual([r.status, r.stdout, /^fake-nordvpn: .+\n$/.test(r.stderr), f.status()], [2, "", true, "Connected"], args.join(" "))
+  }
+  f.run(["put", "EMAIL=a b'c\"$d"])
+  assert.match(f.run(["account"]).stdout, /^Email address: a b'c"\$d$/m)
 })
 
 test("fake: slow sets side by side keep each other's change; DISCONNECT_SECONDS", async t => {
