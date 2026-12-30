@@ -266,6 +266,15 @@ var cases = [
     t.check(t.until(function() { return m.opacity === 1 }, 2000), "still dark")
   } },
 
+  { id: "MAP-20", state: "connected", vars: ["COUNTRY=New Zealand", "CITY=Auckland", "SERVER=New Zealand #100", "HOST=nz100.nordvpn.com"], title: "The ring of a favorite does not stand in the name of a city: London while Warsaw, at home, has its name on the left", run: function(t) {
+    home(t, "Europe/Warsaw")
+    var m = C.map(t), points = m.markers.map(function(place) { return m.pointFor(place) }), label = C.textItem(t, HOUSE + "WARSAW", m)
+    t.check(label && !label.onRight && label.covers(points[1].x, points[1].y), "the name is not over London")
+    t.eq(m.rings, [points[0], points[2]], "rings")
+    t.fake("disconnect"); C.state(t, "disconnected"); t.wait(50)
+    t.eq(m.rings, points, "rings with the name on the right")
+  } },
+
   // The caption and the buttons under the map
   { id: "ST-30", state: "off", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "Off, after Germany: the caption says Fastest server, where Quick connect goes; Quick connect filled", run: function(t) {
     t.eq(t.panel.mainCaption, "Fastest server", "caption")
@@ -531,12 +540,14 @@ var cases = [
     t.fake("connect Poland")
     t.check(t.until(function() { return head() === "TCP" }, 2500), "protocol after the reconnect: " + head())
   } },
-  { id: "ST-89", state: "double", title: "Double VPN in the head: the entry by its name or, with no room, its flag; the pointer on it gives all details", run: function(t) {
-    function line() { var i = t.find(function(i) { return i.lineCount !== undefined && i.visible && /^🇬🇧/.test(i.text) }); return i ? i.text : "" }
-    var row = t.find(function(i) { return i.tip !== undefined })
-    t.eq(line(), "🇬🇧 United Kingdom ›", "with room")
+  { id: "ST-89", state: "double", title: "Double VPN in the head: the entry by name or, with no room, its flag, all flags of one size; the pointer gives details", run: function(t) {
+    var row = t.find(function(i) { return i.tip !== undefined }), body = t.style.font.body
+    function flagSizes() { return t.findAll(function(i) { return i.parent === row && i.visible && /^🇬🇧|^🇳🇱/.test(i.text) }).map(function(i) { return i.font.pixelSize }) }
+    function line() { return [row.way.entry, row.way.via, row.way.lead].filter(Boolean).join(" ") }
+    t.eq([line(), flagSizes()], ["🇬🇧 United Kingdom › 🇳🇱", [body, body]], "with room: the line, the size of its flags")
     t.setVar("SERVER=United Kingdom - Netherlands #1012345678901", "CITY=Amsterdam")
     t.check(t.until(function() { return line() === "🇬🇧 › 🇳🇱" }, 3000), "with no room: " + line())
+    t.eq(flagSizes(), [body], "with no room: the size of the flags")
     t.eq(row.tip, "", "the pointer elsewhere")
     t.hover(row); t.move(row, 20, 8); t.wait(50)
     t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands\nuk-nl10.nordvpn.com\nPost-quantum encryption", "on the line")
@@ -544,10 +555,11 @@ var cases = [
     t.setVar("CONNECT_SECONDS=2"); t.vpn.connectTo({ kind: "country", code: "DE", name: "Germany" })
     t.check(t.until(function() { return t.vpn.connecting }, 2000), "no connect"); t.eq(row.tip, "", "while it connects elsewhere")
   } },
-  { id: "ST-92", state: "off", vars: ["CONNECT_SECONDS=1"], title: "The title stands still from off to connected to paused, and the shield is at 60% whenever the VPN is not connected", run: function(t) {
+  { id: "ST-92", state: "off", vars: ["CONNECT_SECONDS=1"], title: "The title stays over those of the list from off to connected to paused, and the shield is at 60% but when connected", run: function(t) {
     var title = t.find(function(i) { return i.text === "NordVPN" }), seen = []
     function look() { seen.push([title.mapToItem(t.panel.keyCatcher, 0, 0).x, glyph(t).opacity]) }
     var x = title.mapToItem(t.panel.keyCatcher, 0, 0).x
+    t.eq(C.named(t, "rowTitle").mapToItem(t.panel.keyCatcher, 0, 0).x, x, "the first title of the list")
     look()
     quickConnect(t)
     t.check(t.until(function() { return t.vpn.connecting }, 2000), "no connect")
@@ -561,10 +573,26 @@ var cases = [
     var head = C.block(t, "HeroBar"), line = C.named(t, "heroStatus")
     function baseline(i) { return Math.round(i.mapToItem(head, 0, i.baselineOffset).y * 100) / 100 }
     var at = baseline(line), named = t.panel.heroLine.named
-    var parts = [named.via, named.lead].map(function(text) { return C.textItem(t, text, head) })
-    t.check(parts[0] && parts[1], "the line has no name of the entry")
-    if (parts[0] && parts[1]) t.eq(parts.map(baseline), [at, at], "the entry and the flag beside the city")
+    var parts = [named.entry, named.via, named.lead].map(function(text) { return C.textItem(t, text, head) })
+    t.check(parts.every(Boolean), "the line has no name of the entry")
+    if (parts.every(Boolean)) t.eq(parts.map(baseline), [at, at, at], "the entry and the flag beside the city")
     t.fake("disconnect"); C.state(t, "disconnected")
     t.eq(baseline(line), at, "the state")
+  } },
+  { id: "ST-95", state: "off", title: "A closed tab is paler than the open one, with a dark text on a light panel as with a light one on a dark", run: function(t) {
+    var bar = t.panel.bar, theme = bar.foreground
+    ;[["#202020", 1], ["#e0e0e0", 0]].forEach(function(look) {
+      bar.foreground = look[0]; t.wait(20)
+      // How far each name stands out from the panel behind it.
+      var stands = t.findAll(function(i) { return i.objectName === "tabLabel" }).map(function(i) { return i.color.a * Math.abs(i.color.hslLightness - look[1]) })
+      t.check(stands.length === 4 && stands.slice(1).every(function(s) { return s < stands[0] }), look[0] + ": " + stands)
+    })
+    bar.foreground = theme
+  } },
+  // A binding loop is a QML warning, which fails the case.
+  { id: "ST-94", state: "paused", unanswered: true, settings: { lastTarget: "g:Double_VPN:NL" }, title: "A panel opened before the first answer, in an older pause, names the last place over Resume now, with no binding loop", run: function(t) {
+    C.state(t, "paused", 10000); t.wait(200)
+    t.check(t.panel.mainCaptions.texts.length > 1, "the place has one form")
+    t.check(t.panel.mainCaptions.texts.some(t.shows), "no caption: " + t.panel.mainCaption)
   } },
 ]

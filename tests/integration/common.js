@@ -14,7 +14,7 @@ var DOUBLE = Catalog.groupIcon("Double_VPN")
 var LTR = function(s) { return "⁦" + s + "⁩" }
 
 // The head's line, the way in, the lead and the text together, as it reads where there is room.
-function hero(t) { var h = t.panel.heroLine, way = h.named || h; return (way.via ? way.via + " " : "") + (way.lead ? way.lead + " " : "") + h.text }
+function hero(t) { var h = t.panel.heroLine, way = h.named || h; return [way.entry, way.via, way.lead, h.text].filter(Boolean).join(" ") }
 
 // The item with this objectName, a part of the panel by its QML type, the bar
 // icon and the map, when they show.

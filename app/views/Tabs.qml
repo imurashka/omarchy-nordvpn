@@ -9,6 +9,8 @@ import qs.Ui
 Item {
   id: tabs
   required property var panel
+  // Not `panel.dim`: on a light theme that is stronger than the text color.
+  readonly property color closedColor: Util.alpha(panel.foreground, 0.7)
   implicitHeight: strip.implicitHeight
 
   PanelSeparator { anchors.bottom: parent.bottom; foreground: panel.foreground; strength: 0.18 }
@@ -47,7 +49,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: tab.modelData.icon
-            color: tab.open ? panel.accent : panel.dim
+            color: tab.open ? panel.accent : tabs.closedColor
             font.family: panel.fontFamily
             font.pixelSize: Style.font.body
           }
@@ -57,7 +59,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: tab.modelData.label
             objectName: "tabLabel"
-            color: tab.open ? panel.foreground : panel.dim
+            color: tab.open ? panel.foreground : tabs.closedColor
             font.pixelSize: Style.font.bodySmall
             font.bold: tab.open
           }
