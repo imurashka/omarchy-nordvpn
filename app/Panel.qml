@@ -50,17 +50,17 @@ Panel {
   readonly property Item locationList: panel.loadedContent ? panel.loadedContent.locationList : null
   readonly property Item settingsFlick: panel.loadedContent ? panel.loadedContent.settingsFlick : null
   readonly property Item panelFlick: panel.loadedContent ? panel.loadedContent.panelFlick : null
-  readonly property var pointer: panel.loadedContent ? panel.loadedContent.pointer : null
-  // Where the mouse pointer was at the last key that moved the cursor, and
-  // the item a hover asked for since then (pointAt).
-  property point keyPointer: Qt.point(-1, -1)
-  property var heldPoint: null
-  // The panel has just opened, or another screen has come, maybe under a pointer
-  // that rests: its first place counts as no move, as in the shell's own lists
-  // (PointerMoveGate).
-  property bool pointerUnseen: false
-  // The mouse put the cursor where it is. The key hints then stay as they are.
-  property bool pointed: false
+  readonly property alias gate: pointerGate
+  PointerGate {
+    id: pointerGate
+    watch: panel.loadedContent ? panel.loadedContent.pointer : null
+    reach: metrics.rowHeight / 2
+    onPointed: function(name, indexes) {
+      cursorActive = true
+      area = name
+      for (var k in indexes) root[k] = indexes[k]
+    }
+  }
 
   // The tab on show, and the keyboard cursor (Cursor.js): the area it is
   // in, and in each area the item it is on.
@@ -109,24 +109,6 @@ Panel {
   // The way back stands where the tabs are: over a page of Settings, unless a
   // search covers it. The places for auto-connect have a search of their own.
   readonly property bool deeper: settingsPage !== "" && (picking || !searching)
-  // A click has just opened or closed one of them, and other things are under the
-  // pointer now: the second click of a double click is meant for none of them.
-  // A row or a tab asks at its press (secondClick), since the second press can
-  // be held for longer than a double click takes. A press at another spot is a
-  // click of its own.
-  readonly property bool listSwapped: listSwap.running
-  property point swapPoint: Qt.point(-1, -1)
-  Timer { id: listSwap; interval: Qt.styleHints.mouseDoubleClickInterval }
-  function clickSwapped() {
-    swapPoint = pointer.point.scenePosition
-    listSwap.restart()
-  }
-  function secondClick() {
-    var p = pointer.point.scenePosition
-    return listSwapped && Math.max(Math.abs(p.x - swapPoint.x), Math.abs(p.y - swapPoint.y)) <= metrics.rowHeight / 2
-  }
-  // Enter has just pressed a button under the map, and no other key came since.
-  Timer { id: enterSwap; interval: listSwap.interval }
   // The panel is where the user works. In another window the place of
   // auto-connect can be changed, and nothing tells the panel of it.
   readonly property bool hasKeyboard: opened && keyCatcher !== null && keyCatcher.windowActive
@@ -276,8 +258,8 @@ Panel {
   // NordVPN's page for the error, linked under it, or null.
   readonly property var errorPage: notice ? notice.page : null
   onErrorPageChanged: {
-    // A hover held on the link goes with it (pointAt).
-    if (!errorPage && heldPoint && heldPoint.indexes && heldPoint.indexes.mainIndex === Cursor.PAGE) heldPoint = null
+    // A hover held on the link goes with it.
+    if (!errorPage) gate.changed(function(name, at) { return at.mainIndex !== Cursor.PAGE })
     fitCursor()
   }
   readonly property var stateActions: Labels.mainActions(vpn, false)
@@ -362,10 +344,9 @@ Panel {
   // stand there right after it, so the second click of a double click and a second
   // Enter press none of them: it cancelled the connect, or made a pause a disconnect.
   function pressMain(id, byEnter) {
-    if (byEnter ? enterSwap.running : secondClick()) return
+    if (gate.second(byEnter)) return
     runMain(id)
-    if (byEnter) enterSwap.restart()
-    else clickSwapped()
+    gate.swap(byEnter)
   }
 
   // A button under the map (Labels.mainActions).
@@ -382,7 +363,7 @@ Panel {
   }
   onPauseOpenChanged: {
     // Other buttons come under a pointer that rests on the one just pressed.
-    keyMoved()
+    gate.changed()
     if (pauseOpen) mainIndex = Math.max(0, Cli.PAUSES.indexOf(pauseLast))
     else if (firstStateAction === "reconnect") mainIndex = stateActions.indexOf("pause")
   }
@@ -390,7 +371,7 @@ Panel {
   onFirstStateActionChanged: {
     pauseOpen = false
     // Disconnect can come under a pointer that rests, and must not take the cursor.
-    if (hot("main")) listChanged(function() { return true })
+    if (hot("main")) gate.changed(function() { return true })
     fitCursor(true)
   }
 
@@ -423,8 +404,7 @@ Panel {
     askedInField = next.field || (settingsFlick && !listView ? settingsFlick.typedIn() : "")
     askedInSearch = listView || (searchField !== null && searchField.focus)
     question = next
-    // Null before the first open (reconnect).
-    if (pointer) clickSwapped()
+    gate.swap()
   }
   function endQuestion() { question = null }
   readonly property bool questionStands: !question || !question.stands || question.stands()
@@ -448,9 +428,9 @@ Panel {
 
   function setView(next) {
     if (searching) query = ""
-    keyMoved()
+    gate.changed()
     if (view === next && settingsPage === "") {
-      if (ready && !listView && !question && keyCatcher) keyCatcher.forceActiveFocus()
+      takeKeys()
       return
     }
     endQuestion()
@@ -465,8 +445,8 @@ Panel {
     // countries that is a favorite too would fill Favorites.
     openPath = ""
     tabPath = ""
-    if (listView) Qt.callLater(focusSearch)
-    else if (keyCatcher) keyCatcher.forceActiveFocus()
+    if (listView) Qt.callLater(takeKeys)
+    else takeKeys()
   }
 
   // Esc closes the pause lengths first, then what stands over the map, then goes
@@ -489,7 +469,8 @@ Panel {
   // A page opens at its first row with no cursor, so a second Enter presses
   // nothing on it. Back on the page before, the cursor is on the row it left by,
   // and the page is scrolled as it was.
-  // `settingIds` and `picking` are not read here: they may not have caught up yet.
+  // `settingIds`, `picking` and `keyOwner` are not read here: they may not have
+  // caught up yet.
   onSettingsPageChanged: {
     // The first result of a search for a place to save would be one to connect to.
     query = ""
@@ -499,7 +480,7 @@ Panel {
     portProtocols = Cli.PORT_PROTOCOLS[0]
     var left = Settings.rows(settingsPage).indexOf(settingsPageBefore)
     settingsPageBefore = settingsPage
-    keyMoved()
+    gate.changed()
     area = "content"
     settingIndex = Math.max(0, left)
     cursorActive = left !== -1
@@ -513,7 +494,7 @@ Panel {
 
   // Puts the keyboard into the field of a row, and the cursor on the row.
   function editSetting(id) {
-    keyMoved()
+    gate.changed()
     area = "content"
     settingIndex = settingIds.indexOf(id)
     cursorActive = true
@@ -558,12 +539,19 @@ Panel {
     fittedSettings = { page: settingsPage, ids: settingIds }
     if (before.page !== settingsPage) return
     // A row that comes under a resting pointer does not get the cursor.
-    listChanged(function(at) { return settingIds[at.settingIndex] === before.ids[at.settingIndex] })
+    gate.changed(function(name, at) { return name !== "content" || settingIds[at.settingIndex] === before.ids[at.settingIndex] })
     var at = settingIds.indexOf(before.ids[settingIndex])
     if (at < 0 && area === "content" && view === "settings" && !listView) cursorActive = false
     settingIndex = at < 0 ? Math.max(0, Math.min(settingIndex, settingIds.length - 1)) : at
   }
 
+  // Who has the keyboard when no question and no field of a row has it: the search
+  // over a list, the token field on the login, else the panel.
+  readonly property Item keyOwner: listView && ready ? searchField : screen === "signin" ? pasteField : keyCatcher
+  function takeKeys() {
+    var owner = keyOwner && keyOwner.visible ? keyOwner : keyCatcher
+    if (!question && owner) owner.forceActiveFocus()
+  }
   function focusSearch() {
     if (!question && searchField && searchField.visible) searchField.forceActiveFocus()
   }
@@ -572,8 +560,7 @@ Panel {
   // those of the field.
   function endSearch() {
     searchField.text = ""
-    if (listView) focusSearch()
-    else keyCatcher.forceActiveFocus()
+    takeKeys()
   }
 
   // The chevron of a row.
@@ -615,53 +602,6 @@ Panel {
     return cursorActive && area === name && (index === undefined || index === true)
   }
 
-  // Mouse over an item puts the cursor on it: pointAt("main", { mainIndex: 1 }).
-  // A new tab or a scroll puts other items under a pointer that did not
-  // move, and Qt sends them a hover: that must not pull the cursor off the
-  // place the keys put it. Such a hover is held until the pointer moves.
-  function pointAt(name, indexes) {
-    if (pointerStill()) { heldPoint = { name: name, indexes: indexes }; return }
-    heldPoint = null
-    pointed = true
-    cursorActive = true
-    area = name
-    for (var k in indexes) root[k] = indexes[k]
-  }
-
-  function pointerStill() {
-    if (!pointer) return false
-    if (pointerUnseen) {
-      if (pointer.hovered) {
-        keyPointer = pointer.point.scenePosition
-        pointerUnseen = false
-      }
-      return true
-    }
-    if (!pointer.hovered) return false
-    var p = pointer.point.scenePosition
-    return p.x === keyPointer.x && p.y === keyPointer.y
-  }
-
-  // The item under the pointer gets the hover before the panel's pointer
-  // watch does, so a real move applies the hover held a moment ago.
-  function pointerMoved() {
-    if (heldPoint && !pointerStill()) pointAt(heldPoint.name, heldPoint.indexes)
-  }
-
-  function keyMoved() {
-    keyPointer = pointer && pointer.hovered ? pointer.point.scenePosition : Qt.point(-1, -1)
-    heldPoint = null
-  }
-
-  // The rows have changed under a pointer that may rest there. A held hover stays
-  // while its row is still the same one (`isSame`): Qt sends no second hover to an
-  // item that was not built again, as with an equal list.
-  function listChanged(isSame) {
-    var held = heldPoint
-    keyMoved()
-    if (held && (held.name !== "content" || isSame(held.indexes))) heldPoint = held
-  }
-
   function cursorState() {
     return { active: cursorActive, area: area, view: view, mainIndex: mainIndex, locIndex: locIndex,
       settingIndex: settingIndex, protocolIndex: protocolIndex, consentIndex: consentIndex, signinIndex: signinIndex, openPath: openPath }
@@ -676,9 +616,7 @@ Panel {
 
   // Takes a cursor from Cursor.js, then scrolls to it.
   function applyCursor(c) {
-    keyMoved()
-    enterSwap.stop()
-    pointed = false
+    gate.keys()
     var areaChanged = c.area !== area
     cursorActive = c.active
     area = c.area
@@ -704,18 +642,12 @@ Panel {
     // the row of the VPN's protocol.
     if (dx !== 0 && hot("content") && view === "settings" && !listView && settingIds[settingIndex] === "allowlist-port") {
       if (settingOff("allowlist-port")) return
-      keyMoved()
+      gate.changed()
       var at = Cli.PORT_PROTOCOLS.indexOf(portProtocols) + dx
       portProtocols = Cli.PORT_PROTOCOLS[Math.max(0, Math.min(at, Cli.PORT_PROTOCOLS.length - 1))]
       return
     }
     applyCursor(Cursor.move(cursorState(), cursorPage(), dx, dy))
-  }
-
-  // A key that presses or deletes, held down: every press after the first is the
-  // keyboard's, not the user's.
-  function heldKey(event) {
-    return event.isAutoRepeat && [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space, Qt.Key_Delete].indexOf(event.key) !== -1
   }
 
   function activateCursor() {
@@ -784,7 +716,7 @@ Panel {
     }
     var r = Cursor.removal(cursorState(), cursorPage())
     if (!r) return
-    keyMoved()
+    gate.changed()
     removePlace(r.list, r.key)
   }
 
@@ -828,8 +760,6 @@ Panel {
       // connect, Resume now, Cancel); the keyboard stays in the search field,
       // so typing searches at once.
       cursorActive = true
-      pointed = false
-      heldPoint = null
       // The tab openView asked for, else Favorites while there is a favorite
       // or a recent place.
       view = openOn !== "" ? openOn : (hasPlaces ? "favorites" : "locations")
@@ -850,8 +780,7 @@ Panel {
     // A query set from outside (tools/look-panel.sh --set query=...) shows in the field.
     if (searchField && searchField.text !== query) searchField.text = query
     // A key has changed the list, so a resting pointer points at nothing in it.
-    keyMoved()
-    pointed = false
+    gate.keys()
     lostField = ""
     if (locationList) locationList.positionViewAtBeginning()
     // The cursor waits for the rows of this query. Here they may not be there
@@ -892,7 +821,7 @@ Panel {
     }
     // A row that comes under a resting pointer does not get the cursor.
     if (rebuilt || (hot("content") && (moved || !c.active))) {
-      listChanged(function(at) { return !!before && Rows.follow(listing.rows, before.rows, at.locIndex) === at.locIndex })
+      gate.changed(function(name, at) { return name !== "content" || (!!before && Rows.follow(listing.rows, before.rows, at.locIndex) === at.locIndex) })
     }
     cursorActive = c.active
     area = c.area
@@ -911,7 +840,7 @@ Panel {
   // KeyboardPanel applies focusTarget only at the open.
   function enterScreen() {
     if (screen !== "main" && settingsPage !== "" && settingsFlick && settingsFlick.typedIn() !== "") lostField = settingsFlick.typedIn()
-    pointerUnseen = true
+    gate.fresh()
     area = screen
     // The places for auto-connect, a page of Settings and a search outlive a
     // moment without an answer. Enter is meant for them, not for the first button.
@@ -923,13 +852,8 @@ Panel {
     consentIndex = 0
     signinIndex = Cursor.signinStart(signinItems)
     Qt.callLater(function() {
-      if (question) return
-      if (listView && ready) focusSearch()
-      else if (screen === "signin" && pasteField && pasteField.visible) pasteField.forceActiveFocus()
-      else if (keyCatcher) {
-        keyCatcher.forceActiveFocus()
-        giveBack()
-      }
+      takeKeys()
+      giveBack()
     })
   }
   // An error and a question belong to the screen they were made on.
@@ -1115,9 +1039,7 @@ Panel {
     // KeyboardPanel focuses this after every open, after our own code, so it
     // must be the question the panel opened with, the search field whenever a
     // list is on show, and the paste field on the sign-in.
-    focusTarget: root.question && panel.loadedContent ? panel.loadedContent.dialog
-      : root.listView && root.ready && root.searchField ? root.searchField
-      : (root.screen === "signin" && root.pasteField ? root.pasteField : panel.loadedContent)
+    focusTarget: root.question && panel.loadedContent ? panel.loadedContent.dialog : root.keyOwner
     // The spacing need not follow the size of the text (`scale-with-font` in Omarchy's shell.toml).
     contentWidth: panel.fittedContentWidth(Math.max(Style.space(420), Math.round(420 * Style.fontScale)))
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Math.max(Style.space(860), Math.round(860 * Style.fontScale)))
@@ -1137,8 +1059,8 @@ Panel {
       blocked: root.confirming
 
       // On top, so it sees a pointer move before the item under it does
-      // (root.pointAt); it takes no clicks and hides no hover.
-      HoverHandler { id: pointerWatch; onPointChanged: root.pointerMoved() }
+      // (PointerGate); it takes no clicks and hides no hover.
+      HoverHandler { id: pointerWatch }
 
       ConfirmDialog {
         id: questionDialog
@@ -1155,9 +1077,9 @@ Panel {
         property bool byKey: false
         // The dialog selects the button under the pointer. Not when it opened
         // there and the pointer has not moved.
-        onSelectedIndexChanged: if (selectedIndex !== 0 && !byKey && root.pointerStill()) selectedIndex = 0
+        onSelectedIndexChanged: if (selectedIndex !== 0 && !byKey && root.gate.still()) selectedIndex = 0
         onOpenedChanged: {
-          root.keyMoved()
+          root.gate.changed()
           // Cancel first, unlike the shell's other confirm dialogs: Enter on
           // a row, then Enter again, must never change it all and drop the VPN.
           selectedIndex = 0
@@ -1172,26 +1094,26 @@ Panel {
         }
         Keys.onPressed: function(event) {
           byKey = true
-          if (!root.heldKey(event)) handleKey(event)
+          if (!root.gate.heldKey(event)) handleKey(event)
           byKey = false
           event.accepted = true
         }
         // What stood under the question is under the pointer again.
         onCanceled: {
-          if (!byKey) root.clickSwapped()
+          if (!byKey) root.gate.swap()
           root.endQuestion()
         }
         onConfirmed: {
           var asked = root.question
           if (asked.waits && asked.waits()) return
-          if (!byKey) root.clickSwapped()
+          if (!byKey) root.gate.swap()
           root.endQuestion()
           root.take(asked.yes())
         }
         // Takes the second click of the double click that asked.
         MouseArea {
           anchors.fill: parent
-          onPressed: function(mouse) { mouse.accepted = root.secondClick() }
+          onPressed: function(mouse) { mouse.accepted = root.gate.second() }
         }
       }
 
@@ -1204,7 +1126,7 @@ Panel {
       Keys.forwardTo: [firstKeys]
       Item {
         id: firstKeys
-        Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.heldKey(event) || root.tabKey(event) || root.typeKey(event)) }
+        Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.gate.heldKey(event) || root.tabKey(event) || root.typeKey(event)) }
       }
 
       // On a short screen the tab gives up height, down to three rows; then the
@@ -1245,7 +1167,7 @@ Panel {
             title: strings.t("setup.title")
             description: root.setupHelp
             hasCursor: root.hot("setup")
-            onHovered: root.pointAt("setup")
+            onHovered: root.gate.hover("setup")
             onClicked: root.setup()
           }
 
@@ -1331,7 +1253,7 @@ Panel {
         }
         onReleased: {
           root.pauseOpen = false
-          root.clickSwapped()
+          root.gate.swap()
         }
       }
     }
@@ -1345,11 +1267,11 @@ Panel {
   // The keys of the tab on show, and what they do where the arrow keys have put
   // the cursor: over the list the way to the tabs, and on a row that opens the
   // key for it, in the place of the arrows that have just been used.
-  readonly property bool overTabs: !pointed && cursorActive && !deeper && (area === "main" || area === "tabs")
+  readonly property bool overTabs: !gate.leads && cursorActive && !deeper && (area === "main" || area === "tabs")
   readonly property var keysHere: {
     if (overTabs) return area === "tabs" ? { "Enter": "" } : {}
     // No row of this page is a switch, so Enter opens there.
-    if (pointed || !hot("content")) return settingsPage === "account-details" && !listView ? Settings.hints("terms", tr) : {}
+    if (gate.leads || !hot("content")) return settingsPage === "account-details" && !listView ? Settings.hints("terms", tr) : {}
     if (listView) return Labels.rowHints(rows[locIndex], I18n.rightToLeft, tr)
     return Settings.hints(settingIds[settingIndex] || "", tr)
   }

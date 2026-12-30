@@ -99,7 +99,7 @@ var cases = [
   } },
   { id: "SPC-09", state: "off", settings: { favorites: [], recent: [] }, title: "A row's star: shows under the cursor, stars without connecting", run: function(t) {
     open(t)
-    t.panel.pointAt("content", { locIndex: 1 }); t.wait(200)
+    t.panel.gate.hover("content", { locIndex: 1 }); t.wait(200)
     var star = t.findAll(function(i) { return i.iconText === "\u{F04D2}" && i.visible && i.opacity > 0.5 })[0]
     t.check(!!star, "no star")
     t.clearCalls(); t.click(star)
@@ -122,7 +122,7 @@ var cases = [
   { id: "SPC-12", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal: the cursor stays on its group, and goes when the group is gone, so Enter connects to no other one", run: function(t) {
     open(t)
     function onGroup(title) {
-      t.panel.pointAt("content", { locIndex: C.rowIndex(t, title) })
+      t.panel.gate.hover("content", { locIndex: C.rowIndex(t, title) })
       t.eq(shown(t), title, "cursor")
     }
     function shown(t) { return t.panel.cursorActive ? C.rowTitles(t)[t.panel.locIndex] : "none" }
@@ -211,7 +211,7 @@ var cases = [
     t.eq(C.title(t, C.keptRow(t).row), "Obfuscated", "kept after the first press")
     t.click(C.chevronOf(t, C.keptRow(t))); t.wait(200)
     t.eq([t.panel.openPath, Math.round(list.contentY), C.switches(t)], ["", 0, []], "open, scroll, commands")
-    t.until(function() { return !t.panel.listSwapped }, 1500)
+    t.until(function() { return !t.panel.gate.swapped }, 1500)
     C.toggleRow(t, "Obfuscated"); t.wait(150); list.positionViewAtIndex(40, 0); t.wait(150)
     t.click(C.keptRow(t))
     t.check(C.called(t, "nordvpn connect Obfuscated"), "calls " + t.calls())
@@ -498,7 +498,7 @@ var cases = [
       var y = at(); t.click(chevron); t.wait(200)
       y = Math.min(y, C.rowPaths(t).indexOf(path) * list.slot)
       t.eq([t.panel.openPath, at()], [path, y], where + ": open, place of the row")
-      t.until(function() { return !t.panel.listSwapped }, 1500)
+      t.until(function() { return !t.panel.gate.swapped }, 1500)
       t.click(C.chevronOf(t, list.itemAtIndex(C.rowPaths(t).indexOf(path)))); t.wait(200)
       t.eq([t.panel.openPath, at()], ["", y], where + ": closed, place of the row")
     })

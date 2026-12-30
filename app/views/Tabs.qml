@@ -32,7 +32,7 @@ Item {
         Layout.minimumWidth: icon.implicitWidth + body.spacing + boldLabel.advanceWidth + Style.spacing.md
         implicitHeight: body.implicitHeight + 2 * Style.spacing.lg
         // By keys the open one, under the mouse the one it is on.
-        hasCursor: panel.hot("tabs") && (panel.pointed ? tabMouse.containsMouse : open)
+        hasCursor: panel.hot("tabs") && (panel.gate.leads ? tabMouse.containsMouse : open)
         foreground: panel.foreground
         radius: 0
         color: hasCursor ? fill : "transparent"
@@ -75,15 +75,13 @@ Item {
           color: panel.accent
           visible: tab.open
         }
-        MouseArea {
+        PressArea {
           id: tabMouse
+          panel: tabs.panel
           anchors.fill: parent
           hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onEntered: panel.pointAt("tabs")
-          property bool secondClick: false
-          onPressed: secondClick = panel.secondClick()
-          onClicked: if (!secondClick) panel.setView(tab.modelData.value)
+          onEntered: panel.gate.hover("tabs")
+          onFirstClicked: panel.setView(tab.modelData.value)
         }
       }
     }

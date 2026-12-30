@@ -131,7 +131,7 @@ The head of each file says what it holds. The map:
 
 | Where | What |
 |---|---|
-| `app/Panel.qml` | The bar icon, the order of the blocks (a tree over `KeyboardPanel`), the keys, the questions, the IPC calls, what is saved in `shell.json`. It applies what `Cursor.js` and `Press.js` return, scrolls and focuses |
+| `app/Panel.qml`, `PointerGate.qml` | The bar icon, the order of the blocks (a tree over `KeyboardPanel`), the keys, the questions, the IPC calls, what is saved in `shell.json`. It applies what `Cursor.js` and `Press.js` return, scrolls and focuses. The gate tells a pointer that rests from one that moves, and a second click, a second `Enter` and a held key from a press |
 | `app/Service.qml`, `Read.qml`, `Output.qml`, `Cached.qml` | The processes and the polling. A command that only reads is a `Read`; a list of NordVPN's API that is kept in the cache is a `Cached`; every command the user asks for goes through `Queue.js`; the login is a process of its own |
 | `app/views/` | One QML file for each block of the panel |
 | `app/logic/` | What can be tested without QML: what `nordvpn` prints and takes (`Cli`), whether it answers (`Answer`), the queue of commands (`Queue`), the end of a pause (`Pause`), countries and targets (`Catalog`, `countries.jq`), servers and groups (`Servers`, `servers.jq`), the rows of the lists and the search (`Rows`, `KeyLayouts`, `layout_keys.py`), the pages and the rows of Settings (`Settings`), what a press on them does or asks (`Press`), the keyboard cursor (`Cursor`), every word and glyph (`Labels`), the map (`Geo`, `WorldMask`), the plugin's update (`Release`), the cup (`Coffee`) |

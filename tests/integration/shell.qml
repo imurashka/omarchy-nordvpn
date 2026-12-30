@@ -166,7 +166,7 @@ ShellRoot {
       // As a hand does: the panel asks where the pointer is. It takes a click at the
       // spot of the last one for the second of a double click, and this one is not.
       qt.mouseMove(item, item.width / 2, item.height / 2)
-      if (root.widget.listSwapped && root.widget.secondClick()) root.until(function() { return !root.widget.listSwapped }, 1500)
+      if (root.widget.gate.second()) root.until(function() { return !root.widget.gate.swapped }, 1500)
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
       qt.wait(50)
     },
@@ -330,7 +330,7 @@ ShellRoot {
     qt.wait(60)
     // A hover of a case comes from a pointer that moved there, not from one
     // that rested where the panel opened (KEY-175).
-    widget.pointerUnseen = false
+    widget.gate.unseen = false
     // The groups come with the open.
     if (widget.ready) until(function() { return widget.vpn.groups.length > 0 }, 1500)
     return true

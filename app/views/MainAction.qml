@@ -75,7 +75,7 @@ ColumnLayout {
         hasCursor: panel.hot("main") && panel.mainIndex === index
         fontFamily: panel.fontFamily
         fontSize: Style.font.bodySmall
-        onHovered: function(on) { if (on) panel.pointAt("main", { mainIndex: index }) }
+        onHovered: function(on) { if (on) panel.gate.hover("main", { mainIndex: index }) }
         onClicked: panel.pressMain(modelData)
       }
     }
@@ -122,7 +122,7 @@ ColumnLayout {
             foreground: panel.foreground
             fontFamily: panel.fontFamily
             fontSize: Style.font.bodySmall
-            onHovered: function(on) { if (on) panel.pointAt("main", { mainIndex: index }) }
+            onHovered: function(on) { if (on) panel.gate.hover("main", { mainIndex: index }) }
             onClicked: panel.pressMain(modelData)
           }
         }

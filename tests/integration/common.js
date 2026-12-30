@@ -241,7 +241,7 @@ function settingAt(t, id) {
 // The pages of Settings, "" for the tab itself, and the rows of one.
 function settingsPages() { return Object.keys(Settings.PAGES) }
 function pageRows(page) { return Settings.rows(page) }
-// Puts the cursor on a row of the page on show, as the arrow keys do: pointAt()
+// Puts the cursor on a row of the page on show, as the arrow keys do: gate.hover()
 // waits for a pointer that rests to move.
 function settingCursor(t, id) {
   t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: t.panel.settingIds.indexOf(id) }))
@@ -255,7 +255,7 @@ function openPlaces(t) {
   setView(t, "settings")
   t.click(placeRow(t))
   t.check(t.panel.picking, "the list of places did not open")
-  t.until(function() { return !t.panel.listSwapped }, 1500)
+  t.until(function() { return !t.panel.gate.swapped }, 1500)
 }
 
 // What the panel says about the place of auto-connect: over the list, in the

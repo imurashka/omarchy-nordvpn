@@ -63,7 +63,7 @@ Rectangle {
       color: panel.foreground
       font.pixelSize: Style.font.bodySmall
       hasCursor: consent.hot && panel.consentIndex === Cursor.POLICY
-      onPointed: panel.pointAt("consent", { consentIndex: Cursor.POLICY })
+      onPointed: panel.gate.hover("consent", { consentIndex: Cursor.POLICY })
       onClicked: panel.openPage(Settings.ROWS.privacy.url)
     }
 
@@ -99,7 +99,7 @@ Rectangle {
           hasCursor: consent.hot && panel.consentIndex === index
           fontFamily: panel.fontFamily
           fontSize: Style.font.bodySmall
-          onHovered: function(on) { if (on) panel.pointAt("consent", { consentIndex: index }) }
+          onHovered: function(on) { if (on) panel.gate.hover("consent", { consentIndex: index }) }
           onClicked: panel.vpn.setOption("analytics", modelData.on)
         }
       }
