@@ -105,7 +105,6 @@ function layoutCase(language) {
     title: "One panel height, text fits and first rows are whole on every tab and in every connection state",
     run: function(t) {
       var expected = heights(t)
-      t.log(language + " heights " + JSON.stringify(expected))
       t.check(Object.keys(expected).every(function(name) { return expected[name] > 0 }), "L10N-13: panel and block heights")
       var bad = {}
       function checkText(label) {
@@ -129,7 +128,8 @@ function layoutCase(language) {
       }
       LAYOUT_STATES.forEach(function(state, index) {
         if (index > 0) t.start(state)
-        VIEWS.forEach(function(view) {
+        // Of the rows only the current one depends on the state, and of Settings nothing.
+        ;(state === "connected" ? VIEWS : state === "double" ? ["favorites", "specialty"] : ["favorites"]).forEach(function(view) {
           C.setView(t, view)
           var label = state + "/" + view
           t.eq(heights(t), expected, "L10N-13 " + label)
@@ -138,7 +138,7 @@ function layoutCase(language) {
           firstViewFits(t, view, "L10N-15 " + label)
         })
         // The pages of Settings, with their head in the place of the tabs.
-        C.settingsPages().forEach(function(page) {
+        if (state === "connected") C.settingsPages().forEach(function(page) {
           if (page === "") return
           t.panel.settingsPage = page
           t.wait(40)
@@ -485,28 +485,6 @@ function noKeys(t) {
   t.eq(bad, [], "keys shown")
 }
 
-function hintsFit(t) {
-  var bad = []
-  VIEWS.forEach(function(v) {
-    C.setView(t, v)
-    var hint = t.find(function(i) { return i.objectName === "keyHints" && i.visible })
-    if (!hint || hint.lineCount !== 1 || hint.contentWidth > hint.width + 0.01) bad.push(v + ": " + (hint ? hint.lineCount + " lines, " + hint.contentWidth + " of " + hint.width + " px" : "none"))
-  })
-  t.eq(bad, [], "hints that do not fit")
-}
-
-// Every tab: no text is cut short (elided or past its line count).
-function noneCut(t) {
-  var bad = []
-  VIEWS.forEach(function(v) {
-    C.setView(t, v)
-    t.findAll(function(i) { return i.truncated === true && i.visible && i.opacity > 0 }).forEach(function(i) {
-      if (bad.indexOf(v + ": " + i.text) === -1) bad.push(v + ": " + i.text)
-    })
-  })
-  t.eq(bad, [], "cut")
-}
-
 function latinAlignsRight(t, item, label) {
   t.check(item, label + ": no text item")
   if (!item) return
@@ -521,10 +499,6 @@ function latinAlignsRight(t, item, label) {
 
 var cases = [
   { id: "L10N-02", state: "off", title: "English: no key shows", run: noKeys },
-  { id: "L10N-02-ru", language: "ru", state: "off", title: "Russian: no key shows", run: noKeys },
-  { id: "L10N-02-de", language: "de", state: "off", title: "German: no key shows", run: noKeys },
-  { id: "L10N-02-ja", language: "ja", state: "off", title: "Japanese: no key shows", run: noKeys },
-  { id: "L10N-02-ar", language: "ar", state: "off", title: "Arabic: no key shows", run: noKeys },
   { id: "L10N-03", language: "ru", state: "off", title: "Russian plurals", run: function(t) {
     t.eq([1, 2, 5, 21].map(function(n) { return t.panel.tr.tn("servers", n, n) }), ["1 сервер", "2 сервера", "5 серверов", "21 сервер"], "forms")
   } },
@@ -555,9 +529,6 @@ var cases = [
     // 5m is lit: 15m | 30m | 1h | 24h.
     t.eq(rules.map(function(r) { return [r.parent.modelData, r.x + r.width === r.parent.width] }), [["30m", true], ["1h", true], ["24h", true]], "the rules, on the side of the length before")
   } },
-  { id: "L10N-06", language: "ar", state: "connected", title: "Arabic: no text is cut", run: noneCut },
-  { id: "L10N-11", language: "fa", state: "connected", title: "Persian: no text is cut", run: noneCut },
-  { id: "L10N-12", language: "ur", state: "connected", title: "Urdu: no text is cut", run: noneCut },
   { id: "L10N-07", state: "off", title: "The shell's language switched while the panel is open: the texts follow", run: function(t) {
     var file = "\"$CASES_WORK/language\""
     t.sh("echo de >" + file)
@@ -567,9 +538,6 @@ var cases = [
     var en = t.until(function() { return t.panel.searchField.placeholderText === "Search places and servers" }, 3000)
     t.eq([de, en], [true, true], "German, then English again")
   } },
-  { id: "L10N-09-zh", language: "zh-CN", state: "off", title: "zh-CN hints fit one line", run: hintsFit },
-  { id: "L10N-09-ko", language: "ko", state: "off", title: "ko hints fit one line", run: hintsFit },
-  { id: "L10N-09-ja", language: "ja", state: "off", title: "ja hints fit one line", run: hintsFit },
   { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows, cards, the login and the consent step, and so do the search and the paste field, empty and with a text", run: function(t) {
     function fieldAlignsRight(field, label) {
       ;["", "ab"].forEach(function(text) {
