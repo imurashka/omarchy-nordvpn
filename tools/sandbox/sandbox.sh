@@ -39,7 +39,9 @@ sandbox() {
   cp "$shell" "$work/config/shell.qml"
 
   export FAKE_NORDVPN_DIR="$work/fake"
-  printf '#!/bin/bash\nexec bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
+  # Omarchy's shell runs with SIGINT ignored, and so does all that it starts. The real client
+  # listens for it all the same; a bash can do that only when it starts with it not ignored.
+  printf '#!/bin/bash\nexec env --default-signal=INT bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
   # The terminal the setup card opens: logged, never opened.
   printf '#!/bin/bash\necho "terminal $*" >>%q\n' "$work/fake/calls" >"$work/bin/omarchy-launch-floating-terminal-with-presentation"
   # The restart of the shell: logged, never done.
@@ -54,9 +56,7 @@ sandbox() {
 echo "curl \$*" >>"$work/fake/calls"
 load=\$(cat "$work/fake/load" 2>/dev/null || echo 42)
 [[ \$load == fail ]] && exit 7
-# As the real one in Omarchy's shell: SIGINT is ignored there, and so by all that the shell
-# starts. Any other signal ends it at once, since it waits in the background.
-trap '' INT
+# A signal ends it at once, since it waits in the background.
 [[ -f "$work/fake/curl-delay" ]] && { sleep "\$(cat "$work/fake/curl-delay")" >/dev/null 2>&1 & wait; }
 url=\${!#}
 if [[ \$url == *servers/countries* ]]; then

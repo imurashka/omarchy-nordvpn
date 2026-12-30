@@ -25,7 +25,8 @@ import "monitors.js" as Monitors
 // for each scripted case of tests/integration/*.js in the language CASES_LANGUAGE whose ID
 // matches CASES_ONLY, it starts the fake in the case's state, builds the
 // panel (CASES_PANEL_URL) afresh, opens it, runs the case's steps with
-// QtTest pressing keys and clicking, and prints one line:
+// QtTest pressing keys and clicking, and prints two lines:
+//   CASE_START <id> <title>
 //   CASE <id> pass
 //   CASE <id> fail: <what was wrong>
 ShellRoot {
@@ -98,13 +99,13 @@ ShellRoot {
       root.until(function() { return shProcess.done && !shProcess.running }, 10000)
       return shProcess.out
     },
-    wait: function(ms) { qt.wait(ms) },
+    wait: function(ms) { root.wait(ms) },
     // Opens another window, like a terminal, over the open panel; `there` runs
     // while it has the keyboard.
     openWindow: function(there) {
-      otherWindow.visible = true; qt.wait(100)
+      otherWindow.visible = true; root.wait(100)
       if (there) there()
-      otherWindow.visible = false; winContent.Window.window.requestActivate(); qt.wait(100)
+      otherWindow.visible = false; winContent.Window.window.requestActivate(); root.wait(100)
     },
     until: function(fn, ms) { return root.until(fn, ms) },
     start: function(preset, opts) { return root.start(preset, opts || {}) },
@@ -125,7 +126,7 @@ ShellRoot {
     key: function(key, modifiers) {
       if (typeof key !== "number") { root.fail("key() takes a Qt.Key_ code, got " + JSON.stringify(key)); return }
       qt.keyClick(key, modifiers === undefined ? Qt.NoModifier : modifiers)
-      qt.wait(20)
+      root.wait(20)
     },
     // Holds a key down for `ms`, with the repeats that a keyboard sends (after
     // 250 ms, 40 times a second, as in Omarchy). QtTest has none, so these are
@@ -135,7 +136,7 @@ ShellRoot {
       var number = ({ [Qt.Key_Return]: "34", [Qt.Key_Space]: "71", [Qt.Key_Down]: "154", [Qt.Key_Delete]: "157" })[key]
       root.t.sh("event() { printf '" + "\\0".repeat(16) + "\\1\\0\\" + number + "\\0\\'$1'\\0\\0\\0' >>\"$CASES_WORK/keys\"; }; "
         + "event 1; sleep 0.25; for ((i = 0; i < " + Math.round((ms - 250) / 25) + "; i++)); do event 2; sleep 0.025; done; event 0")
-      qt.wait(20)
+      root.wait(20)
     },
     // QTest::keyClick(char) aborts the whole process (QTEST_ASSERT in
     // qasciikey.cpp) on a character outside ASCII, so only printable ASCII
@@ -150,7 +151,7 @@ ShellRoot {
         if (!f || !f.activeFocus) { root.fail("cannot type '" + text[i] + "': no focused text field"); return }
         f.insert(f.cursorPosition, text[i])
       }
-      qt.wait(40)
+      root.wait(40)
     },
     click: function(item, button) {
       if (!item) { root.fail("nothing to click"); return }
@@ -161,28 +162,28 @@ ShellRoot {
         var now = Math.round(p.x) + "," + Math.round(p.y) + "," + Math.round(item.width)
         if (now === at) break
         at = now
-        qt.wait(40)
+        root.wait(40)
       }
       // As a hand does: the panel asks where the pointer is. It takes a click at the
       // spot of the last one for the second of a double click, and this one is not.
       qt.mouseMove(item, item.width / 2, item.height / 2)
       if (root.widget.gate.second()) root.until(function() { return !root.widget.gate.swapped }, 1500)
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
-      qt.wait(50)
+      root.wait(50)
     },
     // A click at a point, at once: two of them are a double click.
-    clickAt: function(item, x, y) { qt.mouseClick(item, x, y); qt.wait(30) },
+    clickAt: function(item, x, y) { qt.mouseClick(item, x, y); root.wait(30) },
     doubleClick: function(item, x, y) {
-      qt.mouseMove(item, x - 1, y); qt.wait(20); qt.mouseMove(item, x, y); qt.wait(20)
+      qt.mouseMove(item, x - 1, y); root.wait(20); qt.mouseMove(item, x, y); root.wait(20)
       var p = item.mapToItem(root.widget.keyCatcher, x, y)
       for (var i = 0; i < 2; i++) root.t.clickAt(root.widget.keyCatcher, p.x, p.y)
     },
     press: function(item, x, y) { qt.mousePress(item, x, y) },
     move: function(item, x, y) { qt.mouseMove(item, x, y) },
-    release: function(item, x, y) { qt.mouseRelease(item, x, y); qt.wait(50) },
+    release: function(item, x, y) { qt.mouseRelease(item, x, y); root.wait(50) },
     // The mouse wheel over the middle of `item`: dy 120 is a notch, negative scrolls down.
-    wheel: function(item, dy) { if (item) { qt.mouseWheel(item, item.width / 2, item.height / 2, 0, dy); qt.wait(50) } },
-    hover: function(item) { if (item) { qt.mouseMove(item, item.width / 2, item.height / 2); qt.wait(30) } },
+    wheel: function(item, dy) { if (item) { qt.mouseWheel(item, item.width / 2, item.height / 2, 0, dy); root.wait(50) } },
+    hover: function(item) { if (item) { qt.mouseMove(item, item.width / 2, item.height / 2); root.wait(30) } },
     get panel() { return root.widget },
     get vpn() { return root.widget ? root.widget.vpn : null },
     get settings() { return root.settingsNow },
@@ -220,6 +221,10 @@ ShellRoot {
   })
 
   function fail(message) { if (failure === "") failure = message }
+
+  // On a busy machine one turn of the event loop can take longer than `ms`, and
+  // what a press changes shows after a few turns.
+  function wait(ms) { for (var n = 0; n < 4; n++) qt.wait(ms / 4) }
 
   function until(fn, ms) {
     var end = Date.now() + (ms || 3000)
@@ -303,7 +308,7 @@ ShellRoot {
   }
 
   function stop() {
-    if (widget) { widget.close(); unload(); qt.wait(50) }
+    if (widget) { widget.close(); unload(); root.wait(50) }
   }
 
   function build(opts) {
@@ -319,7 +324,7 @@ ShellRoot {
     // The first poll: installed or not, the state, the settings, the account.
     if (!opts.unanswered) until(function() {
       var v = widget.vpn
-      return !v.installed || (v.problem !== "" && v.problem !== "starting") || (v.status.known && v.vpnSettings.known && v.loggedIn !== null) || v.loggedIn === false
+      return !v.installed || (v.problem !== "" && v.problem !== "starting") || (v.status.known && (v.vpnSettings.known || v.settingsUnread) && v.loggedIn !== null) || v.loggedIn === false
     }, 4000)
     if (opts.closed) return true
     widget.open()
@@ -327,12 +332,15 @@ ShellRoot {
     qt.mouseMove(winContent, winContent.width - 2, winContent.height - 2)
     // Open: the content is built and the first focus has landed.
     until(function() { return widget.keyCatcher && widget.keyCatcher.visible }, 2000)
-    qt.wait(60)
+    root.wait(60)
     // A hover of a case comes from a pointer that moved there, not from one
     // that rested where the panel opened (KEY-175).
     widget.gate.unseen = false
-    // The groups come with the open.
-    if (widget.ready) until(function() { return widget.vpn.groups.length > 0 }, 1500)
+    // The groups come with the open, and so do both caches once more, checked: rows that came
+    // later would put a list back that the case has scrolled.
+    if (widget.ready) until(function() {
+      return widget.vpn.groups.length > 0 && !widget.vpn.catalogLoading && !widget.vpn.serversLoading
+    }, 1500)
     return true
   }
 
@@ -387,10 +395,10 @@ ShellRoot {
     var shard = env("CASES_SHARD", "0/1").split("/").map(Number)
     list = list.filter(function(c, i) { return i % shard[1] === shard[0] })
     // After a crash, run.sh starts again after the case that crashed.
-    var after = list.map(function(c) { return c.id }).indexOf(env("CASES_AFTER", ""))
+    var after = list.map(function(c) { return c.id }).lastIndexOf(env("CASES_AFTER", ""))
     for (var i = after + 1; i < list.length; i++) {
       var c = list[i]
-      console.log("CASE_START " + c.id)
+      console.log("CASE_START " + c.id + " " + c.title)
       failure = ""
       try {
         if (start(c.state || "connected", c)) c.run(t)

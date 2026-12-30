@@ -444,7 +444,7 @@ var cases = [
     t.panel.open()
     t.eq(C.hero(t), "Not secured", "head at the second opening")
 
-    t.start("paused", { closed: true, vars: ["PAUSE_LEFT=1", "CONNECT_FAIL_LATE=no"] })
+    t.start("paused", { closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"] })
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "no error to go")
     t.setVar("CONNECT_FAIL_LATE=")
     t.fake("connect de")
@@ -459,15 +459,15 @@ var cases = [
       t.wait(300)
       t.eq(t.vpn.lastError, "", how + ": error")
     })
-    t.start("paused", { vars: ["PAUSE_LEFT=1", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=3"] })
-    t.check(t.until(function() { return t.vpn.connectionState === "connecting" }, 5000), "NordVPN did not try: " + t.vpn.connectionState)
+    t.start("paused", { vars: ["PAUSE_LEFT=3", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=3"] })
+    t.check(t.until(function() { return t.vpn.connectionState === "connecting" }, 9000), "NordVPN did not try: " + t.vpn.connectionState)
     press(t, "Cancel")
     t.check(C.state(t, "disconnected", 6000), "after Cancel: " + t.vpn.connectionState)
     t.wait(300)
     t.eq(t.vpn.lastError, "", "Cancel: error")
   } },
-  { id: "ACT-70", state: "paused", vars: ["PAUSE_LEFT=1", "CONNECT_FAIL_LATE=no", "KILLSWITCH=enabled"], title: "The VPN does not come back with Kill Switch on: over the map why, and the head says that there is no internet", run: function(t) {
-    C.error(t, C.NOT_BACK, 6000)
+  { id: "ACT-70", state: "paused", vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no", "KILLSWITCH=enabled"], title: "The VPN does not come back with Kill Switch on: over the map why, and the head says that there is no internet", run: function(t) {
+    C.error(t, C.NOT_BACK, 9000)
     t.eq([C.hero(t), C.mainTexts(t)], ["Kill Switch is blocking the internet", ["Quick connect"]], "head, buttons")
     t.check(t.shows("Kill Switch is blocking the internet"), "the head does not show it")
   } },
@@ -559,7 +559,7 @@ var cases = [
     t.eq([seen, t.panel.opened], [["Could not connect", "Firewall mark", "Allowlist", ""], true], "one after the other, open")
   } },
 
-  { id: "ACT-75", state: "paused", closed: true, vars: ["PAUSE_LEFT=1", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "One status with no answer while the panel is closed does not lose why the pause or the connect failed; a change of the VPN after it still does", run: function(t) {
+  { id: "ACT-75", state: "paused", closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "One status with no answer while the panel is closed does not lose why the pause or the connect failed; a change of the VPN after it still does", run: function(t) {
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "the pause did not fail")
     t.wait(300)
     C.silentOnce(t)

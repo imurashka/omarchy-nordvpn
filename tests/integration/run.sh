@@ -9,11 +9,13 @@
 #   tests/integration/run.sh [--language en] [--part 1/12] [ID or prefix-]...
 #   tests/integration/run.sh --bar [ID or prefix-]...
 #
-# The cases run in several sandboxes at once (CASES_JOBS, the number of
-# CPUs up to 6 by default), each with its own fake, cache and quickshell.
-# Prints one line per case (pass, or fail with what was wrong), then the
-# counts. A QML warning of the plugin fails the case it came in. Exits 1 when
-# a case failed, when one did not run (cases.mjs counts them), and when none ran.
+# The cases run in several sandboxes at once (CASES_JOBS, three for each CPU
+# up to 12 by default: a case mostly waits), each with its own fake, cache and
+# quickshell. Prints one line per case (pass, or fail with what was wrong and
+# the title under it) when its sandbox ends, then the failures again and the
+# counts. A QML warning of the plugin fails the case it came in, and so does a
+# hang of two minutes. Exits 1 when a case failed, when one did not run
+# (cases.mjs counts them), and when none ran.
 # --language runs only the cases of one language (Omarchy's code, as in
 # texts/), --part only every n-th of them: a PR runs the English ones in
 # parts, one CI job each (.github/workflows/tests.yml).
@@ -43,7 +45,7 @@ if [[ ! $part =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || (( BASH_REMATCH[1] > BASH_R
 fi
 
 only="$*"
-jobs=${CASES_JOBS:-$(( $(nproc) < 6 ? $(nproc) : 6 ))}
+jobs=${CASES_JOBS:-$(( 3 * $(nproc) < 12 ? 3 * $(nproc) : 12 ))}
 languages=$(node "$repo/tests/integration/cases.mjs" languages "$@") || exit 1
 [[ -z $language ]] || languages=$(grep -xF -- "$language" <<<"$languages")
 if [[ -z $languages ]]; then
@@ -58,7 +60,8 @@ fi
 (( jobs > expected )) && jobs=$expected
 
 top=$(mktemp -d)
-trap 'rm -rf "$top"' EXIT
+# Ctrl+C does not reach the shards: a background job ignores it.
+trap 'kill $(jobs -p) 2>/dev/null; wait; rm -rf "$top"' EXIT
 
 # shellcheck source=tools/sandbox/sandbox.sh
 source "$repo/tools/sandbox/sandbox.sh"
@@ -79,45 +82,56 @@ shard() {
   # The keyboard of t.hold (shell.qml): Qt reads its events from this pipe. Its
   # plugin takes only a path that starts with /dev/.
   mkfifo "$work/keys"
-  local after="" results="$work/results"
-  : >"$results"
+  local after="" shell="" watch=""
+  trap 'kill -9 $shell $watch 2>/dev/null; exit' TERM
   while true; do
     env "${sandbox_env[@]}" OMARCHY_LANGUAGE_FILE="$work/language" \
       QT_QPA_GENERIC_PLUGINS="evdevkeyboard:/dev/..$work/keys" \
       CASES_WORK="$work" CASES_FAKE="$repo/tools/fake-nordvpn.sh" CASES_PANEL_URL="$url" \
       CASES_LANGUAGE="$language" CASES_ONLY="$only" CASES_AFTER="$after" CASES_PART="$part" CASES_SHARD="$index/$count" \
-      env --default-signal=INT timeout 1800 quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null
+      quickshell -p "$work/config" --no-color >"$work/log" 2>&1 </dev/null &
+    shell=$!
+    # A case that hangs writes nothing more to the log.
+    while sleep 5; do (( EPOCHSECONDS - $(stat -c %Y "$work/log") < 120 )) || kill -9 "$shell"; done >/dev/null 2>&1 &
+    watch=$!
+    wait "$shell" 2>/dev/null
+    kill "$watch"
     # A TypeError counts in any file: the shell's own ones throw on what the
     # plugin gives them. Not a list that is destroyed while Qt still builds its
     # rows ("during incubation"): a case can end at any moment.
-    awk -v plugin="$repo/app/" '
-      /CASE_START / { warning = "" }
+    awk -v plugin="$repo/app/" -v sandbox="'$language', shard $index" '
+      function failed(line) { print line; print "  " title }
+      match($0, /CASE_START [^ ]+/) {
+        id = substr($0, RSTART + 11, RLENGTH - 11); title = substr($0, RSTART + RLENGTH + 1); warning = ""
+      }
+      /WARN|ERROR/ { problems = problems "\n" $0 }
+      /ERROR/ { problem = $0 }
       /WARN|ERROR/ && /\.(qml|js)[:[]/ && !/during incubation/ && (index($0, plugin) || /TypeError/) && warning == "" {
         at = index($0, plugin)
         warning = substr($0, at ? at + length(plugin) : 1)
       }
+      match($0, /CASE_LOG .*/) { print "  log: " substr($0, RSTART + 9) }
       match($0, /CASE [^ ]+ (pass|fail).*/) {
         line = substr($0, RSTART + 5)
         if (warning != "" && sub(/ pass$/, "", line)) line = line " fail: QML warning: " warning
-        print line
-      }' "$work/log" >>"$results"
-    grep "CASE_LOG" "$work/log" | sed 's/^.*CASE_LOG /  log: /' >>"$work/notes"
+        if (line ~ / pass$/) print line; else failed(line)
+      }
+      /CASES_DONE/ { done = 1 }
+      END {
+        if (done) exit
+        if (id == "") print "quickshell fail: did not start in " sandbox ":" problems
+        else failed(id " fail: quickshell crashed or hung (" problem ")")
+      }' "$work/log" | flock "$top/print" tee -a "$work/results"
     grep -q CASES_DONE "$work/log" && break
     after=$(grep -oE 'CASE_START \S+' "$work/log" | tail -1 | cut -d' ' -f2)
-    if [[ -z $after ]]; then
-      { echo "The run in '$language' did not start:"; grep -E "ERROR|WARN" "$work/log" | tail -20; } >>"$work/notes"
-      echo "Sandbox '$language' shard $index fail: quickshell did not start" >>"$results"
-      break
-    fi
-    echo "$after fail: quickshell crashed or hung ($(grep -E 'ERROR' "$work/log" | tail -1 | sed -E 's/^ *ERROR: //'))" >>"$results"
+    [[ -n $after ]] || break
   done
 }
 
 # English carries most cases, so it is split; each other language is one shard.
+# A background job of a script starts with SIGINT ignored, and so does its
+# quickshell, as Omarchy's shell does.
 running=0
-# A background job of a script starts with SIGINT ignored, and its children
-# inherit that: quickshell gets it back (env --default-signal in shard), so
-# the fake can take the SIGINT with which the panel cancels a connect.
 if grep -qx en <<<"$languages"; then
   for i in $(seq 0 $((jobs - 1))); do
     shard en "$i" "$jobs" &
@@ -132,11 +146,9 @@ for language in $languages; do
 done
 wait
 
-cat "$top"/*/notes 2>/dev/null
-cat "$top"/*/results | sort -V >"$top/results"
-cat "$top/results"
-pass=$(grep -c ' pass$' "$top/results")
-fail=$(grep -c ' fail' "$top/results")
+pass=$(cat "$top"/*/results | grep -cE '^\S+ pass$')
+fail=$(cat "$top"/*/results | grep -cE '^\S+ fail')
+(( fail == 0 )) || { echo "Failed:"; grep -hEA1 --no-group-separator '^\S+ fail' "$top"/*/results; }
 echo "passed $pass, failed $fail"
 if (( pass + fail != expected )); then
   echo "Only $((pass + fail)) of $expected cases ran. Is every case file in the list of tests/integration/shell.qml?" >&2

@@ -144,9 +144,9 @@ var cases = [
     t.setVar("LAN=enabled")
     t.rebuild({ settings: t.settings }); open(t)
     t.check(toggle(t, "LAN discovery").checked, "LAN did not start on")
-    t.setVar("LAN=disabled")
+    C.pollSlowly(t); t.wait(300); t.setVar("LAN=disabled")
     t.clearCalls(); click(t, "LAN discovery")
-    t.check(C.called(t, "nordvpn set lan-discovery off"), "no command for the stale switch")
+    t.check(C.called(t, "nordvpn set lan-discovery off"), "no command for the stale switch: " + t.calls())
     t.check(t.until(function() { return !t.vpn.busy && !toggle(t, "LAN discovery").checked }, 3000), "LAN switch did not follow")
     t.eq(t.vpn.lastError, "", "a failure shows")
   } },

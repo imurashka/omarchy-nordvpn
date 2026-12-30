@@ -748,7 +748,7 @@ var cases = [
   } },
 
   // The way of a pasted token to the client: NordVPN's hidden prompt
-  { id: "SIGN-55", state: "signed-out", vars: ["LOGIN_SECONDS=0.6"], title: "A token login that works: the token is in no command line, no environment and no file, at no moment", run: function(t) {
+  { id: "SIGN-55", state: "signed-out", vars: ["LOGIN_SECONDS=2"], title: "A token login that works: the token is in no command line, no environment and no file, at no moment", run: function(t) {
     t.check(signinShown(t), "no login card")
     var secret = newToken()
     t.setVar("VALID_TOKENS=" + secret)
@@ -757,7 +757,7 @@ var cases = [
     t.eq(tokenLogins(t), 1, "logins")
     t.eq([t.vpn.lastError, leaks(t, secret), running(t)], ["", [], []], "error, texts with the token, logins left")
   } },
-  { id: "SIGN-56", state: "signed-out", vars: ["LOGIN_SECONDS=0.6"], title: "A token that NordVPN refuses shows nowhere either", run: function(t) {
+  { id: "SIGN-56", state: "signed-out", vars: ["LOGIN_SECONDS=2"], title: "A token that NordVPN refuses shows nowhere either", run: function(t) {
     t.check(signinShown(t), "no login card")
     var secret = newToken()
     t.eq(shownWhile(t, secret, function() { return signinError(t) !== null }), [], "the token shows in")
@@ -766,7 +766,7 @@ var cases = [
   } },
   { id: "SIGN-57", state: "signed-out", vars: ["LOGIN_SECONDS=999"], title: "A token login that hangs is stopped at its limit: NordVPN did not answer, the token shows nowhere, and no process is left", run: function(t) {
     t.check(signinShown(t), "no login card")
-    t.vpn.signinLimitMs = 1000
+    t.vpn.signinLimitMs = 2500
     var secret = newToken()
     t.eq(shownWhile(t, secret, function() { return signinError(t) !== null }), [], "the token shows in")
     t.eq(signinError(t).text, "NordVPN did not answer. Try again", "error")

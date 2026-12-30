@@ -8,7 +8,7 @@
 
 function row(t, title) { return t.panel.rows[C.rowIndex(t, title)] }
 function sub(t, title) { var r = row(t, title); return r ? C.subtitle(t, r) : "<no row>" }
-function search(t, q) { t.type(q); t.wait(150) }
+function search(t, q) { t.type(q) }
 var FRANKFURT = ["SERVER=Germany #1234", "HOST=de1234.nordvpn.com", "COUNTRY=Germany", "CITY=Frankfurt"]
 
 var cases = [
@@ -711,5 +711,5 @@ var cases = [
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "SRC-45", p: 2, bar: "NordLynx. Type `pl277` (or another server that NordVPN has) and press `Enter`; then `nordvpn set post-quantum off`, press TCP on Settings and `Reconnect now`; type `germany`, press `Enter` and at once `Cancel`. After it NordLynx and `nordvpn set post-quantum on`",
     expected: "`nordvpn status` says that server with NordLynx, then the same server with OpenVPN (TCP). After `Cancel` the panel says `Not secured` within 2 s, with no error, and nothing connects in the next minute",
-    why: "the real client's connect by name and its cancel; Omarchy starts the shell with SIGINT ignored, and the sandbox does not" }
+    why: "the real client's connect by name and its cancel" }
 ]
