@@ -175,6 +175,7 @@
   "setting.reconnect": "重新连接以应用更改",
   "setting.notify": "通知",
   "setting.notify.help": "连接和断开时显示 NordVPN 通知",
+  "setting.notify.needsTray": "仅在托盘图标开启时可用",
   "setting.tray": "托盘图标",
   "setting.tray.help": "除本插件的图标外，再显示 NordVPN 自带的图标",
   "setting.analytics": "应用性能数据",

@@ -175,6 +175,7 @@
   "setting.reconnect": "Forbind igen for at anvende ændringerne",
   "setting.notify": "Notifikationer",
   "setting.notify.help": "NordVPN-beskeder ved til- og frakobling",
+  "setting.notify.needsTray": "Kun tilgængelige med bakkeikonet slået til",
   "setting.tray": "Bakkeikon",
   "setting.tray.help": "NordVPN's eget ikon i bakken ud over panelets",
   "setting.analytics": "Appens ydelsesdata",

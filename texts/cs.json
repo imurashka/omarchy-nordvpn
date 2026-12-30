@@ -175,6 +175,7 @@
   "setting.reconnect": "Znovu se připojte, aby se změny projevily",
   "setting.notify": "Oznámení",
   "setting.notify.help": "Oznámení NordVPN při připojení a odpojení",
+  "setting.notify.needsTray": "Dostupná jen se zapnutou ikonou v liště",
   "setting.tray": "Ikona v liště",
   "setting.tray.help": "Ikona NordVPN v liště, vedle ikony pluginu",
   "setting.analytics": "Data o výkonu aplikace",
@@ -189,7 +190,7 @@
   "protocol.confirm": "Znovu připojit kvůli změně protokolu? Aby se změna projevila, znovu vás připojíme k VPN",
   "protocol.confirmWithout": "Znovu připojit kvůli změně protokolu? %1 není s protokolem %2 k dispozici, proto vás znovu připojíme bez této funkce",
   "protocol.confirmServer": "Znovu připojit kvůli změně protokolu? Server %1 není s protokolem %2 k dispozici, proto vás znovu připojíme k jinému serveru ve stejném městě",
-  "protocol.reconnect": "Znovu připojit",
+  "protocol.reconnect": "Připojit nyní",
   "protocol.postQuantumOn": "Tento protokol není kompatibilní s postkvantovým šifrováním. Chcete-li ho použít, nejdříve vypněte postkvantové šifrování",
 
   "defaults.title": "Výchozí nastavení",

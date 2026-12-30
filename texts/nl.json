@@ -175,6 +175,7 @@
   "setting.reconnect": "Verbind opnieuw om de wijzigingen toe te passen",
   "setting.notify": "Meldingen",
   "setting.notify.help": "NordVPN-meldingen bij verbinden en verbreken",
+  "setting.notify.needsTray": "Alleen als het systeemvakpictogram aanstaat",
   "setting.tray": "Systeemvakpictogram",
   "setting.tray.help": "Extra pictogram van NordVPN in het systeemvak",
   "setting.analytics": "Prestatiegegevens van de app",

@@ -175,6 +175,7 @@
   "setting.reconnect": "Återanslut för att tillämpa ändringarna",
   "setting.notify": "Aviseringar",
   "setting.notify.help": "NordVPN-aviseringar när VPN slås på eller av",
+  "setting.notify.needsTray": "Bara tillgängliga när systemfältsikonen är på",
   "setting.tray": "Systemfältsikon",
   "setting.tray.help": "NordVPN:s egen ikon, utöver den här panelens",
   "setting.analytics": "Appens prestandadata",

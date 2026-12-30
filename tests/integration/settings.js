@@ -92,16 +92,18 @@ var cases = [
       "account-details": ["Account created", "Dedicated IP", "Dedicated Server", "Multi-factor authentication (MFA)", "Terms of Service", "Auto-renewal terms", "Privacy Policy"] }, "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false, true, true, true, false], "values")
   } },
-  { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
+  { id: "SET-02", state: "off", title: "Each switch's line, and the one of Notifications with Tray icon on", run: function(t) {
     open(t)
     var want = { "Kill Switch": "Block the internet whenever the VPN is down", "LAN discovery": "Reach home devices and be visible to them",
       "Real-time protection": "Stop scams and phishing while the VPN is on", "Post-quantum encryption": "Only available with the NordLynx protocol",
-      "Notifications": "NordVPN alerts on connect and disconnect", "Tray icon": "NordVPN's own icon, beside this plugin's",
+      "Notifications": "Only available with Tray icon on", "Tray icon": "NordVPN's own icon, beside this plugin's",
       "App performance data": "Share it with NordVPN to improve the app", "Firewall": "Let NordVPN use the system firewall",
-      "Route traffic through the VPN": "When off: no internet while connected", "Ignore ARP requests": "Do not reveal the VPN to the local network",
+      "Route traffic through the VPN": "When off: no internet while the VPN is on", "Ignore ARP requests": "Do not reveal the VPN to the local network",
       "Encrypted Client Hello": "Only available with the NordWhisper protocol" }
     var bad = Object.keys(want).filter(function(l) { return toggle(t, l).description !== want[l] })
     t.eq(bad, [], "lines")
+    t.setVar("TRAY=enabled")
+    t.check(t.until(function() { return toggle(t, "Notifications").description === "NordVPN alerts on connect and disconnect" }, 3000), "with Tray icon on: " + toggle(t, "Notifications").description)
   } },
   { id: "SET-03", state: "off", title: "Kill Switch on: the switch follows the settings read again, and the client's line does not show", run: function(t) {
     open(t); t.clearCalls(); click(t, "Kill Switch")
@@ -757,6 +759,7 @@ var cases = [
         t.panel.settingIds.forEach(function(id, index) {
           var row = t.panel.settingsFlick.rowAt(index)
           if (row.kind === "switch") t.eq([row.unknown, row.controlItem.text], [true, "—"], what + ", " + id + ": control")
+          if (id === "notify") t.eq(row.description, "NordVPN alerts on connect and disconnect", what + ": the line of Notifications")
           if (["switch", "field", "protocol", "entry"].indexOf(row.kind) === -1) return
           t.check(t.panel.settingOff(id), what + ", " + id + " is not off")
           t.panel.activateSetting(id)
@@ -1372,7 +1375,7 @@ var cases = [
   // Restore defaults
   { id: "SET-47", state: "off", title: "Restore defaults row: its line and Restore, which asks first", run: function(t) {
     open(t); t.clearCalls(); show(t, at(t, "defaults"))
-    t.check(t.shows("Default settings") && t.shows("Kill Switch and login stay"), "row texts")
+    t.check(t.shows("Default settings") && t.shows("Kill Switch and your login do not change"), "row texts")
     t.click(t.button("Restore"))
     t.check(t.panel.confirming && t.shows("Restore NordVPN's default settings? Kill Switch stays as it is, and you stay logged in"), "no dialog")
     t.eq([dialog(t).selectedIndex, dialog(t).confirmText], [0, "Restore"], "Cancel selected, the confirm button")

@@ -175,6 +175,7 @@
   "setting.reconnect": "Savienojies vēlreiz, lai lietotu izmaiņas",
   "setting.notify": "Paziņojumi",
   "setting.notify.help": "NordVPN ziņo, kad VPN savienojas vai atvienojas",
+  "setting.notify.needsTray": "Pieejami tikai ar ieslēgtu ikonu teknē",
   "setting.tray": "Ikona teknē",
   "setting.tray.help": "NordVPN ikona teknē papildus šī paneļa ikonai",
   "setting.analytics": "Lietotnes veiktspējas dati",

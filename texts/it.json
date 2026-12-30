@@ -175,6 +175,7 @@
   "setting.reconnect": "Riconnettiti per applicare le modifiche",
   "setting.notify": "Notifiche",
   "setting.notify.help": "NordVPN avvisa quando ti connetti o disconnetti",
+  "setting.notify.needsTray": "Solo con l'icona nel vassoio attiva",
   "setting.tray": "Icona nel vassoio",
   "setting.tray.help": "L'icona di NordVPN nel vassoio, oltre a questa",
   "setting.analytics": "Dati sulle prestazioni dell'app",
@@ -189,7 +190,7 @@
   "protocol.confirm": "Riconnettersi per cambiare protocollo? Per applicare la modifica, ti riconnetteremo alla VPN",
   "protocol.confirmWithout": "Riconnettersi per cambiare protocollo? %1 non è disponibile con %2, quindi ti riconnetteremo senza",
   "protocol.confirmServer": "Riconnettersi per cambiare protocollo? Il server %1 non è disponibile con %2, quindi ti riconnetteremo a un altro server nella stessa città",
-  "protocol.reconnect": "Riconnetti ora",
+  "protocol.reconnect": "Riconnetti",
   "protocol.postQuantumOn": "Questo protocollo non è compatibile con la crittografia post-quantistica. Per usarlo, disattivala prima",
 
   "defaults.title": "Impostazioni predefinite",

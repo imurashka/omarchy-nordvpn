@@ -266,6 +266,7 @@ Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect`, `on` and
 
 - While connected, a new protocol or post-quantum value prints a second line, `You're connected to the VPN. Please reconnect to apply the setting.` The tunnel stays as it is. Paused or disconnected, there is no second line.
 - `set killswitch on` or `off` with `Firewall: disabled` prints `Firewall must be enabled to use 'Kill Switch'.`, changes nothing and exits **0**.
+- `notify` needs `Tray: enabled` (source: `cmd/norduser/main.go`, `tray/notifications.go`): the program of the tray icon sends the alerts on connect and disconnect, and with the tray off it does not watch the connection. `set notify` takes a value all the same.
 - A value it does not know: `The command you entered is not valid. Run 'nordvpn set <name> --help' to view available options.` rc 1. A name it does not know: `Command '<name>' doesn't exist.` rc 1.
 
 ### The place of auto-connect

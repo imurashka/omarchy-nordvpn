@@ -175,6 +175,7 @@
   "setting.reconnect": "Reconnecta per aplicar els canvis",
   "setting.notify": "Notificacions",
   "setting.notify.help": "NordVPN avisa quan es connecta i es desconnecta",
+  "setting.notify.needsTray": "Només amb la icona a la safata activada",
   "setting.tray": "Icona a la safata",
   "setting.tray.help": "Icona de NordVPN a la safata, a més d'aquesta",
   "setting.analytics": "Dades de rendiment de l'aplicació",
@@ -189,7 +190,7 @@
   "protocol.confirm": "Vols reconnectar per canviar el protocol? Per aplicar aquest canvi, et reconnectarem a la VPN",
   "protocol.confirmWithout": "Vols reconnectar per canviar el protocol? %1 no està disponible amb %2, així que et reconnectarem sense",
   "protocol.confirmServer": "Vols reconnectar per canviar el protocol? El servidor %1 no està disponible amb %2, així que et reconnectarem a un altre servidor de la mateixa ciutat",
-  "protocol.reconnect": "Reconnecta ara",
+  "protocol.reconnect": "Reconnecta",
   "protocol.postQuantumOn": "Aquesta opció no és compatible amb el xifratge postquàntic. Per fer-la servir, primer desactiva el xifratge postquàntic",
 
   "defaults.title": "Configuració per defecte",
@@ -220,7 +221,7 @@
   "account.tokenValid": "Has tancat la sessió. El teu token d'accés encara és vàlid i es pot fer servir per tornar a iniciar sessió fins que el revoquis a Nord Account",
 
   "signin.title": "Inicia sessió a NordVPN",
-  "signin.help": "Obre la pàgina d'inici de sessió al navegador. Permet que obri NordVPN quan ho demani",
+  "signin.help": "Prem per obrir la pàgina d'inici de sessió al navegador. Permet que obri NordVPN quan ho demani",
   "signin.waiting": "Completa l'inici de sessió al navegador. No s'ha obert res? Prem aquí per tornar-ho a provar o enganxa un token d'accés a sota",
   "signin.killSwitch": "El Kill Switch bloqueja la pàgina d'inici de sessió. Desactiva'l de moment per continuar o enganxa un token d'accés",
   "signin.killSwitchOff": "Desactiva el Kill Switch",
@@ -244,9 +245,9 @@
   "consent.deny": "No permetis",
   "consent.allow": "Permet",
   "setup.title": "Configura NordVPN",
-  "setup.notInstalled": "El client no està instal·lat. Obre un terminal que l'instal·la i et demana la contrasenya",
-  "setup.daemonDown": "El servei nordvpnd no s'està executant. Obre un terminal que l'inicia i et demana la contrasenya",
-  "setup.noAccess": "No tens permís per usar el servei nordvpnd. Obre un terminal que t'afegeix al grup nordvpn; després, reinicia l'ordinador",
+  "setup.notInstalled": "El client no està instal·lat. Prem per obrir un terminal que l'instal·la i et demana la contrasenya",
+  "setup.daemonDown": "El servei nordvpnd no s'està executant. Prem per obrir un terminal que l'inicia i et demana la contrasenya",
+  "setup.noAccess": "No tens permís per usar el servei nordvpnd. Prem per obrir un terminal que t'afegeix al grup nordvpn; després, reinicia l'ordinador",
 
   "update.action": "Actualitza",
   "update.notes": "Novetats de la %1",

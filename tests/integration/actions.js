@@ -711,7 +711,7 @@ var cases = [
     t.clearCalls()
     press(t, "Cancel")
     t.check(C.called(t, "nordvpn disconnect", 1000), "no disconnect")
-    t.check(t.shows("Disconnects once this connect has ended"), "caption: " + t.panel.mainCaption)
+    t.check(t.shows("The VPN disconnects when this attempt ends"), "caption: " + t.panel.mainCaption)
     t.eq(C.mainTexts(t), ["Cancel"], "buttons")
     pressLater(t, "Cancel")
     t.check(t.until(function() { return disconnects(t) === 2 }, 1000), "the second press asked for nothing")

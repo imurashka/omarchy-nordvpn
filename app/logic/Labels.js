@@ -389,9 +389,9 @@ function noAnswerHelp(vpn, tr) {
 
 // An error (Service.lastError): a key of this panel's texts
 // ("signin.timeout") in the user's language, else the client's own words as
-// they are.
+// they are: Omarchy's t() gives back what is no key.
 function errorText(error, tr) {
-  return /^(consent|signin|protocol|pause|firewall|routing|list|pair)\.[A-Za-z]+$/.test(error) ? tr.t(error) : String(error || "")
+  return tr.t(String(error || ""))
 }
 
 // "UDP|TCP", as NordVPN writes it, is "TCP+UDP" here.

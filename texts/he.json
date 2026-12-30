@@ -97,7 +97,7 @@
   "group.Dedicated_Server": "שרת רק בשבילכם, עם NordLynx",
   "group.Double_VPN": "דרך שני שרתים בשתי מדינות",
   "group.Double_VPN.order": "מדינת כניסה › מדינת יציאה",
-  "group.Onion_Over_VPN": "ה-VPN ואחריו רשת Tor, לאתרי onion",
+  "group.Onion_Over_VPN": "ה-VPN ואחריו רשת Tor, לאתרי ⁦.onion⁩",
   "group.Obfuscated": "הסתרת ה-VPN עצמו ברשתות שחוסמות VPN",
   "group.Standard_VPN_Servers": "שרתים רגילים, המהירים ביותר לשימוש יומיומי",
 
@@ -175,6 +175,7 @@
   "setting.reconnect": "התחברו מחדש כדי להחיל את השינויים",
   "setting.notify": "התראות",
   "setting.notify.help": "התראות NordVPN בחיבור ובניתוק",
+  "setting.notify.needsTray": "זמינות רק כשהסמל במגש פועל",
   "setting.tray": "סמל במגש",
   "setting.tray.help": "הסמל של NordVPN במגש, לצד סמל התוסף הזה",
   "setting.analytics": "נתוני ביצועים של האפליקציה",

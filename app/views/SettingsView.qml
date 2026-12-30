@@ -103,7 +103,7 @@ ScrollBox {
     // With auto-connect off no place is saved, and there is nothing to say.
     if (id === "autoconnect-place") return panel.vpn.settingsOld || !panel.vpn.vpnSettings.autoConnect ? "" : panel.strings.t("setting.autoconnect-place.unsaid")
     // While the settings cannot be read, a line that hangs on no value.
-    var set = panel.vpn.settingsOld ? { dns: [], allowedPorts: [], allowedSubnets: [], firewall: true, arpIgnore: true, ech: false } : panel.vpn.vpnSettings
+    var set = panel.vpn.settingsOld ? { dns: [], allowedPorts: [], allowedSubnets: [], firewall: true, arpIgnore: true, ech: false, tray: true } : panel.vpn.vpnSettings
     if (id === "dns") return set.dns.length > 0 ? Cli.distinct(set.dns).join(", ") : panel.strings.t("setting.dns-use.help")
     if (id === "allowlist") return Settings.entries(id, set).slice(0, 10).map(titleOf).join(", ") || panel.strings.t("setting.allowlist-use.help")
     if (id === "killswitch" && !set.firewall) return panel.strings.t("setting.killswitch.turnOnFirewall")
@@ -113,6 +113,8 @@ ScrollBox {
     // The command warns when it goes off.
     if (id === "arp-ignore" && !set.arpIgnore) return panel.strings.t("setting.arp-ignore.off")
     if (id === "ech" && set.ech === null) return panel.strings.t("setting.ech.needsWhisper")
+    // Only the client's tray icon sends the notifications.
+    if (id === "notify" && !set.tray) return panel.strings.t("setting.notify.needsTray")
     return panel.strings.t("setting." + id + ".help")
   }
 

@@ -175,6 +175,7 @@
   "setting.reconnect": "Koble til på nytt for å ta i bruk endringene",
   "setting.notify": "Varsler",
   "setting.notify.help": "Varsler fra NordVPN ved til- og frakobling",
+  "setting.notify.needsTray": "Bare når ikonet i systemstatusfeltet er på",
   "setting.tray": "Ikon i systemstatusfeltet",
   "setting.tray.help": "NordVPNs eget ikon, i tillegg til dette",
   "setting.analytics": "Appens ytelsesdata",

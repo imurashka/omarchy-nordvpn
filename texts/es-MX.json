@@ -175,6 +175,7 @@
   "setting.reconnect": "Reconéctate para aplicar los cambios",
   "setting.notify": "Notificaciones",
   "setting.notify.help": "Alertas de NordVPN al conectar y desconectar",
+  "setting.notify.needsTray": "Solo con el ícono en la bandeja activado",
   "setting.tray": "Ícono en la bandeja",
   "setting.tray.help": "El ícono de NordVPN, además del de este panel",
   "setting.analytics": "Datos de rendimiento de la app",
