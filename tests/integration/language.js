@@ -92,11 +92,12 @@ function firstViewFits(t, view, label) {
   if (count >= slots) t.check(Math.abs(lastBottom - list.height) < 0.01, label + ": last item does not reach the bottom")
 }
 
-// A search has a row more, in the place of the tabs.
+// A search has a row more, in the place of the tabs. Its gaps are whole pixels, so less
+// than one for each of them can be left under the last row.
 function searchFits(t, label) {
   var list = t.panel.locationList, last = list.itemAtIndex(t.panel.metrics.slots)
   var room = last ? list.height - last.mapToItem(list, 0, last.height).y : -1
-  t.check(room >= -0.01 && room < list.spacing, label + ": " + room + " px under the last row")
+  t.check(room >= -0.01 && room < t.panel.metrics.slots, label + ": " + room + " px under the last row")
 }
 
 function layoutCase(language) {
