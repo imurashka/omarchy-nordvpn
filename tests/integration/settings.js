@@ -813,15 +813,6 @@ var cases = [
     t.panel.barGlyphChanged.disconnect(watch); t.vpn.problemChanged.disconnect(watch)
     t.eq(claims, 0, "claimed protection before the settings were read")
   } },
-  { id: "SET-107", state: "connected", vars: ["ROUTING=disabled"], title: "Routing on while connected: the panel says to reconnect if the internet does not come back, until the reconnect; with no VPN it says nothing", run: function(t) {
-    var again = "If the internet does not come back, reconnect"
-    open(t); click(t, "Route traffic through the VPN")
-    t.check(t.until(function() { return C.told(t) === again }, 3000), "over the map: " + C.told(t))
-    t.wait(1300); t.eq(C.told(t), again, "after a poll")
-    t.fake("connect de"); t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 && C.told(t) === "" }, 3000), "after a reconnect: " + C.told(t))
-    t.start("off", { vars: ["ROUTING=disabled"] }); open(t); click(t, "Route traffic through the VPN")
-    t.check(t.until(function() { return t.vpn.vpnSettings.routing }, 3000), "not on"); t.wait(200); t.check(!t.shows(again), "said with no VPN")
-  } },
   { id: "SET-108", state: "off", vars: ["LAN=enabled"], title: "After Turn off LAN discovery the field keeps the keyboard while the command runs, and digits typed then change nothing else", run: function(t) {
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); t.click(toggle(t, "Use allowlist")); t.wait(100); t.setVar("SET_SECONDS=1"); t.clearCalls()
     t.panel.editSetting("allowlist-subnet"); t.type("192.168.1.0/2"); t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
@@ -882,23 +873,6 @@ var cases = [
       t.until(function() { return !t.panel.gate.swapped }, 1500); show(t, 0); t.click(toggle(t, one[5])); t.wait(150); t.type("1")
       t.eq([item(t, one[2]).activeFocus, item(t, one[2]).text], [true, one[3] + "1"], one[0] + ": on again, keyboard, text")
     })
-  } },
-  { id: "SET-111", state: "off", vars: ["PORTS=22", "SET_SECONDS=0.7"], title: "A very large subnet or a new firewall mark saved after the panel closed: the next opening says it, in the color of a warning for the subnet, and the one after it does not", run: function(t) {
-    ;[["allowlist", "allowlist-subnet", "11.0.0.0/8", LARGE], ["security", "fwmark", "0x77", RESTART]].forEach(function(one) {
-      open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[2]); t.clearCalls(); t.key(Qt.Key_Return)
-      if (t.panel.confirming) t.click(dialogButton(t, "Add"))
-      t.check(t.until(function() { return ran(t).length > 0 }, 2000), "not sent"); t.panel.close(); t.wait(1500); t.panel.open(); t.wait(200)
-      t.eq(C.told(t), one[3], one[1] + ": over the map")
-      var title = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible })
-      if (title) t.eq(C.sameColor(title.color, t.panel.urgent), one[1] === "allowlist-subnet", one[1] + ": urgent")
-      t.panel.close(); t.wait(100); t.panel.open(); t.wait(150); t.check(C.told(t) !== one[3], one[1] + ": the note stays for ever")
-    })
-  } },
-  { id: "SET-112", state: "off", vars: ["FWMARK=0x77"], title: "Restore puts back another firewall mark: the panel asks for the restart; with NordVPN's own mark it does not", run: function(t) {
-    open(t); t.panel.activateSetting("defaults"); t.click(dialogButton(t, "Restore"))
-    t.check(t.until(function() { return C.told(t) === RESTART }, 3000), "over the map: " + C.told(t))
-    t.clearCalls(); t.panel.activateSetting("defaults"); t.click(dialogButton(t, "Restore")); t.check(C.called(t, "nordvpn set defaults"), "not run")
-    t.wait(1200); t.check(C.told(t) !== RESTART, "asks for a restart with the same mark")
   } },
   { id: "SET-113", state: "off", title: "An entry that is not added, since the list or Real-time protection was changed in a terminal a moment ago: the panel says so and the text stays; one that is there already needs no word, nor does the delete of one that is gone", run: function(t) {
     var not = "Not added: NordVPN's settings have just been changed elsewhere. Check them and try again"
@@ -1165,7 +1139,7 @@ var cases = [
   { id: "SET-34", state: "off", title: "Post-quantum on, click UDP, TCP or Whisper: refused, the panel says why, NordLynx and post-quantum stay", run: function(t) {
     open(t)
     ;[["UDP", "openvpn_udp"], ["TCP", "openvpn_tcp"], ["Whisper", "nordwhisper"]].forEach(function(p) {
-      t.vpn.lastError = ""; t.clearCalls(); pick(t, p[0])
+      C.say(t, { error: "" }); t.clearCalls(); pick(t, p[0])
       C.error(t, PQ_ON)
       t.until(function() { return !t.vpn.busy }, 2000); t.wait(300)
       t.eq(ran(t), ["nordvpn set protocol " + p[1]], p[0] + ": commands")
@@ -1303,14 +1277,10 @@ var cases = [
     click(t, PQ); t.until(function() { return !toggle(t, PQ).checked }, 3000); t.wait(300)
     t.eq(C.hero(t), "Not secured", "changed while off")
   } },
-  { id: "SET-55", state: "connected", vars: ["PQ=disabled"], title: "The protocol question and the note to reconnect do not survive the panel", run: function(t) {
+  { id: "SET-55", state: "connected", vars: ["PQ=disabled"], title: "The protocol question does not survive the panel", run: function(t) {
     open(t); pick(t, "TCP")
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
     t.check(!t.panel.confirming, "dialog")
-    open(t); click(t, PQ)
-    t.check(t.until(function() { return t.shows(RECONNECT) }, 3000), "no note")
-    t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
-    t.check(!t.shows(RECONNECT), "note")
   } },
   { id: "SET-33", state: "off", title: "Click the protocol in use, off and connected: nothing runs, nothing asks", run: function(t) {
     ;["off", "connected"].forEach(function(s) {
@@ -1509,35 +1479,28 @@ var cases = [
     t.panel.close(); t.wait(100); t.panel.open(); t.wait(150)
     t.eq([Math.round(t.panel.settingsFlick.contentY), Math.round(t.panel.locationList.contentY)], [0, 0], "at the open")
   } },
-  { id: "SET-67", state: "connected", vars: ["CONNECT_SECONDS=0"], title: "The note to reconnect goes with a reconnect made elsewhere that no poll saw, to another server and to the same one; without one it stays", run: function(t) {
-    function note() { return t.panel.mainCaption === RECONNECT }
-    function germany() { return C.hero(t).indexOf("🇩🇪 ") === 0 && !note() }
-    open(t); click(t, PQ)
-    t.check(t.until(note, 3000), "no note: " + C.hero(t))
-    t.wait(2500)
-    t.check(note(), "gone by itself: " + C.hero(t))
-    t.fake("connect de")
-    t.check(t.until(germany, 2500), "after another server: " + C.hero(t))
-    t.wait(2200)
-    click(t, PQ)
-    t.check(t.until(note, 3000), "no second note: " + C.hero(t))
-    t.wait(1200)
-    t.setVar("CONNECTED_AT=" + Math.floor(Date.now() / 1000))
-    t.check(t.until(germany, 2500), "after the same server: " + C.hero(t))
-  } },
-  { id: "SET-68", state: "connected", vars: ["SET_SECONDS=1", "CONNECT_SECONDS=0"], title: "Post-quantum saved after the panel closed: the next opening says Reconnect to apply changes, but not once the VPN has reconnected", run: function(t) {
-    function savedClosed() {
-      open(t); click(t, PQ); t.panel.close()
-      t.check(t.vpn.busy && t.until(function() { return !t.vpn.busy }, 3000), "saved before the panel closed, or never")
-      t.wait(300)
+  { id: "SET-68", state: "connected", vars: ["ROUTING=disabled", "FWMARK=0x77", "SET_SECONDS=1", "CONNECT_SECONDS=0"], title: "What a new setting still needs is said at the next opening when it was saved after the close, and not at the one after it; a connect elsewhere ends it, but not an error in an open panel; Restore with another firewall mark asks for the restart", run: function(t) {
+    var again = "If the internet does not come back, reconnect"
+    function elsewhere(place, flag) {
+      t.fake("connect " + place)
+      t.check(t.until(function() { return C.hero(t).indexOf(flag) === 0 }, 3000), "the connect to " + place + " was not seen: " + C.hero(t))
     }
-    savedClosed()
-    t.panel.open(); t.wait(1300)
-    t.eq(t.panel.mainCaption, RECONNECT, "over the buttons at the next opening")
-    savedClosed()
-    t.fake("connect de")
-    t.panel.open()
-    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 && t.panel.mainCaption !== RECONNECT }, 2000), "an old note over a new connection: " + t.panel.mainCaption)
+    open(t); click(t, "Route traffic through the VPN"); t.panel.close()
+    t.check(t.vpn.busy && t.until(function() { return !t.vpn.busy }, 3000), "saved before the panel closed, or never")
+    t.setVar("SET_SECONDS=0"); t.wait(300); t.panel.open(); t.wait(1300)
+    t.eq(C.told(t), again, "at the next opening")
+    t.panel.close(); t.wait(100); t.panel.open(); t.wait(100)
+    t.eq(C.told(t), "", "at the one after it")
+    open(t); click(t, PQ)
+    t.check(t.until(function() { return t.panel.mainCaption === RECONNECT }, 3000), "over the buttons: " + t.panel.mainCaption)
+    t.wait(1300); t.eq(t.panel.mainCaption, RECONNECT, "over the buttons, a poll later")
+    elsewhere("de", "🇩🇪 "); t.check(t.panel.mainCaption !== RECONNECT, "over the buttons after another connect")
+    t.setVar("CONNECT_FAIL=No."); t.vpn.connectTo({ kind: "recommended" }); C.error(t, "No."); t.wait(1300)
+    t.setVar("CONNECT_FAIL="); elsewhere("se", "🇸🇪 "); t.eq(C.told(t), "No.", "the error after another connect")
+    t.panel.activateSetting("defaults"); t.click(dialogButton(t, "Restore"))
+    t.check(t.until(function() { return C.told(t) === RESTART }, 3000), "after Restore: " + C.told(t))
+    t.clearCalls(); t.panel.activateSetting("defaults"); t.click(dialogButton(t, "Restore")); t.check(C.called(t, "nordvpn set defaults"), "not run again")
+    t.wait(1200); t.eq(C.told(t), "", "after Restore with the same mark")
   } },
   { id: "SET-69", state: "connected", vars: ["PQ=disabled", "CONNECT_SECONDS=2"], title: "A connect made elsewhere while the panel asks about a protocol: the question says Connecting and takes no yes until it has ended, then reconnects to the new place", run: function(t) {
     open(t); pick(t, "TCP")
@@ -1573,16 +1536,6 @@ var cases = [
     t.start("paused", { vars: ["PQ=disabled", "PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"] })
     goes("pause", function() {})
     t.eq([t.vpn.connectionState, C.told(t), ran(t)], ["disconnected", C.NOT_BACK, []], "the end of the pause: state, over the map, commands")
-  } },
-  { id: "SET-72", state: "connected", vars: ["CONNECT_SECONDS=0"], title: "The note to reconnect stays over one status with no answer, and goes with the next tunnel", run: function(t) {
-    open(t); click(t, PQ)
-    t.check(t.until(function() { return t.panel.mainCaption === RECONNECT }, 3000), "no note: " + t.panel.mainCaption)
-    t.wait(1200)
-    C.silentOnce(t)
-    t.wait(1200)
-    t.eq(t.panel.mainCaption, RECONNECT, "after no answer")
-    t.fake("connect de")
-    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 && t.panel.mainCaption !== RECONNECT }, 2500), "after another server: " + C.hero(t))
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

@@ -64,9 +64,12 @@ ShellRoot {
         // After open: the panel resets its cursor when it opens.
         var sets = JSON.parse(root.env("LOOK_PANEL_SETS", "{}"))
         for (var key in sets) {
-          // A dotted name reaches into an object of the panel: vpn.lastError.
-          var path = key.split("."), target = root.widget
-          for (var p = 0; p < path.length - 1 && target; p++) target = target[path[p]]
+          // A dotted name reaches into an object of the panel: vpn.autoConnectPlace.
+          var path = key.split("."), target = root.widget, owner = null
+          for (var p = 0; p < path.length - 1 && target; p++) {
+            owner = target
+            target = target[path[p]]
+          }
           var name = path[path.length - 1]
           if (!target || !(name in target)) {
             console.log("LOOK_ERROR --set " + key + ": the panel has no property " + key)
@@ -74,6 +77,8 @@ ShellRoot {
             return
           }
           target[name] = sets[key]
+          // Nobody hears of a change inside a plain object (vpn.notices.error), so its owner gets a new one.
+          if (owner && Object.getPrototypeOf(target) === Object.prototype) owner[path[path.length - 2]] = Object.assign({}, target)
         }
       } else if (root.step === 8) {
         var card = root.findCard(root.widget)

@@ -79,9 +79,9 @@ test("the state, in the order that matters", () => {
 })
 
 test("what stands over the map: an error with its command, else what a change still needs, else a warning about one", () => {
-  const says = (props, text = connectedText) => { const n = Labels.notice(vpn(text, props), tr); return n && [n.of, n.title, n.text, n.urgent, n.page && n.page.label] }
+  const says = (props, text = connectedText) => { const n = Labels.notice(vpn(text, props), tr); return n && [n.name, n.title, n.text, n.urgent, n.page && n.page.label] }
   assert.equal(says({}), null)
-  for (const command of ["connect", "disconnect", "pause", "logout"]) assert.deepEqual(says({ lastError: "No.", lastErrorOf: command }), ["lastError", "error." + command, "No.", true, null])
+  for (const command of ["connect", "disconnect", "pause", "logout"]) assert.deepEqual(says({ lastError: "No.", lastErrorOf: command }), ["error", "error." + command, "No.", true, null])
   // No answer in time says nothing about the command, and Restore can work in part.
   assert.deepEqual([says({ lastError: "signin.timeout", lastErrorOf: "disconnect" })[1], says({ lastError: "No.", lastErrorOf: "defaults" })[1]], ["state.noAnswer", "defaults.title"])
   for (const command of ["killswitch", "dns", "allowlist", "", undefined]) assert.equal(says({ lastError: "No.", lastErrorOf: command })[1], "error.setting", command)
@@ -89,10 +89,10 @@ test("what stands over the map: an error with its command, else what a change st
   assert.equal(Labels.notice(vpn(connectedText, { lastError: "pause.failed" }), { t: key => "[" + key + "]" }).text, "[pause.failed]")
   assert.equal(says({ lastError: "Too many connection attempts.", lastErrorOf: "connect" })[4], "errorPage.guide")
   // Routing on matters only to a VPN that is up. An error goes before the notes, and they come back after it.
-  assert.deepEqual(says({ routingNote: true, restartNote: true }), ["routingNote", "setting.routing", "setting.routing.reconnect", false, null])
+  assert.deepEqual(says({ routingNote: true, restartNote: true }), ["routing", "setting.routing", "setting.routing.reconnect", false, null])
   assert.equal(says({ routingNote: true }, ""), null)
-  assert.deepEqual(says({ restartNote: true, subnetNote: true }, ""), ["restartNote", "setting.fwmark", "setting.fwmark.restart", false, null])
-  assert.deepEqual(says({ subnetNote: true }, ""), ["subnetNote", "setting.allowlist", "setting.allowlist-subnet.large", true, null])
+  assert.deepEqual(says({ restartNote: true, subnetNote: true }, ""), ["restart", "setting.fwmark", "setting.fwmark.restart", false, null])
+  assert.deepEqual(says({ subnetNote: true }, ""), ["subnet", "setting.allowlist", "setting.allowlist-subnet.large", true, null])
   assert.equal(says({ lastError: "No.", restartNote: true })[2], "No.")
 })
 

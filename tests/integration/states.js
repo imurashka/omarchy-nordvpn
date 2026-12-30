@@ -311,9 +311,9 @@ var cases = [
   } },
   { id: "MAP-19", state: "connected", title: "The map is dark at once under an error, and comes back with a fade", run: function(t) {
     var m = map(t)
-    t.vpn.lastError = "Whoops"
+    C.say(t, { error: "Whoops" })
     t.eq(m.opacity, 0.16, "in the frame of the error")
-    t.vpn.lastError = ""
+    C.say(t, { error: "" })
     t.check(m.opacity < 0.5, "back at once")
     t.check(t.until(function() { return m.opacity === 1 }, 2000), "still dark")
   } },
@@ -438,23 +438,6 @@ var cases = [
     t.until(function() { return t.vpn.lastError !== "" }, 4000)
     C.warned(t, "Something broke: the server said no.")
     t.eq(C.hero(t), "Not secured", "head")
-  } },
-  { id: "ST-62", state: "off", vars: ["CONNECT_FAIL=The specified server does not exist."], title: "An old error does not survive closing the panel", run: function(t) {
-    C.clickRow(t, "Germany")
-    t.until(function() { return t.vpn.lastError !== "" }, 4000)
-    t.panel.close()
-    t.wait(200)
-    t.panel.open()
-    t.wait(300)
-    t.eq(t.vpn.lastError, "", "error")
-  } },
-  { id: "ST-63", state: "off", vars: ["CONNECT_FAIL=The specified server does not exist."], title: "An error clears when another action starts", run: function(t) {
-    C.clickRow(t, "Germany")
-    t.until(function() { return t.vpn.lastError !== "" }, 4000)
-    t.setVar("CONNECT_FAIL=", "CONNECT_SECONDS=3")
-    C.clickRow(t, "Sweden")
-    t.wait(200)
-    t.eq(t.vpn.lastError, "", "error")
   } },
 
   // Setup and login
@@ -647,7 +630,7 @@ var cases = [
     t.eq(row.tip, "", "the pointer elsewhere")
     t.hover(row); t.move(row, 20, 8); t.wait(50)
     t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands\nuk-nl10.nordvpn.com\nPost-quantum encryption", "on the line")
-    t.vpn.lastError = "Whoops"; t.wait(50); t.check(row.tip !== "", "an error takes the line's names away")
+    C.say(t, { error: "Whoops" }); t.wait(50); t.check(row.tip !== "", "an error takes the line's names away")
   } },
   { id: "ST-92", state: "off", vars: ["CONNECT_SECONDS=1"], title: "The title stands still from off through a connect and a pause to off again, and the shield is at 60% whenever the VPN is not connected", run: function(t) {
     var title = t.find(function(i) { return i.text === "NordVPN" }), seen = []

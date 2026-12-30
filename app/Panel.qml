@@ -253,7 +253,7 @@ Panel {
   readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { lead: "", text: Labels.stateText(vpn, tr) }
   // Over the map on the normal panel only; the other screens show their errors in place.
   readonly property var notice: ready ? Labels.notice(vpn, tr) : null
-  function closeNotice() { vpn[notice.of] = notice.of === "lastError" ? "" : false }
+  function closeNotice() { vpn.notice("dismissed", { name: notice.name }) }
   // NordVPN's page for the error, linked under it, or null.
   readonly property var errorPage: notice ? notice.page : null
   onErrorPageChanged: {
@@ -857,7 +857,7 @@ Panel {
   }
   // An error and a question belong to the screen they were made on.
   onScreenChanged: if (opened) {
-    vpn.lastError = ""
+    vpn.notice("screen")
     endQuestion()
     if (screen === "consent" || screen === "signin") {
       query = ""

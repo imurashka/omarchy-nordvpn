@@ -19,6 +19,9 @@ function hero(t) { var h = t.panel.heroLine, way = h.named || h; return (way.via
 // What the panel says over the map, an error or a note, or "".
 function told(t) { return t.panel.notice ? t.panel.notice.text : "" }
 
+// Gives the service an error or a note, by the names of Notices.js.
+function say(t, what) { t.vpn.notices = Object.assign({}, t.vpn.notices, what) }
+
 // NordVPN's reason for a refused connect, for CONNECT_LIMIT=0.
 var TOO_MANY = "Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer."
 

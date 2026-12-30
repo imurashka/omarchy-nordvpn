@@ -45,7 +45,7 @@ _Avoid_: hero (in a text).
 
 **Caption**: the line over the buttons under the map (`mainCaption` in the code): your IP address, where Quick connect goes, or what is going on or wrong.
 
-**Notice**: what the panel says over the map, which goes dark behind it: an error, what a change of a setting still needs, or a warning of NordVPN's. It has a title, a text, sometimes a link, and an x.
+**Notice**: what the panel says over the map, which goes dark behind it: an error, what a change of a setting still needs, or a warning of NordVPN's. It has a title, a text, sometimes a link, and an x. In the code `Notices.js` keeps these and the notes that stand elsewhere: "Reconnect to apply changes" in the caption, and at the login that the access token still works.
 _Avoid_: message, banner.
 
 **Area**: one part of the panel that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page), content.
