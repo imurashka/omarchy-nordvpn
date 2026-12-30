@@ -9,7 +9,7 @@ const Cli = load("Cli.js")
 test("parses a connected status", () => {
   assert.deepEqual(Cli.parseStatus(connectedText), {
     known: true, state: "connected", server: "Germany #1234", host: "de1234.nordvpn.com", ip: "185.130.184.20",
-    country: "Germany", city: "Frankfurt", group: "", protocol: "nordlynx", received: "1.25 MiB", sent: "312.40 KiB",
+    country: "Germany", city: "Frankfurt", group: "", protocol: "nordlynx", postQuantum: false, ech: false, received: "1.25 MiB", sent: "312.40 KiB",
     uptime: 3903, pauseLeft: -1
   })
   const double = Cli.parseStatus(`Status: Connected
@@ -25,6 +25,9 @@ Transfer: 1.81 GiB received, 3.26 GiB sent
 Uptime: 12 minutes 3 seconds
 `)
   assert.equal(double.group, "Double VPN")
+  // Post-quantum encryption shows with every protocol, ECH with NordWhisper only.
+  const tunnel = lines => { const s = Cli.parseStatus("Status: Connected\n" + lines); return [s.postQuantum, s.ech] }
+  assert.deepEqual([tunnel("Post-quantum VPN: Enabled\n"), tunnel("Post-quantum VPN: Disabled\nECH: Enabled\n"), tunnel("")], [[true, false], [false, true], [false, false]])
   assert.equal(double.server, "United Kingdom - Netherlands #10")
 })
 
@@ -37,7 +40,7 @@ test("parses connecting, paused and disconnected status", () => {
   ]) {
     assert.deepEqual(Cli.parseStatus(out), {
       known: true, state, pauseLeft, uptime: -1, server: "", host: "", ip: "", country: "", city: "",
-      group: "", protocol: "", received: "", sent: ""
+      group: "", protocol: "", postQuantum: false, ech: false, received: "", sent: ""
     })
   }
 })

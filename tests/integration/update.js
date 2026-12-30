@@ -81,7 +81,7 @@ var cases = [
     t.check(found(t), "no update found")
     t.hover(t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }))
     t.check(t.until(function() { return t.tooltip !== "" }, 1000), "no tooltip")
-    t.eq(t.tooltip, "NordVPN: Warsaw, Poland\nNordVPN plugin 99.0.0 is out", "tooltip")
+    t.eq(t.tooltip, "NordVPN: Warsaw, Poland\npl282.nordvpn.com\nPost-quantum encryption\nNordVPN plugin 99.0.0 is out", "tooltip")
   } },
   { id: "UPD-08", state: "connected", release: "99.0.0", language: "ru", title: "Russian: Обновить and Что нового в 99.0.0", run: function(t) {
     t.check(found(t), "no update found")
@@ -114,7 +114,7 @@ cases.push(
     t.eq([named(t, "restartNote").text, shown(t, "releaseNotes"), shown(t, "support"), shown(t, "updateDot")], ["99.0.0 is installed", false, false, true], "note, What's new, Support, dot")
     t.hover(t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }))
     t.check(t.until(function() { return t.tooltip !== "" }, 1000), "no tooltip")
-    t.eq(t.tooltip, "NordVPN: Warsaw, Poland\nNordVPN plugin 99.0.0 is installed. Restart the shell to run it", "tooltip")
+    t.eq(t.tooltip, "NordVPN: Warsaw, Poland\npl282.nordvpn.com\nPost-quantum encryption\nNordVPN plugin 99.0.0 is installed. Restart the shell to run it", "tooltip")
     t.clearCalls()
     t.click(named(t, "updateButton"))
     t.check(C.called(t, "restart-shell"), "restart " + t.calls())

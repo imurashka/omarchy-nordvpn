@@ -94,12 +94,12 @@ test("Double VPN: both flags, then only the exit city", () => {
     named: { via: "placeInGroup|\u{1F1FA}\u{1F1F8} United States|", lead: "\u{1F1E9}\u{1F1EA}" } })
   const fastest = Labels.heroLine(vpn(connectedText, { wayInKey: "r" }), null, tr)
   assert.equal(fastest.via, "placeInGroup|\u{F140B} quick.title|")
-  assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|placeInGroup|quick.title|cityInCountry|Frankfurt|Germany")
+  assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|placeInGroup|quick.title|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com")
   for (const wayInKey of ["", "g:Double_VPN", "g:Double_VPN:DE"]) {
     assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).via, "")
     // The tooltip has no flags, so it says it in words: the group, the entry, the exit.
     // Only the way through the two countries has the arrow.
-    assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|Double VPN · placeInGroup|United States|cityInCountry|Frankfurt|Germany")
+    assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|Double VPN · placeInGroup|United States|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com")
   }
 })
 
@@ -207,7 +207,12 @@ test("the bar icon and its tooltip", () => {
   assert.equal(Labels.barGlyph(vpn(connectedText)), "\u{F099D}")
   assert.equal(Labels.barGlyph(vpn("", { problem: "daemon", blocked: true })), "\u{F0ADD}")
   assert.equal(Labels.barGlyph(vpn("", { problem: "access" })), "\u{F0BC5}")
-  assert.equal(Labels.tooltip(vpn(connectedText), tr), "tooltip.connected|cityInCountry|Frankfurt|Germany")
+  assert.equal(Labels.tooltip(vpn(connectedText), tr), "tooltip.connected|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com")
+  // The encryption that the tunnel has, and no line for one that it has not. A dedicated server has no host name.
+  const quantum = connectedText.replace("Post-quantum VPN: Disabled", "Post-quantum VPN: Enabled")
+  assert.equal(Labels.connectionDetails(vpn(quantum), tr), "\nde1234.nordvpn.com\nsetting.post-quantum")
+  assert.equal(Labels.connectionDetails(vpn(connectedText + "ECH: Enabled\n"), tr), "\nde1234.nordvpn.com\nsetting.ech")
+  assert.equal(Labels.connectionDetails(vpn(quantum.replace(/Hostname.*\n/, "")), tr), "\nsetting.post-quantum")
   assert.equal(Labels.tooltip(vpn(""), tr), "state.disconnected")
 })
 
@@ -215,13 +220,13 @@ test("connected with NordVPN's routing off: urgent, and the tooltip and the capt
   for (const [firewall, text] of [[true, "state.routingOff"], [false, "state.routingOffNoFirewall"]]) {
     const service = vpn(connectedText, { notRouted: true, vpnSettings: { firewall } })
     assert.deepEqual([Labels.urgent(service), mainCaption(service, false, tr), Labels.tooltip(service, tr), Labels.stateText(service, tr)],
-      [true, text, "tooltip.connected|cityInCountry|Frankfurt|Germany\n" + text, text])
+      [true, text, "tooltip.connected|cityInCountry|Frankfurt|Germany\n" + text + "\nde1234.nordvpn.com", text])
     assert.equal(mainCaption(service, true, tr), "main.pauseHow")
   }
 })
 
 test("settings that cannot be read: over the buttons and in the tooltip, after what is known to block", () => {
-  const says = (text, more) => [mainCaption(vpn(text, { settingsUnread: true, ...more }), false, tr), Labels.tooltip(vpn(text, { settingsUnread: true, ...more }), tr).split("\n").slice(1).join()]
+  const says = (text, more) => [mainCaption(vpn(text, { settingsUnread: true, ...more }), false, tr), Labels.tooltip(vpn(text, { settingsUnread: true, ...more }), tr).replace("\nde1234.nordvpn.com", "").split("\n").slice(1).join()]
   const paused = "Status: Paused\nPause time left: 04:59\n", unread = "state.settingsUnread"
   for (const text of [connectedText, paused, "Status: Disconnected\n"]) assert.deepEqual(says(text), [unread, unread], text)
   assert.deepEqual(says(connectedText, { notRouted: true, vpnSettings: { firewall: true } }), ["state.routingOff", "state.routingOff," + unread])
@@ -303,12 +308,12 @@ test("the header and tooltip keep markup in errors and place names", () => {
 
   const on = vpn(`Status: Connected\nServer: Germany #1234\nHostname: de1234.nordvpn.com\nCountry: ${markup}\nCity: <img src=x>\n`)
   assert.equal(Labels.heroLine(on, null, tr).text, `cityInCountry|<img src=x>|${markup} · \u2066#1234\u2069`)
-  assert.equal(Labels.tooltip(on, tr), `tooltip.connected|cityInCountry|<img src=x>|${markup}`)
+  assert.equal(Labels.tooltip(on, tr), `tooltip.connected|cityInCountry|<img src=x>|${markup}\nde1234.nordvpn.com`)
   assert.equal(Labels.tooltip(vpn(`Status: Connected\nServer: ${markup}\n`), tr), `tooltip.connected|${markup}`)
 
   const grouped = vpn(connectedText + `Group: ${markup}\n`)
   assert.equal(Labels.heroLine(grouped, null, tr).via, `placeInGroup|\u{F0582} ${markup}|`)
-  assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|placeInGroup|${markup}|cityInCountry|Frankfurt|Germany`)
+  assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|placeInGroup|${markup}|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com`)
 })
 
 test("the caption and traffic keep markup", () => {

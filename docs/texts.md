@@ -280,7 +280,7 @@ The page, from top to bottom: Post-quantum encryption, Allowlist, Custom DNS, LA
 
 - `setting.security`: "Security and privacy". NordVPN's words. The row of the Settings tab that opens this page, and the bold title over the page. `setting.killswitch.turnOnFirewall` names it. A heading: nouns. Room: 41, arrow row.
 - `setting.security.help`: "Encryption and network settings". The line under the row: what is on the page. "Settings" belongs to both words. Room: 50, arrow row.
-- `setting.post-quantum`: "Post-quantum encryption". NordVPN's words. A switch: encryption that also a quantum computer cannot break. `protocol.postQuantumOn` names it twice. Room: 39, switch row.
+- `setting.post-quantum`: "Post-quantum encryption". NordVPN's words. A switch: encryption that also a quantum computer cannot break. `protocol.postQuantumOn` names it twice. Alone on a line of the tooltips it says that the connection has it. Room: 39, switch row.
 - `setting.post-quantum.help`: "Only available with the NordLynx protocol". NordVPN's words. The line under it, always, also while it is on. Subject: this encryption. With another protocol the switch is dimmed. Same pattern as `setting.ech.needsWhisper`. Room: 47, switch row.
 
 ### The allowlist
@@ -337,7 +337,7 @@ The page, from top to bottom: Post-quantum encryption, Allowlist, Custom DNS, LA
 - `setting.arp-ignore`: "Ignore ARP requests". A switch, on by default: the computer does not answer other devices of the local network that ask for the address of the VPN. ARP is the way devices of one network find each other. A verb: the computer ignores them. Room: 39, switch row.
 - `setting.arp-ignore.help`: "Do not reveal the VPN to the local network". The line under it while it is on: what it is good for. The devices of the local network cannot find out about the VPN. Not an order to the user. Room: 47, switch row.
 - `setting.arp-ignore.off`: "Turn it on unless your network needs ARP". The line under it while it is **off**: advice to the user. "It" is this switch; it should be on, and off only for a network that needs the answers. It shows only while the switch is off, so never "leave it on". Room: 47, switch row.
-- `setting.ech`: "Encrypted Client Hello". A switch. The name of a web standard, in English in every language. Room: 39, switch row.
+- `setting.ech`: "Encrypted Client Hello". A switch. The name of a web standard, in English in every language. Also a line of the tooltips, as `setting.post-quantum`. Room: 39, switch row.
 - `setting.ech.help`: "Encrypt the server name as the VPN connects". The line under it with the protocol NordWhisper: the network does not see the name of the server at the moment of the connect. Room: 47, switch row.
 - `setting.ech.needsWhisper`: "Only available with the NordWhisper protocol". The same line with any other protocol; a dash stands in the place of the switch. Same pattern as `setting.post-quantum.help`. Room: 52, beside the dash.
 - `setting.reconnect`: "Reconnect to apply changes". NordVPN's words. A note in the head after `setting.post-quantum` or `setting.ech` was changed while the VPN is connected or paused: the new value works only after a reconnect. An order to the user, with the verb of the button `main.reconnect`; not a promise that the panel does it. Room: 46 in one line, head note.

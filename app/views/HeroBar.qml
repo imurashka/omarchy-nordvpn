@@ -77,10 +77,11 @@ RowLayout {
       // The entry of Double VPN with its name, when all of the line fits then.
       readonly property var named: panel.heroLine.named || null
       readonly property var way: named && namedSample.implicitWidth + 2 * Style.spacing.sm + statusText.implicitWidth <= width ? named : panel.heroLine
-      // What the pointer on the line tells: the flags in names, and the country of
-      // the city. With a flag the line is a place, no error and no note. It can start
-      // with the name of a server group, which is read from the left.
-      readonly property string tip: statusHover.hovered && panel.vpn.connected && !panel.vpn.connecting && panel.heroLine.lead !== "" ? (I18n.rightToLeft ? "\u200F" : "") + Labels.connectionName(panel.vpn, panel.tr) : ""
+      // What the pointer on the line tells: the flags in names, the country of
+      // the city, and under them the lines that the bar icon's tooltip has too.
+      // With a flag the line is a place, no error and no note. It can start with
+      // the name of a server group, which is read from the left.
+      readonly property string tip: statusHover.hovered && panel.vpn.connected && !panel.vpn.connecting && panel.heroLine.lead !== "" ? (I18n.rightToLeft ? "\u200F" : "") + Labels.connectionName(panel.vpn, panel.tr) + Labels.connectionDetails(panel.vpn, panel.tr) : ""
       Layout.fillWidth: true
       Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight,
         statusText.wraps ? statusText.implicitHeight : 0)

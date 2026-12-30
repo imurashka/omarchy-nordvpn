@@ -320,7 +320,7 @@ var cases = [
     t.eq([C.switches(t), asked(t)], [["nordvpn connect --group Double_VPN se-nl15"], 1], "commands, questions to the API")
     var question = t.calls().filter(function(c) { return c.indexOf("recommendations") !== -1 })[0] || ""
     t.eq(question.split("&fields")[0], "curl -sfg --proto =https --max-time 3 --max-filesize 500000 https://api.nordvpn.com/v1/servers/recommendations?limit=0&filters[servers_groups]=1&filters[country_id]=153&filters[servers_technologies]=35", "question")
-    t.eq([C.hero(t), C.currentKeys(t), t.panel.tooltip], ["🇸🇪 › 🇳🇱 Amsterdam · " + C.LTR("#15"), OVER_PAIR, "NordVPN: Double VPN · Sweden › Amsterdam, Netherlands"], "head, marked, tooltip")
+    t.eq([C.hero(t), C.currentKeys(t), t.panel.tooltip], ["🇸🇪 › 🇳🇱 Amsterdam · " + C.LTR("#15"), OVER_PAIR, "NordVPN: Double VPN · Sweden › Amsterdam, Netherlands\nse-nl15.nordvpn.com\nPost-quantum encryption"], "head, marked, tooltip")
     C.setView(t, "favorites")
     var row = t.panel.locationList.itemAtIndex(2)
     t.eq([C.rowTitles(t), row.leadText, row.subtitle, C.currentKeys(t), t.settings.lastTarget], [["Fastest server", "# recent", "Sweden › Netherlands"], "\u{F0D3C}", "Double VPN · 2 servers", ["p:SE:NL"], "p:SE:NL"], "Favorites, its icon and line, marked, last")
@@ -455,7 +455,7 @@ var cases = [
     openPairs(t)
     t.check(t.shows("\u200fالسويد \u200f› هولندا"), "rows " + C.rowTitles(t))
     C.clickRow(t, "\u200fالسويد \u200f› هولندا"); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
-    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "")], ["\u200f🇸🇪 \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN · السويد › Amsterdam، هولندا"], "head, tooltip")
+    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "").split("\n")[0]], ["\u200f🇸🇪 \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN · السويد › Amsterdam، هولندا"], "head, tooltip")
     // The line under it on Favorites starts with "Double VPN", and still reads from the right.
     C.setView(t, "favorites")
     var line = t.find(function(i) { return i.objectName === "rowDescription" && i.visible && i.text.indexOf("Double VPN · ") !== -1 })
@@ -464,7 +464,7 @@ var cases = [
     var head = t.find(function(i) { return i.tip !== undefined })
     t.move(head, head.width - 30, 8); t.wait(50); t.move(head, head.width - 34, 8)
     t.check(t.until(function() { return head.tip !== "" }, 2000), "no tooltip")
-    t.eq(head.tip, "\u200fDouble VPN · \u200fالسويد \u200f› \u200fAmsterdam، هولندا", "tooltip of the head")
+    t.eq(head.tip.split("\n")[0], "\u200fDouble VPN · \u200fالسويد \u200f› \u200fAmsterdam، هولندا", "tooltip of the head")
     C.openPlaces(t)
     ;["g:Double_VPN:NL", "g:Double_VPN:NL:Amsterdam", "g:Onion_Over_VPN:NL"].forEach(function(key) {
       t.vpn.autoConnectPlace = key; t.wait(50)

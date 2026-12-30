@@ -556,7 +556,7 @@ var cases = [
     if (!icon) return
     t.hover(icon)
     t.check(t.until(function() { return t.tooltip !== "" }, 1000), "no tooltip")
-    t.eq(t.tooltip, "NordVPN: <b>x</b> #282", "tooltip sent to the bar")
+    t.eq(t.tooltip, "NordVPN: <b>x</b> #282\npl282.nordvpn.com\nPost-quantum encryption", "tooltip sent to the bar")
     t.check(!t.calls().some(function(c) { return c.indexOf("filters[servers.name]") !== -1 }), "asked the API for a server name with markup")
   } },
   { id: "DATA-65", state: "off", vars: ["CONNECT_FAIL=<b>x</b>"], title: "A CLI error shows as plain text in the head", run: function(t) {
