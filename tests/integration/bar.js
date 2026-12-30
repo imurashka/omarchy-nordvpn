@@ -56,8 +56,8 @@ var cases = [
   { id: "BAR-05", state: "blocked", closed: true, title: "Blocked icon, urgent", run: function(t) { t.eq(look(t), [BLOCKING, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
   { id: "BAR-06", state: "daemon-down", closed: true, title: "Daemon-down icon, urgent", run: function(t) { t.eq(look(t), [DAEMON, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
   { id: "BAR-07", state: "no-access", closed: true, title: "No-access icon, urgent", run: function(t) { t.eq(look(t), [NO_ACCESS, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
-  { id: "BAR-08", state: "off", installed: false, title: "Not installed: open shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
-  { id: "BAR-09", state: "signed-out", title: "Logged out: open shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
+  { id: "BAR-08", state: "off", installed: false, title: "Not installed: crossed shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
+  { id: "BAR-09", state: "signed-out", title: "Logged out: crossed shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
   { id: "BAR-10", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Connected with Kill Switch: connected shield", run: function(t) { t.eq([icon(t).text, icon(t).active], [ON, false], "glyph, urgent") } },
 
   // The tooltip

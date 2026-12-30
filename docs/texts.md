@@ -2,7 +2,7 @@
 
 What every text of [`texts/en.json`](../texts/en.json) is: where it stands on the screen, when it shows, what it means, its grammar, and how much room it has. For whoever writes or reviews one of the 49 translations `texts/<code>.json`. ``grep '^- `setting.dns' docs/texts.md`` finds an entry by its key; the five lengths of a pause share one entry, and so do the `keys` lines and the names of the countries.
 
-The words of the project (target, head, area, page) are in the [glossary](../GLOSSARY.md), what the panel does is in the [panel guide](features.md), and why it is so in [how it works](how-it-works.md).
+The words of the project (target, head, area, page) are in the [glossary](../GLOSSARY.md), what the panel does is in the [panel guide](features.md), and why it is so in [the panel](panel.md).
 
 ## The screen
 
@@ -51,9 +51,9 @@ A question, a tooltip and the screen of `state.notInstalled` cannot be drawn thi
 
 ## Rules for every language
 
-**Whose words come first.** NordVPN's own, then Omarchy's: [the words are NordVPN's](how-it-works.md#the-panels-layout), and the row about `texts/` in [Files](how-it-works.md#files) names the guide to tone and terms, Omarchy's strings for the language. In an entry, "NordVPN's words" means that the English text is taken, whole or nearly, from NordVPN's Linux app or command ([6.2.1](https://github.com/NordSecurity/nordvpn-linux/tree/6.2.1): `gui/lib/i18n/en/`, `cli/messages.go`).
+**Whose words come first.** NordVPN's own, then Omarchy's: [the words are NordVPN's](panel.md#the-whole-panel). `en` is the source. `ru` was partly written by hand; the others are machine translations, and no native speaker has read them. In an entry, "NordVPN's words" means that the English text is taken, whole or nearly, from NordVPN's Linux app or command ([6.2.1](https://github.com/NordSecurity/nordvpn-linux/tree/6.2.1): `gui/lib/i18n/en/`, `cli/messages.go`).
 
-**What stays in English** in every language ([Files](how-it-works.md#files)): brand and product names, NordVPN's feature names, units and keys. In the texts these are NordVPN, Nord Account, Kill Switch, Real-time protection, Meshnet, Encrypted Client Hello, NordLynx, NordWhisper, WireGuard, OpenVPN, Tor, Dedicated IP; VPN, MFA, IP, IPv4, DNS, UDP, TCP, ARP; `nordvpnd` (the service), `nordvpn` (the user group), `nordvpn set meshnet off` (a command); the keys Enter, Ctrl+S, Delete, Esc and the arrows; the examples (`3000-3010`, `192.168.1.0/24`, `1.1.1.1`, `0x1234`, `.onion`). All other names of settings are translated: Auto-connect, LAN discovery, Allowlist (German keeps it, as NordVPN's German pages do), Custom DNS, Firewall, Firewall mark, Post-quantum encryption, App performance data.
+**What stays in English** in every language: brand and product names, NordVPN's feature names, units and keys. In the texts these are NordVPN, Nord Account, Kill Switch, Real-time protection, Meshnet, Encrypted Client Hello, NordLynx, NordWhisper, WireGuard, OpenVPN, Tor, Dedicated IP; VPN, MFA, IP, IPv4, DNS, UDP, TCP, ARP; `nordvpnd` (the service), `nordvpn` (the user group), `nordvpn set meshnet off` (a command); the keys Enter, Ctrl+S, Delete, Esc and the arrows; the examples (`3000-3010`, `192.168.1.0/24`, `1.1.1.1`, `0x1234`, `.onion`). All other names of settings are translated: Auto-connect, LAN discovery, Allowlist (German keeps it, as NordVPN's German pages do), Custom DNS, Firewall, Firewall mark, Post-quantum encryption, App performance data.
 
 **What is not in this file**, so it shows in English or as it is: "NordVPN", "Support" and the protocol in the head; the protocol buttons NordLynx, UDP, TCP, Whisper; the names of the server groups (Double VPN, Onion Over VPN, Dedicated IP, Dedicated Server, Obfuscated, Standard VPN Servers); city names; the host name of the server in the tooltips; NordVPN's own error sentences; the plan ("Active until Aug 14, 2027") and the values on the page Account details ("Jan 3, 2020", "Inactive", "Turned on"); sizes ("1.81 GiB"); "TCP+UDP", "1 - 65535" and "IPv4" on the page of the allowlist.
 
@@ -65,7 +65,7 @@ A question, a tooltip and the screen of `state.notInstalled` cannot be drawn thi
 
 **Right-to-left languages** (Arabic, Hebrew, Persian, Urdu). The panel mirrors itself. A text takes its direction from its first letter, so one that starts with a Latin word (Kill Switch, NordVPN, DNS) is laid out from left to right and its words change places. Start it with a word of the language, or with U+200F. `cityInCountry`, `placeInGroup` and `tooltip.connected` start with a Latin name in every language, so they have the mark. `placeInGroup` has a second one before its arrow: between two Latin names, or two flags, the arrow and the order would else stay as they are read from the left. A Latin name that is the whole text needs nothing.
 
-- In the `keys.*` lines the line starts with U+200F, and each key name is inside U+2066 and U+2069 ([key hints](how-it-works.md#the-panels-layout)). `keys.open` and `keys.close` are one part of a line, so they have only the second.
+- In the `keys.*` lines the line starts with U+200F, and each key name is inside U+2066 and U+2069 ([key hints](panel.md#keyboard-and-mouse)). `keys.open` and `keys.close` are one part of a line, so they have only the second.
 - In Arabic letters `3000-3010` turns into `3010-3000`, and `.onion` shows its dot on the wrong side: put them inside U+2066 and U+2069 too.
 - The server number and the parts of the hints are isolated by the code.
 
@@ -441,7 +441,7 @@ The screen when nobody is logged in, from top to bottom: the line and the button
 
 ## The consent: `consent`
 
-The screen before the first login: NordVPN asks if it may collect data about its program. A bold question, three headings with a text each, a link and two buttons. The third heading is `setting.analytics`. Saying no must be as easy as saying yes ([why](how-it-works.md#the-panels-layout)), so keep a neutral tone. It is a question about the user's data: add nothing to its meaning and leave nothing out.
+The screen before the first login: NordVPN asks if it may collect data about its program. A bold question, three headings with a text each, a link and two buttons. The third heading is `setting.analytics`. Saying no must be as easy as saying yes ([why](panel.md#login)), so keep a neutral tone. It is a question about the user's data: add nothing to its meaning and leave nothing out.
 
 - `consent.title`: "Allow NordVPN to collect limited app performance data?". The question at the top, bold. The user answers with `consent.deny` or `consent.allow`. "Limited" is "only a part, few". The data of `setting.analytics`. Room: 51 a line, consent, wraps. No test.
 - `consent.privateTitle`: "Browsing activity". The first heading: which sites the user opens. A noun phrase. Room: 52, consent, wraps. No test.

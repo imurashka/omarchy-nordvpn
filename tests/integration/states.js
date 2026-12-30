@@ -90,7 +90,7 @@ var cases = [
   { id: "ST-02", state: "double", title: "Double VPN: entry flag, exit flag, exit place", run: function(t) {
     t.eq(C.hero(t), "🇬🇧 › 🇳🇱 Amsterdam · " + C.LTR("#10"), "line")
   } },
-  { id: "ST-03", state: "off", title: "Off: open shield at 60%, Not secured, no flag", run: function(t) {
+  { id: "ST-03", state: "off", title: "Off: crossed shield at 60%, Not secured, no flag", run: function(t) {
     var g = glyph(t)
     t.check(g && C.sameColor(g.color, t.panel.foreground) && Math.abs(g.opacity - 0.6) < 0.01, "glyph")
     t.eq(t.panel.heroLine.lead, "", "lead")

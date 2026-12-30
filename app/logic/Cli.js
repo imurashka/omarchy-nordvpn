@@ -223,8 +223,8 @@ function firstLine(text) {
   return ""
 }
 
-// What NordVPN says after a reason and is none itself
-// (docs/how-it-works.md, "An error shows over the map").
+// What NordVPN says after a reason and is none itself: where to ask for help,
+// and two offers of a dedicated server.
 var ASIDES = /(If the issue persists,|Enjoy your own IP with|Use it with port forwarding)[^.]*\.\s*/g
 
 // Why a command failed, in NordVPN's words: the first line that tells it. A

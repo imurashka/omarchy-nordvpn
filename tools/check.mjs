@@ -1,5 +1,5 @@
 // Checks what the shell reads before any QML runs, the manifest and the string
-// tables, and that the code has the manifest's version.
+// tables, that the code has the manifest's version, and the links of the docs.
 //   node tools/check.mjs [ref]
 // `ref` is the commit users have, for the texts its code still needs after an
 // update: origin/main when it is not given, and no check without that one.
@@ -125,5 +125,23 @@ if (known) {
   }
 }
 
+// Each relative link of the docs names a file that is there and, after a #, a
+// heading of it, as GitHub makes the anchor of one.
+// shortcut: no "-1" for the second heading with the same text, add it when a link needs one.
+const root = new URL("..", import.meta.url);
+const anchor = (heading) => heading.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}_\- ]/gu, "").replaceAll(" ", "-");
+let docs = [];
+// A copy of the plugin that is no repository has no docs to check.
+try { docs = git("ls-files", "*.md").split("\n").filter((doc) => doc && existsSync(new URL(doc, root))); } catch {}
+for (const doc of docs) {
+  for (const [, link] of readFileSync(new URL(doc, root), "utf8").matchAll(/\]\(([^)\s]+)/g)) {
+    if (/^[a-z]+:/.test(link)) continue;
+    const [path, heading] = link.split("#");
+    const target = path ? new URL(path, new URL(doc, root)) : new URL(doc, root);
+    if (!existsSync(target)) errors.push(`${doc}: the link ${link} names no file`);
+    else if (heading && ![...readFileSync(target, "utf8").matchAll(/^#+ (.*)$/gm)].some((match) => anchor(match[1]) === heading)) errors.push(`${doc}: the link ${link} names no heading`);
+  }
+}
+
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`manifest.json and texts/ are consistent; ${compared}`);
+console.log(`manifest.json and texts/ are consistent; ${compared}; the links of ${docs.length} docs are right`);
