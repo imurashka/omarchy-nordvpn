@@ -189,7 +189,7 @@ var cases = [
     t.check(t.until(function() { return t.calls().indexOf("nordvpn connect pl") !== -1 }), "calls " + t.calls())
     t.check(t.until(function() { return t.vpn.connected && t.vpn.status.city === "Warsaw" }, 5000), "head " + C.hero(t))
     t.check(C.hero(t).indexOf("🇵🇱 Warsaw · ") !== -1, "head " + C.hero(t))
-    t.eq(t.panel.heroLine.via, "", "head prefix")
+    t.eq(t.panel.heroLine.named, undefined, "head prefix")
   } },
 
   // Pause and Resume

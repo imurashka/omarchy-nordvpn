@@ -94,7 +94,7 @@ CursorSurface {
       color: locRow.isCurrent ? panel.accent : panel.dim
       // Flags are pictures and need the room; glyphs stay on the type scale.
       pixelSize: locRow.leadIsFlag ? Math.round(Style.font.display * 0.9) : Style.font.heading
-      Pulse { target: lead.glyphItem; pulsing: locRow.isCurrent && !panel.picking && panel.vpn.connecting }
+      Pulse { target: lead.glyphItem; pulsing: panel.opened && locRow.isCurrent && !panel.picking && panel.vpn.connecting }
     }
 
     ColumnLayout {

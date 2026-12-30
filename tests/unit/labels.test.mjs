@@ -98,8 +98,9 @@ test("what stands over the map: an error with its command, else what a change st
 test("the line under the title: where you are, the target on the way, or the state, and never an error", () => {
   const all = { lastError: "No.", reconnectNote: true, routingNote: true, restartNote: true, subnetNote: true }
   assert.deepEqual(Labels.heroLine(vpn(connectedText, all), null, tr), Labels.heroLine(vpn(connectedText), null, tr))
-  assert.equal(Labels.heroLine(vpn("", { ...all, blocked: true }), null, tr).text, "state.blocked")
-  assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { via: "", lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069" })
+  // With no room for the long one it is off, which is true too.
+  assert.deepEqual(Labels.heroLine(vpn("", { ...all, blocked: true }), null, tr), { lead: "", text: "state.blocked", texts: ["state.blocked", "state.disconnected"] })
+  assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069" })
   // A new setting waits for a reconnect: said over its button while there is a VPN to
   // reconnect, after what blocks and before what cannot be read.
   const paused = "Status: Paused\nPause time left: 04:59\n"
@@ -108,21 +109,21 @@ test("the line under the title: where you are, the target on the way, or the sta
   assert.deepEqual([note(connectedText, { settingsUnread: true }), note(connectedText, {}, true), note(paused, { blocked: true }), note(connectedText, { notRouted: true, vpnSettings: { firewall: true } })],
     ["setting.reconnect", "main.pauseHow", "state.blocked", "state.routingOff"])
   const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
-  assert.deepEqual(going, { via: "", lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States", texts: ["hero.connectingTo|United States"] })
-  assert.deepEqual(Labels.heroLine(vpn("Status: Paused\nPause time left: 04:59\n"), null, tr), { via: "", lead: "", text: "state.pausedLeft|4:59" })
+  assert.deepEqual(going, { lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States", texts: ["hero.connectingTo|United States"] })
+  assert.deepEqual(Labels.heroLine(vpn("Status: Paused\nPause time left: 04:59\n"), null, tr), { lead: "", text: "state.pausedLeft|4:59" })
   assert.equal(Labels.heroLine(vpn("Status: Paused\n"), null, tr).text, "state.paused")
-  assert.deepEqual(Labels.heroLine(vpn(""), null, tr), { via: "", lead: "", text: "state.disconnected" })
+  assert.deepEqual(Labels.heroLine(vpn(""), null, tr), { lead: "", text: "state.disconnected" })
 })
 
-test("Double VPN: both flags, then only the exit city", () => {
+test("the way in stands before the place where there is room; Double VPN has both flags without it", () => {
   const double = connectedText.replace("Server: Germany #1234", "Server: United States - Germany #10")
-  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { via: "", lead: "placeInGroup|\u{1F1FA}\u{1F1F8}|\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069",
+  assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { lead: "placeInGroup|\u{1F1FA}\u{1F1F8}|\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069",
     named: { via: "placeInGroup|\u{1F1FA}\u{1F1F8} United States|", lead: "\u{1F1E9}\u{1F1EA}" } })
   const fastest = Labels.heroLine(vpn(connectedText, { wayInKey: "r" }), null, tr)
-  assert.equal(fastest.via, "placeInGroup|\u{F140B} quick.title|")
+  assert.deepEqual(fastest, { lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069", named: { via: "placeInGroup|\u{F140B} quick.title|", lead: "\u{1F1E9}\u{1F1EA}" } })
   assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|placeInGroup|quick.title|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com")
   for (const wayInKey of ["", "g:Double_VPN", "g:Double_VPN:DE"]) {
-    assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).via, "")
+    assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).named.via, "placeInGroup|\u{1F1FA}\u{1F1F8} United States|")
     // The tooltip has no flags, so it says it in words: the group, the entry, the exit.
     // Only the way through the two countries has the arrow.
     assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|Double VPN · placeInGroup|United States|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com")
@@ -134,8 +135,8 @@ test("a server group in a place: while it connects, and where Resume now goes", 
   assert.equal(Labels.targetLabel(target, tr), "placeInGroup|Obfuscated|Berlin")
   assert.equal(Labels.targetLabel(Catalog.targetFromKey("g:Obfuscated:DE", catalog), tr), "placeInGroup|Obfuscated|Germany")
   assert.deepEqual(Labels.heroLine(vpn("Status: Connecting\n", { connecting: true }), target, tr),
-    { via: "", lead: Catalog.groupIcon("Obfuscated"), text: "hero.connectingTo|placeInGroup|Obfuscated|Berlin", texts: ["hero.connectingTo|placeInGroup|Obfuscated|Berlin", "hero.connectingTo|Berlin"] })
-  assert.equal(Labels.heroLine(vpn(connectedText, { wayInKey: "g:Obfuscated:DE:Berlin" }), null, tr).via, "placeInGroup|" + Catalog.groupIcon("Obfuscated") + " Obfuscated|")
+    { lead: Catalog.groupIcon("Obfuscated"), text: "hero.connectingTo|placeInGroup|Obfuscated|Berlin", texts: ["hero.connectingTo|placeInGroup|Obfuscated|Berlin", "hero.connectingTo|Berlin"] })
+  assert.equal(Labels.heroLine(vpn(connectedText, { wayInKey: "g:Obfuscated:DE:Berlin" }), null, tr).named.via, "placeInGroup|" + Catalog.groupIcon("Obfuscated") + " Obfuscated|")
 })
 
 test("the names of a place from the whole one to the shortest: the country of a city goes first, then a group has its icon", () => {
@@ -330,7 +331,7 @@ test("the header and tooltip keep markup in errors and place names", () => {
   assert.equal(Labels.tooltip(vpn(`Status: Connected\nServer: ${markup}\n`), tr), `tooltip.connected|${markup}`)
 
   const grouped = vpn(connectedText + `Group: ${markup}\n`)
-  assert.equal(Labels.heroLine(grouped, null, tr).via, `placeInGroup|\u{F0582} ${markup}|`)
+  assert.equal(Labels.heroLine(grouped, null, tr).named.via, `placeInGroup|\u{F0582} ${markup}|`)
   assert.equal(Labels.tooltip(grouped, tr), `tooltip.connected|placeInGroup|${markup}|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com`)
 })
 

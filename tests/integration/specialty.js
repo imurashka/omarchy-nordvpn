@@ -157,7 +157,7 @@ var cases = [
     t.check(t.until(function() { return C.hero(t).indexOf("Connecting to Any country › Netherlands…") !== -1 }, 2000), "head while connecting " + C.hero(t))
     var going = C.currentKeys(t)
     t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
-    t.check(/^\S+ › 🇳🇱 Amsterdam · /.test(C.hero(t)), "head " + C.hero(t))
+    t.check(/^\S+ [A-Z][A-Za-z ]+ › 🇳🇱 Amsterdam · /.test(C.hero(t)), "head " + C.hero(t))
     t.eq([going, C.currentKeys(t)], [["g:Double_VPN", "g:Double_VPN:NL"], ["g:Double_VPN", "g:Double_VPN:NL"]], "marked while connecting, and then")
     C.setView(t, "locations")
     t.eq(C.currentKeys(t), [], "marked on Locations")
@@ -320,7 +320,7 @@ var cases = [
     t.eq([C.switches(t), asked(t)], [["nordvpn connect --group Double_VPN se-nl15"], 1], "commands, questions to the API")
     var question = t.calls().filter(function(c) { return c.indexOf("recommendations") !== -1 })[0] || ""
     t.eq(question.split("&fields")[0], "curl -sfg --proto =https --max-time 3 --max-filesize 500000 https://api.nordvpn.com/v1/servers/recommendations?limit=0&filters[servers_groups]=1&filters[country_id]=153&filters[servers_technologies]=35", "question")
-    t.eq([C.hero(t), C.currentKeys(t), t.panel.tooltip], ["🇸🇪 › 🇳🇱 Amsterdam · " + C.LTR("#15"), OVER_PAIR, "NordVPN: Double VPN · Sweden › Amsterdam, Netherlands\nse-nl15.nordvpn.com\nPost-quantum encryption"], "head, marked, tooltip")
+    t.eq([C.hero(t), C.currentKeys(t), t.panel.tooltip], ["🇸🇪 Sweden › 🇳🇱 Amsterdam · " + C.LTR("#15"), OVER_PAIR, "NordVPN: Double VPN · Sweden › Amsterdam, Netherlands\nse-nl15.nordvpn.com\nPost-quantum encryption"], "head, marked, tooltip")
     C.setView(t, "favorites")
     var row = t.panel.locationList.itemAtIndex(2)
     t.eq([C.rowTitles(t), row.leadText, row.subtitle, C.currentKeys(t), t.settings.lastTarget], [["Fastest server", "# recent", "Sweden › Netherlands"], "\u{F0D3C}", "Double VPN · 2 servers", ["p:SE:NL"], "p:SE:NL"], "Favorites, its icon and line, marked, last")
@@ -455,7 +455,7 @@ var cases = [
     openPairs(t)
     t.check(t.shows("\u200fالسويد \u200f› هولندا"), "rows " + C.rowTitles(t))
     C.clickRow(t, "\u200fالسويد \u200f› هولندا"); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
-    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "").split("\n")[0]], ["\u200f🇸🇪 \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN · السويد › Amsterdam، هولندا"], "head, tooltip")
+    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "").split("\n")[0]], ["\u200f🇸🇪 السويد \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN · السويد › Amsterdam، هولندا"], "head, tooltip")
     // The line under it on Favorites starts with "Double VPN", and still reads from the right.
     C.setView(t, "favorites")
     var line = t.find(function(i) { return i.objectName === "rowDescription" && i.visible && i.text.indexOf("Double VPN · ") !== -1 })
@@ -528,7 +528,7 @@ var cases = [
   } },
   { id: "SPC-70", state: "connected", vars: ["SERVER=Hong Kong - Taiwan#3", "HOST=hk-tw3.nordvpn.com", "COUNTRY=Taiwan", "CITY=Taipei", "GROUP=Double VPN"], settings: { favorites: ["p:HK:TW", "c:TW"], recent: [], lastTarget: "p:HK:TW" }, title: "Hong Kong - Taiwan#3, whose name has no space before the number: both flags in the head, the pair marked and not the country, and Reconnect keeps the pair", run: function(t) {
     C.setView(t, "favorites")
-    t.eq([C.hero(t), C.currentKeys(t), t.panel.resumeTarget.kind], ["🇭🇰 › 🇹🇼 Taipei · " + C.LTR("#3"), ["p:HK:TW"], "pair"], "head, marked, where Reconnect goes")
+    t.eq([C.hero(t), C.currentKeys(t), t.panel.resumeTarget.kind], ["🇭🇰 Hong Kong › 🇹🇼 Taipei · " + C.LTR("#3"), ["p:HK:TW"], "pair"], "head, marked, where Reconnect goes")
     C.connectsAgain(t, "nordvpn connect --group Double_VPN hk-tw3", function() { t.click(t.button("Reconnect")) })
   } },
   { id: "SPC-71", state: "off", vars: ["SETTINGS_FAIL=1"], settings: { favorites: ["p:SE:NL"], recent: [] }, title: "NordVPN's settings cannot be read, so nobody knows the protocol: a press on a pair connects to one of its servers, and without the list the panel says that there is none", run: function(t) {
@@ -594,7 +594,7 @@ var cases = [
     t.check(C.called(t, "nordvpn connect Double_VPN"), "calls " + t.calls())
     t.check(t.until(function() { return C.hero(t).indexOf("Connecting to Double VPN…") !== -1 }, 2000), "head while connecting " + C.hero(t))
     C.state(t, "connected")
-    t.check(C.hero(t).indexOf("🇬🇧 › 🇳🇱 Amsterdam · " + C.LTR("#10")) !== -1, "head " + C.hero(t))
+    t.check(C.hero(t).indexOf("🇬🇧 United Kingdom › 🇳🇱 Amsterdam · " + C.LTR("#10")) !== -1, "head " + C.hero(t))
   } },
   { id: "SPC-26", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN"], recent: [] }, title: "Double VPN favorite on NordWhisper: the client's error over the map", run: function(t) {
     C.clickRow(t, "Double VPN")
@@ -606,7 +606,7 @@ var cases = [
     open(t)
     t.fake("connect uk")
     t.setVar("SERVER=United Kingdom - Netherlands #10", "HOST=uk-nl10.nordvpn.com", "COUNTRY=Netherlands", "CITY=Amsterdam", "GROUP=")
-    t.check(t.until(function() { return C.hero(t).indexOf("🇬🇧 › 🇳🇱") !== -1 }, 3000), "head " + C.hero(t))
+    t.check(t.until(function() { return C.hero(t).indexOf("🇬🇧 United Kingdom › 🇳🇱") !== -1 }, 3000), "head " + C.hero(t))
     t.eq(C.groupItem(t, "Double VPN").isCurrent, true, "the group's row current")
     C.setView(t, "locations")
     t.eq(C.isCurrent(t, "Netherlands"), false, "the plain country current")

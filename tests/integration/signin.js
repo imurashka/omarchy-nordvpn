@@ -253,6 +253,7 @@ var cases = [
   { id: "SIGN-14", state: "signed-out", title: "Enter on the browser card: nordvpn login in the background, its page in the browser, the panel closes; no terminal; only a token login says Logging in…; the field still asks for a token; a second press is a second login", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.check(t.panel.hot("signin") && t.panel.signinIndex === 0, "cursor not on the card: " + t.panel.area + " " + t.panel.signinIndex)
+    var card = t.card("Log in to NordVPN"), glyph = C.textItem(t, card.glyph, card).parent
     t.clearCalls()
     t.key(Qt.Key_Return)
     t.eq(C.seen(t, function() { return caption(t) }, function() { return !t.panel.opened }, 3000), [""], "captions while the browser's login runs")
@@ -260,10 +261,11 @@ var cases = [
     t.eq(count(t, "nordvpn login"), 1, "logins")
     t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
     t.check(t.vpn.waitingForBrowser && !t.vpn.signingIn, "not waiting for the browser")
+    t.eq([card.pulsing, C.seen(t, function() { return glyph.opacity }, function() { return false }, 600)], [true, [1]], "pulses in the closed panel")
     // The pulse and the waiting words when it opens again.
     t.panel.open()
     t.check(t.until(function() { return t.shows("Finish in the browser. Nothing opened? Press to try again, or paste an access token below") }, 2000), "no waiting words: " + JSON.stringify(t.texts()))
-    t.check(t.card("Log in to NordVPN").pulsing, "no pulse")
+    t.check(t.until(function() { return glyph.opacity < 1 }, 2000), "no pulse")
     // The field still takes only an access token, with no caption.
     t.eq([field(t).placeholderText, caption(t)], ["Or paste an access token", ""], "field and caption while waiting")
     var first = pages(t)[0]
