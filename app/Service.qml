@@ -21,9 +21,9 @@ Item {
   id: root
 
   // The panels that show this service, the oldest first. With none it rests:
-  // it starts nothing by itself. A panel has `opened`, `settings` and close(),
-  // and the first one also does what must happen once: rememberPlace() and
-  // tellUpdate().
+  // it starts nothing by itself. A panel has `opened`, `hasKeyboard`, `settings` and
+  // close(), and the first one also does what must happen once: rememberPlace()
+  // and tellUpdate().
   property var panels: []
   function attach(panel) { if (panels.indexOf(panel) === -1) panels = panels.concat([panel]) }
   function detach(panel) {

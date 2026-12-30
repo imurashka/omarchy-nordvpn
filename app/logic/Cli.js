@@ -315,7 +315,7 @@ function deletesOwn(settings, name) {
     || (name === "lan-discovery" && settings.allowedSubnets.some(function(s) { return PRIVATE_SUBNET.test(s) }))
 }
 
-// The arguments after `nordvpn` for a change the panel or its IPC asks for,
+// The arguments after `nordvpn` for a change the panel asks for,
 // or null for any value the CLI must not get.
 function optionArgs(name, enabled) {
   return OPTIONS.hasOwnProperty(name) ? ["set", name, enabled ? "on" : "off"] : null

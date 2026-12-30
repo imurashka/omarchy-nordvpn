@@ -4,10 +4,8 @@ import qs.Commons
 import qs.Ui
 
 // The tabs, sharing the row: flat, the one on show underlined in the accent
-// over a hairline across the row. Filled and bordered tabs (the kit's
-// ButtonGroup, then three Buttons) read as more buttons and were turned
-// down in #34 and #46. The four are equally wide, but one whose name needs
-// more takes it from the others.
+// over a hairline across the row. The four are equally wide, but one whose name
+// needs more takes it from the others.
 Item {
   id: tabs
   required property var panel

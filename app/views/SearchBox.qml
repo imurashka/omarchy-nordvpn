@@ -10,8 +10,7 @@ TextField {
   required property var panel
   foreground: panel.foreground
   placeholderText: panel.strings.t(panel.picking ? "search.placeholderPlaces" : "search.placeholder")
-  // More than any name has. The shell stood still for seconds while the panel
-  // searched for a whole page of pasted text.
+  // More than any name has: the search of a whole page of pasted text stops the shell.
   maximumLength: 100
   // Qt aligns an empty field and a Latin text to the left also from right to left;
   // said here, the mirroring turns it.

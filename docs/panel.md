@@ -46,6 +46,7 @@ One decision is one bullet, under the area of its cases. One that changes is wri
 
 ## Lists and search
 
+- **The tabs are flat, with a line under the open one** ([#34](https://github.com/imurashka/omarchy-nordvpn/issues/34), [#46](https://github.com/imurashka/omarchy-nordvpn/issues/46)). Turned down: filled and bordered tabs, since they read as more buttons.
 - **Favorites is a tab**, the first, and the panel opens on it when there is a favorite or a recent place. Turned down: two rows of tiles above the tabs, with or without headings, and one card for both, since they read as one more grid of buttons. It starts with **Fastest server**, so it is never empty.
 - **A press on a place or a group always connects** ([#208](https://github.com/imurashka/omarchy-nordvpn/issues/208)), as in the app, also on the current one: NordVPN takes another server there. It is not Reconnect: on Double VPN to Amsterdam the row Double VPN lets NordVPN pick the place, and Reconnect stays in Amsterdam.
 - **One thing is open at a time, and its row stays at the top** while the rows under it scroll by: it says whose rows they are, and one press closes a group of 150 countries from anywhere. A tab opens with everything closed.

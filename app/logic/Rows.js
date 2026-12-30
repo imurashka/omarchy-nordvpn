@@ -138,19 +138,9 @@ function onlyEntry(groups, t) {
 }
 
 // The favorites, in the order they were starred. Keys whose place left the
-// catalog are skipped.
+// catalog are skipped, and so is the fastest server.
 function favoriteRows(catalog, groups, serverOf, favorites) {
   return flat(favorites, function(key) { return savedRows(key, catalog, groups, serverOf, favorites, "") })
-}
-
-// The recent places, newest first: the ones that are not favorites (those
-// are listed already) and not the recommended server.
-function recentRows(catalog, groups, serverOf, recents, favorites) {
-  return flat(unstarred(recents, favorites), function(key) { return savedRows(key, catalog, groups, serverOf, favorites, "") })
-}
-
-function unstarred(recents, favorites) {
-  return recents.filter(function(key) { return favorites.indexOf(key) === -1 })
 }
 
 // The Favorites tab: the fastest server, the favorites, then the recent
@@ -165,7 +155,7 @@ function favoritesTab(catalog, groups, serverOf, favorites, recents, open) {
       return rows
     })
   }
-  var recent = listed(unstarred(recents, favorites), "recent")
+  var recent = listed(recents.filter(function(key) { return favorites.indexOf(key) === -1 }), "recent")
   // The fastest server first, as on Locations: one key from the tab the
   // panel opens on, and the tab is never empty.
   return [quickRow()].concat(listed(favorites, "favorites"), recent.length > 0 ? [{ type: "header", label: "recent" }] : [], recent)
@@ -409,26 +399,15 @@ function lastSelectable(rows) {
 
 // Adds or removes a key, keeping the order the user starred them in.
 function toggleKey(list, key) {
-  var out = []
-  var had = false
-  var src = list instanceof Array ? list : []
-  for (var i = 0; i < src.length; i++) {
-    if (src[i] === key) { had = true; continue }
-    if (typeof src[i] === "string") out.push(src[i])
-  }
-  if (!had) out.push(key)
+  var others = list.filter(function(k) { return typeof k === "string" && k !== key })
   // At most 50: the oldest go, so the one just starred stays.
-  return out.slice(-50)
+  return (list.indexOf(key) === -1 ? others.concat(key) : others).slice(-50)
 }
 
-function pushRecent(list, key, max) {
-  var src = list instanceof Array ? list : []
+function pushRecent(list, key) {
+  var others = list.filter(function(k) { return typeof k === "string" && k !== key })
   // The fastest server is never a recent place: it would take a slot unseen.
-  if (key === "r") return src.filter(function(k) { return typeof k === "string" })
-  var out = [key]
-  for (var i = 0; i < src.length && out.length < (max || 6); i++)
-    if (typeof src[i] === "string" && src[i] !== key) out.push(src[i])
-  return out
+  return (key === "r" ? others : [key].concat(others)).slice(0, 6)
 }
 
 // Is this row the connection? While a connect runs, the row it goes to;
@@ -458,7 +437,7 @@ function namesGroup(row) {
 
 // Is the title of a row the way through Double VPN, "Sweden › Netherlands"? A place
 // in this group that stands alone says it with "Any country" for the entry that
-// NordVPN picks. "Double VPN › Sweden" read as "in through Sweden".
+// NordVPN picks. "Double VPN › Sweden" would read as "in through Sweden".
 function isWay(row) {
   return row.type === "pair" || (namesGroup(row) && row.group === "Double_VPN" && row.type !== "server")
 }

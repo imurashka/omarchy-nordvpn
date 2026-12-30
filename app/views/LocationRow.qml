@@ -151,7 +151,7 @@ CursorSurface {
       tooltipText: locRow.row && locRow.row.favorite ? panel.strings.t("favorite.remove") : panel.strings.t("favorite.add")
       foreground: locRow.row && locRow.row.favorite ? panel.accent : panel.foreground
       fontFamily: panel.fontFamily
-      // On Favorites the next row comes under the pointer: a double click took out two.
+      // On Favorites the next row comes under the pointer, and a double click would take out both.
       onClicked: {
         if (panel.secondClick()) return
         if (panel.view === "favorites") panel.clickSwapped()
