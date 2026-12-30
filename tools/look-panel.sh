@@ -107,8 +107,8 @@ LOOK.run = function(t) {
     if (owner && !("objectName" in target)) owner[path[path.length - 1]] = Object.assign({}, target)
   }
   $steps
-  // The animations end.
-  t.wait(700)
+  // The animations end, and the text cursor has blinked once and shows.
+  t.wait(1000)
   t.shot(t.work + "/shot.png")
 }
 EOF
