@@ -73,18 +73,13 @@ function copy(cursor) {
   return out
 }
 
-// Moves into the next or previous area. Entering the content from above
-// lands on its first item, from below on its last.
+// Moves into the next or previous area. The content is the last one, and
+// entering it lands on its first item.
 function stepArea(c, page, delta) {
-  var i = page.areas.indexOf(c.area)
-  if (i < 0) {
-    c.area = page.areas.length > 0 ? page.areas[page.areas.length - 1] : "content"
-    return c
-  }
-  c.area = page.areas[clampIndex(i + delta, page.areas.length)]
+  c.area = page.areas[clampIndex(page.areas.indexOf(c.area) + delta, page.areas.length)]
   if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex, page.main.length)
   if (c.area !== "content") return c
-  if (page.list) c.locIndex = Math.max(0, delta < 0 ? Rows.lastSelectable(page.rows) : Rows.firstSelectable(page.rows))
+  if (page.list) c.locIndex = Math.max(0, Rows.firstSelectable(page.rows))
   else c.settingIndex = 0
   return c
 }

@@ -379,6 +379,16 @@ var cases = [
     t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect de") && C.notCalled(t, "nordvpn set "), "calls " + t.calls())
   } },
+  { id: "IPC-21", state: "off", title: "openView during a search ends the search and shows the tab, also the one that the search started on; the keyboard is where that tab has it", run: function(t) {
+    ;[["locations", "settings"], ["settings", "settings"], ["settings", "locations"], ["locations", "locations"]].forEach(function(way) {
+      var said = way.join(" to ") + ": "
+      C.setView(t, way[0]); t.type("ger"); t.wait(150)
+      t.eq([t.panel.query, C.rowTitles(t)[0]], ["ger", "Germany"], said + "no search")
+      t.eq(ipcOut(t, "openView", way[1]), "ok", said + "answer"); t.wait(150)
+      t.eq([t.panel.view, t.panel.query, t.panel.searchField.text, t.shows("Kill Switch")], [way[1], "", "", way[1] === "settings"], said + "tab, query, field, the rows of Settings")
+      t.eq(t.panel.searchField.activeFocus, way[1] !== "settings", said + "the search has the keyboard")
+    })
+  } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
   { id: "BAR-29", p: 2, bar: "Move the widget to a left or right bar (`omarchy bar move imurashka.nordvpn --section ...` on a vertical bar); left click",

@@ -364,6 +364,36 @@ var cases = [
     t.eq([t.shows("Kill Switch is off"), t.button("Turn on Kill Switch")], [false, null], "a line about what the panel did not do")
     t.check(t.card("Log in to NordVPN").hasCursor, "cursor not on the card")
   } },
+  { id: "SIGN-65", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "A double click on Turn off Kill Switch turns it off only; a click on Turn on Kill Switch after it turns it on again", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    var button = t.button("Turn off Kill Switch")
+    t.hover(button); t.clearCalls()
+    t.clickAt(button, button.width / 2, button.height / 2); t.wait(150)
+    t.clickAt(button, button.width / 2, button.height / 2)
+    t.check(t.until(function() { return t.button("Turn on Kill Switch") !== null }, 3000), "not turned off"); t.wait(500)
+    t.eq(sets(t), ["nordvpn set killswitch off"], "commands")
+    t.click(t.button("Turn on Kill Switch"))
+    t.check(C.called(t, "nordvpn set killswitch on"), "a later click does nothing: " + t.calls())
+  } },
+  { id: "SIGN-66", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "A token in the field and Kill Switch turned off: the cursor is on the field, and Enter logs in with the token, not in the browser", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    paste(t, TOKEN); t.clearCalls()
+    t.click(t.button("Turn off Kill Switch"))
+    t.check(t.until(function() { return t.button("Turn on Kill Switch") !== null }, 3000), "not turned off")
+    t.check(submit(t).hasCursor, "cursor not on the field")
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the token did not log in")
+    t.eq([tokenLogins(t), count(t, "nordvpn login"), pages(t)], [1, 0, []], "logins by token, in the browser, pages")
+  } },
+  { id: "SIGN-67", state: "connected", title: "A logout elsewhere during a search ends the search: the login has the cursor, and the next login shows the tab", run: function(t) {
+    C.setView(t, "locations"); t.type("ger"); t.wait(150)
+    t.fake("logout")
+    t.check(signinShown(t), "no login card")
+    t.eq([t.panel.query, t.card("Log in to NordVPN").hasCursor], ["", true], "query, cursor on the card")
+    paste(t, TOKEN); t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.ready }, 3000), "not logged in"); t.wait(150)
+    t.eq([t.panel.searchField.text, C.rowTitles(t).indexOf("Germany") > 0], ["", true], "field, all countries")
+  } },
   { id: "SIGN-50", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "NordVPN refuses to turn Kill Switch on (its firewall is off; exit code 0): its sentence shows, and the button stays", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.key(Qt.Key_Return)

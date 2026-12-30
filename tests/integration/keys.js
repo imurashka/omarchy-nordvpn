@@ -1210,13 +1210,30 @@ var cases = [
     t.check(t.until(function() { return t.panel.screen === "signin" }, 4000), "screen " + t.panel.screen)
     t.eq(t.panel.settingsPage, "", "after the logout")
   } },
-  { id: "KEY-192", state: "connected", title: "NordVPN does not answer for a moment on a page of Settings: the page comes back, and an Enter meant for it presses no button of the VPN", run: function(t) {
+  { id: "KEY-192", state: "connected", vars: PLACE_ON, title: "NordVPN does not answer for a moment on a page of Settings: the page comes back, and an Enter meant for it presses no button of the VPN; without an answer one Esc closes the panel, over a page and over the places for auto-connect", run: function(t) {
     toView(t, "settings"); C.settingAt(t, "notify"); t.clearCalls()
     C.silentOnce(t)
     t.key(K.enter); t.wait(200)
     t.eq([t.panel.settingsPage, cur(t), C.changes(t)], ["general", "none", []], "page, cursor, commands")
     t.key(K.down); t.key(K.enter)
     t.check(C.called(t, "nordvpn set notify"), "the keyboard is not on the page: " + t.calls())
+    ;[["page", function() { C.settingAt(t, "dns-add") }], ["places", function() { C.openPlaces(t) }]].forEach(function(over) {
+      over[1](); t.setVar("FROZEN=1"); t.vpn.refresh()
+      t.check(t.until(function() { return t.panel.screen === "waiting" }, 8000), over[0] + ": every status was answered")
+      t.wait(50); t.key(K.esc)
+      t.eq(t.panel.opened, false, over[0] + ": open after one Esc")
+      t.setVar("FROZEN="); t.panel.open()
+      t.check(t.until(function() { return t.panel.ready }, 8000), over[0] + ": NordVPN still does not answer")
+    })
+  } },
+  { id: "KEY-205", state: "connected", title: "NordVPN does not answer for a moment during a search: the results come back, and an Enter meant for them presses no button of the VPN", run: function(t) {
+    toView(t, "locations"); t.type("ger"); t.wait(150)
+    t.eq(cur(t), "content:Germany", "cursor on the result"); t.clearCalls()
+    C.silentOnce(t)
+    t.key(K.enter); t.wait(200)
+    t.eq([t.panel.query, C.rowTitles(t)[0], cur(t), C.switches(t)], ["ger", "Germany", "none", []], "query, first result, cursor, commands")
+    t.key(K.down); t.key(K.enter)
+    t.check(C.called(t, "nordvpn connect de"), "the keyboard is not in the search: " + t.calls())
   } },
   { id: "KEY-193", state: "connected", language: "ar", title: "A page of Settings from right to left: the arrow on the left opens it, the glyph on the right goes back, the switch on the left works", run: function(t) {
     toView(t, "settings")
