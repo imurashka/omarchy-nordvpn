@@ -180,14 +180,13 @@ function touches(c) {
   return CHECKED_TOGETHER.indexOf(c.name) !== -1 ? ["protocol"] : [c.name]
 }
 
-// Does `later` start only after `earlier` has ended? A connect holds nothing
-// back: the daemon takes or orders what comes while it runs. Only a
-// disconnect follows the connect it has just cancelled, and it waits for
-// nothing else, so Disconnect works while another command hangs. While the
-// server of a pair is chosen the daemon knows of no connect yet, so a logout or
-// Restore that would end it waits here, or the VPN would go up after it.
+// Does `later` start only after `earlier` has ended? Behind a connect waits only
+// what would end its VPN. The daemon puts that after a connect that runs, but it
+// does not know of one that still waits here, or whose server is being chosen,
+// and the VPN would go up after the logout. A disconnect waits for nothing else,
+// so Disconnect works while another command hangs.
 function waitsFor(later, earlier) {
-  if (earlier.name === "connect") return later.name === "disconnect" || (earlier.pair !== null && touches(later).indexOf("vpn") !== -1)
+  if (earlier.name === "connect") return touches(later).indexOf("vpn") !== -1
   if (later.name === "disconnect") return false
   var both = touches(earlier)
   return touches(later).some(function(t) { return both.indexOf(t) !== -1 })

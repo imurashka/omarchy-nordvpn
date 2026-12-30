@@ -465,6 +465,7 @@ function allowlistArgs(settings, change) {
   if (change.kind === "subnet") {
     if (!subnetOf(value)) return null
     if (change.add && coveredSubnets(value, settings.allowedSubnets).some(function(s) { return (change.told || []).indexOf(s) === -1 })) return null
+    if (change.remove && settings.allowedSubnets.indexOf(value) === -1) return null
     return head.concat("subnet", value)
   }
   var ports = portsOf(value)
@@ -475,7 +476,9 @@ function allowlistArgs(settings, change) {
     // not add the other.
     protocols = missingProtocols(ports, settings.allowedPorts)
     if (protocols.length === 0) return null
-  }
+  } else if (!settings.allowedPorts.some(function(p) {
+    return p.from <= ports.to && p.to >= ports.from && p.protocols.some(function(name) { return protocols.indexOf(name) !== -1 })
+  })) return null
   head = head.concat(ports.to > ports.from ? ["ports", String(ports.from), String(ports.to)] : ["port", String(ports.from)])
   return protocols.length > 1 ? head : head.concat("protocol", protocols[0])
 }

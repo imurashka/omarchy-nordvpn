@@ -438,7 +438,6 @@ Item {
   // until the settings that show it are read too, since NordVPN can lose one of
   // two. False when it cannot be pressed now.
   property var _listChanges: ({})
-  property var _listLands: ({})
   function changeList(list, change) {
     if (saving(list)) return false
     _listChanges = _with(_listChanges, list, change)
@@ -473,8 +472,12 @@ Item {
   function setAutoConnect(target) { return _press(Catalog.autoConnectArgs(target), Catalog.targetKey(target)) }
 
   // Is this setting ("protocol" and "defaults" too) or the "logout" being
-  // saved? Its control is off until then.
-  function saving(name) { return Queue.saving(queue, name) || !!_listChanges[name] || !!_listLands[name] }
+  // saved? Its control is off until then, and until the settings after it are
+  // read: before that it would take a press with the old value on show.
+  function saving(name) { return Queue.saving(queue, name) || !!_listChanges[name] || !!_lands[name] || (name !== "logout" && !!_lands.defaults) }
+  // The settings whose command has ended, by the name of the command, until the
+  // next read shows them.
+  property var _lands: ({})
 
   // Signed out, Kill Switch blocks the browser, so the sign-in can turn it
   // off, and on again until the user is signed in. As in NordVPN's own app,
@@ -579,7 +582,8 @@ Item {
     _signinOut = ""
     if (r.consent) settingsRead.askAfter()
     else if (r.signedIn) {
-      _signinLands = true
+      // NordVPN's own word: an account that cannot be read now does not take it back.
+      loggedIn = true
       accountRead.askAfter()
       settingsRead.askAfter()
     } else if (r.url) {
@@ -609,8 +613,11 @@ Item {
   onProblemChanged: {
     if (problem === "daemon" || problem === "access") restartNote = false
     // They may be other ones when NordVPN answers again.
-    if (problem !== "") settingsOld = true
-    if (problem !== "") return
+    if (problem !== "") {
+      settingsOld = true
+      _settingsFailed = false
+      return
+    }
     settingsRead.askAfter()
     accountRead.askAfter()
     groupsRead.askAfter()
@@ -628,8 +635,10 @@ Item {
     if (done.name === "defaults") _restored = done.error === ""
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
-    if (done.name === "dns" || done.name === "allowlist") _listLands = _with(_listLands, done.name, true)
-    if (done.rereadSettings) settingsRead.askAfter()
+    if (done.rereadSettings) {
+      _lands = _with(_lands, done.name, true)
+      settingsRead.askAfter()
+    }
     if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.
     if (done.name === "logout") tokenNote = panelOpen && done.tokenStillValid
@@ -728,9 +737,13 @@ Item {
     id: loadProcess
     stdout: StdioCollector { onStreamFinished: root._loadOut = text }
     onExited: function(exitCode) {
-      if (exitCode !== 0 || root._loadName !== root.loadName) return
-      root.serverLoad = Catalog.parseServerLoad(root._loadOut, root._loadName)
-      root.apiServer = { name: root._loadName, dedicatedIp: Catalog.parseDedicatedIp(root._loadOut, root._loadName) }
+      if (root._loadName !== root.loadName) {
+        // The server changed while this ran, and fetchLoad() did not ask for the new one.
+        if (root.panelOpen) root.fetchLoad()
+        return
+      }
+      root.serverLoad = exitCode === 0 ? Catalog.parseServerLoad(root._loadOut, root._loadName) : -1
+      if (exitCode === 0) root.apiServer = { name: root._loadName, dedicatedIp: Catalog.parseDedicatedIp(root._loadOut, root._loadName) }
     }
   }
 
@@ -743,15 +756,20 @@ Item {
 
   Process {
     id: whichProcess
+    // It looks because a `nordvpn` did not start.
+    property bool afterFailure: false
     command: ["sh", "-c", "command -v nordvpn >/dev/null"]
     onExited: function(exitCode) {
+      var broken = afterFailure
+      afterFailure = false
       root.installed = exitCode === 0
       if (!root.installed) {
         root.answer = Answer.none()
         return
       }
-      // The first answer reads the rest (onProblemChanged).
-      root.refresh()
+      // The first answer reads the rest (onProblemChanged). A client that is there
+      // and does not start is asked by the next poll: here it would go round with no pause.
+      if (!broken) root.refresh()
       if (root.catalog.length === 0) countriesRead.ask()
     }
   }
@@ -847,9 +865,7 @@ Item {
   property string _signinOut: ""
   property bool _consentAsked: false
   property bool _signinTimedOut: false
-  // Signed in, and the account that says so is not read yet.
-  property bool _signinLands: false
-  readonly property bool signingIn: signinProcess.running || _signinLands
+  readonly property bool signingIn: signinProcess.running
   Process {
     id: signinProcess
     // The pasted token, "" for the browser's login, and whether the client has
@@ -889,7 +905,10 @@ Item {
       if (root.problem === "") root.followHead()
       root.pauseWatch = Pause.next(root.pauseWatch, root.answer.status, now)
       if (root.problem === "") root.followWayIn()
-      if (code === 127) whichProcess.running = true
+      if (code === 127) {
+        whichProcess.afterFailure = true
+        whichProcess.running = true
+      }
     }
   }
 
@@ -902,11 +921,11 @@ Item {
       var read = code === 0 && parsed.known
       if (read) root.vpnSettings = parsed
       root.settingsOld = !read
-      root._settingsFailed = !read
       // With one more read to follow, this one began before the change.
       if (again) return
+      root._settingsFailed = !read && root.problem === ""
       // After a failed read the rows still show the list before the change.
-      if (read) root._listLands = {}
+      if (read) root._lands = {}
       if (read && root._restored) {
         root._restored = false
         if (parsed.firewallMark !== root._markBefore) root.restartNote = true
@@ -926,7 +945,8 @@ Item {
     id: accountRead
     command: ["nordvpn", "account"]
     onEnded: function(code) {
-      if (!again) root._signinLands = false
+      // With one more read to follow, this one began before the login or logout.
+      if (again) return
       var parsed = Cli.parseAccount(out + "\n" + err, code)
       root._accountFails = parsed.loggedIn === null ? root._accountFails + 1 : 0
       root.accountAt = parsed.loggedIn === null ? clock.elapsedMs() + Cli.accountWait(root._accountFails) : 0
@@ -953,15 +973,22 @@ Item {
     }
   }
 
-  // Downloads the catalog into the cache, unless the cache is under a day old
-  // (its mtime, so a shell restart does not download it again); the
-  // cacheRead above picks it up. HTTPS only, 20 seconds, 2 MB at most, and no
-  // other host: with -L and no redirect allowed one is a failure, while without
-  // -L curl would save its page as the catalog.
+  // The start of a shell line that downloads the cache's file $2, unless that is
+  // under a day old (its mtime, so a shell restart does not download it again)
+  // and this shell could read it ($4 is "true"). A time in the future, from a
+  // clock that was wrong, counts as old, or it would stay fresh until then.
+  readonly property string unlessFresh: "[ \"$4\" = true ] && [ -n \"$(find \"$2\" -type f -mmin -1440 ! -newermt '1 minute' 2>/dev/null)\" ] || "
+
+  // Downloads the catalog into the cache; the cacheRead above picks it up. HTTPS
+  // only, 20 seconds, 2 MB at most, and no other host: with -L and no redirect
+  // allowed one is a failure, while without -L curl would save its page as the
+  // catalog. An answer that is no list of countries is one too, and the old
+  // cache stays.
   Process {
     id: catalogProcess
-    command: ["sh", "-c", "[ -n \"$(find \"$2\" -type f -mmin -1440 2>/dev/null)\" ] || { " + root.cachePart +
-      "curl -sfL --max-redirs 0 --proto =https --max-time 20 --max-filesize 2000000 -o \"$part\" \"$3\" && mv -T \"$part\" \"$2\"; }", "sh", root.cacheDir, root.cachePath, root.catalogUrl]
+    command: ["sh", "-c", root.unlessFresh + "{ " + root.cachePart +
+      "curl -sfL --max-redirs 0 --proto =https --max-time 20 --max-filesize 2000000 -o \"$part\" \"$3\" && jq -e '.[0].cities' \"$part\" >/dev/null && mv -T \"$part\" \"$2\"; }",
+      "sh", root.cacheDir, root.cachePath, root.catalogUrl, String(root.catalogFromApi)]
     onExited: function(exitCode) {
       root.catalogLoading = false
       // One that failed is tried again when the panel opens next.
@@ -978,9 +1005,9 @@ Item {
   // that breaks off or holds no server is an error of jq, and the old cache stays.
   Process {
     id: serversProcess
-    command: ["sh", "-c", "[ -n \"$(find \"$2\" -type f -mmin -1440 2>/dev/null)\" ] || { " + root.cachePart +
-      "curl -sfgL --compressed --max-redirs 0 --proto =https --max-time 20 --max-filesize 10000000 \"$3\" | jq -ce -f \"$4\" >\"$part\" && mv -T \"$part\" \"$2\"; }",
-      "sh", root.cacheDir, root.serversPath, root.serversUrl, decodeURIComponent(Qt.resolvedUrl("logic/servers.jq").toString().replace(/^file:\/\//, ""))]
+    command: ["sh", "-c", root.unlessFresh + "{ " + root.cachePart +
+      "curl -sfgL --compressed --max-redirs 0 --proto =https --max-time 20 --max-filesize 10000000 \"$3\" | jq -ce -f \"$5\" >\"$part\" && mv -T \"$part\" \"$2\"; }",
+      "sh", root.cacheDir, root.serversPath, root.serversUrl, String(root.servers.length > 0), decodeURIComponent(Qt.resolvedUrl("logic/servers.jq").toString().replace(/^file:\/\//, ""))]
     onExited: function(exitCode) {
       // One that failed is tried again when the panel opens next.
       if (exitCode !== 0) return

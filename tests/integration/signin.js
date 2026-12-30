@@ -677,7 +677,7 @@ var cases = [
     t.check(t.until(function() { return t.card("Log in to NordVPN").enabled }, 3000), "the card is still off")
     t.eq([t.shows("Kill Switch is"), t.button("Turn on Kill Switch")], [false, null], "a line about what the panel did not do")
   } },
-  { id: "SIGN-54", state: "signed-out", vars: ["ACCOUNT_SECONDS=1"], title: "A token login says Logging in… until the normal panel shows", run: function(t) {
+  { id: "SIGN-54", state: "signed-out", vars: ["ACCOUNT_SECONDS=1", "LOGIN_SECONDS=0.6"], title: "A token login says Logging in… until the normal panel shows, and an account check that began before it does not bring the login back", run: function(t) {
     t.check(signinShown(t), "no login card")
     paste(t, TOKEN)
     t.key(Qt.Key_Return)
@@ -685,6 +685,21 @@ var cases = [
     var captions = C.seen(t, function() { return t.panel.ready && t.vpn.loggedIn ? "normal" : caption(t) }, function() { return t.panel.ready && t.vpn.loggedIn === true }, 5000)
     t.eq(captions, ["Logging in…", "normal"], "captions")
     t.check(!t.vpn.signingIn, "still logging in")
+    var back = false
+    function watch() { if (t.vpn.loggedIn !== true) back = true }
+    t.vpn.loggedInChanged.connect(watch); t.wait(2500); t.vpn.loggedInChanged.disconnect(watch)
+    t.eq([back, t.vpn.email], [false, "someone@example.com"], "the login came back, email")
+  } },
+  { id: "SIGN-63", state: "signed-out", vars: ["ACCOUNT_FAIL=Something went wrong. Please try again."], title: "NordVPN logs in and nordvpn account gives no answer: the normal panel all the same, and the email comes with the next answer", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    paste(t, TOKEN)
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still the login")
+    t.wait(500)
+    t.eq([t.panel.ready, t.vpn.signingIn, t.vpn.lastError, t.vpn.email], [true, false, "", ""], "the normal panel, logging in, error, email")
+    t.setVar("ACCOUNT_FAIL=")
+    t.panel.close(); t.panel.open()
+    t.check(t.until(function() { return t.vpn.email === "someone@example.com" }, 3000), "no email")
   } },
 
   // The way of a pasted token to the client: NordVPN's hidden prompt

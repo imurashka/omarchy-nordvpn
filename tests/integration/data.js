@@ -17,6 +17,9 @@ function serverLists(t) { return t.calls().filter(function(c) { return c.indexOf
 // The names in the cache's folder that begin with `servers`.
 function serversCache(t) { return t.sh("ls \"$CASES_WORK/cache/imurashka.nordvpn\" | grep servers").trim() }
 
+// The servers whose load was asked for, as the addresses have them.
+function loads(t) { return t.calls().map(function(c) { return (/filters\[servers\.name\]=([^&]*)/.exec(c) || [])[1] }).filter(function(name) { return name }) }
+
 function countries(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 }).length }
 
 function loadText(t, text) {
@@ -294,6 +297,18 @@ var cases = [
     t.sh("mv -f \"$CASES_WORK/bin/nordvpn.off\" \"$CASES_WORK/bin/nordvpn\"")
     t.check(t.until(function() { return t.vpn.installed && t.panel.ready }, 3000), "still not installed")
   } },
+  { id: "DATA-90", state: "off", title: "A nordvpn that is there and does not start is asked once a poll, not again and again; the panel comes back with it", run: function(t) {
+    var bin = JSON.stringify(t.work + "/bin/nordvpn")
+    // The name with .off is what start() puts back.
+    t.sh("mv " + bin + " " + bin + ".off; printf '#!/bin/bash\\necho \"nordvpn $*\" >>\"$FAKE_NORDVPN_DIR/calls\"\\nexit 127\\n' >" + bin + "; chmod +x " + bin)
+    t.check(t.until(function() { return t.vpn.problem === "silent" }, 3000), "still an answer: " + t.vpn.problem)
+    t.clearCalls(); t.wait(3200)
+    var n = count(t, "nordvpn status")
+    t.check(n >= 1 && n <= 4, "status ran " + n + " times in 3.2 s")
+    t.eq(t.vpn.installed, true, "installed")
+    t.sh("mv -f " + bin + ".off " + bin)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.status.known }, 3000), "not back: " + t.vpn.problem)
+  } },
 
   // The catalog
   { id: "DATA-20", state: "off", catalog: "download", title: "No cache: the catalog downloads and fills the list", run: function(t) {
@@ -347,6 +362,30 @@ var cases = [
     t.check(t.until(function() { return countries(t) === 1 }, 3000), "no download")
     t.wait(500)
     t.eq([t.sh("[ \"$(sha256sum <" + file + ")\" = \"$(sha256sum <\"$CASES_WORK/catalog.json\")\" ] && echo same").trim(), t.vpn.catalogFromApi], ["same", true], "the cache, the catalog")
+  } },
+  { id: "DATA-91", state: "off", closed: true, title: "An answer that is no list of countries: the old cache stays, and the next open asks again", run: function(t) {
+    t.sh("cd \"$CASES_WORK\" && cp catalog.json good.json && touch -d '2 days ago' cache/imurashka.nordvpn/countries.json")
+    ;['{"message":"try later"}', "[]"].forEach(function(answer) {
+      t.sh("echo '" + answer + "' >\"$CASES_WORK/catalog.json\"")
+      t.clearCalls(); t.panel.open()
+      t.check(t.until(function() { return countries(t) === 1 && !t.vpn.catalogLoading }, 4000), answer + ": no download that ended")
+      t.eq([t.sh("cd \"$CASES_WORK\" && cmp good.json cache/imurashka.nordvpn/countries.json && echo same").trim(), t.vpn.catalogFromApi], ["same", true], answer + ": the cache, the catalog")
+      t.panel.close(); t.wait(200)
+    })
+    t.sh("mv \"$CASES_WORK/good.json\" \"$CASES_WORK/catalog.json\"")
+  } },
+  { id: "DATA-92", state: "off", closed: true, title: "A new cache that cannot be read, or with a time in the future: the next open downloads both files, once", run: function(t) {
+    ;["echo broken | tee countries.json >servers.json", "touch -d '400 days' countries.json servers.json"].forEach(function(command) {
+      t.sh("cd \"$CASES_WORK/cache/imurashka.nordvpn\" && " + command)
+      t.rebuild({ closed: true }); t.clearCalls()
+      for (var i = 0; i < 2; i++) {
+        t.panel.open()
+        t.check(t.until(function() { return countries(t) === 1 && serverLists(t).length === 1 && !t.vpn.catalogLoading && !t.vpn.serversLoading }, 4000), command + ": downloads " + [countries(t), serverLists(t).length])
+        t.wait(300); t.panel.close(); t.wait(200)
+      }
+      t.eq([countries(t), serverLists(t).length, t.vpn.catalogFromApi, t.vpn.servers.length > 0], [1, 1, true, true], command + ": downloads, catalog, servers")
+      t.eq(t.sh("find \"$CASES_WORK/cache/imurashka.nordvpn\" -name '*.json' -newermt '1 minute'"), "", command + ": files from the future")
+    })
   } },
   { id: "DATA-83", state: "off", catalog: "names", closed: true, title: "A cache of more than 2 MB is not read whole: names only", run: function(t) {
     t.sh("{ head -c 2500000 /dev/zero | tr '\\0' ' '; cat \"$CASES_WORK/catalog.json\"; } >\"$CASES_WORK/cache/imurashka.nordvpn/countries.json\"")
@@ -451,13 +490,25 @@ var cases = [
     t.check(t.calls().some(function(c) { return c.indexOf("filters[servers.name]=Poland%20%23282") !== -1 }), "no load request for Poland #282")
     t.check(loadText(t, "—"), "the load has no dash")
   } },
-  { id: "DATA-33", state: "connected", title: "The server changes: —, then the new load", run: function(t) {
+  { id: "DATA-33", state: "connected", title: "The server changes: —, then the new load, also when it changes again while the load is read", run: function(t) {
     t.check(t.until(function() { return loadText(t, "42%") }, 3000), "the first load did not show")
     t.sh("echo 77 >\"$FAKE_NORDVPN_DIR/load\"\necho 1 >\"$FAKE_NORDVPN_DIR/curl-delay\"")
     t.setVar("SERVER=Germany #1234", "COUNTRY=Germany", "CITY=Frankfurt")
     t.check(t.until(function() { return t.vpn.status.server === "Germany #1234" }, 3000), "the server did not change")
     t.check(loadText(t, "—") && !loadText(t, "42%"), "the old load stayed after the server changed")
     t.check(t.until(function() { return loadText(t, "77%") }, 3000), "the new load did not show")
+    t.sh("echo 2 >\"$FAKE_NORDVPN_DIR/curl-delay\"")
+    t.setVar("SERVER=Poland #318", "COUNTRY=Poland", "CITY=Warsaw")
+    t.check(t.until(function() { return t.vpn.status.server === "Poland #318" }, 3000), "the server did not change again")
+    t.setVar("SERVER=Sweden #400", "COUNTRY=Sweden", "CITY=Stockholm")
+    t.check(t.until(function() { return t.vpn.status.server === "Sweden #400" }, 3000), "the server did not change while the load was read")
+    t.check(t.until(function() { return loadText(t, "77%") }, 6000), "the load of the last server did not show")
+    t.eq(loads(t).slice(-2), ["Poland%20%23318", "Sweden%20%23400"], "the servers asked for")
+  } },
+  { id: "DATA-93", state: "connected", title: "A load that cannot be read is —, not the one of the last opening", run: function(t) {
+    t.check(t.until(function() { return loadText(t, "42%") }, 3000), "the first load did not show")
+    t.panel.close(); t.sh("echo fail >\"$FAKE_NORDVPN_DIR/load\""); t.panel.open()
+    t.check(t.until(function() { return loadText(t, "—") }, 3000), "the old load stayed")
   } },
 
   // Layouts

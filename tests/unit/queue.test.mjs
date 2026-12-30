@@ -81,9 +81,9 @@ test("a connect starts at once while another setting is being saved", () => {
 
 test("every switch goes out at once while a connect runs", () => {
   const s = service().press("connect de")
-  s.press("set killswitch on").press("set notify off").press("set post-quantum off").press("logout")
+  s.press("set killswitch on").press("set notify off").press("set post-quantum off")
   assert.equal(s.accepted, true)
-  assert.deepEqual(s.take(), ["connect de", "set killswitch on", "set notify off", "set post-quantum off", "logout"])
+  assert.deepEqual(s.take(), ["connect de", "set killswitch on", "set notify off", "set post-quantum off"])
 })
 
 test("two switches do not wait for each other", () => {
@@ -385,20 +385,28 @@ test("no server for a pair is an error of the connect, in the panel's words", ()
   assert.deepEqual([s.done.error, s.done.landed], ["pair.none", false])
 })
 
-test("what would end the VPN waits for the connect to a pair, which the daemon may not know of yet; a setting does not", () => {
-  for (const line of ["logout", "set defaults"]) {
+test("what would end the VPN waits for a connect, which the daemon may not know of yet; a setting does not", () => {
+  for (const pair of [null, PAIR]) for (const line of ["logout", "set defaults", "pause 5m"]) {
     const s = service()
-    s.press("connect", { pair: PAIR })
+    s.press("connect", { pair })
     s.press(line)
     s.press("set killswitch on")
-    assert.deepEqual(s.take(), line === "logout" ? ["connect", "set killswitch on"] : ["connect"], line)
+    assert.deepEqual(s.take(), line === "set defaults" ? ["connect"] : ["connect", "set killswitch on"], line)
     s.end("connect", 0, CONNECTED)
     assert.equal(s.take()[0], line)
   }
-  const s = service()
-  s.press("connect")
-  s.press("logout")
-  assert.deepEqual(s.take(), ["connect", "logout"], "a connect that the daemon has")
+})
+
+test("a logout or the defaults do not overtake a connect that waits for a new protocol", () => {
+  for (const line of ["logout", "set defaults"]) {
+    const s = service().press("set protocol openvpn_udp", { then }).press(line)
+    assert.deepEqual(s.take(), ["set protocol openvpn_udp"], line)
+    assert.deepEqual(s.end("set protocol openvpn_udp").take(), ["connect Double_VPN"], line)
+    assert.deepEqual(s.end("connect Double_VPN", 0, CONNECTED).take(), [line])
+    // Cancel takes the connect back, and nothing is left to wait for.
+    const canceled = service().press("set protocol openvpn_udp", { then }).press(line).cancel()
+    assert.deepEqual(canceled.end("set protocol openvpn_udp").take(), ["set protocol openvpn_udp", line])
+  }
 })
 
 test("a new protocol, then the reconnect to a pair: what to choose the server by goes along", () => {
