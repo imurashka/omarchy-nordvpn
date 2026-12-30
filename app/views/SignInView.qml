@@ -16,12 +16,12 @@ import "../logic/Labels.js" as Labels
 //   Turn off Kill Switch
 //   Kill Switch is off, and stays ... after it was turned off here
 //   Turn on Kill Switch
-//   [glyph] Log in to NordVPN         the browser card, off with Kill Switch on
+//   [glyph] Log in to NordVPN         the browser card, off with Kill Switch on or while a login runs
 //   [●●●●●●●●●●●●] [Log in]           an access token
+//   Get an access token               Nord Account's token page, off with Kill Switch on
 //   not a token, or "Logging in…"
 //   the error of the last try, if any
 //   You are logged out. Your access ... after a logout by token
-//   Get an access token               Nord Account's token page, off with Kill Switch on
 ColumnLayout {
   id: signin
   required property var panel
@@ -63,7 +63,7 @@ ColumnLayout {
   Card {
     panel: signin.panel
     Layout.fillWidth: true
-    enabled: !signin.blocked
+    enabled: !signin.blocked && !panel.vpn.signingIn
     opacity: enabled ? 1 : panel.metrics.offOpacity
     glyph: "\u{F0009}"
     title: panel.strings.t("signin.title")
@@ -127,14 +127,25 @@ ColumnLayout {
     }
   }
 
-  // A text that is not a token; else the sign-in that runs.
+  TextButton {
+    enabled: !signin.blocked
+    opacity: enabled ? 1 : panel.metrics.offOpacity
+    text: panel.strings.t("signin.tokens")
+    iconText: "\u{F0306}"
+    hasCursor: signin.hasCursor("tokens")
+    onHovered: function(on) { if (on) signin.point("tokens") }
+    onClicked: panel.openPage(panel.vpn.tokensUrl)
+  }
+
+  // The lines that come and go are last, so none of them moves a control.
+  // A text that is not a token; else the token login that runs.
   PlainText {
     objectName: "signinCaption"
     readonly property var pasted: field.text !== "" ? Cli.accessToken(field.text) : null
     Layout.fillWidth: true
     visible: text !== ""
     text: pasted && pasted.error ? panel.strings.t(pasted.error)
-      : panel.vpn.signingIn ? panel.strings.t("signin.working") : ""
+      : panel.vpn.tokenSigningIn ? panel.strings.t("signin.working") : ""
     color: panel.label
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
@@ -163,16 +174,6 @@ ColumnLayout {
     color: panel.label
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
-  }
-
-  TextButton {
-    enabled: !signin.blocked
-    opacity: enabled ? 1 : panel.metrics.offOpacity
-    text: panel.strings.t("signin.tokens")
-    iconText: "\u{F0306}"
-    hasCursor: signin.hasCursor("tokens")
-    onHovered: function(on) { if (on) signin.point("tokens") }
-    onClicked: panel.openPage(panel.vpn.tokensUrl)
   }
 
   component TextButton: Button {

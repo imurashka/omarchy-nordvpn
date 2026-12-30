@@ -54,16 +54,15 @@ Rectangle {
     Paragraph { glyph: "\u{F0128}"; heading: panel.strings.t("setting.analytics"); detail: panel.strings.t("consent.performance") }
 
     // Up from the buttons goes to the link.
-    Button {
+    Link {
       objectName: "consentPolicy"
-      Layout.alignment: Qt.AlignLeft
+      Layout.leftMargin: panel.metrics.settingGlyphSlot + panel.metrics.group
+      panel: consent.panel
       text: panel.strings.t("consent.policy")
-      iconText: "\u{F03CC}"
-      foreground: panel.foreground
-      fontFamily: panel.fontFamily
-      fontSize: Style.font.bodySmall
+      color: panel.foreground
+      font.pixelSize: Style.font.bodySmall
       hasCursor: consent.hot && panel.consentIndex === Cursor.POLICY
-      onHovered: function(on) { if (on) panel.pointAt("consent", { consentIndex: Cursor.POLICY }) }
+      onPointed: panel.pointAt("consent", { consentIndex: Cursor.POLICY })
       onClicked: panel.openPage(panel.vpn.privacyUrl)
     }
 
@@ -91,6 +90,7 @@ Rectangle {
           // Equal widths: neither answer looks like the main one.
           Layout.fillWidth: true
           Layout.preferredWidth: 1
+          Layout.preferredHeight: panel.metrics.buttonHeight
           text: modelData.text
           bordered: true
           opacity: panel.vpn.saving("analytics") ? panel.metrics.offOpacity : 1

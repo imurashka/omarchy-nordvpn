@@ -171,6 +171,7 @@ ShellRoot {
     get panel() { return root.widget },
     get vpn() { return root.widget ? root.widget.vpn : null },
     get settings() { return root.settingsNow },
+    get style() { return Style },
     get switched() { return root.switched },
     get tooltip() { return fakeBar.tooltip },
     calls: function() { return root.t.sh("cat \"$FAKE_NORDVPN_DIR/calls\" 2>/dev/null").split("\n").filter(function(l) { return l !== "" }) },

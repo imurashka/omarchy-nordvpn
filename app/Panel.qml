@@ -1254,6 +1254,7 @@ Panel {
     readonly property int settingGlyphSlot: listGlyphSlot + row - group
     readonly property int nest: Style.space(22)            // how far a row's text sits in from that of the row over it
     readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowSample.naturalHeight))
+    readonly property real buttonHeight: buttonSample.implicitHeight // one with an icon; without it a button is lower
     readonly property real offOpacity: 0.55                // a control that cannot be pressed now
     readonly property int slots: 6
     readonly property int tabHeight: slots * rowHeight + (slots - 1) * row
@@ -1275,6 +1276,8 @@ Panel {
     visible: false
     row: ({ type: "quick" })
   }
+
+  Button { id: buttonSample; visible: false; text: "Ag"; iconText: "\u{F040A}"; bordered: true; fontFamily: root.fontFamily; fontSize: Style.font.bodySmall }
 
   // The panel. Every block is a file of its own (or a component at the end
   // of this one), and the page lists them in order, like the sections of an

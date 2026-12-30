@@ -37,19 +37,16 @@ BorderSurface {
     anchors.verticalCenter: parent.verticalCenter
     anchors.leftMargin: card.borderLeft + panel.metrics.inset
     anchors.rightMargin: card.borderRight + panel.metrics.inset
-    spacing: panel.metrics.inset
+    spacing: panel.metrics.group
 
-    Text {
+    // The glyph column of the Settings rows.
+    ListRowGlyph {
       id: glyphText
-      visible: card.glyph !== ""
-      Layout.preferredWidth: Style.space(24)
-      Layout.alignment: Qt.AlignVCenter
-      horizontalAlignment: Text.AlignHCenter
-      textFormat: Text.PlainText
+      panel: card.panel
+      columnWidth: panel.metrics.settingGlyphSlot
       text: card.glyph
       color: panel.dim
-      font.family: panel.fontFamily
-      font.pixelSize: Style.font.heading
+      pixelSize: Style.font.heading
       Pulse { target: glyphText; pulsing: card.pulsing }
     }
 
