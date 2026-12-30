@@ -16,6 +16,13 @@ var LTR = function(s) { return "⁦" + s + "⁩" }
 // The head's line, the way in, the lead and the text together, as it reads where there is room.
 function hero(t) { var h = t.panel.heroLine, way = h.named || h; return (way.via ? way.via + " " : "") + (way.lead ? way.lead + " " : "") + h.text }
 
+// The item with this objectName, a part of the panel by its QML type, the bar
+// icon and the map, when they show.
+function named(t, name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
+function block(t, type) { return t.find(function(i) { return String(i).indexOf(type + "_") === 0 && i.visible }) }
+function icon(t) { return t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined }) }
+function map(t) { return t.find(function(i) { return i.serverPoint !== undefined }) }
+
 // What the panel says over the map, an error or a note, or "".
 function told(t) { return t.panel.notice ? t.panel.notice.text : "" }
 
@@ -49,30 +56,29 @@ var NOT_BACK = "We couldn't connect you to the VPN. Please check your internet c
 
 // Waits for an error and checks its words over the map, and that none is cut.
 function error(t, text, ms) {
-  t.until(function() { return t.vpn.lastError !== "" }, ms || 4000)
+  t.until(function() { return told(t) !== "" }, ms || 4000)
   t.eq(told(t), text, "over the map")
   t.wait(50)
   noticeFits(t)
 }
 
-// Over the map stands this text, as a warning: its title is in the urgent color.
+// The same, as a warning: its title is in the urgent color.
 function warned(t, text) {
-  t.eq(told(t), text, "over the map")
-  var title = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible })
+  error(t, text)
+  var title = named(t, "noticeTitle")
   t.check(title && sameColor(title.color, t.panel.urgent), "the title is not urgent")
 }
 
 // What stands over the map is whole and inside it.
 function noticeFits(t) {
-  function part(name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
   // A new text is laid out in one of the next frames.
-  t.until(function() { return !part("noticeText").truncated }, 500)
-  var title = part("noticeTitle"), text = part("noticeText"), link = part("errorPage")
+  t.until(function() { return !named(t, "noticeText").truncated }, 500)
+  var title = named(t, "noticeTitle"), text = named(t, "noticeText"), link = errorLink(t)
   t.check(title && !title.truncated && title.lineCount === 1, "title: " + (title ? title.text : "none"))
   t.check(text && !text.truncated, "cut after " + (text ? text.lineCount : 0) + " lines: " + told(t))
-  var map = t.find(function(i) { return i.serverPoint !== undefined }), last = link || text
-  if (!map || !last) return
-  var room = map.height - last.mapToItem(map, 0, last.height).y
+  var world = map(t), last = link || text
+  if (!world || !last) return
+  var room = world.height - last.mapToItem(world, 0, last.height).y
   t.check(room >= 0, told(t) + ": " + Math.round(-room) + " px under the map")
 }
 
@@ -91,7 +97,7 @@ function inside(item) {
   return x >= -0.01 && x + item.width <= box.contentWidth + 0.01
 }
 
-function errorLink(t) { return t.find(function(i) { return i.objectName === "errorPage" && i.visible }) }
+function errorLink(t) { return named(t, "errorPage") }
 
 // Presses the link and checks the page, and that the panel makes room for it.
 function openErrorPage(t, url) {
@@ -111,9 +117,11 @@ function textItem(t, text, owner) {
   })
 }
 
-// The dialog of the open question, and a press on one of its buttons.
+// The dialog of a question, whether it asks one, and a press on one of its buttons.
 function dialog(t) { return t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined }) }
-function answer(t, text) { t.click(t.find(function(i) { return i.modelData === text && i.destructive !== undefined && i.visible })) }
+function asks(t) { var d = dialog(t); return !!d && d.opened }
+function answerButton(t, text) { return t.find(function(i) { return i.modelData === text && i.destructive !== undefined && i.visible }) }
+function answer(t, text) { t.click(answerButton(t, text)) }
 
 // One poll that NordVPN does not answer, and the next one that it does.
 function silentOnce(t) {
@@ -135,6 +143,18 @@ function installFiles(t, version) {
 function called(t, line, ms) {
   return t.until(function() { return t.calls().some(function(c) { return c === line || c.indexOf(line + " ") === 0 }) }, ms || 3000)
 }
+
+// How often it was.
+function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
+
+// The processes of this sandbox that have `text` in their command line, as their names.
+function running(t, text) {
+  return t.sh("grep -lszxF \"FAKE_NORDVPN_DIR=$FAKE_NORDVPN_DIR\" /proc/[0-9]*/environ | while IFS=/ read -r _ _ pid _; do "
+    + "tr '\\0' ' ' 2>/dev/null </proc/$pid/cmdline | grep -q '[" + text[0] + "]" + text.slice(1) + "' && cat /proc/$pid/comm; done").split("\n").filter(function(l) { return l !== "" })
+}
+
+// Closes the panel and opens it again.
+function reopen(t) { t.panel.close(); t.wait(100); t.panel.open(); t.wait(200) }
 
 function notCalled(t, prefix, ms) {
   t.wait(ms || 600)
@@ -171,15 +191,15 @@ function rowTitles(t) {
 function plain(text) { return text.replace(/[\u2066\u2069]/g, "") }
 function rowPaths(t) { return t.panel.rows.map(function(r) { return r.type === "header" ? "# " + r.label : r.path }) }
 // The line of keys at the bottom, without the marks that keep a key by its word.
-function hint(t) { return t.find(function(i) { return i.objectName === "keyHints" }).text.replace(/[\u2066-\u2069]/g, "") }
+function hint(t) { return named(t, "keyHints").text.replace(/[\u2066-\u2069]/g, "") }
 // The rows marked as the connection, as their keys.
 function currentKeys(t) { return t.panel.rows.filter(function(r) { return t.panel.rowIsCurrent(r) }).map(function(r) { return r.key }) }
 // The key of the row that the cursor is on.
 function cursorKey(t) { return t.panel.cursorActive && t.panel.area === "content" && t.panel.listView ? t.panel.rows[t.panel.locIndex].key : "none" }
 // The row that a list keeps over the rows of an open one, or null.
 function keptRow(t) {
-  var box = t.find(function(i) { return i.objectName === "keptRow" })
-  return box && box.visible ? box.children[0] : null
+  var box = named(t, "keptRow")
+  return box ? box.children[0] : null
 }
 function chevronOf(t, row) {
   return t.find(function(i) {
@@ -214,9 +234,9 @@ function cursorTo(t, title) {
 
 // NordWhisper is set in a terminal: it has other server groups, so the lists
 // that have groups change.
-function whisperGroups(t) {
+function whisper(t) {
   t.fake("set protocol nordwhisper"); t.vpn.refresh()
-  t.check(t.until(function() { return t.vpn.groups.indexOf("Obfuscated") !== -1 }, 4000), "the groups did not change: " + t.vpn.groups)
+  t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" && t.vpn.groups.indexOf("Obfuscated") !== -1 }, 4000), "NordWhisper is not seen: " + t.vpn.vpnSettings.protocol + ", " + t.vpn.groups)
   t.wait(150)
 }
 
@@ -254,12 +274,21 @@ function settingAt(t, id) {
 // The pages of Settings, "" for the tab itself, and the rows of one.
 function settingsPages() { return Object.keys(Settings.PAGES) }
 function pageRows(page) { return Settings.rows(page) }
-// Puts the cursor on a row of the page on show, as the arrow keys do: gate.hover()
+// Shows Settings or one of its pages, from its top.
+function openPage(t, page) { setView(t, "settings"); t.panel.settingsPage = page; t.wait(60) }
+// Puts the cursor on a row of Settings, on its page, as the arrow keys do: gate.hover()
 // waits for a pointer that rests to move.
 function settingCursor(t, id) {
+  if (t.panel.view !== "settings" || t.panel.settingIds.indexOf(id) === -1) settingAt(t, id)
   t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: t.panel.settingIds.indexOf(id) }))
 }
-function pageHead(t) { return t.find(function(i) { return i.objectName === "pageTitle" && i.visible }) }
+function pageHead(t) { return named(t, "pageTitle") }
+// The buttons of the protocol, and a press on one, which asks first while the VPN is up.
+function protocols(t) { return t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }) }
+function pickProtocol(t, label) {
+  t.panel.settingsFlick.show(settingAt(t, "protocol")); t.wait(150)
+  t.click(t.button(label))
+}
 
 // The row of Settings that opens the places for auto-connect, and a click on
 // it. The list takes no click for a moment, the second one of a double click.
@@ -335,5 +364,5 @@ function connectsAgain(t, line, press) {
   t.check(called(t, line), "calls " + t.calls())
   t.check(state(t, "connected"), "state " + t.vpn.connectionState)
   t.wait(300)
-  t.eq([switches(t), t.vpn.connectionState, t.vpn.lastError], [[line], "connected", ""], "commands, state, error")
+  t.eq([switches(t), t.vpn.connectionState, told(t)], [[line], "connected", ""], "commands, state, error")
 }

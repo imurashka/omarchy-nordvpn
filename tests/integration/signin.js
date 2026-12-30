@@ -12,10 +12,10 @@ function consentShown(t) {
   return t.until(function() { return t.panel.screen === "consent" && t.button(t.panel.strings.t("consent.allow")) !== null && t.button(t.panel.strings.t("consent.deny")) !== null }, 3000)
 }
 
-function policy(t) { return t.find(function(i) { return i.objectName === "consentPolicy" && i.visible }) }
+function policy(t) { return C.named(t, "consentPolicy") }
 
 function panelHeight(t) {
-  var card = t.find(function(i) { return i.objectName === "lookPanelCard" })
+  var card = C.named(t, "lookPanelCard")
   return card ? card.height : -1
 }
 
@@ -27,17 +27,16 @@ function sets(t) { return t.calls().filter(function(c) { return c.indexOf("nordv
 var LOGIN_PAGE = "https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt="
 function pages(t) { return t.calls().filter(function(c) { return c.indexOf("open " + LOGIN_PAGE) === 0 }) }
 
-function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
 
 // The login screen is on show, with the browser card (in the language of the case).
 function signinShown(t) {
   return t.until(function() { return t.panel.screen === "signin" && t.card(t.panel.strings.t("signin.title")) !== null }, 3000)
 }
 
-function signinError(t) { return t.find(function(i) { return i.objectName === "signinError" && i.visible }) }
+function signinError(t) { return C.named(t, "signinError") }
 
 // The note of a logout that left the access token valid.
-function tokenNote(t) { return t.find(function(i) { return i.objectName === "tokenNote" && i.visible }) }
+function tokenNote(t) { return C.named(t, "tokenNote") }
 
 // Log out as the keys do it: Settings, Account, Enter, then Log out in the dialog.
 function signOut(t) {
@@ -59,9 +58,9 @@ function continueInBrowser(t) {
 var TOKEN = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 function field(t) { return t.panel.pasteField }
 function paste(t, text) { field(t).insert(field(t).cursorPosition, text); t.wait(40) }
-function submit(t) { return t.find(function(i) { return i.objectName === "signinSubmit" && i.visible }) }
+function submit(t) { return C.named(t, "signinSubmit") }
 function caption(t) {
-  var line = t.find(function(i) { return i.objectName === "signinCaption" && i.visible })
+  var line = C.named(t, "signinCaption")
   return line ? line.text : ""
 }
 
@@ -90,7 +89,7 @@ function newToken() {
 
 // How often the panel ran a login with a token. A call that has the token in it
 // does not count, and no message prints one.
-function tokenLogins(t) { return count(t, "nordvpn login --token") }
+function tokenLogins(t) { return C.count(t, "nordvpn login --token") }
 
 // Pastes `secret` and presses Enter, and looks at every process of the computer
 // until `ended` is true (watch-secret.sh), then at every file of the sandbox:
@@ -111,12 +110,6 @@ function shownWhile(t, secret, ended) {
   // The fake keeps the tokens it takes in its state.
   var files = sh("grep -rlsF --exclude=state --exclude-dir=watch -f \"$dir/secret\" " + JSON.stringify(t.work))
   return sh("sort -u \"$dir/found\"").split("\n").concat(files.split("\n")).filter(function(l) { return l !== "" })
-}
-
-// The logins that still run in this sandbox: "nordvpn", "script".
-function running(t) {
-  return t.sh("grep -lszxF \"FAKE_NORDVPN_DIR=$FAKE_NORDVPN_DIR\" /proc/[0-9]*/environ | while IFS=/ read -r _ _ pid _; do "
-    + "tr '\\0' ' ' 2>/dev/null </proc/$pid/cmdline | grep -q 'logi[n]' && cat /proc/$pid/comm; done").split("\n").filter(function(l) { return l !== "" })
 }
 
 var cases = [
@@ -146,11 +139,11 @@ var cases = [
     if (t.panel.screen === "consent" || !t.panel.ready || t.button("Don't allow")) bad.push("loggedIn null")
     t.eq(bad, [], "states with a consent step")
   } },
-  { id: "SIGN-03", state: "consent", title: "The consent step is as tall as its text, shorter than the normal panel, the buttons at its bottom and as high as Quick connect", run: function(t) {
+  { id: "SIGN-03", state: "consent", title: "The consent step is as tall as its text, with its buttons at the bottom, as high as Quick connect", run: function(t) {
     consentShown(t)
     t.wait(200)
     var consent = panelHeight(t)
-    var view = t.find(function(i) { return String(i).indexOf("ConsentView") === 0 && i.visible })
+    var view = C.block(t, "ConsentView")
     var deny = t.button("Don't allow")
     t.check(view && deny && Math.abs(view.height - (deny.mapToItem(view, 0, 0).y + deny.height) - t.panel.metrics.group) < 1, "the buttons are not at the bottom")
     var height = deny ? deny.height : 0
@@ -219,16 +212,16 @@ var cases = [
     t.eq(sets(t), [], "sets")
     t.check(t.panel.screen === "consent", "the step went")
   } },
-  { id: "SIGN-10", state: "consent", vars: ["SET_FAIL=Setting analytics failed. Please try again."], title: "Allow by mouse sends the yes; when it fails, the client's words in the step, urgent, and the step stays", run: function(t) {
+  { id: "SIGN-10", state: "consent", vars: ["SET_FAIL=Setting analytics failed. Please try again."], title: "Allow by mouse sends the yes; when it fails, the client says why in the step, and the step stays", run: function(t) {
     consentShown(t)
     t.clearCalls(); t.click(t.button("Allow"))
     t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
-    t.check(t.until(function() { return t.vpn.lastError !== "" }, 3000), "no error")
-    var line = t.find(function(i) { return i.objectName === "consentError" && i.visible })
+    t.check(t.until(function() { return C.named(t, "consentError") !== null }, 3000), "no error")
+    var line = C.named(t, "consentError")
     t.check(line && line.text === "Setting analytics failed. Please try again." && C.sameColor(line.color, t.panel.urgent), "no urgent line in the step")
     t.check(t.panel.screen === "consent" && t.button("Allow") !== null, "the step went")
   } },
-  { id: "SIGN-11", state: "consent", title: "The whole way by keys: Enter refuses, Enter opens the browser, then, reopened, the normal panel with the cursor on Quick connect and the keyboard in the search", run: function(t) {
+  { id: "SIGN-11", state: "consent", title: "Logged out to logged in by keys: Enter refuses, Enter opens the browser, then the cursor is on Quick connect", run: function(t) {
     consentShown(t)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.hot("signin") }, 3000), "not on the login card")
@@ -248,7 +241,7 @@ var cases = [
     t.eq(t.panel.query, "ger", "typed text")
   } },
 
-  { id: "SIGN-14", state: "signed-out", title: "Enter on the browser card: nordvpn login in the background, its page in the browser, the panel closes; no terminal; only a token login says Logging in…; the field still asks for a token; a second press is a second login", run: function(t) {
+  { id: "SIGN-14", state: "signed-out", title: "Enter on the browser card opens Nord's page with no terminal and closes the panel; a second press is a second login", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.check(t.panel.hot("signin") && t.panel.signinIndex === 0, "cursor not on the card: " + t.panel.area + " " + t.panel.signinIndex)
     var card = t.card("Log in to NordVPN"), glyph = C.textItem(t, card.glyph, card).parent
@@ -256,7 +249,7 @@ var cases = [
     t.key(Qt.Key_Return)
     t.eq(C.seen(t, function() { return caption(t) }, function() { return !t.panel.opened }, 3000), [""], "captions while the browser's login runs")
     t.check(t.until(function() { return pages(t).length === 1 }, 3000), "no login page opened: " + t.calls())
-    t.eq(count(t, "nordvpn login"), 1, "logins")
+    t.eq(C.count(t, "nordvpn login"), 1, "logins")
     t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
     t.check(t.vpn.waitingForBrowser && !t.vpn.signingIn, "not waiting for the browser")
     t.eq([card.pulsing, C.seen(t, function() { return glyph.opacity }, function() { return false }, 600)], [true, [1]], "pulses in the closed panel")
@@ -269,12 +262,12 @@ var cases = [
     var first = pages(t)[0]
     t.click(t.card("Log in to NordVPN"))
     t.check(t.until(function() { return pages(t).length === 2 }, 3000), "the second press opened no page: " + t.calls())
-    t.eq(count(t, "nordvpn login"), 2, "logins")
+    t.eq(C.count(t, "nordvpn login"), 2, "logins")
     t.check(pages(t)[1] !== first, "the same attempt again: " + first)
     t.check(t.calls().every(function(c) { return c.indexOf("terminal ") !== 0 }), "a terminal ran: " + t.calls())
     t.eq(t.vpn.lastError, "", "error")
   } },
-  { id: "SIGN-16", state: "signed-out", title: "Consent undefined behind the panel's back: a press shows the consent step at once, the question is never answered and no login is left running", run: function(t) {
+  { id: "SIGN-16", state: "signed-out", title: "The consent turns undefined elsewhere: a press shows the consent step, and no login is left running", run: function(t) {
     t.check(signinShown(t), "no login card")
     // The panel still believes the consent was given; the client asks first.
     C.pollSlowly(t)
@@ -296,7 +289,7 @@ var cases = [
     t.clearCalls()
     t.click(t.card("Log in to NordVPN"))
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still logged out")
-    t.eq(t.vpn.lastError, "", "error")
+    t.eq(C.told(t), "", "error")
     t.eq(pages(t), [], "pages opened")
   } },
   { id: "SIGN-18", state: "signed-out", vars: ["LOGIN_FAIL=<b>x</b> <img src=x> &lt;"], title: "A failed login: the client's line as plain text, urgent, in the login block; the panel stays open", run: function(t) {
@@ -316,7 +309,7 @@ var cases = [
     t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
     t.eq(signinError(t).text, "You're offline. Please check your internet connection and try again", "error text")
   } },
-  { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled", "SET_SECONDS=0.5"], title: "Kill Switch on: a line says why, the browser card and Get an access token are off, the cursor starts on Turn off Kill Switch; Enter turns it off, a line says it stays off, and it is still off after a token login", run: function(t) {
+  { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled", "SET_SECONDS=0.5"], title: "Kill Switch on at the login: only Turn off Kill Switch can be pressed; it stays off after the login, and says so", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.check(t.shows("Kill Switch is blocking the login. Turn it off for now to continue, or paste an access token"), "no Kill Switch line")
     t.eq(t.panel.signinItems, ["killSwitchOff", "paste"], "items")
@@ -328,7 +321,7 @@ var cases = [
     t.click(card)
     t.click(t.button("Get an access token"))
     t.wait(300)
-    t.eq([count(t, "nordvpn login"), t.calls().filter(function(c) { return c.indexOf("open ") === 0 }), t.panel.opened], [0, [], true], "a way through the browser works")
+    t.eq([C.count(t, "nordvpn login"), t.calls().filter(function(c) { return c.indexOf("open ") === 0 }), t.panel.opened], [0, [], true], "a way through the browser works")
     t.key(Qt.Key_Return); t.wait(100)
     t.eq(t.button("Turn off Kill Switch").opacity, t.panel.metrics.offOpacity, "Turn off Kill Switch while NordVPN saves it: opacity")
     t.check(C.called(t, "nordvpn set killswitch off"), "calls " + t.calls())
@@ -337,12 +330,12 @@ var cases = [
     t.check(t.button("Turn on Kill Switch") !== null, "no button to turn it on again")
     t.check(t.card("Log in to NordVPN").enabled && t.button("Get an access token").enabled, "the browser's ways are still off")
     t.check(t.panel.hot("signin") && t.card("Log in to NordVPN").hasCursor, "cursor not on the card")
-    t.eq(count(t, "nordvpn login"), 0, "logins")
+    t.eq(C.count(t, "nordvpn login"), 0, "logins")
     t.type(TOKEN)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.vpn.loggedIn === true && t.panel.ready }, 3000), "still logged out")
     t.wait(800)
-    t.eq([count(t, "nordvpn set killswitch on"), t.vpn.vpnSettings.killSwitch], [0, false], "turned on after the login")
+    t.eq([C.count(t, "nordvpn set killswitch on"), t.vpn.vpnSettings.killSwitch], [0, false], "turned on after the login")
     // A later logout does not bring the line back.
     t.vpn.logout()
     t.check(signinShown(t), "not logged out")
@@ -377,7 +370,7 @@ var cases = [
     t.click(t.button("Turn on Kill Switch"))
     t.check(C.called(t, "nordvpn set killswitch on"), "a later click does nothing: " + t.calls())
   } },
-  { id: "SIGN-66", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "A token in the field and Kill Switch turned off: the cursor is on the field, and Enter logs in with the token, not in the browser", run: function(t) {
+  { id: "SIGN-66", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "A token in the field when Kill Switch goes off: Enter logs in with the token, not in the browser", run: function(t) {
     t.check(signinShown(t), "no login card")
     paste(t, TOKEN); t.clearCalls()
     t.click(t.button("Turn off Kill Switch"))
@@ -385,7 +378,7 @@ var cases = [
     t.check(submit(t).hasCursor, "cursor not on the field")
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the token did not log in")
-    t.eq([tokenLogins(t), count(t, "nordvpn login"), pages(t)], [1, 0, []], "logins by token, in the browser, pages")
+    t.eq([tokenLogins(t), C.count(t, "nordvpn login"), pages(t)], [1, 0, []], "logins by token, in the browser, pages")
   } },
   { id: "SIGN-67", state: "connected", title: "A logout elsewhere during a search ends the search: the login has the cursor, and the next login shows the tab", run: function(t) {
     C.setView(t, "locations"); t.type("ger"); t.wait(150)
@@ -420,7 +413,7 @@ var cases = [
     t.check(t.until(function() { return t.shows("Log out of NordVPN on this computer? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again") }, 2000), "texts: " + JSON.stringify(t.texts()))
   } },
 
-  { id: "SIGN-24", state: "consent", title: "The whole way by keys with a token: Enter refuses, the keyboard is in the paste field, typing puts the cursor on its row, Enter logs in; the token shows nowhere", run: function(t) {
+  { id: "SIGN-24", state: "consent", title: "The login with a token by keys: Enter refuses, the token is typed, Enter logs in, and the token shows nowhere", run: function(t) {
     consentShown(t)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.screen === "signin" && t.panel.hot("signin") && t.panel.signinIndex === 0 && field(t).activeFocus }, 3000), "not on the card with the keyboard in the field")
@@ -439,7 +432,7 @@ var cases = [
     t.check(t.panel.hot("main") && t.panel.mainIndex === 0, "cursor not on the first button: " + t.panel.area + " " + t.panel.mainIndex)
     t.eq(C.mainTexts(t), ["Quick connect"], "buttons")
     t.eq(leaks(t, TOKEN), [], "the token is kept in")
-    t.eq(t.vpn.lastError, "", "error")
+    t.eq(C.told(t), "", "error")
   } },
   { id: "SIGN-28", state: "signed-out", title: "A token NordVPN refuses, by the Log in button: the panel's words in the urgent color, the field empty", run: function(t) {
     t.check(signinShown(t), "no login card")
@@ -455,7 +448,7 @@ var cases = [
     t.check(field(t).text === "", "the field kept the token")
     t.eq(t.vpn.loggedIn, false, "logged in")
   } },
-  { id: "SIGN-29", state: "signed-out", title: "Not a token, a Continue link included: the caption says so while typing, Enter runs nothing and says it again in the urgent color; neither line moves Get an access token", run: function(t) {
+  { id: "SIGN-29", state: "signed-out", title: "A text that is no token says so while it is typed, and Enter runs nothing; the button under it does not move", run: function(t) {
     t.check(signinShown(t), "no login card")
     var bad = []
     function tokensAt() { t.wait(40); return t.button("Get an access token").mapToItem(null, 0, 0).y }
@@ -500,7 +493,7 @@ var cases = [
     t.check(field(t).text === "", "the hidden field kept the token")
     t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn login") === 0 }).length, 0, "logins")
   } },
-  { id: "SIGN-31", state: "signed-out", title: "In the field, letters are text: no shortcut runs and hjkl move nothing; Down leaves the row, Enter on Get an access token opens Nord Account and closes the panel", run: function(t) {
+  { id: "SIGN-31", state: "signed-out", title: "Letters in the login's field are text; ↓ leaves it, and Get an access token opens Nord Account", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.clearCalls()
     var view = t.panel.view
@@ -540,7 +533,7 @@ var cases = [
     t.eq(t.panel.signinItems.indexOf("tokenNote"), -1, "the note takes the cursor")
     t.eq(t.vpn.lastError, "", "error")
     t.check(C.notCalled(t, "nordvpn logout --revoke-token") && C.notCalled(t, "terminal"), "revoked, or a terminal: " + t.calls())
-    t.panel.close(); t.wait(100); t.panel.open()
+    C.reopen(t)
     t.check(t.until(function() { return field(t) && field(t).activeFocus }, 2000), "no keyboard in the field after a reopen")
     t.check(tokenNote(t) === null, "the note survived the panel")
   } },
@@ -559,9 +552,9 @@ var cases = [
     t.clearCalls()
     signOut(t)
     t.check(C.called(t, "nordvpn logout"), "no logout: " + t.calls())
-    t.check(t.until(function() { return t.vpn.lastError !== "" && !t.vpn.busy }, 3000), "no error")
+    t.check(t.until(function() { return C.told(t) !== "" && !t.vpn.busy }, 3000), "no error")
     t.wait(300)
-    t.eq(t.vpn.lastError, "<b>x</b> Something went wrong.", "error")
+    t.eq(C.told(t), "<b>x</b> Something went wrong.", "error")
     t.check(t.panel.ready && t.vpn.loggedIn === true && t.panel.screen !== "signin", "logged out")
     t.eq(t.vpn.connectionState, "disconnected", "state")
     C.warned(t, "<b>x</b> Something went wrong.")
@@ -569,7 +562,7 @@ var cases = [
     var line = C.textItem(t, "<b>x</b> Something went wrong.")
     t.check(line && line.textFormat === 0, "not plain text (format 0)")
   } },
-  { id: "SIGN-37", state: "off", vars: ["LOGIN_BY=token"], title: "The note goes when a login starts", run: function(t) {
+  { id: "SIGN-37", state: "off", vars: ["LOGIN_BY=token"], title: "The note about a token goes when a login starts", run: function(t) {
     signOut(t)
     t.check(t.until(function() { return tokenNote(t) !== null }, 3000), "no note")
     t.type("0000000000000000000000000000000000000000000000000000000000000000")
@@ -578,7 +571,7 @@ var cases = [
     t.check(tokenNote(t) === null, "the note stayed")
   } },
 
-  { id: "SIGN-38", state: "signed-out", title: "A login error stays on the login, not over the map; logged in from the browser meanwhile, the normal panel shows no error", run: function(t) {
+  { id: "SIGN-38", state: "signed-out", title: "A login error stays on the login: once logged in elsewhere, the normal panel shows none", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.click(t.card("Log in to NordVPN"))
     t.check(t.until(function() { return !t.panel.opened }, 3000), "the panel stayed open")
@@ -591,9 +584,9 @@ var cases = [
     // The portal's terminal finishes the browser's login while the error shows.
     continueInBrowser(t)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3500), "still logged out")
-    t.eq([t.vpn.lastError, C.told(t)], ["", ""], "error, over the map")
+    t.eq(C.told(t), "", "error")
   } },
-  { id: "SIGN-62", state: "signed-out", vars: ["LOGIN_SECONDS=1"], settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "A token that is refused after the panel closed, then a login elsewhere: the next opening shows no login error over the map", run: function(t) {
+  { id: "SIGN-62", state: "signed-out", vars: ["LOGIN_SECONDS=1"], settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "A token refused after the panel closed, then a login elsewhere: the next opening shows no error", run: function(t) {
     t.check(signinShown(t), "no login card")
     paste(t, "0000000000000000000000000000000000000000000000000000000000000000")
     t.key(Qt.Key_Return); t.panel.close()
@@ -709,7 +702,7 @@ var cases = [
     t.check(t.until(function() { return t.panel.screen === "signin" }, 3000), "no login: " + t.panel.screen)
     t.fake("login --token " + TOKEN)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still the login")
-    t.eq([t.vpn.lastError, C.mainTexts(t)], ["", ["Quick connect"]], "error, buttons")
+    t.eq([C.told(t), C.mainTexts(t)], ["", ["Quick connect"]], "error, buttons")
   } },
   { id: "SIGN-53", state: "signed-out", title: "Kill Switch turned on and off elsewhere: the panel says that it blocks the login, then lets the browser in again", run: function(t) {
     t.check(signinShown(t), "no login card")
@@ -720,7 +713,7 @@ var cases = [
     t.check(t.until(function() { return t.card("Log in to NordVPN").enabled }, 3000), "the card is still off")
     t.eq([t.shows("Kill Switch is"), t.button("Turn on Kill Switch")], [false, null], "a line about what the panel did not do")
   } },
-  { id: "SIGN-54", state: "signed-out", vars: ["ACCOUNT_SECONDS=1", "LOGIN_SECONDS=0.6"], title: "A token login says Logging in… until the normal panel shows, with the browser card off, and an account check that began before it does not bring the login back", run: function(t) {
+  { id: "SIGN-54", state: "signed-out", vars: ["ACCOUNT_SECONDS=1", "LOGIN_SECONDS=0.6"], title: "A token login says Logging in… until the normal panel shows; an older account check does not bring the login back", run: function(t) {
     t.check(signinShown(t), "no login card")
     paste(t, TOKEN)
     t.key(Qt.Key_Return)
@@ -735,15 +728,15 @@ var cases = [
     function watch() { if (t.vpn.loggedIn !== true) back = true }
     t.vpn.loggedInChanged.connect(watch); t.wait(2500); t.vpn.loggedInChanged.disconnect(watch)
     t.eq([back, t.vpn.email], [false, "someone@example.com"], "the login came back, email")
-    t.eq(count(t, "nordvpn login"), 0, "logins in the browser")
+    t.eq(C.count(t, "nordvpn login"), 0, "logins in the browser")
   } },
-  { id: "SIGN-63", state: "signed-out", vars: ["ACCOUNT_FAIL=Something went wrong. Please try again."], title: "NordVPN logs in and nordvpn account gives no answer: the normal panel all the same, and the email comes with the next answer", run: function(t) {
+  { id: "SIGN-63", state: "signed-out", vars: ["ACCOUNT_FAIL=Something went wrong. Please try again."], title: "Logged in with no answer of nordvpn account: the normal panel all the same, and the email comes later", run: function(t) {
     t.check(signinShown(t), "no login card")
     paste(t, TOKEN)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still the login")
     t.wait(500)
-    t.eq([t.panel.ready, t.vpn.signingIn, t.vpn.lastError, t.vpn.email], [true, false, "", ""], "the normal panel, logging in, error, email")
+    t.eq([t.panel.ready, t.vpn.signingIn, C.told(t), t.vpn.email], [true, false, "", ""], "the normal panel, logging in, error, email")
     t.setVar("ACCOUNT_FAIL=")
     t.panel.close(); t.panel.open()
     t.check(t.until(function() { return t.vpn.email === "someone@example.com" }, 3000), "no email")
@@ -757,23 +750,23 @@ var cases = [
     t.clearCalls()
     t.eq(shownWhile(t, secret, function() { return t.panel.ready && t.vpn.loggedIn === true }), [], "the token shows in")
     t.eq(tokenLogins(t), 1, "logins")
-    t.eq([t.vpn.lastError, leaks(t, secret), running(t)], ["", [], []], "error, texts with the token, logins left")
+    t.eq([C.told(t), leaks(t, secret), C.running(t, "login")], ["", [], []], "error, texts with the token, logins left")
   } },
   { id: "SIGN-56", state: "signed-out", vars: ["LOGIN_SECONDS=2"], title: "A token that NordVPN refuses shows nowhere either", run: function(t) {
     t.check(signinShown(t), "no login card")
     var secret = newToken()
     t.eq(shownWhile(t, secret, function() { return signinError(t) !== null }), [], "the token shows in")
     t.eq(signinError(t).text, "We couldn't log you in - the access token is not valid. Copy it again, or make a new one in Nord Account", "error")
-    t.eq([leaks(t, secret), running(t)], [[], []], "texts with the token, logins left")
+    t.eq([leaks(t, secret), C.running(t, "login")], [[], []], "texts with the token, logins left")
   } },
-  { id: "SIGN-57", state: "signed-out", vars: ["LOGIN_SECONDS=999"], title: "A token login that hangs is stopped at its limit: NordVPN did not answer, the token shows nowhere, and no process is left", run: function(t) {
+  { id: "SIGN-57", state: "signed-out", vars: ["LOGIN_SECONDS=999"], title: "A token login that hangs is stopped at its limit and says so; the token shows nowhere and no process is left", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.vpn.signinLimitMs = 2500
     var secret = newToken()
     t.eq(shownWhile(t, secret, function() { return signinError(t) !== null }), [], "the token shows in")
     t.eq(signinError(t).text, "NordVPN did not answer. Try again", "error")
     t.eq([t.vpn.signingIn, t.vpn.loggedIn, leaks(t, secret)], [false, false, []], "logging in, logged in, texts with the token")
-    t.check(t.until(function() { return running(t).length === 0 }, 1000), "left running: " + running(t))
+    t.check(t.until(function() { return C.running(t, "login").length === 0 }, 1000), "left running: " + C.running(t, "login"))
     // The next try is a login of its own.
     t.setVar("LOGIN_SECONDS=")
     paste(t, TOKEN)
@@ -781,7 +774,7 @@ var cases = [
     t.eq(C.seen(t, function() { return t.vpn.lastError }, function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), [""], "errors of the next try")
     t.check(t.panel.ready && t.vpn.loggedIn === true, "the next try did not log in")
   } },
-  { id: "SIGN-58", state: "signed-out", title: "Consent undefined behind the panel's back: the question shows at once and never gets the pasted token; no login is left running", run: function(t) {
+  { id: "SIGN-58", state: "signed-out", title: "The consent turns undefined elsewhere: its question never gets the pasted token, and no login is left running", run: function(t) {
     t.check(signinShown(t), "no login card")
     C.pollSlowly(t)
     // Its first letter would be the answer yes.
@@ -793,7 +786,7 @@ var cases = [
     t.check(t.until(function() { return t.panel.screen === "consent" && !t.vpn.signingIn }, 1500), "no consent step, or the login still runs: " + t.panel.screen)
     t.eq(tokenLogins(t), 1, "logins")
     t.wait(300)
-    t.eq([t.vpn.lastError, t.vpn.vpnSettings.consent, t.vpn.loggedIn, running(t)], ["", "undefined", false, []], "error, consent, logged in, logins left")
+    t.eq([t.vpn.lastError, t.vpn.vpnSettings.consent, t.vpn.loggedIn, C.running(t, "login")], ["", "undefined", false, []], "error, consent, logged in, logins left")
   } },
   { id: "SIGN-59", state: "signed-out", title: "Logged in elsewhere meanwhile: a pasted token gets no prompt, and 'already logged in' counts as logged in", run: function(t) {
     t.check(signinShown(t), "no login card")
@@ -803,9 +796,9 @@ var cases = [
     paste(t, TOKEN)
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still logged out")
-    t.eq([tokenLogins(t), t.vpn.lastError, running(t)], [1, "", []], "logins, error, logins left")
+    t.eq([tokenLogins(t), C.told(t), C.running(t, "login")], [1, "", []], "logins, error, logins left")
   } },
-  { id: "SIGN-60", state: "signed-out", vars: ["LATEST=9.9.9"], title: "A pasted token and no internet, or an error the panel does not know: the panel's sentence, or the client's line, not the newer NordVPN that a client names in a terminal; with that line a token still logs in", run: function(t) {
+  { id: "SIGN-60", state: "signed-out", vars: ["LATEST=9.9.9"], title: "A token login that fails without a sentence of NordVPN: the panel's own, or the client's line if it knows none", run: function(t) {
     t.check(signinShown(t), "no login card")
     var said = [["You’re offline.", "You're offline. Please check your internet connection and try again"], ["Something went wrong.", "Something went wrong."]].map(function(e) {
       t.setVar("LOGIN_FAIL=" + e[0])
@@ -830,7 +823,7 @@ var cases = [
     t.check(t.until(function() { return t.vpn.loggedIn === true && !t.vpn.signingIn }, 5000), "not logged in with the panel closed")
     t.panel.open()
     t.check(t.until(function() { return t.panel.ready && t.panel.screen !== "signin" }, 2000), "the login shows: " + t.panel.screen)
-    t.eq([tokenLogins(t), t.vpn.lastError, running(t)], [1, "", []], "logins, error, logins left")
+    t.eq([tokenLogins(t), C.told(t), C.running(t, "login")], [1, "", []], "logins, error, logins left")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

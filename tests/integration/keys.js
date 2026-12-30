@@ -47,11 +47,6 @@ var QUESTIONS = {
   defaults: { setting: "defaults", button: "Restore", yes: "Restore", runs: [] },
   account: { setting: "account", button: "Log out", yes: "Log out", runs: [] }
 }
-function whisper(t) {
-  t.fake("set protocol nordwhisper"); t.vpn.refresh()
-  t.check(t.until(function() { return t.vpn.vpnSettings.protocol === "nordwhisper" }, 3000), "the protocol is not seen")
-  t.wait(200); t.clearCalls()
-}
 // Opens a question while the search field has the keyboard.
 function askFromSearch(t, id) {
   var q = QUESTIONS[id]
@@ -61,7 +56,7 @@ function askFromSearch(t, id) {
   t.check(t.until(function() { return searchFocused(t) }, 1000), id + ": the search has no keyboard")
   if (q.setting) { t.panel.settingsFlick.show(t.panel.settingIds.indexOf(q.setting)); t.wait(100) }
   t.click(q.button ? t.button(q.button) : t.find(function(i) { return i.title === q.toggle && i.checked !== undefined && i.visible }))
-  t.check(t.panel.confirming && C.dialog(t).confirmText === q.yes, id + ": no question")
+  t.check(C.asks(t) && C.dialog(t).confirmText === q.yes, id + ": no question")
 }
 
 var cases = [
@@ -71,7 +66,7 @@ var cases = [
     t.eq(cur(t), "main:0", "cursor")
     t.check(searchFocused(t), "the search field has no focus")
   } },
-  { id: "KEY-02", state: "connected", settings: { favorites: [], recent: [] }, title: "No places: Locations tab", run: function(t) {
+  { id: "KEY-02", state: "connected", settings: { favorites: [], recent: [] }, title: "With no favorite and no recent place the panel opens on Locations", run: function(t) {
     t.eq(t.panel.view, "locations", "tab")
     t.eq(cur(t), "main:0", "cursor")
   } },
@@ -90,7 +85,7 @@ var cases = [
   { id: "KEY-06", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Enter presses Cancel", run: function(t) {
     t.key(K.enter)
     C.connectStarted(t)
-    t.panel.close(); t.wait(100); t.panel.open(); t.wait(300)
+    C.reopen(t)
     t.eq(C.mainTexts(t), ["Cancel"], "button")
     t.key(K.enter)
     t.check(t.until(function() { return !t.vpn.connecting && t.vpn.connectionState === "disconnected" }, 2500), "not cancelled")
@@ -98,7 +93,7 @@ var cases = [
   { id: "KEY-07", state: "connected", title: "Typing searches at once", run: function(t) {
     t.type("ger")
     t.eq(t.panel.searchField.text, "ger", "field")
-    t.check(t.panel.searching && !t.find(function(i) { return String(i).indexOf("Tabs_") === 0 }).visible, "tabs show")
+    t.check(t.panel.searching && !C.block(t, "Tabs"), "tabs show")
     t.eq(C.rowTitles(t)[0], "Germany", "first row")
     t.eq(cur(t), "content:Germany", "cursor")
   } },
@@ -108,7 +103,7 @@ var cases = [
   } },
   { id: "KEY-09", state: "connected", title: "Nothing of a search survives the panel", run: function(t) {
     t.type("ger"); t.key(K.right)
-    t.panel.close(); t.wait(100); t.panel.open(); t.wait(300)
+    C.reopen(t)
     t.eq([t.panel.query, t.panel.openPath, Math.round(t.panel.locationList.contentY), cur(t)], ["", "", 0, "main:0"], "query, open country, scroll, cursor")
   } },
   { id: "KEY-10", state: "connected", title: "Tab and Shift+Tab ask the bar for the next and the previous panel", run: function(t) {
@@ -150,7 +145,7 @@ var cases = [
     t.key(K.left); var b = cur(t)
     t.eq([a, b], ["main:1", "main:0"], "cursor")
   } },
-  { id: "KEY-24", state: "connected", title: "→ and Enter pause for the next length", run: function(t) {
+  { id: "KEY-24", state: "connected", title: "→ and Enter on the open lengths pause for the next length", run: function(t) {
     t.clearCalls()
     t.key(K.right); t.key(K.enter); t.key(K.right); t.key(K.enter)
     t.check(C.called(t, "nordvpn pause 15m"), "calls " + t.calls())
@@ -173,7 +168,7 @@ var cases = [
     t.eq(cur(t), "main:0", "cursor")
     t.eq(Math.round(t.panel.panelFlick.contentY), -t.panel.panelFlick.topMargin, "page scroll")
   } },
-  { id: "KEY-29", state: "connected", title: "The cursor on Disconnect when the state turns off", run: function(t) {
+  { id: "KEY-29", state: "connected", title: "The cursor on Disconnect goes to Quick connect when the VPN turns off", run: function(t) {
     t.key(K.right); t.key(K.right)
     t.fake("disconnect")
     t.until(function() { return !t.vpn.connected }, 3000)
@@ -294,7 +289,7 @@ var cases = [
     t.eq(cur(t), "content:Germany", "cursor")
     t.check(Math.abs(t.panel.locationList.contentY - y) < 2, "list jumped")
   } },
-  { id: "KEY-65", state: "connected", title: "↓ to Germany's first city", run: function(t) {
+  { id: "KEY-65", state: "connected", title: "↓ from an open country goes to its first city, with the keyboard in the search or in the panel", run: function(t) {
     function firstCity(label) {
       t.key(K.down)
       t.eq(cur(t), "content:Berlin", label)
@@ -395,7 +390,7 @@ var cases = [
     t.eq([cur(t), t.panel.locIndex], ["content:United Kingdom", index - 1], "only recent")
     t.eq(t.settings.recent, [], "recents")
   } },
-  { id: "KEY-81", state: "connected", title: "Letters in the search field type", run: function(t) {
+  { id: "KEY-81", state: "connected", title: "Letters and digits in the search field are only typed: no tab, no star, no command", run: function(t) {
     t.clearCalls()
     t.type("j1fxdc")
     t.eq(t.panel.searchField.text, "j1fxdc", "field")
@@ -405,7 +400,7 @@ var cases = [
   } },
 
   // The search field
-  { id: "KEY-94", state: "off", title: "Then Enter presses the button; the search stays", run: function(t) {
+  { id: "KEY-94", state: "off", title: "In a search ↑ goes to the buttons and Enter presses one; the search stays", run: function(t) {
     t.type("pol"); t.key(K.up); t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn connect") && t.calls().indexOf("nordvpn connect") !== -1, "calls " + t.calls())
     t.eq(t.panel.query, "pol", "query")
@@ -425,7 +420,7 @@ var cases = [
     t.type("ger"); t.key(K.esc)
     t.eq([t.panel.query, t.panel.opened, t.panel.searching], ["", true, false], "query, open, searching")
   } },
-  { id: "KEY-98", state: "off", title: "Esc again closes", run: function(t) {
+  { id: "KEY-98", state: "off", title: "A second Esc, after the one that cleared a search, closes the panel", run: function(t) {
     t.type("ger"); t.key(K.esc); t.key(K.esc)
     t.check(!t.panel.opened, "open")
   } },
@@ -448,7 +443,7 @@ var cases = [
     t.type("ger"); t.key(K.esc); t.clearCalls(); t.key(K.enter)
     t.check(C.notCalled(t, "nordvpn connect"), "connected: " + t.calls())
   } },
-  { id: "KEY-104", state: "off", title: "A query that finds nothing", run: function(t) {
+  { id: "KEY-104", state: "off", title: "A search that finds nothing says so, and Enter and ↓ do nothing", run: function(t) {
     t.type("zzz")
     t.check(t.shows("No place or server by that name"), "no message")
     t.clearCalls(); t.key(K.enter); t.key(K.down)
@@ -482,47 +477,47 @@ var cases = [
     t.check(t.until(function() { return t.vpn.vpnSettings.killSwitch }, 3000), "switch did not follow")
   } },
   { id: "KEY-115", state: "connected", title: "←, → walk the protocols from the one in use", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(K.down)
-    var buttons = t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }), lit = [buttons.cursorIndex]
+    C.settingCursor(t, "autoconnect-place"); t.key(K.down)
+    var buttons = C.protocols(t), lit = [buttons.cursorIndex]
     t.clearCalls()
     ;[K.right, K.left, K.down].forEach(function(key) { t.key(key); lit.push(buttons.cursorIndex) })
     t.eq(lit, [0, 1, 0, -1], "the button that is lit, and none on the next row")
     t.check(C.notCalled(t, "nordvpn set "), "ran")
   } },
   { id: "KEY-116", state: "connected", vars: ["PQ=disabled"], title: "Enter on TCP asks, Enter at once cancels; → and Enter set it", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(K.down); t.key(K.right); t.key(K.right)
+    C.settingCursor(t, "autoconnect-place"); t.key(K.down); t.key(K.right); t.key(K.right)
     t.clearCalls(); t.key(K.enter); t.key(K.enter)
-    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn set "), "Enter at once ran it, or the dialog stayed")
+    t.check(!C.asks(t) && C.notCalled(t, "nordvpn set "), "Enter at once ran it, or the dialog stayed")
     t.key(K.enter); t.key(K.right); t.key(K.enter)
     t.check(C.called(t, "nordvpn set protocol openvpn_tcp"), "calls " + t.calls())
   } },
   { id: "KEY-117", state: "connected", title: "The protocol cursor starts on the one in use again", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(K.down); t.key(K.right); t.key(K.up); t.key(K.down)
+    C.settingCursor(t, "autoconnect-place"); t.key(K.down); t.key(K.right); t.key(K.up); t.key(K.down)
     t.eq(t.panel.protocolIndex, 0, "protocol cursor")
   } },
   { id: "KEY-119", state: "connected", title: "↓ on Account details, the last setting, stays", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account-details") }); t.key(K.down)
+    C.settingCursor(t, "account-details"); t.key(K.down)
     t.eq(cur(t), "content:account-details", "cursor")
   } },
   { id: "KEY-174", state: "connected", title: "Enter on Plan opens Nord Account's subscriptions and closes the panel", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("plan") }); t.clearCalls(); t.key(K.enter)
+    C.settingCursor(t, "plan"); t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "open https://my.nordaccount.com/billing/my-subscriptions/"), "no subscriptions page: " + t.calls())
     t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
     t.check(C.notCalled(t, "nordvpn"), "ran nordvpn: " + t.calls())
   } },
   { id: "KEY-120", state: "connected", title: "Delete on Settings does nothing", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: 0 })
+    C.settingCursor(t, "killswitch")
     t.clearCalls(); t.key(K.del)
     t.eq([t.settings.favorites, t.settings.recent], [["c:PL", "c:GB", "t:US:New York"], ["c:PL", "c:NL", "g:Double_VPN", "c:DE", "c:SE", "t:JP:Tokyo"]], "places")
     t.check(C.notCalled(t, "nordvpn set "), "ran")
   } },
-  { id: "KEY-195", state: "off", title: "Locations again, after a row far down on it and then Settings: the tab opens with the cursor on its first row, not on the old number", run: function(t) {
+  { id: "KEY-195", state: "off", title: "A tab that is opened again has the cursor on its first row, not on the row of the last time", run: function(t) {
     toView(t, "locations"); C.cursorTo(t, "Germany")
     t.check(t.panel.locIndex > 5, "row " + t.panel.locIndex)
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: 0 }); toView(t, "locations")
+    C.settingCursor(t, "killswitch"); toView(t, "locations")
     t.eq([t.panel.view, cur(t)], ["locations", "content:Fastest server"], "tab, cursor")
   } },
-  { id: "KEY-122", state: "connected", vars: ["DNS=9.9.9.9"], title: "No letter, digit or sign is a command: on Settings each is typed into the search, on a page of Settings and with Alt it does nothing, and an Enter after it connects nowhere", run: function(t) {
+  { id: "KEY-122", state: "connected", vars: ["DNS=9.9.9.9"], title: "No letter, digit or sign is a command: it goes to the search, or does nothing on a page of Settings or with Alt", run: function(t) {
     t.clearCalls()
     ;["c", "d", "r", "f", "h", "j", "k", "l", "x", "D", "1", "4", "#", "д"].forEach(function(sign) {
       toView(t, "settings"); t.panel.keyCatcher.forceActiveFocus(); t.panel.gate.hover("content", { settingIndex: 0 })
@@ -535,7 +530,7 @@ var cases = [
     t.eq([t.panel.query, C.rowTitles(t).indexOf("Denmark") !== -1], ["den", true], "a word: query, Denmark is found")
     t.key(K.esc)
     ;["security", "allowlist", "dns", "general"].forEach(function(page) {
-      toView(t, "settings"); t.panel.settingsPage = page; t.wait(100)
+      C.openPage(t, page)
       t.type("cdrhjklx443/"); t.key(K.enter); t.wait(100)
       t.eq([t.panel.query, t.panel.settingsPage, cur(t)], ["", page, "none"], page + ": query, page, cursor")
     })
@@ -559,7 +554,7 @@ var cases = [
   } },
   { id: "KEY-125", state: "off", title: "Disconnect while off: no red error", run: function(t) {
     t.vpn.disconnect(); t.wait(800)
-    t.eq(t.vpn.lastError, "", "error")
+    t.eq(C.told(t), "", "error")
   } },
   { id: "KEY-127", state: "daemon-down", title: "Setup, consent and login screens: letters and digits do nothing, or are typed into the login's paste field", run: function(t) {
     var bad = []
@@ -577,25 +572,24 @@ var cases = [
   } },
 
   // The logout dialog
-  { id: "KEY-130", state: "connected", title: "The dialog: question, two buttons, keys held", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
+  { id: "KEY-130", state: "connected", title: "The logout question names what happens, and no other key reaches the panel", run: function(t) {
+    C.settingCursor(t, "account"); t.key(K.enter)
     t.check(t.shows("Log out of NordVPN on this computer? The VPN disconnects") && t.shows("Cancel") && t.shows("Log out"), "texts")
     t.key(Qt.Key_J); t.key(Qt.Key_1)
     t.eq([t.panel.view, cur(t)], ["settings", "content:account"], "the panel took a key")
   } },
-  { id: "KEY-131", state: "connected", title: "Esc closes the dialog only", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.esc)
-    t.check(!t.panel.confirming && t.panel.opened, "dialog or panel")
+  { id: "KEY-131", state: "connected", title: "Esc closes the question, not the panel, and nothing runs", run: function(t) {
+    C.settingCursor(t, "account"); t.key(K.enter); t.clearCalls(); t.key(K.esc)
+    t.check(!C.asks(t) && t.panel.opened, "dialog or panel")
     t.check(C.notCalled(t, "nordvpn logout"), "ran")
   } },
   { id: "KEY-133", state: "connected", title: "Log out, Enter: nordvpn logout in the background, then the login with the keyboard in the paste field", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
-    var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
+    C.settingCursor(t, "account"); t.key(K.enter)
     t.key(K.right)
-    t.eq(dialog.selectedIndex, 1, "Log out not selected")
+    t.eq(C.dialog(t).selectedIndex, 1, "Log out not selected")
     t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn logout"), "calls " + t.calls())
-    t.check(!t.panel.confirming, "dialog still open")
+    t.check(!C.asks(t), "dialog still open")
     t.check(t.until(function() { return t.panel.screen === "signin" && t.card("Log in to NordVPN") !== null }, 3000), "no login card: " + JSON.stringify(t.texts().slice(0, 8)))
     t.check(t.until(function() { return t.panel.pasteField && t.panel.pasteField.activeFocus }, 1000), "the keyboard is not in the paste field")
     t.check(t.panel.opened && !t.vpn.waitingForBrowser, "the panel closed, or it waits for a browser")
@@ -603,17 +597,17 @@ var cases = [
     t.eq(t.vpn.lastError, "", "error")
     t.check(C.notCalled(t, "terminal"), "a terminal opened: " + t.calls())
   } },
-  { id: "KEY-135", state: "connected", title: "Enter at once on the dialog cancels", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
+  { id: "KEY-135", state: "connected", title: "Enter right after a question opened cancels it", run: function(t) {
+    C.settingCursor(t, "account"); t.key(K.enter); t.clearCalls(); t.key(K.enter)
     t.check(C.notCalled(t, "nordvpn logout"), "logged out")
   } },
-  { id: "KEY-176", state: "double", vars: ASKS, title: "Every question gives the keyboard back to the search it took it from, after Cancel by Enter, Esc or mouse: letters are typed there, and c, d and r run nothing", run: function(t) {
+  { id: "KEY-176", state: "double", vars: ASKS, title: "After Cancel of a question the search that had the keyboard has it again, and no letter runs a command", run: function(t) {
     var cancels = [function() { t.key(K.enter) }, function() { t.key(K.esc) }, function() { C.answer(t, "Cancel") }]
-    whisper(t)
+    C.whisper(t); t.clearCalls()
     Object.keys(QUESTIONS).forEach(function(id, i) {
       askFromSearch(t, id); cancels[i % 3]()
       t.type("cdr")
-      t.eq([t.panel.confirming, t.panel.query], [false, "cdr"], id + ": question, query")
+      t.eq([C.asks(t), t.panel.query], [false, "cdr"], id + ": question, query")
       t.key(K.esc)
     })
     t.wait(300)
@@ -622,10 +616,10 @@ var cases = [
   { id: "KEY-179", state: "double", vars: ASKS, title: "After the yes of every question the letters c, d and r run nothing either: only what the yes asks for runs", run: function(t) {
     Object.keys(QUESTIONS).forEach(function(id, i) {
       if (i > 0) t.start("double", { vars: ASKS })
-      whisper(t)
+      C.whisper(t); t.clearCalls()
       askFromSearch(t, id); C.answer(t, QUESTIONS[id].yes)
       t.type("cdr"); t.wait(400)
-      t.eq([t.panel.confirming, C.switches(t)], [false, QUESTIONS[id].runs], id + ": question, commands")
+      t.eq([C.asks(t), C.switches(t)], [false, QUESTIONS[id].runs], id + ": question, commands")
     })
   } },
 
@@ -662,7 +656,7 @@ var cases = [
     t.clearCalls(); t.click(C.groupItem(t, "Double VPN"))
     t.check(C.called(t, "nordvpn connect Double_VPN"), "card: " + t.calls())
   } },
-  { id: "KEY-142", state: "connected", title: "A click on a tab shows it", run: function(t) {
+  { id: "KEY-142", state: "connected", title: "A click on each tab shows it", run: function(t) {
     var out = []
     ;["settings", "specialty", "locations", "favorites"].forEach(function(v) { t.click(tab(t, v)); t.wait(100); out.push(t.panel.view) })
     t.eq(out, ["settings", "specialty", "locations", "favorites"], "tabs")
@@ -722,8 +716,8 @@ var cases = [
     t.hover(t.panel.locationList.itemAtIndex(0)); t.eq(cur(t), "content:Fastest server", "the mouse")
     walk("the mouse")
   } },
-  { id: "KEY-208", state: "connected", title: "A screen a little too short: the tab gives up height, so nothing scrolls but the list, and the key hints show; on a shorter one three rows stay and the page scrolls, with the bar of the lists", run: function(t) {
-    var tall = C.room(t, 0).height, page = C.room(t, 639), hints = t.find(function(i) { return i.objectName === "keyHints" })
+  { id: "KEY-208", state: "connected", title: "On a short screen the tab gives up height first, so only the list scrolls; on a shorter one the page scrolls too", run: function(t) {
+    var tall = C.room(t, 0).height, page = C.room(t, 639), hints = C.named(t, "keyHints")
     function shown(what) {
       t.wait(100)
       var under = Math.round(hints.mapToItem(page, 0, hints.height).y - page.height)
@@ -740,7 +734,7 @@ var cases = [
   } },
 
   // Right-to-left
-  { id: "KEY-150", state: "connected", language: "ar", title: "Arabic: ← walks to the next button", run: function(t) {
+  { id: "KEY-150", state: "connected", language: "ar", title: "Arabic: ← goes to the next button, which is on the left", run: function(t) {
     t.key(K.left)
     t.eq(cur(t), "main:1", "cursor")
   } },
@@ -759,7 +753,7 @@ var cases = [
   } },
 
   // Key hints
-  { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; on Favorites Delete and Ctrl+S only where they do something; the mouse moves from row to row with one line", run: function(t) {
+  { id: "KEY-196", state: "connected", title: "The hints name the keys that do something where the cursor is; under the mouse the line stands still", run: function(t) {
     var said = [C.hint(t)]
     function press(key) { t.key(key); t.wait(100); said.push(C.hint(t)) }
     t.eq(cur(t), "main:0", "cursor at the open")
@@ -772,7 +766,7 @@ var cases = [
     C.cursorTo(t, "Fastest server"); said.push(C.hint(t))
     C.cursorTo(t, "United Kingdom"); said.push(C.hint(t)); press(K.right); press(K.down)
     t.eq(said, ["↑↓ move · Enter connect", "→ open · Enter connect · Ctrl+S star · Delete remove", "← close · Enter connect · Ctrl+S star · Delete remove", "← close · Enter connect · Ctrl+S star"], "Favorites: the fastest server, a favorite, open, a city of it")
-    toView(t, "settings"); t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: C.settingAt(t, "security") })); t.wait(100)
+    C.settingCursor(t, "security"); t.wait(100)
     t.eq(C.hint(t), "↑↓ move · Enter open", "Security and privacy")
     toView(t, "locations"); var at = C.rowIndex(t, "Albania") + 1, row = t.panel.locationList.itemAtIndex(at)
     t.move(row, 40, 10); t.wait(50); t.move(row, 60, 14); t.wait(100)
@@ -782,7 +776,7 @@ var cases = [
     t.type("alb"); t.wait(100)
     t.eq([cur(t), C.hint(t)], ["content:Albania", "↑↓ move · Enter connect · Ctrl+S star"], "a search: cursor, keys")
   } },
-  { id: "KEY-197", state: "connected", vars: PLACE_ON, title: "Alt+1 to 4 open the tabs from the search field, on every tab, out of a search, the places for auto-connect and a page of Settings; no row has the cursor, so Enter presses nothing; a digit alone is typed", run: function(t) {
+  { id: "KEY-197", state: "connected", vars: PLACE_ON, title: "Alt+1 to 4 open the tabs from everywhere, with no cursor, so Enter presses nothing; a digit alone is typed", run: function(t) {
     var K1 = [Qt.Key_1, Qt.Key_2, Qt.Key_3, Qt.Key_4], views = ["favorites", "locations", "specialty", "settings"]
     function alt(n) { t.key(K1[n - 1], Qt.AltModifier); t.wait(150) }
     t.clearCalls()
@@ -795,22 +789,22 @@ var cases = [
     t.key(K.down); t.eq(cur(t), "content:killswitch", "the first arrow key")
     C.openPlaces(t); t.type("po"); alt(3)
     t.eq([t.panel.picking, t.panel.view, t.panel.query], [false, "specialty", ""], "out of the places for auto-connect")
-    toView(t, "settings"); t.panel.settingsPage = "dns"; t.wait(100); alt(4)
+    C.openPage(t, "dns"); alt(4)
     t.eq([t.panel.settingsPage, t.panel.view], ["", "settings"], "out of a page")
     t.eq(C.changes(t), [], "commands")
     alt(2); t.type("2"); t.eq([t.panel.view, t.panel.query], ["locations", "2"], "a digit alone")
   } },
-  { id: "KEY-199", state: "off", vars: ["DNS=9.9.9.9"], title: "A search from Settings that is emptied, by Esc or by its x, gives the keyboard back: the arrows walk the rows and the protocols, a letter searches again on the tab and does nothing on a page; an empty search field walks the rows too", run: function(t) {
-    var ends = { Esc: function() { t.key(K.esc) }, x: function() { t.click(t.find(function(i) { return i.objectName === "searchClear" && i.visible })) } }
+  { id: "KEY-199", state: "off", vars: ["DNS=9.9.9.9"], title: "A search from Settings that is emptied gives the keyboard back to the rows, on the tab and on a page", run: function(t) {
+    var ends = { Esc: function() { t.key(K.esc) }, x: function() { t.click(C.named(t, "searchClear")) } }
     t.clearCalls()
     for (var how in ends) {
-      toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: 0 }); t.type("ge"); ends[how](); t.wait(100)
+      C.settingCursor(t, "killswitch"); t.type("ge"); ends[how](); t.wait(100)
       t.eq([t.panel.query, searchFocused(t), t.panel.keyCatcher.activeFocus], ["", false, true], how + ": query, the search has the keyboard, the panel has it")
       var seen = []; for (var i = 0; i < 5; i++) { t.key(K.down); seen.push(cur(t)) }
       t.eq(seen.slice(-4), ["content:autoconnect", "content:autoconnect-place", "content:protocol", "content:security"], how + ": ↓")
       t.key(K.up); t.key(K.right); t.key(K.right); t.key(K.left)
       t.eq([cur(t), t.panel.protocolIndex], ["content:protocol", 1], how + ": the protocols")
-      t.panel.settingsPage = "dns"; t.wait(100); t.click(t.panel.searchField); t.type("ge"); ends[how](); t.wait(100); t.type("443")
+      C.openPage(t, "dns"); t.click(t.panel.searchField); t.type("ge"); ends[how](); t.wait(100); t.type("443")
       t.eq([t.panel.query, t.panel.settingsPage], ["", "dns"], how + " on a page: query, page")
     }
     // With / or a click the keyboard is in the empty field.
@@ -821,11 +815,11 @@ var cases = [
     t.eq(C.changes(t), [], "commands")
   } },
   { id: "KEY-198", state: "connected", vars: ["DNS=9.9.9.9"], title: "Alt+1 in a field of Settings opens Favorites and types nothing; not while a question is open", run: function(t) {
-    toView(t, "settings"); t.panel.settingsPage = "dns"; t.wait(100); t.panel.editSetting("dns-add"); t.wait(100)
+    C.openPage(t, "dns"); t.panel.editSetting("dns-add"); t.wait(100)
     t.type("1.1"); t.key(Qt.Key_1, Qt.AltModifier); t.wait(150)
     t.eq([t.panel.view, t.panel.settingsPage, searchFocused(t), t.panel.query], ["favorites", "", true, ""], "tab, page, keyboard in the search, query")
     toView(t, "settings"); t.panel.activateSetting("account"); t.wait(100); t.key(Qt.Key_2, Qt.AltModifier); t.wait(100)
-    t.eq([t.panel.view, t.panel.confirming], ["settings", true], "a question")
+    t.eq([t.panel.view, C.asks(t)], ["settings", true], "a question")
     // The French layout has "&" on the key of 1, and none of its digits without Shift.
     t.panel.endQuestion(); t.wait(50)
     t.eq([t.panel.tabKey({ key: Qt.Key_Ampersand, modifiers: Qt.AltModifier, nativeScanCode: 10 }), t.panel.view], [true, "favorites"], "the key of 1 on the French layout")
@@ -860,8 +854,8 @@ var cases = [
     t.move(row, row.width / 2 + 3, row.height / 2)
     t.check(t.until(function() { return cur(t) === "content:Netherlands" }, 2000), "after a move: " + cur(t))
   } },
-  { id: "KEY-177", state: "off", vars: ["CONNECT_LIMIT=0", "CONNECT_SECONDS=0"], title: "The link under an error comes and goes under a resting pointer: a small move then leaves the cursor on the row the keys put it on", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: 0 })
+  { id: "KEY-177", state: "off", vars: ["CONNECT_LIMIT=0", "CONNECT_SECONDS=0"], title: "A link that comes and goes under a resting pointer does not take the cursor off the row the keys put it on", run: function(t) {
+    C.settingCursor(t, "killswitch")
     t.panel.quickConnect()
     C.error(t, C.TOO_MANY)
     var link = C.errorLink(t), page = t.panel.keyCatcher
@@ -880,7 +874,7 @@ var cases = [
     t.move(page, at.x + 2, at.y + 1); t.wait(100)
     t.eq(cur(t), row, "the cursor after a move")
   } },
-  { id: "KEY-209", state: "off", title: "Logged out in a terminal while a row waits for the pointer to move: the move leaves the cursor on the login, so Enter presses nothing of Settings", run: function(t) {
+  { id: "KEY-209", state: "off", title: "Logged out elsewhere while a hover waits for the pointer to move: the move leaves the cursor on the login", run: function(t) {
     toView(t, "settings")
     // On the map there is nothing to press.
     var page = t.panel.keyCatcher
@@ -900,8 +894,8 @@ var cases = [
     t.check(C.called(t, "nordvpn set killswitch on"), "calls " + t.calls())
     t.eq(C.switches(t), [], "commands that switch the VPN")
   } },
-  { id: "KEY-180", state: "connected", vars: PLACE_ON, title: "Enter on Auto-connect to, and the keys right after it: Enter again chooses nothing, c, d and the other letters are typed; after the list the keyboard is back on Settings", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("autoconnect-place") })
+  { id: "KEY-180", state: "connected", vars: PLACE_ON, title: "Enter on Auto-connect to opens the places, and the keys right after it choose none; Esc goes back to its row", run: function(t) {
+    C.settingCursor(t, "autoconnect-place")
     t.clearCalls()
     t.panel.activateCursor()
     // With no moment between the keys, as a held key or a fast hand sends them.
@@ -917,7 +911,7 @@ var cases = [
     t.check(t.panel.picking, "Enter did not open it again")
     t.eq(C.changes(t), [], "commands")
   } },
-  { id: "KEY-181", state: "connected", vars: PLACE_ON, title: "Every way through the places for auto-connect by keyboard: down to a city, Enter sets it; up over the first row to the head, where Enter goes back; up again to the buttons", run: function(t) {
+  { id: "KEY-181", state: "connected", vars: PLACE_ON, title: "The places for auto-connect by keyboard: Enter sets a city; ↑ goes to the way back, then to the buttons", run: function(t) {
     C.openPlaces(t); t.clearCalls()
     t.key(K.down)
     t.eq(cur(t), "content:Fastest server", "first key")
@@ -945,7 +939,7 @@ var cases = [
     t.click(row, Qt.RightButton); t.click(row, Qt.MiddleButton); t.wait(300)
     t.eq([C.changes(t), JSON.stringify(t.settings) === before, t.panel.picking, t.vpn.connectionState], [[], true, true, "connected"], "commands, settings kept, open, state")
   } },
-  { id: "KEY-183", state: "connected", vars: PLACE_ON, title: "A double click on Auto-connect to opens the list and chooses nothing; one on the way back opens no tab; a resting pointer takes no cursor", run: function(t) {
+  { id: "KEY-183", state: "connected", vars: PLACE_ON, title: "A double click on Auto-connect to chooses no place, and one on the way back opens no tab", run: function(t) {
     toView(t, "settings")
     var item = C.placeRow(t), page = t.panel.keyCatcher
     var at = item.mapToItem(page, item.width / 3, item.height / 2)
@@ -956,12 +950,12 @@ var cases = [
     t.check(t.until(function() { return !t.panel.gate.swapped }, 1500), "the list takes no click")
     t.clickAt(page, at.x, at.y)
     t.check(t.until(function() { return C.changes(t).length === 1 }, 2000) && C.switches(t).length === 0, "a click after that: " + t.calls())
-    var back = t.find(function(i) { return i.objectName === "pageTitle" })
+    var back = C.named(t, "pageTitle")
     at = back.mapToItem(page, 4, back.height / 2)
     t.clickAt(page, at.x, at.y); t.clickAt(page, at.x, at.y); t.wait(100)
     t.eq([t.panel.picking, t.panel.view], [false, "settings"], "back: open, tab")
   } },
-  { id: "KEY-184", state: "connected", vars: PLACE_ON, title: "NordVPN does not answer for a moment while a place for auto-connect is searched: the list comes back with its query and its keyboard, and no key meant for it reaches the VPN", run: function(t) {
+  { id: "KEY-184", state: "connected", vars: PLACE_ON, title: "After a moment without an answer the search among the places for auto-connect is back, and no key reached the VPN", run: function(t) {
     C.openPlaces(t); t.type("ger")
     t.clearCalls()
     t.setVar("FROZEN_SECONDS=0", "FROZEN=1"); t.vpn.refresh()
@@ -979,21 +973,21 @@ var cases = [
     t.check(C.called(t, "nordvpn set autoconnect on de"), "calls " + t.calls())
     t.eq(C.switches(t), [], "commands that switch the VPN")
   } },
-  { id: "KEY-185", state: "connected", vars: PLACE_ON.concat(ASKS), title: "A question over the places for auto-connect owns the keyboard; after it the list has it again, with its query; a logout closes the list", run: function(t) {
+  { id: "KEY-185", state: "connected", vars: PLACE_ON.concat(ASKS), title: "A question over the places for auto-connect gives the keyboard and the query back; a logout closes the list", run: function(t) {
     C.ipc(t, "connect").connect("g:Double_VPN"); C.state(t, "connected")
-    whisper(t)
+    C.whisper(t); t.clearCalls()
     C.openPlaces(t); t.type("ger")
     t.click(t.button("Reconnect"))
-    t.check(t.panel.confirming, "no question")
+    t.check(C.asks(t), "no question")
     t.type("cd"); t.key(K.esc); t.type("m")
-    t.eq([t.panel.confirming, t.panel.picking, t.panel.query, C.changes(t)], [false, true, "germ", []], "question, open, query, commands")
+    t.eq([C.asks(t), t.panel.picking, t.panel.query, C.changes(t)], [false, true, "germ", []], "question, open, query, commands")
     t.fake("logout")
     t.check(t.until(function() { return t.panel.screen === "signin" }, 4000), "screen " + t.panel.screen)
     t.eq([t.panel.picking, t.panel.query], [false, ""], "logged out: open, query")
   } },
-  { id: "KEY-186", state: "connected", vars: PLACE_ON.concat(["PQ=disabled"]), title: "The protocol is changed in a terminal while a place for auto-connect is chosen: the cursor stays on its country, and goes when its group is gone; so does one that the mouse put there", run: function(t) {
+  { id: "KEY-186", state: "connected", vars: PLACE_ON.concat(["PQ=disabled"]), title: "A new protocol while a place for auto-connect is chosen: the cursor stays on its place, and goes when that is gone", run: function(t) {
     C.openPlaces(t); C.cursorTo(t, "Germany")
-    C.whisperGroups(t)
+    C.whisper(t)
     t.eq(cur(t), "content:Germany", "cursor")
     var row = t.row("Germany")
     t.check(row && row.hasCursor && row.mapToItem(t.panel.locationList, 0, 0).y >= 0 && row.mapToItem(t.panel.locationList, 0, row.height).y <= t.panel.locationList.height + 0.01, "Germany is out of sight")
@@ -1006,12 +1000,12 @@ var cases = [
     t.panel.locationList.positionViewAtBeginning(); t.wait(50)
     t.hover(t.row("Double VPN"))
     t.eq(cur(t), "content:Double VPN", "the mouse")
-    C.whisperGroups(t)
+    C.whisper(t)
     t.eq(cur(t), "none", "cursor, its group gone")
     t.clearCalls(); t.key(K.enter); t.wait(300)
     t.eq(C.changes(t), [], "Enter with the group gone")
   } },
-  { id: "KEY-187", state: "connected", vars: PLACE_ON, title: "A slow double click on Auto-connect to, its second press held until the time of a double click is over, chooses nothing; the same on the way back opens no tab, and a click on another tab right after it does", run: function(t) {
+  { id: "KEY-187", state: "connected", vars: PLACE_ON, title: "A slow double click on Auto-connect to chooses no place; on the way back it opens no tab", run: function(t) {
     toView(t, "settings")
     var page = t.panel.keyCatcher
     function slowly(item, x) {
@@ -1024,7 +1018,7 @@ var cases = [
     t.clearCalls()
     slowly(C.placeRow(t), C.placeRow(t).width / 3)
     t.eq([t.panel.picking, C.changes(t)], [true, []], "open, commands")
-    var back = t.find(function(i) { return i.objectName === "pageTitle" })
+    var back = C.named(t, "pageTitle")
     slowly(back, 4)
     t.eq([t.panel.picking, t.panel.view], [false, "settings"], "back: open, tab")
     C.openPlaces(t)
@@ -1035,7 +1029,7 @@ var cases = [
     t.move(page, at.x, at.y); t.clickAt(page, at.x, at.y)
     t.eq([t.panel.picking, t.panel.view], [false, "specialty"], "a click on another tab at once: open, tab")
   } },
-  { id: "KEY-194", state: "connected", vars: PLACE_ON, title: "Auto-connect to a group in a country by keyboard: → opens Double VPN and a country of it, Enter saves the city there, ← goes back one level at a time; a search for the group and a country, then Enter, saves that", run: function(t) {
+  { id: "KEY-194", state: "connected", vars: PLACE_ON, title: "Auto-connect to a group in a country, by keyboard: down to a city, ← back one level at a time, and by a search", run: function(t) {
     C.openPlaces(t); t.clearCalls()
     C.cursorTo(t, "Double VPN"); t.key(K.right); t.wait(100)
     C.cursorTo(t, "Canada"); t.key(K.right); t.wait(100); t.key(K.down)
@@ -1050,8 +1044,8 @@ var cases = [
     t.eq(C.changes(t), ["nordvpn set autoconnect on --group Double_VPN Canada Montreal", "nordvpn set autoconnect on --group Double_VPN nl"], "commands")
   } },
 
-  { id: "KEY-188", state: "connected", title: "A page of Settings by keyboard: Enter opens it with no cursor, and Enter again presses nothing; Esc goes one level back to its row, and only the next Esc closes the panel; up over the first row is the way back, then the buttons", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: C.settingAt(t, "security") }); t.clearCalls()
+  { id: "KEY-188", state: "connected", title: "A page of Settings by keyboard: Enter opens it and presses nothing there, Esc and the way back go to its row", run: function(t) {
+    C.settingCursor(t, "security"); t.clearCalls()
     t.key(K.enter); t.key(K.enter); t.key(K.enter); t.wait(200)
     t.eq([t.panel.settingsPage, cur(t), C.changes(t)], ["security", "none", []], "after three Enters: page, cursor, commands")
     var lan = t.panel.settingIds.indexOf("lan-discovery")
@@ -1075,18 +1069,18 @@ var cases = [
     t.eq(t.panel.opened, false, "a second Esc: panel")
   } },
   { id: "KEY-200", state: "connected", title: "Account details by keyboard: Enter on a line that only says something does nothing, on a document it opens the browser", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: C.settingAt(t, "account-details") }); t.clearCalls()
+    C.settingCursor(t, "account-details"); t.clearCalls()
     t.key(K.enter); t.wait(100)
     t.eq([cur(t), C.hint(t)], ["none", "↑↓ move · Enter open · Esc back"], "opened: cursor, hints")
     ;["account-created", "dedicated-ip", "dedicated-server", "mfa"].forEach(function(id) {
       t.key(K.down); t.key(K.enter); t.wait(50)
-      t.eq([cur(t), t.panel.opened, t.panel.settingsPage, t.panel.confirming, C.changes(t)], ["content:" + id, true, "account-details", false, []], id + ": cursor, panel, page, question, commands")
+      t.eq([cur(t), t.panel.opened, t.panel.settingsPage, C.asks(t), C.changes(t)], ["content:" + id, true, "account-details", false, []], id + ": cursor, panel, page, question, commands")
     })
     t.key(K.down); t.key(K.enter)
     t.check(C.called(t, "open https://my.nordaccount.com/legal/terms-of-service/"), "no terms: " + t.calls())
     t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")
   } },
-  { id: "KEY-189", state: "connected", title: "A double click on General, fast or slow, opens the page and does not press Restore, which comes under the pointer; one on the way back opens no tab; after it a click works", run: function(t) {
+  { id: "KEY-189", state: "connected", title: "A double click on General opens the page and presses nothing on it; one on the way back opens no tab", run: function(t) {
     toView(t, "settings")
     var page = t.panel.keyCatcher
     function twice(item, x, slow) {
@@ -1104,10 +1098,10 @@ var cases = [
       list.contentY = list.rowAt(index - 3).y; t.wait(50)
       var row = list.rowAt(index)
       var at = twice(row, row.width - 40, slow)
-      t.eq([t.panel.settingsPage, t.panel.confirming], ["general", false], "open, question")
+      t.eq([t.panel.settingsPage, C.asks(t)], ["general", false], "open, question")
       t.until(function() { return !t.panel.gate.swapped }, 1500)
       t.clickAt(page, at.x, at.y)
-      t.check(t.panel.confirming, "Restore takes no click after it: the pointer is not over it")
+      t.check(C.asks(t), "Restore takes no click after it: the pointer is not over it")
       t.key(K.esc)
       twice(C.pageHead(t), 4, slow)
       t.eq([t.panel.settingsPage, t.panel.view], ["", "settings"], "back: page, tab")
@@ -1125,7 +1119,7 @@ var cases = [
     t.key(K.esc)
     t.eq(t.panel.opened, false, "a third Esc")
   } },
-  { id: "KEY-191", state: "connected", title: "Out of a page of Settings by another tab, by the same tab, by closing the panel and by a logout: Settings starts at its own rows, and Enter presses none", run: function(t) {
+  { id: "KEY-191", state: "connected", title: "After any way out of a page of Settings the tab starts at its own rows, and Enter presses none", run: function(t) {
     ;[["Alt+4", function() { t.key(Qt.Key_4, Qt.AltModifier) }], ["openView", function() { C.ipc(t, "openView").openView("settings") }],
       ["Alt+3", function() { t.key(Qt.Key_3, Qt.AltModifier); C.setView(t, "settings") }],
       ["close", function() { t.panel.close(); t.wait(100); C.ipc(t, "openView").openView("settings"); t.wait(150); t.panel.cursorActive = false }]].forEach(function(way) {
@@ -1140,7 +1134,7 @@ var cases = [
     t.check(t.until(function() { return t.panel.screen === "signin" }, 4000), "screen " + t.panel.screen)
     t.eq(t.panel.settingsPage, "", "after the logout")
   } },
-  { id: "KEY-192", state: "connected", vars: PLACE_ON, title: "NordVPN does not answer for a moment on a page of Settings: the page comes back, and an Enter meant for it presses no button of the VPN; without an answer one Esc closes the panel, over a page and over the places for auto-connect", run: function(t) {
+  { id: "KEY-192", state: "connected", vars: PLACE_ON, title: "After a moment without an answer a page of Settings is back, and Enter pressed nothing; without one Esc closes the panel", run: function(t) {
     toView(t, "settings"); C.settingAt(t, "notify"); t.clearCalls()
     C.silentOnce(t)
     t.key(K.enter); t.wait(200)
@@ -1156,7 +1150,7 @@ var cases = [
       t.check(t.until(function() { return t.panel.ready }, 8000), over[0] + ": NordVPN still does not answer")
     })
   } },
-  { id: "KEY-205", state: "connected", title: "NordVPN does not answer for a moment during a search: the results come back, and an Enter meant for them presses no button of the VPN", run: function(t) {
+  { id: "KEY-205", state: "connected", title: "After a moment without an answer the results of a search are back, and an Enter meant for them presses no button", run: function(t) {
     toView(t, "locations"); t.type("ger"); t.wait(150)
     t.eq(cur(t), "content:Germany", "cursor on the result"); t.clearCalls()
     C.silentOnce(t)
@@ -1165,7 +1159,7 @@ var cases = [
     t.key(K.down); t.key(K.enter)
     t.check(C.called(t, "nordvpn connect de"), "the keyboard is not in the search: " + t.calls())
   } },
-  { id: "KEY-193", state: "connected", language: "ar", title: "A page of Settings from right to left: the arrow on the left opens it, the glyph on the right goes back, the switch on the left works", run: function(t) {
+  { id: "KEY-193", state: "connected", language: "ar", title: "Arabic: a page of Settings opens with the arrow on the left and closes with the glyph on the right", run: function(t) {
     toView(t, "settings")
     var page = t.panel.keyCatcher
     function press(item, x) { var at = item.mapToItem(page, x, item.height / 2); t.move(page, at.x, at.y); t.clickAt(page, at.x, at.y); t.wait(50) }
@@ -1179,19 +1173,19 @@ var cases = [
     press(glyph, glyph.width / 2)
     t.eq(t.panel.settingsPage, "", "back")
   } },
-  { id: "KEY-201", state: "off", title: "Enter, Space or Delete held down is one press: on Quick connect, on a switch, on what asks, on a favorite, in a field of Settings and in the login; the arrows and Delete in a text go on", run: function(t) {
+  { id: "KEY-201", state: "off", title: "Enter, Space or Delete held down is one press; the arrows, and Delete in a text, go on", run: function(t) {
     t.clearCalls(); t.hold(K.enter, 1300)
     C.state(t, "connected")
     t.eq(C.switches(t), ["nordvpn connect"], "Quick connect")
     ;[[K.enter, "on"], [K.space, "off"]].forEach(function(key) {
-      toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: 0 }); t.clearCalls()
+      C.settingCursor(t, "killswitch"); t.clearCalls()
       t.hold(key[0], 600)
       t.check(t.until(function() { return !t.vpn.saving("killswitch") }, 3000), "Kill Switch is still saved")
       t.eq(C.changes(t), ["nordvpn set killswitch " + key[1]], "Kill Switch " + key[1])
     })
-    t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.clearCalls()
+    C.settingCursor(t, "account"); t.clearCalls()
     t.hold(K.enter, 600)
-    t.eq([t.panel.confirming, C.changes(t)], [true, []], "Log out: the question, commands")
+    t.eq([C.asks(t), C.changes(t)], [true, []], "Log out: the question, commands")
     t.key(K.esc)
     toView(t, "favorites"); C.cursorTo(t, "Poland")
     t.hold(K.del, 600)
@@ -1202,7 +1196,7 @@ var cases = [
     toView(t, "locations"); C.cursorTo(t, "Fastest server")
     t.hold(K.down, 600)
     t.check(t.panel.locIndex > 5, "down stopped at row " + t.panel.locIndex)
-    toView(t, "settings"); t.panel.settingsPage = "dns"; t.wait(100); t.panel.gate.hover("content", { settingIndex: 0 }); t.key(K.enter); t.wait(100)
+    C.openPage(t, "dns"); t.panel.gate.hover("content", { settingIndex: 0 }); t.key(K.enter); t.wait(100)
     t.type("9.9.9.9"); t.clearCalls()
     t.hold(K.enter, 900)
     t.check(t.until(function() { return t.panel.entryIds.length === 1 }, 3000), "the server is not on the list")
@@ -1213,7 +1207,7 @@ var cases = [
     t.hold(K.enter, 600)
     t.eq(t.calls().filter(function(c) { return /^(nordvpn login|open)/.test(c) }).length, 1, "commands of the login")
   } },
-  { id: "KEY-202", state: "connected", vars: ["PQ=disabled", "DNS=1.1.1.1", "LAN=disabled", "SUBNETS=10.0.0.0/8"], title: "A double click on a control that asks leaves its question open and answers nothing, on a short screen too, where the red button comes under the pointer; one on Cancel presses nothing that was under the question", run: function(t) {
+  { id: "KEY-202", state: "connected", vars: ["PQ=disabled", "DNS=1.1.1.1", "LAN=disabled", "SUBNETS=10.0.0.0/8"], title: "A double click on what asks answers nothing, and one on Cancel presses nothing under it, on a short screen too", run: function(t) {
     var asks = { protocol: "TCP", protection: "", "lan-discovery": "", account: "Log out", defaults: "Restore", "dns-use": "", "allowlist-use": "" }
     // A switch is pressed on its row, where the yes comes.
     function control(id) { return asks[id] !== "" ? t.button(asks[id]) : t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf(id)) }
@@ -1225,12 +1219,12 @@ var cases = [
         var item = control(id), at = room + " " + id
         t.clearCalls()
         t.doubleClick(item, asks[id] !== "" ? item.width / 2 : 320, item.height / 2); t.wait(300)
-        t.eq([t.panel.confirming, C.changes(t)], [true, []], at + ": question, commands")
+        t.eq([C.asks(t), C.changes(t)], [true, []], at + ": question, commands")
         var shown = t.panel.settingsPage
         t.until(function() { return !t.panel.gate.swapped }, 1500)
-        var cancel = t.find(function(i) { return i.modelData === "Cancel" && i.destructive === false && i.visible })
+        var cancel = C.answerButton(t, "Cancel")
         if (cancel) t.doubleClick(cancel, cancel.width / 2, cancel.height / 2); t.wait(300)
-        t.eq([t.panel.confirming, t.panel.view, t.panel.settingsPage, C.changes(t)], [false, "settings", shown, []], at + ", Cancel: question, tab, page, commands")
+        t.eq([C.asks(t), t.panel.view, t.panel.settingsPage, C.changes(t)], [false, "settings", shown, []], at + ", Cancel: question, tab, page, commands")
         t.until(function() { return !t.panel.gate.swapped }, 1500)
       }
     })
@@ -1238,48 +1232,47 @@ var cases = [
     ;[["protection", "Turn off"], ["lan-discovery", "Continue"], ["defaults", "Restore"]].forEach(function(one) {
       toView(t, "settings"); t.panel.settingsFlick.show(C.settingAt(t, one[0])); t.wait(100)
       t.panel.activateSetting(one[0]); t.wait(100); t.until(function() { return !t.panel.gate.swapped }, 1500); t.clearCalls()
-      var shown = t.panel.settingsPage, yes = t.find(function(i) { return i.modelData === one[1] && i.destructive === true && i.visible })
+      var shown = t.panel.settingsPage, yes = C.answerButton(t, one[1])
       t.doubleClick(yes, yes.width / 2, yes.height / 2); t.wait(500)
-      t.eq([C.changes(t).length, t.panel.view, t.panel.settingsPage, t.panel.confirming], [1, "settings", shown, false], one[0] + ", the yes: commands, tab, page, question")
+      t.eq([C.changes(t).length, t.panel.view, t.panel.settingsPage, C.asks(t)], [1, "settings", shown, false], one[0] + ", the yes: commands, tab, page, question")
       t.until(function() { return !t.vpn.busy && !t.panel.gate.swapped }, 3000)
     })
   } },
-  { id: "KEY-203", state: "connected", vars: ["PQ=disabled"], title: "A double click beside a question, or away from the open lengths of a pause, connects to no place under it; a click there after it does", run: function(t) {
+  { id: "KEY-203", state: "connected", vars: ["PQ=disabled"], title: "A double click beside a question or the open lengths closes them and connects to no place under it", run: function(t) {
     var row = t.row("New York")
     ;[["a question", function() { t.panel.pickProtocol("openvpn_tcp") }], ["the lengths", function() { t.panel.pauseOpen = true }]].forEach(function(over) {
       over[1](); t.wait(100); t.until(function() { return !t.panel.gate.swapped }, 1500); t.clearCalls()
       t.doubleClick(row, 60, row.height / 2); t.wait(300)
-      t.eq([t.panel.confirming, t.panel.pauseOpen, C.changes(t)], [false, false, []], over[0] + ": question, lengths, commands")
+      t.eq([C.asks(t), t.panel.pauseOpen, C.changes(t)], [false, false, []], over[0] + ": question, lengths, commands")
     })
     t.until(function() { return !t.panel.gate.swapped }, 1500)
     t.click(row)
     t.check(C.called(t, "nordvpn connect United_States New_York"), "a click after it: " + t.calls())
   } },
-  { id: "KEY-204", state: "connected", title: "The shell fades the panel out: a search, an open country and a page of Settings stay as they are until the next open, a question goes", run: function(t) {
+  { id: "KEY-204", state: "connected", title: "While the shell fades the panel out, a search, an open country and a page of Settings stay as they are", run: function(t) {
     function closed() { t.panel.close(); t.wait(50) }
     t.type("ger"); t.key(K.right); var rows = C.rowTitles(t)
     closed(); t.eq([t.panel.query, C.rowTitles(t)], ["ger", rows], "a search")
     t.panel.open(); t.wait(100); t.eq([t.panel.query, t.panel.openPath, cur(t)], ["", "", "main:0"], "opened: query, country, cursor")
     toView(t, "settings"); C.settingAt(t, "account"); t.panel.activateSetting("account"); t.wait(50)
-    closed(); t.eq([t.panel.confirming, t.panel.view], [false, "settings"], "a question")
+    closed(); t.eq([C.asks(t), t.panel.view], [false, "settings"], "a question")
     t.panel.open(); t.wait(100); C.settingAt(t, "notify"); closed()
     t.eq([t.panel.settingsPage, t.panel.settingIds.indexOf("notify") !== -1], ["general", true], "a page")
     C.ipc(t, "openView").openView("settings"); t.wait(150)
     t.eq([t.panel.settingsPage, t.panel.view], ["", "settings"], "opened again: page, tab")
   } },
-  { id: "KEY-210", state: "off", settings: { favorites: [], recent: [] }, title: "The next opening starts anew: Locations at its top with no country open, and a short screen at the top of the page", run: function(t) {
-    function reopen() { t.panel.close(); t.wait(100); t.panel.open(); t.wait(200) }
+  { id: "KEY-210", state: "off", settings: { favorites: [], recent: [] }, title: "The next opening starts anew: the list and the page at their top, and no country open", run: function(t) {
     var list = t.panel.locationList, page = t.panel.panelFlick
     function top() { return [Math.round(list.contentY - list.originY), Math.round(page.contentY + page.topMargin)] }
     list.positionViewAtEnd(); t.wait(100)
     t.check(top()[0] > 200, "not scrolled")
-    reopen(); t.eq(top(), [0, 0], "scrolled: the list, the page")
+    C.reopen(t); t.eq(top(), [0, 0], "scrolled: the list, the page")
     C.toggleRow(t, "Germany"); t.wait(100)
     t.check(C.rowIndex(t, "Berlin") !== -1, "Germany is not open")
-    reopen(); t.eq([t.panel.openPath, C.rowIndex(t, "Berlin")], ["", -1], "open country, a city of it")
+    C.reopen(t); t.eq([t.panel.openPath, C.rowIndex(t, "Berlin")], ["", -1], "open country, a city of it")
     C.room(t, 480); page.contentY = page.contentHeight - page.height; t.wait(50)
     t.check(top()[1] > 0, "the page is not scrolled")
-    reopen(); t.eq(top(), [0, 0], "on a short screen: the list, the page")
+    C.reopen(t); t.eq(top(), [0, 0], "on a short screen: the list, the page")
   } },
   { id: "KEY-206", state: "off", settings: { favorites: ["c:PL", "c:GB", "c:DE", "c:US", "c:FR", "c:SE", "c:NL", "c:CA", "c:IT", "c:ES"], recent: [] }, title: "A pointer that comes straight onto the star or the chevron of a row takes the cursor there, also after a scroll under it", run: function(t) {
     ;["rowStar", "rowChevronSlot"].forEach(function(name) {

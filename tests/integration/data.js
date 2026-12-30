@@ -5,12 +5,6 @@
 // keyboard layouts, saved settings, and the safety of shown text. Where
 // the data comes from and when: docs/how-it-works.md.
 
-function count(t, line) { return t.calls().filter(function(c) { return c === line }).length }
-// The runs of `nordvpn <name>` in this sandbox that have not ended.
-function running(t, name) {
-  return Number(t.sh("grep -lszxF \"FAKE_NORDVPN_DIR=$FAKE_NORDVPN_DIR\" /proc/[0-9]*/environ | while IFS=/ read -r _ _ pid _; do "
-    + "tr '\\0' ' ' 2>/dev/null </proc/$pid/cmdline | grep -q '[f]ake-nordvpn.sh " + name + "' && echo; done | wc -l"))
-}
 
 // The downloads of the list of all servers.
 function serverLists(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers?limit=0") !== -1 }) }
@@ -23,7 +17,7 @@ function loads(t) { return t.calls().map(function(c) { return (/filters\[servers
 function countries(t) { return t.calls().filter(function(c) { return c.indexOf("curl") === 0 && c.indexOf("servers/countries") !== -1 }).length }
 
 function loadText(t, text) {
-  var stats = t.find(function(i) { return String(i).startsWith("StatsCard_") && i.visible })
+  var stats = C.block(t, "StatsCard")
   var label = stats && C.textItem(t, "LOAD", stats)
   return label && C.textItem(t, text, label.parent)
 }
@@ -201,36 +195,36 @@ var MANY_GROUPS = ["GROUP_LIST=Dedicated_IP Double_VPN Onion_Over_VPN Standard_V
 
 var cases = [
   // Polling
-  { id: "DATA-02", state: "off", title: "Open: status every second", run: function(t) {
+  { id: "DATA-02", state: "off", title: "Open: the status is read every second", run: function(t) {
     t.clearCalls(); t.wait(3200)
-    var n = count(t, "nordvpn status")
+    var n = C.count(t, "nordvpn status")
     t.check(n >= 3 && n <= 4, "status ran " + n + " times in 3.2 s")
   } },
-  { id: "DATA-03", state: "off", closed: true, vars: ["CONNECT_SECONDS=6"], settings: { favorites: [], recent: [], refreshIntervalSec: 60 }, title: "Closed, connecting: every 1.5 s", run: function(t) {
+  { id: "DATA-03", state: "off", closed: true, vars: ["CONNECT_SECONDS=6"], settings: { favorites: [], recent: [], refreshIntervalSec: 60 }, title: "Closed, while a connect runs: the status is read every 1.5 s", run: function(t) {
     C.ipc(t, "connect").connect("c:DE"); t.wait(200); t.clearCalls(); t.wait(4600)
-    var n = count(t, "nordvpn status")
+    var n = C.count(t, "nordvpn status")
     t.check(n >= 3 && n <= 4, "status ran " + n + " times in 4.6 s")
   } },
   { id: "DATA-04", state: "off", closed: true, title: "Opening reads settings, account and groups at once; every poll reads the first two again", run: function(t) {
     t.wait(2000); t.clearCalls(); t.panel.open()
-    t.check(t.until(function() { return count(t, "nordvpn settings") > 0 && count(t, "nordvpn account") > 0 && count(t, "nordvpn groups") > 0 }, 1500), "not read at the open: " + t.calls())
+    t.check(t.until(function() { return C.count(t, "nordvpn settings") > 0 && C.count(t, "nordvpn account") > 0 && C.count(t, "nordvpn groups") > 0 }, 1500), "not read at the open: " + t.calls())
     t.wait(2500)
-    t.check(count(t, "nordvpn settings") >= 2 && count(t, "nordvpn account") >= 2, "not read with the polls: " + t.calls())
-    t.eq(count(t, "nordvpn groups"), 1, "groups")
+    t.check(C.count(t, "nordvpn settings") >= 2 && C.count(t, "nordvpn account") >= 2, "not read with the polls: " + t.calls())
+    t.eq(C.count(t, "nordvpn groups"), 1, "groups")
   } },
   { id: "DATA-09", state: "connected", closed: true, settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "Closed: the status and the settings are read every refreshIntervalSec; the groups, the account and the catalog are not", run: function(t) {
     t.wait(2500); t.clearCalls(); t.wait(6500)
     ;["status", "settings"].forEach(function(what) {
-      var n = count(t, "nordvpn " + what)
+      var n = C.count(t, "nordvpn " + what)
       t.check(n >= 2 && n <= 3, what + " ran " + n + " times in 6.5 s at 3 s")
     })
-    t.eq([count(t, "nordvpn groups"), count(t, "nordvpn account"), countries(t)], [0, 0, 0], "groups, account, catalog")
+    t.eq([C.count(t, "nordvpn groups"), C.count(t, "nordvpn account"), countries(t)], [0, 0, 0], "groups, account, catalog")
   } },
-  { id: "DATA-77", state: "connected", title: "While Nord's API gives no answer the open panel does not ask for the account with every poll; a change of the VPN and an opening ask at once, and one good answer ends it", run: function(t) {
-    function asked() { return count(t, "nordvpn account") }
+  { id: "DATA-77", state: "connected", title: "With no answer of Nord's API the account is not asked at every poll, but at once after an opening or a change of the VPN", run: function(t) {
+    function asked() { return C.count(t, "nordvpn account") }
     t.setVar("ACCOUNT_FAIL=Something went wrong. Please try again. If the problem persists, contact our customer support.")
     t.wait(1500); t.clearCalls(); t.wait(3200)
-    t.eq([count(t, "nordvpn status") >= 3, asked()], [true, 0], "status read, account reads in 3.2 s")
+    t.eq([C.count(t, "nordvpn status") >= 3, asked()], [true, 0], "status read, account reads in 3.2 s")
     t.fake("disconnect")
     t.check(C.called(t, "nordvpn account", 2500), "not asked after the disconnect")
     t.wait(300); t.panel.close(); t.clearCalls(); t.panel.open()
@@ -241,12 +235,12 @@ var cases = [
     t.wait(3200)
     t.check(asked() >= 2, "account reads after a good answer: " + asked())
   } },
-  { id: "DATA-78", state: "connected", title: "A client that prints without end is stopped at once: a reading command counts as failed and the last values stay, a status is no answer, a change says that it failed; then all goes on", run: function(t) {
+  { id: "DATA-78", state: "connected", title: "A client that prints without end is stopped at once: a read keeps the last values, and a change says that it failed", run: function(t) {
     function stopped(name) {
       t.clearCalls()
       t.setVar("FLOOD=" + name)
       t.check(C.called(t, "nordvpn " + name, 3000), name + " did not run")
-      t.check(t.until(function() { return running(t, name) === 0 }, 1500), name + " still runs")
+      t.check(t.until(function() { return C.running(t, "fake-nordvpn.sh " + name).length === 0 }, 1500), name + " still runs")
       t.setVar("FLOOD=")
     }
     stopped("settings")
@@ -259,19 +253,19 @@ var cases = [
     t.check(t.until(function() { return t.vpn.connected }, 3000), "no answer after the flood")
     t.setVar("FLOOD=set")
     t.vpn.setOption("notify", true)
-    t.check(t.until(function() { return t.vpn.lastError !== "" && !t.vpn.busy }, 1500), "the change still runs")
-    t.check(/^nordvpn exited with \d+$/.test(t.vpn.lastError), "error " + t.vpn.lastError.slice(0, 60))
+    t.check(t.until(function() { return C.told(t) !== "" && !t.vpn.busy }, 1500), "the change still runs")
+    t.check(/^nordvpn exited with \d+$/.test(C.told(t)), "error " + C.told(t).slice(0, 60))
     // Also one that ends well: nobody knows what it said.
     t.setVar("FLOOD_RC=0")
     t.vpn.setOption("notify", false)
     t.check(t.until(function() { return !t.vpn.busy }, 1500), "the change still runs")
-    t.check(/^nordvpn exited with \d+$/.test(t.vpn.lastError), "error after exit code 0: " + t.vpn.lastError.slice(0, 60))
+    t.check(/^nordvpn exited with \d+$/.test(C.told(t)), "error after exit code 0: " + C.told(t).slice(0, 60))
   } },
   { id: "DATA-80", state: "blocked", title: "Settings that break off keep the last values: Kill Switch still blocks the internet", run: function(t) {
     t.check(t.until(function() { return t.vpn.blocked }, 3000), "not blocked at the start")
     t.setVar("SETTINGS_FAIL=1")
     t.clearCalls()
-    t.check(t.until(function() { return count(t, "nordvpn settings") >= 2 }, 4000), "the settings were not read")
+    t.check(t.until(function() { return C.count(t, "nordvpn settings") >= 2 }, 4000), "the settings were not read")
     t.wait(300)
     t.eq([t.vpn.blocked, t.vpn.vpnSettings.killSwitch], [true, true], "blocked, Kill Switch")
   } },
@@ -290,7 +284,7 @@ var cases = [
     t.sh("mv " + bin + " " + bin + ".off; printf '#!/bin/bash\\necho \"nordvpn $*\" >>\"$FAKE_NORDVPN_DIR/calls\"\\nexit 127\\n' >" + bin + "; chmod +x " + bin)
     t.check(t.until(function() { return t.vpn.problem === "silent" }, 3000), "still an answer: " + t.vpn.problem)
     t.clearCalls(); t.wait(3200)
-    var n = count(t, "nordvpn status")
+    var n = C.count(t, "nordvpn status")
     t.check(n >= 1 && n <= 4, "status ran " + n + " times in 3.2 s")
     t.eq(t.vpn.installed, true, "installed")
     t.sh("mv -f " + bin + ".off " + bin)
@@ -324,7 +318,7 @@ var cases = [
     t.eq(t.sh("ls \"$CASES_WORK/cache/imurashka.nordvpn\" | grep countries").trim(), "", "cache files")
     t.check(!t.vpn.catalogFromApi && t.vpn.catalog.every(function(c) { return c.code === "" }), "not the names")
   } },
-  { id: "DATA-79", state: "off", catalog: "download", closed: true, title: "Links in the place of the cache's files: the catalog takes their place and nothing is written through them; no part of a download stays", run: function(t) {
+  { id: "DATA-79", state: "off", catalog: "download", closed: true, title: "Links in the place of the cache's files: the catalog replaces them, and nothing is written through them", run: function(t) {
     var dir = "\"$CASES_WORK/cache/imurashka.nordvpn\""
     t.sh("cd " + dir + " && echo mine >../mine && ln -sf ../mine countries.json && ln -sf ../mine countries.json.part && touch -hd '1 hour ago' countries.json.part")
     t.panel.open()
@@ -384,9 +378,9 @@ var cases = [
     t.eq(countries(t), 1, "downloads while the panel stays open")
     // The network is back.
     t.sh("rm \"$FAKE_NORDVPN_DIR/no-catalog\"")
-    t.panel.close(); t.wait(200); t.panel.open()
+    C.reopen(t)
     t.check(t.until(function() { return t.vpn.catalogFromApi }, 4000), "no catalog at the next open")
-    t.panel.close(); t.wait(200); t.panel.open(); t.wait(800)
+    C.reopen(t); t.wait(800)
     t.eq(countries(t), 2, "downloads after one that worked")
   } },
   { id: "DATA-27", state: "blocked", catalog: "names", title: "Kill Switch on, no cache, the API out of reach: the names from nordvpn countries", run: function(t) {
@@ -408,7 +402,7 @@ var cases = [
       + "&fields[servers.groups.id]&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"], "requests")
     t.eq(serversCache(t), "servers.json", "cache files")
     t.eq(t.sh("[ \"$(sha256sum <\"$CASES_WORK/cache/imurashka.nordvpn/servers.json\")\" = \"$(sha256sum <\"$CASES_WORK/servers.json\")\" ] && echo same").trim(), "same", "the small list")
-    t.panel.close(); t.wait(200); t.panel.open(); t.wait(500)
+    C.reopen(t); t.wait(500)
     t.eq(serverLists(t).length, 1, "downloads")
   } },
   { id: "DATA-85", state: "off", title: "A fresh cache of the servers: read at once, nothing downloaded", run: function(t) {
@@ -421,10 +415,10 @@ var cases = [
     t.check(t.until(function() { return serverLists(t).length === 1 && t.vpn.catalog.length > 0 }, 4000), "no try, or no names")
     C.setView(t, "specialty")
     t.wait(2500)
-    t.eq([t.vpn.servers.length, serverLists(t).length, serversCache(t), t.vpn.lastError], [0, 1, "", ""], "entries, downloads while the panel stays open, cache files, error")
+    t.eq([t.vpn.servers.length, serverLists(t).length, serversCache(t), C.told(t)], [0, 1, "", ""], "entries, downloads while the panel stays open, cache files, error")
     t.check(t.panel.groups.some(function(g) { return g.group === "Double_VPN" }), "no server groups")
     t.sh("rm \"$FAKE_NORDVPN_DIR/no-catalog\"")
-    t.panel.close(); t.wait(200); t.panel.open()
+    C.reopen(t)
     t.check(t.until(function() { return t.vpn.servers.length > 0 }, 4000), "no servers at the next open")
   } },
   { id: "DATA-87", state: "off", closed: true, title: "An old cache of the servers stays when the download breaks off or the address moved; a good one replaces it", run: function(t) {
@@ -457,7 +451,7 @@ var cases = [
     // A minute in the plugin; shortened here, and still nothing runs while closed.
     t.vpn.loadIntervalMs = 300
     t.wait(300); t.clearCalls(); t.wait(3500)
-    t.check(count(t, "nordvpn status") >= 1, "no polling")
+    t.check(C.count(t, "nordvpn status") >= 1, "no polling")
     t.eq(t.calls().filter(function(c) { return c.indexOf("curl") === 0 }), [], "curl")
   } },
   { id: "DATA-32", state: "connected", title: "Open: the load is read again every interval", run: function(t) {
@@ -468,7 +462,7 @@ var cases = [
     var n = t.calls().filter(function(c) { return c.indexOf("filters[servers.name]") !== -1 }).length
     t.check(n >= 2 && n <= 4, "load read " + n + " times in 1.8 s at 0.5 s")
   } },
-  { id: "DATA-31", state: "connected", load: "other", title: "An answer about another server", run: function(t) {
+  { id: "DATA-31", state: "connected", load: "other", title: "The load in an answer about another server does not show", run: function(t) {
     t.wait(1500)
     t.check(t.calls().some(function(c) { return c.indexOf("filters[servers.name]=Poland%20%23282") !== -1 }), "no load request for Poland #282")
     t.check(loadText(t, "—"), "the load has no dash")
@@ -501,14 +495,14 @@ var cases = [
     var a = reads()
     t.type("q"); t.panel.searchField.text = ""; t.type("qqq"); t.wait(800)
     var b = reads()
-    t.panel.close(); t.wait(300); t.panel.open(); t.wait(200); t.type("zzz"); t.until(function() { return t.vpn.layoutKeys !== null }, 4000)
+    C.reopen(t); t.type("zzz"); t.until(function() { return t.vpn.layoutKeys !== null }, 4000)
     t.eq([a, b, reads()], [1, 1, 2], "reads")
   } },
   { id: "DATA-42", state: "off", layouts: "us,ru", title: "Without python3 the search still works, no error", run: function(t) {
     t.sh("mv \"$CASES_WORK/sys/python3\" \"$CASES_WORK/sys/python3.off\"")
     t.type("пук"); t.until(function() { return t.vpn.layoutKeys !== null }, 4000)
     t.sh("mv \"$CASES_WORK/sys/python3.off\" \"$CASES_WORK/sys/python3\"")
-    t.eq([t.panel.rows.length, t.vpn.lastError], [0, ""], "rows, error")
+    t.eq([t.panel.rows.length, C.told(t)], [0, ""], "rows, error")
     t.panel.searchField.text = ""; t.type("ger")
     t.eq(C.rowTitles(t)[0], "Germany", "search")
   } },
@@ -528,7 +522,7 @@ var cases = [
     C.setView(t, "locations"); C.cursorTo(t, "Sweden"); t.key(Qt.Key_S, Qt.ControlModifier)
     t.eq(t.settings.favorites, ["c:SE"], "favorites")
   } },
-  { id: "DATA-52", state: "connected", settings: { favorites: [], recent: [], pauseLast: "2h" }, title: "pauseLast 2h: 5m lit", run: function(t) {
+  { id: "DATA-52", state: "connected", settings: { favorites: [], recent: [], pauseLast: "2h" }, title: "A saved pause length that the panel does not have: 5m is lit", run: function(t) {
     t.click(t.button("Pause"))
     t.check(t.find(function(i) { return i.text === "5m" && i.selected === true && i.visible }), "5m not lit")
   } },
@@ -586,7 +580,7 @@ var cases = [
   } },
   { id: "DATA-64", state: "connected", vars: ["SERVER=<b>x</b> #282", "NO_COUNTRY=1"], title: "Without a place, the full server name reaches the bar tooltip as text", run: function(t) {
     t.panel.close()
-    var icon = t.find(function(i) { return i.active !== undefined && i.tooltipText !== undefined })
+    var icon = C.icon(t)
     t.check(icon, "no bar icon")
     if (!icon) return
     t.hover(icon)
