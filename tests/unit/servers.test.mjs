@@ -262,6 +262,12 @@ test("the name of a country means that country: a server in a city with this wor
   assert.deepEqual(["Port of Spain 3", "Trinidad 3", "Mexico 3", "Indianapolis 5", "インドネシア 5"].map(names), [["tt3!"], ["tt3!"], ["mx3!"], ["us5!"], ["id5!"]])
 })
 
+test("a country whose name is written as its code is that country, with the pairs that come out there", () => {
+  const german = Catalog.localize(catalog, c => c.code === "US" ? "USA" : c.name)
+  const names = query => Servers.find(servers, german, query, "nordlynx").map(s => s.name + (s.meant ? "!" : ""))
+  assert.deepEqual(["USA 64", "USA 5000", "us 64"].map(names), [["ca-us64!"], ["us5000!"], []])
+})
+
 test("the search takes a number and a name as a keyboard, NordVPN and the panel write them", () => {
   for (const query of ["№318", "＃３１８", "٣١٨", "۳۱۸", "३१८", "৩১৮", "௩௧௮"]) assert.deepEqual(found(query), found("#318"), query)
   assert.deepEqual(found("польша №318"), ["pl318!", "pl3180"])

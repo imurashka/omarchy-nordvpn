@@ -261,13 +261,14 @@ function find(servers, catalog, query, protocol, group) {
   var text = Catalog.fold(m[1])
   // "sweden ›" is on its way to a pair, and not Sweden itself.
   var words = Rows.spaced(text) + (/[>-]\s*$/.test(text) ? " " : "")
-  // "de678" is a server of Germany or none, and never one of Sweden.
-  var isTag = servers.some(function(e) { return hasTag(e, text) })
   function fit(c) {
     var score = Rows.spacedScore(c, words)
     return score < 0 ? ELSEWHERE : score
   }
   var best = Math.min.apply(null, catalog.map(fit))
+  // "de678" is a server of Germany or none, and never one of Sweden. A country's
+  // whole name is no tag: in German "USA" is the name of the United States.
+  var isTag = best !== 0 && servers.some(function(e) { return hasTag(e, text) })
   var byCode = {}
   catalog.forEach(function(c) { byCode[c.code] = c })
   var named = []
