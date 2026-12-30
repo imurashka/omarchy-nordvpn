@@ -9,7 +9,9 @@ set -euo pipefail
 
 "$(dirname "$0")/omarchy-repo.sh"
 
-pacman -S --noconfirm --needed omarchy-keyring quickshell qt6-declarative jq nodejs \
+# Arch's `extra` has a quickshell too, and here it stands before Omarchy's
+# repository; on Omarchy it does not, so users run Omarchy's build.
+pacman -S --noconfirm --needed omarchy-keyring omarchy/quickshell qt6-declarative jq nodejs \
   ttf-jetbrains-mono-nerd-basic noto-fonts noto-fonts-cjk noto-fonts-emoji \
   ttf-liberation adwaita-fonts ttf-ia-writer woff2-font-awesome python imagemagick librsvg >/dev/null
 

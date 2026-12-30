@@ -1,8 +1,7 @@
 #!/bin/bash
 # Tags HEAD v<version of manifest.json> and makes its GitHub release, when the
 # version is higher than the highest v* tag. Run by .github/workflows/release.yml.
-#   release.sh            the workflow's run (needs GH_TOKEN)
-#   release.sh --check    only print what it would do
+# Needs GH_TOKEN.
 set -euo pipefail
 
 version=$(jq -r .version manifest.json)
@@ -20,5 +19,4 @@ if [[ -n $latest && $(printf '%s\n%s\n' "$latest" "$tag" | sort -V | tail -n 1) 
 fi
 
 echo "Releasing $tag (last release: ${latest:-none})."
-[[ ${1:-} == --check ]] && exit 0
 gh release create "$tag" --target "$(git rev-parse HEAD)" --title "$version" --generate-notes

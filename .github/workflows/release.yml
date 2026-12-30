@@ -1,12 +1,14 @@
 name: release
 
-# A push to main that raises "version" in manifest.json tags that commit
+# `main` only catches up with `develop` (docs/agents/git.md). The ruleset
+# allows fast-forwards only; this fails a push whose commit is not on `develop`,
+# before anything is released.
+# A push that raises "version" in manifest.json then tags that commit
 # v<version> and makes a GitHub release with notes from the merged PRs.
 # The same version again does nothing; a lower one fails the run.
 on:
   push:
     branches: [main]
-    paths: [manifest.json]
   workflow_dispatch:
 
 concurrency:
@@ -14,16 +16,27 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
+    # A run by hand can start on any branch, and users install `main`.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
+      # All branches and tags: the guard reads `develop`, release.sh the tags.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: The commit is on develop
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/develop; then
+            echo "::error::main is at $GITHUB_SHA, which is not on develop"
+            exit 1
+          fi
       - name: Tag and release a raised version
         env:
           GH_TOKEN: ${{ github.token }}

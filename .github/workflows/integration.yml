@@ -30,6 +30,11 @@ jobs:
         run: .github/ci/arch-setup.sh
       - name: Lint
         run: .github/ci/lint.sh
+      # Omarchy is here, so this also compares the languages and their plural
+      # categories with Omarchy's. The texts were compared with `main` on the PR.
+      - name: Manifest and strings
+        if: ${{ !cancelled() }}
+        run: node tools/check.mjs
       # check.test.mjs compares a copy of the plugin with a commit of it.
       - name: git, for the unit tests
         if: ${{ !cancelled() }}

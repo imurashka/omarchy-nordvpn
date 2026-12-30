@@ -4,15 +4,13 @@ name: tests
 # runs the checks and the unit tests on every PR, because some of them read the
 # docs. `panel` lints the QML and opens the panel for the English integration
 # cases, split over parallel jobs so a PR waits less than two minutes; a PR
-# that changes only docs skips its steps. On a push, integration.yml runs the
-# panel in every language, so only `fast` runs here.
+# that changes only docs skips its steps. After the merge integration.yml runs
+# all of it again, with the cases in every language.
 on:
-  push:
-    branches: [main, develop]
   pull_request:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 permissions:
@@ -38,7 +36,6 @@ jobs:
   # that would make the others wait. Each job runs to its end, so one run shows
   # every case that fails.
   panel:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -55,7 +52,7 @@ jobs:
         run: |
           files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
           echo "$files"
-          if echo "$files" | grep -qvE '(\.md$|^LICENSE$|^docs/)'; then panel=true; else panel=false; fi
+          if grep -qvE '(\.md$|^LICENSE$|^docs/)' <<<"$files"; then panel=true; else panel=false; fi
           echo "panel=$panel" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         if: steps.scope.outputs.panel == 'true'
@@ -86,4 +83,4 @@ jobs:
         run: |
           echo "fast: $FAST, panel: $PANEL"
           [[ $FAST == success ]]
-          [[ $PANEL == success || ( $GITHUB_EVENT_NAME == push && $PANEL == skipped ) ]]
+          [[ $PANEL == success ]]

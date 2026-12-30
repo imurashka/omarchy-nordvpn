@@ -4,11 +4,11 @@ How work leaves a session: the commit, the branch, the PR and the merge.
 
 ## `develop` and `main`
 
-Every PR targets `develop` (`gh pr create --base develop`): changes only through a PR, the check `test` green, admins included. On a PR `test` stands for the fast tests, the lint of the QML and the integration cases in English; the last two are skipped when the PR changes only docs ([tests/README.md](../../tests/README.md#ci-and-the-badges)). A push to `develop` runs the fast tests, and the integration cases in every language.
+Every PR targets `develop` (`gh pr create --base develop`): changes only through a PR, the check `test` green, admins included. On a PR `test` stands for the fast tests, the lint of the QML and the integration cases in English; the last two are skipped when the PR changes only docs ([tests/README.md](../../tests/README.md#ci-and-the-badges)). A push to `develop` runs all of it again, with the cases in every language.
 
 The branch protection of `develop` requires the check by its name, and `test` passes only when every job it `needs` in `.github/workflows/tests.yml` passed. A new check is a new job in that list, so the protection stays as it is.
 
-`main` is what users install, and it only catches up with `develop` by a fast-forward push at a release (the maintainer, 2026-12-09). Two rulesets guard `main`: `main: only an admin updates it` (admins bypass it), and `main: fast-forward only, never deleted`, which has no bypass, so even an admin cannot force-push. No PR merges into `main`: GitHub's merge button never fast-forwards. A rule cannot say where a commit comes from, so `.github/workflows/main-guard.yml` fails a push to `main` whose commit is not on `develop`.
+`main` is what users install, and it only catches up with `develop` by a fast-forward push at a release (the maintainer, 2026-12-09). Two rulesets guard `main`: `main: only an admin updates it` (admins bypass it), and `main: fast-forward only, never deleted`, which has no bypass, so even an admin cannot force-push. No PR merges into `main`: GitHub's merge button never fast-forwards. A rule cannot say where a commit comes from, so `.github/workflows/release.yml` fails a push to `main` whose commit is not on `develop`, before it releases anything.
 
 ## Commits
 
@@ -31,9 +31,9 @@ The session that opens a PR merges it, with no review asked: `gh pr merge <n> --
 A release takes two steps, only on the maintainer's word:
 
 1. A PR into `develop` raises `version` in `manifest.json` and `VERSION` in `app/logic/Release.js` to the same number (`X.Y.Z`, semantic versioning; `tools/check.mjs` fails when they differ, and the panel would ask for a restart for ever) and commits a new `preview.png` (below).
-2. Once `test`, the integration cases and `marketplace` are green on that commit of `develop`, `git fetch && git push origin origin/develop:main`. A push that is not a fast-forward is refused; then `main` has a commit `develop` lacks, and that is sorted out by hand, never with force.
+2. Once `integration` and `marketplace` are green on that commit of `develop`, `git fetch && git push origin origin/develop:main`. A push that is not a fast-forward is refused; then `main` has a commit `develop` lacks, and that is sorted out by hand, never with force.
 
-When the new version lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand.
+When the new version lands on `main`, `.github/workflows/release.yml` runs `.github/ci/release.sh`: it tags that commit `v<version>` and makes a GitHub release with notes generated from the merged PRs. The same version again does nothing; a lower one fails the run. `workflow_dispatch` runs it by hand, on `main` only.
 
 Then the session puts one or two sentences above the generated notes, so a reader knows what the release is about before the list of PRs (the maintainer, 2026-12-28): what the release focused on, in a user's words, like "Settings grows into Security and privacy, and General: …" or "One fix: …". `gh release view v<version>` gives the body; `gh release edit v<version> --notes-file <file>` writes the sentence, an empty line and the body back.
 

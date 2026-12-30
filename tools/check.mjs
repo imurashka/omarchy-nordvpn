@@ -24,8 +24,9 @@ const code = /^var VERSION = "(.*)"$/m.exec(readFileSync(new URL("../app/logic/R
 if (code !== m.version) errors.push(`app/logic/Release.js: VERSION "${code}" is not the version "${m.version}" of manifest.json`);
 
 // The CLDR plural categories of every Omarchy language, as categories() in
-// $OMARCHY_PATH/shell/Commons/Plural.js gives them. CI has no Omarchy, so they
-// are copied here; on a machine with Omarchy the copy is compared to it below.
+// $OMARCHY_PATH/shell/Commons/Plural.js gives them. The check of a PR runs with
+// no Omarchy, so they are copied here; where Omarchy is, on a machine and in
+// integration.yml, the copy is compared to it below.
 const groups = {
   "one other": "en da fi el hu hi is fil sv tr ur bn si ta uz nl no de sw fa bg et",
   "other": "ja ko vi th zh-CN zh-TW id ms",
