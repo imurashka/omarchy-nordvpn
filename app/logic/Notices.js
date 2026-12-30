@@ -3,7 +3,7 @@
 
 // The error and the notes that the last commands left, and until when each of
 // them is true. Every event goes through next(). Nothing here runs a process or
-// knows where the panel shows them (Labels.notice, Labels.stateCaption).
+// knows where the panel shows them (Labels.notice, Labels.mainCaptions).
 //
 //   error      the first line of the last command that failed, or a key of the
 //              panel's texts, or ""; `of` is the name of that command (Queue.js)
