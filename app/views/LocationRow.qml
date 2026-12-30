@@ -4,8 +4,7 @@ import qs.Commons
 import qs.Ui
 import "../logic/Rows.js" as Rows
 
-// One list row: a header, server group, recommended server, country, city, pair or server.
-// The header's text starts where the other rows' glyphs do.
+// One list row, of any type of Rows.js.
 CursorSurface {
   required property var panel
   id: locRow
@@ -13,7 +12,6 @@ CursorSurface {
   property int rowIndex: 0
   readonly property bool isHeader: row && row.type === "header"
   readonly property bool isCurrent: panel.rowIsCurrent(row)
-  readonly property bool rowHot: hasCursor
   // While no place can be pressed; its star and its chevron can.
   readonly property real placeOpacity: panel.placesOff ? panel.metrics.offOpacity : 1
   readonly property string leadText: Rows.lead(row)
@@ -114,7 +112,7 @@ CursorSurface {
       // A starred row keeps its star; the others show it on hover. The places
       // for auto-connect have none: a press there does one thing only.
       visible: locRow.row && locRow.row.type !== "quick" && !panel.picking
-      opacity: locRow.row && (locRow.row.favorite || locRow.rowHot) ? 1.0 : 0.0
+      opacity: locRow.row && (locRow.row.favorite || locRow.hasCursor) ? 1.0 : 0.0
       enabled: opacity > 0
       Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
       iconText: locRow.row && locRow.row.favorite ? "\u{F04CE}" : "\u{F04D2}"

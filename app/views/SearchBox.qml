@@ -47,33 +47,20 @@ TextField {
     return !!row && (row.expanded === true || row.depth > 0)
   }
   Keys.onPressed: function(event) {
-    if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
-      // Up and down walk the page: the buttons under the map, the tabs, the list.
-      if (panel.area === "content" && panel.listView) panel.searchStep(event.key === Qt.Key_Down ? 1 : -1)
-      else panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
-      event.accepted = true
-    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-      // Enter acts on what the cursor shows: a button, or a row (with a
-      // query, the first result has it). With no cursor shown, nothing.
-      if (!event.isAutoRepeat) panel.activateCursor()
-      event.accepted = true
-    } else if (event.key === Qt.Key_Escape) {
+    var dy = event.key === Qt.Key_Down ? 1 : event.key === Qt.Key_Up ? -1 : 0
+    // Up and down walk the page: the buttons under the map, the tabs, the list.
+    if (dy !== 0 && panel.area === "content" && panel.listView) panel.searchStep(dy)
+    else if (dy !== 0) panel.moveCursor(0, dy)
+    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { if (!event.isAutoRepeat) panel.activateCursor() }
+    else if (event.key === Qt.Key_Escape) {
       if (text !== "" && !panel.pauseOpen) panel.endSearch()
       else panel.stepOut()
-      event.accepted = true
-    } else if (event.key === Qt.Key_Delete && text === "" && panel.cursorActive) {
-      if (!event.isAutoRepeat) panel.removeCursor()
-      event.accepted = true
-    } else if (panel.cursorActive && arrowActs(Util.readingKey(event))) {
-      // On the list or the buttons, not the text: a country's cities, or the next button.
-      panel.moveCursor(Util.readingKey(event) === Qt.Key_Right ? 1 : -1, 0)
-      event.accepted = true
-    } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-      panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
-      event.accepted = true
-    } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) {
-      panel.favoriteCursor()
-      event.accepted = true
-    } else if (panel.tabKey(event)) event.accepted = true
+    } else if (event.key === Qt.Key_Delete && text === "" && panel.cursorActive) { if (!event.isAutoRepeat) panel.removeCursor() }
+    // On the list or the buttons, not the text: a country's cities, or the next button.
+    else if (panel.cursorActive && arrowActs(Util.readingKey(event))) panel.moveCursor(Util.readingKey(event) === Qt.Key_Right ? 1 : -1, 0)
+    else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
+    else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) panel.favoriteCursor()
+    else if (!panel.tabKey(event)) return
+    event.accepted = true
   }
 }

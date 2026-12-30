@@ -32,18 +32,13 @@ ScrollBox {
     var row = rowAt(index)
     if (row && row.controlItem) row.controlItem.edit()
   }
-  // The fields of the page. One that is typed in is a row's id, or "".
-  function fields() {
-    var out = []
+  // The id of the row whose field is typed in, or "".
+  function typedIn() {
     for (var i = 0; i < settingRows.count; i++) {
       var row = settingRows.itemAt(i)
-      if (row && row.kind === "field" && row.controlItem) out.push(row.controlItem)
+      if (row && row.kind === "field" && row.controlItem && row.controlItem.typing) return row.modelData
     }
-    return out
-  }
-  function typedIn() {
-    var field = fields().filter(function(f) { return f.typing })[0]
-    return field ? field.row : ""
+    return ""
   }
   // The kit darkens the glyph of a button that is off. On a light theme that is
   // no dimming.
@@ -61,9 +56,8 @@ ScrollBox {
   }
 
   // Takes the second click of a double click that has opened or closed a page, or
-  // deleted a row:
-  // it is meant for nothing that has come under the pointer. Any other press
-  // goes to the row under it.
+  // deleted a row: it is meant for nothing that has come under the pointer. Any other
+  // press goes to the row under it.
   MouseArea {
     z: 1
     width: settingsBox.contentWidth
@@ -94,7 +88,6 @@ ScrollBox {
         usable: !says.off
         off: kind === "opens" && !usable
         below: kind === "field"
-        // A field with a text that cannot be saved.
         readonly property bool invalid: kind === "field" && controlItem !== null && controlItem.invalid
         wrong: invalid || says.wrong
         readonly property bool unknown: says.unknown
@@ -107,7 +100,7 @@ ScrollBox {
         hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === position
         onHovered: settingsBox.pointAt(modelData)
         onClicked: settingsBox.click(modelData)
-        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: { fwmark: mark, "dns-add": dnsServer, "allowlist-port": port, "allowlist-subnet": subnet }[modelData], entry: bin, button: action, info: null })[kind]
+        trailing: unknown ? noValue : ({ "switch": switches, opens: sign, protocol: protocols, field: { fwmark: mark, "dns-add": dnsServer, "allowlist-port": port, "allowlist-subnet": subnet }[modelData], entry: sign, button: action, info: null })[kind]
 
         Component {
           id: switches
@@ -128,43 +121,21 @@ ScrollBox {
             font.pixelSize: Style.font.body
           }
         }
+        Component { id: mark; MarkField { panel: settingsBox.panel; onPointed: setting.hovered() } }
+        Component { id: dnsServer; DnsField { panel: settingsBox.panel; onPointed: setting.hovered() } }
+        Component { id: port; PortField { panel: settingsBox.panel; onPointed: setting.hovered() } }
+        Component { id: subnet; SubnetField { panel: settingsBox.panel; onPointed: setting.hovered() } }
+        // The bin of an entry, or the chevron of a row that opens a page.
         Component {
-          id: mark
-          MarkField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
-        }
-        Component {
-          id: dnsServer
-          DnsField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
-        }
-        Component {
-          id: port
-          PortField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
-        }
-        Component {
-          id: subnet
-          SubnetField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
-        }
-        Component {
-          id: bin
+          id: sign
           PanelActionButton {
-            objectName: "entryDelete"
-            iconText: "\u{F0A7A}"
+            readonly property bool deletes: setting.kind === "entry"
+            objectName: deletes ? "entryDelete" : ""
+            iconText: deletes ? "\u{F0A7A}" : I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"
             enabled: setting.usable
             opacity: setting.usable ? 1 : settingsBox.offGlyphOpacity
             foreground: panel.foreground
-            hoverColor: panel.urgent
-            fontFamily: panel.fontFamily
-            onHovered: function(on) { if (on) settingsBox.pointAt(setting.modelData) }
-            onClicked: settingsBox.click(setting.modelData)
-          }
-        }
-        Component {
-          id: opens
-          PanelActionButton {
-            iconText: I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"
-            enabled: setting.usable
-            opacity: setting.usable ? 1 : settingsBox.offGlyphOpacity
-            foreground: panel.foreground
+            hoverColor: deletes ? panel.urgent : panel.foreground
             fontFamily: panel.fontFamily
             onHovered: function(on) { if (on) settingsBox.pointAt(setting.modelData) }
             onClicked: settingsBox.click(setting.modelData)

@@ -3,10 +3,8 @@ import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
 
-// Where the tabs are, over a page of Settings and over the places for
-// auto-connect: its title, the way back, and over the places the one that
-// NordVPN has just saved ("Auto-connect to … Poland"), as whole as it fits
-// beside the title (Labels.targetNames).
+// In the place of the tabs over a page of Settings: the way back, the title, and over
+// the places for auto-connect the one that NordVPN has just saved.
 CursorSurface {
   id: head
   required property var panel

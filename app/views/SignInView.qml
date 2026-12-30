@@ -8,19 +8,8 @@ import "../logic/Login.js" as Login
 // none of them in a terminal. The card runs `nordvpn login` in the
 // background and opens the page it prints in the browser; the panel closes
 // to make room for it, and the card pulses while the panel waits for the
-// nordvpn:// handler of NordVPN to sign the client in. The items, top to
-// bottom, are `panel.signinItems` (what Enter does on each).
-//
-//   Kill Switch is blocking ...       with Kill Switch on, or
-//   Turn off Kill Switch
-//   Kill Switch is off, and stays ... after it was turned off here
-//   Turn on Kill Switch
-//   [glyph] Log in to NordVPN         the browser card, off with Kill Switch on or while a login runs
-//   [●●●●●●●●●●●●] [Log in]           an access token
-//   Get an access token               Nord Account's token page, off with Kill Switch on
-//   not a token, or "Logging in…"
-//   the error of the last try, if any
-//   You are logged out. Your access ... after a logout by token
+// nordvpn:// handler of NordVPN to sign the client in. What the cursor can be
+// on, top to bottom, is `panel.signinItems`.
 ColumnLayout {
   id: signin
   required property var panel
@@ -41,14 +30,9 @@ ColumnLayout {
   // button turns it on again, as the checkbox of NordVPN's app does.
   readonly property bool blocked: panel.vpn.killSwitch
   readonly property string killSwitchItem: blocked ? "killSwitchOff" : "killSwitchOn"
-  PlainText {
-    panel: signin.panel
-    Layout.fillWidth: true
+  Note {
     visible: signin.blocked || panel.vpn.killSwitchOffHere
     text: panel.strings.t(signin.blocked ? "signin.killSwitch" : "signin.killSwitchStaysOff")
-    color: panel.dim
-    font.pixelSize: Style.font.caption
-    wrapMode: Text.WordWrap
   }
   TextButton {
     visible: signin.blocked || panel.vpn.killSwitchOffHere
@@ -103,20 +87,14 @@ ColumnLayout {
       // Empty, the row has nothing to press: Log in shows only with text.
       onHoveredChanged: if (hovered && text !== "") signin.point("paste")
       Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
-          signin.panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
-          event.accepted = true
-        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-          if (!event.isAutoRepeat) signin.panel.activateCursor()
-          event.accepted = true
-        } else if (event.key === Qt.Key_Escape) {
+        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) signin.panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { if (!event.isAutoRepeat) signin.panel.activateCursor() }
+        else if (event.key === Qt.Key_Escape) {
           if (text !== "") text = ""
           else signin.panel.close()
-          event.accepted = true
-        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-          signin.panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
-          event.accepted = true
-        }
+        } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) signin.panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
+        else return
+        event.accepted = true
       }
     }
     Button {
@@ -146,46 +124,39 @@ ColumnLayout {
 
   // The lines that come and go are last, so none of them moves a control.
   // A text that is not a token; else the token login that runs.
-  PlainText {
-    panel: signin.panel
+  Note {
     objectName: "signinCaption"
     readonly property var pasted: field.text !== "" ? Login.accessToken(field.text) : null
-    Layout.fillWidth: true
     visible: text !== ""
     text: pasted && pasted.error ? panel.strings.t(pasted.error)
       : panel.vpn.tokenSigningIn ? panel.strings.t("signin.working") : ""
-    color: panel.dim
-    font.pixelSize: Style.font.caption
-    wrapMode: Text.WordWrap
   }
 
   // The last try failed: a `signin.*` key or the client's words, never markup.
-  PlainText {
-    panel: signin.panel
+  Note {
     objectName: "signinError"
-    Layout.fillWidth: true
     visible: text !== ""
     text: panel.tr.t(panel.vpn.lastError)
     color: panel.urgent
-    font.pixelSize: Style.font.caption
-    wrapMode: Text.WordWrap
     maximumLineCount: 3
     elide: Text.ElideRight
   }
 
   // After a sign-out by token: the token is not revoked (the panel never
   // revokes it unasked: it may serve other computers).
-  PlainText {
-    panel: signin.panel
+  Note {
     objectName: "tokenNote"
-    Layout.fillWidth: true
     visible: panel.vpn.tokenNote
     text: panel.strings.t("account.tokenValid")
+  }
+
+  component Note: PlainText {
+    panel: signin.panel
+    Layout.fillWidth: true
     color: panel.dim
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
   }
-
   component TextButton: Button {
     Layout.alignment: Qt.AlignLeft
     foreground: signin.panel.foreground

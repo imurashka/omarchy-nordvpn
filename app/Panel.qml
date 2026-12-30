@@ -17,9 +17,7 @@ import "logic/Settings.js" as Settings
 import "logic/Target.js" as Target
 
 // NordVPN in the Omarchy bar: an icon that shows the connection, and a
-// keyboard-driven panel with a live world map, the buttons of the state,
-// the connection's numbers, one search, and tabs for favorites and recent
-// places, every country and city Nord has, specialty servers and settings.
+// keyboard-driven panel.
 Panel {
   id: root
   ipcTarget: "imurashka.nordvpn"
@@ -196,15 +194,11 @@ Panel {
   property bool listWanted: false
   // What Settings.js and Press.js take from the panel.
   readonly property var settingsUi: ({ page: settingsPage, wanted: listWanted, places: autoConnectNames, target: function() { return root.resumeTarget } })
-  readonly property bool customDns: Settings.listOn("dns", vpn, settingsUi)
-  readonly property bool allowlistOn: Settings.listOn("allowlist", vpn, settingsUi)
+  readonly property bool listOn: Settings.listOn(settingsPage, vpn, settingsUi)
   readonly property bool protection: vpn.vpnSettings.protection
   onProtectionChanged: if (protection && settingsPage === "dns") listWanted = false
-  onCustomDnsChanged: if (customDns && listWanted) Qt.callLater(function() {
-    if (root.settingsPage === "dns" && root.customDns && !root.question && root.entryText === "") root.editSetting("dns-add")
-  })
-  onAllowlistOnChanged: if (allowlistOn && listWanted) Qt.callLater(function() {
-    if (root.settingsPage === "allowlist" && root.allowlistOn && !root.question && root.entryText === "") root.editSetting("allowlist-port")
+  onListOnChanged: if (listOn && listWanted) Qt.callLater(function() {
+    if (root.listOn && root.listWanted && !root.question && root.entryText === "") root.editSetting(root.settingsPage === "dns" ? "dns-add" : "allowlist-port")
   })
   // The protocols for the next port of the allowlist, one of Cli.PORT_PROTOCOLS.
   property string portProtocols: Cli.PORT_PROTOCOLS[0]
@@ -293,17 +287,6 @@ Panel {
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
 
-  // Takes a place out of the Favorites tab: a favorite is unstarred, a
-  // recent place dropped.
-  function removePlace(list, key) {
-    if (!key) return
-    if (list === "favorites") toggleFavorite(key)
-    else {
-      takenKey = key
-      saveSettings({ recent: recents.filter(function(k) { return k !== key }) })
-    }
-  }
-
   // A press on a place always connects to it, as in NordVPN's app: on the
   // current one too, which takes another server there. While it connects the
   // places are off, as NordVPN takes no second connect. Among the places for
@@ -343,12 +326,6 @@ Panel {
   // Enter press none of them: they would cancel the connect, or end a pause.
   function pressMain(id, byEnter) {
     if (gate.second(byEnter)) return
-    runMain(id)
-    gate.swap(byEnter)
-  }
-
-  // A button under the map (Labels.mainActions).
-  function runMain(id) {
     if (Cli.PAUSES.indexOf(id) !== -1) {
       pauseOpen = false
       saveSettings({ pauseLast: id })
@@ -358,6 +335,7 @@ Panel {
     else if (id === "reconnect" || id === "resume") reconnect()
     else if (id === "cancel") vpn.cancel()
     else vpn.disconnect()
+    gate.swap(byEnter)
   }
   onPauseOpenChanged: {
     // Other buttons come under a pointer that rests on the one just pressed.
@@ -373,7 +351,6 @@ Panel {
     fitCursor(true)
   }
 
-  // Is the control of this row of Settings off (Settings.js)?
   function settingOff(id) { return Settings.off(id, vpn, settingsUi) }
 
   // Takes a step of Press.js. False when there is none, or NordVPN is busy.
@@ -505,14 +482,10 @@ Panel {
   // A field that lost the keyboard gets it back once it can be typed in.
   function giveBack() {
     if (lostField === "" || question || !ready || listView || view !== "settings" || !keyCatcher || !keyCatcher.activeFocus) return
-    if (fieldOff(lostField)) return
-    var id = lostField
+    var id = lostField, row = settingsFlick.rowAt(settingIds.indexOf(id))
+    if (!row || !row.controlItem || row.controlItem.off) return
     lostField = ""
     editSetting(id)
-  }
-  function fieldOff(id) {
-    var row = settingsFlick.rowAt(settingIds.indexOf(id))
-    return !row || !row.controlItem || row.controlItem.off
   }
 
   // A letter, a digit or a sign is no command anywhere: what is typed starts a
@@ -563,14 +536,11 @@ Panel {
     takeKeys()
   }
 
-  // The chevron of a row.
   function toggleExpand(row) { openPath = row.expanded ? Rows.parentPath(row.path) : row.path }
 
   // --- keyboard cursor ---------------------------------------------------
 
-  function hot(name, index) {
-    return cursorActive && area === name && (index === undefined || index === true)
-  }
+  function hot(name) { return cursorActive && area === name }
 
   function cursorState() {
     return { active: cursorActive, area: area, view: view, mainIndex: mainIndex, locIndex: locIndex,
@@ -671,7 +641,6 @@ Panel {
 
   function favoriteCursor() { toggleFavorite(Cursor.favoriteKey(cursorState(), cursorPage())) }
 
-  // Up or Down in the search field.
   function searchStep(dy) {
     applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
   }
@@ -686,7 +655,11 @@ Panel {
     var r = Cursor.removal(cursorState(), cursorPage())
     if (!r) return
     gate.changed()
-    removePlace(r.list, r.key)
+    if (r.list === "favorites") toggleFavorite(r.key)
+    else {
+      takenKey = r.key
+      saveSettings({ recent: recents.filter(function(key) { return key !== r.key }) })
+    }
   }
 
   function scrollAreaIntoView() {
@@ -872,7 +845,6 @@ Panel {
       root.powerToggle()
       return vpn.connectionState === "unknown" ? Labels.stateText(vpn, root.tr) : "ok"
     }
-    // Opens the panel on a tab: favorites, locations, specialty or settings.
     function openView(name: string): string {
       if (["favorites", "locations", "specialty", "settings"].indexOf(name) === -1) return "unknown view"
       if (root.opened) root.setView(name)
@@ -897,8 +869,6 @@ Panel {
     }
   }
 
-  // A dot in the accent color on the shield while a newer release waits, or
-  // an installed one waits for the restart of the shell.
   Rectangle {
     objectName: "updateDot"
     visible: vpn.updateVersion !== "" || vpn.restartVersion !== ""
@@ -965,24 +935,8 @@ Panel {
 
   Button { id: buttonSample; visible: false; text: "Ag"; iconText: "\u{F040A}"; bordered: true; fontFamily: root.fontFamily; fontSize: Style.font.bodySmall }
 
-  // The panel. Every block is a file of its own, and the page lists them in
-  // order, like the sections of an HTML page. Each file gets this Panel as
-  // `panel`. The blocks are the same in every state of the connection; only
-  // their words, glyphs and values change:
-  //
-  //   page
-  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, or the state
-  //     MapCard       the map, or a Notice over it, and MainAction under it: the buttons of the state
-  //     StatsCard     the numbers
-  //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
-  //     no answer     a line while NordVPN does not answer; there is nothing to press
-  //     ConsentView   signed out, NordVPN's analytics consent not given: its question
-  //     SignInView    signed out, consent given: sign in in the browser, or paste an access token
-  //     SearchBox     one search over places and specialty servers
-  //     Tabs          Favorites, Locations, Specialty, Settings; hidden while searching
-  //     PageHead      in the place of the tabs over a page of Settings and the places for auto-connect
-  //     the tab       LocationsView (every list of places: Favorites, Locations, Specialty, a search, the places for auto-connect) or SettingsView
-  //     KeyHints      the keys that work now
+  // The panel. Every block is a file of its own, which gets this Panel as `panel`,
+  // and the page lists them in their order.
   KeyboardPanel {
     id: panel
     anchorItem: button
@@ -1116,8 +1070,6 @@ Panel {
           MapCard { panel: root; id: mapCard; Layout.fillWidth: true; visible: vpn.installed }
           StatsCard { panel: root; Layout.fillWidth: true; visible: root.ready }
 
-          // Not installed, daemon down or no access: one card that runs
-          // Omarchy's NordVPN installer in a terminal.
           Card {
             panel: root
             Layout.fillWidth: true
@@ -1130,8 +1082,6 @@ Panel {
             onClicked: root.setup()
           }
 
-          // NordVPN does not answer: no state of the VPN and nothing to
-          // press, as in NordVPN's app. The panel goes on asking.
           PlainText {
             panel: root
             Layout.fillWidth: true
@@ -1142,16 +1092,7 @@ Panel {
             font.pixelSize: Style.font.bodySmall
           }
 
-          // Signed out, NordVPN's analytics consent not given: the question,
-          // as tall as its text, like the sign-in screen after it.
-          ConsentView {
-            panel: root
-            Layout.fillWidth: true
-            visible: root.screen === "consent"
-          }
-
-          // Signed out, consent given: sign in in the browser, or paste an
-          // access token.
+          ConsentView { panel: root; Layout.fillWidth: true; visible: root.screen === "consent" }
           SignInView { panel: root; id: signinView; Layout.fillWidth: true; visible: root.screen === "signin" }
 
           SearchBox { panel: root; id: searchBox; Layout.fillWidth: true; visible: root.ready }
