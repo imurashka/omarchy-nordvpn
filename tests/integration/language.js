@@ -539,6 +539,15 @@ var cases = [
     C.setView(t, "locations")
     t.check(t.findAll(function(i) { return i.iconText === "\u{F0141}" && i.visible }).length > 0, "no left chevron")
   } },
+  { id: "L10N-21", language: "ar", state: "connected", title: "Arabic: the page stands as far from both edges of the panel, and a rule stands between two pause lengths", run: function(t) {
+    var card = t.find(function(i) { return i.objectName === "lookPanelCard" }), map = t.find(function(i) { return String(i).indexOf("MapCard") === 0 })
+    var left = map.mapToItem(card, 0, 0).x
+    t.check(Math.abs(left - (card.width - left - map.width)) < 0.01, "left " + left + ", right " + (card.width - left - map.width))
+    t.click(t.button(t.panel.strings.t("main.pause")))
+    var rules = t.findAll(function(i) { return i.objectName === "lengthRule" && i.visible })
+    // 5m is lit: 15m | 30m | 1h | 24h.
+    t.eq(rules.map(function(r) { return [r.parent.modelData, r.x + r.width === r.parent.width] }), [["30m", true], ["1h", true], ["24h", true]], "the rules, on the side of the length before")
+  } },
   { id: "L10N-06", language: "ar", state: "connected", title: "Arabic: no text is cut", run: noneCut },
   { id: "L10N-11", language: "fa", state: "connected", title: "Persian: no text is cut", run: noneCut },
   { id: "L10N-12", language: "ur", state: "connected", title: "Urdu: no text is cut", run: noneCut },

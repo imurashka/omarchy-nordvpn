@@ -45,8 +45,7 @@ ColumnLayout {
       color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : text === panel.tr.t("setting.reconnect") ? panel.foreground : panel.label
       font.family: panel.fontFamily
       font.pixelSize: Style.font.caption
-      // Arabic letters join, and a space between them tears the word.
-      font.letterSpacing: I18n.rightToLeft ? 0 : 1
+      font.letterSpacing: panel.metrics.tracking
     }
   }
 
@@ -105,7 +104,9 @@ ColumnLayout {
           // A rule between two lengths, but not beside the lit one.
           Rectangle {
             visible: index > 0 && !parent.lit && panel.mainActions[index - 1] !== panel.pauseLast
-            width: 1
+            objectName: "lengthRule"
+            anchors.left: parent.left
+            width: panel.metrics.rule
             height: parent.height - 2 * Style.spacing.sm
             anchors.verticalCenter: parent.verticalCenter
             color: Util.alpha(panel.foreground, 0.15)

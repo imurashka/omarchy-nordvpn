@@ -27,7 +27,7 @@ Rectangle {
       readonly property real cell: (grid.width - (panel.stats.length - 1) * grid.columnSpacing) / panel.stats.length
       x: grid.x + (index + 1) * (cell + grid.columnSpacing) - grid.columnSpacing / 2
       y: panel.metrics.group
-      width: 1
+      width: panel.metrics.rule
       height: card.height - 2 * panel.metrics.group
       color: Util.alpha(panel.foreground, 0.12)
     }
