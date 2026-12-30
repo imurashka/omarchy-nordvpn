@@ -72,9 +72,9 @@ The `L10N-20-<code>` case checks in every language that each place, pair and ser
 
 The `L10N-17-<code>` case checks the full title and description and their gap from the switch in each Settings switch row, and from the arrow of each row that opens something, on every page, also with the lines that a row shows when its setting is off or needs another one, and the server groups of NordWhisper, with the longest names of countries in one. It also checks that the line of a long allowlist says how many entries there are, and that the note under a field stands in the middle between the field and the edge of its row. It runs in every language, with the switch on the left in right-to-left languages. MAP-12 checks space for the server and home rings. MAP-13 checks that an Arabic panel keeps the map label to the right when it fits and moves it to the left at the edge.
 
-DATA-67 and DATA-68 check the scrollbar gutter and equal cursor insets on all four tabs and in search, in English and Arabic. DATA-69 checks that lists that fit hide the scrollbar and keep the same row width.
+DATA-69 checks that lists that fit hide the scrollbar and keep the same row width.
 
-DATA-70 and DATA-71 measure the inner padding and cursor insets for each row kind in English and Arabic. They measure to the outer edge of the chevron slot on place rows and check that stars line up across tabs and search. FAV-23 checks the star column on Favorites across rows with and without a chevron.
+DATA-70 and DATA-71 check the scrollbar gutter, the inner padding and the cursor insets for each row kind on all four tabs and in search, in English and Arabic. They measure to the outer edge of the chevron slot on place rows and check that stars line up across tabs and search. FAV-23 checks the star column on Favorites across rows with and without a chevron.
 
 DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and in search, in English and Arabic. DATA-76 drags the list thumb on a short screen while the page also has a scrollbar.
 

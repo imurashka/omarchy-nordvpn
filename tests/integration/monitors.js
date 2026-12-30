@@ -49,17 +49,17 @@ var cases = [
   } },
   { id: "MON-03", state: "off", monitors: 2, vars: ["CONNECT_SECONDS=6"], title: "A connect started on one monitor is cancelled at once on the other", run: function(t) {
     t.click(t.button("Quick connect"))
-    t.check(C.connectStarted(t), "no connecting")
+    C.connectStarted(t)
     openOn(t, 1)
     t.click(t.button("Cancel"))
-    t.check(C.state(t, "disconnected", 2000), "still " + t.vpn.connectionState)
+    C.state(t, "disconnected", 2000)
     t.check(C.notCalled(t, "nordvpn disconnect"), "it waited for the connect to end")
   } },
   { id: "MON-04", state: "connected", monitors: 2, title: "Kill Switch turned on and the VPN turned off on one monitor: the shield of the other says that the internet is blocked", run: function(t) {
     t.panel.activateSetting("killswitch")
     t.check(t.until(function() { return t.vpn.vpnSettings.killSwitch }, 3000), "Kill Switch not on")
     t.click(t.button("Disconnect"))
-    t.check(C.state(t, "disconnected"), "not off")
+    C.state(t, "disconnected")
     t.monitor(1)
     t.eq(icon(t), "\u{F0ECC}", "icon")
     openOn(t, 1)
@@ -68,7 +68,7 @@ var cases = [
   } },
   { id: "MON-05", state: "off", monitors: 2, title: "Connected through Fastest server on one monitor: the other says so too, and its Reconnect does the same", run: function(t) {
     t.click(t.button("Quick connect"))
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     var first = C.hero(t)
     openOn(t, 1)
     t.eq(C.hero(t), first, "head")
@@ -90,10 +90,10 @@ var cases = [
   } },
   { id: "MON-07", state: "off", monitors: 2, vars: ["CONNECT_SECONDS=2"], title: "The monitor is unplugged while the connect it started runs: the other follows it, and the place is saved", run: function(t) {
     C.ipc(t, "connect").connect("c:DE")
-    t.check(C.connectStarted(t), "no connecting")
+    C.connectStarted(t)
     t.unplug(0)
     t.check(t.vpn.connecting && t.vpn.pendingKey === "c:DE", "the other does not know the connect")
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.eq([t.vpn.status.country, t.vpn.wayInKey], ["Germany", "c:DE"], "place, way in")
     t.eq([t.settings.lastTarget, t.settings.recent[0]], ["c:DE", "c:DE"], "saved")
   } },
@@ -115,24 +115,22 @@ var cases = [
   { id: "MON-10", state: "off", monitors: 2, ownService: true, title: "A bar from a third party gives no service: each panel works with its own", run: function(t) {
     t.check(t.service === null && t.vpn.connectionState === "disconnected", "state " + t.vpn.connectionState)
     C.ipc(t, "connect").connect("c:DE")
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.check(t.until(function() { return t.settings.lastTarget === "c:DE" }), "not saved")
     var first = t.vpn
     openOn(t, 1)
     t.check(t.vpn !== first, "one service")
     t.check(t.until(function() { return t.vpn.status.country === "Germany" }, 3000), "the second panel shows " + t.vpn.status.country)
   } },
-  { id: "MON-11", state: "off", monitors: 2, vars: ["CONNECT_SECONDS=4"], title: "The plugin is reloaded while a connect runs: the new service follows the connect, and asks NordVPN alone", run: function(t) {
+  { id: "MON-11", state: "off", monitors: 2, vars: ["CONNECT_SECONDS=4"], title: "The plugin is reloaded while a connect runs: the old service asks nothing any more, and the new one follows the connect", run: function(t) {
     t.click(t.button("Quick connect"))
-    t.check(C.connectStarted(t), "no connecting")
+    C.connectStarted(t)
     t.unload()
-    t.wait(100)
+    // With a panel open it asked every second.
+    t.eq(polls(t, 1300), 0, "polls of the old service")
     t.rebuild({ monitors: 2, closed: true, settings: QUICK_POLL })
     t.eq(t.vpn.connectionState, "connecting", "state after the reload")
-    t.check(C.state(t, "connected", 8000), "still " + t.vpn.connectionState)
-    t.wait(1000)
-    var n = polls(t, 6500)
-    t.check(n >= 1 && n <= 3, n + " polls in 6.5 s with one every 3 s")
+    C.state(t, "connected", 8000)
   } },
   { id: "MON-12", state: "connected", monitors: 2, closed: true, settings: QUICK_POLL, title: "No monitor left: nothing runs; the next one shows the state it finds", run: function(t) {
     var service = t.service

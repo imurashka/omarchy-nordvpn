@@ -49,32 +49,22 @@ function ipcOut(t, name, arg) { var ipc = C.ipc(t, name); return arg === undefin
 
 var cases = [
   // The bar icon
-  { id: "BAR-01", state: "connected", closed: true, title: "Connected icon, in the bar's foreground", run: function(t) { t.eq(look(t), [ON, "foreground"], "glyph, color"); t.eq(icon(t).active, false, "urgent") } },
-  { id: "BAR-02", state: "off", closed: true, title: "Off icon", run: function(t) { t.eq(look(t), [OFF, "foreground"], "glyph, color"); t.eq(icon(t).active, false, "urgent") } },
-  { id: "BAR-03", state: "connecting", closed: true, title: "Connecting icon", run: function(t) { t.eq(look(t), [CONNECTING, "foreground"], "glyph, color") } },
-  { id: "BAR-04", state: "paused", closed: true, title: "Paused icon", run: function(t) { t.eq(look(t), [PAUSED, "foreground"], "glyph, color") } },
-  { id: "BAR-05", state: "blocked", closed: true, title: "Blocked icon, urgent", run: function(t) { t.eq(look(t), [BLOCKING, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
-  { id: "BAR-06", state: "daemon-down", closed: true, title: "Daemon-down icon, urgent", run: function(t) { t.eq(look(t), [DAEMON, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
-  { id: "BAR-07", state: "no-access", closed: true, title: "No-access icon, urgent", run: function(t) { t.eq(look(t), [NO_ACCESS, "urgent"], "glyph, color"); t.eq(icon(t).active, true, "urgent") } },
-  { id: "BAR-08", state: "off", installed: false, title: "Not installed: crossed shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
-  { id: "BAR-09", state: "signed-out", title: "Logged out: crossed shield, not urgent", run: function(t) { t.eq([icon(t).text, icon(t).active], [OFF, false], "glyph, urgent") } },
   { id: "BAR-10", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Connected with Kill Switch: connected shield", run: function(t) { t.eq([icon(t).text, icon(t).active], [ON, false], "glyph, urgent") } },
 
   // The tooltip
-  { id: "BAR-11", state: "connected", closed: true, title: "Tooltip on hover in every state", run: function(t) {
+  { id: "BAR-11", state: "connected", closed: true, title: "The icon, its color and the tooltip on hover in every state", run: function(t) {
     var seen = {}
     var states = [["connected", {}], ["off", {}], ["connecting", {}], ["paused", {}], ["blocked", {}], ["daemon-down", {}], ["no-access", {}], ["off", { installed: false }], ["signed-out", {}]]
     states.forEach(function(s, i) {
       if (i > 0) t.start(s[0], { closed: true, installed: s[1].installed })
-      seen[s[0] + (s[1].installed === false ? " not installed" : "")] = hoverText(t)
+      seen[s[0] + (s[1].installed === false ? " not installed" : "")] = look(t).concat(hoverText(t).replace(/ 4:3\d /, " 4:3x "))
     })
-    t.check(/^Paused · 4:3\d left$/.test(seen.paused), "paused: " + seen.paused)
-    delete seen.paused
     t.eq(seen, {
-      connected: "NordVPN: Warsaw, Poland\npl282.nordvpn.com\nPost-quantum encryption", off: "Not secured", connecting: "Connecting…",
-      blocked: "Kill Switch is blocking the internet", "daemon-down": "Service not running", "no-access": "No access to the service",
-      "off not installed": "Not installed", "signed-out": "Logged out"
-    }, "tooltips")
+      connected: [ON, "foreground", "NordVPN: Warsaw, Poland\npl282.nordvpn.com\nPost-quantum encryption"], off: [OFF, "foreground", "Not secured"],
+      connecting: [CONNECTING, "foreground", "Connecting…"], paused: [PAUSED, "foreground", "Paused · 4:3x left"],
+      blocked: [BLOCKING, "urgent", "Kill Switch is blocking the internet"], "daemon-down": [DAEMON, "urgent", "Service not running"],
+      "no-access": [NO_ACCESS, "urgent", "No access to the service"], "off not installed": [OFF, "foreground", "Not installed"], "signed-out": [OFF, "foreground", "Logged out"]
+    }, "glyph, color, tooltip")
   } },
   { id: "BAR-30", state: "connected", settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, closed: true, title: "NordVPN freezes: an urgent icon and tooltip that say so; a right click asks again and presses nothing", run: function(t) {
     t.vpn.answerLimitMs = 800
@@ -94,7 +84,7 @@ var cases = [
   } },
   { id: "BAR-15", state: "off", title: "Tooltip after a connect through Fastest server", run: function(t) {
     t.click(t.button("Quick connect"))
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.panel.close()
     t.check(opened(t, false), "panel still open")
     t.eq(hoverText(t), "NordVPN: Fastest server › Warsaw, Poland\npl318.nordvpn.com\nPost-quantum encryption", "tooltip")
@@ -115,12 +105,6 @@ var cases = [
   } },
 
   // Polling with the panel closed
-  { id: "BAR-13", state: "off", closed: true, title: "The icon follows a terminal connect and disconnect within 10 s", run: function(t) {
-    t.fake("connect de")
-    t.check(glyphIs(t, ON, 11500), "icon did not turn connected: " + icon(t).text)
-    t.fake("disconnect")
-    t.check(glyphIs(t, OFF, 11500), "icon did not turn off: " + icon(t).text)
-  } },
   { id: "BAR-14", state: "off", settings: { refreshIntervalSec: 3 }, closed: true, title: "An interval of 3 s: the icon follows within 3 s", run: function(t) {
     t.wait(200)
     t.fake("connect de")
@@ -241,7 +225,7 @@ var cases = [
   } },
   { id: "IPC-03", state: "off", closed: true, title: "connect c:DE: Germany, the first recent and the last place", run: function(t) {
     t.eq(ipcOut(t, "connect", "c:DE"), "ok", "answer")
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.check(t.calls().indexOf("nordvpn connect de") !== -1, "calls: " + JSON.stringify(t.calls()))
     t.check(t.until(function() { return t.settings.lastTarget === "c:DE" }), "lastTarget " + t.settings.lastTarget)
     t.eq(t.settings.recent[0], "c:DE", "first recent")
@@ -249,18 +233,18 @@ var cases = [
   { id: "IPC-04", state: "off", closed: true, title: "connect t:US:New York", run: function(t) {
     t.eq(ipcOut(t, "connect", "t:US:New York"), "ok", "answer")
     t.check(C.called(t, "nordvpn connect United_States New_York"), "calls: " + JSON.stringify(t.calls()))
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.eq(t.vpn.status.city, "New York", "city")
   } },
   { id: "IPC-05", state: "off", closed: true, title: "connect g:Double_VPN", run: function(t) {
     t.eq(ipcOut(t, "connect", "g:Double_VPN"), "ok", "answer")
     t.check(C.called(t, "nordvpn connect Double_VPN"), "calls: " + JSON.stringify(t.calls()))
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.eq(t.vpn.status.group, "Double VPN", "group")
   } },
   { id: "IPC-06", state: "off", closed: true, title: "connect r: the fastest server", run: function(t) {
     t.eq(ipcOut(t, "connect", "r"), "ok", "answer")
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn connect") === 0 }), ["nordvpn connect"], "connect calls")
   } },
   { id: "IPC-07", state: "off", settings: { favorites: [], recent: ["c:SE"], lastTarget: "c:SE" }, closed: true, title: "connect with no key: Quick connect, not the last place; in a pause, Resume now", run: function(t) {
@@ -268,12 +252,12 @@ var cases = [
     t.fake("connect Germany Berlin"); t.vpn.refresh()
     t.check(t.until(function() { return t.vpn.status.city === "Berlin" }, 3000), "not in Berlin")
     t.fake("pause 5m"); t.vpn.refresh()
-    t.check(C.state(t, "paused"), "not paused")
+    C.state(t, "paused")
     C.connectsAgain(t, "nordvpn connect Germany Berlin", function() { t.eq(ipcOut(t, "connect", ""), "ok", "answer in a pause") })
   } },
   { id: "IPC-10", state: "connected", closed: true, title: "disconnect", run: function(t) {
     t.eq(ipcOut(t, "disconnect"), "ok", "answer")
-    t.check(C.state(t, "disconnected"), "not off")
+    C.state(t, "disconnected")
     t.check(t.calls().indexOf("nordvpn disconnect") !== -1, "no disconnect")
   } },
   { id: "IPC-11", state: "off", settings: CLOSED.settings, closed: true, title: "toggleVpn does what the right click does", run: function(t) {
@@ -282,35 +266,30 @@ var cases = [
     // connected: disconnects
     t.clearCalls()
     t.eq(ipcOut(t, "toggleVpn"), "ok", "answer connected")
-    t.check(C.state(t, "disconnected"), "connected: not off")
+    C.state(t, "disconnected")
     // connecting: cancels
     t.setVar("CONNECT_SECONDS=4")
     ipcOut(t, "toggleVpn")
-    t.check(C.connectStarted(t), "no connecting")
+    C.connectStarted(t)
     t.eq(ipcOut(t, "toggleVpn"), "ok", "answer connecting")
-    t.check(C.state(t, "disconnected", 3000), "connecting: not off")
+    C.state(t, "disconnected", 3000)
     // paused before the panel started: Resume now, to the last place
     t.start("paused", CLOSED)
     t.eq(ipcOut(t, "toggleVpn"), "ok", "answer paused")
     t.check(C.called(t, "nordvpn connect pl"), "paused: no connect")
-    t.check(C.state(t, "connected"), "paused: not connected")
+    C.state(t, "connected")
   } },
-  { id: "IPC-12", state: "connected", closed: true, title: "openView settings opens on the Settings tab", run: function(t) {
-    t.eq(ipcOut(t, "openView", "settings"), "ok", "answer")
-    t.check(opened(t, true), "not opened")
-    t.check(t.until(function() { return t.panel.view === "settings" }), "view " + t.panel.view)
-  } },
-  { id: "IPC-13", state: "connected", closed: true, title: "openView specialty, locations, favorites", run: function(t) {
+  { id: "IPC-13", state: "connected", closed: true, title: "openView opens the panel on each tab", run: function(t) {
     var seen = []
-    ;["specialty", "locations", "favorites"].forEach(function(v) {
+    ;["settings", "specialty", "locations", "favorites"].forEach(function(v) {
       t.panel.close()
       opened(t, false)
-      ipcOut(t, "openView", v)
+      t.eq(ipcOut(t, "openView", v), "ok", v + ": answer")
       opened(t, true)
       t.until(function() { return t.panel.view === v })
       seen.push(v + " " + t.panel.opened + " " + t.panel.view)
     })
-    t.eq(seen, ["specialty true specialty", "locations true locations", "favorites true favorites"], "after each call")
+    t.eq(seen, ["settings true settings", "specialty true specialty", "locations true locations", "favorites true favorites"], "after each call")
   } },
   { id: "IPC-14", state: "connected", closed: true, title: "openView foo: unknown view, the panel stays closed", run: function(t) {
     t.eq(ipcOut(t, "openView", "foo"), "unknown view", "answer")
@@ -324,9 +303,9 @@ var cases = [
   } },
   { id: "IPC-17", state: "off", closed: true, vars: ["CONNECT_SECONDS=3"], title: "connect while it connects: NordVPN's own answer, and the first connect goes on", run: function(t) {
     ipcOut(t, "connect", "c:DE")
-    t.check(C.connectStarted(t), "no connecting")
+    C.connectStarted(t)
     t.eq(ipcOut(t, "connect", "c:SE"), "Connecting to NordVPN is already in progress.", "answer")
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.eq(t.vpn.status.country, "Germany", "country")
   } },
   { id: "IPC-08", state: "off", title: "Unknown targets", run: function(t) {

@@ -106,7 +106,7 @@ cases.push(
       t.check(line.text.indexOf("Warsaw") === 0 && !line.truncated, when + ": " + line.text + ", " + line.implicitWidth + " px in " + line.width)
       t.check(C.inside(named(t, "updateButton")), when + ": the button leaves the page")
     }
-    t.key(Qt.Key_Return); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    t.key(Qt.Key_Return); C.state(t, "connected")
     t.check(found(t), "no update found")
     whole("Update")
     t.check(row.way.via, "no way in beside a short link")

@@ -104,7 +104,7 @@ test("search finds a country by its ISO code, the aliases UK, USA and UAE, and i
   const named = names => Catalog.localize(catalog, c => names[c.code] || c.name)
   for (const [name, query] of [["Irak", "ırak"], ["Mısır", "misir"], ["Włochy", "wlochy"], ["Đức", "duc"], ["Østrig", "ostrig"], ["Færøerne", "faeroerne"],
     ["Großbritannien", "GROSSBRITANNIEN"], ["Þýskaland", "thyskaland"], ["Svíþjóð", "svithjod"], ["В’єтнам", "в'єтнам"], ["Oʻzbekiston", "o'zbekiston"], ["צ׳ילה", "צ'ילה"],
-    ["ألمانيا", "المانيا"], ["المملكة المتحدة", "المملكه المتحده"], ["ترکیه", "تركيه"], ["Ισπανία", "ΙΣ"], ["බ්‍රසීලය", "බ්රසීලය"]])
+    ["ألمانيا", "المانيا"], ["المملكة المتحدة", "المملكه المتحده"], ["ترکیه", "تركيه"], ["Ισπανία", "ΙΣ"], ["Sao Paulo", "são paulo"], ["බ්‍රසීලය", "බ්රසීලය"]])
     assert.equal(Catalog.search(named({ DE: name }), query)[0]?.target.code, "DE", query)
   assert.deepEqual(local.map(c => c.local), ["Andorra", "Lao People's Democratic Republic", "Германия", "США"])
   assert.equal(catalog[0].local, undefined)
