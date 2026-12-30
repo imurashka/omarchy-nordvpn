@@ -502,53 +502,6 @@ Transfer: <b>x</b> received, <img src=x> sent
   assert.equal(Cli.actionResult(["connect"], 1, `${markup}\n`, "").error, markup)
 })
 
-const attempt = "https://api.nordvpn.com/v1/users/oauth/login-redirect?attempt=8c1d3a2e-5b7f-4f0e-9a51-2d6c4b7e9f10"
-
-test("loginUrl: the page after 'Continue in the browser:', https on Nord's two hosts only", () => {
-  assert.equal(Cli.loginUrl(`Continue in the browser: ${attempt}\n`), attempt)
-  assert.equal(Cli.loginUrl(`\u001b[32mContinue in the browser: ${attempt}\u001b[0m`), attempt)
-  for (const ok of ["https://nordvpn.com/login", "https://nordaccount.com", "https://my.nordaccount.com/x?y=1#z", "https://NordVPN.com/"])
-    assert.equal(Cli.loginUrl(`Continue in the browser: ${ok}`), ok, ok)
-  for (const bad of [
-    "http://api.nordvpn.com/v1/x",                      // not https
-    "https://nordvpn.com.example.com/x",                // another host
-    "https://examplenordvpn.com/x",
-    "https://evil.com@nordvpn.com/x",                    // user info
-    "https://nordvpn.com:8443/x",                        // a port
-    "https://nordvpn.evil/x",
-    "javascript:alert(1)",
-    "https://nordvpn.com/\u0001x",                       // a control character
-    "https://nordvpn.com/é",                             // not ASCII
-    "https://nordvpn.com/" + "a".repeat(1000),           // over 1000 characters
-    "https://evil.example\\.nordvpn.com/x",             // a browser reads a backslash as a slash
-  ]) assert.equal(Cli.loginUrl(`Continue in the browser: ${bad}`), "", bad)
-  assert.equal(Cli.loginUrl(attempt), "", "no lead text")
-  assert.equal(Cli.loginUrl(""), "")
-})
-
-test("asksConsent: the first line of NordVPN's consent question and its prompt, 6.2 and 6.1.1", () => {
-  assert.equal(Cli.asksConsent("Before you log in, choose whether to help improve NordVPN."), true)
-  assert.equal(Cli.asksConsent("Your choice: [y/n]Invalid response. Please answer with yes/no."), true)
-  assert.equal(Cli.asksConsent("We value your privacy."), true)
-  assert.equal(Cli.asksConsent("Do you allow us to collect and use limited app performance data? (y/n)Invalid response. Please answer with yes/no."), true)
-  assert.equal(Cli.asksConsent(`Continue in the browser: ${attempt}`), false)
-  assert.equal(Cli.asksConsent(""), false)
-})
-
-test("signinResult: consent asked, already signed in, a page to open, or an error", () => {
-  assert.deepEqual(Cli.signinResult(0, `Continue in the browser: ${attempt}\n`, false), { url: attempt })
-  // The consent flag wins over everything the process printed before it stopped.
-  assert.deepEqual(Cli.signinResult(15, "We value your privacy.\n", true), { consent: true })
-  assert.deepEqual(Cli.signinResult(1, "You're already logged in.\n", false), { signedIn: true })
-  assert.deepEqual(Cli.signinResult(1, "You’re offline.\nWe can’t run this action without an internet connection. Please check it and try again.\n", false), { error: "signin.offline" })
-  assert.deepEqual(Cli.signinResult(1, "You're offline.\n", false), { error: "signin.offline" })
-  // A page on another host is not opened: the client's line is the error.
-  assert.deepEqual(Cli.signinResult(0, "Continue in the browser: https://example.com/x\n", false), { error: "Continue in the browser: https://example.com/x" })
-  assert.deepEqual(Cli.signinResult(1, "\nSomething went wrong.\n", false), { error: "Something went wrong." })
-  assert.deepEqual(Cli.signinResult(1, `${markup}\n`, false), { error: markup })
-  assert.deepEqual(Cli.signinResult(143, "", false), { error: "nordvpn exited with 143" })
-})
-
 test("NordVPN's longest reason is read whole: a Restore that worked in part", () => {
   const part = "Some default settings could not be applied. The reset finished, but these settings may not be active: firewall, routing. Run 'nordvpn set defaults' again to retry. If the problem continues, contact support."
   assert.equal(Cli.actionResult(["set", "defaults"], 1, part + "\n", "").error, part)
@@ -558,7 +511,6 @@ test("no line of the client is long enough to stop the shell", () => {
   const began = Date.now()
   for (const line of ["x".repeat(200000), "a:".repeat(100000), " ".repeat(200000) + "x", "If the issue persists,".repeat(9000), "x://".repeat(50000), "Connecting to ".repeat(14000)]) {
     for (const args of [["connect", "de"], ["set", "notify", "on"], ["logout"]]) assert.ok(Cli.actionResult(args, 1, line, line).error.length <= 400)
-    Cli.signinResult(1, line, false, token)
     Cli.parseStatus(line)
     Cli.parseSettings(line)
     Cli.parseAccount(line, 1)
@@ -566,84 +518,6 @@ test("no line of the client is long enough to stop the shell", () => {
     Cli.statusProblem(line)
   }
   assert.ok(Date.now() - began < 1000, "took " + (Date.now() - began) + " ms")
-})
-
-// An access token (the fake's default).
-const token = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
-test("accessToken: letters and digits, without the spaces around them", () => {
-  assert.deepEqual(Cli.accessToken(token), { token })
-  assert.deepEqual(Cli.accessToken(` ${token}\n`), { token })
-  assert.deepEqual(Cli.accessToken("A".repeat(32)), { token: "A".repeat(32) })
-  assert.deepEqual(Cli.accessToken("a".repeat(256)), { token: "a".repeat(256) })
-})
-
-test("accessToken: anything else is none, a line break and a Ctrl key in it too", () => {
-  for (const bad of [
-    "", "   ", "hello world", "-x", "--token", "--callback=nordvpn://x?exchange_token=1",
-    "a".repeat(31), "a".repeat(257), token.slice(0, 63) + "-", `${token} ${token}`, `${token}\u0000`, "é".repeat(64),
-    `${token}\n${token}`, `${token}\u0003`, `\u0004${token}`,
-    // A Continue link or the success page's address is not a token.
-    "nordvpn://login?action=login&exchange_token=YWJjZGVmZ2hpams%2Bbg%3D%3D&status=done",
-    "https://nordaccount.com/product/nordvpn/login/success?exchange_token=0a1b&return=1"
-  ]) assert.deepEqual(Cli.accessToken(bad), { error: "signin.notSecret" }, JSON.stringify(bad))
-  assert.deepEqual(Cli.accessToken(undefined), { error: "signin.notSecret" })
-})
-
-test("asksToken: the client waits at its hidden prompt, and at nothing else", () => {
-  assert.equal(Cli.asksToken("Enter access token: "), true)
-  // With colours, and with what is left of the client's spinner.
-  assert.equal(Cli.asksToken("\r-\r  \r\u001b[32mEnter access token: \u001b[0m"), true)
-  assert.equal(Cli.asksToken("NordVPN 9.9.9 is available.\r\nSee what's changed: https://github.com/NordSecurity/nordvpn-linux/releases\r\nEnter access token: "), true)
-  for (const other of [
-    "", "Enter access tok", "Enter access token", "Enter access token: \r\n", "Enter access token: \r\nWe couldn't log you in",
-    "Your choice: [y/n]", "Enter access token: Your choice: [y/n]", "Password: ", "You're already logged in.\r\n"
-  ]) assert.equal(Cli.asksToken(other), false, JSON.stringify(other))
-})
-
-test("loginStep: the token goes only to its prompt, once; the consent question and a flood stop the login", () => {
-  const ask = "Enter access token: "
-  const consent = "Before you log in, choose whether to help improve NordVPN.\r\n"
-  assert.equal(Cli.loginStep("", true), "")
-  assert.equal(Cli.loginStep(ask, true), "token")
-  assert.equal(Cli.loginStep(ask, false), "", "it has the token, or there is none")
-  assert.equal(Cli.loginStep(ask + "\r\n", true), "")
-  assert.equal(Cli.loginStep(consent, true), "consent")
-  assert.equal(Cli.loginStep(consent, false), "consent")
-  assert.equal(Cli.loginStep(consent + "Your choice: [y/n]" + ask, true), "consent", "the question goes first")
-  assert.equal(Cli.loginStep("x".repeat(20001), true), "flood")
-  assert.equal(Cli.loginStep("x".repeat(20001) + ask, true), "flood")
-})
-
-test("signinResult: a pasted token signs in at rc 0; the client's refusals have the panel's words; the token never shows", () => {
-  const welcome = "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'.\n"
-  assert.deepEqual(Cli.signinResult(0, welcome, false, token), { signedIn: true })
-  // NordVPN's API failed with HTTP 500: only the prompt, and exit code 0.
-  assert.deepEqual(Cli.signinResult(0, "Enter access token: \r\n", false, token), { error: "signin.timeout" })
-  // Without a token, rc 0 needs the page to open.
-  assert.deepEqual(Cli.signinResult(0, welcome, false, ""), { error: "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'." })
-  assert.deepEqual(Cli.signinResult(1, "You're already logged in.\n", false, token), { signedIn: true })
-  assert.deepEqual(Cli.signinResult(15, "We value your privacy.\n", true, token), { consent: true })
-  for (const refused of [
-    "We couldn't log you in - the access token is not valid. Please check if you've entered the token correctly. If the issue persists, contact our customer support.",
-    "Username or password is not correct. Please try again.",
-    "We couldn’t log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command."
-  ]) assert.deepEqual(Cli.signinResult(1, refused + "\n", false, token), { error: "signin.badToken" }, refused)
-  assert.deepEqual(Cli.signinResult(1, "You’re offline.\n", false, token), { error: "signin.offline" })
-  assert.deepEqual(Cli.signinResult(1, "You\ufffd\ufffd\ufffdre offline.\r\n", false, token), { error: "signin.offline" })
-  assert.deepEqual(Cli.signinResult(1, "Something went wrong.\n", false, token), { error: "Something went wrong." })
-  assert.deepEqual(Cli.signinResult(1, `Bad value ${token}\n`, false, token), { error: "nordvpn exited with 1" })
-  assert.deepEqual(Cli.signinResult(1, `${"Bad value ".repeat(18)}${token}\n`, false, token), { error: "nordvpn exited with 1" }, "not a part of it either, where the line is cut")
-  // As a terminal gets it: the prompt is no error, and the lines end with \r\n.
-  assert.deepEqual(Cli.signinResult(1, "Enter access token: \r\n\u001b[31mWe couldn't log you in - the access token is not valid. Please check it.\r\n\u001b[0m", false, token), { error: "signin.badToken" })
-  assert.deepEqual(Cli.signinResult(1, "Enter access token: \r\n\u001b[31mSomething went wrong.\r\n\u001b[0m", false, token), { error: "Something went wrong." })
-  assert.deepEqual(Cli.signinResult(1, "Enter access token: \r\n", false, token), { error: "nordvpn exited with 1" })
-  const newer = "\u001b[33mNordVPN 9.9.9 is available.\nSee what's changed: https://github.com/NordSecurity/nordvpn-linux/releases\r\n\u001b[0m"
-  assert.deepEqual(Cli.signinResult(1, newer + "Enter access token: \r\n\u001b[31mSomething went wrong.\r\n\u001b[0m", false, token), { error: "Something went wrong." })
-  assert.deepEqual(Cli.signinResult(1, newer + "\u001b[31mSomething went wrong.\r\n\u001b[0m", false, token), { error: "Something went wrong." })
-  assert.deepEqual(Cli.signinResult(0, "Enter access token: \r\n\u001b[32m" + welcome + "\u001b[0m", false, token), { signedIn: true })
-  // A page printed for a pasted sign-in is never opened.
-  assert.deepEqual(Cli.signinResult(1, `Continue in the browser: ${attempt}\n`, false, token), { error: `Continue in the browser: ${attempt}` })
 })
 
 test("a change of a list that cannot be made says so; one that is made already needs no word", () => {

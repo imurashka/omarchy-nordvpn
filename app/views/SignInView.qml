@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "../logic/Cli.js" as Cli
 import "../logic/Labels.js" as Labels
+import "../logic/Login.js" as Login
 
 // Logged out, with NordVPN's analytics consent given: the ways to log in,
 // none of them in a terminal. The card runs `nordvpn login` in the
@@ -148,7 +148,7 @@ ColumnLayout {
   // A text that is not a token; else the token login that runs.
   PlainText {
     objectName: "signinCaption"
-    readonly property var pasted: field.text !== "" ? Cli.accessToken(field.text) : null
+    readonly property var pasted: field.text !== "" ? Login.accessToken(field.text) : null
     Layout.fillWidth: true
     visible: text !== ""
     text: pasted && pasted.error ? panel.strings.t(pasted.error)

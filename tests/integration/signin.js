@@ -776,7 +776,8 @@ var cases = [
     t.setVar("LOGIN_SECONDS=")
     paste(t, TOKEN)
     t.key(Qt.Key_Return)
-    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the next try did not log in")
+    t.eq(C.seen(t, function() { return t.vpn.lastError }, function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), [""], "errors of the next try")
+    t.check(t.panel.ready && t.vpn.loggedIn === true, "the next try did not log in")
   } },
   { id: "SIGN-58", state: "signed-out", title: "Consent undefined behind the panel's back: the question shows at once and never gets the pasted token; no login is left running", run: function(t) {
     t.check(signinShown(t), "no login card")
