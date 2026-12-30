@@ -792,9 +792,7 @@ var cases = [
     t.check(list.contentY > y + 50, "the list jumped back to the cursor")
   } },
   { id: "KEY-146", state: "connected", title: "A short screen: the page scrolls to the list and back to the buttons", run: function(t) {
-    var card = t.find(function(i) { return i.availableCardHeight !== undefined && i.fittedContentHeight !== undefined })
-    card.availableCardHeight = 400
-    var page = t.panel.panelFlick
+    var page = C.room(t, 400)
     t.check(t.until(function() { return page.height > 0 && page.contentHeight > page.height + 100 }, 2000), "the page fits: " + page.height + " of " + page.contentHeight)
     t.eq(Math.round(page.contentY), -page.topMargin, "page at the top")
     C.cursorTo(t, "Poland")
@@ -802,6 +800,36 @@ var cases = [
     for (var i = 0; i < 6 && t.panel.area !== "main"; i++) t.key(K.up)
     t.eq(cur(t), "main:0", "cursor")
     t.check(t.until(function() { return page.contentY < 1 - page.topMargin }, 2000), "the page did not scroll to the buttons: " + page.contentY)
+  } },
+  { id: "KEY-207", state: "connected", title: "A short screen: the row with the cursor stays in the card, also when a query or the mouse put the cursor in the list", run: function(t) {
+    var page = C.room(t, 504)
+    function lowest() {
+      var row = t.panel.locationList.itemAtIndex(t.panel.locIndex)
+      return Math.round(row.mapToItem(page, 0, row.height).y - page.height)
+    }
+    function walk(from) {
+      for (var i = 0; i < 6; i++) { t.key(K.down); t.wait(50); t.check(lowest() <= 0, from + ", key " + (i + 1) + ": " + cur(t) + " is " + lowest() + " px under the card") }
+    }
+    t.type("united"); walk("a query")
+    t.key(K.esc); toView(t, "locations"); page.contentY = -page.topMargin; t.wait(50)
+    t.hover(t.panel.locationList.itemAtIndex(0)); t.eq(cur(t), "content:Fastest server", "the mouse")
+    walk("the mouse")
+  } },
+  { id: "KEY-208", state: "connected", title: "A screen a little too short: the tab gives up height, so nothing scrolls but the list, and the key hints show; on a shorter one three rows stay and the page scrolls, with the bar of the lists", run: function(t) {
+    var tall = C.room(t, 0).height, page = C.room(t, 639), hints = t.find(function(i) { return i.objectName === "keyHints" })
+    function shown(what) {
+      t.wait(100)
+      var under = Math.round(hints.mapToItem(page, 0, hints.height).y - page.height)
+      t.eq([page.interactive, under <= 0], [false, true], what + ": the page scrolls, the hints are in the card")
+    }
+    ;["favorites", "locations", "specialty", "settings"].forEach(function(view) { toView(t, view); shown(view) })
+    C.settingAt(t, "notify"); shown("a page of Settings")
+    toView(t, "locations"); t.type("united"); shown("a search"); t.key(K.esc)
+    page = C.room(t, 480)
+    var list = t.panel.locationList, bar = t.find(function(i) { return i.list === page && i.minimumSize !== undefined })
+    t.eq([list.height, page.interactive, bar.visible, bar.width], [t.panel.metrics.leastTabHeight, true, true, t.panel.metrics.scrollThumb], "480 px: the list, the page scrolls, its bar")
+    C.room(t, 0)
+    t.eq([list.height, page.interactive, page.height], [t.panel.metrics.tabHeight, false, tall], "with room again: the list, the page scrolls, its height")
   } },
 
   // Right-to-left
@@ -1288,12 +1316,11 @@ var cases = [
     t.eq(t.calls().filter(function(c) { return /^(nordvpn login|open)/.test(c) }).length, 1, "commands of the login")
   } },
   { id: "KEY-202", state: "connected", vars: ["PQ=disabled", "DNS=1.1.1.1", "LAN=disabled", "SUBNETS=10.0.0.0/8"], title: "A double click on a control that asks leaves its question open and answers nothing, on a short screen too, where the red button comes under the pointer; one on Cancel presses nothing that was under the question", run: function(t) {
-    var page = t.panel.keyCatcher, card = t.find(function(i) { return i.availableCardHeight !== undefined && i.fittedContentHeight !== undefined })
     var asks = { protocol: "TCP", protection: "", "lan-discovery": "", account: "Log out", defaults: "Restore", "dns-use": "", "allowlist-use": "" }
     // A switch is pressed on its row, where the yes comes.
     function control(id) { return asks[id] !== "" ? t.button(asks[id]) : t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf(id)) }
     ;[0, 600, 480].forEach(function(room) {
-      card.availableCardHeight = room; t.wait(100)
+      C.room(t, room)
       for (var id in asks) {
         toView(t, "settings"); t.panel.scrollSettingIntoView(C.settingAt(t, id)); t.wait(100)
         t.panel.panelFlick.contentY = Math.max(-t.panel.panelFlick.topMargin, t.panel.panelFlick.contentHeight - t.panel.panelFlick.height)

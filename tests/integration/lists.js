@@ -3,7 +3,7 @@
 
 // The Favorites and Locations tabs and the search. A row is the fastest
 // server, a country, a city or a server group; a current row is the
-// connection (accent glyph, bold accent title). The rows come from Rows.js
+// connection (accent glyph, bold title). The rows come from Rows.js
 // and Catalog.js.
 
 function row(t, title) { return t.panel.rows[C.rowIndex(t, title)] }
