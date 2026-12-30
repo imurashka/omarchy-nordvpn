@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import qs.Ui
-import "../logic/Labels.js" as Labels
 import "../logic/Cursor.js" as Cursor
 import "../logic/Settings.js" as Settings
 
@@ -74,7 +73,7 @@ Rectangle {
       objectName: "consentError"
       Layout.fillWidth: true
       visible: text !== ""
-      text: Labels.errorText(panel.vpn.lastError, panel.tr)
+      text: panel.tr.t(panel.vpn.lastError)
       color: panel.urgent
       font.pixelSize: Style.font.caption
       wrapMode: Text.WordWrap

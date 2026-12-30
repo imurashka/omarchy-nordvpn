@@ -221,13 +221,15 @@ function searchRows(catalog, groups, serversFor, query, favorites, open, layouts
     var byName = named.some(function(g) { return asGood(Catalog.matchScore(Catalog.groupLabel(g.group), Catalog.fold(q.trim()))) })
     var score = -1
     var inGroups = byName ? [] : flat(groups, function(g) {
-      var found = searchGroup(g, q)
+      var found = hitsInGroup(g, q, function(text) { return Catalog.search(g.places, text) })
       // That of the first row under the header.
       if (score < 0 && found.length > 0) score = found[0].score
       return hitRows(found, g.group, favorites, open).concat(entryHits(g, q, favorites, specialty && (opened === "" || opened === g.group)))
     })
     inGroups = inGroups.concat(flat(named, function(g) { return groupRows(g, favorites, open) }))
-    if (places.length + inGroups.length === 0) inGroups = flat(groups, function(g) { return pairHits(g, q, favorites) })
+    if (places.length + inGroups.length === 0) inGroups = flat(groups, function(g) {
+      return hitsInGroup(g, q, function(text) { return pairsWhere(g, favorites, function(entry, exit) { return namesPair(entry, exit, text) }) })
+    })
     if (inGroups.length === 0) return places
     var groupsFirst = byName || places.length === 0 || (specialty && score >= 0 && asGood(score))
     inGroups.unshift({ type: "header", label: "specialty" })
@@ -271,14 +273,6 @@ function hitsInGroup(g, query, hitsFor, alone) {
   return hits
 }
 
-function searchGroup(g, query) {
-  return hitsInGroup(g, query, function(text) { return Catalog.search(g.places, text) })
-}
-
-function pairHits(g, query, favorites) {
-  return hitsInGroup(g, query, function(text) { return pairsFor(g, text, favorites) })
-}
-
 // "double vpn sweden" can mean the way in too, so the pairs that go in through
 // Sweden stand after the place where it comes out. Without the group's name they
 // do so where the user looks at the group (`looked`), on the Specialty tab with
@@ -314,12 +308,8 @@ function pairsWhere(g, favorites, wanted) {
   })
 }
 
-// The pairs of Double VPN for "sweden netherlands", "se-nl" or "Sweden ›
-// Netherlands": the entry first, as they are written everywhere.
-function pairsFor(g, text, favorites) {
-  return pairsWhere(g, favorites, function(entry, exit) { return namesPair(entry, exit, text) })
-}
-
+// Does a text name a pair of Double VPN: "sweden netherlands", "se-nl" or "Sweden ›
+// Netherlands"? The entry stands first, as everywhere.
 function namesPair(entry, exit, text) {
   var words = spaced(text).split(" ")
   return words.some(function(word, i) { return i > 0 && namesCountry(entry, words.slice(0, i).join(" ")) && namesCountry(exit, words.slice(i).join(" ")) })
@@ -340,9 +330,7 @@ function sameRow(a, b) {
 // is gone, `index` when there was no place at it.
 function follow(rows, before, index) {
   var row = before[index]
-  if (!isSelectable(row)) return index
-  for (var i = 0; i < rows.length; i++) if (sameRow(row, rows[i])) return i
-  return -1
+  return isSelectable(row) ? rows.findIndex(function(other) { return sameRow(row, other) }) : index
 }
 
 // The row over the one at `index`, or -1.
@@ -388,10 +376,7 @@ function firstIsMeant(rows) {
   return !first || (first.type === "server" ? first.meant : first.meant !== false)
 }
 
-function firstSelectable(rows) {
-  for (var i = 0; i < rows.length; i++) if (isSelectable(rows[i])) return i
-  return -1
-}
+function firstSelectable(rows) { return rows.findIndex(isSelectable) }
 
 function lastSelectable(rows) {
   for (var i = rows.length - 1; i >= 0; i--) if (isSelectable(rows[i])) return i

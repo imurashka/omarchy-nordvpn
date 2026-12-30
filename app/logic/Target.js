@@ -38,10 +38,8 @@ function targetFromKey(key, catalog) {
   }
   if ((m = /^t:([A-Z]{2}):(.{1,80})$/.exec(k))) {
     var country = Catalog.findCountry(catalog, m[1])
-    if (!country) return null
-    for (var i = 0; i < country.cities.length; i++)
-      if (country.cities[i].name === m[2]) return { kind: "city", code: country.code, name: country.name, city: m[2] }
-    return null
+    if (!country || !country.cities.some(function(city) { return city.name === m[2] })) return null
+    return { kind: "city", code: country.code, name: country.name, city: m[2] }
   }
   if ((m = /^g:([A-Za-z][A-Za-z0-9_]{0,60})(?::([A-Z]{2}(?::.{1,80})?))?$/.exec(k))) {
     if (!m[2]) return { kind: "group", group: m[1] }

@@ -11,7 +11,6 @@ import Quickshell.Io
 // A file of its own, not a component inside Service.qml: Read.qml says why.
 Item {
   id: cached
-  // The name of the file.
   required property string name
   required property string url
   // The path of the jq filter, which ends in an error for what is no such list.
@@ -31,7 +30,6 @@ Item {
 
   // What the file has, at once.
   function show() { file.running = true }
-  // Downloads the list when the last one is a day old.
   function refresh() { if (Date.now() - _fetchedAt > 24 * 3600 * 1000) download.running = true }
 
   // The folder of the cache, and the start of a shell line that writes its file
@@ -43,7 +41,6 @@ Item {
   readonly property string dir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/imurashka.nordvpn"
   readonly property string part: "[ ! -L \"$1\" ] && mkdir -p \"$1\" && find \"$1\" -ignore_readdir_race -name '*.part' -mmin +10 -delete && part=$(mktemp \"$2.XXXXXX.part\") && trap 'rm -f \"$part\"' EXIT && "
 
-  // When the last download that worked ended.
   property double _fetchedAt: 0
 
   // Nothing is downloaded while this shell could read the file ($4 is "true") and

@@ -144,7 +144,6 @@ Item {
   // The VPN is up and NordVPN sends no traffic into it (Labels.routingWarning).
   readonly property bool notRouted: connected && !connecting && !vpnSettings.routing
 
-  // Where Nord Account makes access tokens, linked from the sign-in.
   readonly property string tokensUrl: "https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
 
   // The plugin's own updates (Release.js): the code that runs, the files on
@@ -194,8 +193,7 @@ Item {
     if (answer.soon || ((panelOpen || loggedIn !== true) && clock.elapsedMs() >= accountAt)) accountRead.ask()
   }
 
-  // What the panel needs when it opens: a poll, the groups, the account, and
-  // the catalog and the servers when they are a day old.
+  // What the panel needs when it opens.
   function refreshDetails() {
     refresh()
     groupsRead.ask()
@@ -392,7 +390,6 @@ Item {
   // finishes.
   function signInBrowser() { _signIn("") }
 
-  // A pasted access token.
   function signInWith(text) {
     var r = login.check(text)
     if (r.error) notice("notLoggedIn", { error: r.error })
@@ -641,7 +638,6 @@ Item {
 
   function checkRelease() { releaseRead.ask() }
 
-  // A web page in the default browser.
   function openPage(url) { if (url !== "") Quickshell.execDetached(["xdg-open", url]) }
 
   // `omarchy plugin update` for a terminal: it shows the changes and asks, with
@@ -728,7 +724,6 @@ Item {
     onEnded: function(code) { if (code === 0) root.groups = Cli.parseList(out) }
   }
 
-  // Names only, for when the API catalog has never loaded.
   Read {
     id: countriesRead
     command: ["nordvpn", "countries"]
@@ -737,7 +732,6 @@ Item {
     }
   }
 
-  // Every country and city, with the coordinates and the server counts.
   Cached {
     id: countriesCache
     name: "countries.json"

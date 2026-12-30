@@ -113,9 +113,9 @@ function statusProblem(text) {
   return ""
 }
 
-// A subnet of the allowlist that LAN discovery deletes. The daemon looks at the
-// address only: a private or a link-local one, IPv4 as all of them
-// (nordvpn-linux 6.2.1, daemon/rpc_set_lan_discovery.go).
+// A subnet that LAN discovery refuses on the allowlist, and deletes when it goes
+// on. The daemon looks at the address only: a private or a link-local one, IPv4
+// as all of them (nordvpn-linux 6.2.1, daemon/rpc_set_lan_discovery.go).
 var PRIVATE_SUBNET = /^(10|172\.(1[6-9]|2\d|3[01])|192\.168|169\.254)\./
 
 // The lines under "Allowlisted ports:" and "Allowlisted subnets:".
@@ -451,9 +451,6 @@ function largeRange(value) {
   return first + ".0.0.0 - " + (first + span - 1) + ".255.255.255"
 }
 
-// LAN discovery refuses these, as it deletes them when it goes on.
-function isPrivateSubnet(value) { return PRIVATE_SUBNET.test(value) }
-
 // The command for one change of the allowlist: { add } or { remove }, with
 // `kind` "port" or "subnet", or { clear: true }. `told` are the subnets that
 // the user knows an { add } deletes. null when there is nothing to change, or
@@ -510,13 +507,8 @@ function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }
 
-// What a finished `nordvpn connect`, `disconnect`, `pause`, `set`, `allowlist` or `logout`
-// means for the panel: the error to show (NordVPN's words, or a key of this
-// panel's texts), whether a connect got through, whether a `set` changed
-// something and whether the VPN that is up needs a reconnect to use it, or
-// NordVPN's service a restart, whether it warned of a very large subnet,
-// whether settings and the account need reading again, and whether a logout
-// left the access token valid.
+// What a finished command of the queue means for the panel. `error` is in NordVPN's
+// words, or a key of this panel's texts.
 function actionResult(args, exitCode, out, err) {
   var text = stripAnsi(out + " " + err)
   var isSet = args[0] === "set"
