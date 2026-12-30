@@ -1,4 +1,5 @@
 import QtQuick
+import "../logic/Settings.js" as Settings
 
 // One more entry for a list of the user's own that NordVPN keeps: Add sends it.
 // The text goes only when the entry is on the list, so a refused one can be
@@ -19,7 +20,7 @@ ActionField {
   // What is typed while the entry is being saved is the next one: it replaces
   // the text, or 53 and then 80 would become the port 5380. A refused entry is
   // not selected any more, so it can be corrected.
-  readonly property bool saving: panel.vpn.saving(panel.listOf(row))
+  readonly property bool saving: panel.vpn.saving(Settings.listOf(row))
   onSavingChanged: if (sent !== "" && text.trim() === sent) select(saving)
   // `read` calls an entry of the list a double.
   onEntriesChanged: {

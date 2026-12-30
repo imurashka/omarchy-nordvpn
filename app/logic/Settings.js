@@ -59,3 +59,36 @@ function kind(id) {
   return { protocol: "protocol", fwmark: "field", "dns-add": "field", "allowlist-port": "field", "allowlist-subnet": "field",
     "account-created": "info", "dedicated-ip": "info", "dedicated-server": "info", mfa: "info" }[id] || "button"
 }
+
+// The list of the user's own that a row changes, "dns" or "allowlist", or "".
+function listOf(id) {
+  var at = entry(id)
+  if (at) return at.list === "dns" ? "dns" : "allowlist"
+  var page = pageOf(id)
+  return page === "dns" || page === "allowlist" ? page : ""
+}
+
+// Can the control of a row not be pressed now? `vpn` is the Service, and `on`
+// says which list of the user's own is on: { dns, allowlist }.
+function off(id, vpn, on) {
+  // A press would change a value nobody knows.
+  if (vpn.settingsOld && (kind(id) !== "opens" || id === "autoconnect-place")
+    && id !== "account" && id !== "plan" && pageOf(id) !== "account-details") return true
+  // It deletes servers, ports or subnets of the user's, and the question
+  // would not name what is being saved.
+  if (id === "defaults" && (vpn.saving("dns") || vpn.saving("allowlist"))) return true
+  if (id === "dns-add" && (!on.dns || Cli.distinct(vpn.vpnSettings.dns).length >= Cli.MAX_DNS)) return true
+  // Custom DNS and Real-time protection turn each other off, so while one is
+  // saved nobody knows yet what a press on the other would cost.
+  if (id === "protection" && vpn.saving("dns")) return true
+  // So do LAN discovery and private subnets on the allowlist.
+  if (id === "lan-discovery" && vpn.saving("allowlist")) return true
+  var list = listOf(id)
+  if (list === "allowlist") return vpn.saving("allowlist") || vpn.saving("lan-discovery") || (id !== "allowlist-use" && !on.allowlist)
+  if (list === "dns") return vpn.saving("dns") || vpn.saving("protection")
+  return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
+    || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
+    || (id === "ech" && vpn.vpnSettings.ech === null)
+    || ((id === "killswitch" || id === "fwmark") && !vpn.vpnSettings.firewall)
+    || (id === "autoconnect-place" && (!vpn.vpnSettings.autoConnect || vpn.saving("autoconnect")))
+}
