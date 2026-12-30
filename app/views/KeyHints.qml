@@ -12,6 +12,7 @@ PlainText {
     view: panel.view,
     page: panel.settingsPage,
     searching: panel.searching,
+    missed: panel.searchMissed,
     area: panel.cursorActive ? panel.area : "",
     pointed: panel.gate.leads,
     row: panel.rows[panel.locIndex],

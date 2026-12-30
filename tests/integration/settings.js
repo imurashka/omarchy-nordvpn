@@ -7,7 +7,7 @@
 
 function open(t) { C.setView(t, "settings") }
 function toggle(t, label) { at(t, IDS[label]); return t.find(function(i) { return i.title === label && i.checked !== undefined && i.visible }) }
-function show(t, index) { t.panel.scrollSettingIntoView(index); t.wait(150) }
+function show(t, index) { t.panel.settingsFlick.show(index); t.wait(150) }
 // The pointer over a row: a hand where a press does something.
 function hand(t, id) {
   var row = t.panel.settingsFlick.rowAt(at(t, id))
@@ -454,6 +454,11 @@ var cases = [
   { id: "SET-90", state: "off", title: "Security and privacy opens at its first row", run: function(t) {
     open(t); click2(t, "security"); t.wait(200)
     t.eq([t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY)], ["security", 0], "page, scrolled")
+  } },
+  { id: "SET-139", state: "off", title: "Settings and a page of it start at their first row, also when the keys are faster than the first picture of the tab", run: function(t) {
+    function scrolled(what) { t.wait(100); t.eq(Math.round(t.panel.settingsFlick.contentY), 0, what + ": scrolled") }
+    t.panel.setView("settings"); t.panel.moveCursor(0, 1); t.panel.moveCursor(0, 1); scrolled("the tab, down to the second row")
+    t.rebuild(); t.panel.setView("settings"); t.panel.settingsPage = "account-details"; scrolled("a page")
   } },
   { id: "SET-131", state: "off", vars: PLACE_ON, title: "Back from a page or the places for auto-connect the list is scrolled as it was, two levels deep too; the tab opened by its keys starts anew", run: function(t) {
     open(t)

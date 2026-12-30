@@ -562,10 +562,11 @@ var cases = [
     t.key(Qt.Key_Delete); t.wait(100)
     t.eq([t.settings.favorites, t.settings.recent, C.rowPaths(t)], [[], [], ["r"]], "saved favorites, saved recent places, rows")
   } },
-  { id: "SRC-39", state: "off", vars: ["PQ=disabled", "AUTOCONNECT=enabled"], title: "A search does not deny what exists: it says that there is no list yet, or that the protocol does not have the group or the server", run: function(t) {
+  { id: "SRC-39", state: "off", vars: ["PQ=disabled", "AUTOCONNECT=enabled"], title: "A search with no rows says why: no list yet, or the protocol has no such server; it names no keys, and nothing moves", run: function(t) {
+    var hints = t.find(function(i) { return i.objectName === "keyHints" }), high = [hints.y, hints.height]
     function said(query) {
       t.panel.query = ""; search(t, query)
-      t.eq(C.rowTitles(t), [], query + ": rows")
+      t.eq([C.rowTitles(t), C.hint(t), hints.y, hints.height], [[], ""].concat(high), query + ": rows, key hints, their place and height")
       return t.texts().filter(function(s) { return /No place|No server list|Loading the|not available/.test(s) }).join(" | ")
     }
     t.eq([said("obfus"), said("zzz"), said("pl99")], ["Obfuscated is not available with NordLynx", "No place or server by that name", "No place or server by that name"], "NordLynx")

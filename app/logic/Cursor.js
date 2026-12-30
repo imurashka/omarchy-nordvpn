@@ -232,6 +232,8 @@ function followPaste(cursor, page, hasText) {
 // The row number of the old list says nothing there, so the cursor is on the
 // first row. The first results of a query, also when they come late, have it
 // only when Enter may take the first one (Rows.firstIsMeant).
+//
+// `anchor` in the answer is the row that stays where it is on the screen (below).
 function fit(cursor, page, resetMain, before, newQuery) {
   var c = Object.assign({}, cursor)
   if (newQuery) {
@@ -257,5 +259,23 @@ function fit(cursor, page, resetMain, before, newQuery) {
   }
   if (resetMain) c.mainIndex = 0
   else if (!page.errorPage || c.mainIndex !== PAGE) c.mainIndex = clampIndex(c.mainIndex, page.main.length)
+  c.anchor = before ? anchor(cursor, c, before.rows, page.rows) : null
   return c
+}
+
+// Which row stays where it is on the screen when rows over it come or go, as its
+// number until now and its new one: the one that has just opened or closed, else
+// the one with the cursor, since a click must go to the lit row. A new recent place
+// moves by itself. -1 when no row does.
+function anchor(cursor, fitted, before, rows) {
+  function at(list, path) { return list.findIndex(function(row) { return row.path === path }) }
+  // The row that is open in one list, and closed in the other.
+  function openOnly(list, other) {
+    return list.filter(function(row) { return row.expanded && at(other, row.path) >= 0 && !other[at(other, row.path)].expanded })[0]
+  }
+  // The one that was open closes when another one opens.
+  var pressed = openOnly(rows, before) || openOnly(before, rows)
+  if (pressed) return { from: at(before, pressed.path), to: at(rows, pressed.path) }
+  var lit = fitted.active && fitted.area === "content" && fitted.locIndex !== cursor.locIndex ? before[cursor.locIndex] : undefined
+  return lit && lit.list !== "recent" ? { from: cursor.locIndex, to: fitted.locIndex } : { from: -1, to: -1 }
 }

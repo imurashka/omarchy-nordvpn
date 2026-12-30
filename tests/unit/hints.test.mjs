@@ -31,6 +31,13 @@ test("each tab, page and search has its keys while no row has the cursor", () =>
   for (const said in says) for (const at of says[said]) assert.equal(line(at), said, JSON.stringify(at))
 })
 
+test("a search that finds nothing has no row for a key; the buttons keep theirs", () => {
+  const missed = { searching: true, missed: true }
+  for (const at of [{}, { area: "content" }, { view: "settings", page: "autoconnect-place" }, { view: "settings", page: "autoconnect-place", area: "content", pointed: true }])
+    assert.equal(line({ ...missed, ...at }), "", JSON.stringify(at))
+  assert.equal(line({ ...missed, area: "main" }), "↑↓ move · Enter press · Alt+1–4 tabs")
+})
+
 test("on the buttons and the tabs: the way to the tabs, which a page has none of", () => {
   assert.equal(line({ area: "main" }), "↑↓ move · Enter press · Alt+1–4 tabs")
   assert.equal(line({ area: "main", searching: true }), "↑↓ move · Enter press · Alt+1–4 tabs")

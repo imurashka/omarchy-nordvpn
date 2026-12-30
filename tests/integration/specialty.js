@@ -18,7 +18,7 @@
 function open(t) { C.setView(t, "specialty") }
 // Clicks a protocol button in Settings and waits for the client to have it.
 function pickProtocol(t, label, value) {
-  C.setView(t, "settings"); t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf("protocol")); t.wait(150)
+  C.setView(t, "settings"); t.panel.settingsFlick.show(t.panel.settingIds.indexOf("protocol")); t.wait(150)
   t.click(t.find(function(i) { return i.text === label && i.visible && i.width > 0 && i.lineCount !== undefined }))
   t.check(t.until(function() { return t.vpn.vpnSettings.protocol === value && !t.vpn.busy }, 3000), "protocol " + t.vpn.vpnSettings.protocol)
 }
@@ -34,7 +34,7 @@ function delay(t, seconds) { t.sh("echo " + seconds + " >\"$FAKE_NORDVPN_DIR/cur
 function asked(t) { return t.calls().filter(function(c) { return c.indexOf("/v1/servers/recommendations?") !== -1 }).length }
 // A press on a protocol, which asks before a reconnect.
 function pressProtocol(t, label) {
-  C.setView(t, "settings"); t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf("protocol")); t.wait(150)
+  C.setView(t, "settings"); t.panel.settingsFlick.show(t.panel.settingIds.indexOf("protocol")); t.wait(150)
   t.click(t.find(function(i) { return i.text === label && i.visible && i.width > 0 && i.lineCount !== undefined }))
   t.wait(100)
 }

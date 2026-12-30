@@ -16,6 +16,17 @@ ScrollBox {
     settingsColumn.forceLayout()
     return index < settingRows.count ? settingRows.itemAt(index) : entryRows.itemAt(index - settingRows.count)
   }
+  // Scrolls just enough to show a whole row. Later, since the rows of a page that
+  // opens now are still those of the page before.
+  function show(index) {
+    Qt.callLater(function() {
+      var row = rowAt(index)
+      // Before it has a height the list starts at its top.
+      if (!row || height <= 0) return
+      var y = row.mapToItem(contentItem, 0, 0).y
+      contentY = Math.min(y, Math.max(contentY, y + row.height - height))
+    })
+  }
   // Puts the keyboard into the field of a row.
   function edit(index) {
     var row = rowAt(index)
