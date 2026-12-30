@@ -436,7 +436,7 @@ var cases = [
       t.check(t.until(function() { return icon().active === (text !== "") && (text === "" || t.panel.mainCaption === text) }, 3000), what + ": icon " + icon().active + ", " + t.panel.mainCaption)
       var map = t.find(function(i) { return i.serverPoint !== undefined })
       t.eq(C.sameColor(item(t, "mainCaption").color, t.panel.urgent), text !== "", what + ": the line over the buttons is urgent")
-      t.eq([icon().tooltipText.split("\n").filter(function(line) { return line.indexOf("Routing") === 0 }).join(), C.sameColor(map.accent, text ? t.panel.urgent : t.panel.accent), t.panel.mainCaption.indexOf("Routing") === 0], [text, true, text !== ""], what + ": tooltip, map, caption")
+      t.eq([icon().tooltipText.split("\n").filter(function(line) { return line.indexOf("Routing") === 0 }).join(), C.sameColor(map.accent, text ? t.panel.urgent : t.vpn.paused ? t.panel.foreground : t.panel.accent), t.panel.mainCaption.indexOf("Routing") === 0], [text, true, text !== ""], what + ": tooltip, map, caption")
     }
     warns("", "at first")
     t.fake("set routing off"); warns(none, "routing off")

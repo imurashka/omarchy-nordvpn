@@ -262,6 +262,8 @@ test("fake: set, what the tables do not say", t => {
   assert.deepEqual([f.run(["set", "killswitch", "on"]).stdout, f.setting("Kill Switch")], [said("Firewall must be enabled to use 'Kill Switch'.") + "\n", "disabled"])
   f = fresh(t, "blocked")
   assert.deepEqual([f.run(["set", "firewall", "off"]).stdout, f.setting("Firewall")], [said("Firewall is currently used by Kill Switch. Disable it first.") + "\n", "enabled"])
+  f.set("FIREWALL=disabled")
+  assert.equal(f.run(["set", "firewall", "off"]).stdout, said("Firewall is already set to 'disabled'.") + "\n")
 
   f = fresh(t, "off")
   let r = f.run(["set", "autoconnect", "on", "Nowhere"])
@@ -424,6 +426,7 @@ test("fake: a token sign-in, and the sign-out after it", t => {
   r = f.run(["logout"])
   assert.deepEqual([r.stdout, r.status], ["It failed.\n", 1])
   assert.match(f.run(["account"]).stdout, /^Account information$/m, "still signed in")
+  assert.equal(f.status(), "Disconnected", "the VPN is down already")
   f.set("LOGOUT_FAIL=")
   r = f.run(["logout"])
   assert.deepEqual([r.stdout, r.status, f.status(), f.setting("User Consent")], [TOKEN_LOGOUT, 0, "Disconnected", "disabled"])

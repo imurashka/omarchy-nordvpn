@@ -83,7 +83,7 @@
 #   LOGIN_SECONDS    how long the daemon checks a token (default at once; the
 #                    real one 0.2-0.8 s); 999: it hangs
 #   LOGOUT_FAIL      the error `logout` prints while signed in, exit 1; the
-#                    user stays signed in
+#                    user stays signed in, and the VPN is down already
 #   NO_IP, NO_COUNTRY 1: status leaves out that line
 #   PAUSE_LEFT       seconds of pause left (paused preset)
 #   EMAIL            the text after `Email address:`, or "" for no line
@@ -772,7 +772,7 @@ do_set() {
   # succeed, although each is refused after the other.
   case $name in
     killswitch) [[ $FIREWALL == enabled ]] || { echo "Firewall must be enabled to use 'Kill Switch'."; exit 0; } ;;
-    firewall) [[ $want == disabled && $KILLSWITCH == enabled ]] && { echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; } ;;
+    firewall) [[ $want == disabled && $FIREWALL == enabled && $KILLSWITCH == enabled ]] && { echo "Firewall is currently used by Kill Switch. Disable it first."; exit 0; } ;;
   esac
   case $name in
     killswitch|lan-discovery|protection|threatprotectionlite|tplite|defaults|firewall|arp-ignore) unlock; network ;;
@@ -1154,7 +1154,7 @@ case "$1" in
     printf '%s\n' Germany Lao_Peoples_Democratic_Republic Netherlands Poland Sweden United_Kingdom United_States ;;
   logout)
     if [[ $LOGIN != yes ]]; then echo "You're not logged in."; exit 1; fi
-    [[ -n $LOGOUT_FAIL ]] && { echo "$LOGOUT_FAIL"; exit 1; }
+    if [[ -n $LOGOUT_FAIL ]]; then STATUS=disconnected PAUSE_END=0; forget; save; echo "$LOGOUT_FAIL"; exit 1; fi
     daemon do_logout ;;
   login)
     # Consent comes before every other check, then the sign-in.

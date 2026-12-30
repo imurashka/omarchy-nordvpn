@@ -203,7 +203,8 @@ var cases = [
     t.check(C.state(t, "paused"), "not paused")
     t.eq([cur(t), C.mainTexts(t)], ["main:0", ["Resume now", "Disconnect"]], "paused cursor and buttons")
     t.clearCalls()
-    t.key(K.enter)
+    // Not the second Enter of a double one (Panel.pressMain).
+    t.wait(450); t.key(K.enter)
     t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
     t.check(C.state(t, "connected"), "not resumed")
     t.check(t.calls().indexOf("nordvpn disconnect") === -1, "disconnected")
@@ -742,7 +743,8 @@ var cases = [
     t.click(t.button("Pause"))
     t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "Pause: the lengths")
     t.key(K.esc)
-    t.clearCalls(); C.clickRow(t, "Germany")
+    // The pointer of the tests stays at Pause, so this is the second click of a double click.
+    t.wait(450); t.clearCalls(); C.clickRow(t, "Germany")
     t.check(C.called(t, "nordvpn connect de"), "row: " + t.calls())
     C.state(t, "connected")
     toView(t, "specialty")
@@ -834,9 +836,11 @@ var cases = [
     toView(t, "specialty"); C.cursorTo(t, "Dedicated IP")
     t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"), "hints")
   } },
-  { id: "KEY-163", state: "connected", title: "Settings hints", run: function(t) {
-    toView(t, "settings"); for (var i = 0; i < 2; i++) t.key(K.down)
-    t.check(t.shows("\u2068↑↓ move\u2069 · \u2068Enter toggle\u2069 · \u2068←→ protocol\u2069"), "hints")
+  { id: "KEY-163", state: "connected", title: "Settings hints: the arrows choose only on the protocol, and Enter opens where there is no switch", run: function(t) {
+    toView(t, "settings")
+    function at(id) { t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: C.settingAt(t, id) })); t.wait(50); return C.hint(t) }
+    t.eq(["killswitch", "protocol", "account", "plan"].map(at), ["↑↓ move · Enter toggle", "↑↓ move · Enter toggle · ←→ protocol", "↑↓ move · Enter open", "↑↓ move · Enter open"], "the tab")
+    t.eq(["fwmark", "defaults"].map(at), ["↑↓ move · Enter open · Esc back", "↑↓ move · Enter open · Esc back"], "pages")
   } },
   { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; on Favorites Delete and Ctrl+S only where they do something; the mouse moves from row to row with one line", run: function(t) {
     var said = [C.hint(t)]
@@ -852,7 +856,7 @@ var cases = [
     C.cursorTo(t, "United Kingdom"); said.push(C.hint(t)); press(K.right); press(K.down)
     t.eq(said, ["↑↓ move · Enter connect", "→ open · Enter connect · Ctrl+S star · Delete remove", "← close · Enter connect · Ctrl+S star · Delete remove", "← close · Enter connect · Ctrl+S star"], "Favorites: the fastest server, a favorite, open, a city of it")
     toView(t, "settings"); t.panel.applyCursor(Object.assign(t.panel.cursorState(), { active: true, area: "content", settingIndex: C.settingAt(t, "security") })); t.wait(100)
-    t.eq(C.hint(t), "↑↓ move · Enter open · ←→ protocol", "Security and privacy")
+    t.eq(C.hint(t), "↑↓ move · Enter open", "Security and privacy")
     toView(t, "locations"); var at = C.rowIndex(t, "Albania") + 1, row = t.panel.locationList.itemAtIndex(at)
     t.move(row, 40, 10); t.wait(50); t.move(row, 60, 14); t.wait(100)
     t.eq([t.panel.area, t.panel.cursorActive, t.panel.locIndex, C.hint(t)], ["content", true, at, "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a row")

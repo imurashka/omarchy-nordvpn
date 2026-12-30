@@ -513,7 +513,7 @@ var cases = [
     t.check(!t.vpn.waitingForBrowser && caption(t) === "", "waits for a browser: " + caption(t))
     t.eq(t.card(t.panel.strings.t("signin.title")).description, t.panel.strings.t("signin.help"), "card text")
   } },
-  { id: "SIGN-36", state: "connected", vars: ["LOGOUT_FAIL=<b>x</b> Something went wrong."], title: "A failed logout: the client's line over the map as plain text, still logged in and connected", run: function(t) {
+  { id: "SIGN-36", state: "connected", vars: ["LOGOUT_FAIL=<b>x</b> Something went wrong."], title: "A failed logout: the client's line over the map as plain text, still logged in, with the VPN off as NordVPN leaves it", run: function(t) {
     t.clearCalls()
     signOut(t)
     t.check(C.called(t, "nordvpn logout"), "no logout: " + t.calls())
@@ -521,7 +521,7 @@ var cases = [
     t.wait(300)
     t.eq(t.vpn.lastError, "<b>x</b> Something went wrong.", "error")
     t.check(t.panel.ready && t.vpn.loggedIn === true && t.panel.screen !== "signin", "logged out")
-    t.eq(t.vpn.connectionState, "connected", "state")
+    t.eq(t.vpn.connectionState, "disconnected", "state")
     C.warned(t, "<b>x</b> Something went wrong.")
     t.check(t.shows("Could not log out"), "no title")
     var line = C.textItem(t, "<b>x</b> Something went wrong.")

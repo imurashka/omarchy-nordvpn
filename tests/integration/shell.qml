@@ -153,6 +153,10 @@ ShellRoot {
         at = now
         qt.wait(40)
       }
+      // The panel asks where the pointer is at a press on a button under the map (pressMain).
+      // A pause length is in an item that holds its name.
+      var actions = root.widget.mainActions || []
+      if (actions.indexOf(item.modelData) !== -1 || (item.parent && actions.indexOf(item.parent.modelData) !== -1)) qt.mouseMove(item, item.width / 2, item.height / 2)
       qt.mouseClick(item, item.width / 2, item.height / 2, button === undefined ? Qt.LeftButton : button)
       qt.wait(50)
     },

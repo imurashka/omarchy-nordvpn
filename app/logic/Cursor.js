@@ -193,7 +193,7 @@ function favoriteKey(c, page) {
   return row && row.key ? row.key : ""
 }
 
-// x or Delete on the Favorites tab: the place to take out of its list, or
+// Delete on the Favorites tab: the place to take out of its list, or
 // null: { list: "favorites" | "recent", key }. A favorite is unstarred, a
 // recent place dropped.
 function removal(c, page) {

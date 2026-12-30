@@ -1,6 +1,7 @@
 .pragma library
 .import "Cli.js" as Cli
 .import "Catalog.js" as Catalog
+.import "Settings.js" as Settings
 
 // What the bar icon and the panel say: the state, the line under the title,
 // the buttons under the map, the numbers, and the option lists. `vpn` is the
@@ -423,5 +424,15 @@ function rowHints(row, rightToLeft, tr) {
   else if (row.expanded || row.depth > 0) hints["↑↓"] = tr.t("keys.close", rightToLeft ? "→" : "←")
   if (row.type === "quick") hints["Ctrl+S"] = ""
   if (!row.list) hints["Delete"] = ""
+  return hints
+}
+
+// The same on a row of Settings: Enter turns a switch, chooses a protocol and
+// deletes an entry; on any other row it opens a page, a question or the field. The
+// arrows choose only where there are protocols.
+function settingHints(id, tr) {
+  var kind = Settings.kind(id), hints = {}
+  if (["switch", "protocol", "entry"].indexOf(kind) === -1) hints["Enter"] = tr.t("keys.open", "Enter")
+  if (kind !== "protocol" && id !== "allowlist-port") hints["←→"] = ""
   return hints
 }

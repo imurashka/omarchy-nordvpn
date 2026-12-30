@@ -303,7 +303,7 @@ function messagesFitCase(language) {
   return { id: "L10N-19-" + language, language: language, state: "connected", release: "99.0.0",
     // Subnets of the user's: an Object.assign to the settings would last until the next read of them.
     vars: ["CONNECT_LIMIT=0", "LAN=disabled", "SUBNETS=192.0.2.0/26 " + [1, 2, 3, 4, 5, 6, 7].map(function(n) { return "203.0.113." + n + "0/32" }).join(" ")],
-    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the notes to reconnect and to restart are whole beside the Update button, the reason beside Restart shell too; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
+    title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the note to restart are whole over the map, with the Update button and with Restart shell in the head, and the note to reconnect over the buttons; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
       var head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 }), high = head.height

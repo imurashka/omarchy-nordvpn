@@ -14,6 +14,12 @@ function notifies(t) { return t.calls().filter(function(c) { return c.indexOf("n
 function found(t) { return t.until(function() { return t.vpn.updateVersion !== "" }, 3000) }
 
 var cases = [
+  { id: "UPD-15", language: "ms", state: "blocked", release: "99.0.0", title: "Malay: the long line about Kill Switch ends before the Update button's link, and not under it", run: function(t) {
+    t.check(t.until(function() { return shown(t, "releaseNotes") }, 3000), "no link")
+    var line = t.find(function(i) { return i.objectName === "heroStatus" }), link = named(t, "releaseNotes")
+    var gap = link.mapToItem(line, 0, 0).x - line.contentWidth
+    t.check(gap >= 0, "the line runs " + Math.round(-gap) + " px under the link")
+  } },
   { id: "UPD-01", state: "connected", release: "99.0.0", title: "A newer release: Update button, What's new link with the version, a dot on the shield", run: function(t) {
     t.check(found(t), "no update found")
     t.check(shown(t, "updateButton"), "no Update button")
