@@ -248,7 +248,8 @@ function numbered(query) {
 // [] for a query that does not end with a number, so a search for a place finds
 // no server. As in NordVPN's app (gui/lib/widgets/searchable_servers_list.dart)
 // the servers with exactly that number come first, then those whose number
-// starts with it, and there are no dedicated IPs. Only servers that work, and
+// starts with it, and there are no dedicated IPs. Those of another country than
+// the one that the words name (ELSEWHERE) come last. Only servers that work, and
 // that have a name the panel can say (Catalog.serverTarget). `group` is the
 // server group that the user has open, or "": the app searches in that one only,
 // so its servers come before all others.
@@ -259,8 +260,15 @@ function find(servers, catalog, query, protocol, group) {
   var m = numbered(query)
   if (!m) return []
   var text = Catalog.fold(m[1])
+  // "sweden ›" is on its way to a pair, and not Sweden itself.
+  var words = Rows.spaced(text) + (/[>-]\s*$/.test(text) ? " " : "")
   // "de678" is a server of Germany or none, and never one of Sweden.
   var isTag = servers.some(function(e) { return hasTag(e, text) })
+  function fit(c) {
+    var score = Rows.countryScore(c, words)
+    return score < 0 ? ELSEWHERE : score
+  }
+  var best = Math.min.apply(null, catalog.map(fit))
   var byCode = {}
   catalog.forEach(function(c) { byCode[c.code] = c })
   var named = []
@@ -270,7 +278,9 @@ function find(servers, catalog, query, protocol, group) {
     if (numbers.length === 0) return
     var country = byCode[e.code]
     if (!country || !mayWork(e, protocol) || e.groups.indexOf(GROUPS.Dedicated_IP) !== -1 || !Catalog.serverTarget(e.tag + 1, catalog)) return
-    var score = text === "" || hasTag(e, text) ? 0 : isTag ? -1 : nameScore(e, country, byCode[e.entry], text)
+    var score = text === "" || hasTag(e, text) ? 0 : isTag ? -1 : nameScore(e, country, byCode[e.entry], words)
+    // Another country fits better than this server and its own country do.
+    if (Math.min(score, fit(country)) > best) score = ELSEWHERE
     if (score >= 0) named.push({ entry: e, numbers: numbers, score: score, special: e.tag.indexOf("-") !== -1 ? 1 : 0, country: country.local || country.name })
   })
   function order(a, b) { return a.score - b.score || a.special - b.special || a.country.localeCompare(b.country) }
@@ -284,24 +294,26 @@ function find(servers, catalog, query, protocol, group) {
     })
   })
   // In a country by their number, whatever their city.
-  hits.sort(function(a, b) { return b.open - a.open || b.exact - a.exact || a.rank - b.rank || a.number - b.number })
+  hits.sort(function(a, b) {
+    return b.open - a.open || (a.score === ELSEWHERE) - (b.score === ELSEWHERE) || b.exact - a.exact || a.rank - b.rank || a.number - b.number
+  })
   function isMeant(hit) {
-    return hit.exact && hit.score < ENTRY && !hits.some(function(other) { return other !== hit && other.exact && other.score <= hit.score })
+    return hit.exact && hit.score < ELSEWHERE && !hits.some(function(other) { return other !== hit && other.exact && other.score <= hit.score })
   }
   return hits.slice(0, MAX_FOUND).map(function(hit, i) {
     return Object.assign(described(hit.entry, hit.number, protocol), { meant: i === 0 && isMeant(hit) })
   })
 }
 
-// "uk", "gb" and "se-nl" are the start of a server's name.
+// "uk", "gb" and "se-nl" are the start of a server's name, and "usa" stands for "us".
 function hasTag(e, text) {
-  return e.tag === text || (e.tag.length === 2 && e.code.toLowerCase() === text)
+  return e.tag === text || (e.tag.length === 2 && (e.code.toLowerCase() === text || Catalog.CODE_ALIASES[text] === e.code))
 }
 
-// The score of a pair when the text names only the country where it goes in:
-// "canada 64" would come out in the United States. After all others, and Enter
-// does not take it.
-var ENTRY = 3
+// The score of a server that comes out in another country than the one that the
+// text names: "canada 64" is a pair that only goes in there, "spain 3" a server in
+// Port of Spain. After all others, and Enter does not take it.
+var ELSEWHERE = 3
 
 // How well a text names the servers of an entry, as Catalog.matchScore says it:
 // the city, the group, or what stands before the number in `nordvpn status`:
@@ -309,20 +321,18 @@ var ENTRY = 3
 // finds its row (Rows.namesPair), and beside the group's name the place where the
 // server comes out: "double vpn netherlands". A match inside a word is none,
 // since Enter can connect to the first server found.
-function nameScore(e, country, entryCountry, text) {
+function nameScore(e, country, entryCountry, words) {
   function label(nameOf) {
     if (entryCountry) return nameOf(entryCountry) + " - " + nameOf(country)
     return nameOf(country) + (e.groups.indexOf(GROUPS.Onion_Over_VPN) !== -1 ? " Onion" : "")
   }
   var group = groupOf(e)
   var names = [label(function(c) { return c.name }), label(function(c) { return c.local || c.name }), e.city, Catalog.groupLabel(group)].map(Rows.spaced)
-  // "sweden ›" is on its way to a pair, and not Sweden itself.
-  var query = Rows.spaced(text) + (/[>-]\s*$/.test(text) ? " " : "")
-  var found = Rows.hitsInGroup({ group: group }, query, function(part) {
-    if (entryCountry && Rows.namesCountry(entryCountry, part) && !Rows.namesCountry(country, part)) return [ENTRY]
+  var found = Rows.hitsInGroup({ group: group }, words, function(part) {
+    if (entryCountry && Rows.namesCountry(entryCountry, part) && !Rows.namesCountry(country, part)) return [ELSEWHERE]
     var scores = names.map(function(name) { return Catalog.matchScore(name, part) })
     if (entryCountry && Rows.namesPair(entryCountry, country, part)) scores.push(1)
-    if (part !== query) scores.push(Rows.countryScore(country, part))
+    if (part !== words) scores.push(Rows.countryScore(country, part))
     return scores.filter(function(score) { return score >= 0 && score < 3 }).sort()
   })
   return found.length > 0 ? found[0] : -1

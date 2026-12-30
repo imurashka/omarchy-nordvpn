@@ -148,13 +148,10 @@ function targetFromKey(key, catalog) {
 }
 
 // Saved keys as they are written now, each once: a country saved while there was
-// only the list of names ("n:Poland") has a code in the full one. With nothing to
-// change it is the list itself: a new one makes the panel fit its rows again, and
-// a second time in one save loses the cursor (Panel.takenKey).
+// only the list of names ("n:Poland") has a code in the full one.
 function currentKeys(keys, catalog) {
-  var now = keys.map(function(key) { return /^n:/.test(key) ? targetKey(targetFromKey(key, catalog)) || key : key })
+  return keys.map(function(key) { return /^n:/.test(key) ? targetKey(targetFromKey(key, catalog)) || key : key })
     .filter(function(key, i, list) { return list.indexOf(key) === i })
-  return now.join("\n") === keys.join("\n") ? keys : now
 }
 
 // Double VPN in through one country and out in another, or null without both.

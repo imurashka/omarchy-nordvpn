@@ -27,7 +27,8 @@ QtObject {
   property bool foregroundAnimationEnabled: false
   property QtObject shell: QtObject {
     function serviceFor(id) { return id === "imurashka.nordvpn" ? bar.service : null }
-    function updateEntryInline(name, entry) { bar.entrySaved(entry) }
+    // A copy, as the real one gives: every list in it is a new one.
+    function updateEntryInline(name, entry) { bar.entrySaved(JSON.parse(JSON.stringify(entry))) }
   }
   function switchPanelFrom(panel, direction) { bar.panelSwitched(direction); return true }
   // The text the bar's tooltip would show now ("" when hidden).
