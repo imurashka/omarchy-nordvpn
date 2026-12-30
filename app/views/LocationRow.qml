@@ -104,18 +104,19 @@ CursorSurface {
         Layout.fillWidth: true
         textFormat: Text.PlainText
         horizontalAlignment: Text.AlignLeft
-        text: Rows.title(locRow.row, panel.tr)
+        text: I18n.rightToLeft ? title : title.replace(/[\u2066\u2069]/g, "")
         color: locRow.isCurrent ? panel.accent : panel.foreground
         font.family: panel.fontFamily
         font.pixelSize: Style.font.body
         font.bold: locRow.isCurrent
-        // For a country with a very long name after the name of its group. A
-        // server keeps its number, at the end, and a pair its exit.
+        // A long name of a country after another name gets smaller letters before
+        // it is cut. A server keeps its number, at the end, and a pair its exit.
         elide: named ? Text.ElideMiddle : Text.ElideRight
-        // Two long names of countries get smaller letters before they are cut.
         fontSizeMode: named ? Text.HorizontalFit : Text.FixedSize
         minimumPixelSize: Style.font.caption
-        readonly property bool named: !!locRow.row && (locRow.row.type === "server" || Rows.isWay(locRow.row))
+        readonly property bool named: !!locRow.row && (locRow.row.type === "server" || locRow.row.type === "pair" || Rows.namesGroup(locRow.row))
+        // Only right to left "#318" needs its marks, and they make the line 1 px higher.
+        readonly property string title: Rows.title(locRow.row, panel.tr)
       }
       Text {
         objectName: "rowDescription"

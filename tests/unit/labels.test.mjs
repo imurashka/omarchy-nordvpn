@@ -222,6 +222,11 @@ test("the numbers: the same four columns in every state", () => {
   assert.deepEqual(off.map(s => s.value), ["—", "—", "—", "—"])
 })
 
+test("the traffic is in the user's digits, with NordVPN's point and unit", () => {
+  const persian = { ...tr, num: n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]) }
+  assert.deepEqual(Labels.stats(vpn(connectedText), persian).slice(1, 3).map(s => s.value), ["۱.۲۵ MiB", "۳۱۲.۴۰ KiB"])
+})
+
 test("the bar icon and its tooltip", () => {
   assert.equal(Labels.barGlyph(vpn("", { blocked: true })), "\u{F0ECC}")
   assert.equal(Labels.barGlyph(vpn(connectedText)), "\u{F099D}")

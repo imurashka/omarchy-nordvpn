@@ -10,7 +10,8 @@ GridLayout {
   uniformCellWidths: true
   columnSpacing: panel.metrics.group
 
-  // Formatted digits can use a taller font than the dash shown when off.
+  // Formatted digits can use a taller font than the dash shown when off, and
+  // digits and Latin letters in one line are taller than each alone.
   Text {
     id: valueSample
     visible: false
@@ -18,7 +19,7 @@ GridLayout {
     font.family: panel.fontFamily
     font.pixelSize: Style.font.title
     font.bold: true
-    text: "— " + panel.tr.num(1234567890)
+    text: "— GiB " + panel.tr.num(1234567890)
   }
 
   // The model is the count, not the array: `nordvpn status` rebuilds the

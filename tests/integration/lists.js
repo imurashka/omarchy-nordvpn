@@ -85,6 +85,18 @@ var cases = [
     })
     t.eq([xs[1], xs[2]], [xs[0], xs[0]], "star x")
   } },
+  { id: "FAV-28", state: "off", settings: { favorites: ["c:PL", "s:pl318"], recent: [] }, title: "The two lines of a server stand as high in its row as those of a place", run: function(t) {
+    function lines(name) {
+      return t.findAll(function(i) { return i.objectName === name && i.visible && i.text !== "" }).map(function(i) {
+        for (var item = i; item.rowIndex === undefined;) item = item.parent
+        return i.mapToItem(item, 0, i.baselineOffset).y
+      })
+    }
+    ;["rowTitle", "rowDescription"].forEach(function(name) {
+      var ys = lines(name)
+      t.eq([ys.length, ys.filter(function(y) { return y !== ys[0] })], [3, []], name)
+    })
+  } },
   { id: "FAV-13", state: "off", settings: { favorites: ["c:DE"], recent: [] }, title: "Click a city under a favorite country", run: function(t) {
     C.toggleRow(t, "Germany"); t.wait(150)
     t.clearCalls(); C.clickRow(t, "Berlin")
@@ -257,6 +269,8 @@ var cases = [
     t.check(C.called(t, "nordvpn connect gb"), "calls " + t.calls())
   } },
   { id: "LOC-16", state: "off", catalog: "none", title: "Empty and loading", run: function(t) {
+    // The download that the panel started as it opened.
+    t.until(function() { return !t.vpn.catalogLoading }, 3000)
     t.sh("echo 3 >\"$FAKE_NORDVPN_DIR/curl-delay\"")
     t.vpn.fetchCatalog(); t.wait(200)
     C.setView(t, "locations")
@@ -266,6 +280,27 @@ var cases = [
     t.until(function() { return !t.vpn.catalogLoading }, 3000)
     C.setView(t, "locations")
     t.check(t.shows("No server list yet"), "message")
+  } },
+  { id: "LOC-23", state: "off", title: "The server list lands: the first row stays where it is and the list as high as it is; one message under the rows says that it is not there yet, and no header counts 0 countries", run: function(t) {
+    var catalog = t.vpn.catalog, views = ["favorites", "locations", "specialty"]
+    function places() {
+      return views.map(function(view) {
+        C.setView(t, view)
+        var list = t.panel.locationList
+        return [view, list.itemAtIndex(0).mapToItem(t.panel.keyCatcher, 0, 0).y, list.height]
+      })
+    }
+    function messages(view) {
+      C.setView(t, view)
+      return t.texts().filter(function(s) { return /server list|Star a place|^\d+ countries$/.test(s) })
+    }
+    t.start("off", { catalog: "none", settings: { favorites: [], recent: [] } })
+    t.check(t.until(function() { return !t.vpn.catalogLoading }, 3000), "still loading")
+    var before = places()
+    t.eq(views.map(messages), views.map(function() { return ["No server list yet"] }), "messages")
+    t.vpn.catalog = catalog; t.vpn.catalogFromApi = true; t.wait(150)
+    t.eq(places(), before, "tab, y of the first row, height of the list")
+    t.eq(views.map(messages), [["Star a place, or connect to one, and it shows here"], [catalog.length + " countries"], []], "messages with a list")
   } },
   { id: "LOC-18", state: "off", catalog: "names", title: "Names only: globe, no counts, connect by name", run: function(t) {
     t.until(function() { return t.vpn.catalog.length > 0 }, 3000)

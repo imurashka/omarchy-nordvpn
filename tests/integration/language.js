@@ -170,6 +170,10 @@ function layoutCase(language) {
             checkText("the servers for " + query)
           })
           t.panel.query = ""
+          // A city of Double VPN has the group and its country in its line.
+          t.panel.saveSettings({ favorites: ["g:Double_VPN:GB:London"] }); C.setView(t, "favorites")
+          t.check(C.rowPaths(t).indexOf("g:Double_VPN:GB:London") !== -1, "no London in Double VPN")
+          checkText("a city of Double VPN on Favorites")
         }
         if (state === "connected") {
           // The place that was set, over the list and then in Settings: the fastest server, a country,
@@ -247,6 +251,12 @@ function settingsFitCase(language) {
       C.setView(t, "specialty")
       t.check(t.vpn.groups.indexOf("Obfuscated") !== -1, "no Obfuscated")
       bad = bad.concat(textProblems(t))
+      // It has the countries with the longest names too.
+      var saved = t.settings.favorites
+      t.panel.saveSettings({ favorites: ["g:Obfuscated:BA", "g:Obfuscated:AE", "g:Obfuscated:TT"] }); C.setView(t, "favorites")
+      t.check(C.rowPaths(t).indexOf("g:Obfuscated:TT") !== -1, "no places in Obfuscated")
+      bad = bad.concat(textProblems(t))
+      t.panel.saveSettings({ favorites: saved })
       C.setView(t, "settings")
       // The lines of the rows whose field stands under them.
       ;[["fwmark", "setting.killswitch.needsFirewall"], ["fwmark", "setting.fwmark.invalid"],
@@ -480,7 +490,7 @@ var cases = [
     t.eq([1, 2, 5, 21].map(function(n) { return t.panel.tr.tn("servers", n, n) }), ["1 сервер", "2 сервера", "5 серверов", "21 сервер"], "forms")
   } },
   { id: "L10N-04", language: "fa", state: "connected", title: "Persian digits (the shell writes Arabic with Latin ones, ar-AE)", run: function(t) {
-    var shown = [t.panel.stats[0].value, t.panel.tr.tn("servers", 12, t.panel.tr.num(12))]
+    var shown = [t.panel.stats[0].value, t.panel.stats[1].value, t.panel.tr.tn("servers", 12, t.panel.tr.num(12))]
     t.check(shown.every(function(s) { return !/[0-9]/.test(s) && /[۰-۹]/.test(s) }), "digits: " + JSON.stringify(shown))
   } },
   { id: "L10N-05", language: "ar", state: "connected", title: "Arabic: the panel mirrors, chevron points left, #282 left to right", run: function(t) {

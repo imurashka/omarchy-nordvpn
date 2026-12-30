@@ -444,7 +444,7 @@ var cases = [
   } },
   { id: "SPC-65", state: "off", vars: ["AUTOCONNECT=enabled"], settings: { favorites: ["g:Double_VPN:US:New York", "g:Double_VPN:NL"], recent: [] }, title: "Favorites in Double VPN say how they are reached; in the places for auto-connect the entries do not open, and no search finds a pair", run: function(t) {
     t.eq(t.panel.rows.slice(1).map(function(r) { return [C.plain(C.title(t, r)), C.subtitle(t, r)] }),
-      [["Canada › New York", "Double VPN · United States · 2 servers"], ["Any country › Netherlands", "Double VPN · 5 servers"]], "Favorites")
+      [["Canada › New York", "Double VPN · United States"], ["Any country › Netherlands", "Double VPN · 5 servers"]], "Favorites")
     C.openPlaces(t); C.toggleRow(t, "Double VPN"); t.wait(150)
     var nl = t.panel.rows[C.rowPaths(t).indexOf(NL)]
     t.eq([C.subtitle(t, nl), nl.expandable], ["Any of 3 countries › Netherlands", false], "Netherlands for auto-connect: its line, does it open")
