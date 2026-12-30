@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// tools/look-panel.sh puts this in place of qs.Ui's KeyboardPanel, so the
+// The sandbox (sandbox.sh) puts this in place of qs.Ui's KeyboardPanel, so the
 // panel's card draws in a plain item: an offscreen render has no layer
 // shell. Same properties and functions as the real one, the card drawn the
 // same way, with no window, focus, grow or morph.

@@ -8,24 +8,13 @@ import QtTest
 import qs.Commons
 import qs.Commons as Commons
 import "common.js" as Common
-import "states.js" as States
-import "actions.js" as Actions
-import "keys.js" as Keys
-import "lists.js" as Lists
-import "specialty.js" as Specialty
-import "settings.js" as Settings
-import "data.js" as Data
-import "bar.js" as Bar
-import "language.js" as Language
-import "update.js" as Update
-import "signin.js" as Signin
-import "monitors.js" as Monitors
+import "cases.js" as Cases
 
-// tests/integration/run.sh runs this in the sandbox (tools/sandbox/sandbox.sh):
-// for each scripted case of tests/integration/*.js in the language CASES_LANGUAGE whose ID
-// matches CASES_ONLY, it starts the fake in the case's state, builds the
-// panel (CASES_PANEL_URL) afresh, opens it, runs the case's steps with
-// QtTest pressing keys and clicking, and prints two lines:
+// tests/integration/run.sh and tools/look-panel.sh run this in the sandbox
+// (tools/sandbox/sandbox.sh): for each ID of CASES_RUN it takes the case from
+// cases.js, starts the fake in the case's state, builds the panel
+// (CASES_PANEL_URL) afresh, opens it, runs the case's steps with QtTest
+// pressing keys and clicking, and prints two lines:
 //   CASE_START <id> <title>
 //   CASE <id> pass
 //   CASE <id> fail: <what was wrong>
@@ -130,7 +119,7 @@ ShellRoot {
     },
     // Holds a key down for `ms`, with the repeats that a keyboard sends (after
     // 250 ms, 40 times a second, as in Omarchy). QtTest has none, so these are
-    // events of Linux for the pipe of run.sh: struct input_event, with the number
+    // events of Linux for the pipe of the sandbox: struct input_event, with the number
     // of the key in octal, then 1 for down, 2 for a repeat and 0 for up.
     hold: function(key, ms) {
       var number = ({ [Qt.Key_Return]: "34", [Qt.Key_Space]: "71", [Qt.Key_Down]: "154", [Qt.Key_Delete]: "157" })[key]
@@ -217,7 +206,14 @@ ShellRoot {
       var a = JSON.stringify(actual), e = JSON.stringify(expected)
       if (a !== e) root.fail(message + ": " + a + ", expected " + e)
     },
-    log: function(s) { console.log("CASE_LOG " + s) }
+    log: function(s) { console.log("CASE_LOG " + s) },
+    // Saves a picture of the panel's card.
+    shot: function(file) {
+      var card = root.t.find(function(i) { return i.objectName === "lookPanelCard" }), saved = false
+      card.grabToImage(function(result) { saved = result.saveToFile(file) })
+      root.t.check(root.until(function() { return saved }, 10000), "no picture")
+      root.t.log("saved " + Math.round(card.width) + "x" + Math.round(card.height))
+    }
   })
 
   function fail(message) { if (failure === "") failure = message }
@@ -271,6 +267,7 @@ ShellRoot {
   function setFake(command, vars) {
     var refused = t.fake(command + " " + vars.map(function(v) { return JSON.stringify(v) }).join(" ") + " 2>&1").trim()
     if (refused !== "") fail(refused)
+    return refused === ""
   }
 
   // The fake in `preset` (with `opts.vars`), then the panel built and opened.
@@ -291,7 +288,7 @@ ShellRoot {
     // The last case goes first: its service would read the state of this one,
     // and its calls would be counted here.
     stop()
-    setFake("init " + preset, opts.vars || [])
+    if (!setFake("init " + preset, opts.vars || [])) return false
     var catalog = opts.catalog || "api"
     var bin = JSON.stringify(work + "/bin/nordvpn")
     t.sh("cd \"$FAKE_NORDVPN_DIR\" && rm -f curl-delay curl-partial curl-redirect no-catalog recommend release " + (opts.keepNotified ? "" : JSON.stringify(cachePath.replace(/[^/]*$/, "notified-version")))
@@ -322,10 +319,10 @@ ShellRoot {
     for (var i = 0; i < (opts.monitors || 1); i++) if (!plug(i)) return false
     widget = widgets[0]
     // The first poll: installed or not, the state, the settings, the account.
-    if (!opts.unanswered) until(function() {
+    if (!opts.unanswered && !until(function() {
       var v = widget.vpn
       return !v.installed || (v.problem !== "" && v.problem !== "starting") || (v.status.known && (v.vpnSettings.known || v.settingsUnread) && v.loggedIn !== null) || v.loggedIn === false
-    }, 4000)
+    }, 10000)) fail("no first answer of nordvpn")
     if (opts.closed) return true
     widget.open()
     // The pointer away from the panel, so no row under it takes the cursor.
@@ -338,9 +335,9 @@ ShellRoot {
     widget.gate.unseen = false
     // The groups come with the open, and so do both caches once more, checked: rows that came
     // later would put a list back that the case has scrolled.
-    if (widget.ready) until(function() {
+    if (widget.ready && !until(function() {
       return widget.vpn.groups.length > 0 && !widget.vpn.catalogLoading && !widget.vpn.serversLoading
-    }, 1500)
+    }, 10000)) fail("no groups, or a cache is still read")
     return true
   }
 
@@ -378,26 +375,9 @@ ShellRoot {
   }
 
   function runAll() {
-    var language = env("CASES_LANGUAGE", "en")
-    var only = env("CASES_ONLY", "").split(/[ ,]+/).filter(function(s) { return s !== "" })
-    var all = [].concat(States.cases, Actions.cases, Keys.cases, Lists.cases, Specialty.cases, Settings.cases, Data.cases, Bar.cases, Update.cases, Signin.cases, Monitors.cases, Language.cases, Language.languageCases(language), Signin.languageCases(language))
-    var list = all.filter(function(c) {
-      // A bar case is done by hand (run.sh --bar lists them).
-      if (!c.run) return false
-      if ((c.language || "en") !== language) return false
-      if (only.length === 0) return true
-      return only.some(function(o) { return c.id === o || (o.slice(-1) === "-" && c.id.indexOf(o) === 0) })
-    })
-    // run.sh --part: CASES_PART "part/count", the parts counted from 1.
-    var part = env("CASES_PART", "1/1").split("/").map(Number)
-    list = list.filter(function(c, i) { return i % part[1] === part[0] - 1 })
-    // run.sh runs shards of the list side by side: CASES_SHARD "index/count".
-    var shard = env("CASES_SHARD", "0/1").split("/").map(Number)
-    list = list.filter(function(c, i) { return i % shard[1] === shard[0] })
-    // After a crash, run.sh starts again after the case that crashed.
-    var after = list.map(function(c) { return c.id }).lastIndexOf(env("CASES_AFTER", ""))
-    for (var i = after + 1; i < list.length; i++) {
-      var c = list[i]
+    var cases = Cases.all(env("CASES_LANGUAGE", "en"))
+    env("CASES_RUN", "").split(" ").forEach(function(id) {
+      var c = cases.filter(function(c) { return c.id === id && c.run })[0]
       console.log("CASE_START " + c.id + " " + c.title)
       failure = ""
       try {
@@ -406,7 +386,7 @@ ShellRoot {
         fail("threw " + e + (e.lineNumber ? " at line " + e.lineNumber : ""))
       }
       console.log("CASE " + c.id + (failure !== "" ? " fail: " + failure : " pass"))
-    }
+    })
     unload()
     console.log("CASES_DONE")
     Qt.quit()

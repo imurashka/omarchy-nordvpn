@@ -2,8 +2,8 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// What the panel gets from Omarchy's bar and its shell, for the two programs
-// that build the panel in the sandbox (sandbox.sh): the colors and the font,
+// What the panel gets from Omarchy's bar and its shell, for the shell of the
+// sandbox (tests/integration/shell.qml): the colors and the font,
 // the one service of the plugin, the save of the widget's settings, the
 // tooltip and the switch to the next panel.
 QtObject {

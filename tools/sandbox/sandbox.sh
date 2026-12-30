@@ -1,14 +1,18 @@
 # The sandbox tools/look-panel.sh and tests/integration/run.sh run the panel in:
 # a quickshell config of the shell's own modules, KeyboardPanel swapped for
 # the stub beside this file, SandboxBar.qml for the bar and the shell, and a
-# bin folder that goes first on the PATH.
+# bin folder that goes first on the PATH. Its shell.qml is the one of the
+# integration cases: a picture is a case too.
 # Nothing in it reaches the real client, the screen or the network.
 #
 #   source tools/sandbox/sandbox.sh
-#   sandbox <work dir> <shell.qml>
+#   sandbox <work dir> <language>
+#   ... >"$work/config/cases.js"    # function all(language) returns the cases
+#   CASES_RUN="KEY-01 KEY-02" "${sandbox_shell[@]}" >"$work/log" 2>&1 </dev/null
 #
-# It leaves:
-#   $work/config               the quickshell config, with <shell.qml> as its shell.qml
+# What the shell prints is at the top of tests/integration/shell.qml. The
+# sandbox leaves:
+#   $work/config               the quickshell config
 #   $work/bin                  nordvpn (tools/fake-nordvpn.sh), and stand-ins for
 #                              the floating terminal, the restart of the shell,
 #                              curl and hyprctl
@@ -17,15 +21,15 @@
 #                              (countries.json and servers.json beside this file)
 #   $work/run                  the runtime folder: quickshell leaves a log there at every
 #                              start and deletes none, so it must go with $work
-#   sandbox_env                the environment quickshell runs with (an array)
+#   sandbox_shell              the command that starts the quickshell (an array)
 
 sandbox() {
-  local work=$1 shell=$2
+  local work=$1 language=$2
   local omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
   local repo
   repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
-  mkdir -p "$work/config/Ui" "$work/bin" "$work/cache/imurashka.nordvpn" "$work/fake"
+  mkdir -p "$work/config/Ui" "$work/config/app" "$work/bin" "$work/cache/imurashka.nordvpn" "$work/fake"
   local item name
   for item in "$omarchy"/shell/*; do
     name=$(basename "$item")
@@ -36,9 +40,16 @@ sandbox() {
   done
   cp "$repo/tools/sandbox/KeyboardPanel.qml" "$work/config/Ui/"
   cp "$repo/tools/sandbox/SandboxBar.qml" "$work/config/"
-  cp "$shell" "$work/config/shell.qml"
+  cp "$repo/tests/integration/shell.qml" "$repo/tests/integration/common.js" "$work/config/"
+  # The plugin's own modules, for the cases that ask what a row says.
+  cp -r "$repo/app/logic" "$work/config/app/"
+  # Commons.I18n takes the file OMARCHY_LANGUAGE_FILE names over
+  # ~/.config/omarchy/language, so the user's choice is never touched.
+  echo "$language" >"$work/language"
+  # The keyboard of t.hold (shell.qml): Qt reads its events from this pipe. Its
+  # plugin takes only a path that starts with /dev/.
+  mkfifo "$work/keys"
 
-  export FAKE_NORDVPN_DIR="$work/fake"
   # Omarchy's shell runs with SIGINT ignored, and so does all that it starts. The real client
   # listens for it all the same; a bash can do that only when it starts with it not ignored.
   printf '#!/bin/bash\nexec env --default-signal=INT bash %q "$@"\n' "$repo/tools/fake-nordvpn.sh" >"$work/bin/nordvpn"
@@ -133,6 +144,12 @@ EOF
   scale=${SANDBOX_SCALE:-$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].scale // 1' 2>/dev/null)}
   [[ $scale =~ ^[0-9.]+$ ]] || scale=1
   sandbox_scale=$scale
-  sandbox_env=(PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/run" FAKE_NORDVPN_DIR="$work/fake"
-    QS_DISABLE_CRASH_HANDLER=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= QT_SCALE_FACTOR="$scale")
+  local url
+  url=$(jq -Rrn --arg path "$repo/app/Panel.qml" '"file://" + ($path | split("/") | map(@uri) | join("/"))')
+  sandbox_shell=(env PATH="$work/bin:$work/sys" OMARCHY_PATH="$omarchy" OMARCHY_LANGUAGE_FILE="$work/language"
+    XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/run" FAKE_NORDVPN_DIR="$work/fake"
+    QS_DISABLE_CRASH_HANDLER=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME= QT_STYLE_OVERRIDE= QT_SCALE_FACTOR="$scale"
+    QT_QPA_GENERIC_PLUGINS="evdevkeyboard:/dev/..$work/keys"
+    CASES_WORK="$work" CASES_FAKE="$repo/tools/fake-nordvpn.sh" CASES_PANEL_URL="$url" CASES_LANGUAGE="$language"
+    quickshell -p "$work/config" --no-color)
 }
