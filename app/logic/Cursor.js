@@ -27,7 +27,7 @@
 //   "tokens" (signinItems).
 //   `pasteText` is true while the paste field has text: empty, its row has
 //   nothing to press, and the cursor steps over it. `errorPage` is true
-//   while the head has a link to NordVPN's page for its error.
+//   while the error over the map has a link to NordVPN's page for it.
 
 var POLICY = -1
 var PAGE = -1

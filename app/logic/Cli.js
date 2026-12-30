@@ -212,8 +212,8 @@ function firstLine(text) {
   return ""
 }
 
-// What NordVPN says after a reason and the head has no room for
-// (docs/how-it-works.md, "An error shows in the head").
+// What NordVPN says after a reason and is none itself
+// (docs/how-it-works.md, "An error shows over the map").
 var ASIDES = /(If the issue persists,|Enjoy your own IP with|Use it with port forwarding)[^.]*\.\s*/g
 
 // Why a command failed, in NordVPN's words: the first line that tells it. A
@@ -231,7 +231,7 @@ function reason(text) {
   return ""
 }
 
-// NordVPN's page for an error the head shows: where its app sends the user
+// NordVPN's page for an error: where its app sends the user
 // after it. The fixed public addresses of the app (nordvpn-linux 6.2.1,
 // gui/lib/internal/urls.dart) without its campaign names, never one that a
 // command printed: those can hold a pass for the user's Nord Account.

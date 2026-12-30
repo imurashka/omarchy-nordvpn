@@ -642,7 +642,7 @@ var cases = [
     t.key(Qt.Key_Return); onList(t, ["subnet:192.168.1.0/24"])
     t.panel.settingsPage = "security"; t.wait(100); click(t, "LAN discovery"); t.check(t.panel.confirming && t.shows(ASK_LAN), "LAN discovery on asks nothing")
   } },
-  { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet asks first and names its addresses: Cancel, Enter and Esc add nothing, Add adds it and the head warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
+  { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet asks first and names its addresses: Cancel, Enter and Esc add nothing, Add adds it and the panel warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
     var large = LARGE
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("11.0.0.0/8"); t.clearCalls()
     ;[Qt.Key_Return, Qt.Key_Escape].forEach(function(key) {

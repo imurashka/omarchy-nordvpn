@@ -77,7 +77,9 @@ test("what stands over the map: an error with its command, else what a change st
   const says = (props, text = connectedText) => { const n = Labels.notice(vpn(text, props), tr); return n && [n.of, n.title, n.text, n.urgent, n.page && n.page.label] }
   assert.equal(says({}), null)
   for (const command of ["connect", "disconnect", "pause", "logout"]) assert.deepEqual(says({ lastError: "No.", lastErrorOf: command }), ["lastError", "error." + command, "No.", true, null])
-  for (const command of ["killswitch", "dns", "allowlist", "defaults", "", undefined]) assert.equal(says({ lastError: "No.", lastErrorOf: command })[1], "error.setting", command)
+  // No answer in time says nothing about the command, and Restore can work in part.
+  assert.deepEqual([says({ lastError: "signin.timeout", lastErrorOf: "disconnect" })[1], says({ lastError: "No.", lastErrorOf: "defaults" })[1]], ["state.noAnswer", "defaults.title"])
+  for (const command of ["killswitch", "dns", "allowlist", "", undefined]) assert.equal(says({ lastError: "No.", lastErrorOf: command })[1], "error.setting", command)
   // A key of the panel's texts is translated, never shown as it is.
   assert.equal(Labels.notice(vpn(connectedText, { lastError: "pause.failed" }), { t: key => "[" + key + "]" }).text, "[pause.failed]")
   assert.equal(says({ lastError: "Too many connection attempts.", lastErrorOf: "connect" })[4], "errorPage.guide")

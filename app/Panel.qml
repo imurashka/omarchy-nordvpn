@@ -1262,8 +1262,8 @@ Panel {
   // change:
   //
   //   page
-  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, the state, or an error
-  //     MapCard       the map, and MainAction under it: the buttons of the state
+  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, or the state
+  //     MapCard       the map, or a Notice over it, and MainAction under it: the buttons of the state
   //     StatsCard     the numbers
   //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
   //     no answer     a line while NordVPN does not answer; there is nothing to press

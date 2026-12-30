@@ -94,7 +94,7 @@ A text that names a setting uses the words of the title of its row, so that the 
 
 **Everything is one line, except** the texts of this list. A text that does not fit is cut, ends in "…", runs under its neighbour or, in a button, gets smaller letters. So shorten the translation.
 
-- An error or a note over the map: up to six lines, or five with a link, and then "…". `pause.failed`, `protocol.postQuantumOn`, `firewall.killSwitchOn`, `routing.meshnetOn`, `list.changed`, `pair.none`, `signin.timeout`, `setting.routing.reconnect`, `setting.fwmark.restart`, `setting.allowlist-subnet.large`.
+- An error or a note over the map: up to six lines, and then "…". With a link under it five, or the link leaves the map. `pause.failed`, `protocol.postQuantumOn`, `firewall.killSwitchOn`, `routing.meshnetOn`, `list.changed`, `pair.none`, `signin.timeout`, `setting.routing.reconnect`, `setting.fwmark.restart`, `setting.allowlist-subnet.large`.
 - The note under a field of Settings: up to three lines, and two in a font with higher lines (Japanese, Korean, Tamil, Uzbek with its ʻ), where a third line cuts the row below. `setting.allowlist-port.note`, `setting.dns-add.note`.
 - An error under the login's field: up to three lines, and then "…". `signin.badToken`, `signin.offline`, `signin.timeout`, `signin.notSecret`.
 - Any number of lines, as the card grows: the texts of the questions, `state.noAnswerHelp`, `favorites.empty`, the grey texts of the setup and login cards, the lines about Kill Switch and the token on the login screen, and all of the consent screen but its link and buttons. Keep them near the length of the English: the panel must fit a small screen.
@@ -180,9 +180,9 @@ The title over an error, in the warning color, on the dark map. It says which pr
 - `error.disconnect`: "Could not disconnect". After `main.disconnect`: the VPN is probably still on. Room: 44, notice title.
 - `error.pause`: "Could not pause". After a press on a length of the pause. Room: 44, notice title.
 - `error.logout`: "Could not log out". After the yes of the question of `account.signOut`: the user is still logged in to NordVPN on this computer. Room: 44, notice title.
-- `error.setting`: "Setting not changed". After a change of anything in **Settings**: a switch, the protocol, the place for auto-connect, an entry of a list, **Restore**. One setting, whichever it is; the old value stays. Room: 44, notice title.
+- `error.setting`: "Setting not changed". After a change of anything in **Settings**: a switch, the protocol, the place for auto-connect, an entry of a list. One setting, whichever it is; the old value stays. Room: 44, notice title.
 
-Over a note the title is the name of the setting it is about: `setting.fwmark`, `setting.routing`, `setting.allowlist`.
+Over a note the title is the name of the setting it is about: `setting.fwmark`, `setting.routing`, `setting.allowlist`. After **Restore** it is `defaults.title`, and when NordVPN gave no answer in time `state.noAnswer`.
 
 ## The link under an error: `errorPage`
 
@@ -353,7 +353,7 @@ The page, from top to bottom: Post-quantum encryption, Allowlist, Custom DNS, LA
 - `setting.ech`: "Encrypted Client Hello". A switch. The name of a web standard, in English in every language. Also a line of the tooltips, as `setting.post-quantum`. Room: 39, switch row.
 - `setting.ech.help`: "Encrypt the server name as the VPN connects". The line under it with the protocol NordWhisper: the network does not see the name of the server at the moment of the connect. Room: 47, switch row.
 - `setting.ech.needsWhisper`: "Only available with the NordWhisper protocol". The same line with any other protocol; a dash stands in the place of the switch. Same pattern as `setting.post-quantum.help`. Room: 52, beside the dash.
-- `setting.reconnect`: "Reconnect to apply changes". NordVPN's words. The caption, in a brighter color, after `setting.post-quantum` or `setting.ech` was changed while the VPN is connected or paused: the new value works only after a reconnect. An order to the user, with the verb of the button `main.reconnect`; not a promise that the panel does it. It stands right over that button. Room: 53, caption.
+- `setting.reconnect`: "Reconnect to apply changes". NordVPN's words. The caption, in a brighter color, after `setting.post-quantum` or `setting.ech` was changed while the VPN is connected or paused: the new value works only after a reconnect. An order to the user, with the verb of the button `main.reconnect`; not a promise that the panel does it. It stands right over that button, or in a pause over `main.resume`. Room: 53, caption.
 
 ### General
 

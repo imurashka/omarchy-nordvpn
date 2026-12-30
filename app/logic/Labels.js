@@ -262,7 +262,9 @@ function notice(vpn, tr) {
   function note(of, setting, text, urgent) { return { of: of, title: tr.t(setting), text: tr.t(text), urgent: urgent, page: null } }
   if (vpn.lastError) {
     var command = ["connect", "disconnect", "pause", "logout"].indexOf(vpn.lastErrorOf) !== -1 ? vpn.lastErrorOf : "setting"
-    return { of: "lastError", title: tr.t("error." + command), text: errorText(vpn.lastError, tr), urgent: true, page: Cli.errorPage(vpn.lastError) }
+    // After no answer NordVPN may still do it. Restore can work in part.
+    var title = vpn.lastError === "signin.timeout" ? "state.noAnswer" : vpn.lastErrorOf === "defaults" ? "defaults.title" : "error." + command
+    return { of: "lastError", title: tr.t(title), text: errorText(vpn.lastError, tr), urgent: true, page: Cli.errorPage(vpn.lastError) }
   }
   if (vpn.routingNote && vpn.connected) return note("routingNote", "setting.routing", "setting.routing.reconnect", false)
   if (vpn.restartNote) return note("restartNote", "setting.fwmark", "setting.fwmark.restart", false)
@@ -311,7 +313,8 @@ function mainAction(id, tr) {
 // NordVPN does not say what was paused, so it names where Resume now goes
 // (`resumeTarget`). What is wrong comes first: a Kill Switch or a routing that
 // blocks, as last read, then that a new setting waits for a reconnect, whose
-// button is right under it, and then that the settings cannot be read.
+// button is right under it (in a pause Resume now, which does it too), and then
+// that the settings cannot be read.
 //
 // The forms of the line, the whole one first: a place can be too long for it.
 function mainCaptions(vpn, pauseOpen, tr, resumeTarget) {

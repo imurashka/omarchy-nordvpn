@@ -427,7 +427,7 @@ var cases = [
     t.check(C.state(t, "connected"), "not connected")
     t.eq(t.vpn.lastError, "", "error")
   } },
-  { id: "ACT-68", state: "paused", closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "With the panel closed, a pause that ended without the VPN is in the head at the next opening, but not once the VPN is on again", run: function(t) {
+  { id: "ACT-68", state: "paused", closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "With the panel closed, a pause that ended without the VPN is over the map at the next opening, but not once the VPN is on again", run: function(t) {
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 9000), "the end of the pause was not seen: " + t.vpn.connectionState)
     t.panel.open()
     t.check(t.until(function() { return C.textItem(t, C.NOT_BACK) !== null }, 2000), "head " + C.hero(t))
@@ -515,16 +515,17 @@ var cases = [
     t.eq(C.told(t), "", "after the next action")
     t.key(Qt.Key_Escape); t.eq(t.panel.opened, false, "Esc with nothing over the map")
   } },
-  { id: "ACT-82", state: "connected", vars: ["PQ=disabled"], title: "The title says what did not work: a connect, a disconnect, a pause, a setting; a note has the name of its setting, and what it stands under comes back when it is closed", run: function(t) {
+  { id: "ACT-82", state: "connected", vars: ["PQ=disabled"], title: "The title says what did not work: a connect, a pause, a setting; with no answer in time only that, since the disconnect may still go through; a note has the name of its setting, and what it stands under comes back when it is closed", run: function(t) {
     function title() { var i = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible }); return i ? i.text : "" }
     function failed() { t.until(function() { return t.vpn.lastError !== "" }, 4000); t.wait(50); var s = title(); t.vpn.lastError = ""; return s }
     var seen = []
-    t.vpn.commandLimitMs = 1500; t.setVar("DISCONNECT_SECONDS=99"); press(t, "Disconnect"); seen.push(failed()); t.setVar("DISCONNECT_SECONDS=")
-    t.until(function() { return !t.vpn.busy }, 4000); t.vpn.commandLimitMs = 40000
-    C.pollSlowly(t); t.wait(1200); t.fake("disconnect"); t.vpn.pause("5m"); seen.push(failed())
+    t.vpn.commandLimitMs = 1500; t.setVar("DISCONNECT_SECONDS=2"); press(t, "Disconnect")
+    t.check(t.until(function() { return t.vpn.lastError !== "" }, 4000) && C.state(t, "disconnected"), "stopped, and the VPN went off all the same")
+    seen.push(failed()); t.setVar("DISCONNECT_SECONDS="); t.vpn.commandLimitMs = 40000
+    t.vpn.pause("5m"); seen.push(failed())
     t.setVar("SET_FAIL=No."); t.vpn.setOption("tray", false); seen.push(failed()); t.setVar("SET_FAIL=")
     t.setVar("CONNECT_FAIL=No."); t.vpn.connectTo({ kind: "recommended" }); seen.push(failed())
-    t.eq(seen, ["Could not disconnect", "Could not pause", "Setting not changed", "Could not connect"], "titles")
+    t.eq(seen, ["NordVPN does not answer", "Could not pause", "Setting not changed", "Could not connect"], "titles")
     t.vpn.restartNote = true; t.vpn.subnetNote = true; t.vpn.lastError = "No."; t.wait(50)
     seen = [title()]; for (var i = 0; i < 3; i++) { t.key(Qt.Key_Escape); t.wait(50); seen.push(title()) }
     t.eq([seen, t.panel.opened], [["Could not connect", "Firewall mark", "Allowlist", ""], true], "one after the other, open")

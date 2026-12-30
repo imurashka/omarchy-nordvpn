@@ -485,6 +485,8 @@ Item {
     if (loggedIn === true) {
       killSwitchOffHere = false
       browserWait.stop()
+      // That of a login that failed is over, also when no panel is open to see it.
+      lastError = ""
     } else if (loggedIn === false) pauseWatch = Pause.none()
   }
 

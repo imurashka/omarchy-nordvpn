@@ -536,7 +536,7 @@ var cases = [
     t.check(tokenNote(t) === null, "the note stayed")
   } },
 
-  { id: "SIGN-38", state: "signed-out", title: "A login error stays on the login, not in the head; logged in from the browser meanwhile, the normal panel shows no error", run: function(t) {
+  { id: "SIGN-38", state: "signed-out", title: "A login error stays on the login, not over the map; logged in from the browser meanwhile, the normal panel shows no error", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.click(t.card("Log in to NordVPN"))
     t.check(t.until(function() { return !t.panel.opened }, 3000), "the panel stayed open")
@@ -545,12 +545,21 @@ var cases = [
     paste(t, "0000000000000000000000000000000000000000000000000000000000000000")
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
-    t.check(!t.panel.heroError, "the head shows the login error too")
+    t.eq(C.told(t), "", "the login error over the map too")
     // The portal's terminal finishes the browser's login while the error shows.
     continueInBrowser(t)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3500), "still logged out")
-    t.eq(t.vpn.lastError, "", "error")
-    t.check(t.panel.heroLine.text.indexOf("signin.") === -1, "a raw key in the head: " + t.panel.heroLine.text)
+    t.eq([t.vpn.lastError, C.told(t)], ["", ""], "error, over the map")
+  } },
+  { id: "SIGN-62", state: "signed-out", vars: ["LOGIN_SECONDS=1"], settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "A token that is refused after the panel closed, then a login elsewhere: the next opening shows no login error over the map", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    paste(t, "0000000000000000000000000000000000000000000000000000000000000000")
+    t.key(Qt.Key_Return); t.panel.close()
+    t.check(t.until(function() { return t.vpn.lastError !== "" }, 5000), "the token was not refused")
+    t.setVar("LOGIN=yes")
+    t.check(t.until(function() { return t.vpn.loggedIn === true }, 8000), "still logged out")
+    t.panel.open(); t.wait(200)
+    t.eq([t.panel.ready, C.told(t)], [true, ""], "the normal panel, over the map")
   } },
   { id: "SIGN-39", state: "connected", vars: ["ACCOUNT_SECONDS=1.5"], title: "A logout while an account check runs: the check after it sees the logout", run: function(t) {
     // A check that started before the logout answers "logged in".

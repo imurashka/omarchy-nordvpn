@@ -559,7 +559,7 @@ var cases = [
     t.eq(t.tooltip, "NordVPN: <b>x</b> #282\npl282.nordvpn.com\nPost-quantum encryption", "tooltip sent to the bar")
     t.check(!t.calls().some(function(c) { return c.indexOf("filters[servers.name]") !== -1 }), "asked the API for a server name with markup")
   } },
-  { id: "DATA-65", state: "off", vars: ["CONNECT_FAIL=<b>x</b>"], title: "A CLI error shows as plain text in the head", run: function(t) {
+  { id: "DATA-65", state: "off", vars: ["CONNECT_FAIL=<b>x</b>"], title: "A CLI error shows as plain text over the map", run: function(t) {
     C.clickRow(t, "Germany")
     t.check(t.until(function() { return C.textItem(t, "<b>x</b>") }, 4000), "the CLI error did not show")
     plainText(t, "<b>x</b>", "error in the head")

@@ -521,7 +521,7 @@ var cases = [
     t.eq([C.hero(t), C.currentKeys(t), t.panel.resumeTarget.kind], ["🇭🇰 › 🇹🇼 Taipei · " + C.LTR("#3"), ["p:HK:TW"], "pair"], "head, marked, where Reconnect goes")
     C.connectsAgain(t, "nordvpn connect --group Double_VPN hk-tw3", function() { t.click(t.button("Reconnect")) })
   } },
-  { id: "SPC-71", state: "off", vars: ["SETTINGS_FAIL=1"], settings: { favorites: ["p:SE:NL"], recent: [] }, title: "NordVPN's settings cannot be read, so nobody knows the protocol: a press on a pair connects to one of its servers, and without the list the head says that there is none", run: function(t) {
+  { id: "SPC-71", state: "off", vars: ["SETTINGS_FAIL=1"], settings: { favorites: ["p:SE:NL"], recent: [] }, title: "NordVPN's settings cannot be read, so nobody knows the protocol: a press on a pair connects to one of its servers, and without the list the panel says that there is none", run: function(t) {
     C.setView(t, "favorites"); t.clearCalls(); C.clickRow(t, "Sweden › Netherlands")
     t.check(t.until(function() { return /^nordvpn connect --group Double_VPN se-nl\d+$/.test(C.switches(t)[0]) }, 3000), "calls " + t.calls())
     t.check(C.state(t, "connected") && t.vpn.status.server.indexOf("Sweden - Netherlands") === 0, "server " + t.vpn.status.server)
