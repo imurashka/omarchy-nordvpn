@@ -55,6 +55,7 @@ if (( expected == 0 )); then
   echo "No case to run in part $part${only:+ of $only}" >&2
   exit 1
 fi
+(( jobs > expected )) && jobs=$expected
 
 top=$(mktemp -d)
 trap 'rm -rf "$top"' EXIT

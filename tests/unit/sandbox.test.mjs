@@ -18,7 +18,7 @@ test("the sandbox has a runtime folder of its own, deleted with it", t => {
   // The sandbox links every program of the PATH: only those that it uses.
   const bin = join(top, "bin")
   mkdirSync(bin)
-  for (const name of ["basename", "cat", "chmod", "cp", "dirname", "jq", "ln", "mkdir"]) {
+  for (const name of ["basename", "cat", "chmod", "cp", "dirname", "jq", "ln", "mkdir", "rm"]) {
     symlinkSync(execFileSync("bash", ["-c", `command -v ${name}`], { encoding: "utf8" }).trim(), join(bin, name))
   }
   const work = join(top, "work")

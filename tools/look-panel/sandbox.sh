@@ -112,16 +112,12 @@ EOF
   # The PATH: the stand-ins first, then every other program but a real
   # nordvpn, so a case without the fake can never reach the real client.
   mkdir -p "$work/sys"
-  local dir file
+  local dir
   local IFS=:
-  for dir in $PATH; do
-    [[ -d $dir ]] || continue
-    for file in "$dir"/*; do
-      name=${file##*/}
-      [[ $name == nordvpn || -e $work/sys/$name ]] || ln -s "$file" "$work/sys/$name" 2>/dev/null
-    done
-  done
+  # The first program of a name wins, as in the PATH.
+  for dir in $PATH; do [[ -d $dir ]] && ln -s "$dir"/* "$work/sys/" 2>/dev/null; done
   unset IFS
+  rm -f "$work/sys/nordvpn"
 
   # The server catalog: a copy of the API's answer kept beside this file, so
   # every machine and CI show the same places, and the panel finds it cached.
