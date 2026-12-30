@@ -15,7 +15,7 @@ function cur(t) { var p = t.panel; return p.cursorActive ? p.area + ":" + (p.are
 function searchFocused(t) { return t.panel.searchField && t.panel.searchField.activeFocus }
 // To the tabs from the buttons.
 function toTabs(t) { for (var i = 0; i < 4 && t.panel.area !== "tabs"; i++) t.key(t.panel.area === "main" ? K.down : K.up) }
-function toView(t, view) { C.setView(t, view); t.wait(150) }
+function toView(t, view) { C.setView(t, view) }
 // A tab of the row of tabs, by its view.
 function tab(t, view) { return t.find(function(i) { return i.modelData && i.modelData.value === view && i.open !== undefined && i.visible }) }
 // The button with the glyph `icon` on the list's row `title` (the star, the chevron).
@@ -1131,7 +1131,7 @@ var cases = [
     function slowly(item, x) {
       var at = item.mapToItem(page, x, item.height / 2)
       t.move(page, at.x, at.y); t.wait(50)
-      t.clickAt(page, at.x, at.y); t.wait(230)
+      t.clickAt(page, at.x, at.y); t.wait(120)
       t.press(page, at.x, at.y); t.wait(300)
       t.release(page, at.x, at.y); t.wait(200)
     }
@@ -1207,7 +1207,7 @@ var cases = [
       var at = item.mapToItem(page, x, item.height / 2)
       t.move(page, at.x, at.y); t.wait(50)
       t.clickAt(page, at.x, at.y)
-      if (slow) { t.wait(230); t.press(page, at.x, at.y); t.wait(300); t.release(page, at.x, at.y) }
+      if (slow) { t.wait(120); t.press(page, at.x, at.y); t.wait(300); t.release(page, at.x, at.y) }
       else t.clickAt(page, at.x, at.y)
       t.wait(100)
       return at

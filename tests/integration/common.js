@@ -62,6 +62,8 @@ function warned(t, text) {
 // What stands over the map is whole and inside it.
 function noticeFits(t) {
   function part(name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
+  // A new text is laid out in one of the next frames.
+  t.until(function() { return !part("noticeText").truncated }, 500)
   var title = part("noticeTitle"), text = part("noticeText"), link = part("errorPage")
   t.check(title && !title.truncated && title.lineCount === 1, "title: " + (title ? title.text : "none"))
   t.check(text && !text.truncated, "cut after " + (text ? text.lineCount : 0) + " lines: " + told(t))
@@ -189,11 +191,13 @@ function rowIndex(t, title) { return rowTitles(t).indexOf(title) }
 function toggleRow(t, title) { t.panel.toggleExpand(t.panel.rows[rowIndex(t, title)]) }
 
 // Puts the keyboard cursor on the list's row `title` with the arrow keys
-// from the buttons under the map.
+// from the buttons under the map. To a far row the cursor jumps, but for the
+// last three.
 function cursorTo(t, title) {
   var target = rowIndex(t, title)
   if (target < 0) { t.check(false, "no row " + title + " in " + JSON.stringify(rowTitles(t))); return false }
   for (var n = 0; n < 6 && t.panel.area !== "content"; n++) t.key(Qt.Key_Down)
+  if (Math.abs(target - t.panel.locIndex) > 4) t.panel.applyCursor(Object.assign(t.panel.cursorState(), { locIndex: target + (t.panel.locIndex < target ? -3 : 3) }))
   for (var i = 0; i < 400 && t.panel.locIndex !== target; i++) t.key(t.panel.locIndex < target ? Qt.Key_Down : Qt.Key_Up)
   t.check(t.panel.area === "content" && t.panel.locIndex === target, "cursor not on " + title)
   return t.panel.locIndex === target
@@ -222,7 +226,7 @@ function isCurrent(t, title) {
   return !!r && t.panel.rowIsCurrent(r)
 }
 
-function setView(t, view) { t.panel.setView(view); t.wait(150) }
+function setView(t, view) { t.panel.setView(view); t.wait(40) }
 
 function ipc(t, name) {
   var data = t.panel.data
