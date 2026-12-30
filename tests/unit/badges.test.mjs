@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { featureColumns, featureCounts, featureShare, parseFeatures, splitColumns } from "../../.github/ci/features-card.mjs"
-import { shortCount, testCount } from "../../.github/ci/preview-card.mjs"
+import { shortCount } from "../../.github/ci/preview-card.mjs"
 import { shareColor } from "../../.github/ci/stats-card.mjs"
 
 test("NordVPN features read the areas and the status column of their tables", () => {
@@ -50,25 +50,46 @@ test("the features picture splits the areas, in order, into two columns of about
   assert.equal(svgs[0].match(/height="(\d+)"/)[1], svgs[1].match(/height="(\d+)"/)[1])
 })
 
-test("docs/nordvpn-features.md counts 35 yes, 1 partly, and 7 not yet", () => {
-  const md = readFileSync(new URL("../../docs/nordvpn-features.md", import.meta.url), "utf8")
-  assert.deepEqual(featureCounts(parseFeatures(md)), { yes: 35, partly: 1, notYet: 7 })
+const features = readFileSync(new URL("../../docs/nordvpn-features.md", import.meta.url), "utf8")
+
+test("every row of docs/nordvpn-features.md has a status that is counted", () => {
+  const lines = features.slice(features.indexOf("\n## ")).split("\n").filter(line => line.startsWith("|"))
+  const tables = lines.filter(line => /^[|-]+$/.test(line)).length
+  assert.equal(parseFeatures(features).flatMap(area => area.rows).length, lines.length - 2 * tables)
 })
 
-test("the stats card shows feature support even when the test reports are empty", t => {
+// What badges.mjs writes for these reports: the file `name` of its folder.
+function written(t, unit, integration) {
   const dir = mkdtempSync(join(tmpdir(), "nordvpn-badges-"))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
-  const unit = join(dir, "unit.tap")
-  const integration = join(dir, "integration.txt")
-  writeFileSync(unit, "")
-  writeFileSync(integration, "")
-
+  writeFileSync(join(dir, "unit.tap"), unit)
+  writeFileSync(join(dir, "integration.txt"), integration)
   const script = fileURLToPath(new URL("../../.github/ci/badges.mjs", import.meta.url))
-  execFileSync(process.execPath, [script, unit, integration, dir])
-  const svg = readFileSync(join(dir, "stats.svg"), "utf8")
-  const cells = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(match => match[1])
-  assert.deepEqual(cells, ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", "83%", "LANGUAGES", "50"])
-  assert.match(svg, /width="79\.3" height="3"/)
+  // The map of preview.svg loads WorldMask.js, which the coverage must not count.
+  execFileSync(process.execPath, [script, join(dir, "unit.tap"), join(dir, "integration.txt"), dir], { env: { ...process.env, NODE_V8_COVERAGE: undefined } })
+  return name => readFileSync(join(dir, name), "utf8")
+}
+const texts = svg => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(match => match[1])
+
+test("the cards show feature support even when the test reports are empty", t => {
+  const file = written(t, "", "")
+  const share = featureShare(featureCounts(parseFeatures(features))), percent = Math.round(share * 100) + "%"
+  assert.deepEqual(texts(file("stats.svg")), ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", percent, "LANGUAGES", "50"])
+  assert.ok(file("stats.svg").includes(`width="${(96 * share).toFixed(1)}" height="3"`))
+  assert.deepEqual(texts(file("preview.svg")), ["LANGUAGES", "50", "TESTS", "—", "FEATURES", percent, "COVERAGE", "—"])
+})
+
+test("the badges and the cards take their numbers from the reports", t => {
+  const file = written(t, "# tests 371\n# pass 371\n# all files | 93.45 | 90 | 90 |\n", "ACT-01 pass\npassed 1000, failed 0\n")
+  assert.equal(JSON.parse(file("integration.json")).message, "1000 passing")
+  assert.deepEqual(texts(file("stats.svg")).slice(0, 6), ["UNIT TESTS", "371", "INTEGRATION TESTS", "1000", "CODE COVERAGE", "93%"])
+  assert.deepEqual(texts(file("preview.svg")).filter((_, i) => i % 4 === 3), ["1K+", "93%"])
+})
+
+test("a run that stopped early is red, also when all that ran passed", t => {
+  const file = written(t, "", "passed 700, failed 0\nOnly 700 of 1000 cases ran. Is every case file in the list?\n")
+  const { message, color } = JSON.parse(file("integration.json"))
+  assert.deepEqual([message, color], ["300 of 1000 failing", "red"])
 })
 
 test("a bar's color goes from red through yellow to green by its share", () => {
@@ -85,9 +106,6 @@ test("feature support counts a partly row as half, and is null with no rows", ()
   assert.equal(featureShare({ yes: 0, partly: 0, notYet: 0 }), null)
 })
 
-test("the Marketplace preview reads the test count from a badge's message", () => {
-  assert.equal(testCount("529 passing"), 529)
-  assert.equal(testCount("3 of 118 failing"), 118)
-  assert.equal(testCount("did not run"), null)
+test("the Marketplace preview shortens a count from 1000 up", () => {
   assert.deepEqual([999, 1000, 1251, 1299, 12345].map(shortCount), [999, "1K+", "1K+", "1K+", "12K+"])
 })

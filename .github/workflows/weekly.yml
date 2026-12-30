@@ -25,6 +25,7 @@ on:
   pull_request:
     paths:
       - docs/nordvpn-cli.md
+      - docs/nordvpn-features.md
       - app/logic/Cli.js
       - app/logic/Answer.js
       - tests/unit/load.mjs

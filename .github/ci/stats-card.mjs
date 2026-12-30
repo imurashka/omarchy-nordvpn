@@ -7,8 +7,8 @@
 // and mark a passing result with ok.
 
 const W = 1228, H = 124, PAD = 14
-const BG = "#101315", CARD = "#171a1c", LINE = "#2a2e30", LABEL = "#adb3b6", VALUE = "#e2e4e5"
-const TRACK = "#33383b", ACCENT = "#4caf7d"
+const LINE = "#2a2e30", TRACK = "#33383b"
+export const BG = "#101315", CARD = "#171a1c", LABEL = "#adb3b6", VALUE = "#e2e4e5", ACCENT = "#4caf7d"
 export const FONT = "JetBrainsMono Nerd Font, JetBrains Mono, monospace"
 
 export const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -25,18 +25,19 @@ export function shareColor(share) {
   return "#" + from.map((c, k) => Math.round(c + (to[k] - c) * t).toString(16).padStart(2, "0")).join("")
 }
 
+// A bar: the track, and over it the share (0 to 1) in its color.
+export function meter(x, y, width, height, share, rx) {
+  const rect = (w, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${height}"${rx ? ` rx="${rx}"` : ""} fill="${fill}"/>`
+  return rect(width, TRACK) + rect((width * Math.max(0, Math.min(1, share))).toFixed(1), shareColor(share))
+}
+
 export function statsCard(cells) {
   const inner = W - 2 * PAD, cw = inner / cells.length
   const parts = cells.map((c, i) => {
     const x = PAD + i * cw, mid = x + cw / 2
     const sep = i > 0 ? `<path d="M${x} ${PAD + 16}V${H - PAD - 16}" stroke="${LINE}"/>` : ""
-    let accent = c.ok ? `<rect x="${mid - 12}" y="${PAD + 79}" width="24" height="3" rx="1.5" fill="${ACCENT}"/>` : ""
-    if (c.bar !== undefined) {
-      const fill = shareColor(c.bar)
-      const width = (96 * Math.max(0, Math.min(1, c.bar))).toFixed(1)
-      accent = `<rect x="${mid - 48}" y="${PAD + 79}" width="96" height="3" rx="1.5" fill="${TRACK}"/>` +
-        `<rect x="${mid - 48}" y="${PAD + 79}" width="${width}" height="3" rx="1.5" fill="${fill}"/>`
-    }
+    const accent = c.bar !== undefined ? meter(mid - 48, PAD + 79, 96, 3, c.bar, 1.5)
+      : c.ok ? `<rect x="${mid - 12}" y="${PAD + 79}" width="24" height="3" rx="1.5" fill="${ACCENT}"/>` : ""
     return sep +
       `<text x="${mid}" y="${PAD + 30}" font-size="13" letter-spacing="1.1" fill="${LABEL}">${esc(c.label.toUpperCase())}</text>` +
       `<text x="${mid}" y="${PAD + 64}" font-size="28" fill="${VALUE}">${esc(c.value)}</text>` + accent
