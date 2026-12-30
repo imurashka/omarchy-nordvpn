@@ -44,7 +44,8 @@ function writeBadges(unitFile, integrationFile, out) {
 
   const coverage = unit.match(/^# all files\s*\|\s*(\d+(?:\.\d+)?)\s*\|/m)
   const lines = coverage ? Number(coverage[1]) : null
-  const coverageText = `${Math.round(lines ?? 0)}%`
+  // Down, so that 100% means every line.
+  const coverageText = `${Math.floor(lines ?? 0)}%`
   badge("coverage", "coverage", coverageText, color((lines ?? 0) / 100))
 
   const areas = parseFeatures(repoFile("docs/nordvpn-features.md"))

@@ -23,7 +23,7 @@ Then:
 
 The [guide](docs/features.md) says what everything in the panel does.
 
-**Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. **Update** opens a terminal that shows the changes, asks, installs them and restarts Omarchy's shell. When the list of changes is long, `q` leaves it, and the question follows. To update without the button, run this command and then press **Restart shell** in the panel:
+**Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. **Update** opens a terminal that shows the changes, asks, installs them and restarts Omarchy's shell. To update without the button, run this command (`q` leaves a long list of changes, and the question follows), and then press **Restart shell** in the panel:
 
 ```sh
 omarchy plugin update imurashka.nordvpn
@@ -37,7 +37,7 @@ omarchy plugin remove imurashka.nordvpn
 
 ## NordVPN features
 
-Every feature of the NordVPN Linux client 6.2.1 and whether the panel has it. A tick means the panel has it and PARTLY means it has part of it. A grey row is not done yet and shows the issue that tracks it. The [full list](docs/nordvpn-features.md) adds notes and links.
+Every feature of the NordVPN Linux client and whether the panel has it. A tick means the panel has it and PARTLY means it has part of it. A grey row is not done yet and shows the issue that tracks it. The [full list](docs/nordvpn-features.md) adds notes and links.
 
 <a href="docs/nordvpn-features.md"><img alt="NordVPN features by area, each with its command and whether the panel supports it" src="https://raw.githubusercontent.com/imurashka/omarchy-nordvpn/badges/features.png" width="100%"></a>
 

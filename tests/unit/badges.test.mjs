@@ -80,10 +80,11 @@ test("the cards show feature support even when the test reports are empty", t =>
 })
 
 test("the badges and the cards take their numbers from the reports", t => {
-  const file = written(t, "# tests 371\n# pass 371\n# all files | 93.45 | 90 | 90 |\n", "ACT-01 pass\npassed 1000, failed 0\n")
+  const file = written(t, "# tests 371\n# pass 371\n# all files | 99.53 | 90 | 90 |\n", "ACT-01 pass\npassed 1000, failed 0\n")
   assert.equal(JSON.parse(file("integration.json")).message, "1000 passing")
-  assert.deepEqual(texts(file("stats.svg")).slice(0, 6), ["UNIT TESTS", "371", "INTEGRATION TESTS", "1000", "CODE COVERAGE", "93%"])
-  assert.deepEqual(texts(file("preview.svg")).filter((_, i) => i % 4 === 3), ["1K+", "93%"])
+  assert.equal(JSON.parse(file("coverage.json")).message, "99%")
+  assert.deepEqual(texts(file("stats.svg")).slice(0, 6), ["UNIT TESTS", "371", "INTEGRATION TESTS", "1000", "CODE COVERAGE", "99%"])
+  assert.deepEqual(texts(file("preview.svg")).filter((_, i) => i % 4 === 3), ["1K+", "99%"])
 })
 
 test("a run that stopped early is red, also when all that ran passed", t => {
