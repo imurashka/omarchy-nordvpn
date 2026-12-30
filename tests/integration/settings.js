@@ -189,11 +189,10 @@ var cases = [
     click(t, PQ)
     t.check(t.until(function() { return toggle(t, PQ).checked }, 3000), "switch")
   } },
-  { id: "SET-11", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set: urgent line, switch as the client has it", run: function(t) {
+  { id: "SET-11", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set: a warning over the map, switch as the client has it", run: function(t) {
     open(t); click(t, "Kill Switch")
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    var line = t.find(function(i) { return i.text === "Something went wrong." && i.visible })
-    t.check(line && C.sameColor(line.color, t.panel.urgent), "no urgent line")
+    C.warned(t, "Something went wrong.")
     t.wait(800)
     t.eq(toggle(t, "Kill Switch").checked, false, "switch")
   } },
@@ -211,12 +210,11 @@ var cases = [
     t.eq(t.calls().filter(function(c) { return c.indexOf("nordvpn set ") === 0 }), ["nordvpn set killswitch on", "nordvpn set notify on"], "sets")
     t.check(t.until(function() { return look(t, "Kill Switch") === 1 }, 1000), "still dimmed")
   } },
-  { id: "SET-14", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set analytics: urgent line, switch as the client has it", run: function(t) {
+  { id: "SET-14", state: "off", vars: ["SET_FAIL=Something went wrong."], title: "A failed set analytics: a warning over the map, switch as the client has it", run: function(t) {
     open(t); t.clearCalls(); click(t, "App performance data")
     t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    var line = t.find(function(i) { return i.text === "Something went wrong." && i.visible })
-    t.check(line && C.sameColor(line.color, t.panel.urgent), "no urgent line")
+    C.warned(t, "Something went wrong.")
     t.wait(800)
     t.eq(toggle(t, "App performance data").checked, false, "switch")
   } },
@@ -355,7 +353,7 @@ var cases = [
     t.fake("set routing off"); t.fake("set arp-ignore off")
     t.check(t.until(function() { return !toggle(t, "Route traffic through the VPN").checked && !toggle(t, "Ignore ARP requests").checked }, 3000), "a terminal: switches")
   } },
-  { id: "SET-83", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Firewall off with Kill Switch on: the head says to turn Kill Switch off first and the switch stays on; Kill Switch off and then Firewall off, fast, works", run: function(t) {
+  { id: "SET-83", state: "connected", vars: ["KILLSWITCH=enabled"], title: "Firewall off with Kill Switch on: the panel says to turn Kill Switch off first and the switch stays on; Kill Switch off and then Firewall off, fast, works", run: function(t) {
     open(t); click(t, "Firewall")
     C.error(t, "Firewall is needed for Kill Switch to work. Turn off Kill Switch first")
     t.eq(toggle(t, "Firewall").checked, true, "switch")
@@ -364,11 +362,11 @@ var cases = [
     t.check(t.until(function() { return !toggle(t, "Firewall").checked }, 4000), "switch did not follow")
     t.eq([ran(t), t.vpn.lastError], [["nordvpn set killswitch off", "nordvpn set firewall off"], ""], "commands, error")
   } },
-  { id: "SET-84", state: "off", vars: ["SET_FAIL=Routing is currently used by Meshnet. Disable it first."], title: "Routing off with Meshnet on: the head says how to turn Meshnet off", run: function(t) {
+  { id: "SET-84", state: "off", vars: ["SET_FAIL=Routing is currently used by Meshnet. Disable it first."], title: "Routing off with Meshnet on: the panel says how to turn Meshnet off", run: function(t) {
     open(t); click(t, "Route traffic through the VPN")
     C.error(t, "Meshnet uses traffic routing. Turn it off first: nordvpn set meshnet off")
   } },
-  { id: "SET-85", state: "connected", title: "The firewall mark by keys: Enter puts the keyboard in the field, a wrong mark says so and runs nothing, Esc puts the saved one back and stays on the page, Enter saves; the head asks for a restart until NordVPN's service has restarted", run: function(t) {
+  { id: "SET-85", state: "connected", title: "The firewall mark by keys: Enter puts the keyboard in the field, a wrong mark says so and runs nothing, Esc puts the saved one back and stays on the page, Enter saves; the panel asks for a restart until NordVPN's service has restarted", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.clearCalls()
     t.check(!field(t).activeFocus, "the field has the keyboard at once")
     t.key(Qt.Key_Return)
@@ -382,14 +380,14 @@ var cases = [
     t.wait(300); t.eq(ran(t), [], "commands before a good mark")
     t.key(Qt.Key_Return); field(t).text = "0x00AB"; t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.vpn.vpnSettings.firewallMark === "0xab" && field(t).text === "0xab" }, 3000), "not saved: " + field(t).text)
-    t.eq([ran(t), field(t).activeFocus, C.hero(t)], [["nordvpn set fwmark 0xab"], false, RESTART], "commands, keyboard, head")
-    t.wait(1200); t.eq(C.hero(t), RESTART, "head after a poll")
+    t.eq([ran(t), field(t).activeFocus, C.told(t)], [["nordvpn set fwmark 0xab"], false, RESTART], "commands, keyboard, over the map")
+    t.wait(1200); t.eq(C.told(t), RESTART, "after a poll")
     t.key(Qt.Key_Down)
     t.eq(t.panel.settingIds[t.panel.settingIndex], "arp-ignore", "the arrow after the save")
     t.fake("restart 2")
     t.check(t.until(function() { return t.vpn.problem !== "" }, 3000), "no restart seen")
     t.check(t.until(function() { return t.vpn.problem === "" }, 5000), "not back")
-    t.check(C.hero(t) !== RESTART, "still asks for a restart")
+    t.check(C.told(t) !== RESTART, "still asks for a restart")
   } },
   { id: "SET-86", state: "off", title: "The firewall mark by mouse: Save works only with another good mark; a mark set in a terminal shows, but not over one being typed; the note goes with the panel", run: function(t) {
     open(t); show(t, at(t, "fwmark")); t.clearCalls()
@@ -404,10 +402,10 @@ var cases = [
     t.check(t.until(function() { return t.vpn.vpnSettings.firewallMark === "0x78" }, 3000), "not read")
     t.eq([field(t).text, save().enabled], ["0x1234", true], "the typed one, Save")
     t.click(save())
-    t.check(t.until(function() { return C.hero(t) === RESTART }, 3000), "head " + C.hero(t))
+    t.check(t.until(function() { return C.told(t) === RESTART }, 3000), "over the map: " + C.told(t))
     t.eq([ran(t), setting(t, "Firewall Mark")], [["nordvpn set fwmark 0x1234"], "0x1234"], "commands, mark")
     t.panel.close(); t.wait(150); t.panel.open(); t.wait(150)
-    t.check(C.hero(t) !== RESTART, "the note outlived the panel")
+    t.check(C.told(t) !== RESTART, "the note outlived the panel")
   } },
   { id: "SET-87", state: "off", vars: ["FIREWALL=disabled"], title: "The firewall mark with the firewall off: dimmed, its line says why, and Enter gives it no keyboard; with the firewall on it works", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "fwmark") }); t.key(Qt.Key_Return)
@@ -425,7 +423,7 @@ var cases = [
     t.check(t.until(function() { return toggle(t, "Encrypted Client Hello").checked }, 4000), "no value with NordWhisper")
     t.eq(row.description, "Encrypt the server name as the VPN connects", "line")
     t.clearCalls(); click(t, "Encrypted Client Hello")
-    t.check(t.until(function() { return !toggle(t, "Encrypted Client Hello").checked && C.hero(t) === RECONNECT }, 3000), "switch or head: " + C.hero(t))
+    t.check(t.until(function() { return !toggle(t, "Encrypted Client Hello").checked && t.panel.mainCaption === RECONNECT }, 3000), "switch or caption: " + t.panel.mainCaption)
     t.eq(ran(t), ["nordvpn set ech off"], "commands")
     t.setVar("ECH_BLOCKED=1"); t.until(function() { return !t.vpn.busy }, 1000)
     click(t, "Encrypted Client Hello")
@@ -532,7 +530,9 @@ var cases = [
     t.fake("set protection off"); t.clearCalls(); t.vpn.refresh(); t.wait(300)
     t.check(!toggle(t, "Use custom DNS").checked, "the switch came back by itself")
     t.click(toggle(t, "Use custom DNS")); t.check(toggle(t, "Use custom DNS").checked, "not on")
-    t.wait(100); t.key(Qt.Key_Escape); t.key(Qt.Key_Escape); t.eq(t.panel.settingsPage, "security", "Esc, Esc")
+    // Out of the field, then what stands over the map, then the page.
+    t.wait(100); t.key(Qt.Key_Escape); t.key(Qt.Key_Escape); t.eq([C.told(t), t.panel.settingsPage], ["", "dns"], "Esc, Esc: over the map, page")
+    t.key(Qt.Key_Escape); t.eq(t.panel.settingsPage, "security", "a third Esc")
     t.panel.settingsPage = "dns"; t.wait(100)
     t.eq([toggle(t, "Use custom DNS").checked, ran(t)], [false, []], "the page again: switch, commands")
   } },
@@ -642,7 +642,7 @@ var cases = [
     t.key(Qt.Key_Return); onList(t, ["subnet:192.168.1.0/24"])
     t.panel.settingsPage = "security"; t.wait(100); click(t, "LAN discovery"); t.check(t.panel.confirming && t.shows(ASK_LAN), "LAN discovery on asks nothing")
   } },
-  { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet asks first and names its addresses: Cancel, Enter and Esc add nothing, Add adds it and the head warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
+  { id: "SET-101", state: "off", vars: ["PORTS=22"], title: "A very large subnet asks first and names its addresses: Cancel, Enter and Esc add nothing, Add adds it and the panel warns until the next press; the allowlist off asks first and deletes everything only after the yes; Restore says that the allowlist goes too", run: function(t) {
     var large = LARGE
     open(t); t.panel.settingsPage = "allowlist"; t.wait(100); show(t, 2); t.click(item(t, "subnetField")); t.type("11.0.0.0/8"); t.clearCalls()
     ;[Qt.Key_Return, Qt.Key_Escape].forEach(function(key) {
@@ -700,7 +700,7 @@ var cases = [
   } },
 
   // What the reviews of #256 found: keys meant for a field, lists after a
-  // failed read, and what the head says of a change.
+  // failed read, and what the panel says of a change.
   { id: "SET-104", state: "connected", title: "Letters and digits on the row of the firewall mark, or while a mark is not saved, are lost and no search; the field gets the keyboard back after NordVPN did not answer and after the firewall was off for a moment", run: function(t) {
     function typed(what) {
       t.type("0xd1c2/f"); t.wait(300)
@@ -788,12 +788,12 @@ var cases = [
     t.panel.barGlyphChanged.disconnect(watch); t.vpn.problemChanged.disconnect(watch)
     t.eq(claims, 0, "claimed protection before the settings were read")
   } },
-  { id: "SET-107", state: "connected", vars: ["ROUTING=disabled"], title: "Routing on while connected: the head says to reconnect if the internet does not come back, until the reconnect; with no VPN it says nothing", run: function(t) {
+  { id: "SET-107", state: "connected", vars: ["ROUTING=disabled"], title: "Routing on while connected: the panel says to reconnect if the internet does not come back, until the reconnect; with no VPN it says nothing", run: function(t) {
     var again = "If the internet does not come back, reconnect"
     open(t); click(t, "Route traffic through the VPN")
-    t.check(t.until(function() { return C.hero(t) === again }, 3000), "head " + C.hero(t))
-    t.wait(1300); t.eq(C.hero(t), again, "after a poll")
-    t.fake("connect de"); t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 }, 3000), "after a reconnect: " + C.hero(t))
+    t.check(t.until(function() { return C.told(t) === again }, 3000), "over the map: " + C.told(t))
+    t.wait(1300); t.eq(C.told(t), again, "after a poll")
+    t.fake("connect de"); t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 && C.told(t) === "" }, 3000), "after a reconnect: " + C.told(t))
     t.start("off", { vars: ["ROUTING=disabled"] }); open(t); click(t, "Route traffic through the VPN")
     t.check(t.until(function() { return t.vpn.vpnSettings.routing }, 3000), "not on"); t.wait(200); t.check(!t.shows(again), "said with no VPN")
   } },
@@ -830,25 +830,25 @@ var cases = [
       open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[2]); t.clearCalls(); t.key(Qt.Key_Return)
       if (t.panel.confirming) t.click(dialogButton(t, "Add"))
       t.check(t.until(function() { return ran(t).length > 0 }, 2000), "not sent"); t.panel.close(); t.wait(1500); t.panel.open(); t.wait(200)
-      var text = C.textItem(t, one[3])
-      t.check(text !== null, one[1] + ": head " + C.hero(t))
-      if (text) t.eq(C.sameColor(text.color, t.panel.urgent), one[1] === "allowlist-subnet", one[1] + ": urgent")
-      t.panel.close(); t.wait(100); t.panel.open(); t.wait(150); t.check(C.hero(t) !== one[3], one[1] + ": the note stays for ever")
+      t.eq(C.told(t), one[3], one[1] + ": over the map")
+      var title = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible })
+      if (title) t.eq(C.sameColor(title.color, t.panel.urgent), one[1] === "allowlist-subnet", one[1] + ": urgent")
+      t.panel.close(); t.wait(100); t.panel.open(); t.wait(150); t.check(C.told(t) !== one[3], one[1] + ": the note stays for ever")
     })
   } },
-  { id: "SET-112", state: "off", vars: ["FWMARK=0x77"], title: "Restore puts back another firewall mark: the head asks for the restart; with NordVPN's own mark it does not", run: function(t) {
+  { id: "SET-112", state: "off", vars: ["FWMARK=0x77"], title: "Restore puts back another firewall mark: the panel asks for the restart; with NordVPN's own mark it does not", run: function(t) {
     open(t); t.panel.askDefaults(); t.click(dialogButton(t, "Restore"))
-    t.check(t.until(function() { return C.hero(t) === RESTART }, 3000), "head " + C.hero(t))
+    t.check(t.until(function() { return C.told(t) === RESTART }, 3000), "over the map: " + C.told(t))
     t.clearCalls(); t.panel.askDefaults(); t.click(dialogButton(t, "Restore")); t.check(C.called(t, "nordvpn set defaults"), "not run")
-    t.wait(1200); t.check(C.hero(t) !== RESTART, "asks for a restart with the same mark")
+    t.wait(1200); t.check(C.told(t) !== RESTART, "asks for a restart with the same mark")
   } },
-  { id: "SET-113", state: "off", title: "An entry that is not added, since the list or Real-time protection was changed in a terminal a moment ago: the head says so and the text stays; one that is there already needs no word", run: function(t) {
+  { id: "SET-113", state: "off", title: "An entry that is not added, since the list or Real-time protection was changed in a terminal a moment ago: the panel says so and the text stays; one that is there already needs no word", run: function(t) {
     var not = "Not added: NordVPN's settings have just been changed elsewhere. Check them and try again"
     ;[["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set protection on", not], ["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set dns 1.1.1.1 8.8.8.8 8.8.4.4", not],
       ["allowlist", "allowlist-subnet", "192.0.2.0/24", "subnetField", ["PORTS=22"], "allowlist add subnet 192.0.2.0/26", not], ["dns", "dns-add", "9.9.9.9", "dnsField", ["DNS=1.1.1.1"], "set dns 1.1.1.1 9.9.9.9", ""]].forEach(function(one) {
       t.start("off", { vars: one[4] }); open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[2])
       C.pollSlowly(t); t.wait(1200); t.fake(one[5]); t.clearCalls(); t.key(Qt.Key_Return); t.wait(700)
-      t.eq([ran(t), t.vpn.lastError === "" ? "" : C.hero(t), item(t, one[3]).text], [[], one[6], one[6] === "" ? "" : one[2]], one[5] + ": commands, head, text")
+      t.eq([ran(t), C.told(t), item(t, one[3]).text], [[], one[6], one[6] === "" ? "" : one[2]], one[5] + ": commands, over the map, text")
     })
   } },
   { id: "SET-114", state: "off", vars: ["PORTS=22", "DNS=9.9.9.9"], title: "The allowlist names the arrows that choose the protocols; on an entry there and on a DNS server Enter and Delete remove; the protocol buttons are as high as the field and Add", run: function(t) {
@@ -976,7 +976,7 @@ var cases = [
     t.check(t.until(function() { return !t.vpn.vpnSettings.autoConnect }, 3000), "defaults not back")
     t.eq(C.placeRow(t).description, "", "after the defaults, which turn auto-connect off")
   } },
-  { id: "SET-77", state: "connected", vars: PLACE_ON, title: "A place that NordVPN refuses: its words in the head, no place named, and the list stays for another one", run: function(t) {
+  { id: "SET-77", state: "connected", vars: PLACE_ON, title: "A place that NordVPN refuses: its words over the map, no place named, and the list stays for another one", run: function(t) {
     C.openPlaces(t); C.clickRow(t, "Sweden")
     t.check(t.until(function() { return C.placeSaid(t)[0] === "Sweden" }, 3000), "says " + C.placeSaid(t))
     t.clearCalls(); C.clickRow(t, "Dedicated IP")
@@ -1058,7 +1058,7 @@ var cases = [
     press("Double VPN", "Double_VPN", "Double VPN")
     t.eq([t.vpn.connectionState, t.vpn.status.country, t.vpn.lastError, t.settings.lastTarget, t.panel.picking], ["connected", "Poland", "", undefined, true], "state, place, error, the last place, open")
   } },
-  { id: "SET-123", state: "off", vars: PLACE_ON.concat(["PQ=disabled"]), title: "Auto-connect to Double VPN in the Netherlands, then NordWhisper, which does not have it: NordVPN's sentence in the head, and the protocol and the place stay", run: function(t) {
+  { id: "SET-123", state: "off", vars: PLACE_ON.concat(["PQ=disabled"]), title: "Auto-connect to Double VPN in the Netherlands, then NordWhisper, which does not have it: NordVPN's sentence over the map, and the protocol and the place stay", run: function(t) {
     C.openPlaces(t); C.toggleRow(t, "Double VPN"); t.wait(100); C.clickRow(t, "Netherlands")
     t.check(t.until(function() { return C.placeSaid(t)[0] !== "" }, 3000), "says nothing")
     t.key(Qt.Key_Escape); t.clearCalls(); pick(t, "Whisper")
@@ -1097,7 +1097,7 @@ var cases = [
     t.check(C.called(t, "nordvpn groups"), "groups not read again")
     t.check(t.shows("TCP") && t.find(function(i) { return i.options !== undefined && i.value === "openvpn_tcp" }), "selected or title")
   } },
-  { id: "SET-34", state: "off", title: "Post-quantum on, click UDP, TCP or Whisper: refused, the head says why, NordLynx and post-quantum stay", run: function(t) {
+  { id: "SET-34", state: "off", title: "Post-quantum on, click UDP, TCP or Whisper: refused, the panel says why, NordLynx and post-quantum stay", run: function(t) {
     open(t)
     ;[["UDP", "openvpn_udp"], ["TCP", "openvpn_tcp"], ["Whisper", "nordwhisper"]].forEach(function(p) {
       t.vpn.lastError = ""; t.clearCalls(); pick(t, p[0])
@@ -1191,7 +1191,7 @@ var cases = [
     t.eq(ran(t), ["nordvpn set protocol openvpn_udp"], "commands")
     t.eq([t.vpn.connectionState, C.mainTexts(t)[0], selected(t), toggle(t, PQ).checked], ["connected", "Reconnect", "nordlynx", true], "state, button, protocol, post-quantum")
   } },
-  { id: "SET-37", state: "connected", vars: ["PQ=disabled", "AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=Onion_Over_VPN"], title: "Auto-connect refuses the protocol: NordVPN's sentence whole in the head, no reconnect", run: function(t) {
+  { id: "SET-37", state: "connected", vars: ["PQ=disabled", "AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=Onion_Over_VPN"], title: "Auto-connect refuses the protocol: NordVPN's sentence whole over the map, no reconnect", run: function(t) {
     open(t); t.clearCalls(); pick(t, "Whisper"); t.click(dialogButton(t, "Reconnect now"))
     C.error(t, "NordWhisper is not available with your current auto-connect settings. Set auto-connect to a different location or turn it off, then try again.")
     t.wait(800)
@@ -1209,7 +1209,7 @@ var cases = [
     t.check(C.called(t, "nordvpn connect") && C.state(t, "connected"), "not connected")
     t.eq(ran(t), ["nordvpn set protocol openvpn_tcp", "nordvpn connect Double_VPN"], "commands")
   } },
-  { id: "SET-39", state: "connected", title: "Post-quantum off while connected or paused: the head says Reconnect to apply changes, not as an error, until the reconnect", run: function(t) {
+  { id: "SET-39", state: "connected", title: "Post-quantum off while connected or paused: the line over the buttons says Reconnect to apply changes, not as an error, until the reconnect", run: function(t) {
     function note() { return C.textItem(t, RECONNECT) }
     open(t); click(t, PQ)
     t.check(t.until(function() { return note() !== null }, 3000), "no note: " + C.hero(t))
@@ -1392,8 +1392,7 @@ var cases = [
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
     t.key(Qt.Key_Return); t.key(Qt.Key_Right); t.key(Qt.Key_Return)
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    var line = t.find(function(i) { return i.text === "Something went wrong." && i.visible })
-    t.check(line && C.sameColor(line.color, t.panel.urgent), "no urgent line")
+    C.warned(t, "Something went wrong.")
   } },
   { id: "SET-63", state: "off", title: "A question that opens under a resting pointer keeps Cancel, so Enter, Enter changes nothing; the arrows and a moved pointer pick Restore", run: function(t) {
     open(t); t.panel.pointAt("content", { settingIndex: at(t, "defaults") })
@@ -1418,8 +1417,8 @@ var cases = [
     t.eq([Math.round(t.panel.settingsFlick.contentY), Math.round(t.panel.locationList.contentY)], [0, 0], "at the open")
   } },
   { id: "SET-67", state: "connected", vars: ["CONNECT_SECONDS=0"], title: "The note to reconnect goes with a reconnect made elsewhere that no poll saw, to another server and to the same one; without one it stays", run: function(t) {
-    function note() { return C.hero(t) === RECONNECT }
-    function germany() { return C.hero(t).indexOf("🇩🇪 ") === 0 }
+    function note() { return t.panel.mainCaption === RECONNECT }
+    function germany() { return C.hero(t).indexOf("🇩🇪 ") === 0 && !note() }
     open(t); click(t, PQ)
     t.check(t.until(note, 3000), "no note: " + C.hero(t))
     t.wait(2500)
@@ -1441,11 +1440,11 @@ var cases = [
     }
     savedClosed()
     t.panel.open(); t.wait(1300)
-    t.eq(C.hero(t), RECONNECT, "head at the next opening")
+    t.eq(t.panel.mainCaption, RECONNECT, "over the buttons at the next opening")
     savedClosed()
     t.fake("connect de")
     t.panel.open()
-    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 }, 2000), "an old note over a new connection: " + C.hero(t))
+    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 && t.panel.mainCaption !== RECONNECT }, 2000), "an old note over a new connection: " + t.panel.mainCaption)
   } },
   { id: "SET-69", state: "connected", vars: ["PQ=disabled", "CONNECT_SECONDS=2"], title: "A connect made elsewhere while the panel asks about a protocol: the question says Connecting and takes no yes until it has ended, then reconnects to the new place", run: function(t) {
     open(t); pick(t, "TCP")
@@ -1480,17 +1479,17 @@ var cases = [
     })
     t.start("paused", { vars: ["PQ=disabled", "PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"] })
     goes("pause", function() {})
-    t.eq([t.vpn.connectionState, C.hero(t), ran(t)], ["disconnected", C.NOT_BACK, []], "the end of the pause: state, head, commands")
+    t.eq([t.vpn.connectionState, C.told(t), ran(t)], ["disconnected", C.NOT_BACK, []], "the end of the pause: state, over the map, commands")
   } },
   { id: "SET-72", state: "connected", vars: ["CONNECT_SECONDS=0"], title: "The note to reconnect stays over one status with no answer, and goes with the next tunnel", run: function(t) {
     open(t); click(t, PQ)
-    t.check(t.until(function() { return C.hero(t) === RECONNECT }, 3000), "no note: " + C.hero(t))
+    t.check(t.until(function() { return t.panel.mainCaption === RECONNECT }, 3000), "no note: " + t.panel.mainCaption)
     t.wait(1200)
     C.silentOnce(t)
     t.wait(1200)
-    t.eq(C.hero(t), RECONNECT, "after no answer")
+    t.eq(t.panel.mainCaption, RECONNECT, "after no answer")
     t.fake("connect de")
-    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 }, 2500), "after another server: " + C.hero(t))
+    t.check(t.until(function() { return C.hero(t).indexOf("🇩🇪 ") === 0 && t.panel.mainCaption !== RECONNECT }, 2500), "after another server: " + C.hero(t))
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)

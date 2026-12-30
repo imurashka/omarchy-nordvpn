@@ -4,14 +4,12 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "../logic/Coffee.js" as Coffee
-import "../logic/Cursor.js" as Cursor
 import "../logic/Labels.js" as Labels
 
 // The panel's head: the state's glyph; "NordVPN" with the protocol beside
-// it, small and grey; under it a small flag and where you are, the state,
-// the last action's error in the urgent color and a link to NordVPN's page for
-// it, or that a new setting needs a reconnect or a restart. There is no power switch: the
-// buttons under the map (MainAction) connect, pause and disconnect.
+// it, small and grey; under it a small flag and where you are, or the state,
+// always on one line: what went wrong is over the map (Notice). There is no power
+// switch: the buttons under the map (MainAction) connect, pause and disconnect.
 RowLayout {
   id: hero
   required property var panel
@@ -34,8 +32,6 @@ RowLayout {
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignVCenter
     spacing: Style.space(2)
-    // Without the link: the cup beside it must not grow and narrow the error.
-    readonly property real textHeight: implicitHeight - (errorLink.visible ? errorLink.implicitHeight + spacing : 0)
 
     Row {
       spacing: Style.spacing.md
@@ -79,12 +75,11 @@ RowLayout {
       readonly property var way: named && namedSample.implicitWidth + 2 * Style.spacing.sm + statusText.implicitWidth <= width ? named : panel.heroLine
       // What the pointer on the line tells: the flags in names, the country of
       // the city, and under them the lines that the bar icon's tooltip has too.
-      // With a flag the line is a place, no error and no note. It can start with
+      // With a flag the line is a place, and no state. It can start with
       // the name of a server group, which is read from the left.
       readonly property string tip: statusHover.hovered && panel.vpn.connected && !panel.vpn.connecting && panel.heroLine.lead !== "" ? (I18n.rightToLeft ? "\u200F" : "") + Labels.connectionName(panel.vpn, panel.tr) + Labels.connectionDetails(panel.vpn, panel.tr) : ""
       Layout.fillWidth: true
-      Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight,
-        statusText.wraps ? statusText.implicitHeight : 0)
+      Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight)
       spacing: 0
       Text {
         // The way in, before the flag: "Fastest server ›" (Labels.heroLine).
@@ -124,8 +119,6 @@ RowLayout {
       FitText {
         id: statusText
         objectName: "heroStatus"
-        // An error and a note are read whole; a place stays on one line.
-        readonly property bool wraps: panel.heroError || panel.vpn.reconnectNote || panel.vpn.routingNote || panel.vpn.restartNote || panel.vpn.subnetNote
         Layout.fillWidth: true
         // The width never follows the text, which is chosen by it.
         Layout.preferredWidth: 0
@@ -133,13 +126,10 @@ RowLayout {
         // follows the text, and a Latin name like "Warsaw" stays on the left.
         horizontalAlignment: Text.AlignLeft
         texts: panel.heroLine.texts || [panel.heroLine.text]
-        color: panel.heroError || panel.heroLine.urgent === true ? panel.urgent : (panel.vpn.connected ? panel.foreground : panel.dim)
+        color: panel.vpn.connected ? panel.foreground : panel.dim
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
-        // NordVPN's reasons take three lines, or up to five beside the Update button.
-        wrapMode: wraps ? Text.WordWrap : Text.NoWrap
-        maximumLineCount: 6
-        elide: panel.vpn.connected || panel.vpn.connecting || wraps ? Text.ElideRight : Text.ElideNone
+        elide: panel.vpn.connected || panel.vpn.connecting ? Text.ElideRight : Text.ElideNone
         PanelToolTip {
           // Under the start of the line, so it covers neither the line nor the name above.
           x: I18n.rightToLeft ? statusRow.width - statusText.x - width : -statusText.x
@@ -151,17 +141,6 @@ RowLayout {
       }
 
       HoverHandler { id: statusHover }
-    }
-
-    // Reached with Up from the buttons under the map, too.
-    Link {
-      id: errorLink
-      objectName: "errorPage"
-      visible: panel.errorPage !== null
-      text: visible ? panel.tr.t(panel.errorPage.label) : ""
-      hasCursor: panel.hot("main") && panel.mainIndex === Cursor.PAGE
-      onPointed: panel.pointAt("main", { mainIndex: Cursor.PAGE })
-      onClicked: panel.openPage(panel.errorPage.url)
     }
   }
 
@@ -229,8 +208,8 @@ RowLayout {
     Link {
       objectName: "releaseNotes"
       Layout.alignment: Qt.AlignRight
-      // It gives its width to an error that has a link of its own.
-      visible: panel.vpn.updateUrl !== "" && panel.errorPage === null
+      panel: hero.panel
+      visible: panel.vpn.updateUrl !== ""
       text: panel.tr.t("update.notes", panel.vpn.updateVersion)
       onClicked: panel.openPage(panel.vpn.updateUrl)
     }
@@ -245,9 +224,9 @@ RowLayout {
     objectName: "support"
     visible: !updateBox.visible
     readonly property real gap: panel.metrics.section
-    readonly property real size: panel.cardPadding + headText.textHeight - gap
+    readonly property real size: panel.cardPadding + headText.implicitHeight - gap
     Layout.alignment: Qt.AlignTop | Qt.AlignRight
-    Layout.preferredHeight: headText.textHeight
+    Layout.preferredHeight: headText.implicitHeight
     Layout.preferredWidth: size
     Layout.rightMargin: Style.spacing.sm
     Rectangle {
@@ -286,35 +265,6 @@ RowLayout {
         cursorShape: Qt.PointingHandCursor
         onClicked: panel.openPage(panel.vpn.supportUrl)
       }
-    }
-  }
-
-  // A page in the browser, as one small line of text.
-  component Link: Text {
-    id: link
-    property bool hasCursor: false
-    signal clicked()
-    signal pointed()
-    textFormat: Text.PlainText
-    color: linkMouse.containsMouse || hasCursor ? hero.panel.foreground : hero.panel.dim
-    font.family: hero.panel.fontFamily
-    font.pixelSize: Style.font.caption
-    font.underline: true
-    CursorSurface {
-      z: -1
-      anchors.fill: parent
-      anchors.leftMargin: -Style.spacing.sm
-      anchors.rightMargin: -Style.spacing.sm
-      foreground: hero.panel.foreground
-      hasCursor: link.hasCursor
-    }
-    MouseArea {
-      id: linkMouse
-      anchors.fill: parent
-      hoverEnabled: true
-      cursorShape: Qt.PointingHandCursor
-      onEntered: link.pointed()
-      onClicked: link.clicked()
     }
   }
 }

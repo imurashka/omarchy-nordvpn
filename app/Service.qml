@@ -92,21 +92,27 @@ Item {
   property string _landingKey: ""
   // The status while last connected: the place a pause left, for the map and Resume.
   property var lastConnected: null
-  // The first line of the last failed command; the panel's head shows it.
+  // The first line of the last failed command, and that command's name
+  // (Queue.js): the panel shows both over the map (Labels.notice).
   property string lastError: ""
-  // Did the VPN come back when the time of a pause was up (Pause.js)? The head
+  property string lastErrorOf: ""
+  function _fail(name, error) {
+    lastErrorOf = name
+    lastError = error
+  }
+  // Did the VPN come back when the time of a pause was up (Pause.js)? The panel
   // says that it did not until the next press, or until the VPN is not off any
   // more; seen by a closed panel, it waits for the next opening.
   property var pauseWatch: Pause.none()
   readonly property bool pauseFailed: pauseWatch.failed
   onPauseFailedChanged: {
-    if (pauseFailed) lastError = "pause.failed"
+    if (pauseFailed) _fail("connect", "pause.failed")
     else if (lastError === "pause.failed") lastError = ""
   }
   // The last sign-out left the access token valid: the sign-in says so
   // until no panel is open or a sign-in starts.
   property bool tokenNote: false
-  // A changed setting waits for a reconnect: the head says so until the next
+  // A changed setting waits for a reconnect: the line over the buttons says so until the next
   // press, another tunnel or none, or until the panel that shows it closes.
   property bool reconnectNote: false
   // Routing has gone on under a VPN that is up. When NordVPN's service started
@@ -114,14 +120,14 @@ Item {
   // say so (docs/nordvpn-cli.md, "set routing"). Said as long as reconnectNote.
   property bool routingNote: false
   // NordVPN has saved a firewall mark that its service uses only after a
-  // restart: the head says so until the next press, a restart that is seen, or
+  // restart: the panel says so until the next press, a restart that is seen, or
   // until the panel that shows it closes. NordVPN never says which mark is in use.
   property bool restartNote: false
   // The mark before Restore, which can put back another one, until the settings
   // after it are read.
   property string _markBefore: ""
   property bool _restored: false
-  // NordVPN has added a subnet that it calls too large: the head says so until
+  // NordVPN has added a subnet that it calls too large: the panel says so until
   // the next press, or until the panel that shows it closes.
   property bool subnetNote: false
   function _clearNotes() {
@@ -439,7 +445,7 @@ Item {
   }
   function _sendChange(list, change, read) {
     if (!read) {
-      lastError = "signin.timeout"
+      _fail(list, "signin.timeout")
       return
     }
     var sent = false
@@ -451,7 +457,7 @@ Item {
     // since the read stays.
     else sent = _press(Cli.allowlistArgs(vpnSettings, change), "", undefined, change.kind === "subnet" && change.add ? ((change.told || []).length > 0 ? "y\n" : "n\n") : "")
     // An entry that is there already, or gone, is what the user wanted.
-    if (!sent && change.add && !Cli.hasEntry(vpnSettings, list, change)) lastError = "list.changed"
+    if (!sent && change.add && !Cli.hasEntry(vpnSettings, list, change)) _fail(list, "list.changed")
   }
 
   // Turns auto-connect on, or gives it another place: NordVPN saves the place
@@ -479,6 +485,8 @@ Item {
     if (loggedIn === true) {
       killSwitchOffHere = false
       browserWait.stop()
+      // That of a login that failed is over, also when no panel is open to see it.
+      lastError = ""
     } else if (loggedIn === false) pauseWatch = Pause.none()
   }
 
@@ -602,7 +610,7 @@ Item {
 
   // A command of the queue ended (Queue.finish).
   function _finished(done) {
-    if (done.error !== "") lastError = done.error
+    if (done.error !== "") _fail(done.name, done.error)
     // The command says it of a VPN that is up, NordVPN's app of a paused one
     // too. Not when the reconnect is on its way.
     if ((done.needsReconnect || (paused && done.changed && done.name === "post-quantum")) && !Queue.pending(queue, "connect")) reconnectNote = true

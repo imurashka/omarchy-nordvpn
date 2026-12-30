@@ -257,11 +257,11 @@ Panel {
 
   // One layout in every state: only the words, glyphs and values change.
   readonly property var heroLine: ready ? Labels.heroLine(vpn, pendingTarget, tr) : { via: "", lead: "", text: Labels.stateText(vpn, tr) }
-  // The head shows an error on the normal panel only; the other screens show theirs in place.
-  readonly property bool heroError: ready && vpn.lastError !== ""
-  // NordVPN's page for it, linked under it, or null (Cli.errorPage). Beside
-  // Restart shell the error takes up to six lines, and the link has no room.
-  readonly property var errorPage: heroError && vpn.restartVersion === "" ? Cli.errorPage(vpn.lastError) : null
+  // Over the map on the normal panel only; the other screens show their errors in place.
+  readonly property var notice: ready ? Labels.notice(vpn, tr) : null
+  function closeNotice() { vpn[notice.of] = notice.of === "lastError" ? "" : false }
+  // NordVPN's page for the error, linked under it, or null.
+  readonly property var errorPage: notice ? notice.page : null
   onErrorPageChanged: {
     // A hover held on the link goes with it (pointAt).
     if (!errorPage && heldPoint && heldPoint.indexes && heldPoint.indexes.mainIndex === Cursor.PAGE) heldPoint = null
@@ -668,6 +668,14 @@ Panel {
       settingIndex = settingIds.indexOf("autoconnect-place")
       if (!question && keyCatcher) keyCatcher.forceActiveFocus()
     }
+  }
+
+  // Esc closes the pause lengths first, then what stands over the map, then goes
+  // one level back, then closes the panel.
+  function stepOut() {
+    if (pauseOpen) pauseOpen = false
+    else if (notice) closeNotice()
+    else if (!goBack()) close()
   }
 
   // One level back: from the places for auto-connect, or from a page of
@@ -1254,8 +1262,8 @@ Panel {
   // change:
   //
   //   page
-  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, the state, or an error
-  //     MapCard       the map, and MainAction under it: the buttons of the state
+  //     HeroBar       the state's glyph, "NordVPN" and the protocol; where you are, or the state
+  //     MapCard       the map, or a Notice over it, and MainAction under it: the buttons of the state
   //     StatsCard     the numbers
   //     setup         a card while NordVPN cannot work: not installed, daemon down, no access
   //     no answer     a line while NordVPN does not answer; there is nothing to press
@@ -1339,12 +1347,7 @@ Panel {
 
       onMoveRequested: function(dx, dy) { root.moveCursor(dx, dy) }
       onActivateRequested: root.activateCursor()
-      // Esc closes the pause lengths first, then goes one level back, then
-      // closes the panel.
-      onCloseRequested: {
-        if (root.pauseOpen) root.pauseOpen = false
-        else if (!root.goBack()) root.close()
-      }
+      onCloseRequested: root.stepOut()
       onDeleteRequested: root.removeCursor()
       onTabRequested: function(direction) { root.switchPanel(direction) }
       // Gets each key before the shell's handler above does.

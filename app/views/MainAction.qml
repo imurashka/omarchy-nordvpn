@@ -29,7 +29,7 @@ ColumnLayout {
     visible: false
     textFormat: Text.PlainText
     font: caption.font
-    text: ["quick.title", "main.connectingHelp", "main.cancelWaits", "main.pausedHelp", "main.resumeTo", "main.pauseHow", "state.routingOff", "state.routingOffNoFirewall", "state.settingsUnread"].map(function(key) {
+    text: ["quick.title", "main.connectingHelp", "main.cancelWaits", "main.pausedHelp", "main.resumeTo", "main.pauseHow", "state.routingOff", "state.routingOffNoFirewall", "state.settingsUnread", "setting.reconnect"].map(function(key) {
       return panel.tr.t(key)
     }).join(" ") + " " + panel.tr.t("main.ip", "2001:db8::1")
   }
@@ -46,8 +46,9 @@ ColumnLayout {
       verticalAlignment: Text.AlignVCenter
       objectName: "mainCaption"
       texts: panel.mainCaptions
-      // Routing is off, and the VPN protects nothing (Labels.routingWarning).
-      color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : panel.label
+      // Routing is off, and the VPN protects nothing (Labels.routingWarning). A
+      // change that waits for the button under it is brighter than an address.
+      color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : text === panel.tr.t("setting.reconnect") ? panel.foreground : panel.label
       font.family: panel.fontFamily
       font.pixelSize: Style.font.caption
       // Arabic letters join, and a space between them tears the word.

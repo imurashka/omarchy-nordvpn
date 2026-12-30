@@ -16,7 +16,10 @@ var LTR = function(s) { return "⁦" + s + "⁩" }
 // The head's line, lead and text together.
 function hero(t) { var h = t.panel.heroLine; return (h.via ? h.via + " " : "") + (h.lead ? h.lead + " " : "") + h.text }
 
-// The longest reason the head has to hold, for CONNECT_LIMIT=0.
+// What the panel says over the map, an error or a note, or "".
+function told(t) { return t.panel.notice ? t.panel.notice.text : "" }
+
+// NordVPN's reason for a refused connect, for CONNECT_LIMIT=0.
 var TOO_MANY = "Too many connection attempts. Wait a while before trying again. Retrying now can make the waiting period longer."
 
 // The panel closed for a page or a terminal, which an open one covers; opens
@@ -38,16 +41,34 @@ function seen(t, read, done, ms) {
   return out
 }
 
-// The head after a pause that ended without the VPN: NordVPN's sentence.
+// What the panel says after a pause that ended without the VPN: NordVPN's sentence.
 var NOT_BACK = "We couldn't connect you to the VPN. Please check your internet connection and try again"
 
-// Waits for an error in the head and checks its words, and that none is cut.
+// Waits for an error and checks its words over the map, and that none is cut.
 function error(t, text, ms) {
   t.until(function() { return t.vpn.lastError !== "" }, ms || 4000)
-  t.eq(hero(t), text, "head")
+  t.eq(told(t), text, "over the map")
   t.wait(50)
-  var line = textItem(t, text)
-  t.check(line && !line.truncated, "cut after " + (line ? line.lineCount : 0) + " lines")
+  noticeFits(t)
+}
+
+// Over the map stands this text, as a warning: its title is in the urgent color.
+function warned(t, text) {
+  t.eq(told(t), text, "over the map")
+  var title = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible })
+  t.check(title && sameColor(title.color, t.panel.urgent), "the title is not urgent")
+}
+
+// What stands over the map is whole and inside it.
+function noticeFits(t) {
+  function part(name) { return t.find(function(i) { return i.objectName === name && i.visible }) }
+  var title = part("noticeTitle"), text = part("noticeText"), link = part("errorPage")
+  t.check(title && !title.truncated && title.lineCount === 1, "title: " + (title ? title.text : "none"))
+  t.check(text && !text.truncated, "cut after " + (text ? text.lineCount : 0) + " lines: " + told(t))
+  var map = t.find(function(i) { return i.serverPoint !== undefined }), last = link || text
+  if (!map || !last) return
+  var room = map.height - last.mapToItem(map, 0, last.height).y
+  t.check(room >= 0, told(t) + ": " + Math.round(-room) + " px under the map")
 }
 
 // The link under the error, to NordVPN's page for it: its words, or "" for none.

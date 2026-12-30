@@ -213,24 +213,18 @@ function placeName(vpn, tr) {
   return s.city !== "" ? tr.t("cityInCountry", s.city, country) : country
 }
 
-// The line under "NordVPN": the last action's error, or that a new setting
-// needs a reconnect or a restart of NordVPN's service, or a small flag (`lead`) and where you are, or the
-// state. `urgent` is a warning of NordVPN's, `named` a longer { via, lead }, and
-// `texts` are the text and shorter forms of it.
+// The line under "NordVPN": a small flag (`lead`) and where you are, or the
+// state. `named` is a longer { via, lead }, and `texts` are the text and shorter
+// forms of it.
 // Double VPN's server is "United Kingdom - Netherlands #10" and the status names
 // the exit; the lead shows both flags then.
 function heroLine(vpn, pendingTarget, tr) {
-  if (vpn.lastError) return { via: "", lead: "", text: errorText(vpn.lastError, tr) }
   var s = vpn.status
   // A connect of the panel's while connected (a switch) says where it goes.
   if (vpn.connecting && pendingTarget) {
     var texts = bareNames(pendingTarget, tr).map(function(name) { return tr.t("hero.connectingTo", name) })
     return { via: "", lead: targetFlag(pendingTarget, vpn.catalog), text: texts[0], texts: texts }
   }
-  if (vpn.reconnectNote && (vpn.connected || vpn.paused)) return { via: "", lead: "", text: tr.t("setting.reconnect") }
-  if (vpn.routingNote && vpn.connected) return { via: "", lead: "", text: tr.t("setting.routing.reconnect") }
-  if (vpn.restartNote) return { via: "", lead: "", text: tr.t("setting.fwmark.restart") }
-  if (vpn.subnetNote) return { via: "", lead: "", text: tr.t("setting.allowlist-subnet.large"), urgent: true }
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var flag = c ? Catalog.flag(c.code) : ""
@@ -255,6 +249,26 @@ function heroLine(vpn, pendingTarget, tr) {
     return line
   }
   return { via: "", lead: "", text: stateText(vpn, tr) }
+}
+
+// What the panel says over the map, or null for nothing: the last action's error,
+// else what a change of a setting still needs, else NordVPN's warning about one.
+//   { of, title, text, urgent, page }
+//   of     the property of the service that holds it, for its close button
+//   title  what did not work, by the command, since NordVPN's reasons are many;
+//          for the others the name of the setting
+//   page   NordVPN's page for it (Cli.errorPage), or null
+function notice(vpn, tr) {
+  function note(of, setting, text, urgent) { return { of: of, title: tr.t(setting), text: tr.t(text), urgent: urgent, page: null } }
+  if (vpn.lastError) {
+    var command = ["connect", "disconnect", "pause", "logout"].indexOf(vpn.lastErrorOf) !== -1 ? vpn.lastErrorOf : "setting"
+    // After no answer NordVPN may still do it. Restore can work in part.
+    var title = vpn.lastError === "signin.timeout" ? "state.noAnswer" : vpn.lastErrorOf === "defaults" ? "defaults.title" : "error." + command
+    return { of: "lastError", title: tr.t(title), text: errorText(vpn.lastError, tr), urgent: true, page: Cli.errorPage(vpn.lastError) }
+  }
+  if (vpn.routingNote && vpn.connected) return note("routingNote", "setting.routing", "setting.routing.reconnect", false)
+  if (vpn.restartNote) return note("restartNote", "setting.fwmark", "setting.fwmark.restart", false)
+  return vpn.subnetNote ? note("subnetNote", "setting.allowlist", "setting.allowlist-subnet.large", true) : null
 }
 
 // What a search says when only another protocol has what it looks for: the
@@ -298,23 +312,23 @@ function mainAction(id, tr) {
 // NordVPN's app does over its button. In a pause that began before the panel did,
 // NordVPN does not say what was paused, so it names where Resume now goes
 // (`resumeTarget`). What is wrong comes first: a Kill Switch or a routing that
-// blocks, as last read, and then that the settings cannot be read.
+// blocks, as last read, then that a new setting waits for a reconnect, whose
+// button is right under it (in a pause Resume now, which does it too), and then
+// that the settings cannot be read.
 //
 // The forms of the line, the whole one first: a place can be too long for it.
 function mainCaptions(vpn, pauseOpen, tr, resumeTarget) {
-  if (stateId(vpn) !== "paused" || vpn.blocked || vpn.settingsUnread || vpn.lastConnected) return [stateCaption(vpn, pauseOpen, tr)]
+  if (stateId(vpn) !== "paused" || vpn.blocked || vpn.reconnectNote || vpn.settingsUnread || vpn.lastConnected) return [stateCaption(vpn, pauseOpen, tr)]
   return targetNames(resumeTarget, tr).map(function(name) { return tr.t("main.resumeTo", name) })
 }
 
 function stateCaption(vpn, pauseOpen, tr) {
   var id = stateId(vpn)
+  var reconnect = vpn.reconnectNote ? tr.t("setting.reconnect") : ""
   if (id === "connecting") return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
-  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || settingsWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
+  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || reconnect || settingsWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
-  if (id === "paused" && !vpn.blocked && vpn.settingsUnread) return settingsWarning(vpn, tr)
-  if (id === "paused") return tr.t(vpn.blocked ? "state.blocked" : "main.pausedHelp")
-  // The head says that Kill Switch is blocking the internet, unless it has an error or a note to show.
-  if (id === "blocked" && (vpn.lastError || vpn.restartNote || vpn.subnetNote)) return tr.t("state.blocked")
+  if (id === "paused") return vpn.blocked ? tr.t("state.blocked") : reconnect || settingsWarning(vpn, tr) || tr.t("main.pausedHelp")
   return id === "disconnected" || id === "blocked" ? settingsWarning(vpn, tr) || tr.t("quick.title") : ""
 }
 

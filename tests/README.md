@@ -66,7 +66,7 @@ The `SIGN-13-<code>` case checks that the consent step's link and buttons keep o
 
 The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause the lines about routing that is off and the one about settings that cannot be read fit over the buttons, in every language.
 
-The `L10N-19-<code>` case checks in every language that the longest reason for a failed connect, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, an entry that was not added, the notes to reconnect and to restart and the warning about a large subnet are whole beside the Update button, the reason beside Restart shell too, that each link to NordVPN's page fits under its error, and that the questions about a new protocol, DNS servers, private subnets, covered subnets, the logout and the default settings fit their buttons.
+The `L10N-19-<code>` case checks in every language that NordVPN's longest sentence, the reason for a failed connect, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, an entry that was not added, the notes to reconnect and to restart and the warning about a large subnet are whole and inside the map with their titles and links, that the title fits for every command, that the head keeps its height, and that the questions about a new protocol, DNS servers, private subnets, covered subnets, the logout and the default settings fit their buttons.
 
 The `L10N-20-<code>` case checks in every language that each place, pair and server of Double VPN, the longest names there are, is whole over **Resume now** and in the head while the panel connects there, if need be in a shorter form.
 

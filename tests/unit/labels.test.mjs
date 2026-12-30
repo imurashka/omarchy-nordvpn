@@ -73,15 +73,36 @@ test("the state, in the order that matters", () => {
   assert.equal(Labels.stateText(vpn(""), tr), "state.disconnected")
 })
 
-test("the line under the title: an error, where you are, the target on the way, or the state", () => {
-  assert.deepEqual(Labels.heroLine(vpn(connectedText, { lastError: "Whoops! Connection failed." }), null, tr), { via: "", lead: "", text: "Whoops! Connection failed." })
-  // A sign-in that ends after the screen changed: its key translated, never the raw key.
-  assert.equal(Labels.heroLine(vpn(connectedText, { lastError: "signin.badToken" }), null, { t: () => "translated" }).text, "translated")
+test("what stands over the map: an error with its command, else what a change still needs, else a warning about one", () => {
+  const says = (props, text = connectedText) => { const n = Labels.notice(vpn(text, props), tr); return n && [n.of, n.title, n.text, n.urgent, n.page && n.page.label] }
+  assert.equal(says({}), null)
+  for (const command of ["connect", "disconnect", "pause", "logout"]) assert.deepEqual(says({ lastError: "No.", lastErrorOf: command }), ["lastError", "error." + command, "No.", true, null])
+  // No answer in time says nothing about the command, and Restore can work in part.
+  assert.deepEqual([says({ lastError: "signin.timeout", lastErrorOf: "disconnect" })[1], says({ lastError: "No.", lastErrorOf: "defaults" })[1]], ["state.noAnswer", "defaults.title"])
+  for (const command of ["killswitch", "dns", "allowlist", "", undefined]) assert.equal(says({ lastError: "No.", lastErrorOf: command })[1], "error.setting", command)
+  // A key of the panel's texts is translated, never shown as it is.
+  assert.equal(Labels.notice(vpn(connectedText, { lastError: "pause.failed" }), { t: key => "[" + key + "]" }).text, "[pause.failed]")
+  assert.equal(says({ lastError: "Too many connection attempts.", lastErrorOf: "connect" })[4], "errorPage.guide")
+  // Routing on matters only to a VPN that is up. An error goes before the notes, and they come back after it.
+  assert.deepEqual(says({ routingNote: true, restartNote: true }), ["routingNote", "setting.routing", "setting.routing.reconnect", false, null])
+  assert.equal(says({ routingNote: true }, ""), null)
+  assert.deepEqual(says({ restartNote: true, subnetNote: true }, ""), ["restartNote", "setting.fwmark", "setting.fwmark.restart", false, null])
+  assert.deepEqual(says({ subnetNote: true }, ""), ["subnetNote", "setting.allowlist", "setting.allowlist-subnet.large", true, null])
+  assert.equal(says({ lastError: "No.", restartNote: true })[2], "No.")
+})
+
+test("the line under the title: where you are, the target on the way, or the state, and never an error", () => {
+  const all = { lastError: "No.", reconnectNote: true, routingNote: true, restartNote: true, subnetNote: true }
+  assert.deepEqual(Labels.heroLine(vpn(connectedText, all), null, tr), Labels.heroLine(vpn(connectedText), null, tr))
+  assert.equal(Labels.heroLine(vpn("", { ...all, blocked: true }), null, tr).text, "state.blocked")
   assert.deepEqual(Labels.heroLine(vpn(connectedText), null, tr), { via: "", lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069" })
-  // A new setting waits for a reconnect: said while there is a VPN to reconnect, and never over an error.
-  const note = (text, more) => Labels.heroLine(vpn(text, { reconnectNote: true, ...more }), null, tr).text
-  assert.deepEqual([connectedText, "Status: Paused\nPause time left: 04:59\n", ""].map(text => note(text)), ["setting.reconnect", "setting.reconnect", "state.disconnected"])
-  assert.equal(note(connectedText, { lastError: "Whoops! Connection failed." }), "Whoops! Connection failed.")
+  // A new setting waits for a reconnect: said over its button while there is a VPN to
+  // reconnect, after what blocks and before what cannot be read.
+  const paused = "Status: Paused\nPause time left: 04:59\n"
+  const note = (text, more, open = false) => mainCaption(vpn(text, { reconnectNote: true, ...more }), open, tr)
+  assert.deepEqual([connectedText, paused, ""].map(text => note(text)), ["setting.reconnect", "setting.reconnect", "quick.title"])
+  assert.deepEqual([note(connectedText, { settingsUnread: true }), note(connectedText, {}, true), note(paused, { blocked: true }), note(connectedText, { notRouted: true, vpnSettings: { firewall: true } })],
+    ["setting.reconnect", "main.pauseHow", "state.blocked", "state.routingOff"])
   const going = Labels.heroLine(vpn("", { connecting: true }), { kind: "country", code: "US", name: "United States" }, tr)
   assert.deepEqual(going, { via: "", lead: "\u{1F1FA}\u{1F1F8}", text: "hero.connectingTo|United States", texts: ["hero.connectingTo|United States"] })
   assert.deepEqual(Labels.heroLine(vpn("Status: Paused\nPause time left: 04:59\n"), null, tr), { via: "", lead: "", text: "state.pausedLeft|4:59" })
@@ -187,9 +208,8 @@ test("the buttons under the map, for each state", () => {
   assert.equal(mainCaption(vpn("Status: Connecting\n"), false, tr), "main.connectingHelp")
   assert.equal(mainCaption(vpn("Status: Connecting\n", { cancelWaits: true }), false, tr), "main.cancelWaits")
   assert.equal(mainCaption(vpn(""), false, tr), "quick.title")
-  // Blocked, the head says so, unless it has an error to show.
-  assert.equal(mainCaption(vpn("", { blocked: true }), false, tr), "quick.title")
-  assert.equal(mainCaption(vpn("", { blocked: true, lastError: "pause.failed" }), false, tr), "state.blocked")
+  // Blocked, the head says so, also under an error.
+  assert.equal(mainCaption(vpn("", { blocked: true, lastError: "pause.failed" }), false, tr), "quick.title")
 })
 
 test("the numbers: the same four columns in every state", () => {
@@ -236,18 +256,6 @@ test("settings that cannot be read: over the buttons and in the tooltip, after w
   // Nobody knows if the traffic goes into the VPN: an empty shield, never "Secured".
   const unknown = vpn(connectedText, { settingsUnread: true, protectionUnknown: true })
   assert.deepEqual([Labels.barGlyph(unknown), Labels.stateText(unknown, tr)], [Labels.barGlyph(vpn("", { problem: "starting" })), unread])
-})
-
-test("a new firewall mark waits for a restart: the head says so in every state, and Kill Switch that blocks goes over the buttons", () => {
-  const note = (text, more) => Labels.heroLine(vpn(text, { restartNote: true, ...more }), null, tr).text
-  assert.deepEqual([note(connectedText), note(""), note("", { lastError: "No." })], ["setting.fwmark.restart", "setting.fwmark.restart", "No."])
-  assert.equal(mainCaption(vpn("Status: Disconnected\n", { blocked: true, restartNote: true }), false, tr), "state.blocked")
-})
-
-test("routing on under a VPN that is up: said only while connected; the note about a large subnet is urgent", () => {
-  assert.equal(Labels.heroLine(vpn(connectedText, { routingNote: true }), null, tr).text, "setting.routing.reconnect")
-  assert.equal(Labels.heroLine(vpn("", { routingNote: true }), null, tr).text, "state.disconnected")
-  assert.deepEqual(Labels.heroLine(vpn("", { subnetNote: true }), null, tr), { via: "", lead: "", text: "setting.allowlist-subnet.large", urgent: true })
 })
 
 test("the icon, the tooltip, the head, the caption and the buttons say the same in every state", () => {
@@ -304,7 +312,7 @@ test("the header and tooltip keep markup in errors and place names", () => {
   const going = vpn("Status: Connecting\n")
   assert.equal(Labels.targetLabel(city, tr), `cityInCountry|<img src=x>|${markup}`)
   assert.equal(Labels.heroLine(going, city, tr).text, `hero.connectingTo|cityInCountry|<img src=x>|${markup}`)
-  assert.equal(Labels.heroLine(vpn(connectedText, { lastError: markup }), null, tr).text, markup)
+  assert.equal(Labels.notice(vpn(connectedText, { lastError: markup }), tr).text, markup)
 
   const on = vpn(`Status: Connected\nServer: Germany #1234\nHostname: de1234.nordvpn.com\nCountry: ${markup}\nCity: <img src=x>\n`)
   assert.equal(Labels.heroLine(on, null, tr).text, `cityInCountry|<img src=x>|${markup} · \u2066#1234\u2069`)

@@ -306,8 +306,16 @@ function messagesFitCase(language) {
     title: "NordVPN's longest reason, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, and the notes to reconnect and to restart are whole beside the Update button, the reason beside Restart shell too; each link to NordVPN's page fits under its error; the questions about a new protocol, DNS servers and private subnets fit their buttons",
     run: function(t) {
       t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
+      var head = t.find(function(i) { return String(i).indexOf("HeroBar") === 0 }), high = head.height
       t.vpn.setProtocol("openvpn_udp")
       C.error(t, t.panel.strings.t("protocol.postQuantumOn"))
+      // The title for each command, and NordVPN's longest sentence, with a line for each.
+      ;["connect", "disconnect", "pause", "logout", "set"].forEach(function(command) {
+        t.vpn.lastErrorOf = command
+        t.vpn.lastError = "Some default settings could not be applied. The reset finished, but these settings may not be active: firewall, routing. Run 'nordvpn set defaults' again to retry. If the problem continues, contact support."
+        t.wait(20)
+        C.noticeFits(t)
+      })
       ;["pause.failed", "firewall.killSwitchOn", "routing.meshnetOn", "list.changed", "pair.none"].forEach(function(key) {
         t.vpn.lastError = key
         C.error(t, t.panel.strings.t(key))
@@ -317,6 +325,7 @@ function messagesFitCase(language) {
       t.wait(50)
       var restart = C.textItem(t, t.panel.strings.t("setting.fwmark.restart"))
       t.check(restart && !restart.truncated, "the note to restart is cut or does not show")
+      C.noticeFits(t)
       t.vpn.restartNote = false
       t.vpn.reconnectNote = true
       t.wait(50)
@@ -327,11 +336,14 @@ function messagesFitCase(language) {
       t.wait(50)
       var again = C.textItem(t, t.panel.strings.t("setting.routing.reconnect"))
       t.check(again && !again.truncated, "the note after routing on is cut or does not show")
+      C.noticeFits(t)
       t.vpn.routingNote = false
       t.vpn.subnetNote = true
       t.wait(50)
       var large = C.textItem(t, t.panel.strings.t("setting.allowlist-subnet.large"))
       t.check(large && !large.truncated, "the note about a large subnet is cut or does not show")
+      C.noticeFits(t)
+      t.eq(head.height, high, "the height of the head")
       t.vpn.subnetNote = false
       ;[["protocol.reconnect", function() { t.panel.pickProtocol("openvpn_udp") }],
         ["protocol.reconnect", function() { t.vpn.wayInKey = "s:au1101"; t.vpn.wayInServer = t.vpn.status.server; t.panel.pickProtocol("nordwhisper") }],
@@ -360,6 +372,7 @@ function messagesFitCase(language) {
       ;["Too many connection attempts", "We couldn't connect you to the VPN", "Your account has expired", "You don’t have a dedicated IP subscription", "select the preferred server location for your dedicated IP"].forEach(function(error) {
         t.vpn.lastError = error
         t.wait(20)
+        C.noticeFits(t)
         var link = C.errorLink(t)
         var update = t.find(function(i) { return i.objectName === "updateButton" && i.visible })
         t.check(link && link.text !== "" && link.text.indexOf("errorPage.") === -1 && link.lineCount === 1 && C.inside(link) && C.inside(update),
@@ -369,8 +382,7 @@ function messagesFitCase(language) {
       C.installFiles(t, "99.0.0")
       t.check(t.until(function() { return C.textItem(t, t.panel.strings.t("update.restart")) !== null }, 2000), "no Restart shell")
       C.error(t, C.TOO_MANY)
-      // The reason has up to six lines there, and no room for a seventh.
-      t.eq(C.errorPage(t), "", "a link beside Restart shell")
+      t.check(C.errorPage(t) !== "", "no link beside Restart shell")
     }
   }
 }
