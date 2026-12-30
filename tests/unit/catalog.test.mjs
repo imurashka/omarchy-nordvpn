@@ -90,22 +90,36 @@ test("flags", () => {
   assert.equal(Catalog.flag("de"), "")
 })
 
-test("search finds a country by its ISO code, the UK alias and its local name", () => {
+test("search finds a country by its ISO code, the aliases UK, USA and UAE, and its local name", () => {
   const gb = Catalog.parseCatalog(JSON.stringify([
     { name: "United Kingdom", code: "GB", serverCount: 1, cities: [] },
     { name: "Ukraine", code: "UA", serverCount: 1, cities: [] }]))
   assert.equal(Catalog.search(gb, "gb")[0].target.code, "GB")
   assert.deepEqual(Catalog.search(gb, "UK").map(h => h.target.code), ["GB", "UA"])
+  const alias = Catalog.parseCatalog(JSON.stringify([
+    { name: "United Arab Emirates", code: "AE", serverCount: 1, cities: [] },
+    { name: "United States", code: "US", serverCount: 1, cities: [] },
+    { name: "Zambia", code: "ZM", serverCount: 1, cities: [{ name: "Lusaka", serverCount: 1 }] }]))
+  assert.deepEqual(["usa", "UAE"].map(q => Catalog.search(alias, q)[0].target.code), ["US", "AE"])
   const local = Catalog.localize(catalog, c => ({ DE: "Германия", US: "США" })[c.code] || c.name)
   assert.equal(Catalog.search(local, "герм")[0].target.code, "DE")
   assert.equal(Catalog.search(local, "germ")[0].target.code, "DE")
   assert.equal(Catalog.search(local, "сш")[0].target.name, "United States")
-  // Turkish has an i with no dot, and a Sinhala name may be typed without its joiner.
+  // Letters that have no accent to take away, an apostrophe of the keyboard, the
+  // hamza, the Arabic letters of a Persian name, a final sigma, a Sinhala joiner.
   const named = names => Catalog.localize(catalog, c => names[c.code] || c.name)
-  for (const [name, query] of [["Irak", "ırak"], ["Mısır", "misir"], ["බ්‍රසීලය", "බ්රසීලය"]])
+  for (const [name, query] of [["Irak", "ırak"], ["Mısır", "misir"], ["Włochy", "wlochy"], ["Đức", "duc"], ["Østrig", "ostrig"], ["Færøerne", "faeroerne"],
+    ["Großbritannien", "GROSSBRITANNIEN"], ["Þýskaland", "thyskaland"], ["Svíþjóð", "svithjod"], ["В’єтнам", "в'єтнам"], ["Oʻzbekiston", "o'zbekiston"], ["צ׳ילה", "צ'ילה"],
+    ["ألمانيا", "المانيا"], ["المملكة المتحدة", "المملكه المتحده"], ["ترکیه", "تركيه"], ["Ισπανία", "ΙΣ"], ["බ්‍රසීලය", "බ්රසීලය"]])
     assert.equal(Catalog.search(named({ DE: name }), query)[0]?.target.code, "DE", query)
   assert.deepEqual(local.map(c => c.local), ["Andorra", "Lao People's Democratic Republic", "Германия", "США"])
   assert.equal(catalog[0].local, undefined)
+})
+
+test("search: the whole name of a country comes before another country's code", () => {
+  const vi = Catalog.localize(Catalog.parseCatalog(JSON.stringify([
+    { name: "Malaysia", code: "MY", serverCount: 1, cities: [] }, { name: "United States", code: "US", serverCount: 1, cities: [] }])), c => c.code === "US" ? "Mỹ" : c.name)
+  for (const query of ["Mỹ", "my"]) assert.deepEqual(Catalog.search(vi, query).map(h => h.target.code), ["US", "MY"], query)
 })
 
 test("reconnect: the last place while it is the connection, else what the status names", () => {

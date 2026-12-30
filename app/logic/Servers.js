@@ -283,7 +283,7 @@ function find(servers, catalog, query, protocol, group) {
   // In a country by their number, whatever their city.
   hits.sort(function(a, b) { return b.open - a.open || b.exact - a.exact || a.rank - b.rank || a.number - b.number })
   function isMeant(hit) {
-    return hit.exact && !hits.some(function(other) { return other !== hit && other.exact && other.score <= hit.score })
+    return hit.exact && hit.score < ENTRY && !hits.some(function(other) { return other !== hit && other.exact && other.score <= hit.score })
   }
   return hits.slice(0, MAX_FOUND).map(function(hit, i) {
     return Object.assign(described(hit.entry, hit.number, protocol), { meant: i === 0 && isMeant(hit) })
@@ -294,6 +294,11 @@ function find(servers, catalog, query, protocol, group) {
 function hasTag(e, text) {
   return e.tag === text || (e.tag.length === 2 && e.code.toLowerCase() === text)
 }
+
+// The score of a pair when the text names only the country where it goes in:
+// "canada 64" would come out in the United States. After all others, and Enter
+// does not take it.
+var ENTRY = 3
 
 // How well a text names the servers of an entry, as Catalog.matchScore says it:
 // the city, the group, or what stands before the number in `nordvpn status`:
@@ -311,6 +316,7 @@ function nameScore(e, country, entryCountry, text) {
   // "sweden ›" is on its way to a pair, and not Sweden itself.
   var query = Rows.spaced(text) + (/[>-]\s*$/.test(text) ? " " : "")
   var found = Rows.hitsInGroup({ group: group }, query, function(part) {
+    if (entryCountry && Rows.namesCountry(entryCountry, part) && !Rows.namesCountry(country, part)) return [ENTRY]
     var scores = names.map(function(name) { return Catalog.matchScore(name, part) })
     if (entryCountry && Rows.namesPair(entryCountry, country, part)) scores.push(1)
     if (part !== query) scores.push(Rows.countryScore(country, part))
