@@ -110,6 +110,13 @@ for (const [name, edit, error] of needed) {
   })
 }
 
+test("the checker rejects a link of the docs to no file or no heading", t => {
+  const root = released(t, root => writeFileSync(join(root, "README.md"), "# The `one` heading\n[a](#the-one-heading) [b](https://a.b/c#d) [c](manifest.json) [d](#gone) [e](docs/gone.md#x)\n"))
+  const { status, stderr } = check(root, "HEAD")
+  assert.equal(status, 1, stderr)
+  assert.equal(stderr, "README.md: the link #gone names no heading\nREADME.md: the link docs/gone.md#x names no file\n")
+})
+
 test("the checker lets a text go that the last release no longer asks for, and new ones come", t => {
   const root = released(t, root => editAll(root, s => s["signin.gone"] = "Gone"))
   editAll(root, s => { delete s["signin.gone"]; s["signin.fresh"] = "Fresh" })

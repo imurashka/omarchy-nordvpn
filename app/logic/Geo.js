@@ -1,13 +1,13 @@
 .pragma library
 .import "Catalog.js" as Catalog
 
+// The world map: where places sit, home from the time zone, and the arc
+// between home and the server.
+
 // A place on the map: a city of the catalog and its country.
 function placeAt(country, city) {
   return { lat: city.lat, lon: city.lon, city: city.name, country: country.name, code: country.code }
 }
-
-// The world map: where places sit, home from the time zone, and the arc
-// between home and the server.
 
 // Where a country sits on the map: its city with the most servers, or the
 // named city when there is one.

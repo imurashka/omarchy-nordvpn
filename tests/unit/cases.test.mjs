@@ -131,19 +131,21 @@ test("BAR-42: README and GLOSSARY name no part the panel no longer has", () => {
   assert.doesNotMatch(read("GLOSSARY.md"), gone)
 })
 
-test("KEY-164: every key a hint names is in the guide's key table, in the row of its tab", () => {
+test("KEY-164: every key a hint names is in the guide's key table, in the column of its tab", () => {
   const en = JSON.parse(read("texts/en.json"))
-  const table = Object.fromEntries([...read("docs/features.md").matchAll(/^\| (Search field|Elsewhere) \| (.*) \|$/gm)]
-    .map(m => [m[1], [...m[2].matchAll(/`([^`]+)`/g)].map(k => k[1])]))
+  // [the keys of a row, what they do in the search field, what they do elsewhere]; an empty cell is nothing.
+  const table = read("docs/features.md").split("## Keys\n")[1].split("\n").filter(line => line.startsWith("| "))
+    .map(line => line.split("|").slice(1, 4).map(cell => cell.trim()))
+  const keysIn = column => table.filter(row => row[column] !== "").flatMap(row => [...row[0].matchAll(/`([^`]+)`/g)].map(k => k[1]))
   // The search field takes the keys on every list of places; the panel itself on Settings.
-  const rowOf = { favorites: "Search field", locations: "Search field", specialty: "Search field", settings: "Elsewhere", autoconnect: "Search field" }
-  for (const [view, row] of Object.entries(rowOf)) {
+  const columnOf = { favorites: 1, locations: 1, specialty: 1, settings: 2, autoconnect: 1 }
+  for (const [view, column] of Object.entries(columnOf)) {
     const keys = en["keys." + view].split(" · ").flatMap(hint => {
       const k = hint.split(" ")[0]
       return k === "↑↓" || k === "←→" ? [...k] : [k]
     })
     assert.ok(keys.length > 2, view)
-    assert.deepEqual(keys.filter(k => !table[row].includes(k)), [], `${view}: keys missing from the guide's row "${row}"`)
+    assert.deepEqual(keys.filter(k => !keysIn(column).includes(k)), [], `${view}: keys missing from the guide's column ${column + 1}`)
   }
 })
 
