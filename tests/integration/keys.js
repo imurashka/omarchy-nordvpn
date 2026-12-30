@@ -359,6 +359,7 @@ var cases = [
     t.check(t.texts().some(function(s) { return /star|connect/i.test(s) && s.length > 20 }), "no line on how to fill the tab")
   } },
   { id: "KEY-167", state: "connected", title: "The current place keeps its fill and shows the cursor on Favorites, Locations and in search", run: function(t) {
+    t.check(t.row("Poland").current, "no fill without the cursor")
     C.cursorTo(t, "Poland")
     checkCurrentCursor(t, t.row("Poland"), "Favorites")
     toView(t, "locations")
@@ -482,9 +483,10 @@ var cases = [
   } },
   { id: "KEY-115", state: "connected", title: "←, → walk the protocols from the one in use", run: function(t) {
     toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(K.down)
-    var a = t.panel.protocolIndex
-    t.clearCalls(); t.key(K.right); var b = t.panel.protocolIndex; t.key(K.left)
-    t.eq([a, b, t.panel.protocolIndex], [0, 1, 0], "protocol cursor")
+    var buttons = t.find(function(i) { return i.options !== undefined && i.cursorIndex !== undefined && i.visible }), lit = [buttons.cursorIndex]
+    t.clearCalls()
+    ;[K.right, K.left, K.down].forEach(function(key) { t.key(key); lit.push(buttons.cursorIndex) })
+    t.eq(lit, [0, 1, 0, -1], "the button that is lit, and none on the next row")
     t.check(C.notCalled(t, "nordvpn set "), "ran")
   } },
   { id: "KEY-116", state: "connected", vars: ["PQ=disabled"], title: "Enter on TCP asks, Enter at once cancels; → and Enter set it", run: function(t) {
@@ -643,6 +645,10 @@ var cases = [
     t.hover(C.groupItem(t, "Double VPN")); out.push(cur(t))
     t.key(K.down); out.push(cur(t))
     t.eq(out, ["content:Netherlands", "content:Double VPN", "tabs:favorites", "main:1", "main:2", "content:Double VPN", "content:Onion Over VPN"], "cursor")
+    C.say(t, { error: C.TOO_MANY, of: "connect" }); t.wait(100); t.hover(C.errorLink(t))
+    t.eq([t.panel.area, C.errorLink(t).hasCursor], ["main", true], "the link under an error")
+    C.settingAt(t, "notify"); t.hover(C.pageHead(t))
+    t.eq([t.panel.cursorActive, t.panel.area], [true, "back"], "the way back of a page")
   } },
   { id: "KEY-141", state: "connected", title: "A click on a row, a card or a button does what Enter does", run: function(t) {
     t.click(t.button("Pause"))
@@ -1228,6 +1234,15 @@ var cases = [
         t.until(function() { return !t.panel.gate.swapped }, 1500)
       }
     })
+    C.room(t, 0)
+    ;[["protection", "Turn off"], ["lan-discovery", "Continue"], ["defaults", "Restore"]].forEach(function(one) {
+      toView(t, "settings"); t.panel.settingsFlick.show(C.settingAt(t, one[0])); t.wait(100)
+      t.panel.activateSetting(one[0]); t.wait(100); t.until(function() { return !t.panel.gate.swapped }, 1500); t.clearCalls()
+      var shown = t.panel.settingsPage, yes = t.find(function(i) { return i.modelData === one[1] && i.destructive === true && i.visible })
+      t.doubleClick(yes, yes.width / 2, yes.height / 2); t.wait(500)
+      t.eq([C.changes(t).length, t.panel.view, t.panel.settingsPage, t.panel.confirming], [1, "settings", shown, false], one[0] + ", the yes: commands, tab, page, question")
+      t.until(function() { return !t.vpn.busy && !t.panel.gate.swapped }, 3000)
+    })
   } },
   { id: "KEY-203", state: "connected", vars: ["PQ=disabled"], title: "A double click beside a question, or away from the open lengths of a pause, connects to no place under it; a click there after it does", run: function(t) {
     var row = t.row("New York")
@@ -1251,6 +1266,20 @@ var cases = [
     t.eq([t.panel.settingsPage, t.panel.settingIds.indexOf("notify") !== -1], ["general", true], "a page")
     C.ipc(t, "openView").openView("settings"); t.wait(150)
     t.eq([t.panel.settingsPage, t.panel.view], ["", "settings"], "opened again: page, tab")
+  } },
+  { id: "KEY-210", state: "off", settings: { favorites: [], recent: [] }, title: "The next opening starts anew: Locations at its top with no country open, and a short screen at the top of the page", run: function(t) {
+    function reopen() { t.panel.close(); t.wait(100); t.panel.open(); t.wait(200) }
+    var list = t.panel.locationList, page = t.panel.panelFlick
+    function top() { return [Math.round(list.contentY - list.originY), Math.round(page.contentY + page.topMargin)] }
+    list.positionViewAtEnd(); t.wait(100)
+    t.check(top()[0] > 200, "not scrolled")
+    reopen(); t.eq(top(), [0, 0], "scrolled: the list, the page")
+    C.toggleRow(t, "Germany"); t.wait(100)
+    t.check(C.rowIndex(t, "Berlin") !== -1, "Germany is not open")
+    reopen(); t.eq([t.panel.openPath, C.rowIndex(t, "Berlin")], ["", -1], "open country, a city of it")
+    C.room(t, 480); page.contentY = page.contentHeight - page.height; t.wait(50)
+    t.check(top()[1] > 0, "the page is not scrolled")
+    reopen(); t.eq(top(), [0, 0], "on a short screen: the list, the page")
   } },
   { id: "KEY-206", state: "off", settings: { favorites: ["c:PL", "c:GB", "c:DE", "c:US", "c:FR", "c:SE", "c:NL", "c:CA", "c:IT", "c:ES"], recent: [] }, title: "A pointer that comes straight onto the star or the chevron of a row takes the cursor there, also after a scroll under it", run: function(t) {
     ;["rowStar", "rowChevronSlot"].forEach(function(name) {

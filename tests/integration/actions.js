@@ -31,6 +31,8 @@ var cases = [
     t.until(function() { return t.vpn.connecting }, 1500)
     t.eq(C.hero(t), C.QUICK + " Connecting to Fastest server…", "head while connecting")
     t.eq(C.mainTexts(t), ["Cancel"], "button while connecting")
+    var shield = t.find(function(i) { return String(i.parent).indexOf("HeroBar") === 0 && i.text === t.panel.barGlyph })
+    t.check(C.seen(t, function() { return shield.opacity }, function() { return false }, 500).length > 3, "the shield does not pulse")
     C.state(t, "connected")
     t.check(C.hero(t).indexOf("🇵🇱 Warsaw · ") !== -1, "head after: " + C.hero(t))
   } },
@@ -696,7 +698,7 @@ var cases = [
     t.vpn.connectTo({ kind: "recommended" })
     C.state(t, "connected")
   } },
-  { id: "ACT-51", state: "off", closed: true, vars: ["CONNECT_SECONDS=3"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "A connect that NordVPN refuses because another one runs says so and is no recent place", run: function(t) {
+  { id: "ACT-51", state: "off", closed: true, vars: ["CONNECT_SECONDS=3"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "A connect refused because another one runs says so and is no recent place; the next opening shows no old error over a new connection", run: function(t) {
     // The panel has not seen the other connect yet: it polls rarely here.
     C.elsewhere(t, "connect se")
     t.sh("until grep -q STATUS=connecting \"$FAKE_NORDVPN_DIR/state\"; do sleep 0.02; done")
@@ -704,5 +706,9 @@ var cases = [
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 2000), "no error")
     t.eq(C.told(t), "Connecting to NordVPN is already in progress.", "over the map")
     t.eq([t.settings.recent, t.vpn.pendingKey], [[], ""], "recent, place")
+    // The VPN goes elsewhere while the panel is closed: the error is old at the opening.
+    C.state(t, "connected"); t.setVar("CONNECT_SECONDS=0"); t.fake("connect nl")
+    t.panel.open()
+    t.check(t.until(function() { return C.hero(t).indexOf("🇳🇱 ") === 0 && C.told(t) === "" }, 2000), "the old error over the new connection: " + C.told(t) + ", " + C.hero(t))
   } },
 ]

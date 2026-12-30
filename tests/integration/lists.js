@@ -21,6 +21,7 @@ var cases = [
     C.setView(t, "favorites")
     var rows = C.rowTitles(t).filter(function(s) { return s !== "Fastest server" })
     t.eq(rows, ["# recent", "Germany"], "rows")
+    t.check(!t.shows("Star a place"), "it says how to fill the tab")
   } },
   { id: "FAV-27", state: "off", settings: { favorites: ["c:PL", "c:GB", "c:DE"], recent: [] }, title: "A double click on a star of Favorites takes out that place only; a click later takes out the next one", run: function(t) {
     C.setView(t, "favorites"); t.wait(100)
