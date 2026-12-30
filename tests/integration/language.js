@@ -1,5 +1,6 @@
 .pragma library
 .import "common.js" as C
+.import "app/logic/Press.js" as Press
 
 // Languages: 50 files in texts/, English the source. tools/check.mjs checks
 // keys, plural forms and placeholders; these check the panel in a language.
@@ -383,15 +384,16 @@ function messagesFitCase(language) {
       C.noticeFits(t)
       t.eq(head.height, high, "the height of the head")
       t.vpn.subnetNote = false
-      ;[["protocol.reconnect", function() { t.panel.askProtocol("openvpn_udp") }],
-        ["protocol.reconnect", function() { t.vpn.wayInKey = "s:au1101"; t.vpn.wayInServer = t.vpn.status.server; t.panel.askProtocol("nordwhisper") }],
-        ["setting.protection.confirmYes", function() { t.panel.askSwitch("protection") }],
-        ["setting.lan-discovery.confirmYes", function() { t.panel.askSwitch("lan-discovery") }],
-        ["account.signOut", function() { t.panel.askSignOut() }],
-        ["defaults.restore", function() { t.panel.askDefaults() }],
-        ["setting.allowlist-subnet.confirmYes", function() { t.panel.addSubnet("192.0.2.0/24") }],
+      var tr = t.panel.tr
+      ;[["protocol.reconnect", function() { t.panel.take(Press.askProtocol("openvpn_udp", t.vpn, t.panel.settingsUi, tr)) }],
+        ["protocol.reconnect", function() { t.vpn.wayInKey = "s:au1101"; t.vpn.wayInServer = t.vpn.status.server; t.panel.take(Press.askProtocol("nordwhisper", t.vpn, t.panel.settingsUi, tr)) }],
+        ["setting.protection.confirmYes", function() { t.panel.take(Press.switchAsks("protection", t.vpn, tr)) }],
+        ["setting.lan-discovery.confirmYes", function() { t.panel.take(Press.switchAsks("lan-discovery", t.vpn, tr)) }],
+        ["account.signOut", function() { t.panel.activateSetting("account") }],
+        ["defaults.restore", function() { t.panel.activateSetting("defaults") }],
+        ["setting.allowlist-subnet.confirmYes", function() { t.panel.take(Press.subnet("192.0.2.0/24", t.vpn, tr)) }],
         // The longest question: the range, what it means, and eight subnets it deletes.
-        ["setting.dns-add.add", function() { t.panel.addSubnet("0.0.0.0/0") }]].forEach(function(question) {
+        ["setting.dns-add.add", function() { t.panel.take(Press.subnet("0.0.0.0/0", t.vpn, tr)) }]].forEach(function(question) {
         question[1]()
         t.wait(50)
         ;[t.panel.strings.t("main.cancel"), t.panel.strings.t(question[0])].forEach(function(text, index) {

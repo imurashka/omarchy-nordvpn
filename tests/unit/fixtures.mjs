@@ -52,6 +52,6 @@ export function vpn(statusText = "", props = {}) {
   return {
     installed: true, problem: "", loggedIn: true, catalog, status, vpnSettings: Cli.parseSettings(""), serverLoad: -1, pendingKey: "",
     connected: status.state === "connected", paused: status.state === "paused", connecting: status.state === "connecting",
-    blocked: false, ...props
+    blocked: false, settingsOld: false, saving: () => false, email: "", subscription: "", accountDetails: {}, ...props
   }
 }

@@ -193,18 +193,8 @@ Item {
   // The VPN is up and NordVPN sends no traffic into it (Labels.routingWarning).
   readonly property bool notRouted: connected && !connecting && !vpnSettings.routing
 
-  // Nord's privacy policy, linked from the consent step.
-  readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
   // Where Nord Account makes access tokens, linked from the sign-in.
   readonly property string tokensUrl: "https://my.nordaccount.com/dashboard/nordvpn/access-tokens"
-  // The subscriptions in Nord Account, where Manage of NordVPN's app goes too.
-  readonly property string subscriptionsUrl: "https://my.nordaccount.com/billing/my-subscriptions/"
-  // The documents that `nordvpn account` links, by the id of their row in Settings.
-  readonly property var legalUrls: ({
-    terms: "https://my.nordaccount.com/legal/terms-of-service/",
-    renewal: "https://my.nordaccount.com/legal/terms-of-service/subscription/",
-    privacy: privacyUrl
-  })
 
   // The plugin's own updates (Release.js): the code that runs, the files on
   // the disk, and the latest GitHub release.

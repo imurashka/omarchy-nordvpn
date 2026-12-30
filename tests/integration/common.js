@@ -262,7 +262,7 @@ function openPlaces(t) {
 // row of Settings, and the rows it marks.
 function placeSaid(t) {
   var head = t.find(function(i) { return i.objectName === "autoConnectPlace" })
-  return [head.text, t.panel.settingsFlick.descriptionOf("autoconnect-place"), t.panel.picking ? rowTitles(t).filter(function(title, n) { return t.panel.rowIsCurrent(t.panel.rows[n]) }) : []]
+  return [head.text, Settings.row("autoconnect-place", t.vpn, t.panel.settingsUi, t.panel.tr).lines[0], t.panel.picking ? rowTitles(t).filter(function(title, n) { return t.panel.rowIsCurrent(t.panel.rows[n]) }) : []]
 }
 var NO_PLACE = ["", "NordVPN does not say which place is saved", []]
 

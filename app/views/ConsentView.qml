@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Ui
 import "../logic/Labels.js" as Labels
 import "../logic/Cursor.js" as Cursor
+import "../logic/Settings.js" as Settings
 
 // Signed out with NordVPN's analytics consent not given (a fresh install, or
 // signed out by a NordVPN update): NordVPN's question, asked here before
@@ -63,7 +64,7 @@ Rectangle {
       font.pixelSize: Style.font.bodySmall
       hasCursor: consent.hot && panel.consentIndex === Cursor.POLICY
       onPointed: panel.pointAt("consent", { consentIndex: Cursor.POLICY })
-      onClicked: panel.openPage(panel.vpn.privacyUrl)
+      onClicked: panel.openPage(Settings.ROWS.privacy.url)
     }
 
     // The answer failed (`nordvpn set analytics`): the client's words.

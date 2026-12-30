@@ -9,6 +9,7 @@ import "logic/Catalog.js" as Catalog
 import "logic/Cli.js" as Cli
 import "logic/Cursor.js" as Cursor
 import "logic/Labels.js" as Labels
+import "logic/Press.js" as Press
 import "logic/Rows.js" as Rows
 import "logic/Servers.js" as Servers
 import "logic/Settings.js" as Settings
@@ -67,12 +68,7 @@ Panel {
   property string area: "content"
   property bool cursorActive: false
   // The question in the dialog, or null (ask, endQuestion). What it says and
-  // what its yes does are one object, so they are never of two questions:
-  //   text()    the question, read again while it is open
-  //   button    the key of the yes in texts/
-  //   yes()     what the yes does
-  //   waits()   true while it takes no yes; it may be left out
-  //   stands()  false once there is nothing to ask any more; it may be left out
+  // what its yes does are one object, so they are never of two questions (Press.js).
   property var question: null
   readonly property bool confirming: question !== null
   // The search field had the keyboard when the question took it.
@@ -216,8 +212,10 @@ Panel {
   // app: it opens the field for the first one, until the page closes (or for
   // DNS, until Real-time protection goes on).
   property bool listWanted: false
-  readonly property bool customDns: vpn.vpnSettings.dns.length > 0 || (listWanted && settingsPage === "dns" && !protection)
-  readonly property bool allowlistOn: vpn.vpnSettings.allowedPorts.length > 0 || vpn.vpnSettings.allowedSubnets.length > 0 || (listWanted && settingsPage === "allowlist")
+  // What Settings.js and Press.js take from the panel.
+  readonly property var settingsUi: ({ page: settingsPage, wanted: listWanted, places: autoConnectNames, target: function() { return root.resumeTarget } })
+  readonly property bool customDns: Settings.listOn("dns", vpn, settingsUi)
+  readonly property bool allowlistOn: Settings.listOn("allowlist", vpn, settingsUi)
   readonly property bool protection: vpn.vpnSettings.protection
   onProtectionChanged: if (protection && settingsPage === "dns") listWanted = false
   onCustomDnsChanged: if (customDns && listWanted) Qt.callLater(function() {
@@ -345,31 +343,11 @@ Panel {
     return vpn.paused ? reconnect() : vpn.connectTo({ kind: "recommended" })
   }
 
-  // Reconnect and Resume now.
+  // Reconnect and Resume now. A question comes in the panel, open or not.
   function reconnect() {
-    if (vpn.connecting) return false
-    if (!lostWith(vpn.vpnSettings.protocol)) return vpn.connectTo(root.resumeTarget)
-    // The protocol was changed elsewhere and does not have the group or the
-    // server: NordVPN would refuse the connect, and that also ends a pause. So
-    // it asks first, in the panel.
-    open()
-    askProtocol(vpn.vpnSettings.protocol)
-    return true
-  }
-
-  // What a protocol does not have of the place that Reconnect and Resume now go
-  // to: its server group, or the one server, with the place to go to in its
-  // stead. Null when it has all of it. NordVPN is asked for a server that the
-  // list does not know.
-  //   { name, server, instead }
-  function lostWith(protocol) {
-    var t = root.resumeTarget
-    var group = Catalog.groupLostWith(protocol, t)
-    if (group !== "") return { name: Catalog.groupLabel(group), server: false, instead: vpn.lastConnected ? Catalog.statusPlace(vpn.lastConnected, vpn.catalog) : Catalog.placeOf(t) }
-    var known = t.kind === "server" ? Servers.server(vpn.servers, t.server, protocol) : null
-    if (!known || known.works) return null
-    var city = { kind: "city", code: t.code, name: t.name, city: known.city }
-    return { name: Labels.targetLabel(t, tr), server: true, instead: t.group ? Catalog.inGroup(t.group, city) : city }
+    var step = Press.reconnect(vpn, settingsUi, tr)
+    if (step && step.ask) open()
+    return take(step)
   }
 
   // The bar icon's right click and the IPC call: off when on, else Quick
@@ -417,18 +395,25 @@ Panel {
   }
 
   // Is the control of this row of Settings off (Settings.js)?
-  function settingOff(id) { return Settings.off(id, vpn, { dns: customDns, allowlist: allowlistOn }) }
+  function settingOff(id) { return Settings.off(id, vpn, settingsUi) }
 
-  // A press on a protocol. The VPN that is up or paused takes a new one only
-  // with a reconnect, so that asks first; nothing is set before the yes. With
-  // post-quantum encryption on NordVPN refuses every other one, so there is
-  // nothing to ask, unless it is being turned off right now.
-  function pickProtocol(value) {
-    if (settingOff("protocol") || value === vpn.vpnSettings.protocol) return
-    var refused = vpn.vpnSettings.postQuantum && !vpn.saving("post-quantum")
-    if ((vpn.connected || vpn.paused) && !refused) askProtocol(value)
-    else vpn.setProtocol(value)
+  // Takes a step of Press.js. False when there is none, or NordVPN is busy.
+  function take(step) {
+    if (!step) return false
+    if (step.want !== undefined) listWanted = step.want
+    if (step.open) {
+      settingsTops[settingsPage] = settingsFlick.contentY
+      settingsPage = step.open
+    }
+    if (step.edit) settingsFlick.edit(settingIds.indexOf(step.edit))
+    if (step.url) openPage(step.url)
+    if (step.ask) ask(step.ask)
+    return step.call ? vpn[step.call[0]].apply(vpn, step.call.slice(1)) : true
   }
+  function pickProtocol(value) { take(Press.pickProtocol(value, vpn, settingsUi, tr)) }
+  // The row under a deleted entry comes in its place, so the cursor goes
+  // (fitSettings), and so does the second click of a double click.
+  function activateSetting(id) { take(Press.setting(id, vpn, settingsUi, tr, protocols[protocolIndex].value)) }
 
   // Opens a question, in place of the one that is open. The keyboard is its
   // own until it ends, and then goes back where it was, or to the field of the
@@ -445,178 +430,6 @@ Panel {
   readonly property bool questionStands: !question || !question.stands || question.stands()
   // Later, since a binding that reads `question` has just changed.
   onQuestionStandsChanged: if (!questionStands) Qt.callLater(function() { if (!root.questionStands) root.endQuestion() })
-
-  // Kill Switch stays on after a sign-out and after the defaults, and both
-  // drop the VPN: the computer is offline until the next connect. With no VPN
-  // up they drop nothing, so the question does not say it (NordVPN's app does
-  // the same for the defaults).
-  function askSignOut() {
-    ask({
-      text: function() { return strings.t((vpn.connected ? "account.signOutConfirm" : "account.signOutConfirmOff") + (vpn.vpnSettings.killSwitch ? "KillSwitch" : "")) },
-      button: "account.signOut",
-      yes: function() { vpn.logout() }
-    })
-  }
-  function askDefaults() {
-    ask({
-      text: function() {
-        return strings.t(!vpn.connected ? "defaults.confirmOff" : "defaults.confirm" + (vpn.vpnSettings.killSwitch ? "KillSwitch" : ""))
-          + (vpn.vpnSettings.dns.length > 0 ? "\n\n" + strings.t("defaults.dns") : "")
-          + (vpn.vpnSettings.allowedPorts.length + vpn.vpnSettings.allowedSubnets.length > 0 ? "\n\n" + strings.t("defaults.allowlist") : "")
-      },
-      button: "defaults.restore",
-      yes: function() { vpn.restoreDefaults() }
-    })
-  }
-  // A switch that deletes something of the user's (Cli.deletesOwn).
-  function askSwitch(id) {
-    ask({
-      text: function() { return strings.t("setting." + id + ".confirm") },
-      button: "setting." + id + ".confirmYes",
-      stands: function() { return Cli.deletesOwn(vpn.vpnSettings, id) },
-      yes: function() { vpn.setOption(id, true) }
-    })
-  }
-  // Custom DNS off deletes the servers, and on it turns Real-time protection
-  // off. NordVPN's app asks before both.
-  function askDnsOff() {
-    ask({
-      text: function() { return strings.t("setting.dns-use.confirmOff") },
-      button: "setting.protection.confirmYes",
-      stands: function() { return vpn.vpnSettings.dns.length > 0 },
-      yes: function() {
-        listWanted = false
-        vpn.changeList("dns", { clear: true })
-      }
-    })
-  }
-  function askDnsOn() {
-    ask({
-      text: function() { return strings.t("setting.dns-use.confirmOn") },
-      button: "setting.lan-discovery.confirmYes",
-      stands: function() { return protection },
-      yes: function() {
-        listWanted = true
-        vpn.setOption("protection", false)
-      }
-    })
-  }
-  function switchDns() {
-    if (vpn.vpnSettings.dns.length > 0) askDnsOff()
-    else if (customDns) listWanted = false
-    else if (protection) askDnsOn()
-    else listWanted = true
-  }
-  // The allowlist off deletes everything on it; NordVPN's app asks before.
-  function switchAllowlist() {
-    function filled() { return vpn.vpnSettings.allowedPorts.length + vpn.vpnSettings.allowedSubnets.length > 0 }
-    if (!filled()) {
-      listWanted = !listWanted
-      return
-    }
-    ask({
-      text: function() { return strings.t("setting.allowlist-use.confirmOff") },
-      button: "setting.protection.confirmYes",
-      stands: filled,
-      yes: function() {
-        listWanted = false
-        vpn.changeList("allowlist", { clear: true })
-      }
-    })
-  }
-  // One more subnet of the allowlist. NordVPN refuses a private one while LAN
-  // discovery is on, and its app then offers to turn that off and no more. A
-  // subnet deletes those inside it: the app asks before, and so does the panel.
-  // It asks before a very large one too, which takes much of the internet out
-  // of the VPN and Kill Switch; NordVPN only warns when it is on the list.
-  // After a yes and a Cancel the keyboard is in the field with the text.
-  function addSubnet(value) {
-    if (vpn.vpnSettings.lanDiscovery && Cli.isPrivateSubnet(value)) {
-      ask({
-        field: "allowlist-subnet",
-        text: function() { return strings.t("setting.allowlist-subnet.confirmPrivate") },
-        button: "setting.protection.confirmYes",
-        stands: function() { return vpn.vpnSettings.lanDiscovery },
-        yes: function() { vpn.setOption("lan-discovery", false) }
-      })
-      return
-    }
-    function covered() { return Cli.coveredSubnets(value, vpn.vpnSettings.allowedSubnets) }
-    var told = covered(), large = Cli.largeRange(value)
-    if (told.length === 0 && large === "") {
-      vpn.changeList("allowlist", { kind: "subnet", add: value })
-      return
-    }
-    ask({
-      field: "allowlist-subnet",
-      // Many of them would leave no room for the buttons.
-      text: function() {
-        told = covered()
-        // Isolated left to right, for a language that is read from the right.
-        return (large === "" ? [] : ["\u2066" + large + "\u2069", strings.t("setting.allowlist-subnet.confirmLarge")])
-          .concat(told.length === 0 ? [] : [strings.t("setting.allowlist-subnet.confirmOverlap"), Labels.some(told, 6)]).join("\n\n")
-      },
-      button: large === "" ? "setting.allowlist-subnet.confirmYes" : "setting.dns-add.add",
-      stands: function() { return large !== "" || covered().length > 0 },
-      yes: function() { vpn.changeList("allowlist", { kind: "subnet", add: value, told: told }) }
-    })
-  }
-  // Deletes an entry of a list. The row under it comes in its place, so the
-  // cursor goes (fitSettings), and so does the second click of a double click.
-  function removeEntry(entry) {
-    if (entry.list === "dns") vpn.changeList("dns", { remove: entry.value })
-    else vpn.changeList("allowlist", { kind: entry.list, remove: entry.value })
-  }
-
-  // A protocol with the VPN up or paused, or the one that is set already, when
-  // it does not have the server group or the server of the connection
-  // (reconnect). The yes goes to the same place, without what is lost.
-  // While a connect from elsewhere runs NordVPN takes no other, so the
-  // question waits for its end and says so. It ends with the VPN, and when the
-  // protocol or the connection it asks about is another one.
-  function askProtocol(value) {
-    var set = vpn.vpnSettings.protocol
-    ask({
-      text: function() { return vpn.connecting ? strings.t("state.connecting") : Labels.protocolQuestion(value, lostWith(value), root.tr) },
-      button: "protocol.reconnect",
-      waits: function() { return vpn.connecting },
-      stands: function() {
-        if (vpn.vpnSettings.protocol !== set) return false
-        return vpn.connecting || ((vpn.connected || vpn.paused) && (value !== set || lostWith(value) !== null))
-      },
-      yes: function() {
-        var lost = lostWith(value)
-        var target = lost ? lost.instead : root.resumeTarget
-        if (value === set) vpn.connectTo(target)
-        else vpn.setProtocol(value, target)
-      }
-    })
-  }
-
-  function activateSetting(id) {
-    // Before settingOff: the next text can be typed while the last is saved.
-    if (Settings.kind(id) === "field") {
-      settingsFlick.edit(settingIds.indexOf(id))
-      return
-    }
-    if (settingOff(id) || Settings.kind(id) === "info") return
-    if (id === "protocol") pickProtocol(protocols[protocolIndex].value)
-    else if (Settings.entry(id)) removeEntry(Settings.entry(id))
-    else if (id === "dns-use") switchDns()
-    else if (id === "allowlist-use") switchAllowlist()
-    else if (id === "account") askSignOut()
-    else if (id === "plan") openPage(vpn.subscriptionsUrl)
-    else if (vpn.legalUrls[id]) openPage(vpn.legalUrls[id])
-    else if (id === "defaults") askDefaults()
-    else if (Settings.kind(id) === "opens") {
-      settingsTops[settingsPage] = settingsFlick.contentY
-      settingsPage = id
-    }
-    // On gives no place, as the switch in NordVPN's app: the fastest server.
-    else if (id === "autoconnect" && !Cli.optionOn(vpn.vpnSettings, id)) vpn.setAutoConnect({ kind: "recommended" })
-    else if (Cli.deletesOwn(vpn.vpnSettings, id)) askSwitch(id)
-    else vpn.setOption(id, !Cli.optionOn(vpn.vpnSettings, id))
-  }
 
   // Alt with 1 to 4 opens a tab from everywhere, also from the search field, where
   // a digit is typed, and out of a search. A keyboard can give another sign than
@@ -916,7 +729,7 @@ Panel {
     else if (a.action === "tokens") openPage(vpn.tokensUrl)
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
     else if (a.action === "consentAllow") vpn.setOption("analytics", true)
-    else if (a.action === "policy") openPage(vpn.privacyUrl)
+    else if (a.action === "policy") openPage(Settings.ROWS.privacy.url)
     else if (a.action === "main") pressMain(a.id, true)
     else if (a.action === "errorPage") openPage(errorPage.url)
     else if (a.action === "back") goBack()
@@ -1373,7 +1186,7 @@ Panel {
           if (asked.waits && asked.waits()) return
           if (!byKey) root.clickSwapped()
           root.endQuestion()
-          asked.yes()
+          root.take(asked.yes())
         }
         // Takes the second click of the double click that asked.
         MouseArea {
@@ -1536,9 +1349,9 @@ Panel {
   readonly property var keysHere: {
     if (overTabs) return area === "tabs" ? { "Enter": "" } : {}
     // No row of this page is a switch, so Enter opens there.
-    if (pointed || !hot("content")) return settingsPage === "account-details" && !listView ? Labels.settingHints("terms", tr) : {}
+    if (pointed || !hot("content")) return settingsPage === "account-details" && !listView ? Settings.hints("terms", tr) : {}
     if (listView) return Labels.rowHints(rows[locIndex], I18n.rightToLeft, tr)
-    return Labels.settingHints(settingIds[settingIndex] || "", tr)
+    return Settings.hints(settingIds[settingIndex] || "", tr)
   }
 
   // Under everything.
