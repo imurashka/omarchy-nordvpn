@@ -208,7 +208,7 @@
   "setting.account-details.help": "Fecha de creación, MFA, términos",
   "setting.account-created": "Cuenta creada",
   "setting.mfa": "Autenticación multifactor (MFA)",
-  "terms.title": "Términos del servicio",
+  "terms.title": "Términos de servicio",
   "renewal.title": "Términos de renovación automática",
   "account.signOut": "Cerrar sesión",
   "account.signOutConfirm": "¿Cerrar la sesión de NordVPN en esta computadora? La VPN se desconectará",

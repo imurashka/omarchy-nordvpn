@@ -208,7 +208,7 @@
   "setting.account-details.help": "Datum izrade, MFA, uvjeti",
   "setting.account-created": "Račun izrađen",
   "setting.mfa": "Višefaktorska autentifikacija (MFA)",
-  "terms.title": "Uvjeti pružanja usluge",
+  "terms.title": "Uvjeti korištenja usluge",
   "renewal.title": "Uvjeti automatske obnove",
   "account.signOut": "Odjavi se",
   "account.signOutConfirm": "Odjaviti se iz NordVPN-a na ovom računalu? VPN će se odspojiti",

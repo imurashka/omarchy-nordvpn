@@ -39,7 +39,7 @@ A press on a place, a group or a server always connects, as in NordVPN's own app
 
 ## Settings and login
 
-What you change most is on **Settings** itself. The rest is one level deeper, in the groups of NordVPN's own app: the pages **Security and privacy** and **General**. **Allowlist** and **Custom DNS** have pages of their own on **Security and privacy**. A press on such a row opens its page in the place of the tabs. `Esc`, or a press on the line with its name, goes back, one level at a time.
+What you change most is on **Settings** itself. The rest is one level deeper, in the groups of NordVPN's own app: the pages **Security and privacy** and **General**. **Account details** has a page too. **Allowlist** and **Custom DNS** have pages of their own on **Security and privacy**. A press on such a row opens its page in the place of the tabs. `Esc`, or a press on the line with its name, goes back, one level at a time.
 
 **Settings** has these rows, from top to bottom:
 
@@ -52,7 +52,7 @@ What you change most is on **Settings** itself. The rest is one level deeper, in
 - **General** opens [its page](#general).
 - **Account** shows the email you are logged in with and **Log out**. The prompt selects **Cancel** first. It says that the VPN disconnects only while you are connected. With Kill Switch on, it also says that the computer has no internet until you connect again, as Kill Switch stays on. **Log out** runs `nordvpn logout` in the background, with no terminal, and the panel shows the login. If you logged in with an access token, a note under the field says that the token still works until you revoke it in Nord Account (**Get an access token** opens that page); the panel never revokes it, as the same token may log in other computers. The note goes when the panel closes or a login starts. If the logout fails, the panel shows the error and you stay logged in.
 - **Plan** shows your subscription, and **Manage** opens your subscriptions in Nord Account in the browser.
-- **Account details** opens a [page](#account-details) with everything else NordVPN says about your account.
+- **Account details** opens a [page](#account-details) with the date of your account, your paid add-ons, MFA and NordVPN's terms.
 
 ### Security and privacy
 
@@ -105,7 +105,7 @@ What `nordvpn account` says besides the email and the subscription, in NordVPN's
 - **Multi-factor authentication (MFA)** says whether logging in to your account asks for a second proof. You turn it on in Nord Account.
 - **Terms of Service**, **Auto-renewal terms** and **Privacy Policy**: **Open** shows the document in the browser.
 
-A dash means that NordVPN does not say it.
+A dash means that NordVPN has not said it.
 
 ### Login
 

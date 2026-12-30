@@ -209,7 +209,7 @@
   "setting.account-created": "Paskyra sukurta",
   "setting.mfa": "Kelių veiksnių autentifikavimas (MFA)",
   "terms.title": "Paslaugų teikimo sąlygos",
-  "renewal.title": "Atnaujinimo sąlygos",
+  "renewal.title": "Prenumeratos atnaujinimas",
   "account.signOut": "Atsijungti",
   "account.signOutConfirm": "Atsijungti nuo NordVPN paskyros šiame kompiuteryje? VPN bus atjungtas",
   "account.signOutConfirmKillSwitch": "Atsijungti nuo NordVPN paskyros šiame kompiuteryje? VPN bus atjungtas. Kill Switch liks įjungtas, todėl interneto nebus, kol vėl neprisijungsite prie VPN",

@@ -67,8 +67,8 @@ test("the stats card shows feature support even when the test reports are empty"
   execFileSync(process.execPath, [script, unit, integration, dir])
   const svg = readFileSync(join(dir, "stats.svg"), "utf8")
   const cells = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(match => match[1])
-  assert.deepEqual(cells, ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", "82%", "LANGUAGES", "50"])
-  assert.match(svg, /width="78\.1" height="3"/)
+  assert.deepEqual(cells, ["UNIT TESTS", "—", "INTEGRATION TESTS", "—", "CODE COVERAGE", "—", "NORDVPN FEATURES", "83%", "LANGUAGES", "50"])
+  assert.match(svg, /width="79\.3" height="3"/)
 })
 
 test("a bar's color goes from red through yellow to green by its share", () => {

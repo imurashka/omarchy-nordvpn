@@ -208,7 +208,7 @@
   "setting.account-details.help": "Luontipäivä, MFA, ehdot",
   "setting.account-created": "Tili luotu",
   "setting.mfa": "Monivaiheinen tunnistautuminen (MFA)",
-  "terms.title": "Palveluehdot",
+  "terms.title": "Käyttöehdot",
   "renewal.title": "Automaattisen uusimisen ehdot",
   "account.signOut": "Kirjaudu ulos",
   "account.signOutConfirm": "Kirjaudutaanko ulos NordVPN:stä tällä tietokoneella? VPN-yhteys katkeaa",

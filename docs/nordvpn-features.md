@@ -34,7 +34,7 @@ This file is the one list. CI draws it as the features picture of the README and
 |---|---|---|---|
 | Log in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the login back) |
 | Log out | `nordvpn logout` | Yes | Asks first, then runs in the background with no terminal; it disconnects the VPN |
-| View account details | `nordvpn account` | Yes | Settings: the email, the subscription (Manage opens your subscriptions in Nord Account), and the rest on the page **Account details** |
+| View account details | `nordvpn account` | Yes | Settings: the email, the subscription (Manage opens your subscriptions in Nord Account), and on the page **Account details** the date of the account, Dedicated IP, Dedicated Server, MFA and the terms |
 | Log in with a token, or revoke it | `nordvpn login --token` | Partly | The logged-out panel takes a pasted access token; a token is revoked in Nord Account: after a logout by token, the panel says that it still works |
 | Create an account | `nordvpn register` | Not yet | [#151](https://github.com/imurashka/omarchy-nordvpn/issues/151) |
 
