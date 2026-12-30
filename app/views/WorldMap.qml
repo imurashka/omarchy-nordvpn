@@ -51,6 +51,9 @@ Item {
   // What the canvases draw, so the regression cases can read it.
   readonly property bool arcShown: hasArc && mode !== "off"
   readonly property bool serverShown: serverPoint !== null && mode !== "off"
+  // Of the arc, 0 to 1. With the shell's animations off all of it, and no packet on it.
+  readonly property real arcEnd: mode === "connecting" && !Style.reduceMotion ? phase : 1
+  readonly property bool packetShown: arcShown && mode !== "paused" && !Style.reduceMotion
   readonly property bool animating: motion.running
   readonly property bool mirrored: LayoutMirroring.enabled
 
@@ -64,8 +67,10 @@ Item {
   onServerSpotChanged: { dots.requestPaint(); overlay.requestPaint() }
   onHomePointChanged: overlay.requestPaint()
   onMarkersChanged: overlay.requestPaint()
-  onModeChanged: { phase = 0; dots.requestPaint(); overlay.requestPaint() }
+  // The running animation would write over a new phase in the next frame.
+  onModeChanged: { if (motion.running) motion.restart(); else phase = 0; dots.requestPaint(); overlay.requestPaint() }
   onPhaseChanged: overlay.requestPaint()
+  onPacketShownChanged: overlay.requestPaint()
 
   NumberAnimation on phase {
     id: motion
@@ -93,13 +98,13 @@ Item {
         var lat = root.north - y / height * (root.north - root.south)
         for (var x = s / 2; x < width; x += s) {
           var lon = x / width * 360 - 180
-          if (!Mask.isLand(lat, lon)) continue
+          if (!Mask.isLand(lat, lon) || serverLabel.covers(x, y) || homeLabel.covers(x, y)) continue
           var heat = 0
           if (glow) {
             var d = Math.sqrt((x - glow.x) * (x - glow.x) + (y - glow.y) * (y - glow.y))
             heat = Math.max(0, 1 - d / reach)
           }
-          ctx.fillStyle = heat > 0 ? Util.alpha(root.accent, 0.25 + heat * 0.6) : Util.alpha(root.foreground, 0.3)
+          ctx.fillStyle = Util.alpha(Util.mix(root.foreground, root.accent, Math.sqrt(heat)), 0.3 + heat * 0.55)
           ctx.beginPath()
           ctx.arc(x, y, r + heat * r * 0.6, 0, Math.PI * 2)
           ctx.fill()
@@ -110,11 +115,15 @@ Item {
 
   Canvas {
     id: overlay
+    // Past the map's edges, so the ring of a server there is whole.
+    readonly property real reach: Math.ceil(root.serverDotRadius + root.serverPulseReach + 1)
     anchors.fill: parent
+    anchors.margins: -reach
     renderStrategy: Canvas.Cooperative
     onPaint: {
       var ctx = getContext("2d")
       ctx.reset()
+      ctx.translate(reach, reach)
       var p = root.phase
       var s = root.step
       var i, pt
@@ -132,10 +141,9 @@ Item {
 
       // The arc.
       if (root.arcShown) {
-        var end = root.mode === "connecting" ? p : 1
         var steps = 48
         ctx.beginPath()
-        for (i = 0; i <= steps * end; i++) {
+        for (i = 0; i <= steps * root.arcEnd; i++) {
           pt = root.arcAt(i / steps)
           if (i === 0) ctx.moveTo(pt.x, pt.y)
           else ctx.lineTo(pt.x, pt.y)
@@ -147,8 +155,8 @@ Item {
         ctx.setLineDash([])
 
         // A packet on its way to the server, or the head of the growing arc.
-        if (root.mode === "on" || root.mode === "connecting") {
-          var head = root.arcAt(root.mode === "connecting" ? end : p)
+        if (root.packetShown) {
+          var head = root.arcAt(p)
           var g = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, s * 1.6)
           g.addColorStop(0, Util.alpha(root.accent, 0.95))
           g.addColorStop(1, Util.alpha(root.accent, 0))
@@ -198,9 +206,10 @@ Item {
   }
 
   // Keep the whole pulse clear, with the label on the same side as it grows. It
-  // stands on the right, but not where the other dot is (`other`), over it or just
-  // before it: the name would read as the one of that dot.
+  // stands on the right, but not where the arc runs through it, nor where the other dot
+  // is (`other`), over it or just before it: the name would read as the one of that dot.
   component CityLabel: Text {
+    id: label
     required property var point
     required property var other
     required property real markerRadius
@@ -211,13 +220,29 @@ Item {
     readonly property real rightRoom: point ? root.width - point.x - offset - 2 : 0
     readonly property bool fitsRight: implicitWidth <= rightRoom
     readonly property bool fitsLeft: implicitWidth <= leftRoom
-    readonly property bool onRight: fitsRight && fitsLeft && reaches(1) !== reaches(-1) ? !reaches(1)
+    readonly property bool onRight: fitsRight && fitsLeft && taken(1) !== taken(-1) ? !taken(1)
       : fitsRight || (!fitsLeft && rightRoom > leftRoom)
+    function taken(side) { return reaches(side) || crossed(side) }
+    // By the size of the letters: the height comes from the width, and that from the side.
+    function crossed(side) {
+      if (root.mode === "off" || !point || !root.homePoint || !root.serverPoint) return false
+      for (var i = 0; i <= 48; i++) {
+        var at = root.arcAt(i / 48), away = (at.x - point.x) * side
+        if (away > offset - 2 && away < offset + implicitWidth + 2 && Math.abs(at.y - point.y) < font.pixelSize * 0.6) return true
+      }
+      return false
+    }
     function reaches(side) {
       if (!point || !other || Math.abs(other.y - point.y) > font.pixelSize) return false
       var away = (other.x - point.x) * side
       return away > 0 && away < offset + implicitWidth + Style.space(12)
     }
+    // The land has no dots behind the name.
+    function covers(x, y) { return visible && x > label.x - 3 && x < label.x + width + 3 && y > label.y && y < label.y + height }
+    onXChanged: dots.requestPaint()
+    onYChanged: dots.requestPaint()
+    onWidthChanged: dots.requestPaint()
+    onVisibleChanged: dots.requestPaint()
 
     visible: shown && point !== null && text !== "" && width > 0 && height <= root.height
     textFormat: Text.PlainText
@@ -243,6 +268,7 @@ Item {
 
   // With a house, so the dot is not taken for a server.
   CityLabel {
+    id: homeLabel
     point: root.homePoint
     other: root.serverShown ? root.serverPoint : null
     markerRadius: root.homeDotRadius + root.homePulseReach + 0.5

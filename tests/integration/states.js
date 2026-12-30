@@ -268,6 +268,55 @@ var cases = [
       checkMapLabel(t, m, HOUSE + one[1], m.homePoint, m.homeDotRadius + m.homePulseReach + 0.5, one[3])
     })
   } },
+  { id: "MAP-15", state: "connected", vars: ["COUNTRY=Fiji", "CITY=Suva", "SERVER=Fiji #100", "HOST=fj100.nordvpn.com"], title: "At the map's edge the server's dot and ring are whole: Suva", run: function(t) {
+    var m = map(t), canvas = t.find(function(i) { return i.reach !== undefined && i.parent === m })
+    t.check(m.serverPoint && m.serverPoint.x + m.serverDotRadius > m.width - 2, "Suva is not at the edge")
+    t.check(canvas.x + canvas.width >= m.serverPoint.x + m.serverDotRadius + m.serverPulseReach + 0.7, "the ring ends at " + (canvas.x + canvas.width))
+  } },
+  { id: "MAP-16", state: "connected", vars: ["COUNTRY=Australia", "CITY=Melbourne", "SERVER=Australia #100", "HOST=au100.nordvpn.com"], title: "The arc does not run through the name of a city that has room on its other side: Warsaw on the way to Melbourne, Reykjavik", run: function(t) {
+    function look(name, side) {
+      home(t, "Europe/Warsaw")
+      var m = map(t), label = null
+      t.check(t.until(function() { return (label = C.textItem(t, name, m)) !== null && m.arcShown }, 2000), "no " + name + ", or no arc")
+      if (!label) return
+      t.eq(label.onRight ? "right" : "left", side, name + " stands on the")
+      for (var i = 0; i <= 48; i++) {
+        var p = m.arcAt(i / 48)
+        if (p.x > label.x && p.x < label.x + label.width && Math.abs(p.y - label.y - label.height / 2) < 4) { t.check(false, "the arc runs through " + name); break }
+      }
+    }
+    look(HOUSE + "WARSAW", "left")
+    t.start("connected", { vars: ["COUNTRY=Iceland", "CITY=Reykjavik", "SERVER=Iceland #100", "HOST=is100.nordvpn.com"] })
+    look("REYKJAVIK", "left")
+    look(HOUSE + "WARSAW", "right")
+  } },
+  { id: "MAP-17", state: "connected", vars: AMSTERDAM, title: "The arc of a new connect starts at home, wherever the packet of the last one was", run: function(t) {
+    home(t, "Europe/Warsaw")
+    var m = map(t), seen = []
+    t.check(t.until(function() { return m.phase > 0.6 && m.phase < 0.9 }, 5000), "the packet does not move")
+    m.phaseChanged.connect(function() { seen.push(m.phase) })
+    m.mode = "connecting"
+    t.until(function() { return seen.length > 3 }, 2000)
+    t.check(seen.length > 3 && Math.max.apply(null, seen.slice(0, 4)) < 0.5, "phases " + seen.slice(0, 4))
+  } },
+  { id: "MAP-18", state: "off", vars: ["CONNECT_SECONDS=4"], title: "With the shell's animations off the arc is whole while the panel connects, with no packet on it", run: function(t) {
+    home(t, "Europe/Warsaw")
+    t.style.reduceMotion = true
+    C.clickRow(t, "Germany")
+    t.until(function() { return t.vpn.connecting }, 2000)
+    var m = map(t), still = [m.arcShown, m.arcEnd, m.packetShown, m.animating]
+    t.style.reduceMotion = false
+    t.eq(still, [true, 1, false, false], "arc, how much of it, packet, motion")
+    t.check(t.until(function() { return m.packetShown && m.arcEnd < 1 }, 1000), "the arc does not grow again")
+  } },
+  { id: "MAP-19", state: "connected", title: "The map is dark at once under an error, and comes back with a fade", run: function(t) {
+    var m = map(t)
+    t.vpn.lastError = "Whoops"
+    t.eq(m.opacity, 0.16, "in the frame of the error")
+    t.vpn.lastError = ""
+    t.check(m.opacity < 0.5, "back at once")
+    t.check(t.until(function() { return m.opacity === 1 }, 2000), "still dark")
+  } },
 
   // The caption and the buttons under the map
   { id: "ST-30", state: "off", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "Off, after Germany: the caption says Fastest server, where Quick connect goes; Quick connect filled", run: function(t) {

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -1240,6 +1241,15 @@ Panel {
     readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowSample.naturalHeight))
     readonly property real buttonHeight: buttonSample.implicitHeight // one with an icon; without it a button is lower
     readonly property real offOpacity: 0.55                // a control that cannot be pressed now
+    // Between the letters of the small labels. Arabic letters join, and those of Hindi and
+    // Bengali hang on one line: a space tears the word.
+    readonly property real tracking: I18n.rightToLeft || ["hi", "bn"].indexOf(I18n.language) !== -1 ? 0 : 1
+    // The width of a rule: whole pixels of the screen, or two rules in a row differ by one.
+    // Not from Screen, which says 2 at a scale of 1.25 on Wayland.
+    readonly property real rule: {
+      var window = root.QsWindow.window, ratio = window && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1
+      return Math.max(1, Math.round(ratio)) / ratio
+    }
     readonly property int slots: 6
     readonly property int tabHeight: slots * rowHeight + (slots - 1) * row
     readonly property int leastTabHeight: 3 * rowHeight + 2 * row // on a screen too short for the panel
@@ -1393,9 +1403,10 @@ Panel {
         // Leave room for the tabs' scrollbar in the panel padding.
         anchors.leftMargin: -pageScroll.leftMargin
         anchors.rightMargin: -pageScroll.rightMargin
-        leftMargin: metrics.gutter + metrics.listScrollReach
+        // Both the same: a right-to-left language mirrors the anchors, and not these.
+        leftMargin: rightMargin
         // At least as wide as the Support box reaches into the padding.
-        rightMargin: Math.max(leftMargin, root.cardPadding - metrics.section)
+        rightMargin: Math.max(metrics.gutter + metrics.listScrollReach, root.cardPadding - metrics.section)
         // Room above for the Support box, which reaches into the panel padding.
         anchors.topMargin: -pageScroll.topMargin
         topMargin: root.cardPadding - metrics.section
