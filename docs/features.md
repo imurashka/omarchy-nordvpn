@@ -133,7 +133,7 @@ After an update in a terminal of your own, the old version still runs. The panel
 | Key | In the search field, on every tab but **Settings** | Elsewhere |
 |---|---|---|
 | letters and digits | are typed | start a search; on a page of **Settings** they work only in a field |
-| `/` | is typed | goes to the search |
+| `/` | is typed | goes to the search, but not from a page of **Settings** |
 | `↑` `↓` | move; `↑` from the first row goes on to the tabs, the buttons and the link under an error | the same; a page of **Settings** opens with no cursor, and the first press shows it |
 | `←` `→` | `→` at the end of the query opens a group or a country, `←` goes back one level; on the tabs and the buttons, with the field empty, they move between those; else they move the caret | move between buttons, tabs or protocols |
 | `Enter` | does what the cursor shows | the same, and so does `Space` |

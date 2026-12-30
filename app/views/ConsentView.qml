@@ -83,6 +83,7 @@ Rectangle {
 
     RowLayout {
       Layout.fillWidth: true
+      Layout.topMargin: panel.metrics.group
       spacing: Style.spacing.md
       Repeater {
         model: [{ text: panel.strings.t("consent.deny"), on: false }, { text: panel.strings.t("consent.allow"), on: true }]

@@ -56,6 +56,9 @@ Item {
   readonly property bool packetShown: arcShown && mode !== "paused" && !Style.reduceMotion
   readonly property bool animating: motion.running
   readonly property bool mirrored: LayoutMirroring.enabled
+  // The rings of the favorites, none behind the name of a city.
+  readonly property var rings: markers.map(function(place) { return pointFor(place) })
+    .filter(function(p) { return p && !serverLabel.covers(p.x, p.y) && !homeLabel.covers(p.x, p.y) })
 
   onWidthChanged: dots.requestPaint()
   onHeightChanged: dots.requestPaint()
@@ -66,7 +69,7 @@ Item {
   readonly property string serverSpot: serverPoint ? serverPoint.x + "," + serverPoint.y : ""
   onServerSpotChanged: { dots.requestPaint(); overlay.requestPaint() }
   onHomePointChanged: overlay.requestPaint()
-  onMarkersChanged: overlay.requestPaint()
+  onRingsChanged: overlay.requestPaint()
   // The running animation would write over a new phase in the next frame.
   onModeChanged: { if (motion.running) motion.restart(); else phase = 0; dots.requestPaint(); overlay.requestPaint() }
   onPhaseChanged: overlay.requestPaint()
@@ -131,9 +134,8 @@ Item {
       // Favorites: small rings, so the map shows where you like to go.
       ctx.lineWidth = 1
       ctx.strokeStyle = Util.alpha(root.foreground, 0.55)
-      for (i = 0; i < root.markers.length; i++) {
-        pt = root.pointFor(root.markers[i])
-        if (!pt) continue
+      for (i = 0; i < root.rings.length; i++) {
+        pt = root.rings[i]
         ctx.beginPath()
         ctx.arc(pt.x, pt.y, Math.max(2, s * 0.45), 0, Math.PI * 2)
         ctx.stroke()

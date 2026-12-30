@@ -20,8 +20,8 @@ RowLayout {
   Text {
     id: glyph
     Layout.alignment: Qt.AlignVCenter
-    // Up to the shell's own slot, so the title stands still beside glyphs of every width.
-    Layout.rightMargin: Math.max(0, Style.heroIconSlot - Math.ceil(implicitWidth))
+    // As in the shell's own panels, so the title stands still beside glyphs of every width.
+    Layout.rightMargin: Style.heroTitleInset(Math.ceil(implicitWidth)) - hero.spacing
     textFormat: Text.PlainText
     text: panel.barGlyph
     color: panel.tone === "urgent" ? panel.urgent : panel.tone === "safe" ? panel.accent : panel.foreground
@@ -125,7 +125,8 @@ RowLayout {
         id: statusRow
         // With the way in, when all of the line fits then. A layout rounds each width up.
         readonly property var named: panel.heroLine.named || null
-        readonly property var way: named && Math.ceil(viaSample.implicitWidth) + Math.ceil(leadSample.implicitWidth) + 2 * Style.spacing.sm + statusText.implicitWidth <= width ? named : panel.heroLine
+        readonly property real flagWidth: Math.ceil(leadSample.implicitWidth) + Style.spacing.sm
+        readonly property var way: named && Math.ceil(viaSample.implicitWidth) + Style.spacing.sm + (named.entry ? 2 : 1) * flagWidth + statusText.implicitWidth <= width ? named : panel.heroLine
         // What the pointer on the line tells: the flags in names, the country of
         // the city, and under them the lines that the bar icon's tooltip has too.
         // With a flag the line is a place, and no state. It can start with
@@ -135,6 +136,7 @@ RowLayout {
         Layout.alignment: Qt.AlignTop
         Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight)
         spacing: 0
+        Flag { text: statusRow.way.entry || "" }
         PlainText {
           // The way in, before the flag: "Fastest server ›" (Labels.heroLine).
           panel: hero.panel
@@ -147,7 +149,7 @@ RowLayout {
           font.pixelSize: Style.font.bodySmall
         }
         Text { id: viaSample; visible: false; textFormat: Text.PlainText; font: statusText.font; text: statusRow.named ? statusRow.named.via : "" }
-        Text { id: leadSample; visible: false; textFormat: Text.PlainText; font: statusText.font; text: statusRow.named ? statusRow.named.lead : "" }
+        Text { id: leadSample; visible: false; textFormat: Text.PlainText; font: lead.font; text: statusRow.named ? statusRow.named.lead : "" }
         Text {
           id: flagSample
           visible: false
@@ -156,18 +158,9 @@ RowLayout {
           font.pixelSize: Style.font.body
           text: "🇵🇱 › 🇳🇱"
         }
-        Text {
+        Flag {
           id: lead
-          Layout.alignment: Qt.AlignTop
-          Layout.topMargin: statusSample.baselineOffset - baselineOffset
-          Layout.preferredWidth: text === "" ? 0 : implicitWidth
-          Layout.rightMargin: text === "" ? 0 : Style.spacing.sm
-          textFormat: Text.PlainText
           text: statusRow.way.lead
-          color: panel.foreground
-          font.family: panel.fontFamily
-          // As small as the flag in the way in, which is a part of its text.
-          font.pixelSize: statusRow.way.via ? Style.font.bodySmall : Style.font.body
           Pulse { target: lead; pulsing: panel.opened && panel.vpn.connecting }
         }
         FitText {
@@ -262,5 +255,17 @@ RowLayout {
         onClicked: panel.openPage(panel.vpn.supportUrl)
       }
     }
+  }
+
+  // A flag of the line under the title, or the icon of a place with none.
+  component Flag: Text {
+    Layout.alignment: Qt.AlignTop
+    Layout.topMargin: statusSample.baselineOffset - baselineOffset
+    Layout.rightMargin: Style.spacing.sm
+    visible: text !== ""
+    textFormat: Text.PlainText
+    color: hero.panel.foreground
+    font.family: hero.panel.fontFamily
+    font.pixelSize: Style.font.body
   }
 }

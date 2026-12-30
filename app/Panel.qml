@@ -1158,6 +1158,8 @@ Panel {
             Layout.fillHeight: true
             Layout.preferredHeight: tabRow.implicitHeight + metrics.section + metrics.tabHeight
             Layout.maximumHeight: Layout.preferredHeight
+            // What a short screen leaves under the last whole row of the tab: it stays empty.
+            readonly property real spare: (height - (root.searching && !root.deeper ? 0 : tabRow.implicitHeight + spacing) + locationsView.list.spacing) % locationsView.list.slot
             spacing: metrics.section
             visible: root.ready
 
@@ -1169,7 +1171,8 @@ Panel {
               searchHeight: tabArea.Layout.preferredHeight
               Layout.fillWidth: true
               Layout.fillHeight: true
-              Layout.minimumHeight: metrics.leastTabHeight
+              Layout.minimumHeight: metrics.leastTabHeight - tabArea.spare
+              Layout.bottomMargin: tabArea.spare
               visible: root.listView
             }
             SettingsView {
@@ -1177,7 +1180,8 @@ Panel {
               id: settingsView
               Layout.fillWidth: true
               Layout.fillHeight: true
-              Layout.minimumHeight: metrics.leastTabHeight
+              Layout.minimumHeight: metrics.leastTabHeight - tabArea.spare
+              Layout.bottomMargin: tabArea.spare
               visible: !root.listView
             }
           }

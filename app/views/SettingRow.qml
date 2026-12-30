@@ -89,9 +89,10 @@ CursorSurface {
     anchors.right: parent.right
     anchors.rightMargin: panel.metrics.listRowInset
     anchors.verticalCenter: parent.verticalCenter
-    // Over a note it stands at the top of its slot, so the note has what is left.
-    anchors.verticalCenterOffset: setting.note === "" ? (setting.stacked ? (panel.metrics.rowHeight + panel.metrics.row) / 2 : 0)
-      : panel.metrics.rowHeight + panel.metrics.row + (height - setting.height) / 2
+    // A field stands at the top of the second slot, so a note has what is left. In whole
+    // pixels, as the anchor rounds the two halves: between two the rules are blurred.
+    anchors.verticalCenterOffset: setting.below ? panel.metrics.rowHeight + panel.metrics.row + Math.ceil(height / 2) - Math.ceil(setting.height / 2)
+      : setting.stacked ? Math.floor((panel.metrics.rowHeight + panel.metrics.row) / 2) : 0
     sourceComponent: setting.trailing
   }
 

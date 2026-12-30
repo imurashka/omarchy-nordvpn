@@ -243,16 +243,16 @@ function heroLine(vpn, pendingTarget, tr) {
     var number = /#(\d+)$/.exec(s.server)
     if (number) text += " · " + serverNumber(number[1])
     // The way in stands first, where there is room for all of it (`named`): "Fastest
-    // server ›", or a group's, before where it landed. For Double VPN it is the entry
-    // with its name, and without the room its flag. The arrow is the one of the text,
+    // server ›", or a group's, before where it landed. For Double VPN it is the entry,
+    // its flag and its name, and without the room its flag. The arrow is the one of the text,
     // which turns it around in a language that is read from the right: flags and Latin
     // names alone would stand from left to right there.
     var both = entry && flag !== ""
     var via = both ? null : Target.viaTarget(vpn)
-    function before(sign, name) { return tr.t("placeInGroup", sign + " " + name, "").trim() }
+    function before(name) { return tr.t("placeInGroup", name, "").trim() }
     var line = { lead: both ? tr.t("placeInGroup", Catalog.flag(entry.code), flag) : flag, text: text }
-    if (both) line.named = { via: before(Catalog.flag(entry.code), countryName(entry.code, entry.name, tr)), lead: flag }
-    else if (via) line.named = { via: before(targetFlag(via), targetLabel(via, tr)), lead: flag }
+    if (both) line.named = { entry: Catalog.flag(entry.code), via: before(countryName(entry.code, entry.name, tr)), lead: flag }
+    else if (via) line.named = { via: before(targetFlag(via) + " " + targetLabel(via, tr)), lead: flag }
     return line
   }
   var state = { lead: "", text: stateText(vpn, tr) }

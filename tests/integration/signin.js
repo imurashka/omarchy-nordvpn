@@ -139,13 +139,15 @@ var cases = [
     if (t.panel.screen === "consent" || !t.panel.ready || t.button("Don't allow")) bad.push("loggedIn null")
     t.eq(bad, [], "states with a consent step")
   } },
-  { id: "SIGN-03", state: "consent", title: "The consent step is as tall as its text, with its buttons at the bottom, as high as Quick connect", run: function(t) {
+  { id: "SIGN-03", state: "consent", title: "The consent step is as tall as its text; its buttons are at the bottom, off the link and as high as Quick connect", run: function(t) {
     consentShown(t)
     t.wait(200)
     var consent = panelHeight(t)
     var view = C.block(t, "ConsentView")
     var deny = t.button("Don't allow")
     t.check(view && deny && Math.abs(view.height - (deny.mapToItem(view, 0, 0).y + deny.height) - t.panel.metrics.group) < 1, "the buttons are not at the bottom")
+    var link = C.named(t, "consentPolicy"), gap = deny.mapToItem(link, 0, 0).y - link.height
+    t.check(gap >= t.panel.metrics.section + t.panel.metrics.group, "Privacy Policy is " + gap + " px over the buttons")
     var height = deny ? deny.height : 0
     t.start("off")
     t.wait(200)

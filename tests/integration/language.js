@@ -290,6 +290,12 @@ function settingsFitCase(language) {
           if (!label || label.truncated || label.implicitWidth > label.width + 0.01) bad.push(line[1] + ": " + value)
         })
       })
+      // Every field is as far under its text, and between no two pixels, where its rules are blurred.
+      ;["fwmark", "dns-add", "allowlist-port", "allowlist-subnet"].forEach(function(id) {
+        var row = t.panel.settingsFlick.rowAt(C.settingAt(t, id)); t.wait(20)
+        var y = row.controlItem.mapToItem(row, 0, 0).y
+        if (y !== t.panel.metrics.rowHeight + t.panel.metrics.row) bad.push(id + ": field at " + y)
+      })
       // The note under a field stands in the middle between it and the row's edge.
       ;["dns-add", "allowlist-port"].forEach(function(id) {
         var row = t.panel.settingsFlick.rowAt(C.settingAt(t, id)); t.wait(20)

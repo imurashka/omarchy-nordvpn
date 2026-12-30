@@ -86,12 +86,12 @@ test("the line under the title: where you are, the target on the way, or the sta
 test("the way in stands before the place where there is room; Double VPN has both flags without it", () => {
   const double = connectedText.replace("Server: Germany #1234", "Server: United States - Germany #10")
   assert.deepEqual(Labels.heroLine(vpn(double), null, tr), { lead: "placeInGroup|\u{1F1FA}\u{1F1F8}|\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#10\u2069",
-    named: { via: "placeInGroup|\u{1F1FA}\u{1F1F8} United States|", lead: "\u{1F1E9}\u{1F1EA}" } })
+    named: { entry: "\u{1F1FA}\u{1F1F8}", via: "placeInGroup|United States|", lead: "\u{1F1E9}\u{1F1EA}" } })
   const fastest = Labels.heroLine(vpn(connectedText, { wayInKey: "r" }), null, tr)
   assert.deepEqual(fastest, { lead: "\u{1F1E9}\u{1F1EA}", text: "Frankfurt · \u2066#1234\u2069", named: { via: "placeInGroup|\u{F140B} quick.title|", lead: "\u{1F1E9}\u{1F1EA}" } })
   assert.equal(Labels.tooltip(vpn(connectedText, { wayInKey: "r" }), tr), "tooltip.connected|placeInGroup|quick.title|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com")
   for (const wayInKey of ["", "g:Double_VPN", "g:Double_VPN:DE"]) {
-    assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).named.via, "placeInGroup|\u{1F1FA}\u{1F1F8} United States|")
+    assert.equal(Labels.heroLine(vpn(double + "Group: Double VPN\n", { wayInKey }), null, tr).named.via, "placeInGroup|United States|")
     // The tooltip has no flags, so it says it in words: the group, the entry, the exit.
     // Only the way through the two countries has the arrow.
     assert.equal(Labels.tooltip(vpn(double, { wayInKey }), tr), "tooltip.connected|Double VPN · placeInGroup|United States|cityInCountry|Frankfurt|Germany\nde1234.nordvpn.com")

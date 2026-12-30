@@ -26,17 +26,23 @@ ColumnLayout {
     text: Labels.CAPTIONS.map(function(key) { return panel.tr.t(key, "2001:db8::1") }).join(" ")
   }
 
-  FitText {
-    id: caption
+  // Not in the layout itself: the caption is chosen by its width, and a text that changes
+  // in a layout which has just come up changes that width at once, a binding loop.
+  Item {
+    Layout.fillWidth: true
     Layout.preferredHeight: captionSample.implicitHeight
-    horizontalAlignment: Text.AlignLeft
-    verticalAlignment: Text.AlignVCenter
-    objectName: "mainCaption"
-    texts: panel.mainCaptions.texts
-    color: panel.mainCaptions.tone === "urgent" ? panel.urgent : panel.mainCaptions.tone === "bright" ? panel.foreground : panel.dim
-    font.family: panel.fontFamily
-    font.pixelSize: Style.font.caption
-    font.letterSpacing: panel.metrics.tracking
+    FitText {
+      id: caption
+      anchors.fill: parent
+      horizontalAlignment: Text.AlignLeft
+      verticalAlignment: Text.AlignVCenter
+      objectName: "mainCaption"
+      texts: panel.mainCaptions.texts
+      color: panel.mainCaptions.tone === "urgent" ? panel.urgent : panel.mainCaptions.tone === "bright" ? panel.foreground : panel.dim
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.caption
+      font.letterSpacing: panel.metrics.tracking
+    }
   }
 
   RowLayout {
