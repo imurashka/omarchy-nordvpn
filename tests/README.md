@@ -94,7 +94,7 @@ How long it takes: one case about 3 seconds and a whole area like `ACT-` about 4
 | [integration.yml](../.github/workflows/integration.yml) | every push to `main` and `develop`, and by hand; a push during a run cancels it and starts again | in an `archlinux` container set up by [.github/ci/arch-setup.sh](../.github/ci/arch-setup.sh): [.github/ci/lint.sh](../.github/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), `node tools/check.mjs`, compared with Omarchy's languages and plural forms, the unit tests with coverage, `tests/integration/run.sh`; then the badges, on `main` only. Each step after the setup runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
 | [weekly.yml](../.github/workflows/weekly.yml) | every Monday, and by hand; its job `client` also on a PR that changes the page, the parser or the check | the real NordVPN client and the integration cases again ([below](#the-weekly-run)) |
 
-The two other workflows scan for the Marketplace, and guard `main` and make a release: [docs/agents/git.md](../docs/agents/git.md).
+The two other workflows scan for the Marketplace, and guard `main` and make a release: [docs/agents/release.md](../docs/agents/release.md).
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c '.github/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
