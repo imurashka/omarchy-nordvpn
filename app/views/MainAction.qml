@@ -83,7 +83,7 @@ ColumnLayout {
         fontFamily: panel.fontFamily
         fontSize: Style.font.bodySmall
         onHovered: function(on) { if (on) panel.pointAt("main", { mainIndex: index }) }
-        onClicked: panel.runMain(modelData)
+        onClicked: panel.pressMain(modelData)
       }
     }
   }
@@ -128,7 +128,7 @@ ColumnLayout {
             fontFamily: panel.fontFamily
             fontSize: Style.font.bodySmall
             onHovered: function(on) { if (on) panel.pointAt("main", { mainIndex: index }) }
-            onClicked: panel.runMain(modelData)
+            onClicked: panel.pressMain(modelData)
           }
         }
       }

@@ -144,7 +144,12 @@ CursorSurface {
       tooltipText: locRow.row && locRow.row.favorite ? panel.strings.t("favorite.remove") : panel.strings.t("favorite.add")
       foreground: locRow.row && locRow.row.favorite ? panel.accent : panel.foreground
       fontFamily: panel.fontFamily
-      onClicked: panel.toggleFavorite(locRow.row.key)
+      // On Favorites the next row comes under the pointer: a double click took out two.
+      onClicked: {
+        if (panel.secondClick()) return
+        if (panel.view === "favorites") panel.clickSwapped()
+        panel.toggleFavorite(locRow.row.key)
+      }
     }
 
     // Keep this slot even when empty, so every star uses the same column.

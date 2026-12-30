@@ -5,6 +5,9 @@
 // client is asked (`nordvpn ...`), and what the panel shows while and after.
 
 function press(t, text) { t.click(t.button(text)) }
+// A press on what stands where the last button was: the second click of a double
+// click would press nothing (Panel.pressMain).
+function pressLater(t, text) { t.wait(450); press(t, text) }
 // A command from a terminal, which this one does not wait for.
 function connects(t) { return t.calls().filter(function(c) { return /^nordvpn connect( |$)/.test(c) }) }
 function disconnects(t) { return t.calls().filter(function(c) { return c === "nordvpn disconnect" }).length }
@@ -136,7 +139,7 @@ var cases = [
   { id: "ACT-57", state: "double", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Reconnect after a Double VPN connect outside the panel keeps the group and the place, each time; the place in the group is the recent one", run: function(t) {
     for (var i = 0; i < 2; i++) {
       t.clearCalls()
-      press(t, "Reconnect")
+      pressLater(t, "Reconnect")
       t.check(C.called(t, "nordvpn connect --group Double_VPN Netherlands Amsterdam"), i + ": calls " + t.calls())
       t.check(C.state(t, "connected") && t.until(function() { return !t.vpn.busy && t.vpn.wayInKey !== "" }, 2000), i + ": not connected")
       t.eq([t.vpn.status.group, t.vpn.status.city], ["Double VPN", "Amsterdam"], i + ": group, city")
@@ -211,6 +214,8 @@ var cases = [
     ;["5m", "30m", "1h", "24h"].forEach(function(length) {
       t.clearCalls()
       press(t, "Pause")
+      // 30m stands where Pause was.
+      t.wait(450)
       lengths(t, length)
       t.check(C.called(t, "nordvpn pause " + length), length + ": calls " + t.calls())
       t.check(C.state(t, "paused"), length + ": not paused")
@@ -224,9 +229,9 @@ var cases = [
     C.state(t, "paused")
     press(t, "Disconnect")
     C.state(t, "disconnected")
-    press(t, "Quick connect")
+    pressLater(t, "Quick connect")
     C.state(t, "connected")
-    press(t, "Pause")
+    pressLater(t, "Pause")
     var lit = t.find(function(i) { return i.text === "15m" && i.selected === true && i.visible })
     t.check(!!lit, "15m not lit")
     t.eq(t.settings.pauseLast, "15m", "pauseLast")
@@ -515,6 +520,26 @@ var cases = [
     t.eq(C.told(t), "", "after the next action")
     t.key(Qt.Key_Escape); t.eq(t.panel.opened, false, "Esc with nothing over the map")
   } },
+  { id: "ACT-83", state: "off", vars: ["CONNECT_SECONDS=1"], title: "A double click on Quick connect, Pause, a length and Disconnect, and Enter twice, press that one button; later, at another button or after another key the second press counts", run: function(t) {
+    function at(text) { return t.button(text) || t.find(function(i) { return i.text === text && i.selected !== undefined && i.visible && i.width > 0 }) }
+    function twice(text) {
+      var b = at(text), page = t.panel.keyCatcher, p = b.mapToItem(page, b.width / 2, b.height / 2)
+      t.move(page, p.x - 1, p.y); t.wait(20); t.move(page, p.x, p.y); t.wait(20)
+      t.clickAt(page, p.x, p.y); t.wait(80); t.clickAt(page, p.x, p.y); t.wait(300)
+    }
+    function ran() { var c = C.switches(t); t.clearCalls(); return c }
+    t.clearCalls()
+    twice("Quick connect"); t.check(C.state(t, "connected"), "after Quick connect: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn connect"], "Quick connect")
+    t.wait(500); twice("Pause"); t.eq([t.panel.pauseOpen, ran()], [true, []], "Pause: the lengths, commands")
+    t.wait(500); twice("1h"); t.check(C.state(t, "paused"), "after 1h: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn pause 1h"], "1h")
+    t.wait(500); twice("Disconnect"); t.check(C.state(t, "disconnected"), "after Disconnect: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn disconnect"], "Disconnect")
+    t.wait(500); t.panel.pointAt("main", { mainIndex: 0 })
+    t.key(Qt.Key_Return); t.key(Qt.Key_Return); t.check(C.state(t, "connected"), "after Enter twice: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn connect"], "Enter twice")
+    // Pause, to the right, the next length: three keys as fast as a hand can.
+    t.wait(500); t.eq([t.panel.area, t.panel.mainIndex], ["main", 0], "cursor on Reconnect")
+    t.key(Qt.Key_Right); t.key(Qt.Key_Return); t.key(Qt.Key_Left); t.key(Qt.Key_Return)
+    t.check(C.state(t, "paused"), "after Enter, ←, Enter: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn pause 30m"], "Enter, ←, Enter")
+  } },
   { id: "ACT-82", state: "connected", vars: ["PQ=disabled"], title: "The title says what did not work: a connect, a pause, a setting; with no answer in time only that, since the disconnect may still go through; a note has the name of its setting, and what it stands under comes back when it is closed", run: function(t) {
     function title() { var i = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible }); return i ? i.text : "" }
     function failed() { t.until(function() { return t.vpn.lastError !== "" }, 4000); t.wait(50); var s = title(); t.vpn.lastError = ""; return s }
@@ -685,7 +710,7 @@ var cases = [
     t.check(C.called(t, "nordvpn disconnect", 1000), "no disconnect")
     t.check(t.shows("Disconnects once this connect has ended"), "caption: " + t.panel.mainCaption)
     t.eq(C.mainTexts(t), ["Cancel"], "buttons")
-    press(t, "Cancel")
+    pressLater(t, "Cancel")
     t.check(t.until(function() { return disconnects(t) === 2 }, 1000), "the second press asked for nothing")
     t.wait(200)
     t.eq([t.vpn.lastError, t.vpn.queue.commands.length], ["", 1], "error, commands after the second press")
@@ -695,7 +720,7 @@ var cases = [
   { id: "ACT-53", state: "off", vars: ["CONNECT_SECONDS=99", "LOOKUP_SECONDS=0.5"], title: "Cancel in the first moment of a connect, when NordVPN loses it, is sent again", run: function(t) {
     t.click(t.button("Quick connect"))
     t.check(C.called(t, "nordvpn connect", 1000), "no connect")
-    press(t, "Cancel")
+    pressLater(t, "Cancel")
     t.check(t.until(function() { return !t.vpn.busy }, 2500), "the connect still runs")
     t.check(C.state(t, "disconnected", 2000), "still " + t.vpn.connectionState)
     t.eq([t.vpn.lastError, disconnects(t)], ["", 0], "error, disconnects")

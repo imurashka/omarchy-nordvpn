@@ -84,7 +84,7 @@ DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and
 
 [integration/watch-secret.sh](integration/watch-secret.sh) looks for a pasted token in the command line and the environment of every process while a login runs (`SIGN-55` to `SIGN-57`, and by hand `SIGN-32`). It takes a made-up token. A real one is only pasted into the panel, never written to a file, and is revoked in Nord Account at the end of the run.
 
-How long it takes: one case about 5 seconds and a whole area like `ACT-` about 45 on the maintainer's machine; in CI the check `test` of a PR about two minutes, and the cases in all 50 languages on one runner 10 to 12 minutes. Locally, run the cases of your area; the full suite runs in CI.
+How long it takes: one case about 5 seconds and a whole area like `ACT-` about 45 on the maintainer's machine; in CI the check `test` of a PR about two minutes, and the cases in all 50 languages on one runner 12 to 13 minutes. Locally, run the cases of your area; the full suite runs in CI.
 
 ## CI and the badges
 

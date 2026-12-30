@@ -129,7 +129,6 @@ RowLayout {
         color: panel.vpn.connected ? panel.foreground : panel.dim
         font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
-        elide: panel.vpn.connected || panel.vpn.connecting ? Text.ElideRight : Text.ElideNone
         PanelToolTip {
           // Under the start of the line, so it covers neither the line nor the name above.
           x: I18n.rightToLeft ? statusRow.width - statusText.x - width : -statusText.x

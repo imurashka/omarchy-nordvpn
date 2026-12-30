@@ -125,6 +125,8 @@ Panel {
     var p = pointer.point.scenePosition
     return listSwapped && Math.max(Math.abs(p.x - swapPoint.x), Math.abs(p.y - swapPoint.y)) <= metrics.rowHeight / 2
   }
+  // Enter has just pressed a button under the map, and no other key came since.
+  Timer { id: enterSwap; interval: listSwap.interval }
   // The panel is where the user works. In another window the place of
   // auto-connect can be changed, and nothing tells the panel of it.
   readonly property bool hasKeyboard: opened && keyCatcher !== null && keyCatcher.windowActive
@@ -366,6 +368,16 @@ Panel {
     if (vpn.connectionState === "unknown") vpn.refresh()
     else if (vpn.connected || vpn.connecting) vpn.disconnect()
     else quickConnect()
+  }
+
+  // A press on a button under the map, by the pointer or by Enter. Other buttons
+  // stand there right after it, so the second click of a double click and a second
+  // Enter press none of them: it cancelled the connect, or made a pause a disconnect.
+  function pressMain(id, byEnter) {
+    if (byEnter ? enterSwap.running : secondClick()) return
+    runMain(id)
+    if (byEnter) enterSwap.restart()
+    else clickSwapped()
   }
 
   // A button under the map (Labels.mainActions).
@@ -870,6 +882,7 @@ Panel {
   // Takes a cursor from Cursor.js, then scrolls to it.
   function applyCursor(c) {
     keyMoved()
+    enterSwap.stop()
     pointed = false
     var areaChanged = c.area !== area
     cursorActive = c.active
@@ -915,7 +928,7 @@ Panel {
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
     else if (a.action === "consentAllow") vpn.setOption("analytics", true)
     else if (a.action === "policy") openPage(vpn.privacyUrl)
-    else if (a.action === "main") runMain(a.id)
+    else if (a.action === "main") pressMain(a.id, true)
     else if (a.action === "errorPage") openPage(errorPage.url)
     else if (a.action === "back") goBack()
     else if (a.action === "choose") chooseRow(a.row)
@@ -1476,7 +1489,7 @@ Panel {
     if (overTabs) return area === "tabs" ? { "Enter": "" } : {}
     if (pointed || !hot("content")) return {}
     if (listView) return Labels.rowHints(rows[locIndex], I18n.rightToLeft, tr)
-    return Settings.kind(settingIds[settingIndex] || "") === "opens" ? { "Enter": tr.t("keys.open", "Enter") } : {}
+    return Labels.settingHints(settingIds[settingIndex] || "", tr)
   }
 
   // Under everything.

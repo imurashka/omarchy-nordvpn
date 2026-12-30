@@ -25,6 +25,16 @@ var cases = [
     var rows = C.rowTitles(t).filter(function(s) { return s !== "Fastest server" })
     t.eq(rows, ["# recent", "Germany"], "rows")
   } },
+  { id: "FAV-27", state: "off", settings: { favorites: ["c:PL", "c:GB", "c:DE"], recent: [] }, title: "A double click on a star of Favorites takes out that place only; a click later takes out the next one", run: function(t) {
+    C.setView(t, "favorites"); t.wait(100)
+    var star = t.find(function(i) { return i.objectName === "rowStar" && i.visible && i.parent.parent === t.row("Poland") }), page = t.panel.keyCatcher
+    var p = star.mapToItem(page, star.width / 2, star.height / 2)
+    t.move(page, p.x - 1, p.y); t.wait(30); t.move(page, p.x, p.y); t.wait(30)
+    t.clickAt(page, p.x, p.y); t.wait(80); t.clickAt(page, p.x, p.y); t.wait(100)
+    t.eq(t.settings.favorites, ["c:GB", "c:DE"], "after a double click")
+    t.wait(500); t.clickAt(page, p.x, p.y); t.wait(100)
+    t.eq(t.settings.favorites, ["c:DE"], "after a click later")
+  } },
   { id: "FAV-05", state: "off", settings: { favorites: [], recent: [] }, title: "Empty Favorites: Fastest server and how to add a place", run: function(t) {
     t.key(Qt.Key_Down); t.key(Qt.Key_Down); t.key(Qt.Key_1, Qt.AltModifier); t.wait(200)
     t.eq(t.panel.view, "favorites", "tab")

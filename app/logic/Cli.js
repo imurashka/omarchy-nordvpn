@@ -5,6 +5,8 @@
 // it in node.
 
 var MAX_TEXT = 200
+// NordVPN's longest reason has 206 characters and the names of two settings.
+var MAX_REASON = 400
 var MAX_NAME = 80
 
 function stripAnsi(text) {
@@ -225,7 +227,7 @@ function reason(text) {
   for (var i = 0; i < lines.length; i++) {
     if (/^\s*Connecting to /.test(lines[i]) && !/already in progress/i.test(lines[i])) continue
     var s = lines[i].replace(/\S+:\/\/\S*/g, "").trim().replace(/\s*:$/, ".")
-    s = clean(s.replace(ASIDES, ""))
+    s = clean(s.replace(ASIDES, ""), MAX_REASON)
     if (s !== "") return s
   }
   return ""
@@ -604,7 +606,8 @@ function signinResult(exitCode, out, consentAsked, secret) {
   var s = stripAnsi(out).replace(TERMINAL_ASIDES, "")
   if (/already logged in/i.test(s)) return { signedIn: true }
   if (secret) {
-    if (exitCode === 0) return { signedIn: true }
+    // It says nothing and ends well when NordVPN's API has failed.
+    if (exitCode === 0) return s.trim() !== "" ? { signedIn: true } : { error: "signin.timeout" }
     if (/access token is not valid|username or password is not correct|couldn[’']t log you in/i.test(s)) return { error: "signin.badToken" }
   } else {
     var url = exitCode === 0 ? loginUrl(s) : ""

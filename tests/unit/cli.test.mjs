@@ -533,10 +533,15 @@ test("signinResult: consent asked, already signed in, a page to open, or an erro
   assert.deepEqual(Cli.signinResult(143, "", false), { error: "nordvpn exited with 143" })
 })
 
+test("NordVPN's longest reason is read whole: a Restore that worked in part", () => {
+  const part = "Some default settings could not be applied. The reset finished, but these settings may not be active: firewall, routing. Run 'nordvpn set defaults' again to retry. If the problem continues, contact support."
+  assert.equal(Cli.actionResult(["set", "defaults"], 1, part + "\n", "").error, part)
+})
+
 test("no line of the client is long enough to stop the shell", () => {
   const began = Date.now()
   for (const line of ["x".repeat(200000), "a:".repeat(100000), " ".repeat(200000) + "x", "If the issue persists,".repeat(9000), "x://".repeat(50000), "Connecting to ".repeat(14000)]) {
-    for (const args of [["connect", "de"], ["set", "notify", "on"], ["logout"]]) assert.ok(Cli.actionResult(args, 1, line, line).error.length <= 200)
+    for (const args of [["connect", "de"], ["set", "notify", "on"], ["logout"]]) assert.ok(Cli.actionResult(args, 1, line, line).error.length <= 400)
     Cli.signinResult(1, line, false, token)
     Cli.parseStatus(line)
     Cli.parseSettings(line)
@@ -597,6 +602,8 @@ test("loginStep: the token goes only to its prompt, once; the consent question a
 test("signinResult: a pasted token signs in at rc 0; the client's refusals have the panel's words; the token never shows", () => {
   const welcome = "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'.\n"
   assert.deepEqual(Cli.signinResult(0, welcome, false, token), { signedIn: true })
+  // NordVPN's API failed with HTTP 500: only the prompt, and exit code 0.
+  assert.deepEqual(Cli.signinResult(0, "Enter access token: \r\n", false, token), { error: "signin.timeout" })
   // Without a token, rc 0 needs the page to open.
   assert.deepEqual(Cli.signinResult(0, welcome, false, ""), { error: "Welcome to NordVPN! You can now connect to the VPN by using 'nordvpn connect'." })
   assert.deepEqual(Cli.signinResult(1, "You're already logged in.\n", false, token), { signedIn: true })

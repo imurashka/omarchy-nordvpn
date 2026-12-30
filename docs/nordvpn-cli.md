@@ -726,7 +726,6 @@ All of this on 6.1.1.
 - **`status`**: `Uptime:` is always in the plural, stops at hours and keeps `0 seconds`. `Transfer:` never changes, and every connect gets the same `IP:`.
 - **`countries`** prints seven names.
 - **An unknown name after `set`** gets the text of an unknown value.
-- **A logout that fails** (`LOGOUT_FAIL`) leaves the VPN up.
 - **The limit on connects** is off unless `CONNECT_LIMIT` is set, and only `CONNECTS=0` ends it.
 - **The end of a pause** shows with the next command: the daemon's try starts then, not at the second the time is up.
 - **The daemon**: `restart` does not wait for a running connect, it ends it. Auto-connect tries once after it. The preset `connecting` connects for good.
