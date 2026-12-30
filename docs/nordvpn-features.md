@@ -16,7 +16,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Browse countries | `nordvpn countries` | Yes | Flags and server counts |
 | Browse cities | `nordvpn cities` | Yes | Under each country |
 | Browse server groups | `nordvpn groups` | Yes | Each group with a line on what it is for |
-| View connection status | `nordvpn status` | Partly | Leaves out the server hostname and the post-quantum mark |
+| View connection status | `nordvpn status` | Yes | On the panel; the host name of the server, post-quantum encryption and ECH when you hold the pointer on the shield in the bar or on the line with the place |
 | Connect to a specific server | `nordvpn connect <server>` | Yes | Search for `#277`, `pl277` or `Poland 277` |
 | Connect to a group in a country | `nordvpn connect --group <group> <country>` | Yes | Open Double VPN, Onion Over VPN or Obfuscated on the Specialty tab with `→` or a click; also a city there, and for Double VPN the entry country |
 

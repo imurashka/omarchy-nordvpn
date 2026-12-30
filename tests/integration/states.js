@@ -578,7 +578,7 @@ var cases = [
     t.fake("connect Poland")
     t.check(t.until(function() { return head() === "TCP" }, 2500), "protocol after the reconnect: " + head())
   } },
-  { id: "ST-89", state: "double", title: "Double VPN in the head: the entry has its name while all of the line fits, else its flag alone; the pointer on the line names both countries", run: function(t) {
+  { id: "ST-89", state: "double", title: "Double VPN in the head: the entry has its name while all of the line fits, else its flag alone; the pointer on the line names both countries, the server's host and the encryption", run: function(t) {
     function line() { var i = t.find(function(i) { return i.lineCount !== undefined && i.visible && /^🇬🇧/.test(i.text) }); return i ? i.text : "" }
     var row = t.find(function(i) { return i.tip !== undefined })
     t.eq(line(), "🇬🇧 United Kingdom ›", "with room")
@@ -586,7 +586,7 @@ var cases = [
     t.check(t.until(function() { return line() === "🇬🇧 › 🇳🇱" }, 3000), "with no room: " + line())
     t.eq(row.tip, "", "the pointer elsewhere")
     t.hover(row); t.move(row, 20, 8); t.wait(50)
-    t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands", "on the line")
+    t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands\nuk-nl10.nordvpn.com\nPost-quantum encryption", "on the line")
     t.vpn.lastError = "Whoops"; t.wait(50); t.eq(row.tip, "", "over an error")
   } },
 ]

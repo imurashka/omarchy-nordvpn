@@ -71,7 +71,7 @@ var cases = [
     t.check(/^Paused · 4:3\d left$/.test(seen.paused), "paused: " + seen.paused)
     delete seen.paused
     t.eq(seen, {
-      connected: "NordVPN: Warsaw, Poland", off: "Not secured", connecting: "Connecting…",
+      connected: "NordVPN: Warsaw, Poland\npl282.nordvpn.com\nPost-quantum encryption", off: "Not secured", connecting: "Connecting…",
       blocked: "Kill Switch is blocking the internet", "daemon-down": "Service not running", "no-access": "No access to the service",
       "off not installed": "Not installed", "signed-out": "Logged out"
     }, "tooltips")
@@ -97,10 +97,21 @@ var cases = [
     t.check(C.state(t, "connected"), "not connected")
     t.panel.close()
     t.check(opened(t, false), "panel still open")
-    t.eq(hoverText(t), "NordVPN: Fastest server › Warsaw, Poland", "tooltip")
+    t.eq(hoverText(t), "NordVPN: Fastest server › Warsaw, Poland\npl318.nordvpn.com\nPost-quantum encryption", "tooltip")
   } },
   { id: "BAR-12", state: "double", closed: true, title: "Tooltip through Double VPN names the exit", run: function(t) {
-    t.eq(hoverText(t), "NordVPN: Double VPN · United Kingdom › Amsterdam, Netherlands", "tooltip")
+    t.eq(hoverText(t), "NordVPN: Double VPN · United Kingdom › Amsterdam, Netherlands\nuk-nl10.nordvpn.com\nPost-quantum encryption", "tooltip")
+  } },
+  { id: "BAR-35", state: "connected", title: "The tooltip has the encryption of the connection, not of the settings: a change shows after the reconnect, and ECH with NordWhisper", run: function(t) {
+    function lines() { return t.panel.tooltip.split("\n").slice(2) }
+    t.eq(lines(), ["Post-quantum encryption"], "at first")
+    t.fake("set post-quantum off"); t.vpn.refresh()
+    t.check(t.until(function() { return !t.vpn.vpnSettings.postQuantum }, 3000), "the setting is not seen")
+    t.eq(lines(), ["Post-quantum encryption"], "off in the settings, before a reconnect")
+    t.fake("connect Poland"); t.vpn.refresh()
+    t.check(t.until(function() { return lines().length === 0 }, 3000), "after the reconnect: " + lines())
+    t.fake("set protocol nordwhisper"); t.fake("connect Poland"); t.vpn.refresh()
+    t.check(t.until(function() { return lines().join() === "Encrypted Client Hello" }, 3000), "with NordWhisper: " + lines())
   } },
 
   // Polling with the panel closed

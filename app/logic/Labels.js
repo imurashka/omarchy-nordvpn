@@ -337,7 +337,16 @@ function tooltip(vpn, tr) {
   var unread = ["connected", "paused", "disconnected", "blocked"].indexOf(id) !== -1 && vpn.settingsUnread ? "\n" + settingsWarning(vpn, tr) : ""
   if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "") + unread
   return tr.t("tooltip.connected", connectionName(vpn, tr))
-    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread
+    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread + connectionDetails(vpn, tr)
+}
+
+// The lines under the name of the connection in the tooltips: the host name of
+// the server, and the encryption that this connection has on top. It has what
+// was set when it was made, not what Settings says now.
+function connectionDetails(vpn, tr) {
+  var s = vpn.status
+  return [s.host, s.postQuantum ? tr.t("setting.post-quantum") : "", s.ech ? tr.t("setting.ech") : ""]
+    .map(function(line) { return line !== "" ? "\n" + line : "" }).join("")
 }
 
 // The whole connection in names, for the tooltips: "Fastest server › Warsaw,
