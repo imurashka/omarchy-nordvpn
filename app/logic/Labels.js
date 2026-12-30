@@ -179,16 +179,16 @@ function barGlyph(vpn) {
 }
 
 // The VPN is up and carries nothing, since NordVPN's routing is off
-// (Service.notRouted): what that means, or "". NordVPN's firewall drops what
+// (Service.notRouted): the key of what that means, or "". NordVPN's firewall drops what
 // does not go into the tunnel; with it off too, sites see the real address.
-function routingWarning(vpn, tr) {
+function routingWarning(vpn) {
   if (!vpn.notRouted) return ""
-  return tr.t(vpn.vpnSettings.firewall ? "state.routingOff" : "state.routingOffNoFirewall")
+  return vpn.vpnSettings.firewall ? "state.routingOff" : "state.routingOffNoFirewall"
 }
 
 // NordVPN answers, but its settings cannot be read, so Kill Switch, the
-// firewall and routing may be on or off (Service.settingsUnread): that, or "".
-function settingsWarning(vpn, tr) { return vpn.settingsUnread ? tr.t("state.settingsUnread") : "" }
+// firewall and routing may be on or off (Service.settingsUnread): the key of that, or "".
+function settingsWarning(vpn) { return vpn.settingsUnread ? "state.settingsUnread" : "" }
 
 // Does the state need the user: the icon is in the urgent color then. Kill
 // Switch blocks the internet in a pause and signed out too.
@@ -196,11 +196,22 @@ function urgent(vpn) {
   return ["noAnswer", "daemonDown", "noAccess"].indexOf(stateId(vpn)) !== -1 || !!vpn.blocked || !!vpn.notRouted
 }
 
+// What color the state has: "urgent", "safe" when the VPN is up and known to protect,
+// or "" for neither.
+function tone(vpn) {
+  return urgent(vpn) ? "urgent" : vpn.connected && !vpn.protectionUnknown ? "safe" : ""
+}
+
+// Every line that the head can have under its title but a place, for a sample of its height.
+var HEAD_LINES = ["state.notInstalled", "state.starting", "state.noAnswer", "state.daemonDown", "state.noAccess", "state.signedOut", "state.connecting",
+  "state.paused", "state.pausedLeft", "state.connected", "state.disconnected", "state.blocked", "state.routingOff", "state.routingOffNoFirewall", "state.settingsUnread",
+  "hero.connectingTo"]
+
 function stateText(vpn, tr) {
   var id = stateId(vpn)
   if (id === "paused" && vpn.status.pauseLeft >= 0) return tr.t("state.pausedLeft", clock(vpn.status.pauseLeft, tr))
   // Never "Secured" then.
-  return routingWarning(vpn, tr) || tr.t(vpn.protectionUnknown ? "state.settingsUnread" : "state." + id)
+  return tr.t(routingWarning(vpn) || (vpn.protectionUnknown ? "state.settingsUnread" : "state." + id))
 }
 
 // Where the connection is, in words: "Warsaw, Poland" or "Poland", or ""
@@ -308,6 +319,10 @@ function mainAction(id, tr) {
   return { text: tr.t("main." + id), icon: MAIN_ICONS[id] || "", primary: id === "quick" || id === "resume" }
 }
 
+// Every line that can stand over the buttons, for a sample of its height.
+var CAPTIONS = ["quick.title", "main.ip", "main.connectingHelp", "main.cancelWaits", "main.pausedHelp", "main.resumeTo", "main.pauseHow", "setting.reconnect",
+  "state.blocked", "state.routingOff", "state.routingOffNoFirewall", "state.settingsUnread"]
+
 // The line over the buttons. Over Quick connect it says where that goes, as
 // NordVPN's app does over its button. In a pause that began before the panel did,
 // NordVPN does not say what was paused, so it names where Resume now goes
@@ -316,20 +331,27 @@ function mainAction(id, tr) {
 // button is right under it (in a pause Resume now, which does it too), and then
 // that the settings cannot be read.
 //
-// The forms of the line, the whole one first: a place can be too long for it.
+//   { texts, tone }
+//   texts  its forms, the whole one first: a place can be too long for it
+//   tone   "urgent" when the VPN protects nothing, "bright" when a change waits for the
+//          button under it, or ""
 function mainCaptions(vpn, pauseOpen, tr, resumeTarget) {
-  if (stateId(vpn) !== "paused" || vpn.blocked || vpn.reconnectNote || vpn.settingsUnread || vpn.lastConnected) return [stateCaption(vpn, pauseOpen, tr)]
-  return targetNames(resumeTarget, tr).map(function(name) { return tr.t("main.resumeTo", name) })
+  var key = captionKey(vpn, pauseOpen)
+  return {
+    texts: key === "main.resumeTo" ? targetNames(resumeTarget, tr).map(function(name) { return tr.t(key, name) })
+      : [key === "" ? "" : key === "main.ip" ? tr.t(key, vpn.status.ip) : tr.t(key)],
+    tone: key !== "" && key === routingWarning(vpn) ? "urgent" : key === "setting.reconnect" ? "bright" : ""
+  }
 }
 
-function stateCaption(vpn, pauseOpen, tr) {
+function captionKey(vpn, pauseOpen) {
   var id = stateId(vpn)
-  var reconnect = vpn.reconnectNote ? tr.t("setting.reconnect") : ""
-  if (id === "connecting") return tr.t(vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp")
-  if (id === "connected") return pauseOpen ? tr.t("main.pauseHow") : routingWarning(vpn, tr) || reconnect || settingsWarning(vpn, tr) || (vpn.status.ip !== "" ? tr.t("main.ip", vpn.status.ip) : "")
+  var reconnect = vpn.reconnectNote ? "setting.reconnect" : ""
+  if (id === "connecting") return vpn.cancelWaits ? "main.cancelWaits" : "main.connectingHelp"
+  if (id === "connected") return pauseOpen ? "main.pauseHow" : routingWarning(vpn) || reconnect || settingsWarning(vpn) || (vpn.status.ip !== "" ? "main.ip" : "")
   // The head says how long the pause is; with Kill Switch on nothing gets out until then.
-  if (id === "paused") return vpn.blocked ? tr.t("state.blocked") : reconnect || settingsWarning(vpn, tr) || tr.t("main.pausedHelp")
-  return id === "disconnected" || id === "blocked" ? settingsWarning(vpn, tr) || tr.t("quick.title") : ""
+  if (id === "paused") return vpn.blocked ? "state.blocked" : reconnect || settingsWarning(vpn) || (vpn.lastConnected ? "main.pausedHelp" : "main.resumeTo")
+  return id === "disconnected" || id === "blocked" ? settingsWarning(vpn) || "quick.title" : ""
 }
 
 // The numbers: uptime, traffic and load, "—" while there is no connection,
@@ -348,10 +370,10 @@ function stats(vpn, tr) {
 
 function tooltip(vpn, tr) {
   var id = stateId(vpn)
-  var unread = ["connected", "paused", "disconnected", "blocked"].indexOf(id) !== -1 && vpn.settingsUnread ? "\n" + settingsWarning(vpn, tr) : ""
+  var unread = ["connected", "paused", "disconnected", "blocked"].indexOf(id) !== -1 && vpn.settingsUnread ? "\n" + tr.t(settingsWarning(vpn)) : ""
   if (id !== "connected") return stateText(vpn, tr) + (vpn.blocked && id !== "blocked" ? "\n" + tr.t("state.blocked") : "") + unread
   return tr.t("tooltip.connected", connectionName(vpn, tr))
-    + (vpn.notRouted ? "\n" + routingWarning(vpn, tr) : "") + unread + connectionDetails(vpn, tr)
+    + (vpn.notRouted ? "\n" + tr.t(routingWarning(vpn)) : "") + unread + connectionDetails(vpn, tr)
 }
 
 // The lines under the name of the connection in the tooltips: the host name of

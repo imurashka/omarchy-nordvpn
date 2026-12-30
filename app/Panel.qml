@@ -265,10 +265,11 @@ Panel {
   readonly property string firstStateAction: stateActions[0] || ""
   readonly property var mainActions: pauseOpen ? Cli.PAUSES : stateActions
   readonly property var mainCaptions: Labels.mainCaptions(vpn, pauseOpen, tr, located(resumeTarget))
-  readonly property string mainCaption: mainCaptions[0]
+  readonly property string mainCaption: mainCaptions.texts[0]
   readonly property var stats: Labels.stats(vpn, tr)
   readonly property string barGlyph: Labels.barGlyph(vpn)
-  readonly property bool urgentState: Labels.urgent(vpn)
+  readonly property string tone: Labels.tone(vpn)
+  readonly property bool urgentState: tone === "urgent"
   readonly property string tooltip: Labels.tooltip(vpn, tr) + (vpn.updateVersion !== "" ? "\n" + tr.t("update.toastTitle", vpn.updateVersion) : "")
     + (vpn.restartVersion !== "" ? "\n" + tr.t("update.installedTip", vpn.restartVersion) : "")
 
@@ -1154,7 +1155,7 @@ Panel {
 
           HeroBar { panel: root; Layout.fillWidth: true }
           MapCard { panel: root; id: mapCard; Layout.fillWidth: true; visible: vpn.installed }
-          StatsCard { panel: root; id: statsCard; Layout.fillWidth: true; visible: root.ready }
+          StatsCard { panel: root; Layout.fillWidth: true; visible: root.ready }
 
           // Not installed, daemon down or no access: one card that runs
           // Omarchy's NordVPN installer in a terminal.

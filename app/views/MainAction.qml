@@ -23,9 +23,7 @@ ColumnLayout {
     visible: false
     textFormat: Text.PlainText
     font: caption.font
-    text: ["quick.title", "main.connectingHelp", "main.cancelWaits", "main.pausedHelp", "main.resumeTo", "main.pauseHow", "state.routingOff", "state.routingOffNoFirewall", "state.settingsUnread", "setting.reconnect"].map(function(key) {
-      return panel.tr.t(key)
-    }).join(" ") + " " + panel.tr.t("main.ip", "2001:db8::1")
+    text: Labels.CAPTIONS.map(function(key) { return panel.tr.t(key, "2001:db8::1") }).join(" ")
   }
 
   // The room for the caption: its width never follows the text in it.
@@ -39,10 +37,8 @@ ColumnLayout {
       horizontalAlignment: Text.AlignLeft
       verticalAlignment: Text.AlignVCenter
       objectName: "mainCaption"
-      texts: panel.mainCaptions
-      // Routing is off, and the VPN protects nothing (Labels.routingWarning). A
-      // change that waits for the button under it is brighter than an address.
-      color: panel.vpn.notRouted && !panel.pauseOpen ? panel.urgent : text === panel.tr.t("setting.reconnect") ? panel.foreground : panel.label
+      texts: panel.mainCaptions.texts
+      color: panel.mainCaptions.tone === "urgent" ? panel.urgent : panel.mainCaptions.tone === "bright" ? panel.foreground : panel.label
       font.family: panel.fontFamily
       font.pixelSize: Style.font.caption
       font.letterSpacing: panel.metrics.tracking
@@ -82,14 +78,14 @@ ColumnLayout {
   }
 
   // The pause lengths in one frame.
-  Rectangle {
+  BorderSurface {
+    objectName: "pauseFrame"
     Layout.fillWidth: true
     Layout.preferredHeight: panel.metrics.buttonHeight
     visible: panel.pauseOpen
     radius: Style.cornerRadius
     color: "transparent"
-    border.width: Style.normalBorderWidth
-    border.color: Style.normalBorderFor(panel.foreground, panel.accent)
+    borderSpec: Border.controlSpec("normal", panel.foreground, panel.accent)
 
     Row {
       anchors.fill: parent

@@ -20,9 +20,9 @@ Rectangle {
 
     WorldMap {
       Layout.fillWidth: true
-      Layout.preferredHeight: implicitHeight
       foreground: panel.foreground
-      accent: panel.vpn.blocked || panel.vpn.notRouted ? panel.urgent : panel.vpn.protectionUnknown || panel.vpn.paused ? panel.foreground : panel.accent
+      // The way to a new place is in the accent too, but not from a pause.
+      accent: panel.tone === "urgent" ? panel.urgent : panel.tone === "safe" || (panel.vpn.connecting && !panel.vpn.paused) ? panel.accent : panel.foreground
       fontFamily: panel.fontFamily
       home: Geo.homeFromZone(panel.vpn.zonePath, panel.vpn.catalog)
       server: Geo.serverPlace(panel.vpn, panel.pendingTarget)
@@ -34,7 +34,7 @@ Rectangle {
       states: State { name: "dark"; when: notice.visible; PropertyChanges { map.opacity: 0.16 } }
       transitions: Transition { from: "dark"; NumberAnimation { property: "opacity"; duration: Style.duration(120) } }
     }
-    MainAction { panel: mapCard.panel; id: actions; Layout.fillWidth: true; visible: panel.ready }
+    MainAction { panel: mapCard.panel; Layout.fillWidth: true; visible: panel.ready }
   }
 
   Notice {
