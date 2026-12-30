@@ -58,20 +58,18 @@ load=\$(cat "$work/fake/load" 2>/dev/null || echo 42)
 # starts. Any other signal ends it at once, since it waits in the background.
 trap '' INT
 [[ -f "$work/fake/curl-delay" ]] && { sleep "\$(cat "$work/fake/curl-delay")" >/dev/null 2>&1 & wait; }
-out=""
-for ((i = 1; i <= \$#; i++)); do [[ \${!i} == -o ]] && { j=\$((i + 1)); out=\${!j}; }; done
 url=\${!#}
 if [[ \$url == *servers/countries* ]]; then
   [[ -f "$work/catalog.json" && ! -f "$work/fake/no-catalog" ]] || exit 7
   # curl-partial: the download breaks off halfway (curl's exit 18).
-  [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$work/catalog.json" >"\$out"; exit 18; }
+  [[ -f "$work/fake/curl-partial" ]] && { head -c 1000 "$work/catalog.json"; exit 18; }
   # curl-redirect: the address moved. Asked to follow, with no redirect allowed, curl exits with 47;
-  # not asked, it saves the page that says so.
+  # not asked, it prints the page that says so.
   if [[ -f "$work/fake/curl-redirect" ]]; then
-    [[ " \$* " == *" -sfL --max-redirs 0 "* ]] && exit 47
-    echo '<html>Moved</html>' >"\$out"; exit 0
+    [[ " \$* " == *" -sfgL --compressed --max-redirs 0 "* ]] && exit 47
+    echo '<html>Moved</html>'; exit 0
   fi
-  cp "$work/catalog.json" "\$out"
+  cat "$work/catalog.json"
 elif [[ \$url == *"servers?limit=0"* ]]; then
   # Every server, to stdout; no-catalog, curl-partial and curl-redirect as above.
   [[ -f "$work/fake/no-catalog" ]] && exit 7

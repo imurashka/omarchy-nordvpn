@@ -299,10 +299,7 @@ Panel {
 
   function saveSettings(patch) {
     if (!root.bar || !root.bar.shell || typeof root.bar.shell.updateEntryInline !== "function") return
-    var entry = { id: root.moduleName }
-    for (var key in settings) if (key !== "id") entry[key] = settings[key]
-    for (var p in patch) entry[p] = patch[p]
-    root.bar.shell.updateEntryInline(root.moduleName, entry)
+    root.bar.shell.updateEntryInline(root.moduleName, Object.assign({}, settings, patch, { id: root.moduleName }))
   }
 
   function toggleFavorite(key) {

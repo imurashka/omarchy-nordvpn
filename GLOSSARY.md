@@ -20,6 +20,8 @@ _Avoid_: hostname (for the name alone).
 **Catalog**: every country and city Nord has servers in, with their server counts and coordinates. It does not say which servers there are or in which groups: that is the list of servers (`Servers.js`).
 _Avoid_ in the code and the docs: server list. The panel's texts say it for the catalog and for the list of servers alike.
 
+**Cached list**: a list of NordVPN's API that is kept in a file of the cache and downloaded once a day (`Cached.qml`): the catalog, and the list of servers. An answer that is no such list never takes the place of the file.
+
 **Service**: in the panel's texts, NordVPN's `nordvpnd`, the program in the background that does the work of the `nordvpn` command; the code and [nordvpn-cli.md](docs/nordvpn-cli.md) call it the daemon. In the code, `Service.qml`, the plugin's part that asks NordVPN and runs its commands, one for all monitors. Where it could be either, say "NordVPN's service" or "the plugin's service".
 
 **Place**: the everyday word for a target, in the texts, the docs and much of the code ("recent places"). On the map: a point, a city with coordinates and its country. A target has one when the catalog knows where it is.

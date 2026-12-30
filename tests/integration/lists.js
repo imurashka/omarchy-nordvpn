@@ -272,7 +272,7 @@ var cases = [
     // The download that the panel started as it opened.
     t.until(function() { return !t.vpn.catalogLoading }, 3000)
     t.sh("echo 3 >\"$FAKE_NORDVPN_DIR/curl-delay\"")
-    t.vpn.fetchCatalog(); t.wait(200)
+    t.vpn.refreshDetails(); t.wait(200)
     C.setView(t, "locations")
     t.check(t.shows("Loading the server list…"), "texts " + JSON.stringify(t.texts().slice(-6)))
   } },

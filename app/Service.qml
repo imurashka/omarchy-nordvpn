@@ -34,8 +34,8 @@ Item {
   readonly property bool awake: panels.length > 0
   onAwakeChanged: if (awake) {
     // The cached catalog shows at once; a fresh one replaces it when it lands.
-    cacheRead.running = true
-    serversRead.running = true
+    countriesCache.show()
+    serversCache.show()
     whichProcess.running = true
     zoneProcess.running = true
   }
@@ -73,12 +73,15 @@ Item {
   // The other lines of `nordvpn account`, by the id of their row (Cli.parseAccount).
   property var accountDetails: ({})
   property var groups: []
-  property var catalog: []
-  property bool catalogFromApi: false
-  property bool catalogLoading: false
+  // Names only until the list of the API has loaded once.
+  property var catalog: catalogFromApi ? countriesCache.list : _countryNames
+  property bool catalogFromApi: countriesCache.list.length > 0
+  property var _countryNames: []
+  readonly property bool catalogLoading: countriesCache.loading
   // Every server with its groups (Servers.js), [] until its download has worked
   // once. It says where a server group has servers, and finds one server.
-  property var servers: []
+  property alias servers: serversCache.list
+  readonly property bool serversLoading: serversCache.loading
 
   // The commands the user asked for, until the panel can see what they did (Queue.js).
   property var queue: Queue.none()
@@ -190,20 +193,6 @@ Item {
   // The VPN is up and NordVPN sends no traffic into it (Labels.routingWarning).
   readonly property bool notRouted: connected && !connecting && !vpnSettings.routing
 
-  readonly property string catalogUrl: "https://api.nordvpn.com/v1/servers/countries"
-  readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/imurashka.nordvpn"
-  readonly property string cachePath: cacheDir + "/countries.json"
-  // When the last download that worked ended.
-  property double catalogFetchedAt: 0
-  // limit=0 is every server; only what servers.jq reads is asked for.
-  readonly property string serversUrl: "https://api.nordvpn.com/v1/servers?limit=0&fields[servers.hostname]&fields[servers.status]"
-    + "&fields[servers.locations.country.code]&fields[servers.locations.country.city.name]"
-    + "&fields[servers.specifications.identifier]&fields[servers.specifications.values.value]"
-    + "&fields[servers.groups.id]&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"
-  readonly property string serversPath: cacheDir + "/servers.json"
-  property double serversFetchedAt: 0
-  readonly property bool serversLoading: serversProcess.running || serversRead.running
-
   // Nord's privacy policy, linked from the consent step.
   readonly property string privacyUrl: "https://my.nordaccount.com/legal/privacy-policy/"
   // Where Nord Account makes access tokens, linked from the sign-in.
@@ -224,7 +213,9 @@ Item {
   readonly property string pluginVersion: Release.VERSION
   readonly property string installedVersion: Release.manifestVersion(manifestFile.text) || pluginVersion
   // A case gives it another manifest.
-  property string manifestPath: decodeURIComponent(Qt.resolvedUrl("../manifest.json").toString().replace(/^file:\/\//, ""))
+  property string manifestPath: _path("../manifest.json")
+  // The path of a file of the plugin, from this folder.
+  function _path(file) { return decodeURIComponent(Qt.resolvedUrl(file).toString().replace(/^file:\/\//, "")) }
   property var latestRelease: null
   readonly property string updateVersion: latestRelease && Release.isNewer(latestRelease.version, installedVersion) ? latestRelease.version : ""
   readonly property string updateUrl: updateVersion !== "" ? latestRelease.url : ""
@@ -268,22 +259,8 @@ Item {
     refresh()
     groupsRead.ask()
     accountRead.ask()
-    if (Date.now() - catalogFetchedAt > 24 * 3600 * 1000) fetchCatalog()
-    if (Date.now() - serversFetchedAt > 24 * 3600 * 1000) serversProcess.running = true
-  }
-
-  function fetchCatalog() {
-    if (catalogProcess.running) return
-    catalogLoading = true
-    catalogProcess.running = true
-  }
-
-  function applyCatalogText(text) {
-    var parsed = Catalog.parseCatalog(text)
-    if (parsed.length > 0) {
-      catalog = parsed
-      catalogFromApi = true
-    }
+    countriesCache.refresh()
+    serversCache.refresh()
   }
 
   // Every command the user asks for goes through the queue: Queue.step says
@@ -331,8 +308,8 @@ Item {
       _chosen(s, "")
       return
     }
-    _processes[s.id] = choiceProcess.createObject(root, { start: s, command: ["curl", "-sfg", "--proto", "=https", "--max-time", String(choiceLimitSec), "--max-filesize", "500000", url] })
-    _processes[s.id].running = true
+    _processes[s.id] = choiceRead.createObject(root, { start: s, command: ["curl", "-sfg", "--proto", "=https", "--max-time", String(choiceLimitSec), "--max-filesize", "500000", url] })
+    _processes[s.id].ask()
   }
   function _chosen(s, answer) {
     var name = Servers.chooseServer(answer, servers, catalog, s.want, Math.random)
@@ -376,19 +353,14 @@ Item {
   }
 
   Component {
-    id: choiceProcess
-    Process {
-      id: choice
+    id: choiceRead
+    Read {
       required property var start
-      function end(code) {
-        if (root._processes[start.id] !== choice) return
+      onEnded: function(code) {
         delete root._processes[start.id]
-        root._chosen(start, code === 0 ? answer.answer : "")
+        root._chosen(start, code === 0 ? out : "")
         destroy()
       }
-      stdout: Output { id: answer; onFlooded: choice.signal(9) }
-      onExited: function(exitCode) { end(exitCode) }
-      onRunningChanged: if (!running) Qt.callLater(choice.end, 127)
     }
   }
 
@@ -635,19 +607,15 @@ Item {
   // nothing, kept while the panel is open, and read again after it closes,
   // so a layout added meanwhile counts. One layout reads as [].
   property var layoutKeys: null
-  property string _layoutOut: ""
 
-  function readLayouts() {
-    if (layoutKeys === null && !layoutProcess.running) layoutProcess.running = true
-  }
+  function readLayouts() { if (layoutKeys === null) layoutsRead.ask() }
 
-  Process {
-    id: layoutProcess
-    command: ["python3", String(Qt.resolvedUrl("logic/layout_keys.py")).replace(/^file:\/\//, "")]
-    stdout: StdioCollector { onStreamFinished: root._layoutOut = text }
-    onExited: function(exitCode) {
+  Read {
+    id: layoutsRead
+    command: ["python3", root._path("logic/layout_keys.py")]
+    onEnded: function(code) {
       var rows = []
-      if (exitCode === 0) try { rows = JSON.parse(root._layoutOut) } catch (e) { rows = [] }
+      if (code === 0) try { rows = JSON.parse(out) } catch (e) { rows = [] }
       root.layoutKeys = rows instanceof Array ? rows : []
     }
   }
@@ -661,7 +629,6 @@ Item {
   // (Catalog.connectionGroup). Kept through a pause.
   property var apiServer: ({ name: "", dedicatedIp: null })
   property string _loadName: ""
-  property string _loadOut: ""
   readonly property string loadName: connected && Catalog.validServerName(status.server) ? status.server : ""
   onLoadNameChanged: {
     serverLoad = -1
@@ -672,7 +639,7 @@ Item {
       fetchLoad()
       return
     }
-    if (!layoutProcess.running) layoutKeys = null
+    if (!layoutsRead.running) layoutKeys = null
     // The error and the notes this opening has shown are stale at the next.
     lastError = ""
     tokenNote = false
@@ -680,26 +647,24 @@ Item {
   }
 
   function fetchLoad() {
-    if (loadName === "" || loadProcess.running) return
+    if (loadName === "" || loadRead.running) return
     _loadName = loadName
-    _loadOut = ""
     // -g: the brackets in filters[servers.name] are literal, not a curl glob.
-    loadProcess.command = ["curl", "-sfg", "--proto", "=https", "--max-time", "10", "--max-filesize", "500000",
+    loadRead.command = ["curl", "-sfg", "--proto", "=https", "--max-time", "10", "--max-filesize", "500000",
       "https://api.nordvpn.com/v1/servers?filters[servers.name]=" + encodeURIComponent(loadName) + "&limit=1"]
-    loadProcess.running = true
+    loadRead.ask()
   }
 
-  Process {
-    id: loadProcess
-    stdout: StdioCollector { onStreamFinished: root._loadOut = text }
-    onExited: function(exitCode) {
+  Read {
+    id: loadRead
+    onEnded: function(code) {
       if (root._loadName !== root.loadName) {
         // The server changed while this ran, and fetchLoad() did not ask for the new one.
         if (root.panelOpen) root.fetchLoad()
         return
       }
-      root.serverLoad = exitCode === 0 ? Catalog.parseServerLoad(root._loadOut, root._loadName) : -1
-      if (exitCode === 0) root.apiServer = { name: root._loadName, dedicatedIp: Catalog.parseDedicatedIp(root._loadOut, root._loadName) }
+      root.serverLoad = code === 0 ? Catalog.parseServerLoad(out, root._loadName) : -1
+      if (code === 0) root.apiServer = { name: root._loadName, dedicatedIp: Catalog.parseDedicatedIp(out, root._loadName) }
     }
   }
 
@@ -747,38 +712,28 @@ Item {
   readonly property bool online: Networking.connectivity === NetworkConnectivity.Full
   onOnlineChanged: if (online && awake) root.checkRelease()
 
-  Process {
-    id: releaseProcess
-    property string out: ""
+  Read {
+    id: releaseRead
     command: ["curl", "-sfL", "--max-redirs", "0", "--proto", "=https", "--max-time", "10", "--max-filesize", "200000",
       "-H", "Accept: application/vnd.github+json", root.releasesUrl]
-    stdout: StdioCollector { onStreamFinished: releaseProcess.out = text }
-    onExited: function(exitCode) {
-      // A failed check keeps what the last good one found.
-      if (exitCode === 0) {
-        var release = Release.parseLatest(releaseProcess.out)
-        if (release) root.latestRelease = release
-      }
+    // A failed check keeps what the last good one found.
+    onEnded: function(code) {
+      var release = code === 0 ? Release.parseLatest(out) : null
+      if (release) root.latestRelease = release
     }
   }
 
-  // The start of a shell line that writes the cache's file $2: `part` is a new
-  // file beside it, for `mv -T` to put in its place. So a file is replaced
-  // whole, and nothing is written through a link with a name of the cache, nor
-  // into a folder ($1) that is one. The parts of a write that was killed go; the
-  // two downloads run at once, and either can find that the other took one.
-  readonly property string cachePart: "[ ! -L \"$1\" ] && mkdir -p \"$1\" && find \"$1\" -ignore_readdir_race -name '*.part' -mmin +10 -delete && part=$(mktemp \"$2.XXXXXX.part\") && trap 'rm -f \"$part\"' EXIT && "
-
   // Sends Omarchy's notification for a new version once: the version told is
-  // kept in the cache, so a restart or the next check does not repeat it.
+  // kept in the cache (Cached.part), so a restart or the next check does not
+  // repeat it.
   function notifyUpdate(version, title, body, action) {
     Quickshell.execDetached(["sh", "-c",
-      "[ \"$(head -c 100 \"$2\" 2>/dev/null)\" = \"$3\" ] && exit 0; " + cachePart + "printf %s \"$3\" >\"$part\" && mv -T \"$part\" \"$2\" && " +
+      "[ \"$(head -c 100 \"$2\" 2>/dev/null)\" = \"$3\" ] && exit 0; " + countriesCache.part + "printf %s \"$3\" >\"$part\" && mv -T \"$part\" \"$2\" && " +
       "exec omarchy-notification-send --app-name NordVPN \"$4\" \"$5\" --action \"$6\" omarchy-launch-floating-terminal-with-presentation \"$7\"",
-      "sh", root.cacheDir, root.cacheDir + "/notified-version", version, title, body, action, updateCommand])
+      "sh", countriesCache.dir, countriesCache.dir + "/notified-version", version, title, body, action, updateCommand])
   }
 
-  function checkRelease() { if (!releaseProcess.running) releaseProcess.running = true }
+  function checkRelease() { releaseRead.ask() }
 
   // A web page in the default browser.
   function openPage(url) { if (url !== "") Quickshell.execDetached(["xdg-open", url]) }
@@ -793,14 +748,6 @@ Item {
     Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", updateCommand])
   }
   function restartShell() { Quickshell.execDetached(["omarchy-restart-shell"]) }
-
-  // The cached catalog, up to the limit of its download: another file in its
-  // place must not fill the memory of the shell.
-  Process {
-    id: cacheRead
-    command: ["head", "-c", "2000000", root.cachePath]
-    stdout: StdioCollector { onStreamFinished: root.applyCatalogText(text) }
-  }
 
   Timer {
     id: statusTimer
@@ -923,64 +870,34 @@ Item {
     id: countriesRead
     command: ["nordvpn", "countries"]
     onEnded: function(code) {
-      if (code === 0 && !root.catalogFromApi) root.catalog = Catalog.catalogFromNames(Cli.parseList(out))
+      if (code === 0) root._countryNames = Catalog.catalogFromNames(Cli.parseList(out))
     }
   }
 
-  // In a shell line: is the cache's file $2 under a day old (its mtime, so a
-  // shell restart does not download it again)? A time in the future, from a
-  // clock that was wrong, counts as old, or it would stay fresh until then.
-  // A download also asks if this shell could read the file ($4 is "true"). It
-  // asks in its own text: the Marketplace's scan leaves the properties out, and
-  // takes a `sh -c` that starts with curl for one that runs what it downloads.
-  readonly property string fresh: "[ -n \"$(find \"$2\" -type f -mmin -1440 ! -newermt '1 minute' 2>/dev/null)\" ]"
-
-  // Downloads the catalog into the cache; the cacheRead above picks it up. HTTPS
-  // only, 20 seconds, 2 MB at most, and no other host: with -L and no redirect
-  // allowed one is a failure, while without -L curl would save its page as the
-  // catalog. An answer that is no list of countries is one too, and the old
-  // cache stays.
-  Process {
-    id: catalogProcess
-    command: ["sh", "-c", "[ \"$4\" = true ] && " + root.fresh + " || { " + root.cachePart +
-      "curl -sfL --max-redirs 0 --proto =https --max-time 20 --max-filesize 2000000 -o \"$part\" \"$3\" && jq -e '.[0].cities' \"$part\" >/dev/null && mv -T \"$part\" \"$2\"; }",
-      "sh", root.cacheDir, root.cachePath, root.catalogUrl, String(root.catalogFromApi)]
-    onExited: function(exitCode) {
-      root.catalogLoading = false
-      // One that failed is tried again when the panel opens next.
-      if (exitCode === 0) {
-        root.catalogFetchedAt = Date.now()
-        cacheRead.running = true
-      } else if (root.catalog.length === 0) countriesRead.ask()
-    }
+  // Every country and city, with the coordinates and the server counts.
+  Cached {
+    id: countriesCache
+    name: "countries.json"
+    url: "https://api.nordvpn.com/v1/servers/countries"
+    filter: root._path("logic/countries.jq")
+    parse: Catalog.parseCatalog
+    maxAnswer: 2000000
+    maxFile: 2000000
+    onFailed: if (root.catalog.length === 0) countriesRead.ask()
   }
 
-  // Downloads the list of all servers as the catalog is downloaded, with one
-  // step more: servers.jq makes it small outside the shell. curl counts its
-  // limit of 10 MB after it has unpacked the answer, which has 3.6 MB. An answer
-  // that breaks off or holds no server is an error of jq, and the old cache stays.
-  Process {
-    id: serversProcess
-    command: ["sh", "-c", "[ \"$4\" = true ] && " + root.fresh + " || { " + root.cachePart +
-      "curl -sfgL --compressed --max-redirs 0 --proto =https --max-time 20 --max-filesize 10000000 \"$3\" | jq -ce -f \"$5\" >\"$part\" && mv -T \"$part\" \"$2\"; }",
-      "sh", root.cacheDir, root.serversPath, root.serversUrl, String(root.servers.length > 0), decodeURIComponent(Qt.resolvedUrl("logic/servers.jq").toString().replace(/^file:\/\//, ""))]
-    onExited: function(exitCode) {
-      // One that failed is tried again when the panel opens next.
-      if (exitCode !== 0) return
-      root.serversFetchedAt = Date.now()
-      serversRead.running = true
-    }
-  }
-
-  // The cached servers, 70 KB; a file over the limit is cut and counts as none.
-  Process {
-    id: serversRead
-    command: ["head", "-c", "500000", root.serversPath]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        var parsed = Servers.parse(text)
-        if (parsed.length > 0) root.servers = parsed
-      }
-    }
+  // Every server: 3.6 MB, of which servers.jq leaves 70 KB. limit=0 is all of
+  // them; only what the filter reads is asked for.
+  Cached {
+    id: serversCache
+    name: "servers.json"
+    url: "https://api.nordvpn.com/v1/servers?limit=0&fields[servers.hostname]&fields[servers.status]"
+      + "&fields[servers.locations.country.code]&fields[servers.locations.country.city.name]"
+      + "&fields[servers.specifications.identifier]&fields[servers.specifications.values.value]"
+      + "&fields[servers.groups.id]&fields[servers.technologies.id]&fields[servers.technologies.pivot.status]"
+    filter: root._path("logic/servers.jq")
+    parse: Servers.parse
+    maxAnswer: 10000000
+    maxFile: 500000
   }
 }

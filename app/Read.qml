@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Io
 
-// A `nordvpn` command that only reads: one at a time, stopped at its limit of
+// A command that only reads: one at a time, stopped at its limit of
 // time or of output (Output.qml).
 // A file of its own, not a component inside Service.qml: Omarchy's shell loads
 // that file as the service and again as a part of the panel, and the second

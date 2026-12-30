@@ -70,7 +70,7 @@ function none() {
 //   start      [{ id, args, input }] to start, `id` for the end event
 //   done       what each command that ended means (finish)
 function step(queue, event, now) {
-  var q = { last: queue.last, commands: queue.commands.map(copy) }
+  var q = { last: queue.last, commands: queue.commands.map(function(c) { return Object.assign({}, c) }) }
   var out = { queue: q, accepted: true, signal: [], prepare: [], start: [], done: [] }
   if (event.press) out.accepted = press(q, event)
   else if (event.cancel) cancel(q, event)
@@ -135,12 +135,6 @@ function movesVpn(args) {
 }
 
 // --- behind step() -------------------------------------------------------
-
-function copy(c) {
-  var out = {}
-  for (var k in c) out[k] = c[k]
-  return out
-}
 
 function press(q, event) {
   var args = event.press
