@@ -8,21 +8,26 @@ A NordVPN panel in the Omarchy bar: connect, pick a country, a city, a specialty
 
 ## Install, update, uninstall
 
-**Install.** You need a NordVPN subscription and Omarchy with plugin support.
+**Install.** You need a NordVPN subscription and Omarchy 4.6 or newer.
 
 ```sh
 omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
 ```
 
-Then answer NordVPN's question about app performance data and select **Log in to NordVPN** in the panel: it opens the login page in your browser. When the browser hands the login back, NordVPN may show a small window of its own. The field under the card takes an access token you paste. Without the NordVPN client, the panel shows **Set up NordVPN**, which installs it.
+1. Click the shield in the bar. It opens the panel.
+2. If the panel shows **Set up NordVPN**, press it: a terminal installs the NordVPN client and asks for your password. Restart the computer when it offers that, and open the panel again.
+3. If the panel asks whether NordVPN may collect app performance data, choose **Don't allow** or **Allow**.
+4. Press **Log in to NordVPN**, log in on the page that opens in your browser, press **Continue** there, and let the browser open NordVPN. Or paste an access token of your Nord Account into the field under the button.
 
-**Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. Update runs this command, which shows the changes and asks before it installs them, and then restarts Omarchy's shell, so that the new version runs. If you run the command yourself, `q` leaves a long list of changes, and the question follows. After it press **Restart shell** in the panel:
+The [guide](docs/features.md) says what everything in the panel does.
+
+**Update.** When a new version is out, the panel shows an **Update** button, the shield in the bar gets a dot, and a notification comes once. **Update** opens a terminal that shows the changes, asks, installs them and restarts Omarchy's shell. When the list of changes is long, `q` leaves it, and the question follows. To update without the button, run this command and then press **Restart shell** in the panel:
 
 ```sh
 omarchy plugin update imurashka.nordvpn
 ```
 
-**Uninstall.** This takes the plugin off the bar and deletes it. The NordVPN client stays: remove it with Omarchy's tools if you want to. So does the plugin's small cache, `~/.cache/imurashka.nordvpn`: delete that folder if you like.
+**Uninstall.** This takes the plugin off the bar and deletes it, with your favorites and recent places. The NordVPN client stays: remove it with Omarchy's tools if you want to. The plugin's small cache stays too: delete `~/.cache/imurashka.nordvpn` if you like.
 
 ```sh
 omarchy plugin remove imurashka.nordvpn
@@ -36,7 +41,7 @@ Every feature of the NordVPN Linux client 6.2.1 and whether the panel has it. A 
 
 ## Network and privacy
 
-The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the lists of countries, cities and servers once a day, the current server's load while the panel is open, a good server when you connect through two countries that you chose, and the number of its own latest release every six hours and when the network comes back. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`.
+The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the lists of countries, cities and servers at most once a day, when you open the panel, the current server's load while the panel is open, a good server when you connect through two countries that you chose, and the number of its own latest release every six hours and when the network comes back. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`.
 
 An access token you paste goes into the NordVPN client's own hidden prompt, and the plugin saves it nowhere. If you copied it, it is still in your clipboard and in Omarchy's clipboard history. [How it works](docs/how-it-works.md)
 

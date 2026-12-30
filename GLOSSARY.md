@@ -18,9 +18,11 @@ _Avoid_: hostname (for the name alone).
 **Fastest server**: the server that NordVPN picks when it gets no place. The code and its comments call it the recommended server (`recommended`, key `r`).
 
 **Catalog**: every country and city Nord has servers in, with their server counts and coordinates. It does not say which servers there are or in which groups: that is the list of servers (`Servers.js`).
-_Avoid_: server list.
+_Avoid_ in the code and the docs: server list. The panel's texts say it for the catalog and for the list of servers alike.
 
-**Place**: a point on the map: a city with coordinates, the country it is in. A target has a place when the catalog knows where it is. In the panel's texts, in the docs and in much of the code "a place" is also the everyday word for a target ("recent places").
+**Service**: in the panel's texts, NordVPN's `nordvpnd`, the program in the background that does the work of the `nordvpn` command; the code and [nordvpn-cli.md](docs/nordvpn-cli.md) call it the daemon. In the code, `Service.qml`, the plugin's part that asks NordVPN and runs its commands, one for all monitors. Where it could be either, say "NordVPN's service" or "the plugin's service".
+
+**Place**: the everyday word for a target, in the texts, the docs and much of the code ("recent places"). On the map: a point, a city with coordinates and its country. A target has one when the catalog knows where it is.
 
 **Home**: the place of the user's time zone, drawn on the map.
 
@@ -58,7 +60,7 @@ _Avoid_: disconnected, off, offline.
 
 **Cursor**: the keyboard's place in the panel: an area, and inside it one item. The mouse moves it too.
 
-**Row**: one item of a list the panel shows: a header, the fastest server, a country, a city, a server group, a pair, or a server. A server group opens its countries, and a country its cities or, in Double VPN, its pairs; the rows that show then stand under it.
+**Row**: one item of a list the panel shows: a header, the fastest server, a country, a city, a server group, a pair, a server, or a setting. A server group opens its countries, and a country its cities or, in Double VPN, its pairs; the rows that show then stand under it.
 _Avoid_: nested row, child, submenu.
 
 **Way in**: how the panel's own connect was made, not the country where Double VPN goes in (that is the entry): the place or the server that was pressed. When it is the fastest server or a server group, the head names it before the place (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.

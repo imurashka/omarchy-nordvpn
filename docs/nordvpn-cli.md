@@ -12,15 +12,6 @@ The fake must print what this page says; where it does not, [the fake's deviatio
 
 Every week CI compares this page with the client of the day and names what changed ([tests/README.md](../tests/README.md#the-weekly-run)). It runs the client signed out, so it sees no sign-in that works and no connect, and of the times only the 20 s of a daemon that hangs.
 
-## What 6.2 changed
-
-- The consent question has new words ([below](#the-consent-question)).
-- Post-quantum encryption is on in a new installation and after `set defaults`. An update from 6.1.1 keeps the user's value (source).
-- `connect Dedicated_Server` with post-quantum on has a text of its own.
-- On a terminal, the line about a new version names it: `NordVPN <version> is available.` and a link to the changes. Without a terminal nothing is printed (source), so the panel meets it only at [the login with a token](#login---token-token).
-
-Everything else on this page that was compared with 6.1.1 is the same.
-
 ## Rules for every command
 
 - Every message goes to **stdout**, errors too. stderr stays empty.

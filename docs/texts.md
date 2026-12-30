@@ -504,7 +504,7 @@ One line in small grey letters at the bottom of the normal screen: which keys wo
 
 ## Changing a text
 
-- **The same change goes into all 50 files and into this page**: a new key gets its entry here, a changed English text gets a new look at its entry, and a removed key loses it, in the same PR. No check compares this page with `en.json`.
+- **The same change goes into all 50 files and into this page**: a new key gets its entry here, a changed English text gets a new look at its entry, and a removed key loses it, in the same PR. A test (L10N-21) holds the keys and the English of this page against `en.json`; it does not see an explanation that is old.
 - **A key that the last release asks for stays**, with its placeholders, until a release no longer needs it, and a text with other placeholders gets a new key ([why](how-it-works.md#an-update)).
 - `node tools/check.mjs` checks that every file has the keys, each on the line it has in `en.json`, the plural forms and the placeholders. It does not see a translation that is old or too long.
 - `tests/integration/run.sh --language <code> L10N- SIGN-` measures the texts of one language, but not those marked "No test" here ([what the cases check](../tests/README.md#a-regression-case)).
