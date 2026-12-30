@@ -369,7 +369,7 @@ var cases = [
       t.sh("echo '" + answer + "' >\"$CASES_WORK/catalog.json\"")
       t.clearCalls(); t.panel.open()
       t.check(t.until(function() { return countries(t) === 1 && !t.vpn.catalogLoading }, 4000), answer + ": no download that ended")
-      t.eq([t.sh("cd \"$CASES_WORK\" && cmp good.json cache/imurashka.nordvpn/countries.json && echo same").trim(), t.vpn.catalogFromApi], ["same", true], answer + ": the cache, the catalog")
+      t.eq([t.sh("cd \"$CASES_WORK\" && [ \"$(sha256sum <good.json)\" = \"$(sha256sum <cache/imurashka.nordvpn/countries.json)\" ] && echo same").trim(), t.vpn.catalogFromApi], ["same", true], answer + ": the cache, the catalog")
       t.panel.close(); t.wait(200)
     })
     t.sh("mv \"$CASES_WORK/good.json\" \"$CASES_WORK/catalog.json\"")
