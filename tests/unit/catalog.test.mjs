@@ -11,7 +11,8 @@ test("drops malformed and markup-shaped catalog entries", () => {
   assert.deepEqual(catalog.map(c => c.code), ["AD", "DE", "LA", "US"])
   assert.deepEqual(catalog[0].cities.map(c => c.name), ["Andorra la Vella"])
   assert.deepEqual(catalog[1].cities.map(c => c.name), ["Berlin", "Frankfurt", "Hamburg"])
-  assert.equal(Catalog.validName("-x"), false)
+  // tagName() drops the apostrophes, and "--group" would be left.
+  for (const name of ["-x", " -x", "'-x", "’--group", "' ’-x"]) assert.equal(Catalog.validName(name), false, name)
   assert.equal(Catalog.validName("A\u007fB"), false)
   assert.equal(Catalog.validName("Bosnia-Herzegovina"), true)
 })
@@ -23,6 +24,15 @@ test("the catalog keeps the first country per code and rounds server counts down
   ]))
   assert.deepEqual(places.map(c => [c.code, c.name, c.servers, c.cities.map(city => city.servers)]),
     [["DE", "Germany", 20, [3]]])
+})
+
+test("a city without two numbers in range has no place on the map", () => {
+  const place = (latitude, longitude) => {
+    const city = Catalog.parseCatalog(JSON.stringify([{ code: "DE", name: "Germany", cities: [{ name: "Berlin", latitude, longitude }] }]))[0].cities[0]
+    return [city.lat, city.lon]
+  }
+  assert.deepEqual([place(52.5, 13.4), place(0, 0)], [[52.5, 13.4], [0, 0]])
+  for (const [lat, lon] of [[null, 13.4], [52.5, null], ["", ""], [[], []], ["52.5", 13.4], [undefined, 13.4], [91, 0], [0, 181]]) assert.deepEqual(place(lat, lon), [null, null], JSON.stringify([lat, lon]))
 })
 
 test("connect arguments", () => {
@@ -69,6 +79,7 @@ test("server names and loads from the API", () => {
   assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":4}]', "Germany #1671"), 4)
   assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":100}]', "Germany #1671"), 100)
   assert.equal(Catalog.parseServerLoad('[{"name":"Germany #1671","load":101}]', "Germany #1671"), -1)
+  for (const load of ["null", '""', "[]", '"4"', "true"]) assert.equal(Catalog.parseServerLoad(`[{"name":"Germany #1671","load":${load}}]`, "Germany #1671"), -1, load)
   // What the API sends back for a filter it ignores: some other server.
   assert.equal(Catalog.parseServerLoad('[{"name":"United Kingdom #765","load":9}]', "Germany #1671"), -1)
 })
@@ -193,6 +204,14 @@ test("a key and its target, a server group in a place included", () => {
   for (const key of ["r", "c:DE", "t:DE:Berlin", "g:Double_VPN", "g:Double_VPN:DE", "g:Double_VPN:DE:Berlin"])
     assert.equal(Catalog.targetKey(Catalog.targetFromKey(key, catalog)), key)
   for (const key of ["", "c:ZZ", "g:Double_VPN:ZZ", "g:Double_VPN:DE:Atlantis", "g:Double_VPN:"]) assert.equal(Catalog.targetFromKey(key, catalog), null, key)
+})
+
+test("a country saved from the list of names is the same place in the full catalog, once", () => {
+  const saved = ["n:Germany", "c:US", "c:DE", "n:Lao Peoples Democratic Republic", "s:de318", "n:Atlantis"]
+  assert.deepEqual(Catalog.currentKeys(saved, catalog), ["c:DE", "c:US", "c:LA", "s:de318", "n:Atlantis"])
+  // The same list, not a copy, when there is nothing to change.
+  assert.equal(Catalog.currentKeys(saved, Catalog.catalogFromNames(["Germany"])), saved, "names only")
+  assert.equal(Catalog.currentKeys(saved, []), saved, "no catalog yet")
 })
 
 test("one server: its key, its command and what its name says", () => {
