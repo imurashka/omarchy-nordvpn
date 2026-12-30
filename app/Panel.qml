@@ -13,6 +13,7 @@ import "logic/Press.js" as Press
 import "logic/Rows.js" as Rows
 import "logic/Servers.js" as Servers
 import "logic/Settings.js" as Settings
+import "logic/Target.js" as Target
 
 // NordVPN in the Omarchy bar: an icon that shows the connection, and a
 // keyboard-driven panel with a live world map, the buttons of the state,
@@ -125,8 +126,8 @@ Panel {
 
   // Text first: every save gives both lists anew, and the one that says the same must
   // not change the rows a second time, which loses the cursor after a Delete (takenKey).
-  readonly property string favoriteText: Catalog.currentKeys(arrayOf(setting("favorites", [])), vpn.catalog).join("\n")
-  readonly property string recentText: Catalog.currentKeys(arrayOf(setting("recent", [])), vpn.catalog).join("\n")
+  readonly property string favoriteText: Target.currentKeys(arrayOf(setting("favorites", [])), vpn.catalog).join("\n")
+  readonly property string recentText: Target.currentKeys(arrayOf(setting("recent", [])), vpn.catalog).join("\n")
   readonly property var favorites: favoriteText === "" ? [] : favoriteText.split("\n")
   readonly property var recents: recentText === "" ? [] : recentText.split("\n")
   readonly property string lastTargetKey: String(setting("lastTarget", "r"))
@@ -173,7 +174,7 @@ Panel {
   function searchNone() {
     if (!vpn.catalogFromApi || (!picking && vpn.servers.length === 0 && Servers.numbered(query)))
       return strings.t(vpn.catalogLoading || vpn.serversLoading ? "catalog.loading" : "catalog.empty")
-    var lost = Servers.withPlaces(Catalog.lostGroups(vpn.protocol), vpn.servers, catalog, vpn.protocol === "nordwhisper" ? "nordlynx" : "nordwhisper")
+    var lost = Servers.withPlaces(Target.lostGroups(vpn.protocol), vpn.servers, catalog, vpn.protocol === "nordwhisper" ? "nordlynx" : "nordwhisper")
     var found = Rows.searchRows(catalog, lost, function(q) { return picking ? [] : Servers.find(vpn.servers, catalog, q, "") }, query, [], "", vpn.layoutKeys, false)
     var first = found[Rows.firstSelectable(found)]
     return first && Cli.PROTOCOLS.indexOf(vpn.protocol) !== -1 ? Labels.notWith(first.target, vpn.protocol, tr) : strings.t(picking ? "search.nonePlaces" : "search.none")
@@ -210,7 +211,7 @@ Panel {
   // The place NordVPN has just saved for auto-connect: its names, the whole one
   // first (Labels.targetNames), or none while nobody knows it. Each can start with
   // the name or the icon of a server group, which are read from the left.
-  readonly property var autoConnectTarget: located(Catalog.targetFromKey(vpn.autoConnectPlace, vpn.catalog))
+  readonly property var autoConnectTarget: located(Target.targetFromKey(vpn.autoConnectPlace, vpn.catalog))
   readonly property var autoConnectNames: autoConnectTarget ? Labels.targetNames(autoConnectTarget, tr).map(function(name) { return (I18n.rightToLeft ? "\u200F" : "") + name }) : []
   readonly property var protocols: Labels.protocols(tr)
   // While connected the one the VPN runs on, which a protocol set elsewhere
@@ -233,12 +234,12 @@ Panel {
     signinIndex = pasteField && pasteField.text !== "" ? items.indexOf("paste") : Cursor.signinStart(items)
   }
 
-  readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
+  readonly property var lastTarget: Target.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // Where Reconnect and Resume now go, and the reconnect for a new protocol:
   // the way the connection was made, or its server group and the place it is or
   // was in (the status names none while paused), or the last place.
-  readonly property var resumeTarget: Catalog.wayInTarget(vpn) || Catalog.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog, vpn.apiServer) || root.lastTarget
-  readonly property var pendingTarget: vpn.pendingKey !== "" ? located(Catalog.targetFromKey(vpn.pendingKey, vpn.catalog)) : null
+  readonly property var resumeTarget: Target.wayInTarget(vpn) || Target.reconnectTarget(root.lastTarget, vpn.lastConnected, vpn.catalog, vpn.apiServer) || root.lastTarget
+  readonly property var pendingTarget: vpn.pendingKey !== "" ? located(Target.targetFromKey(vpn.pendingKey, vpn.catalog)) : null
   // A server's name does not say its city, which the map draws the way to.
   // Nor does a place in Double VPN say its entry, when it has only one.
   function located(t) {
@@ -909,7 +910,7 @@ Panel {
     function hide(): void { root.close() }
     function toggle(): void { root.toggle() }
     function connect(key: string): string {
-      var t = Catalog.targetFromKey(key, vpn.catalog)
+      var t = Target.targetFromKey(key, vpn.catalog)
       if (key !== "" && !t) return "unknown target"
       // No button to grey out here, so NordVPN's own answer.
       return (t ? vpn.connectTo(t) : root.quickConnect()) ? "ok" : "Connecting to NordVPN is already in progress."

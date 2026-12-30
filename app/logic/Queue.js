@@ -32,7 +32,7 @@ var TERM = 15
 //              "protocol", "fwmark", "dns", "allowlist" or a switch of Cli.OPTIONS
 //   args       the arguments after `nordvpn`
 //   input      what it reads if it asks a question, or ""
-//   key        a connect's place (Catalog.targetKey)
+//   key        a connect's place (Target.targetKey)
 //   needs      what must be read before `args` are whole, or "": "server", the server
 //              of a pair of Double VPN, or "settings", for a change of a list of the
 //              user's own. Until then `args` have only what names the command

@@ -1,6 +1,7 @@
 .pragma library
 .import "Cli.js" as Cli
 .import "Catalog.js" as Catalog
+.import "Target.js" as Target
 
 // What the bar icon and the panel say: the state, the line under the title,
 // the buttons under the map, the numbers, and the option lists. `vpn` is the
@@ -87,13 +88,13 @@ function targetLabel(t, tr) {
   if (t.kind !== "group") return ""
   if (!t.name) return Catalog.groupLabel(t.group)
   // A city stands without its country here: the head has no room for all three.
-  return inGroup(t, t.city || countryName(t.code, t.name, tr), tr)
+  return placeInGroup(t, t.city || countryName(t.code, t.name, tr), tr)
 }
 
 // A place in a server group: "Obfuscated › Berlin". In Double VPN the same arrow
 // goes from the entry to the exit, so there it is never after the group's name.
 // `t.entryCode` is the only entry this place has, if it has one (Panel.located).
-function inGroup(t, place, tr) {
+function placeInGroup(t, place, tr) {
   if (t.group === "Double_VPN") return wayTo(t.entryCode ? countryName(t.entryCode, t.entryName, tr) : "", place, tr)
   return tr.t("placeInGroup", Catalog.groupLabel(t.group), place)
 }
@@ -124,7 +125,7 @@ function serverNumber(number) { return "\u2066#" + number + "\u2069" }
 function targetNames(t, tr) {
   if (!t || t.kind !== "group" || !t.name) return bareNames(t, tr)
   var icon = Catalog.groupIcon(t.group) + " ", country = countryName(t.code, t.name, tr)
-  var whole = inGroup(t, t.city ? tr.t("cityInCountry", t.city, country) : country, tr)
+  var whole = placeInGroup(t, t.city ? tr.t("cityInCountry", t.city, country) : country, tr)
   var bare = bareNames(t, tr)
   if (t.group === "Double_VPN") return [Catalog.groupLabel(t.group) + " · " + whole, icon + bare[0], icon + bare[1]]
   return (t.city ? [whole] : []).concat([bare[0], icon + bare[1]])
@@ -227,7 +228,7 @@ function heroLine(vpn, pendingTarget, tr) {
   if (vpn.connected && s.country !== "") {
     var c = Catalog.findCountryByName(vpn.catalog, s.country)
     var flag = c ? Catalog.flag(c.code) : ""
-    var entry = Catalog.findCountryByName(vpn.catalog, Catalog.entryOf(s))
+    var entry = Catalog.findCountryByName(vpn.catalog, Target.entryOf(s))
     // The flag names the country, so only the city follows it (the tooltip keeps the country).
     var text = flag !== "" && s.city !== "" ? s.city : placeName(vpn, tr)
     var number = /#(\d+)$/.exec(s.server)
@@ -238,7 +239,7 @@ function heroLine(vpn, pendingTarget, tr) {
     // which turns it around in a language that is read from the right: flags and Latin
     // names alone would stand from left to right there.
     var both = entry && flag !== ""
-    var via = both ? null : Catalog.viaTarget(vpn)
+    var via = both ? null : Target.viaTarget(vpn)
     function before(sign, name) { return tr.t("placeInGroup", sign + " " + name, "").trim() }
     var line = { lead: both ? tr.t("placeInGroup", Catalog.flag(entry.code), flag) : flag, text: text }
     if (both) line.named = { via: before(Catalog.flag(entry.code), countryName(entry.code, entry.name, tr)), lead: flag }
@@ -274,7 +275,7 @@ function notice(vpn, tr) {
 // What a search says when only another protocol has what it looks for: the
 // server group of the target, or the one server.
 function notWith(target, protocol, tr) {
-  var group = Catalog.groupLostWith(protocol, target)
+  var group = Target.groupLostWith(protocol, target)
   return tr.t("search.noneWith", group !== "" ? Catalog.groupLabel(group) : targetLabel(target, tr), PROTOCOL_LABELS[protocol].full)
 }
 
@@ -365,9 +366,9 @@ function connectionDetails(vpn, tr) {
 // The whole connection in names, for the tooltips: "Fastest server › Warsaw,
 // Poland", "Double VPN · Sweden › Amsterdam, Netherlands".
 function connectionName(vpn, tr) {
-  var via = Catalog.viaTarget(vpn)
+  var via = Target.viaTarget(vpn)
   var place = placeName(vpn, tr) || vpn.status.server
-  var entry = Catalog.findCountryByName(vpn.catalog, Catalog.entryOf(vpn.status))
+  var entry = Catalog.findCountryByName(vpn.catalog, Target.entryOf(vpn.status))
   if (entry) return (via ? targetLabel(via, tr) + " · " : "") + wayTo(countryName(entry.code, entry.name, tr), place, tr)
   return via ? tr.t("placeInGroup", targetLabel(via, tr), place) : place
 }

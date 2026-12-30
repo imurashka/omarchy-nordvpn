@@ -4,6 +4,7 @@
 .import "Labels.js" as Labels
 .import "Servers.js" as Servers
 .import "Settings.js" as Settings
+.import "Target.js" as Target
 
 // What a press does in Settings and on what changes the protocol, as a step that
 // the panel takes (Panel.take), or null for nothing. NordVPN's app asks before
@@ -187,10 +188,10 @@ function askProtocol(value, vpn, ui, tr) {
 //   { name, server, instead }
 function lostWith(protocol, vpn, ui, tr) {
   var t = ui.target()
-  var group = Catalog.groupLostWith(protocol, t)
-  if (group !== "") return { name: Catalog.groupLabel(group), server: false, instead: vpn.lastConnected ? Catalog.statusPlace(vpn.lastConnected, vpn.catalog) : Catalog.placeOf(t) }
+  var group = Target.groupLostWith(protocol, t)
+  if (group !== "") return { name: Catalog.groupLabel(group), server: false, instead: vpn.lastConnected ? Target.statusPlace(vpn.lastConnected, vpn.catalog) : Target.barePlace(t) }
   var known = t.kind === "server" ? Servers.server(vpn.servers, t.server, protocol) : null
   if (!known || known.works) return null
   var city = { kind: "city", code: t.code, name: t.name, city: known.city }
-  return { name: Labels.targetLabel(t, tr), server: true, instead: t.group ? Catalog.inGroup(t.group, city) : city }
+  return { name: Labels.targetLabel(t, tr), server: true, instead: t.group ? Target.inGroup(t.group, city) : city }
 }
