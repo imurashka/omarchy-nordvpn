@@ -4,7 +4,7 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `app/logic/*.js` modules, `tools/check.mjs`, the badge parser, what `run.sh` counts, what the sandbox leaves behind, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
+| [unit/](unit/) | The `app/logic/*.js` modules, `tools/check.mjs`, the badge parser, what `run.sh` counts, what the sandbox leaves behind, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), `texts/` against the entries and the rooms of [docs/texts.md](../docs/texts.md) ([unit/texts.test.mjs](unit/texts.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
 | [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh ACT-05` or `ACT-` for the cases of your area, `--language en` before the IDs for one language, `--part 1/12` for every twelfth case, and `tests/integration/run.sh --bar` for the list done by hand. CI runs the English cases on every PR that changes more than docs, and all of them on every push to `main` and `develop` (only `main` writes the badges) |
 
 ## A regression case
