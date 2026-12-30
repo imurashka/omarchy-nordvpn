@@ -30,7 +30,10 @@ ColumnLayout {
     // In a search one more row takes the place of the tabs. They are a little lower
     // than a row, so the gaps share what is missing.
     spacing: panel.searching && !panel.picking ? Math.floor((view.searchHeight - (panel.metrics.slots + 1) * panel.metrics.rowHeight) / panel.metrics.slots) : panel.metrics.row
-    model: panel.rows
+    // Those of the panel, which gives them with `take`.
+    property var rows: []
+    model: rows
+    Component.onCompleted: take(panel.rows, null)
 
     // Every row is as high as the others.
     readonly property int slot: panel.metrics.rowHeight + spacing
@@ -40,14 +43,28 @@ ColumnLayout {
     // have 150 countries.
     readonly property int topIndex: Math.max(0, Math.floor(scrolled / slot))
     readonly property int nextIndex: Math.round(scrolled / slot) + 1
-    readonly property int headIndex: Rows.headIndex(panel.rows, topIndex, nextIndex)
+    readonly property int headIndex: Rows.headIndex(rows, topIndex, nextIndex)
     readonly property bool headKept: headIndex !== -1 && scrolled > headIndex * slot
+
+    // Takes new rows, which put a list at its top. The same list stays scrolled as it
+    // was, and the row at `anchor.from`, now at `anchor.to`, stays where it is on the
+    // screen. Another list has no anchor (null).
+    function take(next, anchor) {
+      var y = scrolled
+      rows = next
+      if (!anchor || y <= 0) {
+        positionViewAtBeginning()
+        return
+      }
+      contentY = originY + Math.max(0, Math.min(y + (anchor.to - anchor.from) * slot, contentHeight - height))
+      showRow(anchor.to)
+    }
 
     // Scrolls just enough to show a whole row, not under the kept one.
     function showRow(index) {
       if (index < 0) return
       positionViewAtIndex(index, ListView.Contain)
-      if (Rows.standsUnder(panel.rows[index])) contentY = Math.min(contentY, originY + (index - 1) * slot)
+      if (Rows.standsUnder(rows[index])) contentY = Math.min(contentY, originY + (index - 1) * slot)
     }
 
     Rectangle {
@@ -57,7 +74,7 @@ ColumnLayout {
       visible: locationList.headKept
       x: locationList.leftMargin
       // The last row under it takes it along out of the list.
-      y: Rows.standsUnder(panel.rows[locationList.topIndex + 1]) ? 0 : locationList.topIndex * locationList.slot - locationList.scrolled
+      y: Rows.standsUnder(locationList.rows[locationList.topIndex + 1]) ? 0 : locationList.topIndex * locationList.slot - locationList.scrolled
       width: locationList.contentWidth
       height: locationList.slot
       // The color of the panel, never see-through.
@@ -65,7 +82,7 @@ ColumnLayout {
       LocationRow {
         panel: view.panel
         width: parent.width
-        row: locationList.headKept ? Rows.head(panel.rows, locationList.headIndex) : null
+        row: locationList.headKept ? Rows.head(locationList.rows, locationList.headIndex) : null
         rowIndex: locationList.headIndex
       }
       // The strip under the row covers the list too: no press goes through it.

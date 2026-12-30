@@ -15,6 +15,7 @@ function all(tr) { return LINES.map(function(name) { return write(name, {}, tr) 
 //   view         the tab on show
 //   page         the page of Settings, or "" for none
 //   searching    there is a query
+//   missed       it finds nothing
 //   area         where the cursor is (Cursor.js), or "" while there is none
 //   pointed      the mouse has put it there, not the keys
 //   row          the row at the cursor in a list of places (Rows.js)
@@ -29,6 +30,8 @@ function line(at, tr) {
   // Over the list the way to the tabs, which a page has none of.
   if (page === "" && area === "main") return write("main", {}, tr)
   if (page === "" && area === "tabs") return write("main", { "Enter": "" }, tr, "←→")
+  // No row to move to.
+  if (at.missed) return ""
   if (picking || at.searching || at.view !== "settings")
     return write(picking ? "autoconnect" : at.view === "favorites" && !at.searching ? "favorites" : "locations",
       area === "content" ? placeHints(at.row, at.rightToLeft, tr) : {}, tr)

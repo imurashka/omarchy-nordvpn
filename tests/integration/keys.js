@@ -59,7 +59,7 @@ function askFromSearch(t, id) {
   if (q.setting) C.settingAt(t, q.setting)
   if (!searchFocused(t)) t.panel.focusSearch()
   t.check(t.until(function() { return searchFocused(t) }, 1000), id + ": the search has no keyboard")
-  if (q.setting) { t.panel.scrollSettingIntoView(t.panel.settingIds.indexOf(q.setting)); t.wait(100) }
+  if (q.setting) { t.panel.settingsFlick.show(t.panel.settingIds.indexOf(q.setting)); t.wait(100) }
   t.click(q.button ? t.button(q.button) : t.find(function(i) { return i.title === q.toggle && i.checked !== undefined && i.visible }))
   t.check(t.panel.confirming && C.dialog(t).confirmText === q.yes, id + ": no question")
 }
@@ -1319,7 +1319,7 @@ var cases = [
     ;[0, 600, 480].forEach(function(room) {
       C.room(t, room)
       for (var id in asks) {
-        toView(t, "settings"); t.panel.scrollSettingIntoView(C.settingAt(t, id)); t.wait(100)
+        toView(t, "settings"); t.panel.settingsFlick.show(C.settingAt(t, id)); t.wait(100)
         t.panel.panelFlick.contentY = Math.max(-t.panel.panelFlick.topMargin, t.panel.panelFlick.contentHeight - t.panel.panelFlick.height)
         var item = control(id), at = room + " " + id
         t.clearCalls()

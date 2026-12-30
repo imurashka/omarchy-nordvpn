@@ -623,7 +623,7 @@ var cases = [
     t.rebuild()
     C.setView(t, "settings")
     var index = t.panel.settingIds.indexOf("plan")
-    t.panel.scrollSettingIntoView(index)
+    t.panel.settingsFlick.show(index)
     t.wait(150)
     var plan = t.panel.settingsFlick.rowAt(index)
     t.check(plan, "no plan row")

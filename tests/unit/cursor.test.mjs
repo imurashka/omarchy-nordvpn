@@ -388,6 +388,35 @@ test("fit: the cursor stays on its place when the list changes under it, and goe
   assert.equal(fitted(gone, { ...before, taken: "g:Double_VPN" }).active, true)
 })
 
+test("fit: the row that stays where it is on the screen has just opened or closed, or has the cursor", () => {
+  const at = (rows, path) => rows.findIndex(r => r.path === path)
+  const anchor = (before, rows, over = {}) => ({ ...Cursor.fit({ ...start, active: true, ...over }, page({ rows }), false, { rows: before }).anchor })
+  const stays = (before, after, path) => assert.deepEqual(anchor(before, after), { from: at(before, path), to: at(after, path) }, path)
+  const none = { from: -1, to: -1 }
+  const places = open => Rows.locationRows(catalog, [], open)
+  stays(places(""), places("c:US"), "c:US")
+  stays(places("c:US"), places(""), "c:US")
+  // The country over it closes in the same moment, with its cities.
+  assert.ok(at(places("c:DE"), "c:US") > at(places("c:US"), "c:US"))
+  stays(places("c:DE"), places("c:US"), "c:US")
+  // A row under an open one: that one stays open.
+  const paths = ["g:Double_VPN", "g:Double_VPN/g:Double_VPN:US"], groupRows = open => Rows.specialtyRows(groups, [], open)
+  assert.ok(groupRows(paths[1]).find(r => r.path === paths[1]).expanded)
+  stays(groupRows(paths[0]), groupRows(paths[1]), paths[1])
+  stays(groupRows(paths[1]), groupRows(paths[0]), paths[1])
+  stays(groupRows(paths[1]), groupRows(""), paths[0])
+
+  // Nothing has opened or closed: the row with the cursor, when it moves.
+  const long = places(""), short = long.slice(1), us = at(long, "c:US")
+  assert.deepEqual(anchor(long, short, { locIndex: us }), { from: us, to: us - 1 })
+  for (const over of [{ area: "main" }, { active: false }]) assert.deepEqual(anchor(long, short, { locIndex: us, ...over }), none, JSON.stringify(over))
+  assert.deepEqual(anchor(long, long.slice(), { locIndex: us }), none, "it does not move")
+  const recent = keys => Rows.favoritesTab(catalog, [], unlisted, [], keys, ""), tab = recent(["c:DE", "c:US"])
+  assert.deepEqual(anchor(tab, recent(["c:US", "c:DE"]), { view: "favorites", locIndex: at(tab, "c:US") }), none, "a new recent place")
+  // Another list starts at its top.
+  assert.equal(Cursor.fit({ ...start, active: true, locIndex: us }, page(), false, null).anchor, null)
+})
+
 test("fit: another list starts at its first row, whatever row number the last one had", () => {
   const places = page({ rows: Rows.locationRows(catalog, [], "") })
   const tab = Cursor.fit({ ...start, active: true, locIndex: 3 }, places, false, null)

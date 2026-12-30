@@ -289,7 +289,6 @@ Panel {
 
   function toggleFavorite(key) {
     if (!key || key === "r" || picking) return
-    keepListScroll()
     takenKey = key
     saveSettings({ favorites: Rows.toggleKey(favorites, key) })
   }
@@ -298,7 +297,6 @@ Panel {
   // recent place dropped.
   function removePlace(list, key) {
     if (!key) return
-    keepListScroll()
     if (list === "favorites") toggleFavorite(key)
     else {
       takenKey = key
@@ -484,12 +482,12 @@ Panel {
     area = "content"
     settingIndex = Math.max(0, left)
     cursorActive = left !== -1
-    if (settingsFlick) settingsFlick.contentY = left === -1 ? 0 : settingsTops[settingsPage] || 0
-    scrollSettingIntoView(settingIndex)
-    if (settingsPage === "autoconnect-place") {
-      if (locationList) locationList.positionViewAtBeginning()
-      focusSearch()
-    } else if (!question && keyCatcher) keyCatcher.forceActiveFocus()
+    if (settingsFlick) {
+      settingsFlick.contentY = left === -1 ? 0 : settingsTops[settingsPage] || 0
+      settingsFlick.show(settingIndex)
+    }
+    if (settingsPage === "autoconnect-place") focusSearch()
+    else if (!question && keyCatcher) keyCatcher.forceActiveFocus()
   }
 
   // Puts the keyboard into the field of a row, and the cursor on the row.
@@ -498,7 +496,7 @@ Panel {
     area = "content"
     settingIndex = settingIds.indexOf(id)
     cursorActive = true
-    scrollSettingIntoView(settingIndex)
+    settingsFlick.show(settingIndex)
     settingsFlick.edit(settingIndex)
   }
 
@@ -564,37 +562,7 @@ Panel {
   }
 
   // The chevron of a row.
-  function toggleExpand(row) {
-    keepListScroll(row.path)
-    openPath = row.expanded ? Rows.parentPath(row.path) : row.path
-  }
-
-  // A new array of rows (a country opened or closed, a star, a new catalog)
-  // resets the list to its top. This puts it back where it was. The row with this
-  // path stays where it is on the screen when a row over it closes, and comes
-  // back into sight when it closes itself, far down in its rows.
-  property var keptScroll: null
-  function keepListScroll(path) {
-    // New rows can come in the moment of a press on a chevron: its row stays.
-    if (!locationList || (keptScroll && (keptScroll.path || !path))) return
-    var y = keptScroll ? keptScroll.y : locationList.contentY - locationList.originY
-    // From its top the list is at the top again by itself.
-    if (y <= 0 && !path) return
-    keptScroll = { y: y, path: path || "", index: indexOfPath(path) }
-    Qt.callLater(restoreListScroll)
-  }
-  function restoreListScroll() {
-    var list = locationList, kept = keptScroll
-    keptScroll = null
-    if (!list || !kept) return
-    var index = indexOfPath(kept.path)
-    var y = kept.y + (index < 0 || kept.index < 0 ? 0 : (index - kept.index) * list.slot)
-    list.contentY = list.originY + Math.max(0, Math.min(y, list.contentHeight - list.height))
-    list.showRow(index)
-  }
-  function indexOfPath(path) {
-    return path ? rows.findIndex(function(r) { return r.path === path }) : -1
-  }
+  function toggleExpand(row) { openPath = row.expanded ? Rows.parentPath(row.path) : row.path }
 
   // --- keyboard cursor ---------------------------------------------------
 
@@ -628,7 +596,6 @@ Panel {
     // Before openPath: it is a row of the list as it is now, and the cursor
     // stays on it when that changes (fitCursor).
     locIndex = c.locIndex
-    if (c.openPath !== openPath) keepListScroll(rows[locIndex].path)
     openPath = c.openPath
     if (c.view !== view) setView(c.view)
     // In the content at every key: a query and the pointer go there with no scroll.
@@ -728,20 +695,8 @@ Panel {
   }
 
   function scrollToCursor() {
-    if (!listView) scrollSettingIntoView(settingIndex)
+    if (!listView) settingsFlick.show(settingIndex)
     else if (locIndex >= 0 && locIndex < rows.length) Qt.callLater(function() { if (locationList) locationList.showRow(locIndex) })
-  }
-
-  // Scrolls Settings just enough to show the whole row at the cursor.
-  function scrollSettingIntoView(index) {
-    Qt.callLater(function() {
-      var list = settingsFlick
-      var item = list ? list.rowAt(index) : null
-      if (!item) return
-      var y = item.mapToItem(list.contentItem, 0, 0).y
-      if (y < list.contentY) list.contentY = y
-      else if (y + item.height > list.contentY + list.height) list.contentY = y + item.height - list.height
-    })
   }
 
   implicitWidth: button.implicitWidth
@@ -782,7 +737,6 @@ Panel {
     // A key has changed the list, so a resting pointer points at nothing in it.
     gate.keys()
     lostField = ""
-    if (locationList) locationList.positionViewAtBeginning()
     // The cursor waits for the rows of this query. Here they may not be there
     // yet, and then they call fitCursor again.
     area = "content"
@@ -809,15 +763,7 @@ Panel {
     fitted = { id: listing.id, rows: listing.rows }
     if (rebuilt) {
       takenKey = ""
-      // The same list stays where it is, another one starts at its top. When rows
-      // over the one with the cursor come or go, that one stays where it is on the
-      // screen: a click must go to the lit row. A new recent place moves by itself.
-      if (before) {
-        keepListScroll()
-        var lit = before.rows[locIndex]
-        if (keptScroll && keptScroll.path === "" && moved && c.active && c.area === "content" && lit && lit.list !== "recent")
-          keptScroll = { y: keptScroll.y, path: listing.rows[c.locIndex].path, index: locIndex }
-      } else keptScroll = null
+      if (locationList) locationList.take(listing.rows, c.anchor)
     }
     // A row that comes under a resting pointer does not get the cursor.
     if (rebuilt || (hot("content") && (moved || !c.active))) {
