@@ -33,10 +33,10 @@ The rule does not touch the panel's look and layout, where a new part follows wh
 | Settings, with the analytics consent (`User Consent`) | `nordvpn settings` | with every status while NordVPN answers, and after a change. Stopped after 10 s; a read that fails keeps the last values |
 | Login, with the account's email, plan and details | `nordvpn account` | with every status while the panel is open or the user is logged out; closed and logged in, once after the state changed, as a logout takes the VPN down; and after a login or logout of the panel. The limit as for the settings. After an answer that failed, see below |
 | Server groups | `nordvpn groups` | when NordVPN answers for the first time or again, when the panel opens, and when the protocol changed |
-| Countries, cities, coordinates, server counts | `https://api.nordvpn.com/v1/servers/countries`, cached | once a day, when the panel opens; a download that failed is tried again at the next open. The cache shows at once. Without it the list falls back to `nordvpn countries`: names only |
+| Countries, cities, coordinates, server counts | `https://api.nordvpn.com/v1/servers/countries`, cached | once a day, when the panel opens. A download that fails or brings no list of countries leaves the cache as it is, and the next open tries again; so it does with a cache that cannot be read. The cache shows at once. Without it the list falls back to `nordvpn countries`: names only |
 | Every server: its name, city, groups and protocols, and the entry of a Double VPN server | `https://api.nordvpn.com/v1/servers?limit=0`, made small and cached ([below](#every-server-and-its-groups)) | as the countries |
 | A good server for a pair of Double VPN | `https://api.nordvpn.com/v1/servers/recommendations` ([below](#the-server-of-a-pair)) | at a press that connects to a pair |
-| Server load | `https://api.nordvpn.com/v1/servers?filters[servers.name]=<server>`, by the name that `nordvpn status` prints | only while the panel is open and the VPN connected: at the open, when the server changes, and every minute |
+| Server load | `https://api.nordvpn.com/v1/servers?filters[servers.name]=<server>`, by the name that `nordvpn status` prints | only while the panel is open and the VPN connected: at the open, when the server changes, and every minute. One that cannot be read is a dash |
 | A newer version of the plugin | `https://api.github.com/repos/imurashka/omarchy-nordvpn/releases/latest`, against `version` in `manifest.json` on the disk ([An update](#an-update)) | when the shell starts, every six hours, as Omarchy's own update icon does, and when the network comes back; a failed check keeps the last answer |
 | Home | `readlink /etc/localtime` | once |
 | Keyboard layouts | `app/logic/layout_keys.py`: `python3` over libxkbcommon | the first time a search finds nothing while the panel is open; kept until it closes |
@@ -68,7 +68,7 @@ The app gets every change from the daemon as a push. The command has none, so th
 
 The command is `nordvpn connect --group Double_VPN se-nl18`: without `--group`, `nordvpn status` has no `Group:` line, and the user did choose Double VPN. A connect to one server that the search found stays without it, since the app sends none there.
 
-**It is one command from the press on.** The choice is a part of the connect in the queue (`pair` in `Queue.js`), before `nordvpn` starts. So Cancel stops it with the VPN as it was, and it goes on when the panel closes. What ends the VPN waits for it: the daemon does not know of this connect yet.
+**It is one command from the press on.** The choice is a part of the connect in the queue (`pair` in `Queue.js`), before `nordvpn` starts. So Cancel stops it with the VPN as it was, and it goes on when the panel closes. What ends the VPN waits for it, as for every connect in the queue: the daemon may not know of it yet, and the VPN would go up after a logout.
 
 ## One service for all monitors
 
