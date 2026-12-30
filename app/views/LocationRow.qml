@@ -22,7 +22,6 @@ CursorSurface {
   // It can start with the name of a server group, which is read from the left, and
   // so would be the number after it.
   readonly property string subtitle: I18n.rightToLeft && line !== "" ? "\u200F" + line.replace(/ · /g, " · \u200F") : line
-  readonly property real naturalHeight: rowContent.implicitHeight + 2 * Style.spacing.hairline
 
   hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
   current: !isHeader && isCurrent
@@ -96,45 +95,17 @@ CursorSurface {
       Pulse { target: lead.glyphItem; pulsing: panel.opened && locRow.isCurrent && !panel.picking && panel.vpn.connecting }
     }
 
-    ColumnLayout {
+    RowText {
+      objectName: "rowPlace"
+      panel: locRow.panel
       Layout.fillWidth: true
       Layout.leftMargin: locRow.row && locRow.row.depth > 0 ? locRow.row.depth * panel.metrics.nest : 0
-      objectName: "rowPlace"
       opacity: locRow.placeOpacity
       Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
-      spacing: Style.spacing.hairline
-      Text {
-        objectName: "rowTitle"
-        Layout.fillWidth: true
-        textFormat: Text.PlainText
-        horizontalAlignment: Text.AlignLeft
-        text: I18n.rightToLeft ? title : title.replace(/[\u2066\u2069]/g, "")
-        // Not the accent: in most themes it is hard to read on the fill of the current row.
-        color: panel.foreground
-        font.family: panel.fontFamily
-        font.pixelSize: Style.font.body
-        font.bold: locRow.isCurrent
-        // A long name of a country after another name gets smaller letters before
-        // it is cut. A server keeps its number, at the end, and a pair its exit.
-        elide: named ? Text.ElideMiddle : Text.ElideRight
-        fontSizeMode: named ? Text.HorizontalFit : Text.FixedSize
-        minimumPixelSize: Style.font.caption
-        readonly property bool named: !!locRow.row && (locRow.row.type === "server" || locRow.row.type === "pair" || Rows.namesGroup(locRow.row))
-        // Only right to left "#318" needs its marks, and they make the line 1 px higher.
-        readonly property string title: Rows.title(locRow.row, panel.tr)
-      }
-      Text {
-        objectName: "rowDescription"
-        Layout.fillWidth: true
-        visible: text !== ""
-        textFormat: Text.PlainText
-        horizontalAlignment: Text.AlignLeft
-        text: locRow.subtitle
-        color: panel.dim
-        font.family: panel.fontFamily
-        font.pixelSize: Style.font.caption
-        elide: Text.ElideRight
-      }
+      title: Rows.title(locRow.row, panel.tr)
+      lines: [locRow.subtitle]
+      current: locRow.isCurrent
+      named: !!locRow.row && (locRow.row.type === "server" || locRow.row.type === "pair" || Rows.namesGroup(locRow.row))
     }
 
     PanelActionButton {

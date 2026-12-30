@@ -973,7 +973,13 @@ Panel {
     readonly property int listGlyphSlot: Style.space(24)   // room for a flag
     readonly property int settingGlyphSlot: listGlyphSlot + row - group
     readonly property int nest: Style.space(22)            // how far a row's text sits in from that of the row over it
-    readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowSample.naturalHeight))
+    // The two lines of a row (RowText.qml), measured in the user's language: its
+    // font can be taller than the Latin one.
+    readonly property real rowTitleHeight: rowTitleSample.implicitHeight
+    readonly property real rowTitleBaseline: rowTitleSample.baselineOffset
+    readonly property real rowLineBaseline: rowTitleHeight + Style.spacing.hairline + rowLineSample.baselineOffset
+    readonly property real rowTextHeight: rowTitleHeight + Style.spacing.hairline + rowLineSample.implicitHeight
+    readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowTextHeight + 2 * Style.spacing.hairline))
     readonly property real buttonHeight: buttonSample.implicitHeight // one with an icon; without it a button is lower
     readonly property real offOpacity: 0.55                // a control that cannot be pressed now
     // Between the letters of the small labels. Arabic letters join, and those of Hindi and
@@ -999,13 +1005,10 @@ Panel {
     readonly property int listScrollReach: Math.min(listScrollGutter, Math.max(0, panel.padding - gutter))
   }
 
-  // Use real translated text so the row also fits taller fallback fonts.
-  LocationRow {
-    id: rowSample
-    panel: root
-    visible: false
-    row: ({ type: "quick" })
-  }
+  // The first row of the lists, as translated.
+  component RowSample: Text { visible: false; textFormat: Text.PlainText; font.family: root.fontFamily }
+  RowSample { id: rowTitleSample; text: strings.t("quick.title"); font.pixelSize: Style.font.body }
+  RowSample { id: rowLineSample; text: strings.t("quick.help"); font.pixelSize: Style.font.caption }
 
   Button { id: buttonSample; visible: false; text: "Ag"; iconText: "\u{F040A}"; bordered: true; fontFamily: root.fontFamily; fontSize: Style.font.bodySmall }
 

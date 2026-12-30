@@ -269,7 +269,7 @@ var NO_PLACE = ["", "NordVPN does not say which place is saved", []]
 // The line that a row of Settings shows, in the words there was room for.
 function settingLine(t, row) {
   return t.find(function(i) {
-    if (i.objectName !== "settingDescription") return false
+    if (i.objectName !== "rowDescription") return false
     for (var parent = i.parent; parent; parent = parent.parent) if (parent === row) return true
     return false
   }).text

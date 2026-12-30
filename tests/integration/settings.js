@@ -1366,7 +1366,7 @@ var cases = [
       var y = row.mapToItem(list, 0, 0).y
       t.check(y >= -0.01 && y + row.height <= list.height + 0.01, row.title + " is cut")
     }
-    t.findAll(function(i) { return i.objectName === "settingDescription" && i.visible }).forEach(function(i) {
+    t.findAll(function(i) { return i.objectName === "rowDescription" && i.visible }).forEach(function(i) {
       t.check(i.lineCount === 1 && i.contentWidth <= i.width + 0.01, "description does not fit: " + i.text)
     })
   } },
@@ -1378,7 +1378,7 @@ var cases = [
     t.eq(row.height, 2 * t.panel.metrics.rowHeight + t.panel.metrics.row, "row height")
     var y = row.mapToItem(list, 0, 0).y
     t.check(y >= -0.01 && y + row.height <= list.height + 0.01, "row is cut")
-    var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
+    var line = t.find(function(i) { return i.objectName === "rowDescription" && i.text === row.description })
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "subscription does not fit")
     t.clearCalls(); t.click(t.button("Manage"))
     t.check(C.called(t, "open https://my.nordaccount.com/billing/my-subscriptions/"), "no subscriptions page: " + t.calls())
@@ -1389,7 +1389,7 @@ var cases = [
     show(t, at(t, "plan"))
     var row = list.rowAt(at(t, "account"))
     t.eq(row.height, 2 * t.panel.metrics.rowHeight + t.panel.metrics.row, "row height")
-    var line = t.find(function(i) { return i.objectName === "settingDescription" && i.text === row.description })
+    var line = t.find(function(i) { return i.objectName === "rowDescription" && i.text === row.description })
     t.check(line && line.lineCount === 1 && line.contentWidth <= line.width + 0.01, "email does not fit")
     t.click(t.button("Log out"))
     t.check(t.panel.confirming, "no dialog")

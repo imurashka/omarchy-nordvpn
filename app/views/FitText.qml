@@ -5,6 +5,8 @@ import QtQuick
 Text {
   id: line
   property var texts: []
+  // What the whole text needs, whichever form is shown.
+  readonly property real wholeWidth: texts.length > 1 ? first.implicitWidth : implicitWidth
   textFormat: Text.PlainText
   elide: Text.ElideRight
   text: texts.length < 2 || first.implicitWidth <= width ? texts[0] || ""
