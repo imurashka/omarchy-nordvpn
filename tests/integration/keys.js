@@ -101,10 +101,19 @@ var cases = [
     t.key(K.esc)
     t.check(!t.panel.opened, "still open")
   } },
-  { id: "KEY-09", state: "connected", title: "Nothing of a search survives the panel", run: function(t) {
+  { id: "KEY-09", state: "connected", title: "Nothing of a search, an open country or a page of Settings survives the panel, and every tab starts at its top", run: function(t) {
+    function list() { return [t.panel.query, t.panel.openPath, Math.round(t.panel.locationList.contentY), cur(t)] }
     t.type("ger"); t.key(K.right)
     C.reopen(t)
-    t.eq([t.panel.query, t.panel.openPath, Math.round(t.panel.locationList.contentY), cur(t)], ["", "", 0, "main:0"], "query, open country, scroll, cursor")
+    t.eq(list(), ["", "", 0, "main:0"], "a search: query, open country, scroll, cursor")
+    C.openPage(t, "account-details"); C.reopen(t); t.click(tab(t, "settings"))
+    t.eq([t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY)], ["", 0], "a page of Settings: page, scroll")
+    // The row under the cursor moves when the country over it closes.
+    t.start("connected", { settings: { favorites: [], recent: [] } })
+    C.cursorTo(t, "Germany"); t.key(K.right)
+    for (var i = 0; i < 4; i++) t.key(K.down)
+    C.reopen(t)
+    t.eq(list(), ["", "", 0, "main:0"], "an open country: query, open country, scroll, cursor")
   } },
   { id: "KEY-10", state: "connected", title: "Tab and Shift+Tab ask the bar for the next and the previous panel", run: function(t) {
     // The bar's own move to the other panel is the shell's (switchPanelFrom).
@@ -796,6 +805,8 @@ var cases = [
     t.eq([t.panel.settingsPage, t.panel.view], ["", "settings"], "out of a page")
     t.eq(C.changes(t), [], "commands")
     alt(2); t.type("2"); t.eq([t.panel.view, t.panel.query], ["locations", "2"], "a digit alone")
+    alt(1); t.key(K.space); alt(1); t.key(K.down); t.key(K.down); t.key(K.del); t.wait(100)
+    t.eq([t.panel.searchField.text, t.panel.favorites], ["", ["c:GB", "t:US:New York"]], "a space, then Alt+1: search field, favorites after Delete on Poland")
   } },
   { id: "KEY-199", state: "off", vars: ["DNS=9.9.9.9"], title: "A search from Settings that is emptied gives the keyboard back to the rows, on the tab and on a page", run: function(t) {
     var ends = { Esc: function() { t.key(K.esc) }, x: function() { t.click(C.named(t, "searchClear")) } }

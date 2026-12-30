@@ -417,6 +417,8 @@ Panel {
     if ((event.modifiers & ~Qt.KeypadModifier) !== Qt.AltModifier || !ready || question) return false
     var at = event.key >= Qt.Key_1 && event.key <= Qt.Key_9 ? event.key - Qt.Key_1 : event.nativeScanCode - 10
     if (at < 0 || at >= tabOptions.length) return false
+    // Spaces alone are no search, which setView ends.
+    query = ""
     area = "content"
     settingIndex = 0
     setView(tabOptions[at].value)
@@ -721,9 +723,12 @@ Panel {
       openOn = ""
       enterScreen()
       vpn.refreshDetails()
-      if (panelFlick) panelFlick.contentY = -panelFlick.topMargin
-      if (locationList) locationList.positionViewAtBeginning()
-      if (settingsFlick) settingsFlick.contentY = 0
+      // Later: an open row and a page that have just closed scroll to the cursor then.
+      Qt.callLater(function() {
+        if (panelFlick) panelFlick.contentY = -panelFlick.topMargin
+        if (locationList) locationList.positionViewAtBeginning()
+        if (settingsFlick) settingsFlick.contentY = 0
+      })
     } else {
       // A token must not wait in a closed panel.
       if (pasteField) pasteField.text = ""
