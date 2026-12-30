@@ -414,7 +414,7 @@ Panel {
   onFirstStateActionChanged: {
     pauseOpen = false
     // Disconnect can come under a pointer that rests, and must not take the cursor.
-    listChanged(function() { return true })
+    if (hot("main")) listChanged(function() { return true })
     fitCursor(true)
   }
 
