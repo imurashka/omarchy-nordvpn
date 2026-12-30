@@ -79,16 +79,19 @@ test("MAP-08: UTC or a city Nord has no server in: no home, the server alone, no
   assert.equal(Geo.hasArc(null, server, 4), false)
 })
 
-test("DATA-61: `nordvpn account` gives the email and the subscription", () => {
+test("DATA-61: `nordvpn account` gives the email, the subscription and the lines of the page Account details", () => {
   const account = `Account information
 Email address: someone@example.com
 Account created: Jan 3, 2020
 Subscription: Active until Aug 14, 2027
-Dedicated IP: Inactive
+Dedicated IP: Active until Aug 14, 2027
 Dedicated Server: Inactive
-Multi-factor authentication (MFA): disabled
+Multi-factor authentication (MFA): Turned on
+
+Terms of Service - https://my.nordaccount.com/legal/terms-of-service/?utm_medium=app&utm_source=nordvpn-linux-cli
 `
-  assert.deepEqual(Cli.parseAccount(account, 0), { loggedIn: true, email: "someone@example.com", subscription: "Active until Aug 14, 2027" })
+  assert.deepEqual(Cli.parseAccount(account, 0), { loggedIn: true, email: "someone@example.com", subscription: "Active until Aug 14, 2027",
+    details: { "account-created": "Jan 3, 2020", "dedicated-ip": "Active until Aug 14, 2027", "dedicated-server": "Inactive", mfa: "Turned on" } })
 })
 
 test("DATA-62: an error line loses its colors and is cut to 200 characters", () => {

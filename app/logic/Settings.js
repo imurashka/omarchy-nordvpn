@@ -12,11 +12,12 @@
 // same row and a list with its id here. What the user has put on a list of
 // NordVPN's comes after the rows of its page (entries).
 var PAGES = {
-  "": ["killswitch", "autoconnect", "autoconnect-place", "protocol", "security", "protection", "general", "account", "plan"],
+  "": ["killswitch", "autoconnect", "autoconnect-place", "protocol", "security", "protection", "general", "account", "plan", "account-details"],
   "security": ["post-quantum", "allowlist", "dns", "lan-discovery", "firewall", "routing", "fwmark", "arp-ignore", "ech"],
   "allowlist": ["allowlist-use", "allowlist-port", "allowlist-subnet"],
   "dns": ["dns-use", "dns-add"],
-  "general": ["notify", "tray", "analytics", "defaults"]
+  "general": ["notify", "tray", "analytics", "defaults"],
+  "account-details": ["account-created", "dedicated-ip", "dedicated-server", "mfa", "terms", "renewal", "privacy"]
 }
 
 function rows(page) { return PAGES.hasOwnProperty(page) ? PAGES[page] : [] }
@@ -49,10 +50,12 @@ function entry(id) {
 //   "protocol"  the protocol buttons
 //   "field"     a text field with Save, under the texts
 //   "entry"     deletes the entry of a list
-//   "button"    a button of its own: Restore, Log out, Manage
+//   "info"      nothing: it only says something
+//   "button"    a button of its own: Restore, Log out, Manage, Open
 function kind(id) {
   if (entry(id)) return "entry"
   if (Cli.OPTIONS.hasOwnProperty(id) || id === "dns-use" || id === "allowlist-use") return "switch"
   if (id === "autoconnect-place" || (id !== "" && PAGES.hasOwnProperty(id))) return "opens"
-  return { protocol: "protocol", fwmark: "field", "dns-add": "field", "allowlist-port": "field", "allowlist-subnet": "field" }[id] || "button"
+  return { protocol: "protocol", fwmark: "field", "dns-add": "field", "allowlist-port": "field", "allowlist-subnet": "field",
+    "account-created": "info", "dedicated-ip": "info", "dedicated-server": "info", mfa: "info" }[id] || "button"
 }

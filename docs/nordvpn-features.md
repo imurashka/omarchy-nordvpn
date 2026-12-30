@@ -34,7 +34,7 @@ This file is the one list. CI draws it as the features picture of the README and
 |---|---|---|---|
 | Log in | `nordvpn login` | Yes | From the panel, with no terminal of its own: in the browser (NordVPN's small window may show when the browser hands the login back) |
 | Log out | `nordvpn logout` | Yes | Asks first, then runs in the background with no terminal; it disconnects the VPN |
-| View account details | `nordvpn account` | Yes | The email and the subscription, in Settings; Manage opens your subscriptions in Nord Account |
+| View account details | `nordvpn account` | Yes | Settings: the email, the subscription (Manage opens your subscriptions in Nord Account), and the rest on the page **Account details** |
 | Log in with a token, or revoke it | `nordvpn login --token` | Partly | The logged-out panel takes a pasted access token; a token is revoked in Nord Account: after a logout by token, the panel says that it still works |
 | Create an account | `nordvpn register` | Not yet | [#151](https://github.com/imurashka/omarchy-nordvpn/issues/151) |
 
@@ -53,7 +53,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | NordVPN notifications | `nordvpn set notify` | Yes | Settings, **General** |
 | NordVPN tray icon | `nordvpn set tray` | Yes | Settings, **General** |
 | VPN protocol | `nordvpn set protocol` | Yes | NordLynx, OpenVPN over UDP or TCP, NordWhisper; asks before it reconnects the VPN |
-| View current settings | `nordvpn settings` | Partly | Shows the settings the panel can change |
+| View current settings | `nordvpn settings` | Yes | All but Meshnet, which belongs to its own switch ([#59](https://github.com/imurashka/omarchy-nordvpn/issues/59)) |
 | Analytics | `nordvpn set analytics` | Yes | Settings, **General**, "App performance data"; asked in the panel before the first login |
 | Restore default settings | `nordvpn set defaults` | Yes | Settings, **General**, **Restore**; Kill Switch, App performance data and the login stay |
 

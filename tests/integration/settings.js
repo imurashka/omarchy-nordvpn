@@ -1,7 +1,7 @@
 .pragma library
 .import "common.js" as C
 
-// The Settings tab and its pages, Security and privacy and General. A helper
+// The Settings tab and its pages. A helper
 // that takes a row shows its page first. A switch runs `nordvpn set <name> on|off` and shows what
 // `nordvpn settings` reads back, not what was clicked.
 
@@ -52,6 +52,8 @@ function bin(t, server) {
   var row = t.panel.settingsFlick.rowAt(t.panel.settingIds.indexOf("dns:" + server))
   return row ? row.controlItem : null
 }
+// The title and the line of each row of the page on show.
+function details(t) { return t.panel.settingIds.map(function(id, index) { var row = t.panel.settingsFlick.rowAt(index); return [row.title, row.description] }) }
 function cursorId(t) { return t.panel.settingIds[t.panel.settingIndex] }
 function hasDns(t, want) {
   var rows = want === "disabled" ? [] : want.split(", ")
@@ -82,11 +84,12 @@ var cases = [
       t.panel.settingsPage = page; t.wait(50)
       order[page] = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     })
-    t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan"],
+    t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan", "Account details"],
       security: ["Post-quantum encryption", "Allowlist", "Custom DNS", "LAN discovery", "Firewall", "Route traffic through the VPN", "Firewall mark", "Ignore ARP requests", "Encrypted Client Hello"],
       allowlist: ["Use allowlist", "Add a port or a range", "Add a subnet"],
       dns: ["Use custom DNS", "Add a DNS server"],
-      general: ["Notifications", "Tray icon", "App performance data", "Default settings"] }, "order")
+      general: ["Notifications", "Tray icon", "App performance data", "Default settings"],
+      "account-details": ["Account created", "Dedicated IP", "Dedicated Server", "Multi-factor authentication (MFA)", "Terms of Service", "Auto-renewal terms", "Privacy Policy"] }, "order")
     t.eq(LABELS.map(function(l) { return toggle(t, l).checked }), [false, false, true, false, true, false, false, false, true, true, true, false], "values")
   } },
   { id: "SET-02", state: "off", title: "Each switch's line", run: function(t) {
@@ -1299,7 +1302,7 @@ var cases = [
     var firstTitle = t.find(function(i) { return i.objectName === "rowTitle" && i.text === "Kill Switch" && i.visible })
     t.eq(firstTitle.mapToItem(null, 0, 0).x, titleX, "title inset")
     show(t, t.panel.settingIds.length - 1)
-    for (var index = at(t, "general"); index <= at(t, "plan"); index++) {
+    for (var index = at(t, "general"); index <= at(t, "account-details"); index++) {
       var row = list.rowAt(index)
       var y = row.mapToItem(list, 0, 0).y
       t.check(y >= -0.01 && y + row.height <= list.height + 0.01, row.title + " is cut")
@@ -1336,6 +1339,34 @@ var cases = [
     open(t); show(t, at(t, "plan"))
     t.eq(t.panel.settingsFlick.rowAt(at(t, "account")).description, "Email unknown", "line")
     t.check(t.button("Log out"), "no Log out")
+  } },
+
+  { id: "SET-128", state: "off", vars: ["DEDICATED_IP=Active until Aug 14, 2027"], title: "Account details, the last row, opens a page with every other line of nordvpn account, as NordVPN says it; nothing of it is saved", run: function(t) {
+    open(t); t.eq(t.panel.settingIds[t.panel.settingIds.length - 1], "account-details", "last row")
+    click2(t, "account-details"); t.wait(100)
+    t.eq([t.panel.settingsPage, C.pageHead(t).text, Math.round(t.panel.settingsFlick.contentY)], ["account-details", "Account details", 0], "page, head, scroll")
+    t.eq(details(t), [["Account created", "Jan 3, 2020"], ["Dedicated IP", "Active until Aug 14, 2027"], ["Dedicated Server", "Inactive"], ["Multi-factor authentication (MFA)", "Turned on"],
+      ["Terms of Service", "my.nordaccount.com"], ["Auto-renewal terms", "my.nordaccount.com"], ["Privacy Policy", "my.nordaccount.com"]], "rows")
+    t.check(!/2020|2027|Turned on/.test(JSON.stringify(t.settings)), "saved: " + JSON.stringify(t.settings))
+  } },
+  { id: "SET-129", state: "off", vars: ["CREATED=", "DEDICATED_IP=", "DEDICATED_SERVER=", "MFA=unknown"], title: "Account details: a line that NordVPN leaves out is a dash; a change shows with the next read, and a logout forgets all", run: function(t) {
+    at(t, "mfa")
+    t.eq(details(t).slice(0, 4).map(function(row) { return row[1] }), ["—", "—", "—", "unknown"], "lines")
+    t.setVar("MFA=Turned off")
+    t.check(t.until(function() { return details(t)[3][1] === "Turned off" }, 4000), "MFA " + details(t)[3])
+    t.fake("logout")
+    t.check(t.until(function() { return t.vpn.loggedIn === false }, 4000), "still logged in")
+    t.eq(t.vpn.accountDetails, {}, "after the logout")
+  } },
+  { id: "SET-130", state: "connected", vars: ["SETTINGS_FAIL=1"], title: "Account details: Open shows the terms, the auto-renewal terms and the Privacy Policy in the browser and closes the panel, also while the settings cannot be read", run: function(t) {
+    ;[["terms", "terms-of-service/"], ["renewal", "terms-of-service/subscription/"], ["privacy", "privacy-policy/"]].forEach(function(link) {
+      if (!t.panel.opened) { t.panel.open(); t.wait(150) }
+      show(t, at(t, link[0])); t.clearCalls()
+      t.click(t.find(function(i) { return i.text === "Open" && i.iconText !== undefined && i.visible && i.parent.parent === t.panel.settingsFlick.rowAt(at(t, link[0])) }))
+      t.check(C.called(t, "open https://my.nordaccount.com/legal/" + link[1]), link[0] + ": " + t.calls())
+      t.check(t.until(function() { return !t.panel.opened }, 2000), link[0] + ": the panel stayed open over the browser")
+    })
+    t.eq(ran(t), [], "commands")
   } },
 
   // Restore defaults

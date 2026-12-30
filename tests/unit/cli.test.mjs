@@ -176,13 +176,14 @@ test("settings keep the older protection line", () => {
 })
 
 test("account: signed out, unknown, and signed in without a subscription line", () => {
-  assert.deepEqual(Cli.parseAccount("You're not logged in.\n", 1), { loggedIn: false, email: "", subscription: "" })
-  assert.deepEqual(Cli.parseAccount("We couldn't reach System Daemon.\n", 1), { loggedIn: null, email: "", subscription: "" })
-  assert.deepEqual(Cli.parseAccount("", 0), { loggedIn: null, email: "", subscription: "" })
+  const NO_DETAILS = { "account-created": "", "dedicated-ip": "", "dedicated-server": "", mfa: "" }
+  assert.deepEqual(Cli.parseAccount("You're not logged in.\n", 1), { loggedIn: false, email: "", subscription: "", details: {} })
+  assert.deepEqual(Cli.parseAccount("We couldn't reach System Daemon.\n", 1), { loggedIn: null, email: "", subscription: "", details: {} })
+  assert.deepEqual(Cli.parseAccount("", 0), { loggedIn: null, email: "", subscription: "", details: {} })
   assert.deepEqual(Cli.parseAccount("Account information\nEmail address: someone@example.com\n", 0),
-    { loggedIn: true, email: "someone@example.com", subscription: "" })
+    { loggedIn: true, email: "someone@example.com", subscription: "", details: NO_DETAILS })
   assert.deepEqual(Cli.parseAccount("Account information\nVPN Service: Active\n", 0),
-    { loggedIn: true, email: "", subscription: "Active" })
+    { loggedIn: true, email: "", subscription: "Active", details: NO_DETAILS })
 })
 
 test("parses lists of countries, cities and groups", () => {
@@ -480,8 +481,8 @@ Transfer: <b>x</b> received, <img src=x> sent
   assert.deepEqual([status.server, status.ip, status.country, status.city, status.group],
     [markup, markup, markup, markup, markup])
   assert.deepEqual([status.received, status.sent], ["<b>x</b>", "<img src=x>"])
-  assert.deepEqual(Cli.parseAccount(`Account information\nEmail address: ${markup}\nSubscription: ${markup}\n`, 0),
-    { loggedIn: true, email: markup, subscription: markup })
+  assert.deepEqual(Cli.parseAccount(`Account information\nEmail address: ${markup}\nSubscription: ${markup}\nDedicated IP: ${markup}\n`, 0),
+    { loggedIn: true, email: markup, subscription: markup, details: { "account-created": "", "dedicated-ip": markup, "dedicated-server": "", mfa: "" } })
   assert.equal(Cli.firstLine(`\n\u001b[31m${markup}\u001b[0m\n`), markup)
   assert.equal(Cli.actionResult(["connect"], 1, `${markup}\n`, "").error, markup)
 })

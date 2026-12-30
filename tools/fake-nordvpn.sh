@@ -88,6 +88,8 @@
 #   PAUSE_LEFT       seconds of pause left (paused preset)
 #   EMAIL            the text after `Email address:`, or "" for no line
 #   SUBSCRIPTION     the text after `Subscription:`, or "" for no line
+#   CREATED, DEDICATED_IP, DEDICATED_SERVER, MFA  the same for the other lines
+#                    of `account`
 #   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
 #   SET_SECONDS      how long a `set` or `allowlist` takes (default at once)
 #   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
@@ -120,7 +122,7 @@ state_file=$dir/state
 VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
   LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP BY_NAME CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
   TUNNEL_PROTOCOL TUNNEL_PQ TUNNEL_ECH STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
-  PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE AUTOCONNECT_GROUP LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION
+  PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE AUTOCONNECT_GROUP LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION CREATED DEDICATED_IP DEDICATED_SERVER MFA
   FLOOD FLOOD_RC SETTINGS_FAIL EMAIL_SPLIT LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
   CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
   GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
@@ -132,6 +134,7 @@ defaults() {
   PROTOCOL=nordlynx FIREWALL=enabled KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=enabled NOTIFY=disabled TRAY=disabled
   FWMARK=0xe1f1 ROUTING=enabled ARP_IGNORE=enabled ECH=enabled
   LOGIN=yes EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027" CONSENT=disabled LOGIN_BY=browser
+  CREATED="Jan 3, 2020" DEDICATED_IP=Inactive DEDICATED_SERVER=Inactive MFA="Turned on"
   VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   CONNECT_SECONDS=0.2 CONNECT_TIMEOUT=30 FROZEN_SECONDS=20
 }
@@ -1140,11 +1143,11 @@ case "$1" in
       echo "${EMAIL:EMAIL_SPLIT}"
     elif [[ -n $EMAIL ]]; then echo "Email address: $EMAIL"
     fi
-    echo "Account created: Jan 3, 2020"
+    [[ -n $CREATED ]] && echo "Account created: $CREATED"
     [[ -n $SUBSCRIPTION ]] && echo "Subscription: $SUBSCRIPTION"
-    echo "Dedicated IP: Inactive"
-    echo "Dedicated Server: Inactive"
-    echo "Multi-factor authentication (MFA): Turned on"
+    [[ -n $DEDICATED_IP ]] && echo "Dedicated IP: $DEDICATED_IP"
+    [[ -n $DEDICATED_SERVER ]] && echo "Dedicated Server: $DEDICATED_SERVER"
+    [[ -n $MFA ]] && echo "Multi-factor authentication (MFA): $MFA"
     echo
     echo "Terms of Service - https://my.nordaccount.com/legal/terms-of-service/?utm_medium=app&utm_source=nordvpn-linux-cli"
     echo "Auto-renewal terms - https://my.nordaccount.com/legal/terms-of-service/subscription/?utm_medium=app&utm_source=nordvpn-linux-cli"

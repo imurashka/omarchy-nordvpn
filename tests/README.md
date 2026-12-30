@@ -18,7 +18,7 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 | KEY | [keys.js](integration/keys.js) | The keyboard cursor and focus, every key in every area, the mouse |
 | FAV, LOC, SRC | [lists.js](integration/lists.js) | The Favorites and Locations tabs, stars and recent places, the search |
 | SPC | [specialty.js](integration/specialty.js) | The Specialty tab, the server groups of nordvpn 6.2.1 and the countries and cities they open, and the pairs of Double VPN |
-| SET | [settings.js](integration/settings.js) | The Settings tab and its pages: switches, auto-connect and its place, protocol, custom DNS, the allowlist, the firewall mark, restore defaults, account and plan |
+| SET | [settings.js](integration/settings.js) | The Settings tab and its pages: switches, auto-connect and its place, protocol, custom DNS, the allowlist, the firewall mark, restore defaults, account, plan and account details |
 | DATA | [data.js](integration/data.js) | Polling, the catalog, the list of servers and their cache, server load, keyboard layouts, saved settings, the scrollbar and the insets of the lists, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
 | SIGN | [signin.js](integration/signin.js) | Logged out: NordVPN's analytics consent step, the login and the logout |
@@ -137,6 +137,6 @@ CI keeps every run in its log. Before a run of the bar cases, restart the shell 
 ## What is tested, and what is not
 
 - **Unit tests** cover every `app/logic/*.js` module but the generated `WorldMask.js`: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
-- **Markup-shaped input** (`<b>x</b>`, `<img src=x>`) is a case in every place where a server, place, error or account text reaches a `Text` item: the place, group, IP, error, email and plan (DATA-60, DATA-65, DATA-66), and the bar tooltip (DATA-64); the other strings are checked as plain strings in the unit tests.
+- **Markup-shaped input** (`<b>x</b>`, `<img src=x>`) is a case in every place where a server, place, error or account text reaches a `Text` item: the place, group, IP, error, email, plan and account details (DATA-60, DATA-65, DATA-66), and the bar tooltip (DATA-64); the other strings are checked as plain strings in the unit tests.
 - **Right-to-left alignment** of the `Text` items that set `horizontalAlignment: Text.AlignLeft` is L10N-16 (Arabic).
 - **Not tested, on purpose**: a stale translation (an English string changes and the 49 other files do not). Nothing can tell a stale text from a good one, and the placeholders, keys and plural forms are checked. The English change is reviewed in its PR. The words the Marketplace security baseline flags are not checked either, because a check that names them would be scanned itself.

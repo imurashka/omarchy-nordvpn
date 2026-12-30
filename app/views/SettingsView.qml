@@ -44,14 +44,27 @@ ScrollBox {
     protocol: "\u{F04E1}",
     defaults: "\u{F099B}",
     account: "\u{F0013}",
-    plan: "\u{F019B}"
+    plan: "\u{F019B}",
+    "account-details": "\u{F02FD}",
+    "account-created": "\u{F00ED}",
+    "dedicated-ip": "\u{F0A60}",
+    "dedicated-server": "\u{F048B}",
+    mfa: "\u{F033E}",
+    terms: "\u{F0219}",
+    renewal: "\u{F0219}",
+    privacy: "\u{F0219}"
   })
 
-  // The rows with a button of their own: its text and its glyph.
+  // The rows with a button of their own: its text and its glyph. Open is
+  // Omarchy's own word.
+  readonly property var openButton: ({ text: I18n.t("common.open"), icon: "\u{F03CC}" })
   readonly property var buttons: ({
     defaults: { text: panel.strings.t("defaults.restore"), icon: "" },
     account: { text: panel.strings.t("account.signOut"), icon: "\u{F0343}" },
-    plan: { text: panel.strings.t("plan.manage"), icon: "\u{F03CC}" }
+    plan: { text: panel.strings.t("plan.manage"), icon: "\u{F03CC}" },
+    terms: openButton,
+    renewal: openButton,
+    privacy: openButton
   })
 
   readonly property var entryGlyphs: ({ dns: "\u{F048B}", port: "\u{F0200}", subnet: "\u{F0317}" })
@@ -60,10 +73,13 @@ ScrollBox {
     var entry = Settings.entry(id)
     return entry ? entryGlyphs[entry.list] : glyphs[id]
   }
+  // The titles that are no text of their own: names, the same in every
+  // language, and the link of the consent step.
+  readonly property var titles: ({ "dedicated-ip": "Dedicated IP", "dedicated-server": "Dedicated Server", privacy: panel.strings.t("consent.policy") })
   function titleOf(id) {
     var entry = Settings.entry(id)
     if (entry) return entry.list === "port" ? entry.value.split("/")[0] : entry.value
-    return panel.strings.t(Settings.kind(id) === "button" ? id + ".title" : "setting." + id)
+    return titles[id] || panel.strings.t(Settings.kind(id) === "button" ? id + ".title" : "setting." + id)
   }
   function dnsBlocked(id) {
     var entry = Settings.entry(id)
@@ -81,6 +97,8 @@ ScrollBox {
     if (id === "allowlist-subnet") return "IPv4"
     if (id === "account") return panel.vpn.email !== "" ? panel.vpn.email : panel.strings.t("account.unknown")
     if (id === "plan") return panel.vpn.subscription !== "" ? panel.vpn.subscription : panel.strings.t("plan.unknown")
+    if (Settings.kind(id) === "info") return panel.vpn.accountDetails[id] || "—"
+    if (panel.vpn.legalUrls[id]) return "my.nordaccount.com"
     if (id === "autoconnect-place" && placeSet.length > 0) return placeSet[0]
     // With auto-connect off no place is saved, and there is nothing to say.
     if (id === "autoconnect-place") return panel.vpn.settingsOld || !panel.vpn.vpnSettings.autoConnect ? "" : panel.strings.t("setting.autoconnect-place.unsaid")
@@ -175,7 +193,7 @@ ScrollBox {
         hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === position
         onHovered: settingsBox.pointAt(modelData)
         onClicked: settingsBox.click(modelData)
-        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: { fwmark: mark, "dns-add": dnsServer, "allowlist-port": port, "allowlist-subnet": subnet }[modelData], entry: bin, button: action })[kind]
+        trailing: unknown ? noValue : ({ "switch": switches, opens: opens, protocol: protocols, field: { fwmark: mark, "dns-add": dnsServer, "allowlist-port": port, "allowlist-subnet": subnet }[modelData], entry: bin, button: action, info: null })[kind]
 
         Component {
           id: switches
