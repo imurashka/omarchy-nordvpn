@@ -418,7 +418,7 @@ var cases = [
     t.setVar("PAUSE_END=" + Math.floor(Date.now() / 1000))
     t.check(t.until(function() { return glyph() === "\u{F099D}" }, 4500), "icon not connected: " + glyph())
   } },
-  { id: "ACT-67", state: "paused", vars: ["PAUSE_LEFT=2", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "The pause ends and the VPN does not come back: the panel says so over the map, until the next action", run: function(t) {
+  { id: "ACT-67", state: "paused", vars: ["PAUSE_LEFT=4", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "The pause ends and the VPN does not come back: the panel says so over the map, until the next action", run: function(t) {
     C.error(t, C.NOT_BACK, 9000)
     C.warned(t, C.NOT_BACK)
     t.eq([t.vpn.connectionState, C.mainTexts(t), t.panel.mainCaption], ["disconnected", ["Quick connect"], "Fastest server"], "state, buttons, caption")
@@ -430,7 +430,7 @@ var cases = [
     C.state(t, "connected")
     t.eq(t.vpn.lastError, "", "error")
   } },
-  { id: "ACT-68", state: "paused", closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "With the panel closed, a pause that ended without the VPN is over the map at the next opening, but not once the VPN is on again", run: function(t) {
+  { id: "ACT-68", state: "paused", closed: true, vars: ["PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "With the panel closed, a pause that ended without the VPN is over the map at the next opening, but not once the VPN is on again", run: function(t) {
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 9000), "the end of the pause was not seen: " + t.vpn.connectionState)
     t.panel.open()
     t.check(t.until(function() { return C.textItem(t, C.NOT_BACK) !== null }, 2000), "head " + C.hero(t))
@@ -439,7 +439,7 @@ var cases = [
     t.panel.open()
     t.eq([C.told(t), C.hero(t)], ["", "Not secured"], "the second opening: over the map, head")
 
-    t.start("paused", { closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"] })
+    t.start("paused", { closed: true, vars: ["PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"] })
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "no error to go")
     t.setVar("CONNECT_FAIL_LATE=")
     t.fake("connect de")
@@ -455,14 +455,14 @@ var cases = [
       t.wait(300)
       t.eq(t.vpn.lastError, "", how + ": error")
     })
-    t.start("paused", { vars: ["PAUSE_LEFT=3", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=3"] })
+    t.start("paused", { vars: ["PAUSE_LEFT=4", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=3"] })
     t.check(t.until(function() { return t.vpn.connectionState === "connecting" }, 9000), "NordVPN did not try: " + t.vpn.connectionState)
     press(t, "Cancel")
     C.state(t, "disconnected", 6000)
     t.wait(300)
     t.eq(t.vpn.lastError, "", "Cancel: error")
   } },
-  { id: "ACT-70", state: "paused", vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no", "KILLSWITCH=enabled"], title: "The VPN does not come back with Kill Switch on: over the map why, and the head says that there is no internet", run: function(t) {
+  { id: "ACT-70", state: "paused", vars: ["PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no", "KILLSWITCH=enabled"], title: "The VPN does not come back with Kill Switch on: over the map why, and the head says that there is no internet", run: function(t) {
     C.error(t, C.NOT_BACK, 9000)
     t.eq([C.hero(t), C.mainTexts(t)], ["Kill Switch is blocking the internet", ["Quick connect"]], "head, buttons")
     t.check(t.shows("Kill Switch is blocking the internet"), "the head does not show it")
