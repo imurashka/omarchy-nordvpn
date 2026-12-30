@@ -1,6 +1,6 @@
 name: weekly
 
-# What changes outside this repository, before a user meets it (tests/README.md):
+# What changes outside this repository, before a user meets it (docs/agents/ci.md):
 # `client` compares the real NordVPN client of the day, signed out, with
 # docs/nordvpn-cli.md and the parser; `panel` repeats the integration cases on
 # the Omarchy of the day.
