@@ -1069,8 +1069,8 @@ var cases = [
     C.clickRow(t, "Double VPN")
     t.eq(dim("Double VPN"), t.panel.metrics.offOpacity, "opacity while it is saved")
     C.clickRow(t, "Onion Over VPN")
-    t.check(t.until(function() { return C.placeSaid(t)[0] === "Double VPN" }, 3000), "says " + C.placeSaid(t))
-    t.eq([ran(t), dim("Double VPN"), t.vpn.connecting], [["nordvpn set autoconnect on Double_VPN"], 1, true], "commands, opacity after it, connecting")
+    t.check(t.until(function() { return C.placeSaid(t)[0] === "Double VPN" && dim("Double VPN") === 1 }, 3000), "says " + C.placeSaid(t) + ", opacity after it " + dim("Double VPN"))
+    t.eq([ran(t), t.vpn.connecting], [["nordvpn set autoconnect on Double_VPN"], true], "commands, connecting")
   } },
   { id: "SET-79", state: "connected", vars: PLACE_ON, title: "The search among the places for auto-connect: Enter sets the first result and never connects; Esc empties it, then goes back, and the query goes with the list", run: function(t) {
     C.openPlaces(t)

@@ -68,7 +68,7 @@ The app gets every change from the daemon as a push. The command has none, so th
 
 The command is `nordvpn connect --group Double_VPN se-nl18`: without `--group`, `nordvpn status` has no `Group:` line, and the user did choose Double VPN. A connect to one server that the search found stays without it, since the app sends none there.
 
-**It is one command from the press on.** The choice is a part of the connect in the queue (`pair` in `Queue.js`), before `nordvpn` starts. So Cancel stops it with the VPN as it was, and it goes on when the panel closes. What ends the VPN waits for it, as for every connect in the queue: the daemon may not know of it yet, and the VPN would go up after a logout.
+**It is one command from the press on.** The choice is a part of the connect in the queue (`needs` in `Queue.js`), before `nordvpn` starts. So Cancel stops it with the VPN as it was, and it goes on when the panel closes. What ends the VPN waits for it, as for every connect in the queue: the daemon may not know of it yet, and the VPN would go up after a logout.
 
 ## One service for all monitors
 
@@ -145,6 +145,7 @@ The head of each file says what it holds. The map:
 How the code is put together:
 
 - **Logic lives in plain JS libraries** (`.pragma library`) with no QML in them, so `node --test` runs them; the QML files lay out, bind, run processes and draw. A module imports another with `.import "Catalog.js" as Catalog`, the way Omarchy's notifications plugin does. Text goes through a translator the panel passes in (`tr`, described at the top of `Labels.js`).
+- **A command is in the queue from the press until the panel can see its result** (`Queue.js`). A press that is not a whole command yet, a pair or a change of the user's own list, names what it needs; `Service.qml` reads that, and only a whole command starts. When it has ended it stays until the next `nordvpn status` (a connect) or `nordvpn settings` (a setting) shows what it did, so nobody presses a control that still has the old value.
 - **A block gets the `Panel` as `required property var panel`** and reads everything through it (`panel.vpn`, `panel.strings`, `panel.metrics`, `panel.rows`); it never reaches outside by an unqualified name. What only draws (`WorldMap`, `CoffeeCup`, `FitText`, `Pulse`) gets its values one by one.
 - **A file name must not match a type in `QtQuick.Controls` or `qs.Ui`**: an imported type wins over a file in the folder, so `TabBar.qml` would be ignored.
 - **`KeyLayouts.js` and `layout_keys.py` are copied from Omarchy's menu** ([omacom/omarchy#21289](https://github.com/omacom/omarchy/pull/21289)): when Omarchy ships them as a shared helper, the plugin moves to it.

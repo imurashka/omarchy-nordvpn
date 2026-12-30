@@ -80,18 +80,17 @@ Item {
   // once. It says where a server group has servers, and finds one server.
   property var servers: []
 
-  // The commands the user asked for that run or wait (Queue.js).
+  // The commands the user asked for, until the panel can see what they did (Queue.js).
   property var queue: Queue.none()
   // The key of the place the panel's own connect goes to, until the status
   // says how it ended.
-  readonly property string pendingKey: Queue.connectKey(queue) || _landingKey
+  readonly property string pendingKey: Queue.connectKey(queue)
   // The way in of the panel's own connect (Catalog.wayInTarget): the key it
   // was made to, kept while the server stays the one it landed on, and
   // through a pause; a connect from a terminal to another server, or a
   // disconnect, ends it.
   property string wayInKey: ""
   property string wayInServer: ""
-  property string _landingKey: ""
   // The status while last connected: the place a pause left, for the map and Resume.
   property var lastConnected: null
   // The first line of the last failed command, and that command's name
@@ -179,13 +178,13 @@ Item {
   readonly property string connectionState: status.state
   readonly property bool connected: connectionState === "connected"
   readonly property bool paused: connectionState === "paused"
-  // The panel's own connect has ended well, and the next status says so: until
-  // then the last one still says how the VPN was before it.
-  readonly property bool connecting: problem === "" && (connectionState === "connecting" || Queue.pending(queue, "connect") || _landingKey !== "")
+  // Also when the panel's own connect has ended well and no status has said so yet:
+  // the last one still says how the VPN was before it.
+  readonly property bool connecting: problem === "" && (connectionState === "connecting" || Queue.holds(queue, "connect"))
   // Cancel was pressed on a connect that is not the panel's: `nordvpn
   // disconnect` waits for its end.
   readonly property bool cancelWaits: connecting && !Queue.pending(queue, "connect") && Queue.pending(queue, "disconnect")
-  readonly property bool busy: queue.commands.length > 0
+  readonly property bool busy: Queue.pending(queue)
   // Kill Switch with no tunnel up: the machine is offline on purpose.
   readonly property bool blocked: problem === "" && vpnSettings.killSwitch && !connected && !connecting
   // The VPN is up and NordVPN sends no traffic into it (Labels.routingWarning).
@@ -288,35 +287,32 @@ Item {
   }
 
   // Every command the user asks for goes through the queue: Queue.step says
-  // what to start and what to signal. False when it cannot be pressed now.
-  // `then` is a second command of the same press, `input` the answer to a
-  // question of the command, `pair` what the server of a connect is chosen by
-  // (Queue.step).
-  function _press(args, key, then, input, pair) {
-    if (!args) return false
-    var accepted = _step({ press: args, key: key || "", pair: pair, then: then, input: input || "", connecting: connectionState === "connecting", limit: commandLimitMs })
-    if (accepted) {
-      lastError = ""
-      _clearNotes()
-      if (args[1] === "autoconnect" || args[1] === "defaults") autoConnectPlace = ""
-    }
-    return accepted
+  // what to read, to start and to signal. False when it cannot be pressed now.
+  // `more` is the rest of the press: its `key`, `needs`, `want` and `then`.
+  function _press(args, more) {
+    return !!args && _step(Object.assign({ press: args, connecting: connectionState === "connecting", limit: commandLimitMs }, more))
   }
 
   function _step(event) {
+    // A poll with nothing to show leaves the queue, and what is bound to it, alone.
+    if (event.read && queue.commands.length === 0) return true
     var r = Queue.step(queue, event, clock.elapsedMs())
-    // Before the queue, so `connecting` holds until the status says how it ended.
-    if (r.done && r.done.landed) _landingKey = r.done.key
+    if (event.press && r.accepted) {
+      lastError = ""
+      _clearNotes()
+      if (event.press[1] === "autoconnect" || event.press[1] === "defaults") autoConnectPlace = ""
+    }
     queue = r.queue
-    r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].stop(s.signal) })
-    r.start.forEach(function(s) { s.pair ? _choose(s) : _run(s.id, s.args, s.input) })
+    r.signal.forEach(function(s) { if (_processes[s.id]) _processes[s.id].signal(s.signal) })
+    r.prepare.forEach(function(s) { s.needs === "server" ? _choose(s) : settingsRead.askAfter() })
+    r.start.forEach(function(s) { _run(s.id, s.args, s.input) })
     var at = Queue.wakeAt(queue)
     queueTimer.stop()
     if (at >= 0) {
       queueTimer.interval = Math.max(1, at - clock.elapsedMs())
       queueTimer.start()
     }
-    if (r.done) _finished(r.done)
+    r.done.forEach(_finished)
     return r.accepted
   }
 
@@ -330,19 +326,18 @@ Item {
   // is a good one now (Servers.chooseServer), and then `nordvpn` connects to it.
   // Until then the VPN stays as it is, also after Cancel.
   function _choose(s) {
-    var url = Servers.recommendationsUrl(catalog, s.pair)
-    // Later: the press is still under way here, and it clears the last error.
+    var url = Servers.recommendationsUrl(catalog, s.want)
     if (url === "") {
-      Qt.callLater(_chosen, s, "")
+      _chosen(s, "")
       return
     }
     _processes[s.id] = choiceProcess.createObject(root, { start: s, command: ["curl", "-sfg", "--proto", "=https", "--max-time", String(choiceLimitSec), "--max-filesize", "500000", url] })
     _processes[s.id].running = true
   }
   function _chosen(s, answer) {
-    var name = Queue.stopped(queue, s.id) ? "" : Servers.chooseServer(answer, servers, catalog, s.pair, Math.random)
-    if (name === "") _step({ end: s.id, code: 1, out: "", err: "pair.none" })
-    else _run(s.id, Catalog.connectArgs(Object.assign(Catalog.targetFromKey(s.key, catalog), { server: name })), "")
+    var name = Servers.chooseServer(answer, servers, catalog, s.want, Math.random)
+    if (name === "") _step({ prepared: s.id, error: "pair.none" })
+    else _step({ prepared: s.id, args: Catalog.connectArgs(Object.assign(Catalog.targetFromKey(s.key, catalog), { server: name })) })
   }
   // The API answers in 0.2 s. A case shortens the limit.
   property int choiceLimitSec: 3
@@ -365,7 +360,6 @@ Item {
       onStarted: if (input !== "") write(input)
       property alias out: outText.answer
       property alias err: errText.answer
-      function stop(signal) { one.signal(signal) }
       function end(code) {
         if (!root._processes[commandId]) return
         delete root._processes[commandId]
@@ -386,9 +380,6 @@ Item {
     Process {
       id: choice
       required property var start
-      // Omarchy starts its shell in the background of a script. SIGINT is ignored there, and
-      // so by curl, which would go on after Cancel. `nordvpn` listens for it by itself.
-      function stop(signal) { choice.signal(signal === 2 ? 15 : signal) }
       function end(code) {
         if (root._processes[start.id] !== choice) return
         delete root._processes[start.id]
@@ -404,15 +395,13 @@ Item {
   function connectTo(target) {
     if (!target) return false
     var c = _connect(target, vpnSettings.protocol)
-    if (!_press(c.args, c.key, null, "", c.pair)) return false
-    _landingKey = ""
-    return true
+    return _press(c.args, c)
   }
-  // The command that connects to a target with this protocol, as _press takes it.
+  // The command that connects to a target with this protocol, as the queue takes it.
   // That of a pair is whole when its server is chosen (_chosen).
   function _connect(target, protocol) {
-    var pair = target.kind === "pair" ? { entry: target.entryCode, exit: target.code, protocol: protocol } : null
-    return { args: pair ? ["connect"] : Catalog.connectArgs(target), key: Catalog.targetKey(target), pair: pair }
+    if (target.kind !== "pair") return { args: Catalog.connectArgs(target), key: Catalog.targetKey(target) }
+    return { args: ["connect"], key: Catalog.targetKey(target), needs: "server", want: { entry: target.entryCode, exit: target.code, protocol: protocol } }
   }
 
   // Cancel: stops the panel's own connect; for one from elsewhere it runs
@@ -431,53 +420,23 @@ Item {
 
   function setFirewallMark(text) { return _press(Cli.firewallMarkArgs(text)) }
 
-  // One change of a list of the user's own: "dns" (Cli.dnsArgs) or "allowlist"
-  // (Cli.allowlistArgs). The settings are read first: the command for DNS takes
-  // the whole list, and a new subnet deletes those inside it, so what was added
-  // in a terminal a moment ago must count. One change of a list at a time,
-  // until the settings that show it are read too, since NordVPN can lose one of
-  // two. False when it cannot be pressed now.
-  property var _listChanges: ({})
+  // One change of a list of the user's own: "dns" or "allowlist". The settings
+  // are read first (Cli.changeCommand): the command for DNS takes the whole list,
+  // and a new subnet deletes those inside it, so what was added in a terminal a
+  // moment ago must count. One change of a list at a time, since NordVPN can
+  // lose one of two. False when it cannot be pressed now.
   function changeList(list, change) {
-    if (saving(list)) return false
-    _listChanges = _with(_listChanges, list, change)
-    settingsRead.askAfter()
-    return true
-  }
-  function _with(map, name, value) {
-    var out = {}
-    for (var k in map) out[k] = map[k]
-    out[name] = value
-    return out
-  }
-  function _sendChange(list, change, read) {
-    if (!read) {
-      _fail(list, "signin.timeout")
-      return
-    }
-    var sent = false
-    // Real-time protection went on elsewhere: a server would turn it off, and
-    // the user was not asked.
-    if (list === "dns") sent = !(change.add && vpnSettings.protection) && _press(Cli.dnsArgs(vpnSettings.dns, change))
-    // NordVPN asks before a subnet deletes others. The user has said yes in
-    // the panel; without that it is a no, so one that has come to the list
-    // since the read stays.
-    else sent = _press(Cli.allowlistArgs(vpnSettings, change), "", undefined, change.kind === "subnet" && change.add ? ((change.told || []).length > 0 ? "y\n" : "n\n") : "")
-    // An entry that is there already, or gone, is what the user wanted.
-    if (!sent && change.add && !Cli.hasEntry(vpnSettings, list, change)) _fail(list, "list.changed")
+    return _press(list === "dns" ? ["set", "dns"] : ["allowlist"], { needs: "settings", want: { list: list, change: change } })
   }
 
   // Turns auto-connect on, or gives it another place: NordVPN saves the place
   // and connects to it at the next startup, not now.
-  function setAutoConnect(target) { return _press(Catalog.autoConnectArgs(target), Catalog.targetKey(target)) }
+  function setAutoConnect(target) { return _press(Catalog.autoConnectArgs(target), { key: Catalog.targetKey(target) }) }
 
   // Is this setting ("protocol" and "defaults" too) or the "logout" being
   // saved? Its control is off until then, and until the settings after it are
   // read: before that it would take a press with the old value on show.
-  function saving(name) { return Queue.saving(queue, name) || !!_listChanges[name] || !!_lands[name] || (name !== "logout" && !!_lands.defaults) }
-  // The settings whose command has ended, by the name of the command, until the
-  // next read shows them.
-  property var _lands: ({})
+  function saving(name) { return Queue.saving(queue, name) }
 
   // Signed out, Kill Switch blocks the browser, so the sign-in can turn it
   // off, and on again until the user is signed in. As in NordVPN's own app,
@@ -504,7 +463,7 @@ Item {
   // With a target the VPN reconnects to it once NordVPN has taken the
   // protocol, and stays as it is when NordVPN refuses.
   function setProtocol(value, target) {
-    if (_press(Cli.protocolArgs(value), "", target ? _connect(target, value) : null) && target) _landingKey = ""
+    _press(Cli.protocolArgs(value), { then: target ? _connect(target, value) : null })
   }
 
   // The server groups follow the protocol, whoever changed it.
@@ -635,10 +594,7 @@ Item {
     if (done.name === "defaults") _restored = done.error === ""
     if (done.landed && done.key !== "" && awake) panels[0].rememberPlace(done.key)
     if (done.name === "autoconnect" && done.error === "" && panels.some(function(p) { return p.hasKeyboard })) autoConnectPlace = done.key
-    if (done.rereadSettings) {
-      _lands = _with(_lands, done.name, true)
-      settingsRead.askAfter()
-    }
+    if (done.rereadSettings) settingsRead.askAfter()
     if (done.rereadAccount) accountRead.askAfter()
     // A sign-out that ends after the panel closed: its note would show days later.
     if (done.name === "logout") tokenNote = panelOpen && done.tokenStillValid
@@ -650,8 +606,8 @@ Item {
   function followWayIn() {
     var s = status
     if (s.state === "connected") {
-      if (_landingKey !== "") {
-        wayInKey = _landingKey
+      if (pendingKey !== "" && !Queue.pending(queue, "connect")) {
+        wayInKey = pendingKey
         wayInServer = s.server
       } else if (wayInKey !== "" && s.server !== wayInServer) {
         wayInKey = ""
@@ -663,7 +619,7 @@ Item {
       wayInServer = ""
       lastConnected = null
     }
-    if (s.state !== "connecting") _landingKey = ""
+    if (s.state !== "connecting") _step({ read: "status" })
   }
 
   // The system time zone, so the map can put home on it.
@@ -926,15 +882,11 @@ Item {
       // With one more read to follow, this one began before the change.
       if (again) return
       root._settingsFailed = !read && root.problem === ""
-      // After a failed read the rows still show the list before the change.
-      if (read) root._lands = {}
       if (read && root._restored) {
         root._restored = false
         if (parsed.firewallMark !== root._markBefore) root.restartNote = true
       }
-      var changes = root._listChanges
-      root._listChanges = {}
-      for (var list in changes) root._sendChange(list, changes[list], read)
+      root._step({ read: "settings", settings: read ? parsed : null })
     }
   }
 

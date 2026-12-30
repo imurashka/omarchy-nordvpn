@@ -9,11 +9,12 @@ const Queue = load("Queue.js")
 // A Service without processes: it gives the queue its events and keeps what
 // came back. `now` is the clock.
 function service() {
-  const s = { queue: Queue.none(), now: 1000, ids: {}, log: [], done: null, accepted: true }
+  const s = { queue: Queue.none(), now: 1000, ids: {}, log: [], prepare: [], done: null, accepted: true }
   s.step = event => {
     const r = Queue.step(s.queue, event, s.now)
     s.queue = r.queue
-    s.done = r.done
+    s.done = r.done[0] || null
+    s.prepare = r.prepare
     s.accepted = r.accepted
     r.signal.forEach(x => s.log.push(`${s.ids[x.id]} signal ${x.signal}`))
     r.start.forEach(x => { s.ids[x.id] = x.args.join(" "); s.log.push(x.args.join(" ")) })
@@ -27,6 +28,9 @@ function service() {
     assert.ok(id, `${line} never started`)
     return s.step({ end: Number(id), code, out, err: "" })
   }
+  // What a command needs was read.
+  s.whole = (id, args) => { s.ids[id] = args.join(" "); return s.step({ prepared: id, args }) }
+  s.settings = settings => s.step({ read: "settings", settings })
   // Time passes, and the queue is asked again whenever it wants to be.
   s.pass = ms => {
     const end = s.now + ms
@@ -42,7 +46,8 @@ function service() {
   return s
 }
 
-const PAIR = { entry: "SE", exit: "NL", protocol: "nordlynx" }
+const PAIR = { key: "p:SE:NL", needs: "server", want: { entry: "SE", exit: "NL", protocol: "nordlynx" } }
+const WHOLE = ["connect", "--group", "Double_VPN", "se-nl15"]
 
 const CONNECTED = "Connecting to Germany #1 (de1.nordvpn.com)\nYou are connected to Germany #1 (de1.nordvpn.com)!"
 const CANCELED = "Connecting to Germany #1 (de1.nordvpn.com)\nConnection to Germany #1 (de1.nordvpn.com) canceled."
@@ -60,7 +65,7 @@ test("auto-connect's end says which place NordVPN took, and is no connect", () =
   assert.equal(Queue.saving(s.queue, "autoconnect"), true)
   s.end("set autoconnect on de", 0, "Auto-connect has been successfully set to 'enabled'.")
   assert.deepEqual([s.done.name, s.done.key, s.done.error, s.done.landed, s.done.needsReconnect], ["autoconnect", "c:DE", "", false, false])
-  s.press("set autoconnect on Dedicated_IP", { key: "g:Dedicated_IP" }).end("set autoconnect on Dedicated_IP", 1, "You don’t have a dedicated IP subscription.")
+  s.settings({}).press("set autoconnect on Dedicated_IP", { key: "g:Dedicated_IP" }).end("set autoconnect on Dedicated_IP", 1, "You don’t have a dedicated IP subscription.")
   assert.notEqual(s.done.error, "")
 })
 
@@ -105,12 +110,6 @@ test("a connect waits for the protocol, post-quantum encryption and the defaults
 const REFUSED = "This setting is not compatible with post-quantum encryption. To use OpenVPN (UDP), turn off post-quantum encryption first."
 const then = { args: ["connect", "Double_VPN"], key: "g:Double_VPN" }
 
-test("the answer to a question of the command goes with it to the start", () => {
-  const start = event => Queue.step(Queue.none(), event, 0).start[0].input
-  assert.equal(start({ press: ["allowlist", "add", "subnet", "10.0.0.0/8"], input: "n\n" }), "n\n")
-  assert.equal(start({ press: ["disconnect"] }), "")
-})
-
 test("Kill Switch and the firewall: in the order of the presses; a connect waits for ECH, the defaults for the mark; DNS servers and Real-time protection for each other", () => {
   for (const [first, second] of [["set killswitch off", "set firewall off"], ["set firewall on", "set killswitch on"], ["set ech off", "connect"], ["set fwmark 0x1", "set defaults"],
     ["set dns 1.1.1.1", "set protection on"], ["set protection on", "set dns 1.1.1.1"], ["set dns off", "set defaults"],
@@ -138,11 +137,11 @@ test("a protocol that NordVPN refuses, or does not answer about, costs no reconn
   const refused = service().press("set protocol openvpn_udp", { then })
   refused.take()
   refused.end("set protocol openvpn_udp", 1, REFUSED)
-  assert.deepEqual([refused.take(), refused.queue.commands, refused.done.error], [[], [], "protocol.postQuantumOn"])
+  assert.deepEqual([refused.take(), Queue.pending(refused.queue), refused.done.error], [[], false, "protocol.postQuantumOn"])
   const late = service().press("set protocol openvpn_udp", { then }).pass(Queue.LIMIT_MS)
   late.take()
   late.end("set protocol openvpn_udp", 143)
-  assert.deepEqual([late.take(), late.queue.commands, late.done.error], [[], [], "signin.timeout"])
+  assert.deepEqual([late.take(), Queue.pending(late.queue), late.done.error], [[], false, "signin.timeout"])
 })
 
 test("while it connects, a new protocol is refused with its reconnect", () => {
@@ -212,9 +211,20 @@ test("what is being saved cannot be pressed again; everything else can", () => {
   assert.equal(Queue.saving(s.queue, "notify"), false)
   assert.equal(s.press("set killswitch off").accepted, false)
   assert.deepEqual(s.take(), ["set killswitch on"])
-  s.end("set killswitch on")
-  assert.equal(Queue.saving(s.queue, "killswitch"), false)
-  assert.deepEqual(s.press("set killswitch off").take(), ["set killswitch off"])
+})
+
+test("a setting is saved when the settings show it, not when its command ends", () => {
+  const s = service().press("set killswitch on").end("set killswitch on")
+  s.take()
+  for (const read of [null, { read: "settings", settings: null }, { read: "status" }]) {
+    if (read) s.step(read)
+    assert.deepEqual([Queue.saving(s.queue, "killswitch"), s.press("set killswitch off").accepted, Queue.pending(s.queue)], [true, false, false], JSON.stringify(read))
+  }
+  s.press("set firewall off")
+  assert.deepEqual(s.take(), ["set firewall off"], "what comes after it does not wait for the read")
+  s.settings({})
+  assert.deepEqual([Queue.saving(s.queue, "killswitch"), Queue.saving(s.queue, "firewall")], [false, true])
+  assert.deepEqual(s.press("set killswitch off").end("set firewall off").take(), ["set killswitch off"])
 })
 
 test("the defaults save every setting, and sign out is on its own", () => {
@@ -225,6 +235,9 @@ test("the defaults save every setting, and sign out is on its own", () => {
   s.press("logout")
   assert.equal(s.press("logout").accepted, false)
   assert.equal(Queue.saving(s.queue, "logout"), true)
+  s.end("set defaults")
+  assert.deepEqual([Queue.saving(s.queue, "tray"), Queue.saving(s.settings({}).queue, "tray")], [true, false], "until the settings show them")
+  assert.equal(Queue.saving(s.end("logout").queue, "logout"), false)
 })
 
 // --- Cancel and Disconnect ---------------------------------------------------
@@ -364,36 +377,51 @@ test("which commands change what the VPN does", () => {
   for (const args of [["set", "protocol", "nordlynx"], ["set", "autoconnect", "on", "de"], ["set", "killswitch", "on"], ["set", "notify", "off"]]) assert.equal(Queue.movesVpn(args), false, args.join(" "))
 })
 
+test("a connect that got through is seen with the next status, and holds nothing back until then", () => {
+  const s = service().press("connect de", { key: "c:DE" }).end("connect de", 0, CONNECTED)
+  const seen = () => [Queue.holds(s.queue, "connect"), Queue.connectKey(s.queue), Queue.pending(s.queue, "connect"), Queue.wakeAt(s.queue)]
+  assert.deepEqual(seen(), [true, "c:DE", false, -1])
+  assert.deepEqual(s.settings({}).press("disconnect").take(), ["connect de", "disconnect"])
+  assert.equal(seen()[0], true, "the settings do not show it")
+  s.step({ read: "status" })
+  assert.deepEqual(seen().slice(0, 3), [false, "", false])
+  s.end("disconnect").press("connect de", { key: "c:DE" }).end("connect de", 0, CONNECTED).press("connect se", { key: "c:SE" })
+  assert.deepEqual([s.accepted, Queue.connectKey(s.queue)], [true, "c:SE"], "the last one counts")
+})
+
 test("a connect to a pair of Double VPN is one command from the press on, also while its server is chosen", () => {
-  const s = service()
-  const r = Queue.step(s.queue, { press: ["connect"], key: "p:SE:NL", pair: PAIR }, s.now)
-  assert.deepEqual(r.start, [{ id: 1, args: ["connect"], key: "p:SE:NL", pair: PAIR, input: "" }])
-  s.press("connect", { key: "p:SE:NL", pair: PAIR })
-  assert.deepEqual([Queue.connectKey(s.queue), Queue.stopped(s.queue, 1)], ["p:SE:NL", false])
+  const s = service().press("connect", PAIR)
+  assert.deepEqual([s.take(), s.prepare], [[], [{ id: 1, ...PAIR }]])
+  assert.deepEqual([Queue.connectKey(s.queue), Queue.pending(s.queue, "connect")], ["p:SE:NL", true])
   assert.equal(s.press("connect pl").accepted, false)
-  s.cancel()
-  assert.deepEqual([s.take(), Queue.stopped(s.queue, 1)], [["connect", "connect signal 2"], true])
-  s.end("connect", 1)
-  assert.deepEqual([s.done.error, s.done.landed, s.queue.commands.length], ["", false, 0])
-  assert.equal(Queue.stopped(s.queue, 1), true, "gone")
+  assert.deepEqual(s.whole(1, WHOLE).take(), [WHOLE.join(" ")])
+  s.end(WHOLE.join(" "), 0, CONNECTED)
+  assert.deepEqual([s.done.landed, s.done.key], [true, "p:SE:NL"])
+})
+
+test("Cancel, Disconnect and the limit stop the choice of a server with SIGTERM, which curl listens to; nothing connects", () => {
+  for (const [stop, error, then] of [[s => s.cancel(), "", []], [s => s.press("disconnect"), "", ["disconnect"]], [s => s.pass(Queue.LIMIT_MS), "signin.timeout", []]]) {
+    const s = service().press("connect", PAIR)
+    s.ids[1] = "choice"
+    assert.deepEqual(stop(s).take(), ["choice signal 15"])
+    // The answer can still come.
+    s.step({ prepared: 1, args: WHOLE })
+    assert.deepEqual([s.take(), s.done.error, s.done.landed, Queue.holds(s.queue, "connect")], [then, error, false, false])
+  }
 })
 
 test("no server for a pair is an error of the connect, in the panel's words", () => {
-  const s = service()
-  s.press("connect", { key: "p:SE:NL", pair: PAIR })
-  s.step({ end: 1, code: 1, out: "", err: "pair.none" })
-  assert.deepEqual([s.done.error, s.done.landed], ["pair.none", false])
+  const s = service().press("connect", PAIR).step({ prepared: 1, error: "pair.none" })
+  assert.deepEqual([s.done.name, s.done.error, s.done.landed, s.queue.commands], ["connect", "pair.none", false, []])
 })
 
 test("what would end the VPN waits for a connect, which the daemon may not know of yet; a setting does not", () => {
-  for (const pair of [null, PAIR]) for (const line of ["logout", "set defaults", "pause 5m"]) {
-    const s = service()
-    s.press("connect", { pair })
-    s.press(line)
-    s.press("set killswitch on")
-    assert.deepEqual(s.take(), line === "set defaults" ? ["connect"] : ["connect", "set killswitch on"], line)
-    s.end("connect", 0, CONNECTED)
-    assert.equal(s.take()[0], line)
+  for (const line of ["logout", "set defaults", "pause 5m"]) {
+    const s = service().press("connect", PAIR).press(line).press("set killswitch on")
+    // The defaults save every setting, so this press is refused.
+    assert.deepEqual(s.take(), line === "set defaults" ? [] : ["set killswitch on"], line)
+    assert.deepEqual(s.whole(1, WHOLE).take(), [WHOLE.join(" ")])
+    assert.deepEqual(s.end(WHOLE.join(" "), 0, CONNECTED).take(), [line])
   }
 })
 
@@ -409,10 +437,50 @@ test("a logout or the defaults do not overtake a connect that waits for a new pr
   }
 })
 
-test("a new protocol, then the reconnect to a pair: what to choose the server by goes along", () => {
-  const s = service()
-  s.press("set protocol openvpn_udp", { then: { args: ["connect"], key: "p:SE:NL", pair: { ...PAIR, protocol: "openvpn_udp" } } })
-  assert.equal(Queue.connectKey(s.queue), "p:SE:NL")
-  const r = Queue.step(s.queue, { end: 1, code: 0, out: "", err: "" }, s.now)
-  assert.deepEqual(r.start.map(x => x.pair), [{ ...PAIR, protocol: "openvpn_udp" }])
+test("a new protocol, then the reconnect to a pair: its server is chosen once the protocol is saved", () => {
+  const s = service().press("set protocol openvpn_udp", { then: { args: ["connect"], ...PAIR } })
+  assert.deepEqual([s.prepare, Queue.connectKey(s.queue)], [[], "p:SE:NL"])
+  assert.deepEqual(s.end("set protocol openvpn_udp").prepare, [{ id: 2, ...PAIR }])
+})
+
+// --- a change of a list of the user's own --------------------------------------
+
+const SETTINGS = { dns: ["1.1.1.1"], protection: false, allowedPorts: [], allowedSubnets: [] }
+const change = (list, change) => ({ needs: "settings", want: { list, change } })
+
+test("a change of a list is made from the settings that are read after the press, one at a time", () => {
+  const s = service().press("set dns", change("dns", { add: "9.9.9.9" }))
+  assert.deepEqual([s.take(), s.prepare.map(p => p.needs), Queue.saving(s.queue, "dns"), Queue.pending(s.queue)], [[], ["settings"], true, true])
+  assert.equal(s.press("set dns", change("dns", { clear: true })).accepted, false)
+  s.press("allowlist", change("allowlist", { kind: "port", add: "22/TCP" }))
+  // 8.8.8.8 was added in a terminal a moment ago.
+  s.settings({ ...SETTINGS, dns: ["1.1.1.1", "8.8.8.8"] })
+  assert.deepEqual(s.take(), ["set dns 1.1.1.1 8.8.8.8 9.9.9.9", "allowlist add port 22 protocol TCP"])
+  s.end("set dns 1.1.1.1 8.8.8.8 9.9.9.9")
+  assert.equal(Queue.saving(s.queue, "dns"), true, "until the settings show it")
+  s.settings(SETTINGS)
+  assert.deepEqual([Queue.saving(s.queue, "dns"), Queue.saving(s.queue, "allowlist")], [false, true])
+})
+
+test("a change of a list reads the settings when it is its turn", () => {
+  const s = service().press("set protection off").press("set dns", change("dns", { add: "9.9.9.9" }))
+  assert.deepEqual(s.prepare, [])
+  assert.equal(s.end("set protection off").prepare.length, 1)
+})
+
+test("the answer to a question of the command goes with it to the start", () => {
+  const { queue } = Queue.step(Queue.none(), { press: ["allowlist"], ...change("allowlist", { kind: "subnet", add: "10.0.0.0/8" }) }, 0)
+  const { start } = Queue.step(queue, { read: "settings", settings: SETTINGS }, 0)
+  assert.deepEqual(start, [{ id: 1, args: ["allowlist", "add", "subnet", "10.0.0.0/8"], input: "n\n" }])
+})
+
+test("a change that cannot be made any more ends with an error, one that is made already with no word; nothing ran, so nothing is read again", () => {
+  const end = (add, settings) => {
+    const s = service().press("set dns", change("dns", { add })).settings(settings)
+    assert.deepEqual([s.take(), s.queue.commands], [[], []], add)
+    return s.done && [s.done.name, s.done.error, s.done.rereadSettings]
+  }
+  assert.deepEqual(end("9.9.9.9", null), ["dns", "signin.timeout", false])
+  assert.deepEqual(end("9.9.9.9", { ...SETTINGS, protection: true }), ["dns", "list.changed", false])
+  assert.equal(end("1.1.1.1", SETTINGS), null)
 })
