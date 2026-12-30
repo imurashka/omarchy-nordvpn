@@ -39,7 +39,7 @@ A press on a place, a group or a server always connects, as in NordVPN's own app
 
 ## Settings and login
 
-What you change most is on **Settings** itself. The rest is one level deeper, in the groups of NordVPN's own app: the pages **Security and privacy** and **General**. **Account details** has a page too. **Allowlist** and **Custom DNS** have pages of their own on **Security and privacy**. A press on such a row opens its page in the place of the tabs. `Esc`, or a press on the line with its name, goes back, one level at a time.
+What you change most is on **Settings** itself. The rest is one level deeper, in the groups of NordVPN's own app: the pages **Security and privacy** and **General**. **Account details** has a page too. **Allowlist** and **Custom DNS** have pages of their own on **Security and privacy**. A press on such a row opens its page in the place of the tabs. `Esc`, or a press on the line with its name, goes back, one level at a time, to the place in the list that you left.
 
 **Settings** has these rows, from top to bottom:
 
@@ -57,7 +57,7 @@ What you change most is on **Settings** itself. The rest is one level deeper, in
 ### Security and privacy
 
 - **Post-quantum encryption** works only with NordLynx, and NordVPN turns it on in a new installation. With another protocol its switch is dimmed. After you change it while connected, the panel says that you need to reconnect.
-- **Allowlist** shows the ports and subnets that go past the VPN and opens [their page](#allowlist).
+- **Allowlist** shows the ports and subnets that go past the VPN, or the first of them and how many there are, and opens [their page](#allowlist).
 - **Custom DNS** shows your own DNS servers and opens [their page](#custom-dns).
 - **LAN discovery** works both ways: you reach the devices on your home network, and they can reach this computer. When it goes on, NordVPN removes the private subnets on your allowlist. If you have any, the panel asks first, and **Cancel** changes nothing.
 - **Firewall** lets NordVPN use the firewall of the system. It cannot go off while Kill Switch is on.

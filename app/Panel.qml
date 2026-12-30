@@ -106,6 +106,8 @@ Panel {
   // way into and out of a page only sets it; onSettingsPageChanged does the rest.
   property string settingsPage: ""
   property string settingsPageBefore: ""
+  // How far each page was scrolled when a row of it opened another one.
+  property var settingsTops: ({})
   // The way back stands where the tabs are: over a page of Settings, unless a
   // search covers it, and over the places for auto-connect.
   readonly property bool deeper: picking || (view === "settings" && settingsPage !== "" && !searching)
@@ -573,7 +575,7 @@ Panel {
         told = covered()
         // Isolated left to right, for a language that is read from the right.
         return (large === "" ? [] : ["\u2066" + large + "\u2069", strings.t("setting.allowlist-subnet.confirmLarge")])
-          .concat(told.length === 0 ? [] : [strings.t("setting.allowlist-subnet.confirmOverlap"), told.slice(0, 6).join(", ") + (told.length > 6 ? " … (" + told.length + ")" : "")]).join("\n\n")
+          .concat(told.length === 0 ? [] : [strings.t("setting.allowlist-subnet.confirmOverlap"), Labels.some(told, 6)]).join("\n\n")
       },
       button: large === "" ? "setting.allowlist-subnet.confirmYes" : "setting.dns-add.add",
       stands: function() { return large !== "" || covered().length > 0 },
@@ -628,7 +630,10 @@ Panel {
     else if (vpn.legalUrls[id]) openPage(vpn.legalUrls[id])
     else if (id === "defaults") askDefaults()
     else if (id === "autoconnect-place") picking = true
-    else if (Settings.kind(id) === "opens") settingsPage = id
+    else if (Settings.kind(id) === "opens") {
+      settingsTops[settingsPage] = settingsFlick.contentY
+      settingsPage = id
+    }
     // On gives no place, as the switch in NordVPN's app: the fastest server.
     else if (id === "autoconnect" && !Cli.optionOn(vpn.vpnSettings, id)) vpn.setAutoConnect({ kind: "recommended" })
     else if (Cli.deletesOwn(vpn.vpnSettings, id)) askSwitch(id)
@@ -658,6 +663,7 @@ Panel {
     endQuestion()
     if (picking || settingsPage !== "") {
       picking = false
+      settingsTops = {}
       settingsPage = ""
       // An Enter meant for what was open must press no row of the tab.
       cursorActive = false
@@ -707,7 +713,8 @@ Panel {
   }
 
   // A page opens at its first row with no cursor, so a second Enter presses
-  // nothing on it. Back on the page before, the cursor is on the row it left by.
+  // nothing on it. Back on the page before, the cursor is on the row it left by,
+  // and the page is scrolled as it was.
   // Settings.rows, not settingIds: that binding may not have caught up yet here.
   onSettingsPageChanged: {
     lostField = ""
@@ -719,7 +726,7 @@ Panel {
     area = "content"
     settingIndex = Math.max(0, left)
     cursorActive = left !== -1
-    if (settingsFlick) settingsFlick.contentY = 0
+    if (settingsFlick) settingsFlick.contentY = left === -1 ? 0 : settingsTops[settingsPage] || 0
     scrollSettingIntoView(settingIndex)
     if (!question && keyCatcher) keyCatcher.forceActiveFocus()
   }
@@ -1333,7 +1340,10 @@ Panel {
 
       ConfirmDialog {
         id: questionDialog
+        // The whole card, up to its round corners: the Support box and the list's
+        // scrollbar are in its padding.
         anchors.fill: parent
+        anchors.margins: Math.ceil(Style.cornerRadius * 0.3) - root.cardPadding
         z: 20
         opened: root.question !== null
         message: root.question ? root.question.text() : ""

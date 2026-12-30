@@ -15,6 +15,8 @@ CursorSurface {
   property var shorter: []
   required property Component trailing
   property bool clickable: false
+  // Its control can be pressed now.
+  property bool usable: true
   // The whole row cannot be pressed now, not its control alone.
   property bool off: false
   // The control stands under the text, whatever the text is now.
@@ -41,7 +43,7 @@ CursorSurface {
   MouseArea {
     anchors.fill: parent
     hoverEnabled: true
-    cursorShape: setting.clickable && !setting.off ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: setting.clickable && setting.usable ? Qt.PointingHandCursor : Qt.ArrowCursor
     onEntered: setting.hovered()
     onClicked: if (setting.clickable) setting.clicked()
   }
@@ -83,7 +85,6 @@ CursorSurface {
           color: panel.foreground
           font.family: panel.fontFamily
           font.pixelSize: Style.font.body
-          clip: true
         }
         FitText {
           id: descriptionText
@@ -95,7 +96,6 @@ CursorSurface {
           color: setting.wrong ? panel.urgent : panel.dim
           font.family: panel.fontFamily
           font.pixelSize: Style.font.caption
-          clip: true
         }
       }
     }
@@ -107,7 +107,9 @@ CursorSurface {
     anchors.right: parent.right
     anchors.rightMargin: panel.metrics.listRowInset
     anchors.verticalCenter: parent.verticalCenter
-    anchors.verticalCenterOffset: setting.stacked ? (panel.metrics.rowHeight + panel.metrics.row - setting.noteSpace) / 2 : -setting.noteSpace / 2
+    // Over a note it stands at the top of its slot, so the note has what is left.
+    anchors.verticalCenterOffset: setting.note === "" ? (setting.stacked ? (panel.metrics.rowHeight + panel.metrics.row) / 2 : 0)
+      : panel.metrics.rowHeight + panel.metrics.row + (height - setting.height) / 2
     sourceComponent: setting.trailing
   }
 
@@ -120,7 +122,7 @@ CursorSurface {
     anchors.bottom: parent.bottom
     anchors.leftMargin: panel.metrics.listRowInset
     anchors.rightMargin: panel.metrics.listRowInset
-    anchors.bottomMargin: (setting.noteSpace - height) / 2
+    anchors.bottomMargin: (setting.height - control.y - control.height - height) / 2
     textFormat: Text.PlainText
     horizontalAlignment: Text.AlignLeft
     wrapMode: Text.WordWrap

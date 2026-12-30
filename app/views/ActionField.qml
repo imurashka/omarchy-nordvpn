@@ -13,9 +13,8 @@ Row {
   required property string name
   // The id of its row (Settings.js).
   required property string row
-  property bool hasCursor: false
   // It cannot be used now, or its change is being saved.
-  property bool off: false
+  property bool off: !busy && panel.settingOff(row)
   property bool busy: false
   // What NordVPN has, or "" in a field that adds to a list.
   property string saved: ""
@@ -131,6 +130,8 @@ Row {
   }
   Button {
     objectName: field.name + "Button"
+    // A side between two pixels is blurred with rounded corners.
+    width: Math.ceil(implicitWidth)
     height: input.height
     text: field.button
     enabled: field.ready

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../logic/Cli.js" as Cli
 import "../logic/Labels.js" as Labels
@@ -86,6 +87,11 @@ ScrollBox {
     return entry !== null && entry.list === "dns" && Cli.dnsBlocked(entry.value, panel.vpn.vpnSettings)
   }
   readonly property var placeSet: panel.autoConnectNames.map(function(name) { return panel.tr.t("setting.autoconnect-place.set", name) })
+  // What is on the allowlist, and two shorter forms; empty while nothing is.
+  readonly property var allowlistSaid: {
+    var titles = panel.vpn.settingsOld ? [] : Settings.entries("allowlist", panel.vpn.vpnSettings).map(titleOf)
+    return titles.length > 0 ? [10, 4, 2].map(function(n) { return Labels.some(titles, n) }) : []
+  }
   function descriptionOf(id) {
     var entry = Settings.entry(id)
     if (entry && entry.list === "port") return Labels.portProtocols(entry.value.split("/")[1])
@@ -105,7 +111,7 @@ ScrollBox {
     // While the settings cannot be read, a line that hangs on no value.
     var set = panel.vpn.settingsOld ? { dns: [], allowedPorts: [], allowedSubnets: [], firewall: true, arpIgnore: true, ech: false, tray: true } : panel.vpn.vpnSettings
     if (id === "dns") return set.dns.length > 0 ? Cli.distinct(set.dns).join(", ") : panel.strings.t("setting.dns-use.help")
-    if (id === "allowlist") return Settings.entries(id, set).slice(0, 10).map(titleOf).join(", ") || panel.strings.t("setting.allowlist-use.help")
+    if (id === "allowlist") return allowlistSaid[0] || panel.strings.t("setting.allowlist-use.help")
     if (id === "killswitch" && !set.firewall) return panel.strings.t("setting.killswitch.turnOnFirewall")
     if (id === "fwmark" && !set.firewall) return panel.strings.t("setting.killswitch.needsFirewall")
     // What off means, also before it is off; NordVPN does not say it.
@@ -141,13 +147,20 @@ ScrollBox {
     var field = fields().filter(function(f) { return f.typing })[0]
     return field ? field.row : ""
   }
-  function controlOpacity(id) { return panel.settingOff(id) ? panel.metrics.offOpacity : 1 }
+  // The kit darkens the glyph of a button that is off. On a light theme that is
+  // no dimming.
+  readonly property real offGlyphOpacity: Util.luminance(panel.foreground) > Util.luminance(Commons.Color.background) ? 1 : panel.metrics.offOpacity
   function click(id) {
     var page = panel.settingsPage
     panel.activateSetting(id)
     if (panel.picking || panel.settingsPage !== page || Settings.entry(id)) panel.clickSwapped()
   }
-  function pointAt(id) { panel.pointAt("content", { settingIndex: panel.settingIds.indexOf(id) }) }
+  // Beside the protocol buttons the cursor is on the protocol in use, as by keys.
+  function pointAt(id, protocol) {
+    var at = { settingIndex: panel.settingIds.indexOf(id) }
+    if (id === "protocol") at.protocolIndex = protocol === undefined ? Labels.protocolIndex(panel.vpn.vpnSettings.protocol) : protocol
+    panel.pointAt("content", at)
+  }
 
   // Takes the second click of a double click that has opened or closed a page, or
   // deleted a row:
@@ -179,7 +192,8 @@ ScrollBox {
         readonly property bool checked: modelData === "dns-use" ? panel.customDns : modelData === "allowlist-use" ? panel.allowlistOn : Cli.optionOn(panel.vpn.vpnSettings, modelData)
         // The switches and the rows that open something are pressed whole.
         clickable: kind === "switch" || kind === "opens"
-        off: kind === "opens" && panel.settingOff(modelData)
+        usable: !panel.settingOff(modelData)
+        off: kind === "opens" && !usable
         below: kind === "field"
         // A field with a text that cannot be saved.
         readonly property bool invalid: kind === "field" && controlItem !== null && controlItem.invalid
@@ -190,7 +204,7 @@ ScrollBox {
         glyph: settingsBox.glyphOf(modelData)
         title: settingsBox.titleOf(modelData)
         description: invalid ? panel.strings.t(controlItem.error) : settingsBox.descriptionOf(modelData)
-        shorter: modelData === "autoconnect-place" ? settingsBox.placeSet.slice(1) : []
+        shorter: ({ "autoconnect-place": settingsBox.placeSet, allowlist: settingsBox.allowlistSaid }[modelData] || []).slice(1)
         note: modelData === "dns-add" || modelData === "allowlist-port" ? panel.strings.t("setting." + modelData + ".note") : ""
         hasCursor: panel.hot("content") && panel.view === "settings" && panel.settingIndex === position
         onHovered: settingsBox.pointAt(modelData)
@@ -201,7 +215,7 @@ ScrollBox {
           id: switches
           ToggleSwitch {
             checked: setting.checked
-            opacity: settingsBox.controlOpacity(setting.modelData)
+            opacity: setting.usable ? 1 : panel.metrics.offOpacity
             foreground: panel.foreground
             interactive: false
           }
@@ -220,29 +234,31 @@ ScrollBox {
         }
         Component {
           id: mark
-          MarkField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+          MarkField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
         }
         Component {
           id: dnsServer
-          DnsField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+          DnsField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
         }
         Component {
           id: port
-          PortField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+          PortField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
         }
         Component {
           id: subnet
-          SubnetField { panel: settingsBox.panel; hasCursor: setting.hasCursor; onPointed: settingsBox.pointAt(setting.modelData) }
+          SubnetField { panel: settingsBox.panel; onPointed: settingsBox.pointAt(setting.modelData) }
         }
         Component {
           id: bin
           PanelActionButton {
             objectName: "entryDelete"
             iconText: "\u{F0A7A}"
-            opacity: settingsBox.controlOpacity(setting.modelData)
+            enabled: setting.usable
+            opacity: setting.usable ? 1 : settingsBox.offGlyphOpacity
             foreground: panel.foreground
             hoverColor: panel.urgent
             fontFamily: panel.fontFamily
+            onHovered: function(on) { if (on) settingsBox.pointAt(setting.modelData) }
             onClicked: settingsBox.click(setting.modelData)
           }
         }
@@ -250,9 +266,11 @@ ScrollBox {
           id: opens
           PanelActionButton {
             iconText: I18n.rightToLeft ? "\u{F0141}" : "\u{F0142}"
-            opacity: settingsBox.controlOpacity(setting.modelData)
+            enabled: setting.usable
+            opacity: setting.usable ? 1 : settingsBox.offGlyphOpacity
             foreground: panel.foreground
             fontFamily: panel.fontFamily
+            onHovered: function(on) { if (on) settingsBox.pointAt(setting.modelData) }
             onClicked: settingsBox.click(setting.modelData)
           }
         }
@@ -260,15 +278,15 @@ ScrollBox {
           id: protocols
           ButtonGroup {
             options: panel.protocols
-            enabled: !panel.settingOff("protocol")
-            opacity: settingsBox.controlOpacity("protocol")
+            enabled: setting.usable
+            opacity: setting.usable ? 1 : panel.metrics.offOpacity
             value: panel.vpn.settingsOld ? "" : panel.vpn.vpnSettings.protocol
             focusable: false
             foreground: panel.foreground
             fontFamily: panel.fontFamily
             fontSize: Style.font.bodySmall
             cursorIndex: setting.hasCursor ? panel.protocolIndex : -1
-            onHovered: function(index, on) { if (on) { settingsBox.pointAt("protocol"); panel.protocolIndex = index } }
+            onHovered: function(index, on) { if (on) settingsBox.pointAt("protocol", index) }
             onChanged: function(value) { panel.pickProtocol(value) }
           }
         }
@@ -278,11 +296,17 @@ ScrollBox {
             readonly property var face: settingsBox.buttons[setting.modelData]
             text: face.text
             iconText: face.icon
-            opacity: settingsBox.controlOpacity(setting.modelData)
+            // As high as the protocol buttons, which have no icon.
+            iconSize: Style.font.bodySmall
+            // A side between two pixels is blurred with rounded corners.
+            width: Math.ceil(implicitWidth)
+            enabled: setting.usable
+            opacity: setting.usable ? 1 : panel.metrics.offOpacity
             foreground: panel.foreground
             fontFamily: panel.fontFamily
             fontSize: Style.font.bodySmall
             bordered: true
+            onHovered: function(on) { if (on) settingsBox.pointAt(setting.modelData) }
             onClicked: panel.activateSetting(setting.modelData)
           }
         }

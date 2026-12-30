@@ -10,7 +10,6 @@ ActionField {
   saved: panel.vpn.vpnSettings.firewallMark
   button: panel.strings.t("setting.fwmark.save")
   busy: panel.vpn.saving("fwmark")
-  off: !busy && panel.settingOff(row)
   read: function(text) {
     var mark = Cli.firewallMark(text)
     return mark !== "" ? { value: mark } : { error: "setting.fwmark.invalid" }
