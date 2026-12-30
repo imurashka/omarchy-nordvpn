@@ -81,6 +81,13 @@ function firstViewFits(t, view, label) {
   if (count >= slots) t.check(Math.abs(lastBottom - list.height) < 0.01, label + ": last item does not reach the bottom")
 }
 
+// A search has a row more, in the place of the tabs.
+function searchFits(t, label) {
+  var list = t.panel.locationList, last = list.itemAtIndex(t.panel.metrics.slots)
+  var room = last ? list.height - last.mapToItem(list, 0, last.height).y : -1
+  t.check(room >= -0.01 && room < list.spacing, label + ": " + room + " px under the last row")
+}
+
 function layoutCase(language) {
   return { id: "L10N-13-" + language, language: language, state: "connected",
     vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon", "DNS=1.1.1.1, 9.9.9.9"],
@@ -158,6 +165,7 @@ function layoutCase(language) {
           t.wait(40)
           t.eq(C.rowPaths(t).filter(function(path) { return path.indexOf("p:") !== 0 }), ["# specialty", "g:Double_VPN:CH", "g:Onion_Over_VPN:CH", "# places", "c:CH"], "the search")
           checkText("a search for a place in the groups")
+          searchFits(t, "a search for a place in the groups")
           // Both ways of Double VPN, with the longest names: out there and in there.
           ;["double switzerland", "double uk", "double us"].forEach(function(query) {
             t.panel.query = query
@@ -553,7 +561,15 @@ var cases = [
   { id: "L10N-09-zh", language: "zh-CN", state: "off", title: "zh-CN hints fit one line", run: hintsFit },
   { id: "L10N-09-ko", language: "ko", state: "off", title: "ko hints fit one line", run: hintsFit },
   { id: "L10N-09-ja", language: "ja", state: "off", title: "ja hints fit one line", run: hintsFit },
-  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows, cards, the login and the consent step", run: function(t) {
+  { id: "L10N-16", language: "ar", state: "connected", title: "Arabic: Latin text aligns right in the head, caption, rows, cards, the login and the consent step, and so do the search and the paste field, empty and with a text", run: function(t) {
+    function fieldAlignsRight(field, label) {
+      ;["", "ab"].forEach(function(text) {
+        field.text = text; t.wait(40)
+        t.eq(field.effectiveHorizontalAlignment, Qt.AlignRight, label + " with '" + text + "'")
+      })
+      field.text = ""; t.wait(40)
+    }
+    fieldAlignsRight(t.panel.searchField, "the search")
     var head = t.find(function(i) { return String(i).startsWith("HeroBar_") && i.visible })
     var actions = t.find(function(i) { return String(i).startsWith("MainAction_") && i.visible })
     latinAlignsRight(t, head && C.textItem(t, t.panel.heroLine.text, head), "head")
@@ -588,6 +604,7 @@ var cases = [
     var signin = t.find(function(i) { return String(i).startsWith("SignInView_") && i.visible })
     t.check(signin, "signed-out: no login view")
     if (signin) latinAlignsRight(t, C.textItem(t, t.panel.strings.t("signin.killSwitch"), signin), "Kill Switch line")
+    fieldAlignsRight(t.panel.pasteField, "the paste field")
     if (signin) {
       // The paste field's caption says the text is not a token.
       t.panel.pasteField.text = "https://example.com"

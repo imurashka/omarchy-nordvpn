@@ -110,7 +110,8 @@ CursorSurface {
         textFormat: Text.PlainText
         horizontalAlignment: Text.AlignLeft
         text: I18n.rightToLeft ? title : title.replace(/[\u2066\u2069]/g, "")
-        color: locRow.isCurrent ? panel.accent : panel.foreground
+        // Not the accent: in most themes it is hard to read on the fill of the current row.
+        color: panel.foreground
         font.family: panel.fontFamily
         font.pixelSize: Style.font.body
         font.bold: locRow.isCurrent

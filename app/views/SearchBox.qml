@@ -13,6 +13,9 @@ TextField {
   // More than any name has. The shell stood still for seconds while the panel
   // searched for a whole page of pasted text.
   maximumLength: 100
+  // Qt aligns an empty field and a Latin text to the left also from right to left;
+  // said here, the mirroring turns it.
+  horizontalAlignment: TextInput.AlignLeft
   onTextChanged: panel.query = text
   trailingPadding: clear.visible ? clear.width + 2 * clear.gap : 0
 

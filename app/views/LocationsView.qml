@@ -25,7 +25,10 @@ ColumnLayout {
     id: locationList
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: panel.metrics.row
+    // In a search a seventh row takes the place of the tabs. They are a little lower
+    // than a row, so the gaps share what is missing.
+    readonly property int shown: panel.metrics.slots + (panel.searching && !panel.picking ? 1 : 0)
+    spacing: Math.floor((view.Layout.preferredHeight - shown * panel.metrics.rowHeight) / (shown - 1))
     model: panel.rows
 
     // Every row is as high as the others.

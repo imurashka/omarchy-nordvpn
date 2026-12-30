@@ -891,7 +891,8 @@ Panel {
     if (c.openPath !== openPath) keepListScroll(rows[locIndex].path)
     openPath = c.openPath
     if (c.view !== view) setView(c.view)
-    if (areaChanged) scrollAreaIntoView()
+    // In the content at every key: a query and the pointer go there with no scroll.
+    if (areaChanged || area === "content") scrollAreaIntoView()
     if (area === "content") scrollToCursor()
   }
 
@@ -1255,6 +1256,7 @@ Panel {
     readonly property real offOpacity: 0.55                // a control that cannot be pressed now
     readonly property int slots: 6
     readonly property int tabHeight: slots * rowHeight + (slots - 1) * row
+    readonly property int leastTabHeight: 3 * rowHeight + 2 * row // on a screen too short for the panel
     // How far a scroll box's clip sits outside its content.
     // shortcut: at a fractional scale (1.25) a clip on the content's own edge
     // eats the outer pixel of a bordered row; drop this when the kit's
@@ -1307,8 +1309,9 @@ Panel {
     focusTarget: root.question && panel.loadedContent ? panel.loadedContent.dialog
       : root.listView && root.ready && root.searchField ? root.searchField
       : (root.screen === "signin" && root.pasteField ? root.pasteField : panel.loadedContent)
-    contentWidth: panel.fittedContentWidth(Style.space(420))
-    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
+    // The spacing need not follow the size of the text (`scale-with-font` in Omarchy's shell.toml).
+    contentWidth: panel.fittedContentWidth(Math.max(Style.space(420), Math.round(420 * Style.fontScale)))
+    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Math.max(Style.space(860), Math.round(860 * Style.fontScale)))
 
     content: PanelKeyCatcher {
       id: keyCatcher
@@ -1395,7 +1398,8 @@ Panel {
         Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.heldKey(event) || root.tabKey(event) || root.typeKey(event)) }
       }
 
-      // The whole page scrolls on a short screen; on a tall one it fits.
+      // On a short screen the tab gives up height, down to three rows; then the
+      // whole page scrolls.
       ScrollBox {
         panel: root
         id: pageScroll
@@ -1409,11 +1413,12 @@ Panel {
         // Room above for the Support box, which reaches into the panel padding.
         anchors.topMargin: -pageScroll.topMargin
         topMargin: root.cardPadding - metrics.section
-        contentHeight: page.implicitHeight
+        contentHeight: page.height
 
         ColumnLayout {
           id: page
           width: parent.width
+          height: Math.max(Layout.minimumHeight, Math.min(implicitHeight, pageScroll.height - pageScroll.topMargin))
           spacing: metrics.section
 
           HeroBar { panel: root; Layout.fillWidth: true }
@@ -1466,8 +1471,26 @@ Panel {
 
           // The tabs are one height, so the panel keeps its size from tab to
           // tab; a search takes the tabs' row too.
-          LocationsView { panel: root; id: locationsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight + (root.searching && !root.picking ? tabRow.implicitHeight + metrics.section : 0); visible: root.ready && root.listView }
-          SettingsView { panel: root; id: settingsView; Layout.fillWidth: true; Layout.preferredHeight: metrics.tabHeight; visible: root.ready && !root.listView }
+          LocationsView {
+            panel: root
+            id: locationsView
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: metrics.leastTabHeight
+            Layout.preferredHeight: metrics.tabHeight + (root.searching && !root.picking ? tabRow.implicitHeight + metrics.section : 0)
+            Layout.maximumHeight: Layout.preferredHeight
+            visible: root.ready && root.listView
+          }
+          SettingsView {
+            panel: root
+            id: settingsView
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: metrics.leastTabHeight
+            Layout.preferredHeight: metrics.tabHeight
+            Layout.maximumHeight: metrics.tabHeight
+            visible: root.ready && !root.listView
+          }
 
           KeyHints {
             id: keyHints

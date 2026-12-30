@@ -138,6 +138,13 @@ function notCalled(t, prefix, ms) {
 
 function state(t, s, ms) { return t.until(function() { return t.vpn.connectionState === s && !t.vpn.busy }, ms || 5000) }
 
+// The panel on a screen with this much room for its card; gives the page that scrolls.
+function room(t, height) {
+  t.find(function(i) { return i.availableCardHeight !== undefined && i.fittedContentHeight !== undefined }).availableCardHeight = height
+  t.wait(100)
+  return t.panel.panelFlick
+}
+
 // The buttons under the map, as their texts.
 function mainTexts(t) {
   return t.findAll(function(i) { return i.iconText !== undefined && i.text !== undefined && i.visible && i.hasCursor !== undefined && i.parent && i.parent.parent && String(i.parent).indexOf("QQuickRowLayout") === 0 && i.width > 0 }).map(function(i) { return i.text })

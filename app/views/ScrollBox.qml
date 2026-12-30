@@ -17,9 +17,6 @@ Flickable {
   boundsBehavior: Flickable.StopAtBounds
   interactive: contentHeight > height
   clip: true
-  ScrollBar.vertical: ScrollBar {
-    // The page scrolls on the left so the tabs can use the right edge.
-    LayoutMirroring.enabled: true
-    policy: scrollBox.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
-  }
+  // The page scrolls on the left so the tabs can use the right edge.
+  ScrollBar.vertical: ListScrollBar { list: scrollBox; panel: scrollBox.panel; LayoutMirroring.enabled: true; leftPadding: 0 }
 }

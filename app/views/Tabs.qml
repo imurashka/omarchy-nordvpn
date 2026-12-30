@@ -45,13 +45,12 @@ Item {
           id: body
           anchors.centerIn: parent
           spacing: Style.spacing.md
-          opacity: tab.open ? 1 : 0.55
           Text {
             id: icon
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: tab.modelData.icon
-            color: tab.open ? panel.accent : panel.foreground
+            color: tab.open ? panel.accent : panel.dim
             font.family: panel.fontFamily
             font.pixelSize: Style.font.body
           }
@@ -61,7 +60,7 @@ Item {
             textFormat: Text.PlainText
             text: tab.modelData.label
             objectName: "tabLabel"
-            color: panel.foreground
+            color: tab.open ? panel.foreground : panel.dim
             font.family: panel.fontFamily
             font.pixelSize: Style.font.bodySmall
             font.bold: tab.open

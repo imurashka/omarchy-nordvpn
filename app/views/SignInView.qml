@@ -97,6 +97,8 @@ ColumnLayout {
       font.letterSpacing: text.length > 0 ? Math.round(Style.font.body * 0.25) : 0
       inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
       placeholderText: signin.panel.strings.t("signin.pasteToken")
+      // As in the search field (SearchBox.qml).
+      horizontalAlignment: TextInput.AlignLeft
       onTextChanged: signin.panel.pasteChanged(text !== "")
       // Empty, the row has nothing to press: Log in shows only with text.
       onHoveredChanged: if (hovered && text !== "") signin.point("paste")
