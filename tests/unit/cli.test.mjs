@@ -1,16 +1,18 @@
 // Tests for Cli.js. Run: node --test tests/
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { load } from "./load.mjs"
-import { connectedText, markup } from "./fixtures.mjs"
+import { markup } from "./fixtures.mjs"
+import { block, said } from "./page.mjs"
 
 const Cli = load("Cli.js")
 
 test("parses a connected status", () => {
-  assert.deepEqual(Cli.parseStatus(connectedText), {
-    known: true, state: "connected", server: "Germany #1234", host: "de1234.nordvpn.com", ip: "185.130.184.20",
-    country: "Germany", city: "Frankfurt", group: "", protocol: "nordlynx", postQuantum: false, ech: false, received: "1.25 MiB", sent: "312.40 KiB",
-    uptime: 3903, pauseLeft: -1
+  assert.deepEqual(Cli.parseStatus(block("`status`", 1)), {
+    known: true, state: "connected", server: "Poland #277", host: "pl277.nordvpn.com", ip: "187.15.162.116",
+    country: "Poland", city: "Warsaw", group: "", protocol: "nordlynx", postQuantum: false, ech: false, received: "15.61 MiB", sent: "16.41 MiB",
+    uptime: 2697, pauseLeft: -1
   })
   const double = Cli.parseStatus(`Status: Connected
 Server: United Kingdom - Netherlands #10
@@ -31,10 +33,14 @@ Uptime: 12 minutes 3 seconds
   assert.equal(double.server, "United Kingdom - Netherlands #10")
 })
 
+test("the uptime: any units, the singular too", () => {
+  assert.deepEqual(["1 week 2 days 5 seconds", "1 hour 5 minutes 3 seconds", ""].map(Cli.parseUptime), [777605, 3903, -1])
+})
+
 test("parses connecting, paused and disconnected status", () => {
   for (const [out, state, pauseLeft] of [
     ["Status: Connecting\n", "connecting", -1],
-    ["Status: Paused\nPause time left: 04:32\n", "paused", 272],
+    [block("`status`"), "paused", 298],
     ["Status: Paused\nPause time left: 01:02:03\n", "paused", 3723],
     ["Status: Disconnected\n", "disconnected", -1]
   ]) {
@@ -57,7 +63,7 @@ test("tells why `nordvpn status` failed", () => {
   for (const [out, problem] of [
     // The client's word for any other failure, a frozen daemon first of all.
     ["We couldn't reach System Daemon.\n", ""],
-    ["Permission denied. Please grant necessary permissions to access NordVPN.\n", "access"],
+    [said("Permission denied. Please grant necessary permissions before using the application by executing the following commands:") + "\n", "access"],
     [red("Couldn't find /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app."), "daemon"],
     [red("The NordVPN background service isn't running."), "daemon"],
     ["Couldn't access /run/nordvpn/nordvpnd.sock. To fix the issue, you may need to reinstall the app.", "access"],
@@ -72,29 +78,16 @@ test("tells why `nordvpn status` failed", () => {
 })
 
 test("parses settings as nordvpn 6.2.1 prints them", () => {
-  const s = Cli.parseSettings(`Protocol: NordLynx
-Firewall: enabled
-Firewall Mark: 0xe1f1
-Routing: enabled
-User Consent: disabled
-Kill Switch: disabled
-Real-time protection: enabled
-Notify: enabled
-Tray: disabled
-Auto-connect: enabled
-Meshnet: disabled
-DNS: disabled
-LAN Discovery: disabled
-Post-quantum VPN: enabled
-ARP Ignore: enabled
-`)
+  const s = Cli.parseSettings(block("`settings`"))
   assert.deepEqual(s, {
-    known: true, protocol: "nordlynx", killSwitch: false, firewall: true, protection: true, autoConnect: true,
+    known: true, protocol: "nordlynx", killSwitch: false, firewall: true, protection: false, autoConnect: false,
     lanDiscovery: false,
-    postQuantum: true, notify: true, tray: false, analytics: false, consent: "disabled",
+    postQuantum: true, notify: true, tray: true, analytics: false, consent: "undefined",
     firewallMark: "0xe1f1", routing: true, arpIgnore: true, ech: null, dns: [], allowedPorts: [], allowedSubnets: []
   })
-  assert.equal(Cli.optionOn(s, "protection"), true)
+  const other = Cli.parseSettings("Kill Switch: enabled\nReal-time protection: enabled\nNotify: disabled\nTray: disabled\nAuto-connect: enabled\nLAN Discovery: enabled\nPost-quantum VPN: disabled\n")
+  assert.deepEqual([other.killSwitch, other.protection, other.notify, other.tray, other.autoConnect, other.lanDiscovery, other.postQuantum], [true, true, false, false, true, true, false])
+  assert.equal(Cli.optionOn(s, "notify"), true)
   assert.equal(Cli.optionOn(s, "killswitch"), false)
   assert.equal(Cli.optionOn(s, "constructor"), false)
   assert.equal(Cli.protocolValue("OpenVPN (TCP)"), "openvpn_tcp")
@@ -170,6 +163,14 @@ test("settings: what a switch deletes, DNS servers of the user's own and private
   assert.deepEqual(asks(Cli.parseSettings("")), [false, false])
 })
 
+test("account: the email, the subscription and the lines of the page Account details", () => {
+  const details = { "account-created": "Apr 15, 2026", "dedicated-ip": "Inactive", "dedicated-server": "Inactive", mfa: "Turned on" }
+  const page = block("`account`")
+  const until = "Active until Aug 14, 2027"
+  assert.deepEqual(Cli.parseAccount(page, 0), { loggedIn: true, email: "someone@example.com", subscription: until, details })
+  assert.deepEqual(Cli.parseAccount(page.replace("Dedicated IP: Inactive", "Dedicated IP: " + until), 0).details, { ...details, "dedicated-ip": until })
+})
+
 test("account: signed out, unknown, and signed in without a subscription line", () => {
   const NO_DETAILS = { "account-created": "", "dedicated-ip": "", "dedicated-server": "", mfa: "" }
   assert.deepEqual(Cli.parseAccount("You're not logged in.\n", 1), { loggedIn: false, email: "", subscription: "", details: {} })
@@ -195,6 +196,11 @@ test("clean removes terminal codes and control characters", () => {
   assert.equal(Cli.clean("\u001b[33mWarning\u001b[0m\u0007 text"), "Warning  text")
 })
 
+test("an error line loses its colors and is cut to 200 characters", () => {
+  const line = Cli.firstLine("\u001b[31m" + "e".repeat(500) + "\u001b[0m\n")
+  assert.equal(line, "e".repeat(200))
+})
+
 test("polls every second while open, faster while busy, else as set", () => {
   assert.equal(Cli.pollInterval(true, true, 60), 1000)
   assert.equal(Cli.pollInterval(true, false, 60), 1000)
@@ -206,6 +212,18 @@ test("polls every second while open, faster while busy, else as set", () => {
   assert.equal(Cli.pollInterval(false, false, "abc"), 10000)
   assert.equal(Cli.pollInterval(false, false, 1), 3000)
   assert.equal(Cli.pollInterval(false, false, 99999), 600000)
+})
+
+test("the bar's settings name the widget and the interval the panel polls at", () => {
+  const m = JSON.parse(readFileSync(new URL("../../manifest.json", import.meta.url), "utf8"))
+  assert.equal(m.barWidget.displayName, "NordVPN")
+  const [s] = m.barWidget.schema
+  assert.equal(s.key, "refreshIntervalSec")
+  assert.equal(m.barWidget.defaults.refreshIntervalSec, s.defaultValue)
+  // Closed and idle, the panel polls at the setting, clamped to the schema's bounds.
+  assert.equal(Cli.pollInterval(false, false, undefined), s.defaultValue * 1000)
+  assert.equal(Cli.pollInterval(false, false, s.min - 1), s.min * 1000)
+  assert.equal(Cli.pollInterval(false, false, s.max + 1), s.max * 1000)
 })
 
 test("an account that fails is left alone for 10 s, from the fourth time in a row for a minute", () => {
@@ -346,7 +364,7 @@ test("a finished action: its error, what to read again", () => {
     landed: false, changed: false, needsReconnect: false, needsRestart: false, largeSubnet: false, rereadSettings: false, rereadAccount: false, tokenStillValid: false
   })
   assert.equal(Cli.actionResult(["connect"], 7, "", "").error, "nordvpn exited with 7")
-  const set = Cli.actionResult(["set", "protocol", "nordlynx"], 0, "Protocol is set to 'NordLynx' successfully.\n", "")
+  const set = Cli.actionResult(["set", "protocol", "openvpn_udp"], 0, said("VPN Protocol has been successfully set to 'OpenVPN (UDP)'.") + "\n", "")
   assert.deepEqual(set, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, largeSubnet: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })
   const defaults = Cli.actionResult(["set", "defaults"], 0, "Settings were successfully restored to defaults.\n", "")
   assert.deepEqual(defaults, { error: "", landed: false, changed: true, needsReconnect: false, needsRestart: false, largeSubnet: false, rereadSettings: true, rereadAccount: false, tokenStillValid: false })

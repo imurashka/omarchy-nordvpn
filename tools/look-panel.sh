@@ -24,7 +24,7 @@
 #               place or group of your own: --var CITY="Port of Spain"
 #
 # The layer-shell window is the one thing an offscreen render cannot make,
-# so qs.Ui's KeyboardPanel is swapped for tools/look-panel/KeyboardPanel.qml,
+# so qs.Ui's KeyboardPanel is swapped for tools/sandbox/KeyboardPanel.qml,
 # which draws the same card in a plain item. The scale is the first
 # monitor's, so the picture matches the bar's pixels.
 
@@ -71,9 +71,9 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# shellcheck source=tools/look-panel/sandbox.sh
-source "$repo/tools/look-panel/sandbox.sh"
-sandbox "$work" "$repo/tools/look-panel/shell.qml"
+# shellcheck source=tools/sandbox/sandbox.sh
+source "$repo/tools/sandbox/sandbox.sh"
+sandbox "$work" "$repo/tools/sandbox/shell.qml"
 bash "$repo/tools/fake-nordvpn.sh" init "$state" "${vars[@]}" || exit
 [[ -n ${release:-} ]] && echo "$release" >"$work/fake/release"
 

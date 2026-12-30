@@ -711,12 +711,12 @@ All of this on 6.1.1.
 
 ## The fake's deviations
 
-[tests/unit/fake.test.mjs](../tests/unit/fake.test.mjs) reads the texts and exit codes from this page and holds the fake to them. What a case can set (`CONNECT_FAIL_LATE`, `LOOKUP_SECONDS`, `FROZEN`, `restart` and others) is in `STATE` in [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh). Where the fake differs, it is on purpose:
+`tests/unit/fake-*.test.mjs` read the texts and exit codes from this page and hold the fake to them. What a case can set (`CONNECT_FAIL_LATE`, `LOOKUP_SECONDS`, `FROZEN`, `restart` and others) is in `STATE` in [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh). Where the fake differs, it is on purpose:
 
 - **The start of a state**: signed in, consent answered, LAN discovery on, notifications and the tray icon off. The rest is as in [a fresh install](#settings), so post-quantum is on.
 - **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, and `set fwmark` does not name the command that restarts the daemon, so `tools/` holds no command that asks for root. The links for a subscription go to `https://nordvpn.com/` with the pass `fake-pass`.
 - **Times**: every answer comes at once, a connect takes 0.2 s, and a lookup of the server takes no time, so no SIGINT is lost, unless a case sets the time. The sign-ins are at once too (the real `--callback` takes 3.5 s, `--token` 0.7 s).
-- **The servers** are the 262 of [tools/look-panel/servers.json](../tools/look-panel/servers.json), a part of the API's answer; eight of them are made up (`pl318`, `de1234`). A place gives the first one there, with `--group` too, and connected to that one, the next number, which may not be in the list.
+- **The servers** are the 262 of [tools/sandbox/servers.json](../tools/sandbox/servers.json), a part of the API's answer; eight of them are made up (`pl318`, `de1234`). A place gives the first one there, with `--group` too, and connected to that one, the next number, which may not be in the list.
 - **`status`**: `Uptime:` is always in the plural, stops at hours and keeps `0 seconds`. `Transfer:` never changes, and every connect gets the same `IP:`.
 - **`countries`** prints seven names.
 - **An unknown name after `set`** gets the text of an unknown value.

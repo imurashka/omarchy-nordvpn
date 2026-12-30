@@ -315,8 +315,8 @@ test("the search gives 50 servers at most, the exact ones among them", () => {
 // --- the sandbox ---------------------------------------------------------------------
 
 test("what fits the query better comes first: a country's code or the start of its name never goes to another country in a group, nor to a group", () => {
-  const all = Catalog.localize(Catalog.parseCatalog(readFileSync(new URL("../../tools/look-panel/countries.json", import.meta.url), "utf8")), c => c.name)
-  const servers = Servers.parse(small(readFileSync(new URL("../../tools/look-panel/servers.json", import.meta.url), "utf8")).stdout)
+  const all = Catalog.localize(Catalog.parseCatalog(readFileSync(new URL("../../tools/sandbox/countries.json", import.meta.url), "utf8")), c => c.name)
+  const servers = Servers.parse(small(readFileSync(new URL("../../tools/sandbox/servers.json", import.meta.url), "utf8")).stdout)
   const own = Servers.withPlaces(["Dedicated_IP", "Double_VPN", "Onion_Over_VPN", "Standard_VPN_Servers"], servers, all, "nordlynx")
   assert.ok(all.length > 100 && own[1].places.length === 10)
   const first = (query, specialty) => Rows.searchRows(all, own, () => [], query, [], "", null, specialty).find(Rows.isSelectable)
@@ -334,8 +334,8 @@ test("what fits the query better comes first: a country's code or the start of i
 })
 
 test("the sandbox's small list has every kind of server that the cases need", () => {
-  const list = Servers.parse(small(readFileSync(new URL("../../tools/look-panel/servers.json", import.meta.url), "utf8")).stdout)
-  const places = Catalog.parseCatalog(readFileSync(new URL("../../tools/look-panel/countries.json", import.meta.url), "utf8"))
+  const list = Servers.parse(small(readFileSync(new URL("../../tools/sandbox/servers.json", import.meta.url), "utf8")).stdout)
+  const places = Catalog.parseCatalog(readFileSync(new URL("../../tools/sandbox/countries.json", import.meta.url), "utf8"))
   const codes = (group, protocol) => Servers.places(list, places, group, protocol).map(c => c.code)
   assert.equal(codes("Double_VPN", "nordlynx").length, 10)
   assert.equal(codes("Onion_Over_VPN", "nordlynx").length, 3)
