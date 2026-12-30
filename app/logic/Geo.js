@@ -30,22 +30,32 @@ function placeOfTarget(catalog, t) {
 }
 
 // Home on the map, from the system time zone: "/usr/share/zoneinfo/Europe/Warsaw"
-// finds the catalog city of that name, and an old one-word zone such as
-// ".../zoneinfo/Poland" finds the country. Null when Nord has neither.
+// finds the catalog city of that name, else one with a word more or less
+// ("America/Mexico_City" is NordVPN's Mexico). "America/Argentina/San_Juan" is a
+// city of Argentina only, and an old one-word zone such as ".../zoneinfo/Poland"
+// finds the country. Null when Nord has neither.
 function homeFromZone(zonePath, catalog) {
-  var m = /zoneinfo\/(?:posix\/|right\/)?([A-Za-z_]+(?:\/[A-Za-z_]+){0,2})\s*$/.exec(String(zonePath || ""))
+  var m = /zoneinfo\/(?:posix\/|right\/)?([A-Za-z_-]+(?:\/[A-Za-z_-]+){0,2})\s*$/.exec(String(zonePath || ""))
   if (!m) return null
   var parts = m[1].split("/")
   if (parts.length === 1) return placeOf(catalog, parts[0], "")
-  var city = Catalog.fold(parts[parts.length - 1].replace(/_/g, " "))
-  for (var i = 0; i < catalog.length; i++) {
-    var c = catalog[i]
+  // With a space at the end, so that one name starts another only by whole words.
+  function words(name) { return Catalog.fold(name).replace(/[\s_-]+/g, " ") + " " }
+  var city = words(parts[parts.length - 1])
+  var country = parts.length === 3 ? Catalog.findCountryByName(catalog, parts[1]) : null
+  var near = null
+  var countries = country ? [country] : catalog
+  for (var i = 0; i < countries.length; i++) {
+    var c = countries[i]
     for (var j = 0; j < c.cities.length; j++) {
       var ci = c.cities[j]
-      if (ci.lat !== null && Catalog.fold(ci.name) === city) return placeAt(c, ci)
+      if (ci.lat === null) continue
+      var name = words(ci.name)
+      if (name === city) return placeAt(c, ci)
+      if (!near && (name.indexOf(city) === 0 || city.indexOf(name) === 0)) near = placeAt(c, ci)
     }
   }
-  return null
+  return near
 }
 
 // Lays a point on the dotted map: an equirectangular strip from `north` to
@@ -92,11 +102,11 @@ function hasArc(from, to, step) {
 }
 
 // The point on the arc a fraction `t` of the way from `from` to `to`: a
-// quadratic curve lifted by a third of the distance, like a flight path,
-// and never more than 0.45 of the map's height.
+// quadratic curve lifted by a third of the distance, like a flight path, never
+// more than 0.45 of the map's height, and at its top 2 px inside the map.
 function arcAt(from, to, t, height) {
   var dx = to.x - from.x, dy = to.y - from.y
-  var lift = Math.min(height * 0.45, Math.sqrt(dx * dx + dy * dy) * 0.33)
+  var lift = Math.min(height * 0.45, Math.sqrt(dx * dx + dy * dy) * 0.33, Math.max(0, 2 * (Math.min(from.y, to.y) - 2)))
   var cx = (from.x + to.x) / 2, cy = Math.min(from.y, to.y) - lift
   var u = 1 - t
   return { x: u * u * from.x + 2 * u * t * cx + t * t * to.x, y: u * u * from.y + 2 * u * t * cy + t * t * to.y }

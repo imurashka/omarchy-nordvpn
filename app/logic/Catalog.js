@@ -14,8 +14,9 @@ var MAX_CITIES = 300
 var MAX_RESULTS = 120
 
 function validName(value) {
-  // A leading "-" would reach `nordvpn connect` as an option.
-  return typeof value === "string" && value.trim() !== "" && value.length <= MAX_NAME && !/[\u0000-\u001f\u007f<>]|^\s*-/.test(value)
+  // A leading "-" would reach `nordvpn connect` as an option, also behind the
+  // apostrophes that tagName() drops.
+  return typeof value === "string" && value.trim() !== "" && value.length <= MAX_NAME && !/[\u0000-\u001f\u007f<>]|^[\s'’]*-/.test(value)
 }
 
 function count(value) {
@@ -40,9 +41,8 @@ function parseCatalog(text) {
     for (var j = 0; j < list.length && j < MAX_CITIES; j++) {
       var city = list[j]
       if (!city || !validName(city.name)) continue
-      var lat = Number(city.latitude)
-      var lon = Number(city.longitude)
-      var placed = isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+      var lat = city.latitude, lon = city.longitude
+      var placed = typeof lat === "number" && typeof lon === "number" && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
       cities.push({ name: city.name.trim(), servers: count(city.serverCount), lat: placed ? lat : null, lon: placed ? lon : null })
     }
     cities.sort(function(a, b) { return a.name.localeCompare(b.name) })
@@ -145,6 +145,16 @@ function targetFromKey(key, catalog) {
   }
   if ((m = /^p:([A-Z]{2}):([A-Z]{2})$/.exec(k))) return pairTarget(findCountry(catalog, m[1]), findCountry(catalog, m[2]))
   return k.indexOf("s:") === 0 ? serverTarget(k.slice(2), catalog) : null
+}
+
+// Saved keys as they are written now, each once: a country saved while there was
+// only the list of names ("n:Poland") has a code in the full one. With nothing to
+// change it is the list itself: a new one makes the panel fit its rows again, and
+// a second time in one save loses the cursor (Panel.takenKey).
+function currentKeys(keys, catalog) {
+  var now = keys.map(function(key) { return /^n:/.test(key) ? targetKey(targetFromKey(key, catalog)) || key : key })
+    .filter(function(key, i, list) { return list.indexOf(key) === i })
+  return now.join("\n") === keys.join("\n") ? keys : now
 }
 
 // Double VPN in through one country and out in another, or null without both.
@@ -295,8 +305,7 @@ function validServerName(name) {
 // Only an answer about that very server counts.
 function parseServerLoad(text, name) {
   var s = serverIn(text, name)
-  var n = s ? Number(s.load) : -1
-  return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : -1
+  return s && typeof s.load === "number" && s.load >= 0 && s.load <= 100 ? Math.round(s.load) : -1
 }
 
 // Whether that server is one of the dedicated IPs, from the same answer; null

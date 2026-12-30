@@ -20,6 +20,7 @@
         groups: ([.groups[].id] | unique),
         technologies: ([.technologies[] | select(.pivot.status == "online") | .id] | unique),
         number: ($host.number | tonumber) }
+    | select((.code | type) == "string" and (.city | type) == "string")
   ) catch empty ]
 | group_by(del(.number))
 | map((.[0] | del(.number)) + { numbers: (map(.number) | unique) })

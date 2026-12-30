@@ -265,10 +265,13 @@ function find(servers, catalog, query, protocol, group) {
   catalog.forEach(function(c) { byCode[c.code] = c })
   var named = []
   servers.forEach(function(e) {
+    // Before the names, which cost more.
+    var numbers = e.numbers.filter(function(number) { return String(number).indexOf(m[2]) === 0 })
+    if (numbers.length === 0) return
     var country = byCode[e.code]
     if (!country || !mayWork(e, protocol) || e.groups.indexOf(GROUPS.Dedicated_IP) !== -1 || !Catalog.serverTarget(e.tag + 1, catalog)) return
     var score = text === "" || hasTag(e, text) ? 0 : isTag ? -1 : nameScore(e, country, byCode[e.entry], text)
-    if (score >= 0) named.push({ entry: e, score: score, special: e.tag.indexOf("-") !== -1 ? 1 : 0, country: country.local || country.name })
+    if (score >= 0) named.push({ entry: e, numbers: numbers, score: score, special: e.tag.indexOf("-") !== -1 ? 1 : 0, country: country.local || country.name })
   })
   function order(a, b) { return a.score - b.score || a.special - b.special || a.country.localeCompare(b.country) }
   named.sort(order)
@@ -276,8 +279,8 @@ function find(servers, catalog, query, protocol, group) {
   named.forEach(function(n, i) {
     if (i > 0 && order(named[i - 1], n) !== 0) rank++
     var open = !!group && offers(n.entry, group, protocol)
-    n.entry.numbers.forEach(function(number) {
-      if (String(number).indexOf(m[2]) === 0) hits.push({ entry: n.entry, open: open, score: n.score, rank: rank, number: number, exact: String(number) === m[2] })
+    n.numbers.forEach(function(number) {
+      hits.push({ entry: n.entry, open: open, score: n.score, rank: rank, number: number, exact: String(number) === m[2] })
     })
   })
   // In a country by their number, whatever their city.

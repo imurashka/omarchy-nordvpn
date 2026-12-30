@@ -809,8 +809,9 @@ Item {
   // The start of a shell line that writes the cache's file $2: `part` is a new
   // file beside it, for `mv -T` to put in its place. So a file is replaced
   // whole, and nothing is written through a link with a name of the cache, nor
-  // into a folder ($1) that is one. The parts of a write that was killed go.
-  readonly property string cachePart: "[ ! -L \"$1\" ] && mkdir -p \"$1\" && find \"$1\" -name '*.part' -mmin +10 -delete && part=$(mktemp \"$2.XXXXXX.part\") && trap 'rm -f \"$part\"' EXIT && "
+  // into a folder ($1) that is one. The parts of a write that was killed go; the
+  // two downloads run at once, and either can find that the other took one.
+  readonly property string cachePart: "[ ! -L \"$1\" ] && mkdir -p \"$1\" && find \"$1\" -ignore_readdir_race -name '*.part' -mmin +10 -delete && part=$(mktemp \"$2.XXXXXX.part\") && trap 'rm -f \"$part\"' EXIT && "
 
   // Sends Omarchy's notification for a new version once: the version told is
   // kept in the cache, so a restart or the next check does not repeat it.

@@ -142,8 +142,8 @@ Panel {
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
 
-  readonly property var favorites: arrayOf(setting("favorites", []))
-  readonly property var recents: arrayOf(setting("recent", []))
+  readonly property var favorites: Catalog.currentKeys(arrayOf(setting("favorites", [])), vpn.catalog)
+  readonly property var recents: Catalog.currentKeys(arrayOf(setting("recent", [])), vpn.catalog)
   readonly property string lastTargetKey: String(setting("lastTarget", "r"))
   // The pause length picked last, lit when Pause opens the lengths; 5m at first.
   readonly property string pauseLast: Cli.PAUSES.indexOf(String(setting("pauseLast", ""))) !== -1 ? String(setting("pauseLast", "")) : Cli.PAUSES[0]

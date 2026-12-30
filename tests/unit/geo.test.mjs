@@ -15,6 +15,18 @@ test("places and home from the time zone", () => {
   assert.equal(Geo.homeFromZone("/usr/share/zoneinfo/Etc/UTC", withCoords), null)
 })
 
+test("home: NordVPN's name of the city can have a word more or less, or a hyphen", () => {
+  const catalog = [["AD", "Andorra", "Andorra la Vella"], ["AR", "Argentina", "Buenos Aires"], ["BJ", "Benin", "Porto Novo"], ["KW", "Kuwait", "Kuwait City"], ["MX", "Mexico", "Mexico"],
+    ["PR", "Puerto Rico", "San Juan"], ["US", "United States", "New York", "York"]]
+    .map(([code, name, ...cities]) => ({ code, name, cities: cities.map(city => ({ name: city, lat: 1, lon: 2 })) }))
+  const home = zone => Geo.homeFromZone("/usr/share/zoneinfo/" + zone, catalog)?.city ?? null
+  assert.deepEqual(["Europe/Andorra", "Africa/Porto-Novo", "Asia/Kuwait", "America/Mexico_City", "America/Puerto_Rico/San_Juan"].map(home),
+    ["Andorra la Vella", "Porto Novo", "Kuwait City", "Mexico", "San Juan"])
+  // The whole name before a part of one, whole words only, and no other country's city.
+  catalog.unshift({ code: "XA", name: "Atlantis", cities: [{ name: "New", lat: 1, lon: 2 }] })
+  assert.deepEqual(["America/New_York", "America/Yor", "America/Argentina/San_Juan"].map(home), ["New York", null, null])
+})
+
 test("while paused the map keeps the last server's city", () => {
   const paused = vpn("Status: Paused\nPause time left: 04:32\n", {
     catalog: withCoords,
@@ -44,6 +56,10 @@ test("points and the arc", () => {
   // Halfway the arc is lifted, never by more than 0.45 of the height.
   assert.ok(Geo.arcAt(a, b, 0.5, 100).y < 50)
   assert.ok(Geo.arcAt(a, b, 0.5, 10).y >= 50 - 4.5 / 2)
+  // Near the top of the map it is flatter, and stays inside.
+  for (const [from, to] of [[{ x: 0, y: 10 }, { x: 200, y: 10 }], [{ x: 0, y: 10 }, { x: 200, y: 40 }], [{ x: 200, y: 40 }, { x: 0, y: 10 }]])
+    for (let t = 0; t <= 1; t += 0.05) assert.ok(Geo.arcAt(from, to, t, 100).y >= 2, `${from.y} to ${to.y} at ${t}`)
+  assert.equal(Geo.arcAt({ x: 0, y: 1 }, { x: 200, y: 1 }, 0.5, 100).y, 1)
   assert.equal(Geo.hasArc(a, b, 5), true)
   assert.equal(Geo.hasArc(a, { x: 4, y: 50 }, 5), false)
   assert.equal(Geo.hasArc(a, { x: 6, y: 54 }, 5), false)

@@ -73,7 +73,8 @@ test("servers.jq: a server that is off or not as expected is left out, and so is
 })
 
 test("servers.jq: no list, a part of one or one with no server is an error, so the cache stays", () => {
-  for (const input of ["", "[]", "{}", "null", "<html>Moved</html>", '{"errors":{"code":1}}', JSON.stringify(answer).slice(0, 900), "[null,1]"]) {
+  const placeless = ["code", "city"].map(field => JSON.stringify(answer.map(s => ({ ...s, locations: [{ country: { ...s.locations[0].country, [field]: null } }] }))))
+  for (const input of ["", "[]", "{}", "null", "<html>Moved</html>", '{"errors":{"code":1}}', JSON.stringify(answer).slice(0, 900), "[null,1]", ...placeless]) {
     const r = small(input)
     assert.notEqual(r.status, 0, input.slice(0, 40))
     assert.equal(r.stdout, "", input.slice(0, 40))

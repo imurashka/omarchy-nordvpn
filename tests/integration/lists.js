@@ -547,6 +547,19 @@ var cases = [
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect nl"), "calls " + t.calls())
   } },
+  { id: "FAV-29", state: "off", catalog: "names", settings: { favorites: [], recent: ["n:Germany", "c:DE"] }, title: "Poland is starred while there are only names of countries, then the catalog comes: one Poland with its star, one Germany among the recent places, and Delete takes them out", run: function(t) {
+    t.check(t.until(function() { return t.vpn.catalog.length > 0 }, 4000), "no names")
+    search(t, "poland"); t.eq(C.cursorKey(t), "n:Poland", "cursor"); t.key(Qt.Key_S, Qt.ControlModifier); t.wait(100)
+    t.eq(t.settings.favorites, ["n:Poland"], "starred")
+    t.sh("rm \"$FAKE_NORDVPN_DIR/no-catalog\"")
+    t.panel.close(); t.wait(200); t.panel.open()
+    t.check(t.until(function() { return t.vpn.catalogFromApi }, 4000), "no catalog at the next open")
+    t.wait(100); C.setView(t, "favorites")
+    t.eq([C.rowPaths(t), t.panel.rows[1].favorite], [["r", "c:PL", "# recent", "c:DE"], true], "rows, the star")
+    C.cursorTo(t, "Poland"); t.key(Qt.Key_Delete); t.wait(100)
+    C.cursorTo(t, "Germany"); t.key(Qt.Key_Delete); t.wait(100)
+    t.eq([t.settings.favorites, t.settings.recent, C.rowPaths(t)], [[], [], ["r"]], "saved favorites, saved recent places, rows")
+  } },
   { id: "SRC-39", state: "off", vars: ["PQ=disabled", "AUTOCONNECT=enabled"], title: "A search does not deny what exists: it says that there is no list yet, or that the protocol does not have the group or the server", run: function(t) {
     function said(query) {
       t.panel.query = ""; search(t, query)
