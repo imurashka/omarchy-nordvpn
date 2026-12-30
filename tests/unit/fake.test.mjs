@@ -1,7 +1,8 @@
 // The fake `nordvpn` (tools/fake-nordvpn.sh) against docs/nordvpn-cli.md. The
 // texts and exit codes are read from the tables and code blocks of the page, so
 // a change there fails here until the fake follows, and a new row of a table
-// fails until it has a line below. Run: node --test tests/
+// fails until it has a line below, or in signedOutCalls of page.mjs.
+// Run: node --test tests/
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
@@ -10,7 +11,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { load } from "./load.mjs"
-import { block, escaped, networkCalls, networkValues, outputPattern, quoted, rows as pageRows, said, section, table } from "./page.mjs"
+import { block, escaped, networkValues, outputPattern, quoted, rows as pageRows, said, section, signedOutCalls, table } from "./page.mjs"
 
 const Catalog = load("Catalog.js")
 const Cli = load("Cli.js")
@@ -83,9 +84,9 @@ async function connecting(f, ...args) {
 
 const MARK_ADVICE = / For example, use the command `[^`]+` on systemd distributions\./
 
-// The lines for the shared rows of a table, and those of its own.
-const network = (title, own = {}) => [title, {
-  ...Object.fromEntries(Object.entries(networkCalls[title]).map(([key, calls]) => [key, ["off", [], ["set defaults", ...calls.slice(0, -1)], calls.at(-1)]])),
+// The lines for the rows a table shares with client-check.mjs, and those of its own.
+const shared = (title, own = {}) => [title, {
+  ...Object.fromEntries(Object.entries(signedOutCalls[title]).map(([key, calls]) => [key, ["signed-out", [], ["set defaults", ...calls.slice(0, -1)], calls.at(-1)]])),
   ...own
 }]
 
@@ -93,10 +94,9 @@ const network = (title, own = {}) => [title, {
 // [preset, [vars], [calls before], the call]; a text is why the fake does not
 // do it, or which test below does.
 const tables = [
-  ["`connect`", {
+  shared("`connect`", {
     "the servers do not answer, or the network drops the protocol": ["off", ["CONNECT_SECONDS=9", "CONNECT_TIMEOUT=0.1"], [], "connect de"],
     "a second one while a connect runs": ["connecting", [], [], "connect de"],
-    "signed out": ["signed-out", [], [], "connect de"],
     "an unknown place": ["off", [], [], "connect Nowhere"],
     "an unknown server, or a group the protocol does not have (Double VPN with NordWhisper)": ["off", ["PROTOCOL=nordwhisper"], [], "connect Double_VPN"],
     "`--group` with an unknown group": ["off", [], [], "connect --group Nope nl"],
@@ -106,19 +106,17 @@ const tables = [
     "`Dedicated_Server`, post-quantum on": ["off", [], [], "connect Dedicated_Server"],
     "`Dedicated_Server`, another protocol": ["off", ["PROTOCOL=openvpn_tcp"], [], "connect Dedicated_Server"],
     "too many in a short time": "too many connects, below"
-  }],
-  ["`disconnect`", {
+  }),
+  shared("`disconnect`", {
     "connected": ["connected", [], [], "disconnect"],
     "connected, every fifth time since the daemon started": ["connected", ["DISCONNECTS=4"], [], "disconnect"],
     "paused": ["paused", [], [], "disconnect"],
-    "disconnected, signed out too": ["signed-out", [], [], "disconnect"],
     "a connect runs": "what waits for a connect, below"
-  }],
-  ["`pause`", {
+  }),
+  shared("`pause`", {
     "connected": ["connected", [], [], "pause 5m"],
-    "disconnected, or paused already": ["paused", [], [], "pause 5m"],
-    "no duration or another one": ["connected", [], [], "pause 10m"]
-  }],
+    "disconnected, or paused already": ["paused", [], [], "pause 5m"]
+  }),
   ["A server by its name", {
     "any: `connect pl277`, an ordinary server": ["off", [], [], "connect pl277"],
     "connected to `pl277`: `connect pl277`": ["off", [], ["connect pl277"], "connect pl277"],
@@ -144,62 +142,47 @@ const tables = [
     "auto-connect to Double VPN in the Netherlands, post-quantum off: `set protocol nordwhisper`": ["off", ["PQ=disabled"], ["set autoconnect on --group Double_VPN nl"], "set protocol nordwhisper"],
     "auto-connect to Obfuscated in the Netherlands, NordWhisper: `set protocol nordlynx`": ["off", ["PROTOCOL=nordwhisper"], ["set autoconnect on --group Obfuscated nl"], "set protocol nordlynx"]
   }],
-  ["The protocol and post-quantum encryption", {
-    "post-quantum on: `set protocol openvpn_udp`": ["off", [], [], "set protocol openvpn_udp"],
-    "post-quantum on: `set protocol openvpn_tcp`": ["off", [], [], "set protocol openvpn_tcp"],
-    "post-quantum on: `set protocol nordwhisper`": ["off", [], [], "set protocol nordwhisper"],
-    "OpenVPN or NordWhisper: `set post-quantum on`": ["off", ["PROTOCOL=openvpn_udp"], [], "set post-quantum on"],
-    "OpenVPN or NordWhisper: `set post-quantum off`": ["off", ["PROTOCOL=nordwhisper"], [], "set post-quantum off"],
+  shared("The protocol and post-quantum encryption", {
     "post-quantum on: `set autoconnect on Dedicated_Server`": ["off", [], [], "set autoconnect on Dedicated_Server"],
     "auto-connect to a place the new protocol does not have (`Onion_Over_VPN`): `set protocol nordwhisper`": ["off", ["PQ=disabled"], ["set autoconnect on Onion_Over_VPN"], "set protocol nordwhisper"],
     "Meshnet on (source): `set post-quantum on`": "the fake has no Meshnet"
-  }],
+  }),
   ["What a switch deletes", {
     "DNS servers of the user's own: `set protection on`": ["off", ["DNS=1.1.1.1"], [], "set protection on"],
     "private subnets on the allowlist: `set lan-discovery on`": ["off", ["LAN=disabled", "SUBNETS=10.0.0.0/8"], [], "set lan-discovery on"]
   }],
-  network("`set dns`"),
-  network("`set fwmark`"),
-  network("`set routing`", { "Meshnet on (source): `set routing off`": "the fake has no Meshnet" }),
-  network("`set arp-ignore`"),
-  network("`set ech`", {
+  shared("`set dns`"),
+  shared("`set fwmark`"),
+  shared("`set routing`", { "Meshnet on (source): `set routing off`": "the fake has no Meshnet" }),
+  shared("`set arp-ignore`"),
+  shared("`set ech`", {
     "NordWhisper, connected: `set ech off`": ["connected", ["PROTOCOL=nordwhisper"], [], "set ech off"],
     "NordWhisper, turned off by NordVPN for everybody (source): `set ech on` or `off`": ["off", ["PROTOCOL=nordwhisper", "ECH_BLOCKED=1"], [], "set ech off"]
   }),
-  network("`allowlist`"),
-  ["`set analytics on|off`", {
-    "undefined, either value": ["consent", [], [], "set analytics on"],
-    "the other value": ["off", [], [], "set analytics TRUE"],
-    "the same value": ["off", [], [], "set analytics 0"],
-    "any, a value not in the lists": ["off", [], [], "set analytics yes"],
-    "any, two values": ["off", [], [], "set analytics on off"]
-  }],
+  shared("`allowlist`"),
+  shared("`set analytics on|off`", {
+    "undefined, either value": ["consent", [], [], "set analytics on"]
+  }),
   ["`login` (browser) and `register`", {
     "signed out, Kill Switch on or off": ["signed-out", ["KILLSWITCH=enabled"], [], "login"],
     "signed in": ["off", [], [], "login"]
   }],
-  ["`login --callback <link>`", {
-    "no argument": ["signed-out", [], [], "login --callback"],
-    "a scheme other than `nordvpn`": ["signed-out", [], [], "login --callback https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"],
-    "a `nordvpn://` link without `exchange_token`": ["signed-out", [], [], "login --callback nordvpn://login?action=login&status=done"],
+  shared("`login --callback <link>`", {
     "an unknown or used exchange token": ["signed-out", [], ["login"], `login --callback ${LINK}`],
     "a real Continue link (6.1.1)": "browser-continue, below",
     "signed in, any link": ["off", [], [], `login --callback ${LINK}`]
-  }],
-  ["`login --token <token>`", {
-    "no argument or `\"\"`": ["signed-out", [], [], "login --token"],
-    "only spaces": ["signed-out", [], [], ["login", "--token", "   "]],
+  }),
+  shared("`login --token <token>`", {
     "wrong, revoked or too long": ["signed-out", [], [], "login --token abc"],
     "valid (64 hex characters); spaces around it are trimmed": "the Welcome text, below",
     "signed in": ["off", [], [], `login --token ${TOKEN}`]
-  }],
-  ["`logout`", {
+  }),
+  shared("`logout`", {
     "signed in through the browser (6.1.1)": ["connected", [], [], "logout"],
     "signed in with a token, Kill Switch on or off": "the three lines, below",
     "a token, `--revoke-token` (6.1.1)": "the panel never revokes a token",
-    "a connect runs": "what waits for a connect, below",
-    "signed out": ["signed-out", [], [], "logout"]
-  }]
+    "a connect runs": "what waits for a connect, below"
+  })
 ]
 
 const words = call => typeof call === "string" ? call.split(" ") : call

@@ -1,8 +1,9 @@
 // Writes the README's badges as shields.io endpoint JSON files, the card of
-// numbers (stats.svg, .github/ci/stats-card.mjs) and the two columns of the
-// features picture (features-1.svg, features-2.svg, .github/ci/features-card.mjs),
-// from docs/nordvpn-features.md and what the integration
-// workflow (.github/workflows/integration.yml) saved:
+// numbers (stats.svg, .github/ci/stats-card.mjs), the two columns of the
+// features picture (features-1.svg, features-2.svg, .github/ci/features-card.mjs)
+// and the Marketplace image (preview.svg, .github/ci/preview-card.mjs), from
+// docs/nordvpn-features.md and what the integration workflow
+// (.github/workflows/integration.yml) saved:
 //
 //   node .github/ci/badges.mjs <unit TAP output> <run.sh output> <out dir>
 //
@@ -10,6 +11,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 import { featureColumns, featureCounts, featureShare, parseFeatures } from "./features-card.mjs"
+import { previewCard, shortCount } from "./preview-card.mjs"
 import { statsCard } from "./stats-card.mjs"
 
 const repoFile = name => readFileSync(new URL(`../../${name}`, import.meta.url), "utf8")
@@ -34,8 +36,11 @@ function writeBadges(unitFile, integrationFile, out) {
   badge("unit", "unit", ...tests(unitPass ?? 0, unitAll ?? 0))
 
   const counts = integration.match(/^passed (\d+), failed (\d+)/m)
-  const [pass, fail] = counts ? [Number(counts[1]), Number(counts[2])] : [0, 1]
-  badge("integration", "integration", ...(counts ? tests(pass, pass + fail) : ["did not run", "red"]))
+  // A run that stopped early counts only what ran, and then says how many there are.
+  const early = integration.match(/^Only \d+ of (\d+) cases ran/m)
+  const pass = counts ? Number(counts[1]) : 0
+  const cases = counts ? Math.max(pass + Number(counts[2]), early ? Number(early[1]) : 0) : 0
+  badge("integration", "integration", ...(counts ? tests(pass, cases) : ["did not run", "red"]))
 
   const coverage = unit.match(/^# all files\s*\|\s*(\d+(?:\.\d+)?)\s*\|/m)
   const lines = coverage ? Number(coverage[1]) : null
@@ -48,15 +53,23 @@ function writeBadges(unitFile, integrationFile, out) {
   const all = yes + partly + notYet
   const support = featureShare(features)
 
-  const cells = [
-    { label: "unit tests", value: unitAll ?? "—", ok: unitAll > 0 && unitPass === unitAll },
-    { label: "integration tests", value: counts ? pass + fail : "—", ok: pass > 0 && fail === 0 },
-    { label: "code coverage", value: lines === null ? "—" : coverageText, bar: lines === null ? undefined : lines / 100, ok: lines >= 90 },
-    { label: "nordvpn features", value: support === null ? "—" : `${Math.round(support * 100)}%`, bar: support ?? undefined },
-    { label: "languages", value: readdirSync(new URL("../../texts/", import.meta.url)).filter(f => f.endsWith(".json")).length, ok: true }
-  ]
+  const covered = { value: lines === null ? "—" : coverageText, bar: lines === null ? undefined : lines / 100 }
+  const supported = { value: support === null ? "—" : `${Math.round(support * 100)}%`, bar: support ?? undefined }
+  const languages = readdirSync(new URL("../../texts/", import.meta.url)).filter(f => f.endsWith(".json")).length
   if (all) console.log(`NordVPN features in the plugin: ${yes} yes, ${partly} partly, ${notYet} not yet`)
-  writeFileSync(`${out}/stats.svg`, statsCard(cells))
+  writeFileSync(`${out}/stats.svg`, statsCard([
+    { label: "unit tests", value: unitAll ?? "—", ok: unitAll > 0 && unitPass === unitAll },
+    { label: "integration tests", value: counts ? cases : "—", ok: pass > 0 && pass === cases },
+    { label: "code coverage", ...covered },
+    { label: "nordvpn features", ...supported },
+    { label: "languages", value: languages, ok: true }
+  ]))
+  writeFileSync(`${out}/preview.svg`, previewCard([
+    { label: "languages", value: languages },
+    { label: "tests", value: unitAll === null || !counts ? "—" : shortCount(unitAll + cases) },
+    { label: "features", ...supported },
+    { label: "coverage", ...covered }
+  ]))
   featureColumns(areas).forEach((svg, i) => writeFileSync(`${out}/features-${i + 1}.svg`, svg))
 }
 

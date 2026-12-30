@@ -10,7 +10,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { appendFileSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs"
 import { load } from "../../tests/unit/load.mjs"
-import { block, doc, networkCalls, networkValues, outputPattern, pattern, quoted, rows, said, section, table } from "../../tests/unit/page.mjs"
+import { block, doc, networkValues, outputPattern, pattern, quoted, rows, said, section, signedOutCalls, table } from "../../tests/unit/page.mjs"
 
 const Cli = load("Cli.js")
 const Answer = load("Answer.js")
@@ -124,6 +124,17 @@ console.log(`NordVPN ${installed}; ${PAGE} describes ${written}.`)
 const sameVersion = compare("The version", installed === written, `${written}, the version ${PAGE} describes`,
   `${installed}. What changed: https://github.com/NordSecurity/nordvpn-linux/compare/${written}...${installed}`)
 
+// A command with no row in the list of features is a new one.
+const FEATURES = "docs/nordvpn-features.md"
+const features = readFileSync(new URL("../../" + FEATURES, import.meta.url), "utf8")
+for (const group of ["", "set "]) {
+  for (const [, name] of nordvpn(group + "--help").out.matchAll(/^ {5}([a-z-]+)(?:, \w+)? {2,}/gm)) {
+    const command = "nordvpn " + group + name
+    if (command === "nordvpn set help") continue
+    compare("The command `" + command + "`", new RegExp(command + "(?![\\w-])").test(features), "a row in " + FEATURES, "no row names it")
+  }
+}
+
 // --- the daemon stopped, a user without access, a fresh install ------------------
 
 let r = nordvpn("status")
@@ -176,46 +187,14 @@ compare(r.name + ", with a closed stdin", r.out.startsWith(loops), loops, r.out)
 
 // --- the tables of the page ------------------------------------------------------
 
-// The rows a client can print signed out: the calls that lead there from the
-// default settings, the last one is compared. The texts of the other rows are
-// looked for in the client's files, below.
-const signedOut = {
-  "`connect`": { "signed out": ["connect de"] },
-  "`disconnect`": { "disconnected, signed out too": ["disconnect"] },
-  "`pause`": { "disconnected, or paused already": ["pause 5m"], "no duration or another one": ["pause 10m"] },
-  "The protocol and post-quantum encryption": {
-    "post-quantum on: `set protocol openvpn_udp`": ["set protocol openvpn_udp"],
-    "post-quantum on: `set protocol openvpn_tcp`": ["set protocol openvpn_tcp"],
-    "post-quantum on: `set protocol nordwhisper`": ["set protocol nordwhisper"],
-    "OpenVPN or NordWhisper: `set post-quantum on`": ["set post-quantum off", "set protocol openvpn_udp", "set post-quantum on"],
-    "OpenVPN or NordWhisper: `set post-quantum off`": ["set post-quantum off", "set protocol nordwhisper", "set post-quantum off"]
-  },
-  "`set analytics on|off`": {
-    "the other value": ["set analytics off", "set analytics TRUE"],
-    "the same value": ["set analytics off", "set analytics 0"],
-    "any, a value not in the lists": ["set analytics yes"],
-    "any, two values": ["set analytics on off"]
-  },
-  "`login --callback <link>`": {
-    "no argument": ["login --callback"],
-    "a scheme other than `nordvpn`": ["login --callback https://nordaccount.com/?exchange_token=abc"],
-    "a `nordvpn://` link without `exchange_token`": ["login --callback nordvpn://login?action=login&status=done"]
-  },
-  "`login --token <token>`": {
-    "no argument or `\"\"`": ["login --token"],
-    "only spaces": [["login", "--token", "   "]]
-  },
-  "`logout`": { "signed out": ["logout"] },
-  ...networkCalls
-}
-
 function rowOf(title, key) {
   const row = rows(title).find(x => x.key === key)
   if (!row) throw new Error(`${PAGE}: the table ${title} has no row "${key}"`)
   return row
 }
 
-for (const [title, calls] of Object.entries(signedOut)) {
+// The texts of the other rows are looked for in the client's files, below.
+for (const [title, calls] of Object.entries(signedOutCalls)) {
   for (const [key, list] of Object.entries(calls)) {
     const row = rowOf(title, key)
     nordvpn("set defaults")
@@ -441,8 +420,7 @@ const indent = text => text.split("\n").map(l => "    " + l).join("\n")
 const report = problems.map(p => `${p.what}\n  expected:\n${indent(p.expected)}\n  the client:\n${indent(p.found)}`)
 console.log("\n" + report.join("\n\n") + "\n\n" + verdict)
 if (process.env.GITHUB_ACTIONS) {
-  const escape = s => s.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")
-  console.log("::error title=The NordVPN client changed::" + escape([verdict, ...report].join("\n\n")))
+  console.log("::error title=The NordVPN client changed::" + verdict)
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${verdict}\n\n` + report.map(t => "```\n" + t + "\n```").join("\n") + "\n")
 }
 process.exit(1)

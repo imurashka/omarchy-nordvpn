@@ -78,13 +78,40 @@ export function said(text) {
   return text
 }
 
-// The rows about the network settings that a client prints signed out: the calls
-// that lead there from the default settings, the last one is compared.
+// The rows that a client prints signed out: the calls that lead there from the
+// default settings, the last one is compared. fake.test.mjs and client-check.mjs
+// both walk through them.
 const port53 = "allowlist add port 53 protocol TCP"
 const ports3000 = "allowlist add ports 3000 3010 protocol TCP"
 const subnet192 = "allowlist add subnet 192.0.2.0/24"
 const whisper = ["set post-quantum off", "set protocol nordwhisper"]
-export const networkCalls = {
+export const signedOutCalls = {
+  "`connect`": { "signed out": ["connect de"] },
+  "`disconnect`": { "disconnected, signed out too": ["disconnect"] },
+  "`pause`": { "disconnected, or paused already": ["pause 5m"], "no duration or another one": ["pause 10m"] },
+  "The protocol and post-quantum encryption": {
+    "post-quantum on: `set protocol openvpn_udp`": ["set protocol openvpn_udp"],
+    "post-quantum on: `set protocol openvpn_tcp`": ["set protocol openvpn_tcp"],
+    "post-quantum on: `set protocol nordwhisper`": ["set protocol nordwhisper"],
+    "OpenVPN or NordWhisper: `set post-quantum on`": ["set post-quantum off", "set protocol openvpn_udp", "set post-quantum on"],
+    "OpenVPN or NordWhisper: `set post-quantum off`": [...whisper, "set post-quantum off"]
+  },
+  "`set analytics on|off`": {
+    "the other value": ["set analytics off", "set analytics TRUE"],
+    "the same value": ["set analytics off", "set analytics 0"],
+    "any, a value not in the lists": ["set analytics yes"],
+    "any, two values": ["set analytics on off"]
+  },
+  "`login --callback <link>`": {
+    "no argument": ["login --callback"],
+    "a scheme other than `nordvpn`": ["login --callback https://nordaccount.com/?exchange_token=abc"],
+    "a `nordvpn://` link without `exchange_token`": ["login --callback nordvpn://login?action=login&status=done"]
+  },
+  "`login --token <token>`": {
+    "no argument or `\"\"`": ["login --token"],
+    "only spaces": [["login", "--token", "   "]]
+  },
+  "`logout`": { "signed out": ["logout"] },
   "`set dns`": {
     "any: `set dns 1.1.1.1 1.0.0.1`": ["set dns 1.1.1.1 1.0.0.1"],
     "any: `set dns off`": ["set dns 1.1.1.1", "set dns off"],

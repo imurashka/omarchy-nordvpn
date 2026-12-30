@@ -3,15 +3,11 @@
 // one row per feature with its command, and the status at the right. Two SVG
 // columns; pictures.sh frames them like panels side by side.
 
-import { shareColor } from "./stats-card.mjs"
+import { ACCENT, BG, CARD, esc, FONT, LABEL, meter, VALUE } from "./stats-card.mjs"
 
 const W = 604, PAD = 14, GAP = 12, HEAD = 54, ROW = 64, INSET = 18
-const BG = "#101315", CARD = "#171a1c", LINE = "#24282a", LABEL = "#adb3b6", VALUE = "#e2e4e5"
-const DIM = "#6f7679", FAINT = "#4d5457", TRACK = "#33383b", ACCENT = "#4caf7d"
-const FONT = "JetBrainsMono Nerd Font, JetBrains Mono, monospace"
+const LINE = "#24282a", DIM = "#6f7679", FAINT = "#4d5457"
 const STATUSES = { "Yes": "yes", "Partly": "partly", "Not yet": "notYet" }
-
-const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
 // Areas from `## <area>` and the rows of their tables, in the file's order.
 export function parseFeatures(md) {
@@ -62,14 +58,12 @@ const columnHeight = areas => 2 * PAD + areas.reduce((sum, area) => sum + areaHe
 
 function drawArea(area, y) {
   const x = PAD, w = W - 2 * PAD, right = x + w - INSET
-  const { yes, partly } = featureCounts([area])
-  const share = (yes + partly / 2) / area.rows.length
+  const counts = featureCounts([area])
   const out = [
     `<rect x="${x}" y="${y}" width="${w}" height="${areaHeight(area)}" rx="6" fill="${CARD}"/>`,
     `<text x="${x + INSET}" y="${y + 29}" font-size="14" letter-spacing="1.1" fill="${LABEL}">${esc(area.name.toUpperCase())}</text>`,
-    `<text x="${right}" y="${y + 29}" font-size="15" fill="${VALUE}" text-anchor="end">${yes} <tspan fill="${DIM}">/ ${area.rows.length}</tspan></text>`,
-    `<rect x="${x + INSET}" y="${y + 41}" width="${w - 2 * INSET}" height="3" rx="1.5" fill="${TRACK}"/>`,
-    `<rect x="${x + INSET}" y="${y + 41}" width="${((w - 2 * INSET) * share).toFixed(1)}" height="3" rx="1.5" fill="${shareColor(share)}"/>`
+    `<text x="${right}" y="${y + 29}" font-size="15" fill="${VALUE}" text-anchor="end">${counts.yes} <tspan fill="${DIM}">/ ${area.rows.length}</tspan></text>`,
+    meter(x + INSET, y + 41, w - 2 * INSET, 3, featureShare(counts), 1.5)
   ]
   area.rows.forEach((row, i) => {
     const top = y + HEAD + i * ROW
