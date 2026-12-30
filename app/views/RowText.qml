@@ -23,17 +23,14 @@ Item {
   implicitWidth: Math.max(titleText.implicitWidth, lineText.wholeWidth)
   implicitHeight: lineText.text !== "" ? panel.metrics.rowTextHeight : panel.metrics.rowTitleHeight
 
-  Text {
+  PlainText {
     id: titleText
+    panel: rowText.panel
     objectName: "rowTitle"
     readonly property bool named: rowText.named
     width: parent.width
     anchors.baseline: parent.top
     anchors.baselineOffset: panel.metrics.rowTitleBaseline
-    textFormat: Text.PlainText
-    horizontalAlignment: Text.AlignLeft
-    color: panel.foreground
-    font.family: panel.fontFamily
     font.pixelSize: Style.font.body
     font.bold: rowText.current
     elide: named ? Text.ElideMiddle : Text.ElideRight

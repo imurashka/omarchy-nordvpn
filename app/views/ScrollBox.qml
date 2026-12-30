@@ -2,21 +2,20 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// A box that scrolls: overflow-y: auto, with margin-inline: -gutter and
-// padding-inline: gutter, so its clip sits off the content's edge (see
-// metrics.gutter). Inside it, content is contentWidth wide.
+// A box that scrolls: its clip sits off the content's edge (metrics.gutter), and its
+// scrollbar is on the right in every language. Inside it, content is contentWidth wide.
+// ScrollList is the same as a list.
 Flickable {
   id: scrollBox
   required property var panel
-  Layout.leftMargin: -panel.metrics.gutter
-  Layout.rightMargin: -panel.metrics.gutter
+  Layout.leftMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? panel.metrics.listScrollReach : 0)
+  Layout.rightMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? 0 : panel.metrics.listScrollReach)
   leftMargin: panel.metrics.gutter
-  rightMargin: panel.metrics.gutter
+  rightMargin: leftMargin + panel.metrics.listScrollGutter
   contentWidth: width - leftMargin - rightMargin
   flickableDirection: Flickable.VerticalFlick
   boundsBehavior: Flickable.StopAtBounds
   interactive: contentHeight > height
   clip: true
-  // The page scrolls on the left so the tabs can use the right edge.
-  ScrollBar.vertical: ListScrollBar { list: scrollBox; panel: scrollBox.panel; LayoutMirroring.enabled: true; leftPadding: 0 }
+  ScrollBar.vertical: ListScrollBar { list: scrollBox; panel: scrollBox.panel }
 }

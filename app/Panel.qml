@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.Commons
@@ -121,7 +122,6 @@ Panel {
   readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color accent: Commons.Color.accent
   readonly property color dim: Qt.darker(foreground, 1.55)
-  readonly property color label: Qt.darker(foreground, 1.5)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // Text first: every save gives both lists anew, and the one that says the same must
@@ -961,16 +961,16 @@ Panel {
     y: Math.round(button.height * 0.16)
   }
 
-  // Layout tokens: every gap and inset of the panel, like the custom
-  // properties on a stylesheet's :root. Values come from the shell's own
-  // spacing scale, so a theme that changes it changes this panel too.
+  // The sizes that blocks share, and those that the panel measures or makes itself.
+  // They come from the shell's own spacing scale, so a theme that changes it changes
+  // this panel too. A gap inside one block is a token of Style there.
   QtObject {
     id: layoutMetrics
     readonly property int section: Style.spacing.md      // between the page's blocks
-    readonly property int group: Style.spacing.lg        // between the items of a block: buttons, stat columns
+    readonly property int group: Style.spacing.lg        // from a card's edge to what is on it, and between a glyph and its text
     readonly property int row: Style.spacing.sm          // between the rows of a list
-    readonly property int line: Style.spacing.labelGap   // between the lines of one item
-    readonly property int inset: Style.spacing.rowPaddingX // from a row's or card's edge to its content
+    readonly property int line: Style.spacing.labelGap   // between a number, its label and its meter
+    readonly property int inset: Style.spacing.rowPaddingX // from the edge of the setup and login cards to their text
     readonly property int listRowInset: Style.space(14)   // from the cursor edge to the first glyph and last slot or control
     readonly property int listGlyphSlot: Style.space(24)   // room for a flag
     readonly property int settingGlyphSlot: listGlyphSlot + row - group
@@ -1133,8 +1133,7 @@ Panel {
 
       // On a short screen the tab gives up height, down to three rows; then the
       // whole page scrolls.
-      ScrollBox {
-        panel: root
+      Flickable {
         id: pageScroll
         anchors.fill: parent
         // Leave room for the tabs' scrollbar in the panel padding.
@@ -1147,7 +1146,14 @@ Panel {
         // Room above for the Support box, which reaches into the panel padding.
         anchors.topMargin: -pageScroll.topMargin
         topMargin: root.cardPadding - metrics.section
+        contentWidth: width - leftMargin - rightMargin
         contentHeight: page.height
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentHeight > height
+        clip: true
+        // On the left, so the tabs can use the right edge.
+        Controls.ScrollBar.vertical: ListScrollBar { list: pageScroll; panel: root; LayoutMirroring.enabled: true; leftPadding: 0 }
 
         ColumnLayout {
           id: page
@@ -1175,15 +1181,13 @@ Panel {
 
           // NordVPN does not answer: no state of the VPN and nothing to
           // press, as in NordVPN's app. The panel goes on asking.
-          Text {
+          PlainText {
+            panel: root
             Layout.fillWidth: true
             visible: root.noAnswerHelp !== ""
-            textFormat: Text.PlainText
-            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
             text: root.noAnswerHelp
-            color: root.label
-            font.family: root.fontFamily
+            color: root.dim
             font.pixelSize: Style.font.bodySmall
           }
 

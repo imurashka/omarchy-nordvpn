@@ -534,7 +534,7 @@ var cases = [
     var note = tokenNote(t), tokens = t.button("Get an access token")
     t.eq(note.text, "You are logged out. Your access token is still valid and can be used to log in again until you revoke it in Nord Account", "note")
     t.check(t.until(function() { return tokens.mapToItem(null, 0, 0).y + tokens.height <= note.mapToItem(null, 0, 0).y + 0.01 }, 1000), "the note is not under Get an access token")
-    t.check(C.sameColor(note.color, t.panel.label), "the note is not in the label color")
+    t.check(C.sameColor(note.color, t.panel.dim), "the note is not grey")
     t.check(t.until(function() { return field(t) && field(t).activeFocus }, 1000), "the keyboard is not in the paste field")
     t.eq(t.panel.signinItems.indexOf("tokenNote"), -1, "the note takes the cursor")
     t.eq(t.vpn.lastError, "", "error")

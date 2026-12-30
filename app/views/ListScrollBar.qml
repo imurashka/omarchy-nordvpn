@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic as Basic
 import qs.Commons
 
 // The scrollbar of the tabs and of a search, on the right, and of the page, on the
-// left (ScrollBox.qml).
+// left (Panel.qml).
 Basic.ScrollBar {
   id: bar
   required property Flickable list

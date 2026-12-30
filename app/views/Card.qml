@@ -5,22 +5,20 @@ import qs.Ui
 
 // Setup and sign-in cards grow to fit their text. The glyph pulses while
 // `pulsing` (the sign-in waits for the browser).
-BorderSurface {
-  required property var panel
+CursorSurface {
   id: card
+  required property var panel
   signal clicked()
   signal hovered()
   property string glyph: ""
   property string title: ""
   property string description: ""
-  property bool hasCursor: false
   property bool pulsing: false
 
   implicitHeight: Math.max(Style.space(54), body.implicitHeight + Style.spacing.huge)
-  radius: Style.cornerRadius
+  bordered: true
+  foreground: panel.foreground
   color: Style.controlFill(false, hasCursor, panel.foreground, panel.accent)
-  borderSpec: Border.controlSpec(hasCursor ? "hover-cursor" : "normal", panel.foreground, panel.accent)
-  Behavior on color { ColorAnimation { duration: Style.duration(100) } }
 
   MouseArea {
     anchors.fill: parent
@@ -55,24 +53,19 @@ BorderSurface {
       Layout.alignment: Qt.AlignVCenter
       spacing: Style.spacing.xs
 
-      Text {
+      PlainText {
+        panel: card.panel
         Layout.fillWidth: true
-        textFormat: Text.PlainText
-        horizontalAlignment: Text.AlignLeft
         text: card.title
-        color: panel.foreground
-        font.family: panel.fontFamily
         font.pixelSize: Style.font.body
         font.bold: true
       }
-      Text {
+      PlainText {
+        panel: card.panel
         Layout.fillWidth: true
         visible: text !== ""
-        textFormat: Text.PlainText
-        horizontalAlignment: Text.AlignLeft
         text: card.description
-        color: panel.label
-        font.family: panel.fontFamily
+        color: panel.dim
         font.pixelSize: Style.font.caption
         wrapMode: Text.WordWrap
       }

@@ -95,7 +95,7 @@ A running shell never reads a QML or JS file a second time ([omacom/omarchy#6981
 ## Safety
 
 - **Commands** run as an argument list, never through a shell with a value in it. Each `nordvpn` command has a time limit and a limit of 200 KB for what it prints (`Output.qml`), as a client that prints without end would fill the memory of the whole shell.
-- **What comes from outside** is checked field by field and dropped when it is not as expected; every text is `PlainText`.
+- **What comes from outside** is checked field by field and dropped when it is not as expected; every text is shown as it is, never as markup (`app/views/PlainText.qml`).
 - **The network** is HTTPS only, with a time limit and a size limit and no redirect, so the plugin talks to the two hosts of the README and to no other.
 - **The cache** is read up to a limit, and written through new files that are moved into place (`Cached.part`), so nothing is written through a link with one of its names, nor into a folder that is a link.
 - **The account's** email, plan and details are kept in memory only.

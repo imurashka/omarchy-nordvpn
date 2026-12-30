@@ -3,15 +3,12 @@ import qs.Commons
 import qs.Ui
 
 // A page in the browser, as one small line of text.
-Text {
+PlainText {
   id: link
-  required property var panel
   property bool hasCursor: false
   signal clicked()
   signal pointed()
-  textFormat: Text.PlainText
   color: linkMouse.containsMouse || hasCursor ? panel.foreground : panel.dim
-  font.family: panel.fontFamily
   font.pixelSize: Style.font.caption
   font.underline: true
   CursorSurface {

@@ -13,7 +13,6 @@ CursorSurface {
   hasCursor: panel.hot("back")
   foreground: panel.foreground
   radius: 0
-  color: hasCursor ? fill : "transparent"
   borderSpec: Border.none()
 
   PanelSeparator { anchors.bottom: parent.bottom; foreground: panel.foreground; strength: 0.18 }
@@ -30,31 +29,21 @@ CursorSurface {
       color: panel.dim
       pixelSize: Style.font.heading
     }
-    Text {
+    PlainText {
+      panel: head.panel
       objectName: "pageTitle"
-      textFormat: Text.PlainText
       text: panel.strings.t("setting." + panel.settingsPage)
-      color: panel.foreground
-      font.family: panel.fontFamily
       font.pixelSize: Style.font.body
       font.bold: true
     }
-    // The room beside the title: its width never follows the text in it.
-    Item {
-      Layout.fillWidth: true
-      Layout.fillHeight: true
+    FitText {
+      objectName: "autoConnectPlace"
       Layout.leftMargin: Style.spacing.xs
-
-      FitText {
-        objectName: "autoConnectPlace"
-        width: parent.width
-        anchors.verticalCenter: parent.verticalCenter
-        horizontalAlignment: Text.AlignRight
-        texts: panel.picking ? panel.autoConnectNames : []
-        color: panel.accent
-        font.family: panel.fontFamily
-        font.pixelSize: Style.font.bodySmall
-      }
+      horizontalAlignment: Text.AlignRight
+      texts: panel.picking ? panel.autoConnectNames : []
+      color: panel.accent
+      font.family: panel.fontFamily
+      font.pixelSize: Style.font.bodySmall
     }
   }
 

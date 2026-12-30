@@ -40,6 +40,7 @@ Rectangle {
     spacing: panel.metrics.section
 
     PlainText {
+      panel: consent.panel
       objectName: "consentTitle"
       Layout.fillWidth: true
       Layout.bottomMargin: Style.spacing.lg
@@ -69,6 +70,7 @@ Rectangle {
 
     // The answer failed (`nordvpn set analytics`): the client's words.
     PlainText {
+      panel: consent.panel
       objectName: "consentError"
       Layout.fillWidth: true
       visible: text !== ""
@@ -106,17 +108,16 @@ Rectangle {
     }
   }
 
-  // A caption that wraps, under a bold line when it has a heading, after a
-  // glyph column as wide as a Settings row's when it has a glyph.
+  // A caption that wraps, under a bold line, after a glyph column as wide as a
+  // Settings row's.
   component Paragraph: RowLayout {
     id: paragraph
-    property string glyph: ""
-    property string heading: ""
-    property string detail: ""
+    required property string glyph
+    required property string heading
+    required property string detail
     Layout.fillWidth: true
     spacing: consent.panel.metrics.group
     ListRowGlyph {
-      visible: paragraph.glyph !== ""
       Layout.alignment: Qt.AlignTop
       panel: consent.panel
       columnWidth: consent.panel.metrics.settingGlyphSlot
@@ -128,27 +129,21 @@ Rectangle {
       Layout.fillWidth: true
       spacing: Style.spacing.xs
       PlainText {
+        panel: consent.panel
         Layout.fillWidth: true
-        visible: text !== ""
         text: paragraph.heading
         font.pixelSize: Style.font.bodySmall
         font.bold: true
         wrapMode: Text.WordWrap
       }
       PlainText {
+        panel: consent.panel
         Layout.fillWidth: true
         text: paragraph.detail
-        color: consent.panel.label
+        color: consent.panel.dim
         font.pixelSize: Style.font.caption
         wrapMode: Text.WordWrap
       }
     }
-  }
-
-  component PlainText: Text {
-    textFormat: Text.PlainText
-    horizontalAlignment: Text.AlignLeft
-    color: consent.panel.foreground
-    font.family: consent.panel.fontFamily
   }
 }

@@ -43,10 +43,11 @@ ColumnLayout {
   readonly property bool blocked: panel.vpn.killSwitch
   readonly property string killSwitchItem: blocked ? "killSwitchOff" : "killSwitchOn"
   PlainText {
+    panel: signin.panel
     Layout.fillWidth: true
     visible: signin.blocked || panel.vpn.killSwitchOffHere
     text: panel.strings.t(signin.blocked ? "signin.killSwitch" : "signin.killSwitchStaysOff")
-    color: panel.label
+    color: panel.dim
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
   }
@@ -147,19 +148,21 @@ ColumnLayout {
   // The lines that come and go are last, so none of them moves a control.
   // A text that is not a token; else the token login that runs.
   PlainText {
+    panel: signin.panel
     objectName: "signinCaption"
     readonly property var pasted: field.text !== "" ? Cli.accessToken(field.text) : null
     Layout.fillWidth: true
     visible: text !== ""
     text: pasted && pasted.error ? panel.strings.t(pasted.error)
       : panel.vpn.tokenSigningIn ? panel.strings.t("signin.working") : ""
-    color: panel.label
+    color: panel.dim
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
   }
 
   // The last try failed: a `signin.*` key or the client's words, never markup.
   PlainText {
+    panel: signin.panel
     objectName: "signinError"
     Layout.fillWidth: true
     visible: text !== ""
@@ -174,11 +177,12 @@ ColumnLayout {
   // After a sign-out by token: the token is not revoked (the panel never
   // revokes it unasked: it may serve other computers).
   PlainText {
+    panel: signin.panel
     objectName: "tokenNote"
     Layout.fillWidth: true
     visible: panel.vpn.tokenNote
     text: panel.strings.t("account.tokenValid")
-    color: panel.label
+    color: panel.dim
     font.pixelSize: Style.font.caption
     wrapMode: Text.WordWrap
   }
@@ -188,12 +192,5 @@ ColumnLayout {
     foreground: signin.panel.foreground
     fontFamily: signin.panel.fontFamily
     fontSize: Style.font.bodySmall
-  }
-
-  component PlainText: Text {
-    textFormat: Text.PlainText
-    horizontalAlignment: Text.AlignLeft
-    color: signin.panel.foreground
-    font.family: signin.panel.fontFamily
   }
 }
