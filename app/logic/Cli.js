@@ -492,6 +492,20 @@ function hasEntry(settings, list, change) {
   return !!ports && missingProtocols(ports, settings.allowedPorts).length === 0
 }
 
+// One change of a list by the settings just read, or null when they were not:
+// { args, input } to run, or { error }, "" when what was asked is so already.
+function changeCommand(settings, list, change) {
+  if (!settings) return { error: "signin.timeout" }
+  // Real-time protection went on elsewhere: a server would turn it off, and
+  // the user was not asked.
+  var args = list !== "dns" ? allowlistArgs(settings, change) : change.add && settings.protection ? null : dnsArgs(settings.dns, change)
+  if (!args) return { error: change.add && !hasEntry(settings, list, change) ? "list.changed" : "" }
+  // NordVPN asks before a subnet deletes others. The user has said yes in
+  // the panel; without that it is a no, so one that has come to the list
+  // since the read stays.
+  return { args: args, input: change.kind === "subnet" && change.add ? ((change.told || []).length > 0 ? "y\n" : "n\n") : "" }
+}
+
 function pauseArgs(duration) {
   return PAUSES.indexOf(duration) !== -1 ? ["pause", duration] : null
 }

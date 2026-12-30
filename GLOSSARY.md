@@ -36,6 +36,8 @@ _Avoid_ in the code and the docs: server list. The panel's texts say it for the 
 
 **Auto-connect place**: the target NordVPN connects to at startup. NordVPN holds it, and its command never prints it.
 
+**Command**: what one press asks of NordVPN, as one run of `nordvpn`: a connect, a setting, a change of a list, a logout. It is in the queue (`Queue.js`) from the press until the panel can see its result, and goes through these phases: it _waits_ for an earlier command, _prepares_ (what it needs is read: the server of a pair, or the settings before a change of a list), _runs_, and has _ended_, until a read shows what it did. A command that only reads (`status`, `settings`) is a read, not one of these.
+
 **Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state; at the right the Support cup, or the button Update or Restart shell. Its height is always the same. The code calls it hero (`HeroBar.qml`, `heroLine`).
 _Avoid_: hero (in a text).
 

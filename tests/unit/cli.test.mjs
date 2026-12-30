@@ -286,7 +286,7 @@ test("a DNS server as NordVPN's app takes it: IPv4 only, spaces around it do not
 })
 
 test("a change of the DNS servers sends the whole list, and nothing when there is nothing to do", () => {
-  const args = (servers, change) => { const a = Cli.dnsArgs(servers, change); return a && a.join(" ") }
+  const args = (dns, change) => { const a = Cli.changeCommand({ dns, protection: false }, "dns", change).args; return a ? a.join(" ") : null }
   assert.equal(args([], { add: "1.1.1.1" }), "set dns 1.1.1.1")
   assert.equal(args(["9.9.9.9", "1.1.1.1"], { add: "8.8.8.8" }), "set dns 9.9.9.9 1.1.1.1 8.8.8.8")
   assert.equal(args(["9.9.9.9", "1.1.1.1"], { remove: "9.9.9.9" }), "set dns 1.1.1.1")
@@ -318,7 +318,7 @@ test("a subnet for the allowlist, and the subnets of the list that it would dele
 
 test("the command for a change of the allowlist, and none that would delete what the user was not told", () => {
   const settings = Cli.parseSettings("Protocol: NordLynx\nAllowlisted ports:\n\t53 (TCP)\n\t3000 - 3010 (UDP|TCP)\nAllowlisted subnets:\n\t192.0.2.0/26\n\t192.0.2.64/26\n")
-  const args = change => { const a = Cli.allowlistArgs(settings, change); return a && a.join(" ") }
+  const args = change => { const a = Cli.changeCommand(settings, "allowlist", change).args; return a ? a.join(" ") : null }
   const port = (what, value) => args({ kind: "port", [what]: value })
   const subnet = (what, value, told) => args({ kind: "subnet", [what]: value, told })
   assert.equal(args({ clear: true }), "allowlist remove all")
@@ -646,9 +646,20 @@ test("signinResult: a pasted token signs in at rc 0; the client's refusals have 
   assert.deepEqual(Cli.signinResult(1, `Continue in the browser: ${attempt}\n`, false, token), { error: `Continue in the browser: ${attempt}` })
 })
 
-test("is an entry on the list already", () => {
-  const settings = { dns: ["1.1.1.1"], allowedSubnets: ["192.0.2.0/24"], allowedPorts: [{ from: 53, to: 53, protocols: ["UDP"] }] }
-  const has = (list, add, kind) => Cli.hasEntry(settings, list, { add, kind })
-  assert.deepEqual([has("dns", "1.1.1.1"), has("dns", "9.9.9.9"), has("allowlist", "192.0.2.128/25", "subnet"), has("allowlist", "192.0.0.0/16", "subnet"), has("allowlist", "53/UDP", "port"), has("allowlist", "53/UDP|TCP", "port")],
-    [true, false, true, false, true, false])
+test("a change of a list that cannot be made says so; one that is made already needs no word", () => {
+  const settings = { dns: ["1.1.1.1"], protection: false, allowedSubnets: ["192.0.2.0/24"], allowedPorts: [{ from: 53, to: 53, protocols: ["UDP"] }] }
+  const error = (list, change, now = settings) => Cli.changeCommand(now, list, change).error
+  assert.equal(error("dns", { add: "9.9.9.9" }, null), "signin.timeout", "the settings were not read")
+  assert.equal(error("dns", { add: "9.9.9.9" }, { ...settings, protection: true }), "list.changed", "Real-time protection went on")
+  assert.equal(error("dns", { add: "9.9.9.9" }, { ...settings, dns: ["1.1.1.1", "8.8.8.8", "8.8.4.4"] }), "list.changed", "no room any more")
+  assert.equal(error("allowlist", { kind: "subnet", add: "192.0.0.0/16" }), "list.changed", "it would delete a subnet that nobody named")
+  for (const [list, change] of [["dns", { add: "1.1.1.1" }], ["dns", { remove: "9.9.9.9" }], ["allowlist", { kind: "subnet", add: "192.0.2.0/24" }], ["allowlist", { kind: "port", add: "53/UDP" }], ["allowlist", { kind: "port", remove: "22/TCP" }]])
+    assert.equal(error(list, change), "", JSON.stringify(change))
+})
+
+test("NordVPN's question about a subnet that deletes others gets the yes of the panel, or a no", () => {
+  const input = change => Cli.changeCommand({ allowedSubnets: ["192.0.2.0/25"], allowedPorts: [] }, "allowlist", change).input
+  assert.equal(input({ kind: "subnet", add: "192.0.2.0/24", told: ["192.0.2.0/25"] }), "y\n")
+  assert.equal(input({ kind: "subnet", add: "10.0.0.0/8" }), "n\n")
+  for (const change of [{ kind: "subnet", remove: "192.0.2.0/25" }, { kind: "port", add: "22/TCP" }, { clear: true }]) assert.equal(input(change), "", JSON.stringify(change))
 })
