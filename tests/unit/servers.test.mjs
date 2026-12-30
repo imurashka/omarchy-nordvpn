@@ -237,7 +237,16 @@ test("a server of Double VPN is found by the words that find its pair, and besid
 test("the server that is meant: not after a half-typed number, nor when the words fit two countries as well", () => {
   assert.deepEqual([found("pl3"), found("poland 3180"), found("nl90")], [["pl31", "pl318", "pl3180"], ["pl3180!"], ["nl900", "nl901"]])
   // "Sweden #18" itself, before the pair whose name starts with it.
-  assert.deepEqual([found("sweden 18"), found("sw 18"), found("united 318")], [["se18!", "se-nl18"], ["se18", "se-nl18"], ["uk318!"]])
+  assert.deepEqual([found("sweden 18"), found("sw 18"), found("united 318")], [["se18!", "se-nl18"], ["se18!", "se-nl18"], ["uk318!"]])
+})
+
+test("a pair whose entry alone is named comes after all others, and is never meant: it would come out in another country", () => {
+  for (const query of ["canada 64", "Canada #64", "double vpn canada 64", "canada double 64"]) assert.deepEqual(found(query), ["ca-us64"], query)
+  for (const query of ["canada › 64", "canada us 64", "double vpn us 64"]) assert.deepEqual(found(query), ["ca-us64!"], query)
+  // Out in Sweden comes before in through it, whatever the names of the others.
+  const list = Servers.parse(JSON.stringify([["se-ca", "CA", "Toronto", "SE"], ["uk-se", "SE", "Stockholm", "GB"]]
+    .map(([tag, code, city, entry]) => ({ tag, code, city, entry, groups: [1], technologies: [35], numbers: [1] }))))
+  assert.deepEqual(Servers.find(list, catalog, "double vpn sweden 1", "nordlynx").map(s => s.name), ["uk-se1", "se-ca1"])
 })
 
 test("the search takes a number and a name as a keyboard, NordVPN and the panel write them", () => {

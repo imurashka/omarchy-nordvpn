@@ -76,12 +76,14 @@ function tagName(name) {
   return String(name || "").replace(/['’]/g, "").trim().replace(/\s+/g, "_")
 }
 
-// For comparing names: no capitals, no accents. The Turkish ı has no accent to
-// take away, and not everybody types the joiners inside a word (si, fa).
+// For comparing names: no capitals, no accents. These letters have no accent to
+// take away: how people type them without one.
+var PLAIN = { "ı": "i", "ł": "l", "đ": "d", "ð": "d", "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "þ": "th", "ς": "σ", "ي": "ی", "ى": "ی", "ك": "ک", "ة": "ه" }
+// Nor does everybody type the hamza (ar), an apostrophe as the name has it (uk,
+// uz, he) or the joiners inside a word (si, fa).
 function fold(text) {
-  var s = String(text || "").toLowerCase()
-  if (typeof s.normalize === "function") s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  return s.replace(/ı/g, "i").replace(/[\u200c\u200d]/g, "")
+  return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0653-\u0655\u200c\u200d'’‘ʻʼ׳]/g, "")
+    .replace(/[ıłđðøæœßþςيىكة]/g, function(letter) { return PLAIN[letter] })
 }
 
 // A connection target and its key. Keys are what favorites, recents and
@@ -243,15 +245,16 @@ function matchScore(name, q) {
 }
 
 // Codes people type that are not the country's ISO code.
-var CODE_ALIASES = { uk: "GB" }
+var CODE_ALIASES = { uk: "GB", usa: "US", uae: "AE" }
 
-// The ISO code (or its alias) first, then the best of the English and the
-// local name.
+// The best of the English and the local name. The ISO code (or its alias) comes
+// right after a whole name: "mỹ" is the United States in Vietnamese, and Malaysia
+// has the code MY.
 function countryScore(c, q) {
-  if (c.code !== "" && (fold(c.code) === q || CODE_ALIASES[q] === c.code)) return 0
   var english = matchScore(c.name, q)
   var local = c.local ? matchScore(c.local, q) : -1
-  return english < 0 ? local : local < 0 ? english : Math.min(english, local)
+  var score = english < 0 ? local : local < 0 ? english : Math.min(english, local)
+  return score !== 0 && c.code !== "" && (fold(c.code) === q || CODE_ALIASES[q] === c.code) ? 0.5 : score
 }
 
 // Search over countries (by English or local name, or ISO code) and cities.
