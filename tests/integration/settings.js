@@ -824,6 +824,39 @@ var cases = [
       t.eq([item(t, "subnetField").activeFocus, item(t, "subnetField").text, item(t, "subnetField").selectedText, ran(t)], [true, "192.0.2.0/24", "", []], "keyboard, text, selected, commands")
     })
   } },
+  { id: "SET-135", state: "off", vars: ["SUBNETS=10.0.0.0/8", "LAN=disabled"], title: "A question takes the keyboard from the field of the firewall mark, and the field goes off in a terminal: after the question the keys work on the page, and Esc closes it", run: function(t) {
+    open(t); at(t, "fwmark"); t.panel.editSetting("fwmark"); t.type("0x7")
+    t.panel.activateSetting("lan-discovery"); t.wait(50); t.check(t.panel.confirming, "no question")
+    t.fake("set firewall off"); t.vpn.refresh()
+    t.check(t.until(function() { return !field(t).enabled }, 3000), "the field is on")
+    t.key(Qt.Key_Escape); t.wait(50)
+    t.eq([t.panel.confirming, dialog(t).activeFocus], [false, false], "question, its keyboard")
+    var before = cursorId(t); t.key(Qt.Key_Up)
+    t.check(cursorId(t) !== before, "an arrow does nothing on " + before)
+    t.key(Qt.Key_Escape); t.eq(t.panel.settingsPage, "", "page after Esc")
+    t.key(Qt.Key_Escape); t.eq(t.panel.opened, false, "open after another Esc")
+  } },
+  { id: "SET-136", state: "off", vars: ["SUBNETS=10.0.0.0/8", "LAN=disabled", "DNS=1.1.1.1"], title: "The question before LAN discovery or Real-time protection deletes something ends when it is deleted in a terminal, and nothing runs", run: function(t) {
+    open(t)
+    ;[["lan-discovery", ASK_LAN, "allowlist remove all"], ["protection", ASK_DNS, "set dns off"]].forEach(function(one) {
+      at(t, one[0]); t.panel.activateSetting(one[0]); t.wait(50)
+      t.check(t.panel.confirming && t.shows(one[1]), one[0] + ": no question"); t.wait(1200)
+      t.check(t.panel.confirming, one[0] + ": the question went by itself")
+      t.fake(one[2]); t.vpn.refresh(); t.clearCalls()
+      t.check(t.until(function() { return !t.panel.confirming }, 3000), one[0] + ": still asks")
+      t.eq(ran(t), [], one[0] + ": commands")
+    })
+  } },
+  { id: "SET-137", state: "off", title: "A field goes off while the user types in it, and they go on in the search: when it can be used again, it does not take the keyboard", run: function(t) {
+    open(t); at(t, "fwmark"); t.panel.editSetting("fwmark"); t.type("0x7")
+    t.fake("set firewall off"); t.vpn.refresh()
+    t.check(t.until(function() { return !field(t).enabled }, 3000), "the field is on")
+    t.click(t.panel.searchField); t.type("ger"); t.key(Qt.Key_Escape); t.wait(100)
+    t.eq([t.panel.query, t.panel.settingsPage], ["", "security"], "query, page")
+    t.fake("set firewall on"); t.vpn.refresh()
+    t.check(t.until(function() { return field(t).enabled }, 3000), "the field is off"); t.wait(100)
+    t.check(!field(t).activeFocus, "the field took the keyboard")
+  } },
   { id: "SET-110", state: "off", vars: ["DNS=1.1.1.1", "PORTS=22"], title: "Deleting the only entry keeps a half-typed one: the field is off with its text, and the switch opens it again", run: function(t) {
     ;[["dns", "dns-add", "dnsField", "9.9.9", "dns:1.1.1.1", "Use custom DNS"], ["allowlist", "allowlist-port", "portField", "300", "port:22/UDP|TCP", "Use allowlist"]].forEach(function(one) {
       open(t); t.panel.settingsPage = one[0]; t.wait(100); t.panel.editSetting(one[1]); t.type(one[3])

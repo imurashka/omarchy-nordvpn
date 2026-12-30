@@ -176,7 +176,8 @@ Panel {
     rows: picking ? Rows.autoConnectRows(catalog, groups, openPath, query, vpn.layoutKeys)
       : searching ? Rows.searchRows(catalog, groups, serversFor, query, favorites, openPath, vpn.layoutKeys, view === "specialty", openGroup)
       : view === "favorites" ? Rows.favoritesTab(catalog, groups, serverOf, favorites, recents, openPath)
-      : view === "specialty" ? Rows.specialtyRows(groups, favorites, openPath) : Rows.locationRows(catalog, favorites, openPath)
+      : view === "specialty" ? Rows.specialtyRows(groups, favorites, openPath)
+      : view === "locations" ? Rows.locationRows(catalog, favorites, openPath) : []
   })
   readonly property var rows: listing.rows
   // A query that finds nothing may be typed on the wrong layout: read them.
@@ -236,11 +237,15 @@ Panel {
   // and that changes them.
   readonly property string screen: Cursor.areas(vpn)[0]
   // The sign-in screen's items, top to bottom (Cursor.signinItems). When
-  // Kill Switch changes, the cursor goes back to where it starts; every
-  // settings read makes a new list, and that must not move it.
+  // Kill Switch changes, the cursor goes back to where it starts, or to the
+  // paste field while it has text; every settings read makes a new list, and
+  // that must not move it.
   readonly property var signinItems: Cursor.signinItems(vpn)
   readonly property bool signinKillSwitch: vpn.killSwitch
-  onSigninKillSwitchChanged: signinIndex = Cursor.signinStart(Cursor.signinItems(vpn))
+  onSigninKillSwitchChanged: {
+    var items = Cursor.signinItems(vpn)
+    signinIndex = pasteField && pasteField.text !== "" ? items.indexOf("paste") : Cursor.signinStart(items)
+  }
 
   readonly property var lastTarget: Catalog.targetFromKey(lastTargetKey, vpn.catalog) || { kind: "recommended" }
   // Where Reconnect and Resume now go, and the reconnect for a new protocol:
@@ -493,6 +498,7 @@ Panel {
     ask({
       text: function() { return strings.t("setting." + id + ".confirm") },
       button: "setting." + id + ".confirmYes",
+      stands: function() { return Cli.deletesOwn(vpn.vpnSettings, id) },
       yes: function() { vpn.setOption(id, true) }
     })
   }
@@ -643,18 +649,20 @@ Panel {
     if ((event.modifiers & ~Qt.KeypadModifier) !== Qt.AltModifier || !ready || question) return false
     var at = event.key >= Qt.Key_1 && event.key <= Qt.Key_9 ? event.key - Qt.Key_1 : event.nativeScanCode - 10
     if (at < 0 || at >= tabOptions.length) return false
-    query = ""
     area = "content"
     settingIndex = 0
     setView(tabOptions[at].value)
     cursorActive = false
-    if (!listView) keyCatcher.forceActiveFocus()
     return true
   }
 
   function setView(next) {
+    if (searching) query = ""
     keyMoved()
-    if (view === next && !picking && settingsPage === "") return
+    if (view === next && !picking && settingsPage === "") {
+      if (ready && !listView && !question && keyCatcher) keyCatcher.forceActiveFocus()
+      return
+    }
     endQuestion()
     if (picking || settingsPage !== "") {
       picking = false
@@ -690,11 +698,12 @@ Panel {
   }
 
   // Esc closes the pause lengths first, then what stands over the map, then goes
-  // one level back, then closes the panel.
+  // one level back, then closes the panel. Without an answer from NordVPN no level
+  // shows, so it closes at once.
   function stepOut() {
     if (pauseOpen) pauseOpen = false
     else if (notice) closeNotice()
-    else if (!goBack()) close()
+    else if (!ready || !goBack()) close()
   }
 
   // One level back: from the places for auto-connect, or from a page of
@@ -976,7 +985,7 @@ Panel {
 
   function favoriteCursor() { toggleFavorite(Cursor.favoriteKey(cursorState(), cursorPage())) }
 
-  // Up, Down or Enter (dy 0) in the search field.
+  // Up or Down in the search field.
   function searchStep(dy) {
     applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
   }
@@ -1058,6 +1067,7 @@ Panel {
     // A key has changed the list, so a resting pointer points at nothing in it.
     keyMoved()
     pointed = false
+    lostField = ""
     if (locationList) locationList.positionViewAtBeginning()
     // The cursor waits for the rows of this query. Here they may not be there
     // yet, and then they call fitCursor again.
@@ -1117,9 +1127,9 @@ Panel {
   function enterScreen() {
     if (screen !== "main" && settingsPage !== "" && settingsFlick && settingsFlick.typedIn() !== "") lostField = settingsFlick.typedIn()
     area = screen
-    // The places for auto-connect and a page of Settings outlive a moment
-    // without an answer. Enter is meant for them, not for the first button.
-    if ((picking || settingsPage !== "") && screen === "main") {
+    // The places for auto-connect, a page of Settings and a search outlive a
+    // moment without an answer. Enter is meant for them, not for the first button.
+    if ((deeper || searching) && screen === "main") {
       area = "content"
       cursorActive = false
     }
@@ -1141,8 +1151,11 @@ Panel {
     vpn.lastError = ""
     endQuestion()
     if (screen === "consent" || screen === "signin") {
+      query = ""
       picking = false
       settingsPage = ""
+      // What has just closed took the cursor with it.
+      cursorActive = true
     }
     enterScreen()
   }
@@ -1349,10 +1362,14 @@ Panel {
           // Cancel first, unlike the shell's other confirm dialogs: Enter on
           // a row, then Enter again, must never change it all and drop the VPN.
           selectedIndex = 0
-          if (opened) forceActiveFocus()
-          else if (root.askedInField !== "" && root.settingIds.indexOf(root.askedInField) !== -1) root.editSetting(root.askedInField)
+          if (opened) {
+            forceActiveFocus()
+            return
+          }
+          // First, since a field that is off now takes no keyboard.
+          keyCatcher.forceActiveFocus()
+          if (root.askedInField !== "" && root.settingIds.indexOf(root.askedInField) !== -1) root.editSetting(root.askedInField)
           else if (root.askedInSearch) root.focusSearch()
-          else keyCatcher.forceActiveFocus()
         }
         Keys.onPressed: function(event) {
           byKey = true

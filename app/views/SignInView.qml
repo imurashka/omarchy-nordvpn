@@ -57,7 +57,12 @@ ColumnLayout {
     opacity: panel.vpn.saving("killswitch") ? panel.metrics.offOpacity : 1
     hasCursor: signin.hasCursor(signin.killSwitchItem)
     onHovered: function(on) { if (on) signin.point(signin.killSwitchItem) }
-    onClicked: panel.vpn.setKillSwitchAtSignIn(!signin.blocked)
+    // The other button comes under the pointer.
+    onClicked: {
+      if (panel.secondClick()) return
+      panel.vpn.setKillSwitchAtSignIn(!signin.blocked)
+      panel.clickSwapped()
+    }
   }
 
   Card {
