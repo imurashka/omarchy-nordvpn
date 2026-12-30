@@ -97,7 +97,7 @@ A running shell never reads a QML or JS file a second time ([omacom/omarchy#6981
 - **Commands** run as an argument list, never through a shell with a value in it. Each `nordvpn` command has a time limit and a limit of 200 KB for what it prints (`Output.qml`), as a client that prints without end would fill the memory of the whole shell.
 - **What comes from outside** is checked field by field and dropped when it is not as expected; every text is `PlainText`.
 - **The network** is HTTPS only, with a time limit and a size limit and no redirect, so the plugin talks to the two hosts of the README and to no other.
-- **The cache** is read up to a limit, and written through new files that are moved into place (`Service.cachePart`), so nothing is written through a link with one of its names, nor into a folder that is a link.
+- **The cache** is read up to a limit, and written through new files that are moved into place (`Cached.part`), so nothing is written through a link with one of its names, nor into a folder that is a link.
 - **The account's** email, plan and details are kept in memory only.
 - **The page that `nordvpn login` prints** goes to the browser only when it is https on `nordvpn.com` or `nordaccount.com` (or a subdomain), printable ASCII, at most 1000 characters (`Cli.loginUrl`).
 
@@ -132,9 +132,9 @@ The head of each file says what it holds. The map:
 | Where | What |
 |---|---|
 | `app/Panel.qml` | The bar icon, the order of the blocks (a tree over `KeyboardPanel`), the keys, the questions, the IPC calls, what is saved in `shell.json`. It applies what `Cursor.js` returns, scrolls and focuses |
-| `app/Service.qml`, `Read.qml`, `Output.qml` | The processes and the polling. A command that only reads is a `Read`; every command the user asks for goes through `Queue.js`; the login is a process of its own |
+| `app/Service.qml`, `Read.qml`, `Output.qml`, `Cached.qml` | The processes and the polling. A command that only reads is a `Read`; a list of NordVPN's API that is kept in the cache is a `Cached`; every command the user asks for goes through `Queue.js`; the login is a process of its own |
 | `app/views/` | One QML file for each block of the panel |
-| `app/logic/` | What can be tested without QML: what `nordvpn` prints and takes (`Cli`), whether it answers (`Answer`), the queue of commands (`Queue`), the end of a pause (`Pause`), countries and targets (`Catalog`), servers and groups (`Servers`, `servers.jq`), the rows of the lists and the search (`Rows`, `KeyLayouts`, `layout_keys.py`), the pages of Settings (`Settings`), the keyboard cursor (`Cursor`), every word and glyph (`Labels`), the map (`Geo`, `WorldMask`), the plugin's update (`Release`), the cup (`Coffee`) |
+| `app/logic/` | What can be tested without QML: what `nordvpn` prints and takes (`Cli`), whether it answers (`Answer`), the queue of commands (`Queue`), the end of a pause (`Pause`), countries and targets (`Catalog`, `countries.jq`), servers and groups (`Servers`, `servers.jq`), the rows of the lists and the search (`Rows`, `KeyLayouts`, `layout_keys.py`), the pages of Settings (`Settings`), the keyboard cursor (`Cursor`), every word and glyph (`Labels`), the map (`Geo`, `WorldMask`), the plugin's update (`Release`), the cup (`Coffee`) |
 | `texts/` | The panel's strings, one file for each of Omarchy's 50 languages: [texts.md](texts.md) |
 | `tests/` | [tests/README.md](../tests/README.md) |
 | `tools/check.mjs` | Checks the manifest, the version, `texts/` and the links of the docs |

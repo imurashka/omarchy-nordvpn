@@ -67,12 +67,6 @@ function clampIndex(index, count) {
   return Math.max(0, Math.min(count - 1, index))
 }
 
-function copy(cursor) {
-  var out = {}
-  for (var k in cursor) out[k] = cursor[k]
-  return out
-}
-
 // Moves into the next or previous area. The content is the last one, and
 // entering it lands on its first item.
 function stepArea(c, page, delta) {
@@ -87,7 +81,7 @@ function stepArea(c, page, delta) {
 // An arrow key: dx and dy are -1, 0 or 1. The first key only shows the
 // cursor where it is.
 function move(cursor, page, dx, dy) {
-  var c = copy(cursor)
+  var c = Object.assign({}, cursor)
   if (!c.active) {
     c.active = true
     if (page.areas.indexOf(c.area) < 0) c.area = "content"
@@ -200,7 +194,7 @@ function removal(c, page) {
 // list's first row, the next ones step through it, and up from the first
 // row leaves the list as it does outside the field.
 function searchStep(cursor, page, dy) {
-  var c = copy(cursor)
+  var c = Object.assign({}, cursor)
   if (!c.active || c.area !== "content") {
     c.active = true
     c.area = "content"
@@ -217,7 +211,7 @@ function searchStep(cursor, page, dy) {
 // follows the text, so Enter does what the cursor shows: on the field's row
 // while it has text (Enter signs in), back on the card when it is emptied.
 function followPaste(cursor, page, hasText) {
-  var c = copy(cursor)
+  var c = Object.assign({}, cursor)
   var at = (page.signin || []).indexOf("paste")
   if (c.area !== "signin" || at < 0) return c
   if (hasText) {
@@ -239,7 +233,7 @@ function followPaste(cursor, page, hasText) {
 // first row. The first results of a query, also when they come late, have it
 // only when Enter may take the first one (Rows.firstIsMeant).
 function fit(cursor, page, resetMain, before, newQuery) {
-  var c = copy(cursor)
+  var c = Object.assign({}, cursor)
   if (newQuery) {
     c.area = "content"
     c.active = Rows.firstIsMeant(page.rows)
