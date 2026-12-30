@@ -95,8 +95,9 @@ CursorSurface {
     sourceComponent: setting.trailing
   }
 
-  Text {
+  PlainText {
     id: noteText
+    panel: setting.panel
     objectName: "settingNote"
     visible: text !== ""
     anchors.left: parent.left
@@ -105,12 +106,9 @@ CursorSurface {
     anchors.leftMargin: panel.metrics.listRowInset
     anchors.rightMargin: panel.metrics.listRowInset
     anchors.bottomMargin: (setting.height - control.y - control.height - height) / 2
-    textFormat: Text.PlainText
-    horizontalAlignment: Text.AlignLeft
     wrapMode: Text.WordWrap
     text: setting.note
     color: panel.dim
-    font.family: panel.fontFamily
     font.pixelSize: Style.font.caption
   }
 }

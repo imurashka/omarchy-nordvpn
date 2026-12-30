@@ -61,7 +61,7 @@ ColumnLayout {
       width: locationList.contentWidth
       height: locationList.slot
       // The color of the panel, never see-through.
-      color: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1)
+      color: Util.alpha(Commons.Color.popups.background, 1)
       LocationRow {
         panel: view.panel
         width: parent.width
@@ -81,15 +81,14 @@ ColumnLayout {
     footer: Item {
       width: locationList.contentWidth
       height: messageText.text === "" ? 0 : messageText.implicitHeight
-      Text {
+      PlainText {
         id: messageText
+        panel: view.panel
         objectName: "listMessage"
         width: parent.width
         topPadding: locationList.count > 0 ? panel.metrics.group : 0
-        textFormat: Text.PlainText
         text: view.message
         color: panel.dim
-        font.family: panel.fontFamily
         font.pixelSize: Style.font.bodySmall
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

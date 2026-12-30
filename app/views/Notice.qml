@@ -25,14 +25,12 @@ ColumnLayout {
       font.family: panel.fontFamily
       font.pixelSize: Style.font.body
     }
-    Text {
+    PlainText {
+      panel: notice.panel
       objectName: "noticeTitle"
       Layout.fillWidth: true
-      textFormat: Text.PlainText
-      horizontalAlignment: Text.AlignLeft
       text: notice.said ? notice.said.title : ""
       color: notice.tone
-      font.family: panel.fontFamily
       font.pixelSize: Style.font.body
       font.bold: true
       elide: Text.ElideRight
@@ -48,14 +46,11 @@ ColumnLayout {
     }
   }
 
-  Text {
+  PlainText {
+    panel: notice.panel
     objectName: "noticeText"
     Layout.fillWidth: true
-    textFormat: Text.PlainText
-    horizontalAlignment: Text.AlignLeft
     text: notice.said ? notice.said.text : ""
-    color: panel.foreground
-    font.family: panel.fontFamily
     font.pixelSize: Style.font.bodySmall
     wrapMode: Text.WordWrap
     // NordVPN's longest reason takes five.

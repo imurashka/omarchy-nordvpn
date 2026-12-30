@@ -33,7 +33,6 @@ Item {
         hasCursor: panel.hot("tabs") && (panel.gate.leads ? tabMouse.containsMouse : open)
         foreground: panel.foreground
         radius: 0
-        color: hasCursor ? fill : "transparent"
         borderSpec: Border.none()
 
         // The open tab is bold, and in some fonts that is wider: a press must not move the tabs.
@@ -52,14 +51,13 @@ Item {
             font.family: panel.fontFamily
             font.pixelSize: Style.font.body
           }
-          Text {
+          PlainText {
             id: label
+            panel: tabs.panel
             anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
             text: tab.modelData.label
             objectName: "tabLabel"
             color: tab.open ? panel.foreground : panel.dim
-            font.family: panel.fontFamily
             font.pixelSize: Style.font.bodySmall
             font.bold: tab.open
           }

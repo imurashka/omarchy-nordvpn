@@ -26,23 +26,17 @@ ColumnLayout {
     text: Labels.CAPTIONS.map(function(key) { return panel.tr.t(key, "2001:db8::1") }).join(" ")
   }
 
-  // The room for the caption: its width never follows the text in it.
-  Item {
-    Layout.fillWidth: true
+  FitText {
+    id: caption
     Layout.preferredHeight: captionSample.implicitHeight
-
-    FitText {
-      id: caption
-      anchors.fill: parent
-      horizontalAlignment: Text.AlignLeft
-      verticalAlignment: Text.AlignVCenter
-      objectName: "mainCaption"
-      texts: panel.mainCaptions.texts
-      color: panel.mainCaptions.tone === "urgent" ? panel.urgent : panel.mainCaptions.tone === "bright" ? panel.foreground : panel.label
-      font.family: panel.fontFamily
-      font.pixelSize: Style.font.caption
-      font.letterSpacing: panel.metrics.tracking
-    }
+    horizontalAlignment: Text.AlignLeft
+    verticalAlignment: Text.AlignVCenter
+    objectName: "mainCaption"
+    texts: panel.mainCaptions.texts
+    color: panel.mainCaptions.tone === "urgent" ? panel.urgent : panel.mainCaptions.tone === "bright" ? panel.foreground : panel.dim
+    font.family: panel.fontFamily
+    font.pixelSize: Style.font.caption
+    font.letterSpacing: panel.metrics.tracking
   }
 
   RowLayout {

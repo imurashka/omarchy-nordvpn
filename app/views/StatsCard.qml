@@ -23,11 +23,10 @@ Rectangle {
 
     // Formatted digits can use a taller font than the dash shown when off, and
     // digits and Latin letters in one line are taller than each alone.
-    Text {
+    PlainText {
       id: valueSample
+      panel: card.panel
       visible: false
-      textFormat: Text.PlainText
-      font.family: panel.fontFamily
       font.pixelSize: Style.font.title
       font.bold: true
       text: "— GiB " + panel.tr.num(1234567890)
@@ -48,25 +47,22 @@ Rectangle {
 
         // fillWidth on the texts lets the column fill its cell: a layout is
         // never wider than its children allow.
-        Text {
+        PlainText {
+          panel: card.panel
           Layout.fillWidth: true
           horizontalAlignment: Text.AlignHCenter
-          textFormat: Text.PlainText
           text: String(modelData.label).toUpperCase()
-          color: panel.label
-          font.family: panel.fontFamily
+          color: panel.dim
           font.pixelSize: Style.font.caption
           font.letterSpacing: panel.metrics.tracking
         }
-        Text {
+        PlainText {
+          panel: card.panel
           Layout.fillWidth: true
           Layout.preferredHeight: valueSample.implicitHeight
           horizontalAlignment: Text.AlignHCenter
           verticalAlignment: Text.AlignVCenter
-          textFormat: Text.PlainText
           text: String(modelData.value)
-          color: panel.foreground
-          font.family: panel.fontFamily
           font.pixelSize: Style.font.title
         }
         // The server's load as a meter under its number.

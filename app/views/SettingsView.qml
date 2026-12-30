@@ -1,6 +1,4 @@
 import QtQuick
-import QtQuick.Controls as Controls
-import QtQuick.Layouts
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -11,11 +9,7 @@ import "../logic/Settings.js" as Settings
 // what its kind has at the end (Settings.js).
 ScrollBox {
   id: settingsBox
-  Layout.leftMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? panel.metrics.listScrollReach : 0)
-  Layout.rightMargin: -panel.metrics.gutter - (LayoutMirroring.enabled ? 0 : panel.metrics.listScrollReach)
-  rightMargin: leftMargin + panel.metrics.listScrollGutter
   contentHeight: settingsColumn.implicitHeight
-  Controls.ScrollBar.vertical: ListScrollBar { list: settingsBox; panel: settingsBox.panel }
 
   // The rows of a page that has just opened may not have their places yet.
   function rowAt(index) {
@@ -115,13 +109,11 @@ ScrollBox {
         }
         Component {
           id: noValue
-          Text {
-            textFormat: Text.PlainText
+          PlainText {
+            panel: settingsBox.panel
             text: "—"
             width: Math.ceil(implicitWidth)
             opacity: panel.metrics.offOpacity
-            color: panel.foreground
-            font.family: panel.fontFamily
             font.pixelSize: Style.font.body
           }
         }

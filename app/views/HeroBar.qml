@@ -45,21 +45,18 @@ RowLayout {
         // Mirrored with the panel, which `x` is not.
         anchors.left: parent.left
         spacing: Style.spacing.md
-        Text {
+        PlainText {
           id: title
-          textFormat: Text.PlainText
+          panel: hero.panel
           text: "NordVPN"
-          color: panel.foreground
-          font.family: panel.fontFamily
           font.pixelSize: Style.font.title
           font.bold: true
         }
-        Text {
+        PlainText {
+          panel: hero.panel
           anchors.baseline: title.baseline
-          textFormat: Text.PlainText
           text: panel.ready && panel.vpn.vpnSettings.known ? panel.protocolName.toUpperCase() : ""
-          color: panel.label
-          font.family: panel.fontFamily
+          color: panel.dim
           font.pixelSize: Style.font.caption
           font.bold: true
           font.letterSpacing: 1.2
@@ -89,12 +86,11 @@ RowLayout {
             font.family: panel.fontFamily
             font.pixelSize: Style.font.body
           }
-          Text {
+          PlainText {
+            panel: hero.panel
             anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
             text: panel.tr.t(hero.restart ? "update.restart" : "update.action")
             color: Commons.Color.background
-            font.family: panel.fontFamily
             font.pixelSize: Style.font.bodySmall
             font.bold: true
           }
@@ -139,16 +135,15 @@ RowLayout {
         Layout.alignment: Qt.AlignTop
         Layout.preferredHeight: Math.max(statusSample.implicitHeight, flagSample.implicitHeight)
         spacing: 0
-        Text {
+        PlainText {
           // The way in, before the flag: "Fastest server ›" (Labels.heroLine).
+          panel: hero.panel
           visible: text !== ""
           Layout.alignment: Qt.AlignTop
           Layout.topMargin: statusSample.baselineOffset - baselineOffset
           Layout.rightMargin: Style.spacing.sm
-          textFormat: Text.PlainText
           text: statusRow.way.via || ""
           color: panel.dim
-          font.family: panel.fontFamily
           font.pixelSize: Style.font.bodySmall
         }
         Text { id: viaSample; visible: false; textFormat: Text.PlainText; font: statusText.font; text: statusRow.named ? statusRow.named.via : "" }
@@ -180,11 +175,6 @@ RowLayout {
           objectName: "heroStatus"
           Layout.alignment: Qt.AlignTop
           Layout.topMargin: statusSample.baselineOffset - baselineOffset
-          Layout.fillWidth: true
-          // The width never follows the text, which is chosen by it.
-          Layout.preferredWidth: 0
-          // Set, so a right-to-left language mirrors it to the right; unset, it
-          // follows the text, and a Latin name like "Warsaw" stays on the left.
           horizontalAlignment: Text.AlignLeft
           texts: panel.heroLine.texts || [panel.heroLine.text]
           color: panel.vpn.connected ? panel.foreground : panel.dim
@@ -202,15 +192,14 @@ RowLayout {
 
         HoverHandler { id: statusHover }
       }
-      Text {
+      PlainText {
+        panel: hero.panel
         objectName: "restartNote"
         Layout.alignment: Qt.AlignTop
         Layout.topMargin: statusSample.baselineOffset - baselineOffset
         visible: hero.restart
-        textFormat: Text.PlainText
         text: panel.tr.t("update.installed", panel.vpn.restartVersion)
         color: panel.dim
-        font.family: panel.fontFamily
         font.pixelSize: Style.font.caption
       }
       Link {
@@ -239,13 +228,11 @@ RowLayout {
     Layout.preferredHeight: headText.implicitHeight
     Layout.preferredWidth: size
     Layout.rightMargin: Style.spacing.sm
-    Rectangle {
+    Item {
       id: support
-      x: 0
       y: parent.gap - panel.cardPadding
       width: parent.size
       height: parent.size
-      color: "transparent"
       Column {
         anchors.centerIn: parent
         spacing: supportCup.height / Coffee.SIZE * 2
@@ -258,13 +245,12 @@ RowLayout {
           color: panel.foreground
           playing: panel.opened
         }
-        Text {
+        PlainText {
+          panel: hero.panel
           objectName: "supportText"
           anchors.horizontalCenter: parent.horizontalCenter
-          textFormat: Text.PlainText
           text: "Support"
           color: supportMouse.containsMouse ? panel.foreground : panel.dim
-          font.family: panel.fontFamily
           font.pixelSize: Style.font.caption
         }
       }

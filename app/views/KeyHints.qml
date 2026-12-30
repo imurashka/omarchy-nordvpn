@@ -4,12 +4,10 @@ import qs.Commons
 import "../logic/Hints.js" as Hints
 
 // Under everything: the keys that work now (Hints.js), one line of one height.
-Text {
+PlainText {
   id: hints
-  required property var panel
   Layout.preferredHeight: sample.implicitHeight
   objectName: "keyHints"
-  textFormat: Text.PlainText
   text: Hints.line({
     view: panel.view,
     page: panel.settingsPage,
@@ -21,7 +19,6 @@ Text {
     rightToLeft: I18n.rightToLeft
   }, panel.tr)
   color: panel.dim
-  font.family: panel.fontFamily
   font.pixelSize: Style.font.caption
   horizontalAlignment: Text.AlignHCenter
   verticalAlignment: Text.AlignVCenter
