@@ -2,7 +2,7 @@
 
 The words the panel, the code and the tickets use for NordVPN things.
 
-**Target**: a place to connect to: the recommended server, a country, a city, a server group, alone or in a country or city ("Onion Over VPN › Netherlands"), a pair of Double VPN ("Sweden › Netherlands"), or one server. Each target has a key, the short text that favorites, recents and the last target are saved as.
+**Target**: a place to connect to: the fastest server, a country, a city, a server group, alone or in a country or city ("Onion Over VPN › Netherlands"), a pair of Double VPN ("Sweden › Netherlands"), or one server. Each target has a key, the short text that favorites, recents and the last target are saved as.
 _Avoid_: destination, location (for one target).
 
 **Entry**, **exit**: the two countries of Double VPN. Traffic goes in at the entry and comes out at the exit, the one that sites see. In a text for users: entry country, exit country. They are always written in this order: "Sweden › Netherlands". A place alone is the exit, "Any country › Netherlands", and so is the country in `nordvpn status`.
@@ -13,35 +13,41 @@ _Avoid_: via, hop, first and second country.
 **Server's name**: what `nordvpn connect` takes for one server, the first part of its host name: `pl277`, and `se-nl18` for Double VPN from Sweden to the Netherlands. The panel shows the same server as "Poland #277" and "Sweden › Netherlands #18".
 _Avoid_: hostname (for the name alone).
 
+**Server group**: a kind of servers that `nordvpn groups` names and `nordvpn connect` takes: Double VPN, Onion Over VPN, Obfuscated, Dedicated IP and others. Which ones there are depends on the protocol. In the panel they are on the Specialty tab, as "Specialty servers".
+
+**Fastest server**: the server that NordVPN picks when it gets no place. The code and its comments call it the recommended server (`recommended`, key `r`).
+
 **Catalog**: every country and city Nord has servers in, with their server counts and coordinates. It does not say which servers there are or in which groups: that is the list of servers (`Servers.js`).
 _Avoid_: server list.
 
-**Place**: a point on the map: a city with coordinates, the country it is in. A target has a place when the catalog knows where it is. In the panel's texts and in the docs "a place" is also the everyday word for a target ("recent places").
+**Place**: a point on the map: a city with coordinates, the country it is in. A target has a place when the catalog knows where it is. In the panel's texts, in the docs and in much of the code "a place" is also the everyday word for a target ("recent places").
 
 **Home**: the place of the user's time zone, drawn on the map.
 
-**Favorite**: a target the user starred. Favorites are listed first on the Favorites tab.
+**Favorite**: a target the user starred. Favorites are listed on the Favorites tab, under the fastest server.
 
-**Recent**: one of the last targets connected to that is not a favorite. Recents are listed under the favorites on the Favorites tab and can be dropped from it.
+**Recent**: one of the last six targets that the panel connected to, when it is not a favorite. The fastest server is never one. Recents are listed under the favorites on the Favorites tab and can be dropped from it.
 
 **Quick connect**: a connect with no place, so NordVPN picks the server: the button, the bar icon's right click and the `connect ""` and `toggleVpn` calls. In a pause each of them is Resume now.
 
-**Last target**: the target the panel connected to last, or the recommended server. Reconnect and Resume now go there when NordVPN names no place, or when it is the place NordVPN names.
+**Last target**: the target the panel connected to last, or the fastest server. Reconnect and Resume now go there when NordVPN names no place, or when it is the place NordVPN names.
 
 **Auto-connect place**: the target NordVPN connects to at startup. NordVPN holds it, and its command never prints it.
 
-**Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state. It is always as high.
-_Avoid_: hero.
+**Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state; at the right the Support cup, or the button Update or Restart shell. Its height is always the same. The code calls it hero (`HeroBar.qml`, `heroLine`).
+_Avoid_: hero (in a text).
+
+**Caption**: the line over the buttons under the map (`mainCaption` in the code): your IP address, where Quick connect goes, or what is going on or wrong.
 
 **Notice**: what the panel says over the map, which goes dark behind it: an error, what a change of a setting still needs, or a warning of NordVPN's. It has a title, a text, sometimes a link, and an x.
 _Avoid_: message, banner.
 
-**Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page and while a place for auto-connect is chosen), content.
+**Area**: one part of the panel that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page and while a place for auto-connect is chosen), content.
 
 **Page**: a group of settings one level deeper than the Settings tab, opened by a row and closed by `Esc`: Security and privacy, General, and on Security and privacy the pages Allowlist and Custom DNS.
 _Avoid_: submenu, section.
 
-**No answer**: the last `nordvpn status` failed or took more than 5 s, so nobody knows how the VPN is. The panel then shows no state of the VPN.
+**No answer**: the last `nordvpn status` failed or took more than 5 s, so nobody knows how the VPN is. The panel then shows no state of the VPN. When the client says that the service is not running or that the user may not use it, the panel shows Set up NordVPN instead.
 _Avoid_: disconnected, off, offline.
 
 **Consent**: NordVPN's analytics consent, whether the client may send app performance data (`User Consent` in `nordvpn settings`: `enabled`, `disabled` or `undefined`). While it is `undefined` every `nordvpn login` asks it first, so the logged-out panel asks it itself (the consent step) and answers with `nordvpn set analytics on|off`.
@@ -50,9 +56,9 @@ _Avoid_: disconnected, off, offline.
 
 **Access token**: a long-lived secret made on Nord Account's token page that logs the client in with no browser and no MFA (`nordvpn login --token`). It stays valid after a logout until it expires or is revoked in Nord Account.
 
-**Cursor**: the keyboard's place on the page: an area, and inside it one item. The mouse moves it too.
+**Cursor**: the keyboard's place in the panel: an area, and inside it one item. The mouse moves it too.
 
-**Row**: one item of a list the panel shows: a header, the recommended server, a country, a city, a server group, a pair, or a server. A server group opens its countries, and a country its cities or, in Double VPN, its pairs; the rows that show then stand under it.
+**Row**: one item of a list the panel shows: a header, the fastest server, a country, a city, a server group, a pair, or a server. A server group opens its countries, and a country its cities or, in Double VPN, its pairs; the rows that show then stand under it.
 _Avoid_: nested row, child, submenu.
 
 **Way in**: how the panel's own connect was made, not the country where Double VPN goes in (that is the entry): the place or the server that was pressed. When it is the fastest server or a server group, the head names it before the place (`Fastest server › 🇵🇱 Warsaw`), and its row is the current one, while the server stays the one that connect landed on.

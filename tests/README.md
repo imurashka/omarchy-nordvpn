@@ -4,7 +4,7 @@ Every test and regression case of the plugin lives here, in two folders.
 
 | Folder | What | Run |
 |---|---|---|
-| [unit/](unit/) | The `app/logic/*.js` modules, the badge parser, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
+| [unit/](unit/) | The `app/logic/*.js` modules, `tools/check.mjs`, the badge parser, what `run.sh` counts, what the sandbox leaves behind, the fake `nordvpn` against the real client's texts in [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) ([unit/fake.test.mjs](unit/fake.test.mjs)), and [unit/cases.test.mjs](unit/cases.test.mjs), which lists the regression cases that need no panel by ID | `node --test tests/`. CI runs it on every PR and on every push to `main` and `develop` |
 | [integration/](integration/) | The regression cases of the whole panel, one file per area, by ID. Most are scripts; the ones that need the real bar are steps for a person | `tests/integration/run.sh ACT-05` or `ACT-` for the cases of your area, `--language en` before the IDs for one language, `--part 1/12` for every twelfth case, and `tests/integration/run.sh --bar` for the list done by hand. CI runs the English cases on every PR that changes more than docs, and all of them on every push to `main` and `develop` (only `main` writes the badges) |
 
 ## A regression case
@@ -13,13 +13,13 @@ A case checks one thing a user can see or do, down to what the `nordvpn` client 
 
 | Prefix | File | What it covers |
 |---|---|---|
-| ST, MAP | [states.js](integration/states.js) | Every state of the client: the head, the map, the caption and buttons, the numbers, the message line, setup and login |
+| ST, MAP | [states.js](integration/states.js) | Every state of the client: the head, the map, the caption and buttons, the numbers, an error over the map, setup and login |
 | ACT | [actions.js](integration/actions.js) | The buttons under the map and what the client is asked |
 | KEY | [keys.js](integration/keys.js) | The keyboard cursor and focus, every key in every area, the mouse |
 | FAV, LOC, SRC | [lists.js](integration/lists.js) | The Favorites and Locations tabs, stars and recent places, the search |
 | SPC | [specialty.js](integration/specialty.js) | The Specialty tab, the server groups of nordvpn 6.2.1 and the countries and cities they open, and the pairs of Double VPN |
-| SET | [settings.js](integration/settings.js) | The Settings tab and its pages: switches, protocol, restore defaults, account |
-| DATA | [data.js](integration/data.js) | Polling, the catalog and its cache, server load, layouts, saved settings, safe text |
+| SET | [settings.js](integration/settings.js) | The Settings tab and its pages: switches, auto-connect and its place, protocol, custom DNS, the allowlist, the firewall mark, restore defaults, account and plan |
+| DATA | [data.js](integration/data.js) | Polling, the catalog, the list of servers and their cache, server load, keyboard layouts, saved settings, the scrollbar and the insets of the lists, safe text |
 | BAR, IPC | [bar.js](integration/bar.js) | The bar icon, its clicks and tooltip, the IPC calls |
 | SIGN | [signin.js](integration/signin.js) | Logged out: NordVPN's analytics consent step, the login and the logout |
 | UPD | [update.js](integration/update.js) | A newer release of the plugin: the Update button, the What's new link, the dot, the notification; Restart shell while the old code still runs; the cup and Support when there is none |
@@ -64,9 +64,9 @@ The `L10N-13-<code>` case runs in every language listed by Omarchy. It checks pa
 
 The `SIGN-13-<code>` case checks that the consent step's link and buttons keep one line and stay inside the page, in every language, and `SIGN-23-<code>` the login's Turn off Kill Switch and Turn on Kill Switch, Log in beside the paste field and Get an access token.
 
-The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause the lines about routing that is off and the one about settings that cannot be read fit over the buttons, in every language.
+The `L10N-18-<code>` case checks that the head's line fits before the first answer and while NordVPN does not answer, and that the Kill Switch line of a pause, the lines about routing that is off and the one about settings that cannot be read fit over the buttons, in every language.
 
-The `L10N-19-<code>` case checks in every language that NordVPN's longest sentence, the reason for a failed connect, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, an entry that was not added, the notes to reconnect and to restart and the warning about a large subnet are whole and inside the map with their titles and links, that the title fits for every command, that the head keeps its height, and that the questions about a new protocol, DNS servers, private subnets, covered subnets, the logout and the default settings fit their buttons.
+The `L10N-19-<code>` case checks in every language that NordVPN's longest sentence, the reason for a failed connect, the refused protocol, a pause that ended without the VPN, the refused firewall and routing, an entry that was not added, a pair with no server, the notes after routing went on and after a new firewall mark and the warning about a large subnet are whole and inside the map with their titles and links, that "Reconnect to apply changes" is whole over the buttons, that the title fits for every command, that the head keeps its height, and that the questions about a new protocol, DNS servers, private subnets, covered subnets, the logout and the default settings fit their buttons.
 
 The `L10N-20-<code>` case checks in every language that each place, pair and server of Double VPN, the longest names there are, is whole over **Resume now** and in the head while the panel connects there, if need be in a shorter form.
 
@@ -84,15 +84,17 @@ DATA-72 to DATA-75 drag the thumb and press the wider track on all four tabs and
 
 [integration/watch-secret.sh](integration/watch-secret.sh) looks for a pasted token in the command line and the environment of every process while a login runs (`SIGN-55` to `SIGN-57`, and by hand `SIGN-32`). It takes a made-up token. A real one is only pasted into the panel, never written to a file, and is revoked in Nord Account at the end of the run.
 
-How long it takes: one case about 5 seconds and a whole area like `ACT-` about 20 on the maintainer's machine; in CI the check `test` of a PR under two minutes, and the cases in all 50 languages on one runner 7 to 10 minutes. Locally, run the cases of your area; the full suite runs in CI.
+How long it takes: one case about 5 seconds and a whole area like `ACT-` about 45 on the maintainer's machine; in CI the check `test` of a PR about two minutes, and the cases in all 50 languages on one runner 10 to 12 minutes. Locally, run the cases of your area; the full suite runs in CI.
 
 ## CI and the badges
 
 | Workflow | When | What |
 |---|---|---|
 | [tests.yml](../.github/workflows/tests.yml), check `test` | every PR, required for a merge; every push to `main` and `develop` | The job `fast`: `node tools/check.mjs`, compared with `main` for the texts that the last release still needs, and `node --test tests/`. On a PR also twelve jobs `panel`, each in the same container as below: the lint (in the first) and `tests/integration/run.sh --language en --part <i>/12`. They all run to the end, so one run shows every failure. The job `test` passes only when all of them passed. A PR that changes only Markdown, `LICENSE` or `docs/` skips the lint and the cases |
-| [integration.yml](../.github/workflows/integration.yml) | every push to `main` and `develop`; a push during a run cancels it and starts again | in an `archlinux` container set up by [.github/ci/arch-setup.sh](../.github/ci/arch-setup.sh): [.github/ci/lint.sh](../.github/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), the unit tests with coverage, `tests/integration/run.sh`; then the badges, on `main` only. Each step after the setup runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
+| [integration.yml](../.github/workflows/integration.yml) | every push to `main` and `develop`, and by hand; a push during a run cancels it and starts again | in an `archlinux` container set up by [.github/ci/arch-setup.sh](../.github/ci/arch-setup.sh): [.github/ci/lint.sh](../.github/ci/lint.sh) (`omarchy-plugin-validate`, and `qmllint` with Omarchy's `.qmllint.ini` and its `shell` folder linked as `qs`), the unit tests with coverage, `tests/integration/run.sh`; then the badges, on `main` only. Each step after the setup runs even when an earlier one failed, and a failed step fails the run (`shell: bash` gives `pipefail` through `tee`) |
 | [weekly.yml](../.github/workflows/weekly.yml) | every Monday, and by hand; its job `client` also on a PR that changes the page or the check | the real NordVPN client and the integration cases again ([below](#the-weekly-run)) |
+
+The three other workflows guard `main`, scan for the Marketplace and make a release: [docs/agents/git.md](../docs/agents/git.md).
 
 `podman run --rm -v "$PWD:/repo" -w /repo archlinux bash -c '.github/ci/arch-setup.sh && tests/integration/run.sh'` runs the same container on a machine.
 
@@ -111,12 +113,12 @@ The card shows test counts, code coverage, NordVPN feature support as a percenta
 
 It finds what changed outside this repository before a user does.
 
-- **`client`**, under a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `app/logic/Cli.js` (with `Answer.js` for a daemon that hangs). It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, logged out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints logged out (the text and the exit code), a service that is stopped or hangs, a user without access, each switch, protocol and pause length the panel asks for, the network settings and the allowlist, read back by the panel's own parser, and what a switch deletes: the panel must ask about exactly the subnets the daemon removes. The texts that only a logged-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
+- **`client`**, about a minute: the real NordVPN client of the day, from Omarchy's package repository, against [docs/nordvpn-cli.md](../docs/nordvpn-cli.md) and the parser `app/logic/Cli.js` (with `Answer.js` for a daemon that hangs). It needs no Nord account and no secret. [.github/ci/client-check.mjs](../.github/ci/client-check.mjs) starts the daemon in the container, logged out, and compares the version, the settings of a fresh install, the consent question, every row of the page's tables that a client prints logged out (the text and the exit code), a service that is stopped or hangs, a user without access, each switch, protocol and pause length the panel asks for, the network settings and the allowlist, read back by the panel's own parser, and what a switch deletes: the panel must ask about exactly the subnets the daemon removes. The texts that only a logged-in client prints are looked for in the client's files. It takes all of this from the page: there is no second list of texts.
 - **`panel`**: `integration.yml` again, so a new Omarchy that breaks the panel shows too.
 
 What it cannot see: a login that works, a connect, and what a command does while the VPN is up. A one-word name of a `status` line that some library in the client also has could change unseen. When NordVPN's API refuses a call, the four failed logins are left out with a warning.
 
-**The branch.** The weekly `client` takes `develop`: the page is brought up to a new client there, and the run is green again. The weekly `panel` takes `main`, what users have: every push to `develop` runs those cases anyway. A run by hand takes the branch it is started on. GitHub reads the schedule from `main` only, so the weekly run starts with the release that brings `weekly.yml` there.
+**The branch.** The weekly `client` takes `develop`: the page is brought up to a new client there, and the run is green again. The weekly `panel` takes `main`, what users have: every push to `develop` runs those cases anyway. A run by hand takes the branch it is started on. GitHub reads the schedule from `main` only, so a change of it counts from the next release on.
 
 **When `client` is red**, the run's page names each difference with both sides, and a new version with a link to its changes. A new version alone is red too, until the page names it: try it logged in, then bring the page up to it, its version included. `fake.test.mjs` then fails until the fake follows, and the parser, the texts and the cases change in the same PR. Users get it with the next release.
 
@@ -130,11 +132,11 @@ podman run --rm --cap-add NET_ADMIN -v "$PWD:/repo:ro" -w /repo archlinux bash -
 
 ## A run
 
-CI records every run on `main` in its log. Before a run of the bar cases, restart the shell (`omarchy restart shell`) after the checkout: the bar does not load a changed plugin by itself. A run of the bar cases by hand is recorded as a comment on the ticket or release issue it serves: the commit, then one line per case that did not pass (`KEY-01 fail: ...`). Each failure becomes a fix, with its case passing, or an issue.
+CI keeps every run in its log. Before a run of the bar cases, restart the shell (`omarchy restart shell`) after the checkout: the bar does not load a changed plugin by itself. A run of the bar cases by hand is recorded as a comment on the ticket or release issue it serves: the commit, then one line per case that did not pass (`KEY-01 fail: ...`). Each failure becomes a fix, with its case passing, or an issue.
 
 ## What is tested, and what is not
 
-- **Unit tests** cover every `app/logic/*.js` module: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
+- **Unit tests** cover every `app/logic/*.js` module but the generated `WorldMask.js`: navigation (`Cursor`), the poll interval, the parsing of every `nordvpn` output the panel reads (`Cli`), markup-shaped text, and [tools/check.mjs](../tools/check.mjs) ([unit/check.test.mjs](unit/check.test.mjs) feeds it broken copies of the manifest and `texts/`).
 - **Markup-shaped input** (`<b>x</b>`, `<img src=x>`) is a case in every place where a server, place, error or account text reaches a `Text` item: the place, group, IP, error, email and plan (DATA-60, DATA-65, DATA-66), and the bar tooltip (DATA-64); the other strings are checked as plain strings in the unit tests.
 - **Right-to-left alignment** of the `Text` items that set `horizontalAlignment: Text.AlignLeft` is L10N-16 (Arabic).
 - **Not tested, on purpose**: a stale translation (an English string changes and the 49 other files do not). Nothing can tell a stale text from a good one, and the placeholders, keys and plural forms are checked. The English change is reviewed in its PR. The words the Marketplace security baseline flags are not checked either, because a check that names them would be scanned itself.
