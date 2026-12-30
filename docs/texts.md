@@ -97,7 +97,7 @@ A text that names a setting uses the words of the title of its row, so that the 
 
 - An error or a note over the map: up to six lines, and then "…". With a link under it five, or the link leaves the map. `pause.failed`, `protocol.postQuantumOn`, `firewall.killSwitchOn`, `routing.meshnetOn`, `list.changed`, `pair.none`, `signin.timeout`, `setting.routing.reconnect`, `setting.fwmark.restart`, `setting.allowlist-subnet.large`.
 - The note under a field of Settings: up to three lines, and two in a font with higher lines (Arabic, Persian, Urdu, Hindi, Bengali, Thai, Chinese, Japanese, Korean, Uzbek with its ʻ), where a third line moves the rows below down and the last one is cut. `setting.allowlist-port.note`, `setting.dns-add.note`.
-- An error under the login's field: up to three lines, and then "…". `signin.badToken`, `signin.offline`, `signin.timeout`, `signin.notSecret`.
+- An error under the login: up to three lines, and then "…". `signin.badToken`, `signin.offline`, `signin.timeout`, `signin.notSecret`.
 - Any number of lines, as the card grows: the texts of the questions, `state.noAnswerHelp`, `favorites.empty`, `search.noneWith`, the grey texts of the setup and login cards, the lines about Kill Switch and the token on the login screen, and all of the consent screen but its link and buttons. Keep them near the length of the English: the panel must fit a small screen.
 
 The table gives the room in **characters of one line, spaces included**. Omarchy's font is JetBrains Mono unless the user picks another one; in it every character has the same width, so the number holds for Latin, Greek and Cyrillic. Arabic, Hebrew, Indic, Thai, Chinese, Japanese and Korean come from other fonts with other widths; there only the tests and a picture tell. So do single letters that JetBrains Mono does not have. The numbers were measured in the [sandbox](../tests/README.md#the-sandbox) at the normal font size, and are the same at the scales 1 and 1.25.
@@ -123,7 +123,7 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 | **Button row** | the text and the button share the row: with the English buttons the title has 32 to 35 and the line 39 to 42. When they do not fit side by side the button takes a line of its own; then the title has 46 and the line 55 | L10N-13, the text only |
 | **Note** under a field | 60 a line | L10N-13 |
 | **Question** | 37 a line; the yes button 13 | L10N-19, the buttons only |
-| **Card** (setup, login) | title 45, the grey text 54 a line | nothing |
+| **Card** (setup, login) | title 46, the grey text 55 a line | nothing |
 | **Login line** | 64 a line | nothing |
 | **Login button** | 52; `signin.submit` beside the field 40 | SIGN-23 |
 | **Consent** | title 51 a line, a heading 52, a text 57 a line, a button 25 | SIGN-13, the link and the buttons only |
@@ -407,7 +407,7 @@ The page, from top to bottom: Notifications, Tray icon, App performance data, De
 - `account.signOutConfirmKillSwitch`: "Log out of NordVPN on this computer? The VPN disconnects. Kill Switch stays on, so there is no internet until you connect again". The same while the VPN is connected and Kill Switch is on. "Connect again" is the VPN, after a new login. Room: 37 a line, question. No test.
 - `account.signOutConfirmOff`: "Log out of NordVPN on this computer?". The same while the VPN is not connected and Kill Switch is off. "Off" in the key is the VPN. Room: 37 a line, question. No test.
 - `account.signOutConfirmOffKillSwitch`: "Log out of NordVPN on this computer? Kill Switch stays on, so there is no internet until you connect again". The same while the VPN is not connected and Kill Switch is on: there is no internet now, and it stays so. The four questions use the same sentences. Room: 37 a line, question. No test.
-- `account.tokenValid`: "You are logged out. Your access token is still valid and can be used to log in again until you revoke it in Nord Account". On the login screen under the field, after a logout by a user who had logged in with an access token. A warning in a calm tone: whoever has the token can still log in. "Revoke" is "make invalid", on Nord Account's web page. Here "logged out" is the event that has just happened. Room: 64 a line, login line, wraps. No test.
+- `account.tokenValid`: "You are logged out. Your access token is still valid and can be used to log in again until you revoke it in Nord Account". The last line of the login screen, after a logout by a user who had logged in with an access token. A warning in a calm tone: whoever has the token can still log in. "Revoke" is "make invalid", on Nord Account's web page. Here "logged out" is the event that has just happened. Room: 64 a line, login line, wraps. No test.
 
 ### Account details
 
@@ -422,23 +422,23 @@ The page that the last row of the Settings tab opens. Four rows that only say so
 
 ## The login: `signin`
 
-The screen when nobody is logged in, from top to bottom: the line and the button about Kill Switch (only when it matters), the browser card, the field for an access token with its button, a line about the text in the field, an error, `account.tokenValid`, and the button `signin.tokens`.
+The screen when nobody is logged in, from top to bottom: the line and the button about Kill Switch (only when it matters), the browser card, the field for an access token with its button, the button `signin.tokens`, a line about the text in the field, an error, and `account.tokenValid`.
 
-- `signin.title`: "Log in to NordVPN". NordVPN's words. The bold title of the browser card, which is one large button. The same verb as `signin.submit`. Room: 45, card title. No test.
-- `signin.help`: "Opens the login page in your browser. Allow it to open NordVPN when it asks". The grey text of the card. First what a press does (subject: the card). Then an order to the user: "it" is the browser, which will ask after the login if it may open the program NordVPN. Room: 54 a line, card, wraps. No test.
-- `signin.waiting`: "Finish in the browser. Nothing opened? Press to try again, or paste an access token below". In the place of `signin.help` for 10 minutes after the press. Orders to the user: finish the login there; if no page has opened, press this card again; or use the field under it. Room: 54 a line, card, wraps. No test.
+- `signin.title`: "Log in to NordVPN". NordVPN's words. The bold title of the browser card, which is one large button. The same verb as `signin.submit`. Room: 46, card title. No test.
+- `signin.help`: "Opens the login page in your browser. Allow it to open NordVPN when it asks". The grey text of the card. First what a press does (subject: the card). Then an order to the user: "it" is the browser, which will ask after the login if it may open the program NordVPN. Room: 55 a line, card, wraps. No test.
+- `signin.waiting`: "Finish in the browser. Nothing opened? Press to try again, or paste an access token below". In the place of `signin.help` for 10 minutes after the press. Orders to the user: finish the login there; if no page has opened, press this card again; or use the field under it. Room: 55 a line, card, wraps. No test.
 - `signin.killSwitch`: "Kill Switch is blocking the login. Turn it off for now to continue, or paste an access token". The first two sentences are NordVPN's. At the top while Kill Switch is on: with no VPN the browser has no internet, so the browser card is dimmed. "It" is Kill Switch, turned off with the button `signin.killSwitchOff`. A token works with Kill Switch on. Room: 64 a line, login line, wraps. No test.
 - `signin.killSwitchOff`: "Turn off Kill Switch". NordVPN's words. The button under that line. Room: 52.
 - `signin.killSwitchOn`: "Turn on Kill Switch". The same button after it has turned Kill Switch off here, until the login. A pair with `signin.killSwitchOff`. Room: 52.
 - `signin.killSwitchStaysOff`: "Kill Switch is off, and stays off after you log in". The line over that button then. A warning: nothing turns it on again but the user. Room: 64 a line, login line, wraps. No test.
-- `signin.timeout`: "NordVPN did not answer. Try again". An error in two places: under the field, when a login got no answer or the settings were not read yet; and over the map, when a command of the panel had no answer in 40 seconds, or when a change of the allowlist or the DNS servers could not read the settings first. So it says nothing about the login. The past: one try failed; compare `state.noAnswer`. Room: 56 a line, notice; 64, login line. No test.
-- `signin.offline`: "You're offline. Please check your internet connection and try again". NordVPN's words. An error under the field: the computer has no internet. The second sentence as in `pause.failed`. Room: 64 a line, up to three lines, login line. No test.
+- `signin.timeout`: "NordVPN did not answer. Try again". An error in two places: under the login, when a login got no answer or the settings were not read yet; and over the map, when a command of the panel had no answer in 40 seconds, or when a change of the allowlist or the DNS servers could not read the settings first. So it says nothing about the login. The past: one try failed; compare `state.noAnswer`. Room: 56 a line, notice; 64, login line. No test.
+- `signin.offline`: "You're offline. Please check your internet connection and try again". NordVPN's words. An error under the login: the computer has no internet. The second sentence as in `pause.failed`. Room: 64 a line, up to three lines, login line. No test.
 - `signin.pasteToken`: "Or paste an access token". The grey text in the empty field under the browser card: "or" is the second way, after the card. Paste from the clipboard. Room: 50, as the search field. No test.
-- `signin.notSecret`: "This is not an access token". Under the field while the text in it cannot be a token (a token is 32 to 256 letters and digits), and as an error after Enter. About the pasted text. Room: 64, login line. No test.
-- `signin.badToken`: "We couldn't log you in - the access token is not valid. Copy it again, or make a new one in Nord Account". The first sentence is NordVPN's. An error under the field: the text looks like a token, but NordVPN has refused it (wrong, expired or revoked). "We" is NordVPN; "it" and "one" are the token. Room: 64 a line, up to three lines, login line. No test.
+- `signin.notSecret`: "This is not an access token". Under the login while the text in the field cannot be a token (a token is 32 to 256 letters and digits), and as an error after Enter. About the pasted text. Room: 64, login line. No test.
+- `signin.badToken`: "We couldn't log you in - the access token is not valid. Copy it again, or make a new one in Nord Account". The first sentence is NordVPN's. An error under the login: the text looks like a token, but NordVPN has refused it (wrong, expired or revoked). "We" is NordVPN; "it" and "one" are the token. Room: 64 a line, up to three lines, login line. No test.
 - `signin.submit`: "Log in". NordVPN's words. The button beside the field, only while there is text in it: logs in with this token. The opposite of `account.signOut`. Room: 40; the button takes its width from the field.
 - `signin.tokens`: "Get an access token". The last button, small, with a key icon: opens the page of Nord Account where the user makes access tokens. "Get" is "make one there", not "buy". Room: 52.
-- `signin.working`: "Logging in…". Under the field while a login runs. A process; subject: the panel or NordVPN. Room: 64, login line. No test.
+- `signin.working`: "Logging in…". Under the login while a login with a token runs. A process; subject: the panel or NordVPN. Room: 64, login line. No test.
 
 ## The consent: `consent`
 
@@ -450,7 +450,7 @@ The screen before the first login: NordVPN asks if it may collect data about its
 - `consent.essentialTitle`: "Essential data". The second heading: data that NordVPN gets in every case. "Essential" is "needed for the app to work". Room: 52, consent, wraps. No test.
 - `consent.essential`: "NordVPN always gets the essential data it needs for the app to work. It also helps enforce NordVPN's Terms of Service, prevent fraud and keep its services secure". After NordVPN's words. The text under it. The first "it" is NordVPN, "It" in the second sentence is this data, "its services" are NordVPN's. Terms of Service is a document of NordVPN's: use its usual name in the language. Room: 57 a line, consent, wraps; three lines in English. No test.
 - `consent.performance`: "Helps NordVPN improve the app with aggregated usage data, to keep its features relevant to your needs and to fix issues faster". After NordVPN's words. The text under the third heading, `setting.analytics`. Subject: that data. "Aggregated" is "put together from many users". This is the data that the question is about. Room: 57 a line, consent, wraps; three lines in English. No test.
-- `consent.policy`: "Privacy Policy". NordVPN's words. In two places: a link button that opens NordVPN's Privacy Policy in the browser, and the title of the last row on the page Account details. The usual name of such a document in the language. Room: 50; 35 beside the English **Open**, else 46.
+- `consent.policy`: "Privacy Policy". NordVPN's words. In two places: a link that opens NordVPN's Privacy Policy in the browser, and the title of the last row on the page Account details. The usual name of such a document in the language. Room: 52; 35 beside the English **Open**, else 46.
 - `consent.deny`: "Don't allow". The first button, selected at the start: a no to `consent.title`. A pair with `consent.allow`: the same verb with "not", equally friendly. Not "cancel" and not "later". Room: 25, consent button.
 - `consent.allow`: "Allow". The second button: a yes. The verb of `consent.title`. Room: 25, consent button.
 
@@ -458,10 +458,10 @@ The screen before the first login: NordVPN asks if it may collect data about its
 
 One card when NordVPN cannot work on this computer: under the map, or under the head while the client is not installed. The whole card is a button that opens a terminal with Omarchy's installer.
 
-- `setup.title`: "Set up NordVPN". The bold title of the card, in all three cases below. An order to the panel: make NordVPN ready to use. "Install" is wrong for two of the three. Room: 45, card title. No test.
-- `setup.notInstalled`: "The client is not installed. Opens a terminal that installs it and asks for your password". The grey text of the card with `state.notInstalled`. First what is wrong, then what a press does (subject: the card). "It" is the client, the program `nordvpn`. The password is the user's password on this computer, not that of NordVPN; same in the next one. Room: 54 a line, card, wraps. No test.
-- `setup.daemonDown`: "The nordvpnd service is not running. Opens a terminal that starts it and asks for your password". The same with `state.daemonDown`. "It" is the service. Room: 54 a line, card, wraps. No test.
-- `setup.noAccess`: "You are not allowed to use nordvpnd. Opens a terminal that adds you to the nordvpn group; then reboot". The same with `state.noAccess`. `nordvpnd` is the service. The group `nordvpn` is a user group of Linux. "Then reboot" is an order to the user: restart the computer after that. Room: 54 a line, card, wraps. No test.
+- `setup.title`: "Set up NordVPN". The bold title of the card, in all three cases below. An order to the panel: make NordVPN ready to use. "Install" is wrong for two of the three. Room: 46, card title. No test.
+- `setup.notInstalled`: "The client is not installed. Opens a terminal that installs it and asks for your password". The grey text of the card with `state.notInstalled`. First what is wrong, then what a press does (subject: the card). "It" is the client, the program `nordvpn`. The password is the user's password on this computer, not that of NordVPN; same in the next one. Room: 55 a line, card, wraps. No test.
+- `setup.daemonDown`: "The nordvpnd service is not running. Opens a terminal that starts it and asks for your password". The same with `state.daemonDown`. "It" is the service. Room: 55 a line, card, wraps. No test.
+- `setup.noAccess`: "You are not allowed to use nordvpnd. Opens a terminal that adds you to the nordvpn group; then reboot". The same with `state.noAccess`. `nordvpnd` is the service. The group `nordvpn` is a user group of Linux. "Then reboot" is an order to the user: restart the computer after that. Room: 55 a line, card, wraps. No test.
 
 ## A new version of the plugin: `update`
 

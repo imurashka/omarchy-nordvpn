@@ -17,9 +17,6 @@ ColumnLayout {
   required property var panel
   spacing: Style.spacing.md
 
-  // A button, never shown: the height of every row.
-  Button { id: probe; visible: false; text: "Ag"; iconText: "\u{F040A}"; bordered: true; fontFamily: panel.fontFamily; fontSize: Style.font.bodySmall }
-
   // The caption keeps one line even when there is no IP address to show.
   Text {
     id: captionSample
@@ -55,7 +52,7 @@ ColumnLayout {
 
   RowLayout {
     Layout.fillWidth: true
-    Layout.preferredHeight: probe.implicitHeight
+    Layout.preferredHeight: panel.metrics.buttonHeight
     visible: !panel.pauseOpen
     spacing: Style.spacing.md
 
@@ -88,7 +85,7 @@ ColumnLayout {
   // The pause lengths in one frame.
   Rectangle {
     Layout.fillWidth: true
-    Layout.preferredHeight: probe.implicitHeight
+    Layout.preferredHeight: panel.metrics.buttonHeight
     visible: panel.pauseOpen
     radius: Style.cornerRadius
     color: "transparent"

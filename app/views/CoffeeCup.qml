@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Commons
 import "../logic/Coffee.js" as Coffee
 
 // A cup drawn in round dots, like the map. The clock picks the cup (one per
@@ -19,7 +20,7 @@ Canvas {
   Timer {
     interval: 1000 / Coffee.pick(cup.now).cup.fps
     repeat: true
-    running: cup.playing && cup.visible
+    running: cup.playing && cup.visible && !Style.reduceMotion
     onTriggered: cup.now = Date.now()
   }
 

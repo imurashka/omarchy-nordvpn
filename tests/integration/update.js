@@ -97,7 +97,7 @@ var cases = [
 ]
 
 cases.push(
-  { id: "UPD-09", state: "connected", title: "No update: the cup and Support; both open the page and close the panel; an update takes their place", run: function(t) {
+  { id: "UPD-09", state: "connected", title: "No update: the cup and Support; both open the page and close the panel; the cup stands still with the shell's animations off; an update takes their place", run: function(t) {
     t.wait(800)
     t.check(shown(t, "coffeeCup") && shown(t, "supportText") && named(t, "supportText").text === "Support", "no cup or Support")
     t.clearCalls()
@@ -108,6 +108,12 @@ cases.push(
     t.click(named(t, "coffeeCup"))
     t.check(C.called(t, "open https://buymeacoffee.com/imurashka"), "cup " + t.calls())
     C.closedFor(t, "the browser")
+    function moves() { var now = named(t, "coffeeCup").now; t.wait(500); return named(t, "coffeeCup").now !== now }
+    var animated = moves()
+    t.style.reduceMotion = true
+    var still = !moves()
+    t.style.reduceMotion = false
+    t.eq([animated, still], [true, true], "the cup moves, and stands still with the animations off")
     t.sh("echo 99.0.0 >\"$FAKE_NORDVPN_DIR/release\"")
     t.vpn.checkRelease()
     t.check(found(t), "no update found")

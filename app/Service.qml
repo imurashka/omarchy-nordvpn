@@ -866,6 +866,7 @@ Item {
   property bool _consentAsked: false
   property bool _signinTimedOut: false
   readonly property bool signingIn: signinProcess.running
+  readonly property bool tokenSigningIn: signingIn && signinProcess.token !== ""
   Process {
     id: signinProcess
     // The pasted token, "" for the browser's login, and whether the client has
