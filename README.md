@@ -14,6 +14,8 @@ A NordVPN panel in the Omarchy bar: connect, pick a country, a city, a specialty
 omarchy plugin add https://github.com/imurashka/omarchy-nordvpn.git --enable
 ```
 
+Then:
+
 1. Click the shield in the bar. It opens the panel.
 2. If the panel shows **Set up NordVPN**, press it: a terminal installs the NordVPN client and asks for your password. Restart the computer when it offers that, and open the panel again.
 3. If the panel asks whether NordVPN may collect app performance data, choose **Don't allow** or **Allow**.
@@ -41,7 +43,7 @@ Every feature of the NordVPN Linux client 6.2.1 and whether the panel has it. A 
 
 ## Network and privacy
 
-The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the lists of countries, cities and servers at most once a day, when you open the panel, the current server's load while the panel is open, a good server when you connect through two countries that you chose, and the number of its own latest release every six hours and when the network comes back. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`.
+The official NordVPN client makes the VPN connection. The plugin itself talks only to `api.nordvpn.com` and `api.github.com` over HTTPS: it fetches the lists of countries, cities and servers when you open the panel, at most once a day; the current server's load while the panel is open; a good server when you connect through two countries that you chose; and the number of its own latest release every six hours and when the network comes back. Favorites and recent places stay on your machine, in `~/.config/omarchy/shell.json`.
 
 An access token you paste goes into the NordVPN client's own hidden prompt, and the plugin saves it nowhere. If you copied it, it is still in your clipboard and in Omarchy's clipboard history. [How it works](docs/how-it-works.md)
 
