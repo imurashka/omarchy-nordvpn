@@ -30,8 +30,11 @@ _Avoid_: server list.
 
 **Auto-connect place**: the target NordVPN connects to at startup. NordVPN holds it, and its command never prints it.
 
-**Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state.
+**Head**: the top of the panel: the state's glyph, the title with the protocol, and the line that says where you are or the state. It is always as high.
 _Avoid_: hero.
+
+**Notice**: what the panel says over the map, which goes dark behind it: an error, what a change of a setting still needs, or a warning of NordVPN's. It has a title, a text, sometimes a link, and an x.
+_Avoid_: message, banner.
 
 **Area**: one part of the page that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page and while a place for auto-connect is chosen), content.
 

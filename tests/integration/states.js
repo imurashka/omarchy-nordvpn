@@ -384,12 +384,11 @@ var cases = [
   } },
 
   // An error
-  { id: "ST-60", state: "off", vars: ["CONNECT_FAIL=Something broke: the server said no."], title: "A failed connect shows its first line in the head, in the urgent color", run: function(t) {
+  { id: "ST-60", state: "off", vars: ["CONNECT_FAIL=Something broke: the server said no."], title: "A failed connect shows its first line over the map, as a warning, and the head keeps the state", run: function(t) {
     C.clickRow(t, "Germany")
     t.until(function() { return t.vpn.lastError !== "" }, 4000)
-    t.eq(C.hero(t), "Something broke: the server said no.", "head")
-    var line = t.find(function(i) { return i.text === "Something broke: the server said no." && i.visible })
-    t.check(line && C.sameColor(line.color, t.panel.urgent), "not urgent")
+    C.warned(t, "Something broke: the server said no.")
+    t.eq(C.hero(t), "Not secured", "head")
   } },
   { id: "ST-62", state: "off", vars: ["CONNECT_FAIL=The specified server does not exist."], title: "An old error does not survive closing the panel", run: function(t) {
     C.clickRow(t, "Germany")
@@ -587,6 +586,6 @@ var cases = [
     t.eq(row.tip, "", "the pointer elsewhere")
     t.hover(row); t.move(row, 20, 8); t.wait(50)
     t.eq(row.tip, "Double VPN · United Kingdom › Amsterdam, Netherlands\nuk-nl10.nordvpn.com\nPost-quantum encryption", "on the line")
-    t.vpn.lastError = "Whoops"; t.wait(50); t.eq(row.tip, "", "over an error")
+    t.vpn.lastError = "Whoops"; t.wait(50); t.check(row.tip !== "", "an error takes the line's names away")
   } },
 ]

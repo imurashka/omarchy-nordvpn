@@ -56,9 +56,8 @@ TextField {
       panel.activateCursor()
       event.accepted = true
     } else if (event.key === Qt.Key_Escape) {
-      if (panel.pauseOpen) panel.pauseOpen = false
-      else if (text !== "") panel.endSearch()
-      else if (!panel.goBack()) panel.close()
+      if (text !== "" && !panel.pauseOpen) panel.endSearch()
+      else panel.stepOut()
       event.accepted = true
     } else if (event.key === Qt.Key_Delete && text === "" && panel.cursorActive) {
       panel.removeCursor()

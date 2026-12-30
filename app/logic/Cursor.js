@@ -9,7 +9,7 @@
 // cursor: { active, area, view, mainIndex, locIndex,
 //           settingIndex, protocolIndex, consentIndex, signinIndex, openPath }
 //   `mainIndex` is the button under the map, or PAGE the link under the
-//   error in the head, above them.
+//   error over the map, above them.
 //   `consentIndex` is on the consent step: 0 Don't allow, 1 Allow (in
 //   reading order), POLICY the Privacy Policy link above them.
 //   `signinIndex` is the item of `page.signin` on the sign-in screen.
@@ -164,7 +164,7 @@ function moveInContent(c, page, dx, dy) {
 //   { action: "killSwitchOff" | "killSwitchOn" | "login" | "paste" | "tokens" }   the sign-in screen
 //   { action: "consentDeny" | "consentAllow" | "policy" }   the consent step
 //   { action: "main", id }          a button under the map
-//   { action: "errorPage" }         the link under the error in the head
+//   { action: "errorPage" }         the link under the error over the map
 //   { action: "back" }              one level back, from a page of Settings or the places for auto-connect
 //   { action: "choose", row }       the row: connect to it, or give it to auto-connect
 //   { action: "setting", id }       a Settings card

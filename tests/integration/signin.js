@@ -513,7 +513,7 @@ var cases = [
     t.check(!t.vpn.waitingForBrowser && caption(t) === "", "waits for a browser: " + caption(t))
     t.eq(t.card(t.panel.strings.t("signin.title")).description, t.panel.strings.t("signin.help"), "card text")
   } },
-  { id: "SIGN-36", state: "connected", vars: ["LOGOUT_FAIL=<b>x</b> Something went wrong."], title: "A failed logout: the client's line in the head as plain text, still logged in and connected", run: function(t) {
+  { id: "SIGN-36", state: "connected", vars: ["LOGOUT_FAIL=<b>x</b> Something went wrong."], title: "A failed logout: the client's line over the map as plain text, still logged in and connected", run: function(t) {
     t.clearCalls()
     signOut(t)
     t.check(C.called(t, "nordvpn logout"), "no logout: " + t.calls())
@@ -522,10 +522,10 @@ var cases = [
     t.eq(t.vpn.lastError, "<b>x</b> Something went wrong.", "error")
     t.check(t.panel.ready && t.vpn.loggedIn === true && t.panel.screen !== "signin", "logged out")
     t.eq(t.vpn.connectionState, "connected", "state")
-    var head = t.find(function(i) { return String(i).startsWith("HeroBar_") && i.visible })
-    var line = head && C.textItem(t, "<b>x</b> Something went wrong.", head)
-    t.check(line && line.visible && C.sameColor(line.color, t.panel.urgent), "no urgent line in the head: " + t.panel.heroLine.text)
-    t.check(line && line.textFormat === 0, "not plain text (format 0) in the head")
+    C.warned(t, "<b>x</b> Something went wrong.")
+    t.check(t.shows("Could not log out"), "no title")
+    var line = C.textItem(t, "<b>x</b> Something went wrong.")
+    t.check(line && line.textFormat === 0, "not plain text (format 0)")
   } },
   { id: "SIGN-37", state: "off", vars: ["LOGIN_BY=token"], title: "The note goes when a login starts", run: function(t) {
     signOut(t)

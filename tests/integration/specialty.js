@@ -367,7 +367,7 @@ var cases = [
     t.check(C.called(t, "nordvpn connect") && C.state(t, "connected", 8000), "state " + t.vpn.connectionState)
     t.eq([C.switches(t), t.settings.recent[0]], [["nordvpn connect --group Double_VPN se-nl15"], "p:SE:NL"], "commands, recent place")
   } },
-  { id: "SPC-58", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal while the API is asked, to one without Double VPN: NordVPN refuses the one connect and the head says why", run: function(t) {
+  { id: "SPC-58", state: "off", vars: ["PQ=disabled"], title: "The protocol is changed in a terminal while the API is asked, to one without Double VPN: NordVPN refuses the one connect and the panel says why", run: function(t) {
     openPairs(t); delay(t, 1)
     t.clearCalls(); C.clickRow(t, "Sweden › Netherlands"); t.fake("set protocol nordwhisper")
     C.error(t, "The specified server is not available at the moment or does not support your connection settings.")
@@ -387,7 +387,7 @@ var cases = [
       t.eq(t.vpn.wayInKey, "p:SE:NL", way[0] + ": way in")
     })
   } },
-  { id: "SPC-60", state: "connected", vars: ["PQ=disabled"], settings: { favorites: ["p:SE:NL", "p:PL:NL"], recent: [] }, title: "NordVPN has no server of the pair, for this protocol or at all: the head says so, nothing runs, and a VPN that is up or paused stays so", run: function(t) {
+  { id: "SPC-60", state: "connected", vars: ["PQ=disabled"], settings: { favorites: ["p:SE:NL", "p:PL:NL"], recent: [] }, title: "NordVPN has no server of the pair, for this protocol or at all: the panel says so, nothing runs, and a VPN that is up or paused stays so", run: function(t) {
     var none = "Double VPN has no server for these two countries with your protocol right now"
     function refused(title, state, label) {
       t.clearCalls(); C.clickRow(t, title); C.error(t, none)
@@ -586,10 +586,11 @@ var cases = [
     C.state(t, "connected")
     t.check(C.hero(t).indexOf("🇬🇧 › 🇳🇱 Amsterdam · " + C.LTR("#10")) !== -1, "head " + C.hero(t))
   } },
-  { id: "SPC-26", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN"], recent: [] }, title: "Double VPN favorite on NordWhisper: the client's error in the head", run: function(t) {
+  { id: "SPC-26", state: "off", vars: ["PROTOCOL=nordwhisper"], settings: { favorites: ["g:Double_VPN"], recent: [] }, title: "Double VPN favorite on NordWhisper: the client's error over the map", run: function(t) {
     C.clickRow(t, "Double VPN")
     t.until(function() { return t.vpn.lastError !== "" }, 3000)
-    t.check(C.state(t, "disconnected") && C.hero(t) === "The specified server is not available at the moment or does not support your connection settings.", "head " + C.hero(t))
+    t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
+    C.warned(t, "The specified server is not available at the moment or does not support your connection settings.")
   } },
   { id: "SPC-27", state: "off", title: "A Double VPN server connected from a terminal by its name, so with no Group line: both flags, the group's row current, the plain country's not", run: function(t) {
     open(t)
@@ -614,7 +615,7 @@ var cases = [
     C.state(t, "connected")
     t.check(t.until(function() { return C.groupItem(t, "Obfuscated").isCurrent }, 2000), "not current")
   } },
-  { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text in the head with a link to Nord Account's page, back to off, nothing pulsing", run: function(t) {
+  { id: "SPC-33", state: "off", title: "Dedicated IP with no add-on: the client's text over the map with a link to Nord Account's page, back to off, nothing pulsing", run: function(t) {
     open(t); t.click(C.groupItem(t, "Dedicated IP"))
     C.error(t, "You don’t have a dedicated IP subscription. To get a personal IP address, continue in the browser.")
     t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
@@ -623,7 +624,7 @@ var cases = [
     C.openErrorPage(t, "https://my.nordaccount.com/plans/dedicated-ip/")
     passKept(t)
   } },
-  { id: "SPC-37", state: "off", vars: ["PQ=disabled"], title: "Dedicated Server with no subscription: the client's text in the head, without its link", run: function(t) {
+  { id: "SPC-37", state: "off", vars: ["PQ=disabled"], title: "Dedicated Server with no subscription: the client's text over the map, without its link", run: function(t) {
     open(t); t.click(C.groupItem(t, "Dedicated Server"))
     C.error(t, "Get a server that's exclusively yours. To get a personal dedicated server, continue in the browser.")
     passKept(t)

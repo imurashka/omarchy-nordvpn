@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import qs.Commons
 import "../logic/Geo.js" as Geo
 
-// The map and, under it, the buttons of the state, on the fill of the rest
-// of the shell's cards.
+// The map, or what went wrong over it (Notice), and under it the buttons of the
+// state, on the fill of the rest of the shell's cards.
 Rectangle {
   id: mapCard
   required property var panel
@@ -30,8 +30,19 @@ Rectangle {
       server: Geo.serverPlace(panel.vpn, panel.pendingTarget)
       markers: Geo.favoritePlaces(panel.vpn.catalog, panel.favRows)
       mode: Geo.mapMode(panel.vpn)
-      live: panel.opened
+      live: panel.opened && !notice.visible
+      id: map
+      opacity: notice.visible ? 0.16 : 1
+      Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
     }
     MainAction { panel: mapCard.panel; id: actions; Layout.fillWidth: true; visible: panel.ready }
+  }
+
+  Notice {
+    id: notice
+    panel: mapCard.panel
+    x: body.x + map.x
+    y: body.y + map.y
+    width: map.width
   }
 }

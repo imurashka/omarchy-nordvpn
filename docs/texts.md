@@ -10,8 +10,8 @@ The panel is a narrow card, 420 px wide, that opens from a shield icon in the ba
 
 ```
 (shield) NordVPN NORDLYNX                    (cup) Support    the head: its first line is the same in every language
-         🇵🇱 Warsaw · #282                                     the head line: a place, a state, an error or a note
-[ map of the world                                        ]
+         🇵🇱 Warsaw · #282                                     the head line: a place or a state
+[ map of the world                                        ]   an error or a note stands over it
 Your IP 187.15.162.116                                        the caption: one small line over the buttons
 [ Reconnect ]  [ Pause ]  [ Disconnect ]                      the main buttons
   UPTIME     |   DOWN     |    UP      |   LOAD               the numbers: a label over a value
@@ -23,7 +23,8 @@ Your IP 187.15.162.116                                        the caption: one s
   ↑↓ move · Enter connect · Ctrl+S star · Delete remove       the key hints
 ```
 
-- **The head line** is replaced, not added to: an error in the warning color, or a note, stands in the place of the state. With a newer version of the plugin an **Update** button and a link under it stand at the right end, in the place of the cup.
+- **An error or a note** stands over the map, which goes dark: a title in color, the text under it, sometimes a link, and an x to close it.
+- **The head line** is one line. With a newer version of the plugin an **Update** button and a link under it stand at the right end, in the place of the cup.
 - **Settings** has rows with a switch, rows with an arrow that open a page, rows with buttons and rows with a text field. Over a page, the page's title with an arrow back stands in the place of the tabs.
 - **A question** is a small window over the panel: the text, then **Cancel** and one more button, the yes. **Cancel** there is Omarchy's own word (`common.cancel` of its shell), not a text of this file. The yes is named in the entry of the question.
 - **Setup, login and consent** are shorter screens: the head, the map, and cards or fields under it.
@@ -40,8 +41,8 @@ To see a screen in a language, draw it into a picture (nothing shows on the real
 | The places for auto-connect | `--set view=settings --set picking=true --set vpn.autoConnectPlace=c:PL` |
 | An open server group, and a country open in it | `--set view=specialty --set openPath=g:Double_VPN`, `g:Double_VPN/g:Double_VPN:NL`; with `--set locationList.contentY=264` further down |
 | The pause lengths, a search | `--set pauseOpen=true`, `--set query=dub` |
-| An error in the head | `--state off --set vpn.lastError=pause.failed` |
-| A note in the head | `--set vpn.reconnectNote=true`, `vpn.routingNote`, `vpn.restartNote`, `vpn.subnetNote` |
+| An error over the map | `--state off --set vpn.lastError=pause.failed --set vpn.lastErrorOf=connect` |
+| A note over the map; over the buttons | `--set vpn.routingNote=true`, `vpn.restartNote`, `vpn.subnetNote`; `vpn.reconnectNote` |
 | The Update button | `--release 9.0.0` |
 | The login with Kill Switch on, after a logout by token | `--state signed-out --var KILLSWITCH=enabled`, `--set vpn.tokenNote=true` |
 
@@ -93,7 +94,7 @@ A text that names a setting uses the words of the title of its row, so that the 
 
 **Everything is one line, except** the texts of this list. A text that does not fit is cut, ends in "…", runs under its neighbour or, in a button, gets smaller letters. So shorten the translation.
 
-- An error or a note in the head: up to six lines, and then "…". `pause.failed`, `protocol.postQuantumOn`, `firewall.killSwitchOn`, `routing.meshnetOn`, `list.changed`, `pair.none`, `signin.timeout`, `setting.reconnect`, `setting.routing.reconnect`, `setting.fwmark.restart`, `setting.allowlist-subnet.large`.
+- An error or a note over the map: up to six lines, or five with a link, and then "…". `pause.failed`, `protocol.postQuantumOn`, `firewall.killSwitchOn`, `routing.meshnetOn`, `list.changed`, `pair.none`, `signin.timeout`, `setting.routing.reconnect`, `setting.fwmark.restart`, `setting.allowlist-subnet.large`.
 - The note under a field of Settings: up to three lines, and two in a font with higher lines (Japanese, Korean, Tamil, Uzbek with its ʻ), where a third line cuts the row below. `setting.allowlist-port.note`, `setting.dns-add.note`.
 - An error under the login's field: up to three lines, and then "…". `signin.badToken`, `signin.offline`, `signin.timeout`, `signin.notSecret`.
 - Any number of lines, as the card grows: the texts of the questions, `state.noAnswerHelp`, `favorites.empty`, the grey texts of the setup and login cards, the lines about Kill Switch and the token on the login screen, and all of the consent screen but its link and buttons. Keep them near the length of the English: the panel must fit a small screen.
@@ -103,8 +104,8 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 | Place | Room | Measured in every language by |
 |---|---|---|
 | **Head line**, a state | 45. Beside **Update** with "What's new in 1.2.0" under it, 35 | L10N-13, L10N-18, without the Update button |
-| **Head**, an error or a note | 46 in one line, 43 a line in two, 41 in three, 39 in four; beside **Update** 34 a line, and 42 when the error has a link | L10N-19 |
-| **Link** under an error | 45; beside the English **Update** 47 | L10N-19 |
+| **Notice**, an error or a note over the map | the title 44, the text 56 a line | L10N-19 |
+| **Link** under an error | 56 | L10N-19 |
 | **Caption** | 53. A place in `main.resumeTo` that is too long gets a shorter form | L10N-13, L10N-18; L10N-20 for that place |
 | **Main buttons** | three share 36, two share 43, one alone has 50. A few characters more only eat the margins | L10N-13 |
 | **Pause lengths** | 8 each | L10N-13 |
@@ -141,7 +142,7 @@ A state shows in two places: on the head line, and as the first line of the bar 
 - `state.connected`: "Secured". NordVPN's words. The VPN is connected. It shows only when NordVPN names no country for the connection; normally the head has the place there and says no "Secured". Subject: the connection (or the user, as NordVPN does not say). The opposite of `state.disconnected`: the same word, once with "not". Room: 45, head line. No test.
 - `state.paused`: "Paused". The VPN is paused, in the last second of the pause, when no time is left to show. Subject: the VPN. A state; the button is `main.pause`. Same word as in `state.pausedLeft`. Room: 45, head line. No test.
 - `state.pausedLeft`: "Paused · %1 left". The normal head line during a pause. %1 is a clock that runs down: "4:32", "59:58", "1:00:00". It is the time that remains, after which the VPN comes back by itself. Keep the " · ". Room: 45 with the time, which has up to 7; head line.
-- `state.blocked`: "Kill Switch is blocking the internet". The VPN is off and Kill Switch is on, so the computer has no internet, on purpose. Shows on the head line; as the caption during a pause, or while the head holds an error or a note; and as one more line of the tooltip during a pause and while logged out. "Is blocking": now, not in general. Kill Switch stays in English. Room: 45, head line, and 53, caption.
+- `state.blocked`: "Kill Switch is blocking the internet". The VPN is off and Kill Switch is on, so the computer has no internet, on purpose. Shows on the head line; as the caption during a pause; and as one more line of the tooltip during a pause and while logged out. "Is blocking": now, not in general. Kill Switch stays in English. Room: 45, head line, and 53, caption.
 - `state.routingOff`: "Routing is off: no internet". A caption in the warning color, and a line of the tooltip: the VPN is connected, but the setting `setting.routing` is off and `setting.firewall` is on, so nothing gets out. "Routing" is that setting; use its noun. Room: 53, caption.
 - `state.routingOffNoFirewall`: "Routing is off: traffic is not in the VPN". The same warning when `setting.firewall` is off too: the internet works, but past the VPN, and sites see the real address. The first part is the same as in `state.routingOff`. Room: 53, caption.
 - `state.settingsUnread`: "NordVPN settings could not be read". A caption, and the last line of the tooltip: NordVPN answers, but the panel could not read its settings, so nobody knows if Kill Switch is on. Settings then shows a dash in the place of each switch. The settings of NordVPN, not of the panel. Room: 53, caption.
@@ -171,15 +172,27 @@ The buttons under the map depend on the state: **Quick connect** when the VPN is
 - `main.resumeTo`: "Resume now: %1". The caption in a pause that began before the panel did (the desktop was restarted), instead of `main.pausedHelp`: it names where the button `main.resume` goes, so it starts with the words of that button. %1 is a target in its base form: "Poland", "Tokyo, Japan", "Fastest server", "Poland #318", "Sweden › Netherlands", "Double VPN · Any country › Netherlands". Room: 53 with the place, caption. A place in a group that is too long gets a shorter form: the icon of the group for its name, then without the entry.
 - `main.pauseHow`: "Pause for how long?". The caption after a press on `main.pause`, over the five lengths of `pause.5m` and the others. A question to the user. Room: 53, caption.
 
+## What did not work: `error`
+
+The title over an error, in the warning color, on the dark map. It says which press did not work; under it NordVPN's sentence says why, in English in every language, so the title is what the user can read. No full stop. Short statements of what happened, in the past or as a result, that blame nobody. Use the words of the buttons: `main.disconnect`, `main.pause`, `account.signOut`.
+
+- `error.connect`: "Could not connect". After a press that connects or reconnects, and when the VPN did not come back at the end of a pause. The VPN may still be on, through the old server, so not "You are not connected". Room: 44, notice title.
+- `error.disconnect`: "Could not disconnect". After `main.disconnect`: the VPN is probably still on. Room: 44, notice title.
+- `error.pause`: "Could not pause". After a press on a length of the pause. Room: 44, notice title.
+- `error.logout`: "Could not log out". After the yes of the question of `account.signOut`: the user is still logged in to NordVPN on this computer. Room: 44, notice title.
+- `error.setting`: "Setting not changed". After a change of anything in **Settings**: a switch, the protocol, the place for auto-connect, an entry of a list, **Restore**. One setting, whichever it is; the old value stays. Room: 44, notice title.
+
+Over a note the title is the name of the setting it is about: `setting.fwmark`, `setting.routing`, `setting.allowlist`.
+
 ## The link under an error: `errorPage`
 
-One small underlined link right under an error in the head. The error itself is NordVPN's sentence, in English in every language, except `pause.failed`. A press opens a page of NordVPN in the browser and closes the panel. Each is a short order for the panel, like a button. Not shown beside `update.restart`.
+One small underlined link right under an error over the map. The error itself is NordVPN's sentence, in English in every language, except `pause.failed`. A press opens a page of NordVPN in the browser and closes the panel. Each is a short order for the panel, like a button.
 
-- `errorPage.guide`: "Open help guide". NordVPN's words. After "Too many connection attempts...": opens an article of NordVPN's help about that error. "Guide" is an article to read. Room: 45, link.
-- `errorPage.support`: "Get help". NordVPN's words. After a connect that failed and after `pause.failed`: opens NordVPN's Support Center. Room: 45, link.
-- `errorPage.renew`: "Renew subscription". NordVPN's words. After NordVPN said that the account has expired: opens the plans, to pay for the next period. The subscription is the paid plan, compare `plan.unknown`. Room: 45, link.
-- `errorPage.dedicatedIp`: "Get dedicated IP". NordVPN's words. After a connect to Dedicated IP by a user who has not bought one: opens the page where it is sold. "Get" is "buy, order". Dedicated IP is the product's name. Room: 45, link.
-- `errorPage.location`: "Select location". NordVPN's words. The user has bought a dedicated IP but has not chosen where it is: opens the page for that choice. The location of the IP address, not of the user. Room: 45, link.
+- `errorPage.guide`: "Open help guide". NordVPN's words. After "Too many connection attempts...": opens an article of NordVPN's help about that error. "Guide" is an article to read. Room: 56, link.
+- `errorPage.support`: "Get help". NordVPN's words. After a connect that failed and after `pause.failed`: opens NordVPN's Support Center. Room: 56, link.
+- `errorPage.renew`: "Renew subscription". NordVPN's words. After NordVPN said that the account has expired: opens the plans, to pay for the next period. The subscription is the paid plan, compare `plan.unknown`. Room: 56, link.
+- `errorPage.dedicatedIp`: "Get dedicated IP". NordVPN's words. After a connect to Dedicated IP by a user who has not bought one: opens the page where it is sold. "Get" is "buy, order". Dedicated IP is the product's name. Room: 56, link.
+- `errorPage.location`: "Select location". NordVPN's words. The user has bought a dedicated IP but has not chosen where it is: opens the page for that choice. The location of the IP address, not of the user. Room: 56, link.
 
 ## The numbers: `stat`
 
@@ -198,7 +211,7 @@ Four labels over four values, on a card of their own. The value is "—" when th
 ## The pause: `pause`
 
 - `pause.5m` "5m", `pause.15m` "15m", `pause.30m` "30m", `pause.1h` "1h", `pause.24h` "24h": five buttons side by side in one frame, in the place of the main buttons after a press on `main.pause`; the caption over them is `main.pauseHow`. A press pauses the VPN for 5, 15 or 30 minutes, or for 1 or 24 hours. "m" is minutes and "h" is hours: use the short sign that the language really uses, or the whole word when it fits ("5 perc"). The code does not change the digits here, so a language with digits of its own (Persian, Bengali) writes them in the file. Room: 8 each, pause length.
-- `pause.failed`: "We couldn't connect you to the VPN. Please check your internet connection and try again". NordVPN's words. An error in the head: the time of a pause was up, NordVPN tried to connect once and failed, so the VPN is off. If the panel was closed, it shows at the next opening. "We" is NordVPN. The link under it is `errorPage.support`. A failed connect of another kind shows the same sentence in English, straight from NordVPN. Room: 41 a line in three lines, head error.
+- `pause.failed`: "We couldn't connect you to the VPN. Please check your internet connection and try again". NordVPN's words. An error over the map, under `error.connect`: the time of a pause was up, NordVPN tried to connect once and failed, so the VPN is off. If the panel was closed, it shows at the next opening. "We" is NordVPN. The link under it is `errorPage.support`. A failed connect of another kind shows the same sentence in English, straight from NordVPN. Room: 56 a line, notice.
 
 ## The lists: headers, tabs, search, rows
 
@@ -293,8 +306,8 @@ The page, from top to bottom: Post-quantum encryption, Allowlist, Custom DNS, LA
 - `setting.allowlist-port.invalid`: "Invalid format. Example: 3000-3010". Under that title in the warning color, while the typed text is no port and no range from 1 to 65535. Same pattern in `setting.allowlist-subnet.invalid`, `setting.dns-add.invalid` and `setting.fwmark.invalid`: keep the first sentence the same in all four, and the example as it is. Room: 55, field row.
 - `setting.allowlist-port.order`: "Start port can't be greater than end port". NordVPN's words. The same place, when the first number of a range is the larger one (3010-3000). The first and the last port of the range. Room: 55, field row.
 - `setting.allowlist.duplicate`: "This is already on the list". The same place, for a port, a range or a subnet that the allowlist has. "This" can be any of the three, so use a neutral form. Compare `setting.dns-add.duplicate`. Room: 55, field row.
-- `pair.none`: "Double VPN has no server for these two countries with your protocol right now". An error in the head after a press on a pair of countries of Double VPN ("Sweden › Netherlands"): nothing was connected or changed. It can be so for now, or because the protocol in use has no Double VPN at all (NordWhisper). "Your protocol" is the VPN protocol that is set. The names of the countries stand on the row that was pressed. Room: 39 a line in four lines, head error.
-- `list.changed`: "Not added: NordVPN's settings have just been changed elsewhere. Check them and try again". An error in the head after a press on **Add** on the pages of the allowlist and custom DNS: a moment ago something was changed in a terminal or in NordVPN's app, so the panel did not add the entry. The typed text stays in the field. "Them" is the settings. "Not added" is about a port, a subnet or a server: a neutral form. Room: 41 a line in three lines, head error.
+- `pair.none`: "Double VPN has no server for these two countries with your protocol right now". An error over the map after a press on a pair of countries of Double VPN ("Sweden › Netherlands"): nothing was connected or changed. It can be so for now, or because the protocol in use has no Double VPN at all (NordWhisper). "Your protocol" is the VPN protocol that is set. The names of the countries stand on the row that was pressed. Room: 56 a line, notice.
+- `list.changed`: "Not added: NordVPN's settings have just been changed elsewhere. Check them and try again". An error over the map after a press on **Add** on the pages of the allowlist and custom DNS: a moment ago something was changed in a terminal or in NordVPN's app, so the panel did not add the entry. The typed text stays in the field. "Them" is the settings. "Not added" is about a port, a subnet or a server: a neutral form. Room: 56 a line, notice.
 - `setting.allowlist-port.note`: "Allowlisted ports may accept incoming connections from any external source outside your network". NordVPN's words. A grey note under the field for ports, always: a warning that somebody from the internet may reach these ports of this computer. "May" is a possibility, not a permission. Room: 60 a line, up to three lines, note.
 - `setting.allowlist-subnet`: "Add a subnet". NordVPN's words. The title of the next row with a field and **Add**. A subnet is a range of IP addresses, like 192.168.1.0/24. Room: 46, field row.
 - `setting.allowlist-subnet.invalid`: "Invalid format. Example: 192.168.1.0/24". Under it in the warning color, while the typed text is no IPv4 subnet. See `setting.allowlist-port.invalid`. Room: 55, field row.
@@ -302,7 +315,7 @@ The page, from top to bottom: Post-quantum encryption, Allowlist, Custom DNS, LA
 - `setting.allowlist-subnet.confirmYes`: "Remove". NordVPN's words. The yes of that question, with the verb the question starts with. It removes the old subnets, not the one just typed. Room: 14, yes button.
 - `setting.allowlist-subnet.confirmPrivate`: "Private subnet can't be added while LAN discovery is on. Turn off LAN discovery?". The question after **Add** for a private subnet (192.168..., 10...) while `setting.lan-discovery` is on. The yes is `setting.protection.confirmYes`; it only turns LAN discovery off, and the user presses **Add** again. A private subnet is one of a home or office network. Room: 37 a line, question; three lines in English. No test.
 - `setting.allowlist-subnet.confirmLarge`: "Traffic to this range will bypass the VPN and Kill Switch, and sites there will see your real IP address. Add it anyway?". The question after **Add** for a very large subnet (/8 or wider), before it goes on the list. Over it stands the range, "0.0.0.0 - 255.255.255.255"; "this range" is that one. "Real IP address": the one without the VPN. The yes is `setting.dns-add.add`. Under it `setting.allowlist-subnet.confirmOverlap` can follow. Room: 37 a line, question; four lines in English. No test.
-- `setting.allowlist-subnet.large`: "Adding this subnet range may be unsafe. The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device". NordVPN's words. A warning in the head, in the warning color, after a very large subnet (/8 or wider). It is on the list already; the text only warns. "Unprotected": not in the VPN. "Your device" is this computer. Room: 39 a line in four lines, head note.
+- `setting.allowlist-subnet.large`: "Adding this subnet range may be unsafe. The subnet range you entered is too large and may allow unprotected traffic to enter or leave your device". NordVPN's words. A warning over the map, with the title `setting.allowlist` in the warning color, after a very large subnet (/8 or wider). It is on the list already; the text only warns. "Unprotected": not in the VPN. "Your device" is this computer. Room: 56 a line, notice.
 
 ### Custom DNS
 
@@ -323,24 +336,24 @@ The page, from top to bottom: Post-quantum encryption, Allowlist, Custom DNS, LA
 
 - `setting.firewall`: "Firewall". NordVPN's words. A switch on **Security and privacy**: whether NordVPN may use the firewall. Texts that name it: `setting.killswitch.turnOnFirewall`, `setting.killswitch.needsFirewall`, `firewall.killSwitchOn`. Room: 39, switch row.
 - `setting.firewall.help`: "Let NordVPN use the system firewall". The line under it. The firewall is a part of the operating system; the user allows NordVPN to set its rules. Room: 47, switch row.
-- `firewall.killSwitchOn`: "Firewall is needed for Kill Switch to work. Turn off Kill Switch first". NordVPN's words. An error in the head after the user has tried to turn `setting.firewall` off while Kill Switch is on: nothing was changed. The second sentence tells the user what to do. Room: 43 a line in two lines, head error.
+- `firewall.killSwitchOn`: "Firewall is needed for Kill Switch to work. Turn off Kill Switch first". NordVPN's words. An error over the map after the user has tried to turn `setting.firewall` off while Kill Switch is on: nothing was changed. The second sentence tells the user what to do. Room: 56 a line, notice.
 - `setting.fwmark`: "Firewall mark". NordVPN's words. The title of a row with a field and **Save**. A number, like 0xe1f1, that NordVPN puts on its network packets so that firewall rules can find them (a netfilter "fwmark"). A tag or label: not a grade, a brand or a bookmark. `setting.fwmark.restart` names it. Room: 46, field row.
 - `setting.fwmark.help`: "Mark VPN packets for your firewall rules". The line under it while `setting.firewall` is on. "Mark" is a verb: NordVPN puts the number on the packets. The rules are the user's own, made outside the panel. Room: 55, field row. No test.
 - `setting.fwmark.invalid`: "Invalid format. Example: 0x1234". In the place of that line, in the warning color, while the typed text is no such number. See `setting.allowlist-port.invalid`. Room: 55, field row.
 - `setting.fwmark.save`: "Save". NordVPN's words. The button at the end of this field. Room: 35, beside the field.
-- `setting.fwmark.restart`: "Restart NordVPN's service or the computer to use the new firewall mark". A note in the head after a new mark was saved, or after `defaults.restore` has put back another one. The mark works only after the restart, and the panel does not restart anything, so it is an order to the user with two ways. "Service" as in `state.daemonDown`. Room: 43 a line in two lines, head note.
+- `setting.fwmark.restart`: "Restart NordVPN's service or the computer to use the new firewall mark". A note over the map, with the title `setting.fwmark`, after a new mark was saved, or after `defaults.restore` has put back another one. The mark works only after the restart, and the panel does not restart anything, so it is an order to the user with two ways. "Service" as in `state.daemonDown`. Room: 56 a line, notice.
 - `setting.routing`: "Route traffic through the VPN". A switch, on for almost everybody. Off, the VPN is connected but carries nothing. A verb: send the traffic into the VPN. The noun of it stands in `state.routingOff`, `state.routingOffNoFirewall` and `routing.meshnetOn`; where the two do not look alike, take the noun here too. Room: 39, switch row.
 - `setting.routing.help`: "When off: no internet while connected". The line under it, on or off, while `setting.firewall` is on. It says what happens if this switch is off: with the VPN connected the computer has no internet. "Connected" is the VPN. Room: 47, switch row.
 - `setting.routing.helpNoFirewall`: "When off: traffic is not in the VPN". The same line while `setting.firewall` is off: then the traffic goes past the VPN. The first words as in `setting.routing.help`, the rest as in `state.routingOffNoFirewall`. Room: 47, switch row.
-- `setting.routing.reconnect`: "If the internet does not come back, reconnect". A note in the head after the switch has gone on again while the VPN is connected. An order to the user with a condition: usually the internet works again by itself. "Reconnect" is the button `main.reconnect`. Room: 46 in one line, head note.
-- `routing.meshnetOn`: "Meshnet uses traffic routing. Turn it off first: nordvpn set meshnet off". An error in the head after the user has tried to turn `setting.routing` off while Meshnet, another feature of NordVPN's, is on. "It" is Meshnet, not the routing. After the colon stands a command for a terminal, letter by letter. Room: 43 a line in two lines, head error.
+- `setting.routing.reconnect`: "If the internet does not come back, reconnect". A note over the map, with the title `setting.routing`, after the switch has gone on again while the VPN is connected. An order to the user with a condition: usually the internet works again by itself. "Reconnect" is the button `main.reconnect`. Room: 56 a line, notice.
+- `routing.meshnetOn`: "Meshnet uses traffic routing. Turn it off first: nordvpn set meshnet off". An error over the map after the user has tried to turn `setting.routing` off while Meshnet, another feature of NordVPN's, is on. "It" is Meshnet, not the routing. After the colon stands a command for a terminal, letter by letter. Room: 56 a line, notice.
 - `setting.arp-ignore`: "Ignore ARP requests". A switch, on by default: the computer does not answer other devices of the local network that ask for the address of the VPN. ARP is the way devices of one network find each other. A verb: the computer ignores them. Room: 39, switch row.
 - `setting.arp-ignore.help`: "Do not reveal the VPN to the local network". The line under it while it is on: what it is good for. The devices of the local network cannot find out about the VPN. Not an order to the user. Room: 47, switch row.
 - `setting.arp-ignore.off`: "Turn it on unless your network needs ARP". The line under it while it is **off**: advice to the user. "It" is this switch; it should be on, and off only for a network that needs the answers. It shows only while the switch is off, so never "leave it on". Room: 47, switch row.
 - `setting.ech`: "Encrypted Client Hello". A switch. The name of a web standard, in English in every language. Also a line of the tooltips, as `setting.post-quantum`. Room: 39, switch row.
 - `setting.ech.help`: "Encrypt the server name as the VPN connects". The line under it with the protocol NordWhisper: the network does not see the name of the server at the moment of the connect. Room: 47, switch row.
 - `setting.ech.needsWhisper`: "Only available with the NordWhisper protocol". The same line with any other protocol; a dash stands in the place of the switch. Same pattern as `setting.post-quantum.help`. Room: 52, beside the dash.
-- `setting.reconnect`: "Reconnect to apply changes". NordVPN's words. A note in the head after `setting.post-quantum` or `setting.ech` was changed while the VPN is connected or paused: the new value works only after a reconnect. An order to the user, with the verb of the button `main.reconnect`; not a promise that the panel does it. Room: 46 in one line, head note.
+- `setting.reconnect`: "Reconnect to apply changes". NordVPN's words. The caption, in a brighter color, after `setting.post-quantum` or `setting.ech` was changed while the VPN is connected or paused: the new value works only after a reconnect. An order to the user, with the verb of the button `main.reconnect`; not a promise that the panel does it. It stands right over that button. Room: 53, caption.
 
 ### General
 
@@ -366,7 +379,7 @@ The page, from top to bottom: Notifications, Tray icon, App performance data, De
 - `protocol.confirmWithout`: "Reconnect to change protocol? %1 is not available with %2, so we'll reconnect you without it". The same question when the connection uses a server group that the new protocol does not have. %1 is the group, in English ("Double VPN", "Onion Over VPN", "Dedicated IP", "Obfuscated", "Dedicated Server"); %2 is the protocol ("NordWhisper", "NordLynx", "OpenVPN (UDP)", "OpenVPN (TCP)"). "It" is the group, %1. The first sentence as in `protocol.confirm`. The yes is `protocol.reconnect`. Room: 37 a line, question; three lines in English. No test.
 - `protocol.confirmServer`: "Reconnect to change protocol? %1 is not available with %2, so we'll reconnect you to another server in the same city". The same question when the user chose one server and the new protocol cannot use it. %1 is that server: a country from `country.<CODE>` and a number ("Poland #318"); a language in which "available" has a gender or that needs an article says "the server" before it. %2 is the protocol, as in `protocol.confirmWithout`. The first sentence as in `protocol.confirm`. The yes is `protocol.reconnect`. Room: 37 a line, question; four lines in English. No test.
 - `protocol.reconnect`: "Reconnect now". NordVPN's words. The yes of these three questions. The verb of `main.reconnect`; when "now" does not fit, leave it out. Room: 14, yes button.
-- `protocol.postQuantumOn`: "This setting is not compatible with post-quantum encryption. To use it, turn off post-quantum encryption first". NordVPN's words. An error in the head after a press on UDP, TCP or Whisper while `setting.post-quantum` is on: nothing was changed. "This setting" and "it" are the protocol just pressed, not the encryption. The user turns off the switch `setting.post-quantum`; use its title. Room: 41 a line in three lines, head error.
+- `protocol.postQuantumOn`: "This setting is not compatible with post-quantum encryption. To use it, turn off post-quantum encryption first". NordVPN's words. An error over the map after a press on UDP, TCP or Whisper while `setting.post-quantum` is on: nothing was changed. "This setting" and "it" are the protocol just pressed, not the encryption. The user turns off the switch `setting.post-quantum`; use its title. Room: 56 a line, notice.
 
 ## Default settings: `defaults`
 
@@ -404,7 +417,7 @@ The screen when nobody is logged in, from top to bottom: the line and the button
 - `signin.killSwitchOff`: "Turn off Kill Switch". NordVPN's words. The button under that line. Room: 52.
 - `signin.killSwitchOn`: "Turn on Kill Switch". The same button after it has turned Kill Switch off here, until the login. A pair with `signin.killSwitchOff`. Room: 52.
 - `signin.killSwitchStaysOff`: "Kill Switch is off, and stays off after you log in". The line over that button then. A warning: nothing turns it on again but the user. Room: 64 a line, login line, wraps. No test.
-- `signin.timeout`: "NordVPN did not answer. Try again". An error in two places: under the field, when a login got no answer or the settings were not read yet; and in the head, when a command of the panel had no answer in 40 seconds, or when a change of the allowlist or the DNS servers could not read the settings first. So it says nothing about the login. The past: one try failed; compare `state.noAnswer`. Room: 46 in one line, head error; 64, login line. No test.
+- `signin.timeout`: "NordVPN did not answer. Try again". An error in two places: under the field, when a login got no answer or the settings were not read yet; and over the map, when a command of the panel had no answer in 40 seconds, or when a change of the allowlist or the DNS servers could not read the settings first. So it says nothing about the login. The past: one try failed; compare `state.noAnswer`. Room: 56 a line, notice; 64, login line. No test.
 - `signin.offline`: "You're offline. Please check your internet connection and try again". NordVPN's words. An error under the field: the computer has no internet. The second sentence as in `pause.failed`. Room: 64 a line, up to three lines, login line. No test.
 - `signin.pasteToken`: "Or paste an access token". The grey text in the empty field under the browser card: "or" is the second way, after the card. Paste from the clipboard. Room: 50, as the search field. No test.
 - `signin.notSecret`: "This is not an access token". Under the field while the text in it cannot be a token (a token is 32 to 256 letters and digits), and as an error after Enter. About the pasted text. Room: 64, login line. No test.
@@ -438,14 +451,14 @@ One card under the map when NordVPN cannot work on this computer. The whole card
 
 ## A new version of the plugin: `update`
 
-About this plugin, not about NordVPN's own program. %1 is a version like "1.2.0". The button stands at the right end of the head, where an error or a note needs the room, so each character here costs some there: the case L10N-19 fails when a text of the head does not fit any more.
+About this plugin, not about NordVPN's own program. %1 is a version like "1.2.0". The button stands at the right end of the head, beside the place and the state, so each character here costs one there.
 
-- `update.action`: "Update". The button in the head when a newer version is out, and the button of the notification. A verb: opens a terminal that shows the changes and installs them after a yes. Room: as short as possible; with the English texts L10N-19 passes up to 22.
-- `update.notes`: "What's new in %1". A small link under that button: opens the release notes in the browser. %1 is the new version. Room: as short as possible; with the English texts L10N-19 passes up to 22 and the version.
+- `update.action`: "Update". The button in the head when a newer version is out, and the button of the notification. A verb: opens a terminal that shows the changes and installs them after a yes. Room: as short as possible.
+- `update.notes`: "What's new in %1". A small link under that button: opens the release notes in the browser. %1 is the new version. Room: as short as possible.
 - `update.toastTitle`: "NordVPN plugin %1 is out". The title of the desktop notification, and a line of the bar tooltip. "Is out" is "has been published", not "is over" and not "is off". %1 is the new version of the plugin. Room: tooltip. No test.
 - `update.toastBody`: "You have %1. The update shows its changes before it installs them". The text of the notification. Here %1 is the version that is installed now. The second sentence says that nothing is installed without a look: "its" and "it" are the update, "them" the changes. Room: a notification, which is not a part of the panel. No test.
-- `update.restart`: "Restart shell". In the place of `update.action` when the new version is installed but the old one still runs: a press restarts Omarchy's desktop shell, which draws the bar and the panels. Not a terminal and not the computer. Room: as short as possible; with the English texts L10N-19 passes up to 26.
-- `update.installed`: "%1 is installed". Under that button, small, with no link. %1 is the new version. Subject: the version. Room: as short as possible; with the English texts L10N-19 passes up to 30 and the version.
+- `update.restart`: "Restart shell". In the place of `update.action` when the new version is installed but the old one still runs: a press restarts Omarchy's desktop shell, which draws the bar and the panels. Not a terminal and not the computer. Room: as short as possible.
+- `update.installed`: "%1 is installed". Under that button, small, with no link. %1 is the new version. Subject: the version. Room: as short as possible.
 - `update.installedTip`: "NordVPN plugin %1 is installed. Restart the shell to run it". A line of the bar tooltip in the same case. An order to the user; "it" is the new version. The words of `update.restart`. Room: tooltip. No test.
 
 ## The key hints: `keys`
