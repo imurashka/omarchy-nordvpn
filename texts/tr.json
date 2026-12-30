@@ -15,7 +15,9 @@
   "state.starting": "Hizmete bağlanıyor…",
   "state.noAnswer": "NordVPN yanıt vermiyor",
   "state.noAnswerHelp": "VPN'iniz hâlâ açık olabilir. Panel denemeye devam ediyor. Durum değişmezse bilgisayarı yeniden başlatın",
+
   "hero.connectingTo": "Bağlanıyor: %1…",
+
   "main.quick": "Hızlı bağlan",
   "main.reconnect": "Yeniden bağlan",
   "main.cancel": "İptal",
@@ -60,8 +62,8 @@
   "header.specialty": "Özel sunucular",
   "header.places": "Ülkeler ve şehirler",
   "header.servers": "Sunucular",
-  "tab.favorites": "Favoriler",
 
+  "tab.favorites": "Favoriler",
   "tab.locations": "Konumlar",
   "tab.specialty": "Özel",
   "tab.settings": "Ayarlar",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "İstemci kurulu değil. Kurulum için bir terminal açılır ve parolanız sorulur",
   "setup.daemonDown": "nordvpnd hizmeti çalışmıyor. Başlatmak için bir terminal açılır ve parolanız sorulur",
   "setup.noAccess": "nordvpnd hizmetini kullanma izniniz yok. Sizi nordvpn grubuna eklemek için bir terminal açılır; ardından bilgisayarı yeniden başlatın",
+
   "update.action": "Güncelle",
   "update.notes": "%1 yenilikleri",
   "update.toastTitle": "NordVPN eklentisi %1 çıktı",
@@ -252,8 +255,8 @@
   "update.restart": "Kabuğu yeniden başlat",
   "update.installed": "%1 yüklendi",
   "update.installedTip": "NordVPN eklentisi %1 yüklendi. Kullanmak için kabuğu yeniden başlatın",
-  "keys.favorites": "↑↓ gezin · Enter bağlan · Ctrl+S yıldızla · Delete kaldır",
 
+  "keys.favorites": "↑↓ gezin · Enter bağlan · Ctrl+S yıldızla · Delete kaldır",
   "keys.locations": "↑↓ gezin · Enter bağlan · Ctrl+S yıldızla",
   "keys.specialty": "↑↓ gezin · Enter bağlan · Ctrl+S yıldızla",
   "keys.settings": "↑↓ gezin · Enter aç/kapat · ←→ protokol",

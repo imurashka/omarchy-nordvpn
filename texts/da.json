@@ -15,7 +15,9 @@
   "state.starting": "Forbinder til tjenesten…",
   "state.noAnswer": "NordVPN svarer ikke",
   "state.noAnswerHelp": "Din VPN er måske stadig slået til. Panelet bliver ved med at prøve. Hvis der ikke sker noget, så genstart computeren",
+
   "hero.connectingTo": "Forbinder til %1…",
+
   "main.quick": "Forbind hurtigt",
   "main.reconnect": "Forbind igen",
   "main.cancel": "Annuller",
@@ -60,8 +62,8 @@
   "header.specialty": "Specialservere",
   "header.places": "Lande og byer",
   "header.servers": "Servere",
-  "tab.favorites": "Favoritter",
 
+  "tab.favorites": "Favoritter",
   "tab.locations": "Steder",
   "tab.specialty": "Specialservere",
   "tab.settings": "Indstillinger",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klienten er ikke installeret. Åbner en terminal, der installerer den og beder om din adgangskode",
   "setup.daemonDown": "Tjenesten nordvpnd kører ikke. Åbner en terminal, der starter den og beder om din adgangskode",
   "setup.noAccess": "Du har ikke tilladelse til at bruge tjenesten nordvpnd. Åbner en terminal, der føjer dig til gruppen nordvpn. Genstart derefter computeren",
+
   "update.action": "Opdater",
   "update.notes": "Nyt i %1",
   "update.toastTitle": "NordVPN-plugin %1 er ude",
@@ -252,8 +255,8 @@
   "update.restart": "Genstart shellen",
   "update.installed": "%1 er installeret",
   "update.installedTip": "NordVPN-plugin %1 er installeret. Genstart shellen for at bruge det",
-  "keys.favorites": "↑↓ flyt · Enter forbind · Ctrl+S stjernemarkér · Delete fjern",
 
+  "keys.favorites": "↑↓ flyt · Enter forbind · Ctrl+S stjernemarkér · Delete fjern",
   "keys.locations": "↑↓ flyt · Enter forbind · Ctrl+S stjernemarkér",
   "keys.specialty": "↑↓ flyt · Enter forbind · Ctrl+S stjernemarkér",
   "keys.settings": "↑↓ flyt · Enter skift · ←→ protokol",

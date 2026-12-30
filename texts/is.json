@@ -15,7 +15,9 @@
   "state.starting": "Tengist þjónustunni…",
   "state.noAnswer": "NordVPN svarar ekki",
   "state.noAnswerHelp": "VPN-tengingin gæti enn verið virk. Spjaldið reynir áfram að ná sambandi. Ef ekkert breytist skaltu endurræsa tölvuna",
+
   "hero.connectingTo": "Tengist: %1…",
+
   "main.quick": "Flýtitenging",
   "main.reconnect": "Tengja aftur",
   "main.cancel": "Hætta við",
@@ -60,8 +62,8 @@
   "header.specialty": "Sérþjónar",
   "header.places": "Lönd og borgir",
   "header.servers": "Þjónar",
-  "tab.favorites": "Eftirlæti",
 
+  "tab.favorites": "Eftirlæti",
   "tab.locations": "Staðir",
   "tab.specialty": "Sérþjónar",
   "tab.settings": "Stillingar",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Biðlarinn er ekki uppsettur. Opnar útstöð sem setur hann upp og biður um lykilorðið þitt",
   "setup.daemonDown": "Þjónustan nordvpnd er ekki í gangi. Opnar útstöð sem ræsir hana og biður um lykilorðið þitt",
   "setup.noAccess": "Þú hefur ekki heimild til að nota þjónustuna nordvpnd. Opnar útstöð sem bætir þér í hópinn nordvpn; endurræstu svo tölvuna",
+
   "update.action": "Uppfæra",
   "update.notes": "Nýtt í %1",
   "update.toastTitle": "NordVPN-viðbótin %1 er komin út",
@@ -252,8 +255,8 @@
   "update.restart": "Endurræsa skel",
   "update.installed": "%1 er uppsett",
   "update.installedTip": "NordVPN-viðbótin %1 er uppsett. Endurræstu skelina til að nota hana",
-  "keys.favorites": "↑↓ fletta · Enter tengja · Ctrl+S stjörnumerkja · Delete eyða",
 
+  "keys.favorites": "↑↓ fletta · Enter tengja · Ctrl+S stjörnumerkja · Delete eyða",
   "keys.locations": "↑↓ fletta · Enter tengja · Ctrl+S stjörnumerkja",
   "keys.specialty": "↑↓ fletta · Enter tengja · Ctrl+S stjörnumerkja",
   "keys.settings": "↑↓ fletta · Enter víxla · ←→ samskiptaregla",

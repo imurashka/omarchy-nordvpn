@@ -15,7 +15,9 @@
   "state.starting": "جارٍ الاتصال بالخدمة…",
   "state.noAnswer": "لا يستجيب NordVPN",
   "state.noAnswerHelp": "ربما لا يزال اتصال الـ VPN قائمًا. ستستمر اللوحة في المحاولة. إذا لم يتغير شيء، فأعد تشغيل الكمبيوتر",
+
   "hero.connectingTo": "جارٍ الاتصال بـ %1…",
+
   "main.quick": "اتصال سريع",
   "main.reconnect": "إعادة الاتصال",
   "main.cancel": "إلغاء",
@@ -60,8 +62,8 @@
   "header.specialty": "الخوادم المتخصصة",
   "header.places": "الدول والمدن",
   "header.servers": "الخوادم",
-  "tab.favorites": "المفضلة",
 
+  "tab.favorites": "المفضلة",
   "tab.locations": "المواقع",
   "tab.specialty": "المتخصصة",
   "tab.settings": "الإعدادات",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "برنامج NordVPN غير مثبّت. اضغط لفتح طرفية تثبّته وتطلب كلمة مرورك",
   "setup.daemonDown": "خدمة nordvpnd لا تعمل. اضغط لفتح طرفية تشغّلها وتطلب كلمة مرورك",
   "setup.noAccess": "ليس لديك إذن لاستخدام خدمة nordvpnd. اضغط لفتح طرفية تضيفك إلى مجموعة nordvpn، ثم أعد تشغيل الكمبيوتر",
+
   "update.action": "تحديث",
   "update.notes": "ما الجديد في %1",
   "update.toastTitle": "صدر الإصدار %1 من إضافة NordVPN",
@@ -252,8 +255,8 @@
   "update.restart": "إعادة تشغيل الصدفة",
   "update.installed": "تم تثبيت %1",
   "update.installedTip": "تم تثبيت الإصدار %1 من إضافة NordVPN. أعد تشغيل الصدفة لاستخدامه",
-  "keys.favorites": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز بنجمة · ⁦Delete⁩ إزالة",
 
+  "keys.favorites": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز بنجمة · ⁦Delete⁩ إزالة",
   "keys.locations": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز بنجمة",
   "keys.specialty": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ تمييز بنجمة",
   "keys.settings": "‏⁦↑↓⁩ تنقّل · ⁦Enter⁩ تبديل · ⁦←→⁩ البروتوكول",

@@ -15,7 +15,9 @@
   "state.starting": "Đang kết nối với dịch vụ…",
   "state.noAnswer": "NordVPN không phản hồi",
   "state.noAnswerHelp": "VPN của bạn có thể vẫn đang bật. Bảng điều khiển sẽ tiếp tục kiểm tra. Nếu không có gì thay đổi, hãy khởi động lại máy tính",
+
   "hero.connectingTo": "Đang kết nối tới %1…",
+
   "main.quick": "Kết nối nhanh",
   "main.reconnect": "Kết nối lại",
   "main.cancel": "Hủy",
@@ -60,8 +62,8 @@
   "header.specialty": "Máy chủ đặc biệt",
   "header.places": "Quốc gia và thành phố",
   "header.servers": "Máy chủ",
-  "tab.favorites": "Yêu thích",
 
+  "tab.favorites": "Yêu thích",
   "tab.locations": "Vị trí",
   "tab.specialty": "Đặc biệt",
   "tab.settings": "Cài đặt",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Chưa cài đặt ứng dụng. Nhấn để mở terminal và cài đặt. Bạn sẽ cần nhập mật khẩu",
   "setup.daemonDown": "Dịch vụ nordvpnd không chạy. Nhấn để mở terminal và khởi động dịch vụ. Bạn sẽ cần nhập mật khẩu",
   "setup.noAccess": "Bạn không có quyền dùng dịch vụ nordvpnd. Nhấn để mở terminal và thêm bạn vào nhóm nordvpn. Sau đó, hãy khởi động lại máy tính",
+
   "update.action": "Cập nhật",
   "update.notes": "Có gì mới trong %1",
   "update.toastTitle": "Đã có phiên bản %1 của plugin NordVPN",
@@ -252,8 +255,8 @@
   "update.restart": "Khởi động lại shell",
   "update.installed": "Đã cài đặt %1",
   "update.installedTip": "Đã cài đặt plugin NordVPN %1. Khởi động lại shell để dùng",
-  "keys.favorites": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao · Delete xóa",
 
+  "keys.favorites": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao · Delete xóa",
   "keys.locations": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",
   "keys.specialty": "↑↓ di chuyển · Enter kết nối · Ctrl+S gắn sao",
   "keys.settings": "↑↓ di chuyển · Enter bật/tắt · ←→ giao thức",

@@ -15,7 +15,9 @@
   "state.starting": "সার্ভিসে সংযোগ হচ্ছে…",
   "state.noAnswer": "NordVPN সাড়া দিচ্ছে না",
   "state.noAnswerHelp": "আপনার VPN হয়তো এখনও চালু আছে। প্যানেল যোগাযোগের চেষ্টা চালিয়ে যাচ্ছে। তাতে কাজ না হলে কম্পিউটার রিবুট করুন",
+
   "hero.connectingTo": "সংযোগ হচ্ছে: %1…",
+
   "main.quick": "দ্রুত সংযোগ করুন",
   "main.reconnect": "পুনঃসংযোগ করুন",
   "main.cancel": "বাতিল করুন",
@@ -60,8 +62,8 @@
   "header.specialty": "বিশেষ সার্ভার",
   "header.places": "দেশ ও শহর",
   "header.servers": "সার্ভার",
-  "tab.favorites": "প্রিয়",
 
+  "tab.favorites": "প্রিয়",
   "tab.locations": "লোকেশন",
   "tab.specialty": "বিশেষ",
   "tab.settings": "সেটিংস",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "ক্লায়েন্ট ইনস্টল করা নেই। এখানে চাপলে একটি টার্মিনাল খুলবে, সেটি আপনার কম্পিউটারের পাসওয়ার্ড চাইবে ও ক্লায়েন্ট ইনস্টল করবে",
   "setup.daemonDown": "nordvpnd সার্ভিস চলছে না। এখানে চাপলে একটি টার্মিনাল খুলবে, সেটি আপনার কম্পিউটারের পাসওয়ার্ড চাইবে ও সার্ভিসটি চালু করবে",
   "setup.noAccess": "nordvpnd সার্ভিস ব্যবহারের অনুমতি আপনার নেই। এখানে চাপলে একটি টার্মিনাল খুলবে, সেটি আপনাকে nordvpn গ্রুপে যোগ করবে; তারপর কম্পিউটার রিবুট করুন",
+
   "update.action": "আপডেট",
   "update.notes": "%1-এ নতুন কী আছে",
   "update.toastTitle": "NordVPN প্লাগইন %1 এসেছে",
@@ -252,8 +255,8 @@
   "update.restart": "শেল পুনরায় চালু করুন",
   "update.installed": "%1 ইনস্টল হয়েছে",
   "update.installedTip": "NordVPN প্লাগইন %1 ইনস্টল হয়েছে। এটি ব্যবহার করতে শেল পুনরায় চালু করুন",
-  "keys.favorites": "↑↓ ওঠানামা করুন · Enter সংযোগ করুন · Ctrl+S তারকাচিহ্ন দিন · Delete সরান",
 
+  "keys.favorites": "↑↓ ওঠানামা করুন · Enter সংযোগ করুন · Ctrl+S তারকাচিহ্ন দিন · Delete সরান",
   "keys.locations": "↑↓ ওঠানামা করুন · Enter সংযোগ করুন · Ctrl+S তারকাচিহ্ন দিন",
   "keys.specialty": "↑↓ ওঠানামা করুন · Enter সংযোগ করুন · Ctrl+S তারকাচিহ্ন দিন",
   "keys.settings": "↑↓ ওঠানামা করুন · Enter চালু/বন্ধ করুন · ←→ প্রোটোকল বদলান",

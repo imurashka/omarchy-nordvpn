@@ -15,7 +15,9 @@
   "state.starting": "Kapcsolódás a szolgáltatáshoz…",
   "state.noAnswer": "A NordVPN nem válaszol",
   "state.noAnswerHelp": "Lehet, hogy a VPN még be van kapcsolva. A panel tovább próbálkozik. Ha semmi sem változik, indítsd újra a gépet",
+
   "hero.connectingTo": "Csatlakozás: %1…",
+
   "main.quick": "Gyors csatlakozás",
   "main.reconnect": "Újracsatlakozás",
   "main.cancel": "Mégse",
@@ -60,8 +62,8 @@
   "header.specialty": "Speciális szerverek",
   "header.places": "Országok és városok",
   "header.servers": "Szerverek",
-  "tab.favorites": "Kedvencek",
 
+  "tab.favorites": "Kedvencek",
   "tab.locations": "Helyek",
   "tab.specialty": "Speciális",
   "tab.settings": "Beállítások",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "A kliens nincs telepítve. Megnyílik egy terminál, amely telepíti, és kéri a jelszavadat",
   "setup.daemonDown": "A nordvpnd szolgáltatás nem fut. Megnyílik egy terminál, amely elindítja, és kéri a jelszavadat",
   "setup.noAccess": "Nincs jogod használni a nordvpnd szolgáltatást. Megnyílik egy terminál, amely hozzáad a nordvpn csoporthoz; utána indítsd újra a gépet",
+
   "update.action": "Frissítés",
   "update.notes": "Újdonságok: %1",
   "update.toastTitle": "Megjelent a NordVPN-bővítmény új verziója: %1",
@@ -252,8 +255,8 @@
   "update.restart": "Shell újraindítása",
   "update.installed": "%1 telepítve",
   "update.installedTip": "Telepítve a NordVPN-bővítmény új verziója: %1. A használatához indítsd újra a shellt",
-  "keys.favorites": "↑↓ mozgás · Enter csatlakozás · Ctrl+S kedvenc · Delete törlés",
 
+  "keys.favorites": "↑↓ mozgás · Enter csatlakozás · Ctrl+S kedvenc · Delete törlés",
   "keys.locations": "↑↓ mozgás · Enter csatlakozás · Ctrl+S kedvenc",
   "keys.specialty": "↑↓ mozgás · Enter csatlakozás · Ctrl+S kedvenc",
   "keys.settings": "↑↓ mozgás · Enter váltás · ←→ protokoll",

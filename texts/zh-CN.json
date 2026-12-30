@@ -15,7 +15,9 @@
   "state.starting": "正在连接到服务…",
   "state.noAnswer": "NordVPN 没有响应",
   "state.noAnswerHelp": "你的 VPN 可能仍处于开启状态。面板会继续尝试获取状态。如果一直没有变化，请重启电脑",
+
   "hero.connectingTo": "正在连接到 %1…",
+
   "main.quick": "快速连接",
   "main.reconnect": "重新连接",
   "main.cancel": "取消",
@@ -60,8 +62,8 @@
   "header.specialty": "特殊服务器",
   "header.places": "国家/地区和城市",
   "header.servers": "服务器",
-  "tab.favorites": "收藏",
 
+  "tab.favorites": "收藏",
   "tab.locations": "位置",
   "tab.specialty": "特殊服务器",
   "tab.settings": "设置",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "客户端未安装。将打开终端进行安装，并要求输入密码",
   "setup.daemonDown": "nordvpnd 服务未运行。将打开终端启动它，并要求输入密码",
   "setup.noAccess": "你无权使用 nordvpnd 服务。将打开终端把你加入 nordvpn 用户组，完成后请重启电脑",
+
   "update.action": "更新",
   "update.notes": "%1 更新内容",
   "update.toastTitle": "NordVPN 插件 %1 已发布",
@@ -252,8 +255,8 @@
   "update.restart": "重启 shell",
   "update.installed": "已安装 %1",
   "update.installedTip": "NordVPN 插件 %1 已安装。重启 shell 后生效",
-  "keys.favorites": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏 · Delete 移除",
 
+  "keys.favorites": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏 · Delete 移除",
   "keys.locations": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏",
   "keys.specialty": "↑↓ 移动 · Enter 连接 · Ctrl+S 收藏",
   "keys.settings": "↑↓ 移动 · Enter 切换 · ←→ 协议",

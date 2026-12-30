@@ -15,7 +15,9 @@
   "state.starting": "सेवा से कनेक्ट हो रहा है…",
   "state.noAnswer": "NordVPN जवाब नहीं दे रहा",
   "state.noAnswerHelp": "हो सकता है आपका VPN अब भी चालू हो। पैनल कोशिश करता रहेगा। अगर कुछ न बदले, तो कंप्यूटर रीस्टार्ट करें",
+
   "hero.connectingTo": "%1 से कनेक्ट हो रहा है…",
+
   "main.quick": "क्विक कनेक्ट",
   "main.reconnect": "रीकनेक्ट करें",
   "main.cancel": "रद्द करें",
@@ -60,8 +62,8 @@
   "header.specialty": "विशेष सर्वर",
   "header.places": "देश और शहर",
   "header.servers": "सर्वर",
-  "tab.favorites": "पसंदीदा",
 
+  "tab.favorites": "पसंदीदा",
   "tab.locations": "लोकेशन",
   "tab.specialty": "विशेष",
   "tab.settings": "सेटिंग्स",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "क्लाइंट इंस्टॉल नहीं है। एक टर्मिनल खुलेगा जो इसे इंस्टॉल करेगा और आपका पासवर्ड पूछेगा",
   "setup.daemonDown": "nordvpnd सेवा नहीं चल रही। एक टर्मिनल खुलेगा जो इसे शुरू करेगा और आपका पासवर्ड पूछेगा",
   "setup.noAccess": "आपको nordvpnd सेवा इस्तेमाल करने की अनुमति नहीं है। एक टर्मिनल खुलेगा जो आपको nordvpn समूह में जोड़ेगा; फिर कंप्यूटर रीस्टार्ट करें",
+
   "update.action": "अपडेट करें",
   "update.notes": "%1 में नया क्या है",
   "update.toastTitle": "NordVPN प्लगइन %1 आ गया है",
@@ -252,8 +255,8 @@
   "update.restart": "शेल रीस्टार्ट करें",
   "update.installed": "%1 इंस्टॉल हो गया है",
   "update.installedTip": "NordVPN प्लगइन %1 इंस्टॉल हो गया है। इसे चलाने के लिए शेल रीस्टार्ट करें",
-  "keys.favorites": "↑↓ चुनें · Enter कनेक्ट करें · Ctrl+S स्टार करें · Delete हटाएँ",
 
+  "keys.favorites": "↑↓ चुनें · Enter कनेक्ट करें · Ctrl+S स्टार करें · Delete हटाएँ",
   "keys.locations": "↑↓ चुनें · Enter कनेक्ट करें · Ctrl+S स्टार करें",
   "keys.specialty": "↑↓ चुनें · Enter कनेक्ट करें · Ctrl+S स्टार करें",
   "keys.settings": "↑↓ चुनें · Enter बदलें · ←→ प्रोटोकॉल",

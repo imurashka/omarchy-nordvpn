@@ -15,7 +15,9 @@
   "state.starting": "Xizmatga ulanmoqda…",
   "state.noAnswer": "NordVPN javob bermayapti",
   "state.noAnswerHelp": "VPN hali ham yoniq boʻlishi mumkin. Panel soʻrov yuborishda davom etadi. Hech narsa oʻzgarmasa, kompyuterni qayta ishga tushiring",
+
   "hero.connectingTo": "Ulanmoqda: %1…",
+
   "main.quick": "Tezkor ulanish",
   "main.reconnect": "Qayta ulanish",
   "main.cancel": "Bekor qilish",
@@ -60,8 +62,8 @@
   "header.specialty": "Maxsus serverlar",
   "header.places": "Mamlakatlar va shaharlar",
   "header.servers": "Serverlar",
-  "tab.favorites": "Sevimlilar",
 
+  "tab.favorites": "Sevimlilar",
   "tab.locations": "Joylashuvlar",
   "tab.specialty": "Maxsus",
   "tab.settings": "Sozlamalar",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "NordVPN dasturi oʻrnatilmagan. Terminal ochiladi: u dasturni oʻrnatadi va parolingizni soʻraydi",
   "setup.daemonDown": "nordvpnd xizmati ishlamayapti. Terminal ochiladi: u xizmatni ishga tushiradi va parolingizni soʻraydi",
   "setup.noAccess": "nordvpnd xizmatidan foydalanishga ruxsatingiz yoʻq. Terminal ochiladi: u sizni nordvpn guruhiga qoʻshadi. Keyin kompyuterni qayta ishga tushiring",
+
   "update.action": "Yangilash",
   "update.notes": "%1 yangiliklari",
   "update.toastTitle": "NordVPN plagini %1 chiqdi",
@@ -252,8 +255,8 @@
   "update.restart": "Shellni qayta boshlash",
   "update.installed": "%1 oʻrnatildi",
   "update.installedTip": "NordVPN plagini %1 oʻrnatildi. Undan foydalanish uchun shellni qayta boshlang",
-  "keys.favorites": "↑↓ oʻtish · Enter ulanish · Ctrl+S sevimli · Delete oʻchirish",
 
+  "keys.favorites": "↑↓ oʻtish · Enter ulanish · Ctrl+S sevimli · Delete oʻchirish",
   "keys.locations": "↑↓ oʻtish · Enter ulanish · Ctrl+S sevimli",
   "keys.specialty": "↑↓ oʻtish · Enter ulanish · Ctrl+S sevimli",
   "keys.settings": "↑↓ oʻtish · Enter almashtirish · ←→ protokol",

@@ -15,7 +15,9 @@
   "state.starting": "서비스에 연결 중…",
   "state.noAnswer": "NordVPN이 응답하지 않음",
   "state.noAnswerHelp": "VPN이 아직 켜져 있을 수 있습니다. 패널에서 계속 확인하고 있습니다. 상태가 바뀌지 않으면 컴퓨터를 재부팅하세요",
+
   "hero.connectingTo": "%1에 연결 중…",
+
   "main.quick": "빠른 연결",
   "main.reconnect": "다시 연결",
   "main.cancel": "취소",
@@ -60,8 +62,8 @@
   "header.specialty": "특수 서버",
   "header.places": "국가 및 도시",
   "header.servers": "서버",
-  "tab.favorites": "즐겨찾기",
 
+  "tab.favorites": "즐겨찾기",
   "tab.locations": "위치",
   "tab.specialty": "특수 서버",
   "tab.settings": "설정",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "클라이언트가 설치되어 있지 않습니다. 누르면 터미널이 열려 설치가 시작되며, 비밀번호를 입력해야 합니다",
   "setup.daemonDown": "nordvpnd 서비스가 실행 중이 아닙니다. 누르면 터미널이 열려 서비스가 시작되며, 비밀번호를 입력해야 합니다",
   "setup.noAccess": "nordvpnd 서비스를 사용할 권한이 없습니다. 누르면 터미널이 열려 사용자를 nordvpn 그룹에 추가합니다. 그런 다음 재부팅하세요",
+
   "update.action": "업데이트",
   "update.notes": "%1의 새로운 기능",
   "update.toastTitle": "NordVPN 플러그인 %1 출시",
@@ -252,8 +255,8 @@
   "update.restart": "셸 다시 시작",
   "update.installed": "%1 설치됨",
   "update.installedTip": "NordVPN 플러그인 %1 설치됨. 사용하려면 셸을 다시 시작하세요",
-  "keys.favorites": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기 · Delete 제거",
 
+  "keys.favorites": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기 · Delete 제거",
   "keys.locations": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",
   "keys.specialty": "↑↓ 이동 · Enter 연결 · Ctrl+S 즐겨찾기",
   "keys.settings": "↑↓ 이동 · Enter 전환 · ←→ 프로토콜",

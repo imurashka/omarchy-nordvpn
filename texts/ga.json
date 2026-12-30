@@ -15,7 +15,9 @@
   "state.starting": "Ag ceangal leis an tseirbhís…",
   "state.noAnswer": "Níl NordVPN ag freagairt",
   "state.noAnswerHelp": "Seans go bhfuil do VPN fós ar siúl. Leanfaidh an painéal air ag seiceáil. Mura n-athraíonn aon rud, atosaigh an ríomhaire",
+
   "hero.connectingTo": "Ag ceangal: %1…",
+
   "main.quick": "Ceangail go tapa",
   "main.reconnect": "Athcheangail",
   "main.cancel": "Cealaigh",
@@ -60,8 +62,8 @@
   "header.specialty": "Freastalaithe speisialta",
   "header.places": "Tíortha agus cathracha",
   "header.servers": "Freastalaithe",
-  "tab.favorites": "Ceanáin",
 
+  "tab.favorites": "Ceanáin",
   "tab.locations": "Suíomhanna",
   "tab.specialty": "Speisialta",
   "tab.settings": "Socruithe",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Níl an cliant suiteáilte. Osclófar críochfort a shuiteálfaidh é agus a iarrfaidh do phasfhocal",
   "setup.daemonDown": "Níl an tseirbhís nordvpnd ag rith. Osclófar críochfort a thosóidh í agus a iarrfaidh do phasfhocal",
   "setup.noAccess": "Níl cead agat an tseirbhís nordvpnd a úsáid. Osclófar críochfort a chuirfidh sa ghrúpa nordvpn thú; ansin atosaigh an ríomhaire",
+
   "update.action": "Nuashonraigh",
   "update.notes": "Cad atá nua i %1",
   "update.toastTitle": "Tá forlíontán NordVPN %1 ar fáil",
@@ -252,8 +255,8 @@
   "update.restart": "Atosaigh an bhlaosc",
   "update.installed": "Tá %1 suiteáilte",
   "update.installedTip": "Tá forlíontán NordVPN %1 suiteáilte. Atosaigh an bhlaosc chun é a úsáid",
-  "keys.favorites": "↑↓ bog · Enter ceangail · Ctrl+S cuir réalta · Delete bain",
 
+  "keys.favorites": "↑↓ bog · Enter ceangail · Ctrl+S cuir réalta · Delete bain",
   "keys.locations": "↑↓ bog · Enter ceangail · Ctrl+S cuir réalta",
   "keys.specialty": "↑↓ bog · Enter ceangail · Ctrl+S cuir réalta",
   "keys.settings": "↑↓ bog · Enter scoránaigh · ←→ prótacal",

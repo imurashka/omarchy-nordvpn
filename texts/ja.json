@@ -15,7 +15,9 @@
   "state.starting": "サービスの応答を待機中…",
   "state.noAnswer": "NordVPN から応答がありません",
   "state.noAnswerHelp": "VPN はまだオンの可能性があります。パネルは NordVPN への確認を続けています。状況が変わらない場合は、コンピューターを再起動してください",
+
   "hero.connectingTo": "%1 に接続中…",
+
   "main.quick": "クイック接続",
   "main.reconnect": "再接続",
   "main.cancel": "キャンセル",
@@ -60,8 +62,8 @@
   "header.specialty": "特殊サーバー",
   "header.places": "国と都市",
   "header.servers": "サーバー",
-  "tab.favorites": "お気に入り",
 
+  "tab.favorites": "お気に入り",
   "tab.locations": "ロケーション",
   "tab.specialty": "特殊サーバー",
   "tab.settings": "設定",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "クライアントがインストールされていません。ターミナルを開いてインストールします。パスワードの入力が必要です",
   "setup.daemonDown": "nordvpnd サービスが停止しています。ターミナルを開いて起動します。パスワードの入力が必要です",
   "setup.noAccess": "nordvpnd サービスを使用する権限がありません。ターミナルを開いて、ユーザーを nordvpn グループに追加します。その後、コンピューターを再起動してください",
+
   "update.action": "更新",
   "update.notes": "%1 の新機能",
   "update.toastTitle": "NordVPN プラグイン %1 が公開されました",
@@ -252,8 +255,8 @@
   "update.restart": "シェルを再起動",
   "update.installed": "%1 をインストール済み",
   "update.installedTip": "NordVPN プラグイン %1 をインストールしました。使用するにはシェルを再起動してください",
-  "keys.favorites": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り · Delete 削除",
 
+  "keys.favorites": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り · Delete 削除",
   "keys.locations": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",
   "keys.specialty": "↑↓ 移動 · Enter 接続 · Ctrl+S お気に入り",
   "keys.settings": "↑↓ 移動 · Enter 切り替え · ←→ プロトコル",

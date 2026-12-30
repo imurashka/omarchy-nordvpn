@@ -15,7 +15,9 @@
   "state.starting": "در حال اتصال به سرویس…",
   "state.noAnswer": "پاسخی از NordVPN دریافت نمی‌شود",
   "state.noAnswerHelp": "شاید VPN شما هنوز روشن باشد. پنل همچنان تلاش می‌کند پاسخ بگیرد. اگر چیزی تغییر نکرد، رایانه را دوباره راه‌اندازی کنید",
+
   "hero.connectingTo": "در حال اتصال به %1…",
+
   "main.quick": "اتصال سریع",
   "main.reconnect": "اتصال مجدد",
   "main.cancel": "لغو",
@@ -60,8 +62,8 @@
   "header.specialty": "سرورهای ویژه",
   "header.places": "کشورها و شهرها",
   "header.servers": "سرورها",
-  "tab.favorites": "علاقه‌مندی‌ها",
 
+  "tab.favorites": "علاقه‌مندی‌ها",
   "tab.locations": "مکان‌ها",
   "tab.specialty": "ویژه",
   "tab.settings": "تنظیمات",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "کلاینت نصب نشده است. ترمینالی باز می‌شود که آن را نصب می‌کند و گذرواژهٔ شما را می‌پرسد",
   "setup.daemonDown": "سرویس nordvpnd در حال اجرا نیست. ترمینالی باز می‌شود که آن را اجرا می‌کند و گذرواژهٔ شما را می‌پرسد",
   "setup.noAccess": "اجازهٔ استفاده از سرویس nordvpnd را ندارید. ترمینالی باز می‌شود که شما را به گروه nordvpn اضافه می‌کند؛ سپس رایانه را دوباره راه‌اندازی کنید",
+
   "update.action": "به‌روزرسانی",
   "update.notes": "تازه‌های %1",
   "update.toastTitle": "افزونهٔ NordVPN نسخهٔ %1 منتشر شد",
@@ -252,8 +255,8 @@
   "update.restart": "راه‌اندازی مجدد پوسته",
   "update.installed": "%1 نصب شد",
   "update.installedTip": "افزونهٔ NordVPN نسخهٔ %1 نصب شد. برای استفاده از آن، پوسته را دوباره راه‌اندازی کنید",
-  "keys.favorites": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره · ⁦Delete⁩ حذف",
 
+  "keys.favorites": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره · ⁦Delete⁩ حذف",
   "keys.locations": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره",
   "keys.specialty": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ اتصال · ⁦Ctrl+S⁩ ستاره",
   "keys.settings": "‏⁦↑↓⁩ حرکت · ⁦Enter⁩ تغییر · ⁦←→⁩ پروتکل",

@@ -15,7 +15,9 @@
   "state.starting": "Kobler til tjenesten…",
   "state.noAnswer": "NordVPN svarer ikke",
   "state.noAnswerHelp": "VPN-et kan fortsatt være på. Panelet prøver hele tiden å få svar. Start datamaskinen på nytt hvis ingenting skjer",
+
   "hero.connectingTo": "Kobler til %1…",
+
   "main.quick": "Hurtigtilkobling",
   "main.reconnect": "Koble til på nytt",
   "main.cancel": "Avbryt",
@@ -60,8 +62,8 @@
   "header.specialty": "Spesialservere",
   "header.places": "Land og byer",
   "header.servers": "Servere",
-  "tab.favorites": "Favoritter",
 
+  "tab.favorites": "Favoritter",
   "tab.locations": "Steder",
   "tab.specialty": "Spesialservere",
   "tab.settings": "Innstillinger",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Klienten er ikke installert. Åpner en terminal som installerer den og ber om passordet ditt",
   "setup.daemonDown": "Tjenesten nordvpnd kjører ikke. Åpner en terminal som starter den og ber om passordet ditt",
   "setup.noAccess": "Du har ikke tilgang til tjenesten nordvpnd. Åpner en terminal som legger deg til i gruppen nordvpn. Start deretter datamaskinen på nytt",
+
   "update.action": "Oppdater",
   "update.notes": "Nytt i %1",
   "update.toastTitle": "NordVPN-tillegget %1 er ute",
@@ -252,8 +255,8 @@
   "update.restart": "Start skallet på nytt",
   "update.installed": "%1 er installert",
   "update.installedTip": "NordVPN-tillegget %1 er installert. Start skallet på nytt for å bruke det",
-  "keys.favorites": "↑↓ flytt · Enter koble til · Ctrl+S stjernemerk · Delete fjern",
 
+  "keys.favorites": "↑↓ flytt · Enter koble til · Ctrl+S stjernemerk · Delete fjern",
   "keys.locations": "↑↓ flytt · Enter koble til · Ctrl+S stjernemerk",
   "keys.specialty": "↑↓ flytt · Enter koble til · Ctrl+S stjernemerk",
   "keys.settings": "↑↓ flytt · Enter slå av/på · ←→ protokoll",

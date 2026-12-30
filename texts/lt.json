@@ -15,7 +15,9 @@
   "state.starting": "Laukiama paslaugos atsakymo…",
   "state.noAnswer": "NordVPN neatsako",
   "state.noAnswerHelp": "VPN gali būti vis dar įjungtas. Skydelis toliau bando gauti atsakymą. Jei niekas nesikeičia, paleiskite kompiuterį iš naujo",
+
   "hero.connectingTo": "Jungiamasi: %1…",
+
   "main.quick": "Greitas prisijungimas",
   "main.reconnect": "Jungtis iš naujo",
   "main.cancel": "Atšaukti",
@@ -60,8 +62,8 @@
   "header.specialty": "Specialūs serveriai",
   "header.places": "Šalys ir miestai",
   "header.servers": "Serveriai",
-  "tab.favorites": "Mėgstamiausi",
 
+  "tab.favorites": "Mėgstamiausi",
   "tab.locations": "Vietos",
   "tab.specialty": "Specialūs",
   "tab.settings": "Nustatymai",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "NordVPN programa neįdiegta. Paspaudus atsidarys terminalas, kuris ją įdiegs ir paprašys slaptažodžio",
   "setup.daemonDown": "Paslauga nordvpnd nepaleista. Paspaudus atsidarys terminalas, kuris ją paleis ir paprašys slaptažodžio",
   "setup.noAccess": "Neturite teisės naudoti paslaugos nordvpnd. Paspaudus atsidarys terminalas, kuris įtrauks jus į grupę nordvpn; tada paleiskite kompiuterį iš naujo",
+
   "update.action": "Atnaujinti",
   "update.notes": "Kas naujo %1 versijoje",
   "update.toastTitle": "Išleista NordVPN įskiepio versija %1",
@@ -252,8 +255,8 @@
   "update.restart": "Paleisti apvalkalą iš naujo",
   "update.installed": "%1 įdiegta",
   "update.installedTip": "Įdiegta NordVPN įskiepio versija %1. Kad ją naudotumėte, paleiskite apvalkalą iš naujo",
-  "keys.favorites": "↑↓ judėti · Enter jungtis · Ctrl+S žymėti · Delete šalinti",
 
+  "keys.favorites": "↑↓ judėti · Enter jungtis · Ctrl+S žymėti · Delete šalinti",
   "keys.locations": "↑↓ judėti · Enter jungtis · Ctrl+S žymėti",
   "keys.specialty": "↑↓ judėti · Enter jungtis · Ctrl+S žymėti",
   "keys.settings": "↑↓ judėti · Enter perjungti · ←→ protokolas",

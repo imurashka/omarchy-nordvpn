@@ -15,7 +15,9 @@
   "state.starting": "Savienojas ar pakalpojumu…",
   "state.noAnswer": "NordVPN neatbild",
   "state.noAnswerHelp": "VPN, iespējams, joprojām ir ieslēgts. Panelis turpina mēģināt sazināties. Ja nekas nemainās, restartē datoru",
+
   "hero.connectingTo": "Savienojas: %1…",
+
   "main.quick": "Ātrā savienošana",
   "main.reconnect": "Savienot vēlreiz",
   "main.cancel": "Atcelt",
@@ -60,8 +62,8 @@
   "header.specialty": "Īpašie serveri",
   "header.places": "Valstis un pilsētas",
   "header.servers": "Serveri",
-  "tab.favorites": "Izlase",
 
+  "tab.favorites": "Izlase",
   "tab.locations": "Vietas",
   "tab.specialty": "Īpašie",
   "tab.settings": "Iestatījumi",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "NordVPN klients nav instalēts. Tiks atvērts terminālis, kas to instalēs un prasīs tavu paroli",
   "setup.daemonDown": "Pakalpojums nordvpnd nedarbojas. Tiks atvērts terminālis, kas to palaidīs un prasīs tavu paroli",
   "setup.noAccess": "Tev nav atļauts lietot pakalpojumu nordvpnd. Tiks atvērts terminālis, kas tevi pievienos grupai nordvpn; pēc tam restartē datoru",
+
   "update.action": "Atjaunināt",
   "update.notes": "Jaunumi versijā %1",
   "update.toastTitle": "Iznākusi NordVPN spraudņa versija %1",
@@ -252,8 +255,8 @@
   "update.restart": "Restartēt čaulu",
   "update.installed": "%1 ir instalēta",
   "update.installedTip": "NordVPN spraudņa versija %1 ir instalēta. Restartē čaulu, lai to lietotu",
-  "keys.favorites": "↑↓ izvēlēties · Enter savienot · Ctrl+S atzīmēt · Delete noņemt",
 
+  "keys.favorites": "↑↓ izvēlēties · Enter savienot · Ctrl+S atzīmēt · Delete noņemt",
   "keys.locations": "↑↓ izvēlēties · Enter savienot · Ctrl+S atzīmēt",
   "keys.specialty": "↑↓ izvēlēties · Enter savienot · Ctrl+S atzīmēt",
   "keys.settings": "↑↓ izvēlēties · Enter pārslēgt · ←→ protokols",

@@ -15,7 +15,9 @@
   "state.starting": "සේවාවට සම්බන්ධ වෙමින්…",
   "state.noAnswer": "NordVPN පිළිතුරු නොදෙයි",
   "state.noAnswerHelp": "ඔබේ VPN තවමත් සක්‍රියව තිබිය හැක. පැනලය දිගටම විමසයි. කිසිවක් වෙනස් නොවේ නම්, පරිගණකය නැවත අරඹන්න",
+
   "hero.connectingTo": "%1 වෙත සම්බන්ධ වෙමින්…",
+
   "main.quick": "ඉක්මනින් සම්බන්ධ කරන්න",
   "main.reconnect": "නැවත සම්බන්ධ කරන්න",
   "main.cancel": "අවලංගු කරන්න",
@@ -60,8 +62,8 @@
   "header.specialty": "විශේෂ සේවාදායක",
   "header.places": "රටවල් සහ නගර",
   "header.servers": "සේවාදායක",
-  "tab.favorites": "ප්‍රියතම",
 
+  "tab.favorites": "ප්‍රියතම",
   "tab.locations": "ස්ථාන",
   "tab.specialty": "විශේෂ",
   "tab.settings": "සැකසුම්",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "NordVPN යෙදුම ස්ථාපනය කර නැත. ඔබේ මුරපදය අසා එය ස්ථාපනය කරන ටර්මිනලයක් විවෘත කරයි",
   "setup.daemonDown": "nordvpnd සේවාව ක්‍රියාත්මක නොවේ. ඔබේ මුරපදය අසා එය අරඹන ටර්මිනලයක් විවෘත කරයි",
   "setup.noAccess": "nordvpnd සේවාව භාවිත කිරීමට ඔබට අවසර නැත. ඔබව nordvpn කණ්ඩායමට එක් කරන ටර්මිනලයක් විවෘත කරයි; ඉන්පසු පරිගණකය නැවත අරඹන්න",
+
   "update.action": "යාවත්කාලීන කරන්න",
   "update.notes": "%1 හි අලුත් දේ",
   "update.toastTitle": "NordVPN ප්ලගිනය %1 නිකුත් විය",
@@ -252,8 +255,8 @@
   "update.restart": "ෂෙලය නැවත අරඹන්න",
   "update.installed": "%1 ස්ථාපනය කර ඇත",
   "update.installedTip": "NordVPN ප්ලගිනය %1 ස්ථාපනය කර ඇත. එය භාවිත කිරීමට ෂෙලය නැවත අරඹන්න",
-  "keys.favorites": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව · Delete ඉවත් කරන්න",
 
+  "keys.favorites": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව · Delete ඉවත් කරන්න",
   "keys.locations": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව",
   "keys.specialty": "↑↓ යන්න · Enter සම්බන්ධ වන්න · Ctrl+S තරුව",
   "keys.settings": "↑↓ යන්න · Enter මාරු කරන්න · ←→ ප්‍රොටෝකෝලය",

@@ -15,7 +15,9 @@
   "state.starting": "Σύνδεση με την υπηρεσία…",
   "state.noAnswer": "Το NordVPN δεν απαντά",
   "state.noAnswerHelp": "Το VPN σου μπορεί να είναι ακόμα ενεργό. Το πάνελ συνεχίζει να ελέγχει. Αν δεν αλλάξει τίποτα, επανεκκίνησε τον υπολογιστή",
+
   "hero.connectingTo": "Σύνδεση: %1…",
+
   "main.quick": "Γρήγορη σύνδεση",
   "main.reconnect": "Επανασύνδεση",
   "main.cancel": "Άκυρο",
@@ -60,8 +62,8 @@
   "header.specialty": "Ειδικοί διακομιστές",
   "header.places": "Χώρες και πόλεις",
   "header.servers": "Διακομιστές",
-  "tab.favorites": "Αγαπημένα",
 
+  "tab.favorites": "Αγαπημένα",
   "tab.locations": "Τοποθεσίες",
   "tab.specialty": "Ειδικά",
   "tab.settings": "Ρυθμίσεις",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Το πρόγραμμα δεν είναι εγκατεστημένο. Ανοίγει τερματικό που το εγκαθιστά και ζητά τον κωδικό σου",
   "setup.daemonDown": "Η υπηρεσία nordvpnd δεν τρέχει. Ανοίγει τερματικό που την ξεκινά και ζητά τον κωδικό σου",
   "setup.noAccess": "Δεν έχεις πρόσβαση στην υπηρεσία nordvpnd. Ανοίγει τερματικό που σε προσθέτει στην ομάδα nordvpn· μετά επανεκκίνησε τον υπολογιστή",
+
   "update.action": "Ενημέρωση",
   "update.notes": "Τι νέο φέρνει η %1",
   "update.toastTitle": "Κυκλοφόρησε το πρόσθετο NordVPN %1",
@@ -252,8 +255,8 @@
   "update.restart": "Επανεκκίνηση κελύφους",
   "update.installed": "Η %1 εγκαταστάθηκε",
   "update.installedTip": "Το πρόσθετο NordVPN %1 εγκαταστάθηκε. Κάνε επανεκκίνηση του κελύφους για να το χρησιμοποιήσεις",
-  "keys.favorites": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι · Delete αφαίρεση",
 
+  "keys.favorites": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι · Delete αφαίρεση",
   "keys.locations": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι",
   "keys.specialty": "↑↓ μετακίνηση · Enter σύνδεση · Ctrl+S αστέρι",
   "keys.settings": "↑↓ μετακίνηση · Enter εναλλαγή · ←→ πρωτόκολλο",

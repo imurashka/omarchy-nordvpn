@@ -15,7 +15,9 @@
   "state.starting": "Yhdistetään palveluun…",
   "state.noAnswer": "NordVPN ei vastaa",
   "state.noAnswerHelp": "VPN voi silti olla päällä. Paneeli yrittää yhä saada vastausta. Jos tilanne ei muutu, käynnistä tietokone uudelleen",
+
   "hero.connectingTo": "Yhdistetään: %1…",
+
   "main.quick": "Pikayhteys",
   "main.reconnect": "Yhdistä uudelleen",
   "main.cancel": "Peruuta",
@@ -60,8 +62,8 @@
   "header.specialty": "Erikoispalvelimet",
   "header.places": "Maat ja kaupungit",
   "header.servers": "Palvelimet",
-  "tab.favorites": "Suosikit",
 
+  "tab.favorites": "Suosikit",
   "tab.locations": "Sijainnit",
   "tab.specialty": "Erikoispalvelimet",
   "tab.settings": "Asetukset",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "Asiakasohjelmaa ei ole asennettu. Avaa päätteen, joka asentaa sen ja kysyy salasanaasi",
   "setup.daemonDown": "Palvelu nordvpnd ei ole käynnissä. Avaa päätteen, joka käynnistää sen ja kysyy salasanaasi",
   "setup.noAccess": "Sinulla ei ole oikeutta käyttää palvelua nordvpnd. Avaa päätteen, joka lisää sinut ryhmään nordvpn. Käynnistä sitten tietokone uudelleen",
+
   "update.action": "Päivitä",
   "update.notes": "Uutta versiossa %1",
   "update.toastTitle": "NordVPN-lisäosa %1 on julkaistu",
@@ -252,8 +255,8 @@
   "update.restart": "Käynnistä shell uudelleen",
   "update.installed": "%1 on asennettu",
   "update.installedTip": "NordVPN-lisäosa %1 on asennettu. Ota se käyttöön käynnistämällä shell uudelleen",
-  "keys.favorites": "↑↓ siirry · Enter yhdistä · Ctrl+S suosikki · Delete poista",
 
+  "keys.favorites": "↑↓ siirry · Enter yhdistä · Ctrl+S suosikki · Delete poista",
   "keys.locations": "↑↓ siirry · Enter yhdistä · Ctrl+S suosikki",
   "keys.specialty": "↑↓ siirry · Enter yhdistä · Ctrl+S suosikki",
   "keys.settings": "↑↓ siirry · Enter vaihda · ←→ protokolla",

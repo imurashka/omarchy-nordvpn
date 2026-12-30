@@ -15,7 +15,9 @@
   "state.starting": "กำลังติดต่อกับบริการ…",
   "state.noAnswer": "NordVPN ไม่ตอบสนอง",
   "state.noAnswerHelp": "VPN ของคุณอาจยังเปิดอยู่ แผงนี้จะคอยตรวจสอบต่อไป หากยังไม่มีอะไรเปลี่ยนแปลง ให้รีบูตเครื่อง",
+
   "hero.connectingTo": "กำลังเชื่อมต่อไปยัง %1…",
+
   "main.quick": "เชื่อมต่อด่วน",
   "main.reconnect": "เชื่อมต่อใหม่",
   "main.cancel": "ยกเลิก",
@@ -60,8 +62,8 @@
   "header.specialty": "เซิร์ฟเวอร์เฉพาะทาง",
   "header.places": "ประเทศและเมือง",
   "header.servers": "เซิร์ฟเวอร์",
-  "tab.favorites": "รายการโปรด",
 
+  "tab.favorites": "รายการโปรด",
   "tab.locations": "ตำแหน่ง",
   "tab.specialty": "เฉพาะทาง",
   "tab.settings": "การตั้งค่า",
@@ -245,6 +247,7 @@
   "setup.notInstalled": "ยังไม่ได้ติดตั้งไคลเอนต์ NordVPN กดเพื่อเปิดเทอร์มินัลและติดตั้ง โดยจะต้องป้อนรหัสผ่านเครื่องของคุณ",
   "setup.daemonDown": "บริการ nordvpnd ไม่ได้ทำงานอยู่ กดเพื่อเปิดเทอร์มินัลและเริ่มบริการ โดยจะต้องป้อนรหัสผ่านเครื่องของคุณ",
   "setup.noAccess": "คุณไม่มีสิทธิ์ใช้บริการ nordvpnd กดเพื่อเปิดเทอร์มินัลและเพิ่มคุณเข้ากลุ่ม nordvpn จากนั้นให้รีบูตเครื่อง",
+
   "update.action": "อัปเดต",
   "update.notes": "มีอะไรใหม่ใน %1",
   "update.toastTitle": "ปลั๊กอิน NordVPN %1 ออกแล้ว",
@@ -252,8 +255,8 @@
   "update.restart": "รีสตาร์ทเชลล์",
   "update.installed": "ติดตั้ง %1 แล้ว",
   "update.installedTip": "ติดตั้งปลั๊กอิน NordVPN %1 แล้ว รีสตาร์ทเชลล์เพื่อใช้งาน",
-  "keys.favorites": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว · Delete ลบ",
 
+  "keys.favorites": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว · Delete ลบ",
   "keys.locations": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
   "keys.specialty": "↑↓ เลื่อน · Enter เชื่อมต่อ · Ctrl+S ติดดาว",
   "keys.settings": "↑↓ เลื่อน · Enter เปิด/ปิด · ←→ โปรโตคอล",
