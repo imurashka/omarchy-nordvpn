@@ -141,9 +141,10 @@ function notCalled(t, prefix, ms) {
   return !t.calls().some(function(c) { return c.indexOf(prefix) === 0 })
 }
 
-// Waits for this state of the VPN with no command running, or the case fails.
+// Waits until the panel shows this state of the VPN, with no command running, or the case
+// fails. After a connect has ended the panel shows it as connecting until the next status.
 function state(t, s, ms) {
-  var ok = t.until(function() { return t.vpn.connectionState === s && !t.vpn.busy }, ms || 5000)
+  var ok = t.until(function() { return t.vpn.connectionState === s && !t.vpn.busy && !t.vpn.connecting }, ms || 5000)
   t.check(ok, "not " + s + ": " + t.vpn.connectionState + (t.vpn.busy ? ", busy" : "") + ", error " + JSON.stringify(t.vpn.lastError))
   return ok
 }
