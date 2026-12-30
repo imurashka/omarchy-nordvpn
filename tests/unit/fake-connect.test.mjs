@@ -12,6 +12,7 @@ import { block, escaped, said } from "./page.mjs"
 const Catalog = load("Catalog.js")
 const Rows = load("Rows.js")
 const Servers = load("Servers.js")
+const Target = load("Target.js")
 
 test("fake: connect prints two lines; the same place is another server; a refusal leaves the VPN", t => {
   const shape = s => s.replace(/#\d+/g, "#N").replace(/[a-z]+\d+\.nordvpn/g, "HOST.nordvpn")
@@ -82,7 +83,7 @@ test("auto-connect takes every place that its list has under a server group, and
   const walk = (open, query) => Rows.autoConnectRows(catalog, groups, open, query, null).forEach(row => {
     // The countries of Locations are in it with no query: they are 150.
     if (!row.target || taken[row.key] || !(row.group || query)) return
-    const args = Catalog.autoConnectArgs(row.target)
+    const args = Target.autoConnectArgs(row.target)
     assert.equal(f.run(args).status, 0, args.join(" "))
     taken[row.key] = true
     if (row.expandable) walk(row.path, query)

@@ -8,6 +8,7 @@ const Labels = load("Labels.js")
 // The whole form of the line over the buttons.
 const mainCaption = (...args) => Labels.mainCaptions(...args)[0]
 const Catalog = load("Catalog.js")
+const Target = load("Target.js")
 
 test("fill: one pass, so a value holding %2 is not filled again", () => {
   assert.equal(Labels.fill("%1 via %2", ["50%2 off", "Paris"]), "50%2 off via Paris")
@@ -131,16 +132,16 @@ test("the way in stands before the place where there is room; Double VPN has bot
 })
 
 test("a server group in a place: while it connects, and where Resume now goes", () => {
-  const target = Catalog.targetFromKey("g:Obfuscated:DE:Berlin", catalog)
+  const target = Target.targetFromKey("g:Obfuscated:DE:Berlin", catalog)
   assert.equal(Labels.targetLabel(target, tr), "placeInGroup|Obfuscated|Berlin")
-  assert.equal(Labels.targetLabel(Catalog.targetFromKey("g:Obfuscated:DE", catalog), tr), "placeInGroup|Obfuscated|Germany")
+  assert.equal(Labels.targetLabel(Target.targetFromKey("g:Obfuscated:DE", catalog), tr), "placeInGroup|Obfuscated|Germany")
   assert.deepEqual(Labels.heroLine(vpn("Status: Connecting\n", { connecting: true }), target, tr),
     { lead: Catalog.groupIcon("Obfuscated"), text: "hero.connectingTo|placeInGroup|Obfuscated|Berlin", texts: ["hero.connectingTo|placeInGroup|Obfuscated|Berlin", "hero.connectingTo|Berlin"] })
   assert.equal(Labels.heroLine(vpn(connectedText, { wayInKey: "g:Obfuscated:DE:Berlin" }), null, tr).named.via, "placeInGroup|" + Catalog.groupIcon("Obfuscated") + " Obfuscated|")
 })
 
 test("the names of a place from the whole one to the shortest: the country of a city goes first, then a group has its icon", () => {
-  const names = key => Labels.targetNames(Catalog.targetFromKey(key, catalog), tr)
+  const names = key => Labels.targetNames(Target.targetFromKey(key, catalog), tr)
   const icon = Catalog.groupIcon("Obfuscated")
   assert.deepEqual(["r", "c:DE", "t:DE:Berlin", "g:Obfuscated"].map(names), [["quick.title"], ["Germany"], ["cityInCountry|Berlin|Germany", "Berlin"], ["Obfuscated"]])
   assert.deepEqual(names("g:Obfuscated:DE"), ["placeInGroup|Obfuscated|Germany", icon + " Germany"])
@@ -149,7 +150,7 @@ test("the names of a place from the whole one to the shortest: the country of a 
 
 test("a place in Double VPN is named with its entry, or any, and never with the group before the arrow", () => {
   const icon = Catalog.groupIcon("Double_VPN") + " "
-  const target = (key, entry) => ({ ...Catalog.targetFromKey(key, catalog), ...entry })
+  const target = (key, entry) => ({ ...Target.targetFromKey(key, catalog), ...entry })
   const any = target("g:Double_VPN:DE"), one = target("g:Double_VPN:DE:Berlin", { entryCode: "US", entryName: "United States" })
   assert.deepEqual([any, one].map(t => Labels.targetLabel(t, tr)), ["placeInGroup|entries.anyCountry|Germany", "placeInGroup|United States|Berlin"])
   assert.deepEqual(Labels.targetNames(any, tr), ["Double VPN · placeInGroup|entries.anyCountry|Germany", icon + "placeInGroup|entries.anyCountry|Germany", icon + "Germany"])
@@ -160,7 +161,7 @@ test("a place in Double VPN is named with its entry, or any, and never with the 
 
 test("one server by its name: the country and the number, of Double VPN both countries; the head has the group's icon or the flag", () => {
   const said = key => {
-    const t = Catalog.targetFromKey(key, catalog)
+    const t = Target.targetFromKey(key, catalog)
     return [Labels.targetLabel(t, tr), Labels.targetFlag(t), Labels.targetNames(t, tr).length]
   }
   assert.deepEqual(said("s:de318"), ["Germany \u2066#318\u2069", "🇩🇪", 1])
@@ -169,7 +170,7 @@ test("one server by its name: the country and the number, of Double VPN both cou
 })
 
 test("a pair of Double VPN is named with the entry first, everywhere", () => {
-  const t = Catalog.targetFromKey("p:US:DE", catalog)
+  const t = Target.targetFromKey("p:US:DE", catalog)
   assert.deepEqual([Labels.targetLabel(t, tr), Labels.targetNames(t, tr), Labels.targetFlag(t)], ["placeInGroup|United States|Germany", ["placeInGroup|United States|Germany", "placeInGroup|🇺🇸|🇩🇪"], Catalog.groupIcon("Double_VPN")])
   assert.equal(Labels.heroLine(vpn(connectedText, { connecting: true }), t, tr).text, "hero.connectingTo|placeInGroup|United States|Germany")
   assert.equal(Labels.errorText("pair.none", tr), "pair.none")
@@ -177,7 +178,7 @@ test("a pair of Double VPN is named with the entry first, everywhere", () => {
 
 test("the head while it connects and the line over Resume now have shorter forms for a long place", () => {
   const forms = key => {
-    const t = Catalog.targetFromKey(key, catalog)
+    const t = Target.targetFromKey(key, catalog)
     return [Labels.heroLine(vpn(connectedText, { connecting: true }), t, tr).texts, Labels.mainCaptions(vpn("Status: Paused\n", { vpnSettings: {} }), false, tr, t)]
       .map(texts => texts.map(text => text.replace(/^[a-z.]+To\|/i, "")))
   }

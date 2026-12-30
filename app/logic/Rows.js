@@ -2,6 +2,7 @@
 .import "Catalog.js" as Catalog
 .import "KeyLayouts.js" as KeyLayouts
 .import "Labels.js" as Labels
+.import "Target.js" as Target
 
 // The rows the panel lists: the Favorites, Locations and Specialty tabs, the
 // search results, and the places for auto-connect.
@@ -26,7 +27,7 @@
 
 // The rest of a row, from where it stands. `parent` is the row over it, or null.
 function placed(row, parent, favorites, open) {
-  row.key = Catalog.targetKey(row.target)
+  row.key = Target.targetKey(row.target)
   row.path = (parent ? parent.path + "/" : "") + row.key
   row.depth = parent ? parent.depth + 1 : 0
   row.favorite = favorites.indexOf(row.key) !== -1
@@ -46,7 +47,7 @@ function openGroup(open) {
 }
 
 function targetIn(group, place) {
-  return group ? Catalog.inGroup(group, place) : place
+  return group ? Target.inGroup(group, place) : place
 }
 
 // A country, and what there is to choose in it while it is open: the pairs of
@@ -61,7 +62,7 @@ function countryRows(c, group, parent, favorites, open) {
     entries: c.entries || [], opens: pairs.length > 0 ? "entries" : "cities", expandable: pairs.length + cities.length > 0
   }, parent, favorites, open)
   if (!row.expanded) return [row]
-  return [row].concat(pairs.map(function(entry) { return pairRow(Catalog.pairTarget(entry, c), entry.servers, row, favorites) }),
+  return [row].concat(pairs.map(function(entry) { return pairRow(Target.pairTarget(entry, c), entry.servers, row, favorites) }),
     cities.map(function(city) { return cityRow(c, city, group, row, favorites) }))
 }
 
@@ -109,7 +110,7 @@ function quickRow() {
 
 // A saved place with what is open under it; [] when it left the catalog.
 function savedRows(key, catalog, groups, serverOf, favorites, open) {
-  var t = Catalog.targetFromKey(key, catalog)
+  var t = Target.targetFromKey(key, catalog)
   if (!t || t.kind === "recommended") return []
   if (t.kind === "server") return [serverRow(t, serverOf(t.server), favorites)]
   if (t.kind === "pair") {
@@ -207,7 +208,7 @@ function searchRows(catalog, groups, serversFor, query, favorites, open, layouts
   }
   function found(q) {
     var servers = serversFor(q).map(function(s) {
-      return Object.assign(serverRow(Catalog.targetFromKey("s:" + s.name, catalog), s, favorites), { meant: s.meant })
+      return Object.assign(serverRow(Target.targetFromKey("s:" + s.name, catalog), s, favorites), { meant: s.meant })
     })
     var rows = foundPlaces(q)
     return servers.length === 0 ? rows : rows.concat([{ type: "header", label: "servers" }], servers)
@@ -295,12 +296,12 @@ function entryHits(g, query, favorites, looked) {
 // countries and inside a name ("Royaume-Uni › Pays-Bas").
 function spaced(name) { return Catalog.fold(name).replace(/[\s›>-]+/g, " ").trim() }
 
-function countryScore(c, text) {
+function spacedScore(c, text) {
   return text === "" ? -1 : Catalog.countryScore({ code: c.code, name: spaced(c.name), local: spaced(c.local) }, text)
 }
 
 function namesCountry(c, text) {
-  var score = countryScore(c, text)
+  var score = spacedScore(c, text)
   return score >= 0 && score < 3
 }
 
@@ -309,7 +310,7 @@ function pairsWhere(g, favorites, wanted) {
   return flat(g.places, function(c) {
     if (!c.entries || c.noPairs) return []
     return c.entries.filter(function(entry) { return wanted(entry, c) })
-      .map(function(entry) { return pairRow(Catalog.pairTarget(entry, c), entry.servers, null, favorites) })
+      .map(function(entry) { return pairRow(Target.pairTarget(entry, c), entry.servers, null, favorites) })
   })
 }
 
@@ -417,9 +418,9 @@ function isCurrent(row, vpn) {
   if (vpn.connecting) return leadsTo(row, vpn.pendingKey)
   // Through the fastest server or a group, that way in is the connection,
   // not the country it landed in.
-  var via = Catalog.wayInTarget(vpn)
+  var via = Target.wayInTarget(vpn)
   if (via && (via.kind === "recommended" || via.kind === "group")) return vpn.connected && leadsTo(row, vpn.wayInKey)
-  return Catalog.targetMatchesStatus(row.target, vpn.status, vpn.apiServer)
+  return Target.targetMatchesStatus(row.target, vpn.status, vpn.apiServer)
 }
 
 // Is this the row of a key, or of the group or its country that the key is a

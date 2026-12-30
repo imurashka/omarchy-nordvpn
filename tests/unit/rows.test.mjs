@@ -6,6 +6,7 @@ import { catalog, connectedText, markup, tr, vpn } from "./fixtures.mjs"
 
 const Rows = load("Rows.js")
 const Catalog = load("Catalog.js")
+const Target = load("Target.js")
 
 // The server groups with their places, as Servers.withPlaces gives them.
 const country = code => catalog.find(c => c.code === code)
@@ -41,7 +42,7 @@ test("the Specialty tab: a group opens its countries, a country its cities, one 
   // The country is the group's: its servers, its key, its star. The plain one is another place.
   const german = Rows.specialtyRows(groups, ["g:Double_VPN:DE", "c:US"], "g:Double_VPN").filter(r => r.type === "country")
   assert.deepEqual(german.map(r => [r.key, r.servers, r.favorite]), [["g:Double_VPN:DE", 3, true], ["g:Double_VPN:US", 5, false]])
-  assert.deepEqual(Catalog.connectArgs(german[0].target), ["connect", "--group", "Double_VPN", "de"])
+  assert.deepEqual(Target.connectArgs(german[0].target), ["connect", "--group", "Double_VPN", "de"])
 })
 
 // Germany can be reached through two countries, the United States through one.
@@ -69,7 +70,7 @@ test("how a country of Double VPN is reached: through its one entry, or any of s
     ["placeInGroup|Germany|Seattle", "Double VPN · United States"],
     ["placeInGroup|entries.anyCountry|Germany", "Double VPN · servers#3|3"]])
   // With one entry a place says it, in the head and in Settings too (Panel.located).
-  assert.deepEqual(["g:Double_VPN:US:Seattle", "g:Double_VPN:US", "g:Double_VPN:DE"].map(key => Rows.onlyEntry(PAIRS, Catalog.targetFromKey(key, catalog))?.code), ["DE", "DE", undefined])
+  assert.deepEqual(["g:Double_VPN:US:Seattle", "g:Double_VPN:US", "g:Double_VPN:DE"].map(key => Rows.onlyEntry(PAIRS, Target.targetFromKey(key, catalog))?.code), ["DE", "DE", undefined])
   assert.deepEqual(saved.slice(0, 2).map(Rows.lead), Array(2).fill(Catalog.groupIcon("Double_VPN")))
 })
 

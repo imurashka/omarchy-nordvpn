@@ -10,6 +10,7 @@ import "logic/Pause.js" as Pause
 import "logic/Queue.js" as Queue
 import "logic/Release.js" as Release
 import "logic/Servers.js" as Servers
+import "logic/Target.js" as Target
 
 // Everything the panels know about NordVPN, read from the nordvpn CLI, plus
 // the server catalog from Nord's public API. Every command runs as an argv
@@ -88,7 +89,7 @@ Item {
   // The key of the place the panel's own connect goes to, until the status
   // says how it ended.
   readonly property string pendingKey: Queue.connectKey(queue)
-  // The way in of the panel's own connect (Catalog.wayInTarget): the key it
+  // The way in of the panel's own connect (Target.wayInTarget): the key it
   // was made to, kept while the server stays the one it landed on, and
   // through a pause; a connect from a terminal to another server, or a
   // disconnect, ends it.
@@ -304,7 +305,7 @@ Item {
   function _chosen(s, answer) {
     var name = Servers.chooseServer(answer, servers, catalog, s.want, Math.random)
     if (name === "") _step({ prepared: s.id, error: "pair.none" })
-    else _step({ prepared: s.id, args: Catalog.connectArgs(Object.assign(Catalog.targetFromKey(s.key, catalog), { server: name })) })
+    else _step({ prepared: s.id, args: Target.connectArgs(Object.assign(Target.targetFromKey(s.key, catalog), { server: name })) })
   }
   // The API answers in 0.2 s. A case shortens the limit.
   property int choiceLimitSec: 3
@@ -362,8 +363,8 @@ Item {
   // The command that connects to a target with this protocol, as the queue takes it.
   // That of a pair is whole when its server is chosen (_chosen).
   function _connect(target, protocol) {
-    if (target.kind !== "pair") return { args: Catalog.connectArgs(target), key: Catalog.targetKey(target) }
-    return { args: ["connect"], key: Catalog.targetKey(target), needs: "server", want: { entry: target.entryCode, exit: target.code, protocol: protocol } }
+    if (target.kind !== "pair") return { args: Target.connectArgs(target), key: Target.targetKey(target) }
+    return { args: ["connect"], key: Target.targetKey(target), needs: "server", want: { entry: target.entryCode, exit: target.code, protocol: protocol } }
   }
 
   // Cancel: stops the panel's own connect; for one from elsewhere it runs
@@ -393,7 +394,7 @@ Item {
 
   // Turns auto-connect on, or gives it another place: NordVPN saves the place
   // and connects to it at the next startup, not now.
-  function setAutoConnect(target) { return _press(Catalog.autoConnectArgs(target), { key: Catalog.targetKey(target) }) }
+  function setAutoConnect(target) { return _press(Target.autoConnectArgs(target), { key: Target.targetKey(target) }) }
 
   // Is this setting ("protocol" and "defaults" too) or the "logout" being
   // saved? Its control is off until then, and until the settings after it are
@@ -616,7 +617,7 @@ Item {
   // How often the load is read again; a case shortens it.
   property int loadIntervalMs: 60000
   // Whether the server the load was read for is a dedicated IP
-  // (Catalog.connectionGroup). Kept through a pause.
+  // (Target.connectionGroup). Kept through a pause.
   property var apiServer: ({ name: "", dedicatedIp: null })
   property string _loadName: ""
   readonly property string loadName: connected && Catalog.validServerName(status.server) ? status.server : ""

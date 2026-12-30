@@ -1,6 +1,7 @@
 .pragma library
 .import "Catalog.js" as Catalog
 .import "Rows.js" as Rows
+.import "Target.js" as Target
 
 // Every server of NordVPN: which group has servers where, and which server a
 // name or a number means. The list comes from api.nordvpn.com, once a day, made
@@ -199,7 +200,7 @@ function recommended(text, catalog, pair) {
 // Does the name of a server say that it goes in and comes out there? What goes
 // into the command never means another pair than the row that was pressed.
 function isBetween(name, catalog, entry, exit) {
-  var t = Catalog.serverTarget(name, catalog)
+  var t = Target.serverTarget(name, catalog)
   return t !== null && t.group === "Double_VPN" && t.entryCode === entry && t.code === exit
 }
 
@@ -207,10 +208,10 @@ function isBetween(name, catalog, entry, exit) {
 // takes, `group` the group it is in ("" for an ordinary one), and `works` says
 // whether the protocol can use it.
 function described(entry, number, protocol) {
-  return { name: entry.tag + number, number: number, code: entry.code, city: entry.city, entry: entry.entry, group: groupOf(entry), works: mayWork(entry, protocol) }
+  return { name: entry.tag + number, number: number, code: entry.code, city: entry.city, entry: entry.entry, group: groupName(entry), works: mayWork(entry, protocol) }
 }
 
-function groupOf(entry) {
+function groupName(entry) {
   return ["Double_VPN", "Onion_Over_VPN", "Dedicated_IP"].filter(function(g) { return entry.groups.indexOf(GROUPS[g]) !== -1 })[0] || ""
 }
 
@@ -248,7 +249,7 @@ function numbered(query) {
 // the servers with exactly that number come first, then those whose number
 // starts with it, and there are no dedicated IPs. Those of another country than
 // the one that the words name (ELSEWHERE) come last. Only servers that work, and
-// that have a name the panel can say (Catalog.serverTarget). `group` is the
+// that have a name the panel can say (Target.serverTarget). `group` is the
 // server group that the user has open, or "": the app searches in that one only,
 // so its servers come before all others.
 // `meant` is true for the first one when it has exactly that number and no
@@ -263,7 +264,7 @@ function find(servers, catalog, query, protocol, group) {
   // "de678" is a server of Germany or none, and never one of Sweden.
   var isTag = servers.some(function(e) { return hasTag(e, text) })
   function fit(c) {
-    var score = Rows.countryScore(c, words)
+    var score = Rows.spacedScore(c, words)
     return score < 0 ? ELSEWHERE : score
   }
   var best = Math.min.apply(null, catalog.map(fit))
@@ -275,7 +276,7 @@ function find(servers, catalog, query, protocol, group) {
     var numbers = e.numbers.filter(function(number) { return String(number).indexOf(m[2]) === 0 })
     if (numbers.length === 0) return
     var country = byCode[e.code]
-    if (!country || !mayWork(e, protocol) || e.groups.indexOf(GROUPS.Dedicated_IP) !== -1 || !Catalog.serverTarget(e.tag + 1, catalog)) return
+    if (!country || !mayWork(e, protocol) || e.groups.indexOf(GROUPS.Dedicated_IP) !== -1 || !Target.serverTarget(e.tag + 1, catalog)) return
     var score = text === "" || hasTag(e, text) ? 0 : isTag ? -1 : nameScore(e, country, byCode[e.entry], words)
     // Another country fits better than this server and its own country do.
     if (Math.min(score, fit(country)) > best) score = ELSEWHERE
@@ -324,13 +325,13 @@ function nameScore(e, country, entryCountry, words) {
     if (entryCountry) return nameOf(entryCountry) + " - " + nameOf(country)
     return nameOf(country) + (e.groups.indexOf(GROUPS.Onion_Over_VPN) !== -1 ? " Onion" : "")
   }
-  var group = groupOf(e)
+  var group = groupName(e)
   var names = [label(function(c) { return c.name }), label(function(c) { return c.local || c.name }), e.city, Catalog.groupLabel(group)].map(Rows.spaced)
   var found = Rows.hitsInGroup({ group: group }, words, function(part) {
     if (entryCountry && Rows.namesCountry(entryCountry, part) && !Rows.namesCountry(country, part)) return [ELSEWHERE]
     var scores = names.map(function(name) { return Catalog.matchScore(name, part) })
     if (entryCountry && Rows.namesPair(entryCountry, country, part)) scores.push(1)
-    if (part !== words) scores.push(Rows.countryScore(country, part))
+    if (part !== words) scores.push(Rows.spacedScore(country, part))
     return scores.filter(function(score) { return score >= 0 && score < 3 }).sort()
   })
   return found.length > 0 ? found[0] : -1

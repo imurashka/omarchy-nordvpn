@@ -2,7 +2,7 @@
 
 The words the panel, the code and the tickets use for NordVPN things.
 
-**Target**: a place to connect to: the fastest server, a country, a city, a server group, alone or in a country or city ("Onion Over VPN › Netherlands"), a pair of Double VPN ("Sweden › Netherlands"), or one server. Each target has a key, the short text that favorites, recents and the last target are saved as.
+**Target**: a place to connect to: the fastest server, a country, a city, a server group, alone or in a country or city ("Onion Over VPN › Netherlands"), a pair of Double VPN ("Sweden › Netherlands"), or one server. Each target has a key, the short text that favorites, recents and the last target are saved as (`Target.js`).
 _Avoid_: destination, location (for one target).
 
 **Entry**, **exit**: the two countries of Double VPN. Traffic goes in at the entry and comes out at the exit, the one that sites see. In a text for users: entry country, exit country. They are always written in this order: "Sweden › Netherlands". A place alone is the exit, "Any country › Netherlands", and so is the country in `nordvpn status`.
