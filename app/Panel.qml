@@ -411,42 +411,8 @@ Panel {
     fitCursor(true)
   }
 
-  // Is the control of this Settings card off? One that is being saved is, the
-  // protocol while it connects, post-quantum encryption with a protocol that
-  // does not have it, ECH with one that hides its value, Kill Switch and the
-  // firewall mark with NordVPN's firewall off, the place of auto-connect with
-  // its switch off, the field for a DNS server with custom DNS off or no room
-  // for one more, and those of the allowlist with it off. While the settings
-  // cannot be read, all of NordVPN's: a press would change a value nobody knows.
-  function settingOff(id) {
-    if (vpn.settingsOld && (Settings.kind(id) !== "opens" || id === "autoconnect-place")
-      && id !== "account" && id !== "plan" && Settings.pageOf(id) !== "account-details") return true
-    // It deletes servers, ports or subnets of the user's, and the question
-    // would not name what is being saved.
-    if (id === "defaults" && (vpn.saving("dns") || vpn.saving("allowlist"))) return true
-    if (id === "dns-add" && (!customDns || Cli.distinct(vpn.vpnSettings.dns).length >= Cli.MAX_DNS)) return true
-    // Custom DNS and Real-time protection turn each other off, so while one is
-    // saved nobody knows yet what a press on the other would cost.
-    if (id === "protection" && vpn.saving("dns")) return true
-    // So do LAN discovery and private subnets on the allowlist.
-    if (id === "lan-discovery" && vpn.saving("allowlist")) return true
-    var list = listOf(id)
-    if (list === "allowlist") return vpn.saving("allowlist") || vpn.saving("lan-discovery") || (id !== "allowlist-use" && !allowlistOn)
-    if (list === "dns") return vpn.saving("dns") || vpn.saving("protection")
-    return vpn.saving(id === "account" ? "logout" : id) || (id === "protocol" && vpn.connecting)
-      || (id === "post-quantum" && vpn.vpnSettings.protocol !== "nordlynx")
-      || (id === "ech" && vpn.vpnSettings.ech === null)
-      || ((id === "killswitch" || id === "fwmark") && !vpn.vpnSettings.firewall)
-      || (id === "autoconnect-place" && (!vpn.vpnSettings.autoConnect || vpn.saving("autoconnect")))
-  }
-
-  // The list of the user's own that this row changes, or "".
-  function listOf(id) {
-    var entry = Settings.entry(id)
-    if (entry) return entry.list === "dns" ? "dns" : "allowlist"
-    var page = Settings.pageOf(id)
-    return page === "dns" || page === "allowlist" ? page : ""
-  }
+  // Is the control of this row of Settings off (Settings.js)?
+  function settingOff(id) { return Settings.off(id, vpn, { dns: customDns, allowlist: allowlistOn }) }
 
   // A press on a protocol. The VPN that is up or paused takes a new one only
   // with a reconnect, so that asks first; nothing is set before the yes. With

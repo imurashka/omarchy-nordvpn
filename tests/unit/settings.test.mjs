@@ -55,3 +55,41 @@ test("a page that does not exist has no rows", () => {
   assert.equal(Settings.rows("toString").length, 0)
   assert.equal(Settings.pageOf("toString"), "")
 })
+
+test("which rows take no press: one that is being saved, one that hangs on another setting, and all of NordVPN's while the settings cannot be read", () => {
+  const entries = ["dns:1.1.1.1", "port:53/UDP", "subnet:192.0.2.0/24"]
+  const allowlist = ["allowlist-use", "allowlist-port", "allowlist-subnet", "port:53/UDP", "subnet:192.0.2.0/24"]
+  // The rows that are off in a state, compared with one where every row takes a press.
+  function off({ settings = {}, saving = [], on = {}, ...vpn }) {
+    const service = { settingsOld: false, connecting: false, saving: name => saving.includes(name), ...vpn,
+      vpnSettings: { protocol: "nordlynx", ech: false, firewall: true, autoConnect: true, dns: ["1.1.1.1"], ...settings } }
+    return [...all, ...entries].filter(id => Settings.off(id, service, { dns: true, allowlist: true, ...on }))
+  }
+  const table = [
+    [{}, []],
+    [{ connecting: true }, ["protocol"]],
+    [{ settings: { protocol: "openvpn_udp" } }, ["post-quantum"]],
+    [{ settings: { ech: null } }, ["ech"]],
+    [{ settings: { firewall: false } }, ["killswitch", "fwmark"]],
+    [{ settings: { autoConnect: false } }, ["autoconnect-place"]],
+    [{ on: { dns: false } }, ["dns-add"]],
+    [{ settings: { dns: ["1.1.1.1", "8.8.8.8", "9.9.9.9", "9.9.9.9"] } }, ["dns-add"]],
+    [{ settings: { dns: ["1.1.1.1", "8.8.8.8", "8.8.8.8"] } }, []],
+    [{ on: { allowlist: false } }, allowlist.slice(1)],
+    [{ saving: ["killswitch"] }, ["killswitch"]],
+    [{ saving: ["logout"] }, ["account"]],
+    [{ saving: ["autoconnect"] }, ["autoconnect", "autoconnect-place"]],
+    [{ saving: ["protection"] }, ["protection", "dns-use", "dns-add", "dns:1.1.1.1"]],
+    [{ saving: ["dns"] }, ["dns", "protection", "dns-use", "dns-add", "defaults", "dns:1.1.1.1"]],
+    [{ saving: ["lan-discovery"] }, ["lan-discovery", ...allowlist]],
+    [{ saving: ["allowlist"] }, ["allowlist", "lan-discovery", "defaults", ...allowlist]],
+    // The pages still open; the account is no setting.
+    [{ settingsOld: true }, [...all, ...entries].filter(id => !["security", "general", "account", "plan", "allowlist", "dns"].includes(id) && !id.startsWith("account-") && !Settings.rows("account-details").includes(id))]
+  ]
+  for (const [state, want] of table) assert.deepEqual(off(state).sort(), [...want].sort(), JSON.stringify(state))
+})
+
+test("the list of the user's own that a row changes", () => {
+  const lists = { "dns-use": "dns", "dns-add": "dns", "dns:1.1.1.1": "dns", "allowlist-port": "allowlist", "port:53/UDP": "allowlist", "subnet:192.0.2.0/24": "allowlist", dns: "", allowlist: "", killswitch: "" }
+  for (const id in lists) assert.equal(Settings.listOf(id), lists[id], id)
+})
