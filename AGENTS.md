@@ -23,7 +23,7 @@ Issues live in this repo's GitHub Issues, via the `gh` CLI. File a ticket only w
 
 ### Triage labels
 
-The five canonical roles under their own names, plus `bug` and `enhancement`. See [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+The canonical roles under their own names, but `needs-triage`, which has no label, plus `bug` and `enhancement`. See [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
 
 ### Domain docs
 

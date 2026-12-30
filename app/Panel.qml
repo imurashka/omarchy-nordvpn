@@ -439,10 +439,13 @@ Panel {
   }
 
   // A press on a protocol. The VPN that is up or paused takes a new one only
-  // with a reconnect, so that asks first; nothing is set before the yes.
+  // with a reconnect, so that asks first; nothing is set before the yes. With
+  // post-quantum encryption on NordVPN refuses every other one, so there is
+  // nothing to ask, unless it is being turned off right now.
   function pickProtocol(value) {
     if (settingOff("protocol") || value === vpn.vpnSettings.protocol) return
-    if (vpn.connected || vpn.paused) askProtocol(value)
+    var refused = vpn.vpnSettings.postQuantum && !vpn.saving("post-quantum")
+    if ((vpn.connected || vpn.paused) && !refused) askProtocol(value)
     else vpn.setProtocol(value)
   }
 
