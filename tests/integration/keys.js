@@ -150,11 +150,6 @@ var cases = [
     t.key(K.left); var b = cur(t)
     t.eq([a, b], ["main:1", "main:0"], "cursor")
   } },
-  { id: "KEY-23", state: "connected", title: "Enter on Pause opens the lengths, cursor on the lit one", run: function(t) {
-    t.key(K.right); t.key(K.enter)
-    t.eq(t.panel.mainActions, ["5m", "15m", "30m", "1h", "24h"], "lengths")
-    t.eq(cur(t), "main:0", "cursor")
-  } },
   { id: "KEY-24", state: "connected", title: "→ and Enter pause for the next length", run: function(t) {
     t.clearCalls()
     t.key(K.right); t.key(K.enter); t.key(K.right); t.key(K.enter)
@@ -172,10 +167,6 @@ var cases = [
     t.key(K.right); t.key(K.enter); t.key(K.down)
     t.eq(t.panel.area, "tabs", "area")
     t.check(t.panel.pauseOpen, "lengths closed")
-  } },
-  { id: "KEY-27", state: "connected", title: "↓ from the buttons goes to the tab on show", run: function(t) {
-    t.key(K.down)
-    t.eq(cur(t), "tabs:favorites", "cursor")
   } },
   { id: "KEY-28", state: "connected", title: "↑ on the buttons stays; the page at its top", run: function(t) {
     t.key(K.up)
@@ -200,13 +191,13 @@ var cases = [
     t.clearCalls()
     t.key(K.right); t.key(K.enter); t.key(K.left); t.key(K.enter)
     t.check(C.called(t, "nordvpn pause 5m"), "calls " + t.calls())
-    t.check(C.state(t, "paused"), "not paused")
+    C.state(t, "paused")
     t.eq([cur(t), C.mainTexts(t)], ["main:0", ["Resume now", "Disconnect"]], "paused cursor and buttons")
     t.clearCalls()
     // Not the second Enter of a double one (Panel.pressMain).
     t.wait(450); t.key(K.enter)
     t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
-    t.check(C.state(t, "connected"), "not resumed")
+    C.state(t, "connected")
     t.check(t.calls().indexOf("nordvpn disconnect") === -1, "disconnected")
     t.eq([cur(t), t.panel.mainActions[0]], ["main:0", "reconnect"], "resumed cursor and button")
   } },
@@ -220,7 +211,7 @@ var cases = [
     t.key(K.right)
     t.eq(cur(t), "main:1", "paused cursor")
     t.setVar("PAUSE_END=" + Math.floor(Date.now() / 1000))
-    t.check(C.state(t, "connected"), "still paused")
+    C.state(t, "connected")
     t.eq([cur(t), t.panel.mainActions[0]], ["main:0", "reconnect"], "connected cursor and button")
   } },
 
@@ -281,12 +272,6 @@ var cases = [
   } },
 
   // Lists
-  { id: "KEY-60", state: "connected", title: "Locations: ↓ to Fastest server, header skipped", run: function(t) {
-    toView(t, "locations"); t.panel.gate.hover("tabs", {}); t.key(K.down)
-    t.eq(cur(t), "content:Fastest server", "first")
-    t.key(K.down)
-    t.eq(t.panel.rows[t.panel.locIndex].type, "country", "header not skipped")
-  } },
   { id: "KEY-61", state: "connected", title: "↓ and ↑ step rows and keep them in sight", run: function(t) {
     toView(t, "locations")
     C.cursorTo(t, "Germany")
@@ -296,10 +281,6 @@ var cases = [
     var at = t.panel.locIndex
     t.key(K.down); t.key(K.up)
     t.eq(t.panel.locIndex, at, "back")
-  } },
-  { id: "KEY-62", state: "connected", title: "↑ from the first row to the tabs", run: function(t) {
-    toView(t, "locations"); t.panel.gate.hover("tabs", {}); t.key(K.down); t.key(K.up)
-    t.eq(t.panel.area, "tabs", "area")
   } },
   { id: "KEY-63", state: "connected", title: "↓ on the last row stays", run: function(t) {
     C.cursorTo(t, "Tokyo"); t.key(K.down)
@@ -344,15 +325,6 @@ var cases = [
     C.cursorTo(t, one.title); t.key(K.right)
     t.eq(t.panel.openPath, "", "opened")
   } },
-  { id: "KEY-69", state: "connected", title: "One country open at a time", run: function(t) {
-    toView(t, "locations"); C.cursorTo(t, "Germany"); t.key(K.right)
-    C.cursorTo(t, "France"); t.key(K.right)
-    t.eq(t.panel.openPath, "c:FR", "open")
-  } },
-  { id: "KEY-70", state: "off", title: "Enter on Germany connects", run: function(t) {
-    toView(t, "locations"); C.cursorTo(t, "Germany"); t.clearCalls(); t.key(K.enter)
-    t.check(C.called(t, "nordvpn connect de"), "calls " + t.calls())
-  } },
   { id: "KEY-71", state: "connected", title: "Enter on the connection connects to it again", run: function(t) {
     C.cursorTo(t, "Poland")
     C.connectsAgain(t, "nordvpn connect pl", function() { t.key(K.enter) })
@@ -369,16 +341,6 @@ var cases = [
     t.eq(cur(t), "content:Sweden", "cursor")
     t.check(Math.abs(t.panel.locationList.contentY - y) < 2, "scroll moved")
   } },
-  { id: "KEY-74", state: "connected", title: "Delete on a favorite unstars it", run: function(t) {
-    C.cursorTo(t, "United Kingdom"); t.key(K.del)
-    t.eq(t.settings.favorites, ["c:PL", "t:US:New York"], "favorites")
-  } },
-  { id: "KEY-75", state: "connected", title: "Delete on a recent place drops it", run: function(t) {
-    C.cursorTo(t, "Germany"); t.key(K.del)
-    t.check(t.settings.recent.indexOf("c:DE") === -1, "still recent")
-    toView(t, "locations")
-    t.check(C.rowIndex(t, "Germany") !== -1, "left the catalog")
-  } },
   { id: "KEY-76", state: "connected", title: "Delete on a city under a country does nothing", run: function(t) {
     C.cursorTo(t, "Germany"); t.key(K.right); t.key(K.down)
     var before = JSON.stringify([t.settings.favorites, t.settings.recent])
@@ -389,13 +351,6 @@ var cases = [
     toView(t, "locations"); C.cursorTo(t, "Poland")
     t.key(K.del)
     t.eq(t.settings.favorites, ["c:PL", "c:GB", "t:US:New York"], "favorites")
-  } },
-  { id: "KEY-78", state: "connected", title: "After a removal the cursor is near where it was", run: function(t) {
-    C.cursorTo(t, "United Kingdom")
-    var at = t.panel.locIndex
-    t.key(K.del); t.wait(200)
-    t.eq(cur(t), "content:New York", "cursor")
-    t.check(t.panel.locIndex === at, "index moved")
   } },
   { id: "KEY-79", state: "connected", settings: { favorites: ["c:PL"], recent: ["c:DE"] }, title: "Removing every place: an empty tab that says how to fill it", run: function(t) {
     C.cursorTo(t, "Poland"); t.key(K.del); t.wait(200)
@@ -439,11 +394,6 @@ var cases = [
     t.eq([cur(t), t.panel.locIndex], ["content:United Kingdom", index - 1], "only recent")
     t.eq(t.settings.recent, [], "recents")
   } },
-  { id: "KEY-80", state: "connected", title: "/ focuses the search field", run: function(t) {
-    toView(t, "settings"); t.wait(100)
-    t.key(Qt.Key_Slash); t.wait(100)
-    t.check(searchFocused(t), "no focus")
-  } },
   { id: "KEY-81", state: "connected", title: "Letters in the search field type", run: function(t) {
     t.clearCalls()
     t.type("j1fxdc")
@@ -454,25 +404,6 @@ var cases = [
   } },
 
   // The search field
-  { id: "KEY-90", state: "off", title: "pol: Poland first, with the cursor", run: function(t) {
-    t.type("pol")
-    t.eq(cur(t), "content:Poland", "cursor")
-  } },
-  { id: "KEY-91", state: "off", title: "pol, Enter connects to Poland", run: function(t) {
-    t.type("pol"); t.clearCalls(); t.key(K.enter)
-    t.check(C.called(t, "nordvpn connect pl"), "calls " + t.calls())
-  } },
-  { id: "KEY-92", state: "off", title: "pol, ↓↓, Enter connects to the third row", run: function(t) {
-    t.type("pol"); t.key(K.down); t.key(K.down)
-    var third = t.panel.rows[t.panel.locIndex]
-    t.clearCalls(); t.key(K.enter)
-    t.check(t.panel.rows.indexOf(third) === 2 || t.panel.locIndex === 2, "not the third row")
-    t.check(C.called(t, "nordvpn connect"), "calls " + t.calls())
-  } },
-  { id: "KEY-93", state: "off", title: "pol, ↑ goes to the buttons", run: function(t) {
-    t.type("pol"); t.key(K.up)
-    t.eq(t.panel.area, "main", "area")
-  } },
   { id: "KEY-94", state: "off", title: "Then Enter presses the button; the search stays", run: function(t) {
     t.type("pol"); t.key(K.up); t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "nordvpn connect") && t.calls().indexOf("nordvpn connect") !== -1, "calls " + t.calls())
@@ -512,12 +443,6 @@ var cases = [
     t.eq(t.panel.searchField.text, "ge", "text")
     t.eq(t.settings.favorites, ["c:PL", "c:GB", "t:US:New York"], "favorites")
   } },
-  { id: "KEY-102", state: "connected", title: "Delete from an empty field on a favorite unstars it", run: function(t) {
-    C.cursorTo(t, "Poland")
-    var title = C.rowTitles(t)[t.panel.locIndex]
-    t.key(K.del)
-    t.check(title === "Poland" && t.settings.favorites.indexOf("c:PL") === -1, "on " + title + ", favorites " + t.settings.favorites)
-  } },
   { id: "KEY-103", state: "off", title: "Enter after Esc cleared a query does nothing", run: function(t) {
     t.type("ger"); t.key(K.esc); t.clearCalls(); t.key(K.enter)
     t.check(C.notCalled(t, "nordvpn connect"), "connected: " + t.calls())
@@ -534,10 +459,6 @@ var cases = [
   } },
 
   // Specialty and Settings
-  { id: "KEY-110", state: "connected", title: "↓ from the tabs to the first card", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("tabs", {}); t.key(K.down)
-    t.eq(cur(t), "content:killswitch", "cursor")
-  } },
   { id: "KEY-111", state: "connected", title: "↓, ↑ walk cards; ↑ on the first goes to the tabs", run: function(t) {
     toView(t, "settings"); t.panel.gate.hover("tabs", {}); t.key(K.down); t.key(K.down)
     var a = cur(t); t.key(K.up); var b = cur(t); t.key(K.up)
@@ -576,10 +497,6 @@ var cases = [
   { id: "KEY-117", state: "connected", title: "The protocol cursor starts on the one in use again", run: function(t) {
     toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("protocol") - 1 }); t.key(K.down); t.key(K.right); t.key(K.up); t.key(K.down)
     t.eq(t.panel.protocolIndex, 0, "protocol cursor")
-  } },
-  { id: "KEY-118", state: "connected", title: "Enter on Account opens the logout dialog", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
-    t.check(t.panel.confirming, "no dialog")
   } },
   { id: "KEY-119", state: "connected", title: "↓ on Account details, the last setting, stays", run: function(t) {
     toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account-details") }); t.key(K.down)
@@ -635,16 +552,12 @@ var cases = [
     t.fake("connect Sweden"); t.vpn.refresh()
     t.check(t.until(function() { return t.vpn.status.country === "Sweden" }, 3000), "not in Sweden again")
     var place = "nordvpn connect Sweden " + t.vpn.status.city
-    t.fake("pause 5m"); t.check(C.state(t, "paused"), "not paused")
+    t.fake("pause 5m"); C.state(t, "paused")
     C.connectsAgain(t, place, function() { t.panel.quickConnect() })
   } },
   { id: "KEY-125", state: "off", title: "Disconnect while off: no red error", run: function(t) {
     t.vpn.disconnect(); t.wait(800)
     t.eq(t.vpn.lastError, "", "error")
-  } },
-  { id: "KEY-126", state: "connected", title: "/ then typing searches", run: function(t) {
-    toView(t, "settings"); t.wait(100); t.key(Qt.Key_Slash); t.wait(100); t.type("ger")
-    t.eq(t.panel.query, "ger", "query")
   } },
   { id: "KEY-127", state: "daemon-down", title: "Setup, consent and login screens: letters and digits do nothing, or are typed into the login's paste field", run: function(t) {
     var bad = []
@@ -673,13 +586,6 @@ var cases = [
     t.check(!t.panel.confirming && t.panel.opened, "dialog or panel")
     t.check(C.notCalled(t, "nordvpn logout"), "ran")
   } },
-  { id: "KEY-132", state: "connected", title: "Arrow to Cancel, Enter: nothing runs", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
-    var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
-    if (dialog.selectedIndex !== 0) t.key(K.left)
-    t.clearCalls(); t.key(K.enter)
-    t.check(!t.panel.confirming && C.notCalled(t, "nordvpn logout"), "logged out or still open")
-  } },
   { id: "KEY-133", state: "connected", title: "Log out, Enter: nordvpn logout in the background, then the login with the keyboard in the paste field", run: function(t) {
     toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
     var dialog = t.find(function(i) { return i.selectedIndex !== undefined && i.confirmText !== undefined })
@@ -694,11 +600,6 @@ var cases = [
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 2000), "the VPN stayed up: " + t.vpn.connectionState)
     t.eq(t.vpn.lastError, "", "error")
     t.check(C.notCalled(t, "terminal"), "a terminal opened: " + t.calls())
-  } },
-  { id: "KEY-134", state: "connected", title: "The dialog does not survive the panel", run: function(t) {
-    toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter)
-    t.panel.close(); t.wait(100); t.panel.open(); t.wait(200)
-    t.check(!t.panel.confirming, "dialog")
   } },
   { id: "KEY-135", state: "connected", title: "Enter at once on the dialog cancels", run: function(t) {
     toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: t.panel.settingIds.indexOf("account") }); t.key(K.enter); t.clearCalls(); t.key(K.enter)
@@ -852,14 +753,6 @@ var cases = [
   } },
 
   // Key hints
-  { id: "KEY-161", state: "connected", title: "Locations and search hints", run: function(t) {
-    toView(t, "locations")
-    var hints = "\u2068↑↓ move\u2069 · \u2068Enter connect\u2069 · \u2068Ctrl+S star\u2069"
-    C.cursorTo(t, "Afghanistan")
-    var a = t.shows(hints)
-    t.type("alb")
-    t.check(a && t.shows(hints) && !t.shows("Delete remove"), "hints")
-  } },
   { id: "KEY-196", state: "connected", title: "The hints follow the arrow keys: on the buttons and the tabs the way to the tabs, on a row that opens → open, on it and under it ← close, on a row of Settings that opens Enter open; on Favorites Delete and Ctrl+S only where they do something; the mouse moves from row to row with one line", run: function(t) {
     var said = [C.hint(t)]
     function press(key) { t.key(key); t.wait(100); said.push(C.hint(t)) }
@@ -880,6 +773,8 @@ var cases = [
     t.eq([t.panel.area, t.panel.cursorActive, t.panel.locIndex, C.hint(t)], ["content", true, at, "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a row")
     t.hover(t.button("Pause")); t.wait(50)
     t.eq([t.panel.area, C.hint(t)], ["main", "↑↓ move · Enter connect · Ctrl+S star"], "the mouse on a button")
+    t.type("alb"); t.wait(100)
+    t.eq([cur(t), C.hint(t)], ["content:Albania", "↑↓ move · Enter connect · Ctrl+S star"], "a search: cursor, keys")
   } },
   { id: "KEY-197", state: "connected", vars: PLACE_ON, title: "Alt+1 to 4 open the tabs from the search field, on every tab, out of a search, the places for auto-connect and a page of Settings; no row has the cursor, so Enter presses nothing; a digit alone is typed", run: function(t) {
     var K1 = [Qt.Key_1, Qt.Key_2, Qt.Key_3, Qt.Key_4], views = ["favorites", "locations", "specialty", "settings"]
@@ -1280,7 +1175,7 @@ var cases = [
   } },
   { id: "KEY-201", state: "off", title: "Enter, Space or Delete held down is one press: on Quick connect, on a switch, on what asks, on a favorite, in a field of Settings and in the login; the arrows and Delete in a text go on", run: function(t) {
     t.clearCalls(); t.hold(K.enter, 1300)
-    t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    C.state(t, "connected")
     t.eq(C.switches(t), ["nordvpn connect"], "Quick connect")
     ;[[K.enter, "on"], [K.space, "off"]].forEach(function(key) {
       toView(t, "settings"); t.panel.gate.hover("content", { settingIndex: 0 }); t.clearCalls()

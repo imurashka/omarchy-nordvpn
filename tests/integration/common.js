@@ -141,7 +141,13 @@ function notCalled(t, prefix, ms) {
   return !t.calls().some(function(c) { return c.indexOf(prefix) === 0 })
 }
 
-function state(t, s, ms) { return t.until(function() { return t.vpn.connectionState === s && !t.vpn.busy }, ms || 5000) }
+// Waits until the panel shows this state of the VPN, with no command running, or the case
+// fails. After a connect has ended the panel shows it as connecting until the next status.
+function state(t, s, ms) {
+  var ok = t.until(function() { return t.vpn.connectionState === s && !t.vpn.busy && !t.vpn.connecting }, ms || 5000)
+  t.check(ok, "not " + s + ": " + t.vpn.connectionState + (t.vpn.busy ? ", busy" : "") + ", error " + JSON.stringify(t.vpn.lastError))
+  return ok
+}
 
 // The panel on a screen with this much room for its card; gives the page that scrolls.
 function room(t, height) {
@@ -311,8 +317,12 @@ function title(t, row) { return Rows.title(row, t.panel.tr) }
 function lead(t, row) { return Rows.lead(row) }
 
 // Waits until the fake's connect has started (its status says Connecting),
-// so a cancel reaches a connect that is under way.
-function connectStarted(t) { return t.until(function() { return t.vpn.connectionState === "connecting" }, 2500) }
+// so a cancel reaches a connect that is under way, or the case fails.
+function connectStarted(t) {
+  var ok = t.until(function() { return t.vpn.connectionState === "connecting" }, 2500)
+  t.check(ok, "the connect did not start: " + t.vpn.connectionState)
+  return ok
+}
 
 // The commands that switch the VPN, in their order.
 function switches(t) { return t.calls().filter(function(c) { return /^nordvpn (connect|disconnect|pause)/.test(c) }) }

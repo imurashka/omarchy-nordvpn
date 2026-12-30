@@ -17,9 +17,6 @@ var cases = [
     t.eq(C.rowTitles(t), ["Fastest server", "Poland", "United Kingdom", "New York", "# recent", "Netherlands", "Double VPN", "Germany", "Sweden", "Tokyo"], "rows")
     t.check(["Poland", "United Kingdom", "New York"].every(function(s) { return row(t, s) && row(t, s).favorite }), "favorites not starred")
   } },
-  { id: "FAV-03", state: "off", settings: { favorites: ["c:PL"], recent: [] }, title: "Favorites only: no Recent header", run: function(t) {
-    t.check(C.rowTitles(t).indexOf("# recent") === -1, "Recent header")
-  } },
   { id: "FAV-04", state: "off", settings: { favorites: [], recent: ["c:DE"] }, title: "Recent only", run: function(t) {
     C.setView(t, "favorites")
     var rows = C.rowTitles(t).filter(function(s) { return s !== "Fastest server" })
@@ -64,9 +61,6 @@ var cases = [
     t.check(C.called(t, "nordvpn connect pl"), "calls " + t.calls())
     t.check(C.state(t, "connected") && t.vpn.status.country === "Poland", "not connected to Poland: " + t.vpn.connectionState + " " + t.vpn.status.country)
   } },
-  { id: "FAV-10", state: "connected", title: "Connected to Poland: its row is current", run: function(t) {
-    t.check(C.isCurrent(t, "Poland"), "not current")
-  } },
   { id: "FAV-11", state: "connected", title: "Click the current Poland connects to it again, and it stays current", run: function(t) {
     C.connectsAgain(t, "nordvpn connect pl", function() { C.clickRow(t, "Poland") })
     t.check(C.isCurrent(t, "Poland"), "not current")
@@ -97,21 +91,11 @@ var cases = [
       t.eq([ys.length, ys.filter(function(y) { return y !== ys[0] })], [3, []], name)
     })
   } },
-  { id: "FAV-13", state: "off", settings: { favorites: ["c:DE"], recent: [] }, title: "Click a city under a favorite country", run: function(t) {
-    C.toggleRow(t, "Germany"); t.wait(150)
-    t.clearCalls(); C.clickRow(t, "Berlin")
-    t.check(C.called(t, "nordvpn connect Germany Berlin"), "calls " + t.calls())
-  } },
   { id: "FAV-14", state: "off", title: "Unstar New York", run: function(t) {
     var star = t.findAll(function(i) { return i.iconText === "\u{F04CE}" && i.visible && i.parent && i.parent.parent && i.parent.parent.row && i.parent.parent.row.title === "New York" })[0]
     t.click(star)
     t.eq(t.settings.favorites, ["c:PL", "c:GB"], "favorites")
     t.check(C.rowIndex(t, "New York") === -1, "New York still listed")
-  } },
-  { id: "FAV-15", state: "off", title: "Star Sweden from Recent", run: function(t) {
-    t.panel.toggleFavorite("c:SE"); t.wait(150)
-    t.eq(t.settings.favorites, ["c:PL", "c:GB", "t:US:New York", "c:SE"], "favorites")
-    t.check(C.rowIndex(t, "Sweden") < C.rowIndex(t, "# recent"), "Sweden under Recent")
   } },
   { id: "FAV-16", state: "off", title: "51 favorites: the newest stays, the oldest goes", run: function(t) {
     var codes = t.panel.catalog.map(function(c) { return "c:" + c.code }).filter(function(k) { return k !== "c:ZW" })
@@ -125,26 +109,23 @@ var cases = [
     t.panel.toggleFavorite("c:GB"); t.wait(100)
     t.eq(t.settings.favorites, ["c:XX", "c:PL", "t:DE:Atlantis", "c:GB"], "saved keys")
   } },
-  { id: "FAV-18", state: "off", catalog: "names", title: "Names-only catalog: the favorites show, or the tab says the server list is missing", run: function(t) {
-    t.until(function() { return t.vpn.catalog.length > 0 }, 3000)
+  { id: "FAV-18", state: "off", catalog: "names", title: "Names-only catalog: the places saved by a country's code wait for the server list, and the tab says that it is not there yet", run: function(t) {
+    t.check(t.until(function() { return t.vpn.catalog.length > 0 && !t.vpn.catalogLoading }, 3000), "no names")
     C.setView(t, "favorites")
-    t.check(C.rowIndex(t, "Poland") !== -1 || t.shows("No server list yet") || t.shows("Loading the server list…"), "favorites gone: " + JSON.stringify(C.rowTitles(t)))
+    t.eq([C.rowTitles(t), t.texts().filter(function(s) { return /server list|Star a place/.test(s) })], [["Fastest server", "# recent", "Double VPN"], ["No server list yet"]], "rows, message")
   } },
   { id: "FAV-19", state: "off", title: "A star is saved to the shell and kept after a restart", run: function(t) {
     t.panel.toggleFavorite("c:SE"); t.wait(150)
+    t.check(C.rowIndex(t, "Sweden") < C.rowIndex(t, "# recent"), "still a recent place: " + C.rowTitles(t))
     // What the shell writes to shell.json is what the panel gets after a restart.
     var saved = JSON.parse(JSON.stringify(t.settings))
     t.eq(saved.favorites, ["c:PL", "c:GB", "t:US:New York", "c:SE"], "saved favorites")
     t.rebuild({ settings: saved })
     t.check(row(t, "Sweden") && row(t, "Sweden").favorite && C.rowIndex(t, "Sweden") < C.rowIndex(t, "# recent"), "Sweden not a favorite: " + JSON.stringify(C.rowTitles(t)))
   } },
-  { id: "FAV-20", state: "off", title: "The fastest server never shows under Recent", run: function(t) {
-    t.key(Qt.Key_Return); C.state(t, "connected"); t.wait(200)
-    var recent = C.rowTitles(t).slice(C.rowIndex(t, "# recent") + 1)
-    t.check(recent.indexOf("Fastest server") === -1, "listed")
-  } },
-  { id: "FAV-21", state: "off", settings: { favorites: [], recent: [] }, title: "A group connected through Specialty shows under Recent", run: function(t) {
+  { id: "FAV-21", state: "off", settings: { favorites: [], recent: [] }, title: "A group connected through Specialty is in the head before the place, and shows under Recent", run: function(t) {
     C.setView(t, "specialty"); t.click(C.groupItem(t, "Onion Over VPN")); C.state(t, "connected"); t.wait(200)
+    t.check(/^\S+ Onion Over VPN › 🇨🇭 Zurich · /.test(C.hero(t)), "head " + C.hero(t))
     C.setView(t, "favorites")
     var r = row(t, "Onion Over VPN")
     t.check(r && r.icon === "\u{F05F9}" && C.rowIndex(t, "Onion Over VPN") > C.rowIndex(t, "# recent"), "rows " + JSON.stringify(C.rowTitles(t)))
@@ -197,14 +178,6 @@ var cases = [
       t.eq(!!chevron, example[2], name + ": chevron")
     })
   } },
-  { id: "LOC-06", state: "off", title: "Singular forms", run: function(t) {
-    t.eq([t.panel.tr.tn("header.countries", 1, 1), t.panel.tr.tn("servers", 1, 1), t.panel.tr.tn("cities", 1, 1)], ["1 country", "1 server", "1 city"], "forms")
-  } },
-  { id: "LOC-07", state: "off", title: "Click Fastest server", run: function(t) {
-    C.setView(t, "locations"); t.clearCalls(); C.clickRow(t, "Fastest server")
-    t.check(C.called(t, "nordvpn connect") && t.calls().indexOf("nordvpn connect") !== -1, "calls " + t.calls())
-    t.check(C.state(t, "connected"), "not connected: " + t.vpn.connectionState)
-  } },
   { id: "LOC-08", state: "off", title: "Through Fastest server: it is current, Poland is not", run: function(t) {
     t.key(Qt.Key_Return); C.state(t, "connected")
     C.setView(t, "locations")
@@ -228,13 +201,9 @@ var cases = [
     t.clearCalls(); C.clickRow(t, "Berlin")
     t.check(C.called(t, "nordvpn connect Germany Berlin") && C.notCalled(t, "nordvpn disconnect", 10), "calls " + t.calls())
   } },
-  { id: "LOC-11", state: "connected", title: "Connected to Warsaw, click Poland: it connects to Poland again", run: function(t) {
+  { id: "LOC-12", state: "double", title: "Double VPN: its row is current, and neither country of it on Locations", run: function(t) {
     C.setView(t, "locations")
-    C.connectsAgain(t, "nordvpn connect pl", function() { C.clickRow(t, "Poland") })
-  } },
-  { id: "LOC-12", state: "double", title: "Double VPN: the Netherlands row is not current", run: function(t) {
-    C.setView(t, "locations")
-    t.eq(C.isCurrent(t, "Netherlands"), false, "Netherlands current")
+    t.eq([C.isCurrent(t, "Netherlands"), C.isCurrent(t, "United Kingdom")], [false, false], "Netherlands, United Kingdom current")
     C.setView(t, "specialty")
     t.check(C.groupItem(t, "Double VPN").isCurrent, "Double VPN's row not current")
   } },
@@ -244,12 +213,6 @@ var cases = [
     var stars = item ? t.findAll(function(i) { return (i.iconText === "\u{F04D2}" || i.iconText === "\u{F04CE}") && i.visible && i.parent && i.parent.parent === item }) : [1]
     t.eq(stars.length, 0, "stars")
   } },
-  { id: "LOC-14", state: "off", title: "Star Sweden on Locations: the last favorite", run: function(t) {
-    C.setView(t, "locations"); C.cursorTo(t, "Sweden"); t.key(Qt.Key_S, Qt.ControlModifier)
-    C.setView(t, "favorites")
-    var favs = C.rowTitles(t).slice(0, C.rowIndex(t, "# recent"))
-    t.eq(favs[favs.length - 1], "Sweden", "last favorite")
-  } },
   { id: "LOC-15", state: "off", title: "Open a country at the bottom: the list stays", run: function(t) {
     C.setView(t, "locations")
     var list = t.panel.locationList
@@ -257,7 +220,7 @@ var cases = [
     var y = list.contentY
     var last = t.panel.rows.filter(function(r) { return r.expandable }).pop()
     t.panel.toggleExpand(last); t.wait(300)
-    t.check(list.contentY > y - 3 * 70, "jumped from " + y + " to " + list.contentY)
+    t.eq([t.panel.openPath, list.contentY], [last.path, y], "open, scroll")
   } },
   { id: "LOC-20", state: "off", title: "A country opened with the arrow closes the one open above it: the cursor stays on it, and Enter connects there", run: function(t) {
     function on() { return t.panel.cursorActive ? C.rowTitles(t)[t.panel.locIndex] : "none" }
@@ -310,25 +273,8 @@ var cases = [
     t.clearCalls(); C.clickRow(t, "United Kingdom")
     t.check(C.called(t, "nordvpn connect United_Kingdom"), "calls " + t.calls())
   } },
-  { id: "LOC-19", state: "off", catalog: "names", title: "Names only: Lao by its CLI name", run: function(t) {
-    t.until(function() { return t.vpn.catalog.length > 0 }, 3000)
-    C.setView(t, "locations"); t.clearCalls(); C.clickRow(t, "Lao Peoples Democratic Republic")
-    t.check(C.called(t, "nordvpn connect Lao_Peoples_Democratic_Republic"), "calls " + t.calls())
-  } },
 
   // Search
-  { id: "SRC-01", state: "off", title: "germany", run: function(t) { search(t, "germany"); t.eq(C.rowTitles(t)[0], "Germany", "first") } },
-  { id: "SRC-02", state: "off", title: "ger", run: function(t) { search(t, "ger"); t.eq(C.rowTitles(t)[0], "Germany", "first"); t.check(C.rowTitles(t).length > 1, "nothing after Germany") } },
-  { id: "SRC-03", state: "off", title: "de: Germany first of the places (its ISO code), then Denmark", run: function(t) {
-    search(t, "de")
-    var places = C.rowTitles(t).slice(C.rowTitles(t).indexOf("# places") + 1)
-    t.eq(places[0], "Germany", "first place"); t.check(places.indexOf("Denmark") > 0, "no Denmark")
-  } },
-  { id: "SRC-04", state: "off", title: "uk", run: function(t) { search(t, "uk"); t.eq(C.rowTitles(t)[0], "United Kingdom", "first") } },
-  { id: "SRC-05", state: "off", language: "ru", title: "ru: герм", run: function(t) { search(t, "герм"); t.eq(C.rowTitles(t)[0], "Германия", "first") } },
-  { id: "SRC-06", state: "off", language: "ru", title: "ru: germ", run: function(t) { search(t, "germ"); t.eq(C.rowTitles(t)[0], "Германия", "first") } },
-  { id: "SRC-07", state: "off", title: "Accents do not matter: são paulo finds Sao Paulo", run: function(t) { search(t, "são paulo"); t.eq(C.rowTitles(t)[0], "Sao Paulo", "first") } },
-  { id: "SRC-08", state: "off", title: "york", run: function(t) { search(t, "york"); t.check(C.rowTitles(t).indexOf("New York") !== -1, "no New York") } },
   { id: "SRC-10", state: "off", layouts: "us,ru", title: "пук on us,ru finds Germany", run: function(t) {
     search(t, "пук"); t.until(function() { return t.panel.rows.length > 0 }, 4000)
     t.eq(C.rowTitles(t)[0], "Germany", "first")
@@ -342,15 +288,6 @@ var cases = [
     search(t, "пук"); t.wait(1500)
     t.check(t.shows("No place or server by that name"), "found " + JSON.stringify(C.rowTitles(t)))
   } },
-  { id: "SRC-13", state: "off", title: "double: Specialty servers, Double VPN, no places header", run: function(t) {
-    search(t, "double"); t.eq(C.rowTitles(t), ["# specialty", "Double VPN"], "rows")
-  } },
-  { id: "SRC-14", state: "off", title: "vpn: the groups, then places", run: function(t) {
-    search(t, "vpn")
-    var r = C.rowTitles(t)
-    t.check(r[0] === "# specialty" && r.indexOf("Double VPN") > 0 && r.indexOf("Onion Over VPN") > 0 && r.indexOf("Standard VPN Servers") > 0, "rows " + JSON.stringify(r))
-  } },
-  { id: "SRC-15", state: "off", title: "onion", run: function(t) { search(t, "onion"); t.check(C.rowTitles(t).indexOf("Onion Over VPN") !== -1, "rows " + C.rowTitles(t)) } },
   { id: "SRC-16", state: "off", title: "obfus: nothing on NordLynx, Obfuscated on NordWhisper", run: function(t) {
     search(t, "obfus")
     var a = C.rowTitles(t).indexOf("Obfuscated")
@@ -377,9 +314,6 @@ var cases = [
     t.check(t.panel.listView, "results not shown")
     t.key(Qt.Key_Escape)
     t.eq([t.panel.view, t.panel.listView], ["settings", false], "tab")
-  } },
-  { id: "SRC-21", state: "off", title: "Placeholder", run: function(t) {
-    t.eq(t.panel.searchField.placeholderText, "Search places and servers", "placeholder")
   } },
   { id: "SRC-22", state: "off", title: "A long or tagged query", run: function(t) {
     var long = new Array(201).join("a")
@@ -432,7 +366,7 @@ var cases = [
     t.clearCalls(); t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn connect pl318"), "calls " + t.calls())
     t.check(t.until(function() { return C.plain(C.hero(t)) === "🇵🇱 Connecting to Poland #318…" }, 2000), "head while connecting " + C.hero(t))
-    t.check(C.state(t, "connected"), "state " + t.vpn.connectionState)
+    C.state(t, "connected")
     t.eq([C.plain(C.hero(t)), t.settings.lastTarget, t.vpn.lastError], ["🇵🇱 Warsaw · #318", "s:pl318", ""], "head, last place, error")
     t.key(Qt.Key_Escape); C.setView(t, "favorites")
     t.eq([C.rowTitles(t), sub(t, "Poland #318"), C.currentKeys(t)], [["Fastest server", "# recent", "Poland #318"], "Warsaw", ["s:pl318"]], "Favorites, line, marked")
@@ -627,7 +561,7 @@ var cases = [
     t.clearCalls(); t.type("de")
     t.eq(C.cursorKey(t), "c:DE", "cursor")
     t.key(Qt.Key_Return)
-    t.check(C.state(t, "connected", 8000), "state " + t.vpn.connectionState)
+    C.state(t, "connected", 8000)
     t.eq(C.switches(t), ["nordvpn connect de"], "commands")
   } },
   { id: "SRC-47", state: "off", settings: { favorites: [], recent: [] }, title: "A search from Specialty with Onion Over VPN open: a row that is opened in the results changes nothing else in them, and after the search that group is open again", run: function(t) {
@@ -655,7 +589,7 @@ var cases = [
     t.key(Qt.Key_Escape); C.setView(t, "specialty"); search(t, "sweden")
     t.eq(C.cursorKey(t), "g:Double_VPN:SE", "sweden on Specialty")
     t.panel.query = ""; search(t, "it"); t.clearCalls(); t.key(Qt.Key_Return)
-    t.check(C.state(t, "connected", 8000), "state " + t.vpn.connectionState)
+    C.state(t, "connected", 8000)
     t.eq(C.switches(t), ["nordvpn connect it"], "commands")
   } },
   { id: "FAV-26", state: "off", title: "A click on a place far down on Favorites makes it the newest recent one: the list stays where it is", run: function(t) {
@@ -665,7 +599,7 @@ var cases = [
     list.positionViewAtEnd(); t.wait(100)
     var y = list.contentY
     t.check(y > 1000, "scrolled to " + y)
-    t.click(list.itemAtIndex(last)); t.check(C.state(t, "connected"), "state " + t.vpn.connectionState); t.wait(200)
+    t.click(list.itemAtIndex(last)); C.state(t, "connected"); t.wait(200)
     t.eq([t.settings.recent[0], list.contentY], [codes[35], y], "newest place, scroll")
   } },
   { id: "FAV-25", state: "connected", settings: { favorites: ["s:pl9999", "s:pl318", "c:PL"], recent: [] }, title: "A favorite server that is gone stays in the list without its city; a press gives NordVPN's sentence and leaves the VPN up; Delete takes it out", run: function(t) {

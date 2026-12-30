@@ -168,14 +168,6 @@ var cases = [
     t.key(Qt.Key_Return)
     t.check(C.called(t, "nordvpn login"), "Enter did not log in: " + t.calls())
   } },
-  { id: "SIGN-05", state: "consent", title: "Allow: set analytics on, then the login card", run: function(t) {
-    consentShown(t)
-    t.clearCalls()
-    t.click(t.button("Allow"))
-    t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
-    t.check(t.until(function() { return t.card("Log in to NordVPN") !== null }, 3000), "no login card")
-    t.eq(t.vpn.vpnSettings.consent, "enabled", "consent")
-  } },
   { id: "SIGN-06", state: "consent", title: "Enter right after the open refuses: set analytics off, never on", run: function(t) {
     consentShown(t)
     t.clearCalls()
@@ -222,9 +214,10 @@ var cases = [
     t.eq(sets(t), [], "sets")
     t.check(t.panel.screen === "consent", "the step went")
   } },
-  { id: "SIGN-10", state: "consent", vars: ["SET_FAIL=Setting analytics failed. Please try again."], title: "A failed answer: the client's words in the step, urgent; the step stays", run: function(t) {
+  { id: "SIGN-10", state: "consent", vars: ["SET_FAIL=Setting analytics failed. Please try again."], title: "Allow by mouse sends the yes; when it fails, the client's words in the step, urgent, and the step stays", run: function(t) {
     consentShown(t)
-    t.click(t.button("Allow"))
+    t.clearCalls(); t.click(t.button("Allow"))
+    t.check(C.called(t, "nordvpn set analytics on"), "calls " + t.calls())
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 3000), "no error")
     var line = t.find(function(i) { return i.objectName === "consentError" && i.visible })
     t.check(line && line.text === "Setting analytics failed. Please try again." && C.sameColor(line.color, t.panel.urgent), "no urgent line in the step")

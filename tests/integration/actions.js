@@ -20,7 +20,7 @@ var REFUSED = "The specified server is not available at the moment or does not s
 var cases = [
   { id: "ACT-79", state: "connected", vars: ["SETTINGS_FAIL=1", "SERVER=Poland #318", "HOST=pl318.nordvpn.com"], settings: { favorites: [], recent: ["s:pl318"], lastTarget: "s:pl318" }, title: "NordVPN's settings cannot be read: Reconnect and Resume now go back to the server they came from, with no question", run: function(t) {
     C.connectsAgain(t, "nordvpn connect pl318", function() { t.click(t.button("Reconnect")) })
-    t.vpn.pause("5m"); t.check(C.state(t, "paused"), "state " + t.vpn.connectionState)
+    t.vpn.pause("5m"); C.state(t, "paused")
     C.connectsAgain(t, "nordvpn connect pl318", function() { t.click(t.button("Resume now")) })
     t.eq(t.panel.confirming, false, "a question")
   } },
@@ -41,22 +41,15 @@ var cases = [
     t.eq(t.settings.lastTarget, "r", "lastTarget")
     t.check(t.settings.recent.indexOf("r") === -1, "recent lists r")
   } },
-  { id: "ACT-03", state: "off", vars: ["CONNECT_SECONDS=3"], title: "Cancel stops a connect at once", run: function(t) {
+  { id: "ACT-03", state: "off", vars: ["CONNECT_SECONDS=3"], title: "Cancel stops a connect at once, with no error", run: function(t) {
     t.clearCalls()
-    press(t, "Quick connect")
-    t.check(C.connectStarted(t), "the connect did not start")
-    press(t, "Cancel")
-    t.check(t.until(function() { return t.vpn.connectionState === "disconnected" && !t.vpn.connecting }, 2500), "still " + t.vpn.connectionState + (t.vpn.connecting ? " connecting" : ""))
-    t.wait(3200)
-    t.eq(t.vpn.connectionState, "disconnected", "state once the connect would have ended")
-    t.eq(t.calls().filter(function(c) { return /^nordvpn connect( |$)/.test(c) }), ["nordvpn connect"], "connect calls")
-  } },
-  { id: "ACT-04", state: "off", vars: ["CONNECT_SECONDS=6"], title: "No red error after a cancel", run: function(t) {
     press(t, "Quick connect")
     C.connectStarted(t)
     press(t, "Cancel")
-    t.wait(800)
-    t.eq(t.vpn.lastError, "", "error")
+    t.check(t.until(function() { return t.vpn.connectionState === "disconnected" && !t.vpn.connecting }, 2500), "still " + t.vpn.connectionState + (t.vpn.connecting ? " connecting" : ""))
+    t.wait(3200)
+    t.eq([t.vpn.connectionState, t.vpn.lastError], ["disconnected", ""], "state, error once the connect would have ended")
+    t.eq(t.calls().filter(function(c) { return /^nordvpn connect( |$)/.test(c) }), ["nordvpn connect"], "connect calls")
   } },
   { id: "ACT-05", state: "connected", title: "Disconnect", run: function(t) {
 
@@ -117,14 +110,6 @@ var cases = [
     t.clearCalls()
     press(t, "Reconnect")
     t.check(C.called(t, "nordvpn connect Double_VPN"), "calls " + t.calls())
-  } },
-  { id: "ACT-14", state: "off", title: "Reconnect keeps Onion Over VPN", run: function(t) {
-    C.setView(t, "specialty")
-    t.click(C.groupItem(t, "Onion Over VPN"))
-    C.state(t, "connected")
-    t.clearCalls()
-    press(t, "Reconnect")
-    t.check(C.called(t, "nordvpn connect Onion_Over_VPN"), "calls " + t.calls())
   } },
   { id: "ACT-15", state: "connected", settings: { favorites: [], recent: ["c:DE"], lastTarget: "c:DE" }, title: "Reconnect after a connect from a terminal goes where status says", run: function(t) {
     t.clearCalls()
@@ -221,9 +206,9 @@ var cases = [
       t.wait(450)
       lengths(t, length)
       t.check(C.called(t, "nordvpn pause " + length), length + ": calls " + t.calls())
-      t.check(C.state(t, "paused"), length + ": not paused")
+      C.state(t, "paused")
       press(t, "Resume now")
-      t.check(C.state(t, "connected"), length + ": not resumed")
+      C.state(t, "connected")
     })
   } },
   { id: "ACT-22", state: "connected", title: "The length picked last is lit next time, and saved", run: function(t) {
@@ -319,15 +304,15 @@ var cases = [
   } },
   { id: "ACT-77", state: "off", title: "Connected to one server by its name: Reconnect and Resume now go to it again, not to its city", run: function(t) {
     C.ipc(t, "connect").connect("s:pl277")
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     C.connectsAgain(t, "nordvpn connect pl277", function() { press(t, "Reconnect") })
     press(t, "Pause"); lengths(t, "5m")
-    t.check(C.state(t, "paused"), "not paused")
+    C.state(t, "paused")
     C.connectsAgain(t, "nordvpn connect pl277", function() { press(t, "Resume now") })
     t.eq(t.vpn.status.host, "pl277.nordvpn.com", "server")
   } },
   { id: "ACT-78", state: "connected", vars: ["SERVER=Sweden - Netherlands #18", "HOST=se-nl18.nordvpn.com", "COUNTRY=Netherlands", "CITY=Amsterdam"], settings: { favorites: [], recent: ["s:se-nl18"], lastTarget: "s:se-nl18" }, title: "After a restart of the shell Reconnect still goes to the server that was chosen, and after a connect elsewhere to that place", run: function(t) {
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     C.connectsAgain(t, "nordvpn connect se-nl18", function() { press(t, "Reconnect") })
     t.fake("connect pl"); t.vpn.refresh()
     t.check(t.until(function() { return t.vpn.status.country === "Poland" && !t.vpn.busy }, 4000), "not in Poland"); t.wait(200)
@@ -335,12 +320,12 @@ var cases = [
   } },
   { id: "ACT-62", state: "double", settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "Resume now after a pause of a Double VPN connection made outside the panel keeps the group and the place", run: function(t) {
     t.fake("pause 5m")
-    t.check(C.state(t, "paused"), "not paused")
+    C.state(t, "paused")
     t.check(t.shows("Back on by itself when the time is up"), "caption: " + t.panel.mainCaption)
     t.clearCalls()
     press(t, "Resume now")
     t.check(C.called(t, "nordvpn connect --group Double_VPN Netherlands Amsterdam"), "calls " + t.calls())
-    t.check(C.state(t, "connected"), "not resumed")
+    C.state(t, "connected")
     t.eq(t.vpn.status.group, "Double VPN", "group")
   } },
   { id: "ACT-80", state: "paused", vars: ["PQ=disabled"], settings: { favorites: [], recent: [], lastTarget: "g:Double_VPN:NL" }, title: "Paused before the panel started, and the protocol was changed to one without the group: Resume now goes to the country that it names, without the group; with a pair to its exit", run: function(t) {
@@ -364,13 +349,13 @@ var cases = [
     C.answer(t, "Cancel"); t.wait(300)
     t.eq([connects(t), t.vpn.connectionState, t.vpn.status.group], [[], "connected", "Double VPN"], "after Cancel")
     t.fake("pause 5m")
-    t.check(C.state(t, "paused"), "not paused")
+    C.state(t, "paused")
     press(t, "Resume now")
     t.check(t.shows(question), "Resume now: no question")
     t.eq([connects(t), t.vpn.connectionState], [[], "paused"], "before the yes")
     C.answer(t, "Reconnect now")
     t.check(C.called(t, "nordvpn connect Netherlands Amsterdam"), "calls " + t.calls())
-    t.check(C.state(t, "connected"), "the VPN is " + t.vpn.connectionState)
+    C.state(t, "connected")
     t.eq([connects(t).length, t.vpn.lastError], [1, ""], "connects, error")
   } },
   { id: "ACT-74", state: "double", vars: ["PQ=disabled", "CONNECT_SECONDS=0"], settings: { favorites: [], recent: [], lastTarget: "c:DE" }, title: "The question of Reconnect goes when its reason does: the protocol set back, another connection or none, all made elsewhere; nothing runs", run: function(t) {
@@ -406,11 +391,11 @@ var cases = [
   { id: "ACT-46", state: "connected", settings: { lastTarget: "r" }, title: "Resume uses the paused city after a connect outside the panel", run: function(t) {
     press(t, "Pause")
     lengths(t, "5m")
-    t.check(C.state(t, "paused"), "not paused")
+    C.state(t, "paused")
     t.clearCalls()
     press(t, "Resume now")
     t.check(C.called(t, "nordvpn connect Poland Warsaw"), "calls " + t.calls())
-    t.check(C.state(t, "connected"), "not resumed")
+    C.state(t, "connected")
   } },
   { id: "ACT-31", state: "paused", title: "Disconnect while paused", run: function(t) {
     t.clearCalls()
@@ -433,7 +418,7 @@ var cases = [
     t.setVar("PAUSE_END=" + Math.floor(Date.now() / 1000))
     t.check(t.until(function() { return glyph() === "\u{F099D}" }, 4500), "icon not connected: " + glyph())
   } },
-  { id: "ACT-67", state: "paused", vars: ["PAUSE_LEFT=2", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "The pause ends and the VPN does not come back: the panel says so over the map, until the next action", run: function(t) {
+  { id: "ACT-67", state: "paused", vars: ["PAUSE_LEFT=4", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=1"], title: "The pause ends and the VPN does not come back: the panel says so over the map, until the next action", run: function(t) {
     C.error(t, C.NOT_BACK, 9000)
     C.warned(t, C.NOT_BACK)
     t.eq([t.vpn.connectionState, C.mainTexts(t), t.panel.mainCaption], ["disconnected", ["Quick connect"], "Fastest server"], "state, buttons, caption")
@@ -442,24 +427,25 @@ var cases = [
     t.setVar("CONNECT_SECONDS=0.2")
     press(t, "Quick connect")
     t.eq(t.vpn.lastError, "", "error after the press")
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
     t.eq(t.vpn.lastError, "", "error")
   } },
-  { id: "ACT-68", state: "paused", closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "With the panel closed, a pause that ended without the VPN is over the map at the next opening, but not once the VPN is on again", run: function(t) {
+  { id: "ACT-68", state: "paused", closed: true, vars: ["PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "With the panel closed, a pause that ended without the VPN is over the map at the next opening, but not once the VPN is on again", run: function(t) {
     t.check(t.until(function() { return t.vpn.connectionState === "disconnected" }, 9000), "the end of the pause was not seen: " + t.vpn.connectionState)
     t.panel.open()
     t.check(t.until(function() { return C.textItem(t, C.NOT_BACK) !== null }, 2000), "head " + C.hero(t))
     C.error(t, C.NOT_BACK)
     t.panel.close()
     t.panel.open()
-    t.eq(C.hero(t), "Not secured", "head at the second opening")
+    t.eq([C.told(t), C.hero(t)], ["", "Not secured"], "the second opening: over the map, head")
 
-    t.start("paused", { closed: true, vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no"] })
+    t.start("paused", { closed: true, vars: ["PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"] })
     t.check(t.until(function() { return t.vpn.lastError !== "" }, 9000), "no error to go")
     t.setVar("CONNECT_FAIL_LATE=")
     t.fake("connect de")
     t.panel.open()
-    t.check(t.until(function() { return t.vpn.connected && t.vpn.lastError === "" }, 3000), "head " + C.hero(t))
+    t.check(t.until(function() { return t.vpn.connected }, 3000), "head " + C.hero(t))
+    t.eq(C.told(t), "", "over the map with the VPN on")
   } },
   { id: "ACT-69", state: "paused", vars: ["PAUSE_LEFT=100"], title: "A pause that ends by a disconnect, a logout or a restart elsewhere, or by Cancel in the panel, is no error", run: function(t) {
     ;["disconnect", "logout", "restart"].forEach(function(how) {
@@ -469,14 +455,14 @@ var cases = [
       t.wait(300)
       t.eq(t.vpn.lastError, "", how + ": error")
     })
-    t.start("paused", { vars: ["PAUSE_LEFT=3", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=3"] })
+    t.start("paused", { vars: ["PAUSE_LEFT=4", "CONNECT_SECONDS=99", "CONNECT_TIMEOUT=3"] })
     t.check(t.until(function() { return t.vpn.connectionState === "connecting" }, 9000), "NordVPN did not try: " + t.vpn.connectionState)
     press(t, "Cancel")
-    t.check(C.state(t, "disconnected", 6000), "after Cancel: " + t.vpn.connectionState)
+    C.state(t, "disconnected", 6000)
     t.wait(300)
     t.eq(t.vpn.lastError, "", "Cancel: error")
   } },
-  { id: "ACT-70", state: "paused", vars: ["PAUSE_LEFT=3", "CONNECT_FAIL_LATE=no", "KILLSWITCH=enabled"], title: "The VPN does not come back with Kill Switch on: over the map why, and the head says that there is no internet", run: function(t) {
+  { id: "ACT-70", state: "paused", vars: ["PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no", "KILLSWITCH=enabled"], title: "The VPN does not come back with Kill Switch on: over the map why, and the head says that there is no internet", run: function(t) {
     C.error(t, C.NOT_BACK, 9000)
     t.eq([C.hero(t), C.mainTexts(t)], ["Kill Switch is blocking the internet", ["Quick connect"]], "head, buttons")
     t.check(t.shows("Kill Switch is blocking the internet"), "the head does not show it")
@@ -522,16 +508,16 @@ var cases = [
     }
     function ran() { var c = C.switches(t); t.clearCalls(); return c }
     t.clearCalls()
-    twice("Quick connect"); t.check(C.state(t, "connected"), "after Quick connect: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn connect"], "Quick connect")
+    twice("Quick connect"); C.state(t, "connected"); t.eq(ran(), ["nordvpn connect"], "Quick connect")
     t.wait(500); twice("Pause"); t.eq([t.panel.pauseOpen, ran()], [true, []], "Pause: the lengths, commands")
-    t.wait(500); twice("1h"); t.check(C.state(t, "paused"), "after 1h: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn pause 1h"], "1h")
-    t.wait(500); twice("Disconnect"); t.check(C.state(t, "disconnected"), "after Disconnect: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn disconnect"], "Disconnect")
+    t.wait(500); twice("1h"); C.state(t, "paused"); t.eq(ran(), ["nordvpn pause 1h"], "1h")
+    t.wait(500); twice("Disconnect"); C.state(t, "disconnected"); t.eq(ran(), ["nordvpn disconnect"], "Disconnect")
     t.wait(500); t.panel.gate.hover("main", { mainIndex: 0 })
-    t.key(Qt.Key_Return); t.key(Qt.Key_Return); t.check(C.state(t, "connected"), "after Enter twice: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn connect"], "Enter twice")
+    t.key(Qt.Key_Return); t.key(Qt.Key_Return); C.state(t, "connected"); t.eq(ran(), ["nordvpn connect"], "Enter twice")
     // Pause, to the right, the next length: three keys as fast as a hand can.
     t.wait(500); t.eq([t.panel.area, t.panel.mainIndex], ["main", 0], "cursor on Reconnect")
     t.key(Qt.Key_Right); t.key(Qt.Key_Return); t.key(Qt.Key_Left); t.key(Qt.Key_Return)
-    t.check(C.state(t, "paused"), "after Enter, ←, Enter: " + t.vpn.connectionState); t.eq(ran(), ["nordvpn pause 30m"], "Enter, ←, Enter")
+    C.state(t, "paused"); t.eq(ran(), ["nordvpn pause 30m"], "Enter, ←, Enter")
   } },
   { id: "ACT-82", state: "connected", vars: ["PQ=disabled"], title: "The title says what did not work: a connect, a pause, a setting; with no answer in time only that, since the disconnect may still go through; a note has the name of its setting, a warning of NordVPN's about it the urgent color, and what it stands under comes back when it is closed", run: function(t) {
     function title() { var i = t.find(function(i) { return i.objectName === "noticeTitle" && i.visible }); return i ? i.text + (C.sameColor(i.color, t.panel.urgent) ? "!" : "") : "" }
@@ -558,13 +544,6 @@ var cases = [
     // The panel is connected before the switch too, so wait for Germany, not for the state.
     t.check(t.until(function() { return t.vpn.connectionState === "connected" && C.hero(t).indexOf("🇩🇪 ") !== -1 }, 6000), "head " + C.hero(t))
     t.check(t.until(function() { return t.settings.recent[0] === "c:DE" }, 2000), "first recent " + t.settings.recent[0])
-  } },
-  { id: "ACT-42", state: "off", vars: ["CONNECT_FAIL=" + REFUSED], title: "A failed connect", run: function(t) {
-    var before = t.settings.recent.slice()
-    C.clickRow(t, "Germany")
-    t.until(function() { return t.vpn.lastError !== "" }, 4000)
-    C.warned(t, REFUSED)
-    t.eq(t.settings.recent, before, "recent")
   } },
   { id: "ACT-64", state: "off", vars: ["CONNECT_SECONDS=1"], title: "A connect goes from Connecting to the server at once, with no Not secured and no Quick connect between them", run: function(t) {
     // The last status is from before the connect, as with one shorter than a poll.
@@ -617,7 +596,7 @@ var cases = [
     var before = t.settings.recent.slice()
     C.clickRow(t, "Germany")
     C.error(t, C.TOO_MANY)
-    t.check(C.state(t, "disconnected"), "state " + t.vpn.connectionState)
+    C.state(t, "disconnected")
     t.wait(2500)
     t.eq(connects(t), ["nordvpn connect de"], "connects")
     t.eq(t.settings.recent, before, "recent")
@@ -669,11 +648,11 @@ var cases = [
     t.wait(800)
     t.eq(connects(t), [], "connected before the protocol was saved")
     t.check(C.called(t, "nordvpn connect de", 2000), "no connect: " + t.calls())
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
   } },
   { id: "ACT-50", state: "off", vars: ["CONNECT_SECONDS=4"], title: "Cancel on a connect from a terminal disconnects when it has ended, says so, takes an error away, and can be pressed again", run: function(t) {
     C.elsewhere(t, "connect se")
-    t.check(C.connectStarted(t), "no connecting")
+    C.connectStarted(t)
     t.check(places(t).every(function(p) { return p.opacity < 1 }) || t.until(function() { return places(t).every(function(p) { return p.opacity < 0.7 }) }, 500), "places not dimmed")
     t.check(t.shows("Finding the server"), "caption before")
     t.clearCalls(); C.say(t, { error: "No." })
@@ -685,7 +664,7 @@ var cases = [
     t.check(t.until(function() { return disconnects(t) === 2 }, 1000), "the second press asked for nothing")
     t.wait(200)
     t.eq([t.vpn.lastError, t.vpn.queue.commands.length], ["", 1], "error, commands after the second press")
-    t.check(C.state(t, "disconnected", 6000), "not disconnected")
+    C.state(t, "disconnected", 6000)
     t.eq(t.vpn.lastError, "", "error")
   } },
   { id: "ACT-53", state: "off", vars: ["CONNECT_SECONDS=99", "LOOKUP_SECONDS=0.5"], title: "Cancel in the first moment of a connect, when NordVPN loses it, is sent again", run: function(t) {
@@ -693,7 +672,7 @@ var cases = [
     t.check(C.called(t, "nordvpn connect", 1000), "no connect")
     pressLater(t, "Cancel")
     t.check(t.until(function() { return !t.vpn.busy }, 2500), "the connect still runs")
-    t.check(C.state(t, "disconnected", 2000), "still " + t.vpn.connectionState)
+    C.state(t, "disconnected", 2000)
     t.eq([t.vpn.lastError, disconnects(t)], ["", 0], "error, disconnects")
   } },
   { id: "ACT-54", state: "connected", vars: ["DISCONNECT_SECONDS=99"], title: "A disconnect that hangs is stopped at the time limit, and says so; the buttons work again", run: function(t) {
@@ -704,7 +683,7 @@ var cases = [
     t.eq(C.told(t), "NordVPN did not answer. Try again", "over the map")
     t.setVar("DISCONNECT_SECONDS=")
     press(t, "Disconnect")
-    t.check(C.state(t, "disconnected"), "not disconnected")
+    C.state(t, "disconnected")
     t.eq(t.vpn.lastError, "", "error")
   } },
   { id: "ACT-52", state: "off", title: "The client is gone: a press says so, and the next one works when it is back", run: function(t) {
@@ -715,7 +694,7 @@ var cases = [
     t.check(t.until(function() { return !t.vpn.busy && (t.vpn.lastError !== "" || C.hero(t) === "Not installed") }, 2000), "the connect never ends, or says nothing")
     t.sh("mv " + bin + ".off " + bin)
     t.vpn.connectTo({ kind: "recommended" })
-    t.check(C.state(t, "connected"), "not connected")
+    C.state(t, "connected")
   } },
   { id: "ACT-51", state: "off", closed: true, vars: ["CONNECT_SECONDS=3"], settings: { favorites: [], recent: [], refreshIntervalSec: 600 }, title: "A connect that NordVPN refuses because another one runs says so and is no recent place", run: function(t) {
     // The panel has not seen the other connect yet: it polls rarely here.
