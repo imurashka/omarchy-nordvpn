@@ -45,72 +45,7 @@
 # connect does: `status` says Connecting for CONNECT_SECONDS, and the variables
 # below that make a connect fail leave the VPN off, with no message anywhere.
 #
-# Variables a case may set after the preset, or later:
-#   CONNECT_SECONDS  how long a connect takes (default 0.2 s)
-#   CONNECT_TIMEOUT  when the daemon gives a connect up (default 30 s). A connect
-#                    that gets nowhere: CONNECT_SECONDS=99 CONNECT_TIMEOUT=2
-#   LOOKUP_SECONDS   how long the daemon looks for a server at the start of a
-#                    connect (default at once; the real one 0.1 s). Until then
-#                    the command prints nothing, a SIGINT is lost, and
-#                    `disconnect` says there is no VPN while the connect goes on
-#   CONNECT_FAIL     the error of a connect that is refused before it starts, exit 1
-#   CONNECT_FAIL_LATE the error of a connect that fails after its `Connecting
-#                    to` line, exit 1; a VPN that was up is gone
-#   CONNECT_LIMIT    how many connects get through before NordVPN's servers say
-#                    "Too many connection attempts" (default no limit; the real
-#                    one was 7). CONNECTS=0 forgives
-#   DISCONNECT_SECONDS how long a `disconnect` takes (default at once); 999: it hangs
-#   FROZEN           1: the daemon hangs. Every new command prints nothing for
-#                    FROZEN_SECONDS (default 20) and then fails; one given up
-#                    before changes nothing. Empty again: all goes on
-#   FIREWALL         disabled: `set killswitch` changes nothing and exits 0
-#   FWMARK           the firewall mark, as `settings` prints it (default 0xe1f1)
-#   ROUTING, ARP_IGNORE, ECH  enabled (default) or disabled. The ECH line shows
-#                    with PROTOCOL=nordwhisper only
-#   ECH_BLOCKED      1: NordVPN turned ECH off for everybody
-#   DNS              the user's own DNS servers, as `settings` prints them:
-#                    "1.1.1.1, 8.8.8.8" (default none). `set protection on`
-#                    deletes them
-#   SUBNETS          the subnets on the allowlist, space separated (default
-#                    none). `set lan-discovery on` deletes the private ones
-#   PORTS            the ports on the allowlist, in rising order, each with its
-#                    protocol unless it has both: "22 80/UDP 3000-3010/TCP"
-#                    (default none)
-#   GROUPS_FAIL      1: `groups` exits 1
-#   COUNTRIES_FAIL   1: `countries` exits 1
-#   SET_FAIL         the error every `set` and `allowlist` prints, exit 1
-#   LOGIN_FAIL       the error every `login` prints after the consent
-#                    question, exit 1
-#   LOGIN_SECONDS    how long the daemon checks a token (default at once; the
-#                    real one 0.2-0.8 s); 999: it hangs
-#   LOGOUT_FAIL      the error `logout` prints while signed in, exit 1; the
-#                    user stays signed in, and the VPN is down already
-#   NO_IP, NO_COUNTRY 1: status leaves out that line
-#   PAUSE_LEFT       seconds of pause left (paused preset)
-#   EMAIL            the text after `Email address:`, or "" for no line
-#   SUBSCRIPTION     the text after `Subscription:`, or "" for no line
-#   CREATED, DEDICATED_IP, DEDICATED_SERVER, MFA  the same for the other lines
-#                    of `account`
-#   GROUP_LIST       the groups `groups` prints, space separated, over the real lists
-#   SET_SECONDS      how long a `set` or `allowlist` takes (default at once)
-#   ACCOUNT_SECONDS  how long `account` takes (default at once); it answers
-#                    for the state when it started, as a slow read does
-#   ACCOUNT_FAIL     the error `account` prints while signed in, exit 1: Nord's
-#                    API gives the daemon no answer
-#   FLOOD            a command (`settings`, `set`) that prints a million characters
-#                    with no line break and then hangs, or ends with FLOOD_RC
-#   SETTINGS_FAIL    1: `settings` prints its first two lines and exits 1
-#   EMAIL_SPLIT      the email comes in two parts, the first with so many bytes
-#   LATEST           a newer version of the client, which every command names
-#                    first when it runs in a terminal
-#   CONSENT          enabled, disabled (default) or undefined. Undefined: every
-#                    `login` first asks the consent question and
-#                    reads one character from stdin. It waits on an open stdin;
-#                    at EOF it loops as the real client does, but stops after
-#                    2000 lines with exit 124 (the real loop never ends)
-#   VALID_TOKENS     the access tokens `login --token` takes, space separated
-#   LOGIN_BY         browser (default) or token: how the user signed in, for
-#                    what `logout` prints
+# The variables that a case may set are in STATE, below.
 
 # SIGINT ends a command, also while bash runs a program for it.
 trap 'trap - INT; kill -INT $$' INT
@@ -120,29 +55,82 @@ dir=${FAKE_NORDVPN_DIR:?FAKE_NORDVPN_DIR is not set}
 servers=${BASH_SOURCE[0]%/*}/look-panel/servers.json
 state_file=$dir/state
 
-VARIABLES="STATUS SERVER HOST IP COUNTRY CITY GROUP PAUSE_END PAUSE_LEFT
-  LAST_SERVER LAST_HOST LAST_COUNTRY LAST_CITY LAST_GROUP BY_NAME CONNECTED_AT CONNECT_ID CHOSEN_AT CONNECTS DISCONNECTS
-  TUNNEL_PROTOCOL TUNNEL_PQ TUNNEL_ECH STARTS DOWN DOWN_UNTIL FROZEN FROZEN_SECONDS
-  PROTOCOL FIREWALL FWMARK ROUTING ARP_IGNORE ECH ECH_BLOCKED KILLSWITCH AUTOCONNECT AUTOCONNECT_PLACE AUTOCONNECT_GROUP LAN PORTS SUBNETS PROTECTION DNS PQ NOTIFY TRAY LOGIN PROBLEM EMAIL SUBSCRIPTION CREATED DEDICATED_IP DEDICATED_SERVER MFA
-  FLOOD FLOOD_RC SETTINGS_FAIL EMAIL_SPLIT LATEST CONSENT LOGIN_BY ATTEMPT EXCHANGE_TOKENS VALID_TOKENS
-  CONNECT_SECONDS CONNECT_TIMEOUT LOOKUP_SECONDS CONNECT_FAIL CONNECT_FAIL_LATE CONNECT_LIMIT DISCONNECT_SECONDS
-  GROUPS_FAIL SET_FAIL LOGIN_FAIL LOGIN_SECONDS LOGOUT_FAIL COUNTRIES_FAIL NO_IP NO_COUNTRY GROUP_LIST SET_SECONDS ACCOUNT_SECONDS ACCOUNT_FAIL"
+# The state, each variable with its default. A case may set any of them after the
+# preset, or later with `put`. An empty time is at once.
+STATE=(
+  CONNECT_SECONDS=0.2      # how long a connect takes
+  CONNECT_TIMEOUT=30       # when the daemon gives a connect up. One that gets nowhere: CONNECT_SECONDS=99 CONNECT_TIMEOUT=2
+  # How long the daemon looks for a server at the start of a connect (the real one
+  # 0.1 s). Until then the command prints nothing, a SIGINT is lost, and
+  # `disconnect` says there is no VPN while the connect goes on.
+  LOOKUP_SECONDS=
+  CONNECT_FAIL=            # the error of a connect that is refused before it starts, exit 1
+  CONNECT_FAIL_LATE=       # the error of a connect that fails after its `Connecting to` line, exit 1; a VPN that was up is gone
+  # How many connects get through before NordVPN's servers say "Too many connection
+  # attempts" (the real limit was 7; empty: no limit). CONNECTS=0 forgives.
+  CONNECT_LIMIT= CONNECTS=0
+  DISCONNECT_SECONDS=      # how long a `disconnect` takes; 999: it hangs
+  # 1: the daemon hangs. Every new command prints nothing for FROZEN_SECONDS and then
+  # fails; one given up before changes nothing. Empty again: all goes on.
+  FROZEN= FROZEN_SECONDS=20
+  PAUSE_LEFT=              # seconds of pause left, for the preset `paused`
+
+  FIREWALL=enabled         # disabled: `set killswitch` changes nothing and exits 0
+  FWMARK=0xe1f1            # the firewall mark, as `settings` prints it
+  ROUTING=enabled ARP_IGNORE=enabled
+  ECH=enabled              # its line shows with PROTOCOL=nordwhisper only
+  ECH_BLOCKED=             # 1: NordVPN turned ECH off for everybody
+  DNS=                     # the user's own servers, as `settings` prints them: "1.1.1.1, 8.8.8.8". `set protection on` deletes them
+  SUBNETS=                 # the subnets on the allowlist, space separated. `set lan-discovery on` deletes the private ones
+  PORTS=                   # the ports there, in rising order, each with its protocol unless it has both: "22 80/UDP 3000-3010/TCP"
+  SET_SECONDS=             # how long a `set` or `allowlist` takes
+  SET_FAIL=                # the error every `set` and `allowlist` prints, exit 1
+  SETTINGS_FAIL=           # 1: `settings` prints its first two lines and exits 1
+  GROUPS_FAIL=             # 1: `groups` exits 1
+  COUNTRIES_FAIL=          # 1: `countries` exits 1
+  GROUP_LIST=              # the groups `groups` prints, space separated, over the real lists
+  NO_IP= NO_COUNTRY=       # 1: `status` leaves out that line
+
+  # What `account` prints after the name of each line, or empty for no line.
+  EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027" CREATED="Jan 3, 2020"
+  DEDICATED_IP=Inactive DEDICATED_SERVER=Inactive MFA="Turned on"
+  EMAIL_SPLIT=             # the email comes in two parts, the first with so many bytes
+  ACCOUNT_SECONDS=         # how long `account` takes; it answers for the state when it started, as a slow read does
+  ACCOUNT_FAIL=            # the error `account` prints while signed in, exit 1: Nord's API gives the daemon no answer
+
+  # Enabled, disabled or undefined. Undefined: every `login` first asks the consent
+  # question and reads one character from stdin. It waits on an open stdin; at EOF it
+  # loops as the real client does, but stops after 2000 lines with exit 124 (the real
+  # loop never ends).
+  CONSENT=disabled
+  VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855   # what `login --token` takes, space separated
+  LOGIN_BY=browser         # or token: how the user signed in, for what `logout` prints
+  LOGIN_SECONDS=           # how long the daemon checks a token (the real one 0.2-0.8 s); 999: it hangs
+  LOGIN_FAIL=              # the error every `login` prints after the consent question, exit 1
+  LOGOUT_FAIL=             # the error `logout` prints while signed in, exit 1; the user stays signed in, and the VPN is down already
+
+  # A command (`settings`, `set`) that prints a million characters with no line break
+  # and then hangs, or ends with FLOOD_RC.
+  FLOOD= FLOOD_RC=
+  LATEST=                  # a newer version of the client, which every command names first when it runs in a terminal
+
+  STATUS=disconnected SERVER= HOST= IP= COUNTRY= CITY= GROUP= PAUSE_END=0
+  LAST_SERVER= LAST_HOST= LAST_COUNTRY= LAST_CITY= LAST_GROUP= BY_NAME=
+  CONNECTED_AT=0 CONNECT_ID= CHOSEN_AT=0 DISCONNECTS=0
+  TUNNEL_PROTOCOL= TUNNEL_PQ= TUNNEL_ECH= STARTS=0 DOWN= DOWN_UNTIL=0 PROBLEM=
+  PROTOCOL=nordlynx PQ=enabled KILLSWITCH=disabled LAN=enabled PROTECTION=disabled NOTIFY=disabled TRAY=disabled
+  AUTOCONNECT=disabled AUTOCONNECT_PLACE= AUTOCONNECT_GROUP=
+  LOGIN=yes ATTEMPT= EXCHANGE_TOKENS=
+)
 
 defaults() {
   local v
-  for v in $VARIABLES; do printf -v "$v" ''; done
-  STATUS=disconnected PAUSE_END=0 CONNECTED_AT=0 CHOSEN_AT=0 CONNECTS=0 DISCONNECTS=0 STARTS=0 DOWN_UNTIL=0
-  PROTOCOL=nordlynx FIREWALL=enabled KILLSWITCH=disabled AUTOCONNECT=disabled LAN=enabled PROTECTION=disabled PQ=enabled NOTIFY=disabled TRAY=disabled
-  FWMARK=0xe1f1 ROUTING=enabled ARP_IGNORE=enabled ECH=enabled
-  LOGIN=yes EMAIL=someone@example.com SUBSCRIPTION="Active until Aug 14, 2027" CONSENT=disabled LOGIN_BY=browser
-  CREATED="Jan 3, 2020" DEDICATED_IP=Inactive DEDICATED_SERVER=Inactive MFA="Turned on"
-  VALID_TOKENS=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  CONNECT_SECONDS=0.2 CONNECT_TIMEOUT=30 FROZEN_SECONDS=20
+  for v in "${STATE[@]}"; do printf -v "${v%%=*}" '%s' "${v#*=}"; done
 }
 
 save() {
   local v
-  for v in $VARIABLES; do printf '%s=%q\n' "$v" "${!v}"; done >"$state_file.$BASHPID" && mv "$state_file.$BASHPID" "$state_file"
+  for v in "${STATE[@]%%=*}"; do printf '%s=%q\n' "$v" "${!v}"; done >"$state_file.$BASHPID" && mv "$state_file.$BASHPID" "$state_file"
 }
 
 load() {
@@ -160,7 +148,7 @@ unlock() { exec {lock_fd}>&-; }
 assign() {
   local pair
   for pair in "$@"; do
-    if [[ $pair != [A-Z]*=* || " $VARIABLES " != *[[:space:]]"${pair%%=*}"[[:space:]]* ]]; then
+    if [[ $pair != [A-Z]*=* || " ${STATE[*]%%=*} " != *" ${pair%%=*} "* ]]; then
       echo "fake-nordvpn: no variable for '$pair'" >&2
       exit 2
     fi

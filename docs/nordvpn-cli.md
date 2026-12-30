@@ -719,7 +719,7 @@ All of this on 6.1.1.
 
 ## The fake's deviations
 
-[tests/unit/fake.test.mjs](../tests/unit/fake.test.mjs) reads the texts and exit codes from this page and holds the fake to them. What a case can set (`CONNECT_FAIL_LATE`, `LOOKUP_SECONDS`, `FROZEN`, `restart` and others) is in the head of [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh). Where the fake differs, it is on purpose:
+[tests/unit/fake.test.mjs](../tests/unit/fake.test.mjs) reads the texts and exit codes from this page and holds the fake to them. What a case can set (`CONNECT_FAIL_LATE`, `LOOKUP_SECONDS`, `FROZEN`, `restart` and others) is in `STATE` in [tools/fake-nordvpn.sh](../tools/fake-nordvpn.sh). Where the fake differs, it is on purpose:
 
 - **The start of a state**: signed in, consent answered, LAN discovery on, notifications and the tray icon off. The rest is as in [a fresh install](#settings), so post-quantum is on.
 - **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, and `set fwmark` does not name the command that restarts the daemon, so `tools/` holds no command that asks for root. The links for a subscription go to `https://nordvpn.com/` with the pass `fake-pass`.
