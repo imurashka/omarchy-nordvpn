@@ -7,7 +7,7 @@ How the engineering skills read this repository's domain docs when they explore 
 - **`GLOSSARY.md`** at the repository root.
 - **`docs/adr/`**: read the ADRs that touch the area you are about to work in.
 
-If a file is not there, go on without it. The `/domain-modeling` skill creates `GLOSSARY.md` with its first term and the ADR folder with its first decision.
+There is no ADR folder yet: go on without it. The `/domain-modeling` skill creates it with the first decision.
 
 ## File structure
 
@@ -20,7 +20,7 @@ If a file is not there, go on without it. The `/domain-modeling` skill creates `
 │   │   └── 0001-<decision>.md
 │   └── agents/
 └── app/
-    ├── Panel.qml
+    ├── Panel.qml, Service.qml, ...
     ├── views/
     └── logic/Cli.js, Catalog.js, ...
 ```

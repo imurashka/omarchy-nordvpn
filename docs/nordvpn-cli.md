@@ -5,12 +5,12 @@ What NordVPN CLI 6.2.1 (`nordvpn-bin`) prints and does for every command the pan
 How each fact was found:
 
 - **No mark**: seen on 6.2.1.
-- **(6.1.1)**: seen on 6.1.1 on 2026-12-08 or 2026-12-09, and not again on 6.2.1. The code behind these did not change between the two tags.
-- **(source)**: read in the source at tag `6.2.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux/tree/6.2.1) (`cli/`, `daemon/`, `networker/`, `config/`), not seen.
+- **(6.1.1)**: seen on 6.1.1 on 2026-12-08 or 2026-12-09, and not again on 6.2.1. The code behind these does the same at both tags.
+- **(source)**: read in the source at tag `6.2.1` of [nordvpn-linux](https://github.com/NordSecurity/nordvpn-linux/tree/6.2.1) (`cli/`, `client/`, `daemon/`, `networker/`, `core/`, `config/`; NordVPN's app is `gui/`, its tray icon `tray/`), not seen.
 
 The fake must print what this page says; where it does not, [the fake's deviations](#the-fakes-deviations) say so.
 
-Every week CI compares this page with the client of the day and names what changed ([tests/README.md](../tests/README.md#the-weekly-run)). It runs the client signed out, so it cannot see a sign-in, a connect or a time.
+Every week CI compares this page with the client of the day and names what changed ([tests/README.md](../tests/README.md#the-weekly-run)). It runs the client signed out, so it sees no sign-in that works and no connect, and of the times only the 20 s of a daemon that hangs.
 
 ## What 6.2 changed
 
@@ -24,9 +24,9 @@ Everything else on this page that was compared with 6.1.1 is the same.
 ## Rules for every command
 
 - Every message goes to **stdout**, errors too. stderr stays empty.
-- Exit code 0 on success, 1 on every error, `You're already logged in.` included. **The exit code does not say what is true now**: these print a sentence and exit 0 although nothing happened: a second `connect` while one runs, a cancelled `connect`, `set killswitch` with the firewall off, `set firewall off` with Kill Switch on. And `set lan-discovery` with the value it already has exits 1. Read `status` and `settings` after a command.
+- Exit code 0 on success, 1 on every error, `You're already logged in.` included. **The exit code does not say what is true now**: these print a sentence and exit 0 although nothing happened: a second `connect` while one runs, a cancelled `connect`, `set killswitch` with the firewall off, `set firewall off` with Kill Switch on. And `set lan-discovery` with the value it already has exits 1. `login --token` prints nothing and exits 0 when NordVPN's API answers with HTTP 500, and nobody is signed in (source). Read `status` and `settings` after a command.
 - Without a terminal: no colour, no spinner. With one: a spinner (`\r-\r  \r`), green or red text, `\e[0m` at the end.
-- Most commands answer in 0.03-0.1 s. The daemon ends a connect after 30 s, and what [waits for that connect](#when-two-commands-meet) waits as long. A daemon that does not answer at all gives an error [after 20 s](#when-the-daemon-does-not-answer). There is no other time limit.
+- Most commands answer in 0.03-0.1 s. The daemon ends a connect after 30 s, and what [waits for that connect](#when-two-commands-meet) waits as long. A daemon that does not answer at all gives an error [after 20 s](#when-the-daemon-does-not-answer). The daemon waits 15 s for each answer of NordVPN's API (source), so without the API [a login with a token](#login---token-token) takes 15 s and [`account`](#account) 30 s. There is no other time limit.
 - A problem with the daemon comes before every other check, in 0.01-0.05 s, rc 1. The service stopped:
 
   ```
@@ -74,10 +74,11 @@ Uptime: 44 minutes 57 seconds
 - `Protocol:` is `NordLynx`, `OpenVPN (UDP)`, `OpenVPN (TCP)` or `NordWhisper`, in `status`, `settings` and every sentence.
 - `Post-quantum VPN:` shows with every protocol. Both lines tell about the tunnel that is up, not about the settings: after a `set` they keep the old value until the next connect.
 - `ECH: Enabled` or `Disabled` shows with NordWhisper, after `Post-quantum VPN:`; `Transfer:` only once it is not zero (source).
+- `Uptime:` leaves out what is zero, has the singular for 1 and starts with years, weeks or days when there are some: `1 week 2 days 5 seconds`. `Pause time left:` has three parts from an hour up: `23:59:58` (both source).
 - `Group:` is Double VPN, Onion Over VPN, Dedicated IP or Obfuscated (the name for `connect`, with spaces), and it is the group that was **asked for** last, not the group of the server (source: `client/status.go`, `RequestedConnParams` in `daemon/rpc_connect.go`):
   - A connect to a server by its name has no `Group:` line, also when the server is a Double VPN one (seen with `connect se-nl18`), an Onion Over VPN or a dedicated IP one (source). `connect --group Double_VPN se-nl18` goes to the same server and has the line.
   - A refused `connect` leaves the VPN up but changes the line: after a refused `connect pl99999` a Double VPN connection has no line any more, and after a refused `connect Dedicated_IP` an ordinary connection says `Group: Dedicated IP` (source).
-  - `Standard_VPN_Servers` and `Dedicated_Server` never have the line. A dedicated server is the only one with no `Hostname:` line.
+  - `Standard_VPN_Servers` and `Dedicated_Server` never have the line. A dedicated server is the only one with no `Hostname:` line (source).
 - The server's own name says two of the groups: "United Kingdom - Netherlands #10" (`uk-nl10`) is Double VPN, "Switzerland Onion #2" (`ch-onion2`) is Onion Over VPN. So it was for all 141 and 5 of them in Nord's public API on 2026-12-23. The 1543 dedicated IP servers there have ordinary names; only the API tells them apart (group 9).
 - `Country:` and `City:` of a Double VPN server are its exit, the place sites see: Netherlands and Amsterdam for "Sweden - Netherlands #18". The entry is only in the server's name.
 - It answers at once also while a connect runs.
@@ -141,8 +142,8 @@ You are connected to Germany #1689 (de1689.nordvpn.com)!
 The first line comes after 0.12-0.22 s, when the server is chosen. The whole command took 0.3-0.6 s with NordLynx (post-quantum on or off), 1.5-1.6 s with OpenVPN and 0.7 s with NordWhisper. Two of six connects with post-quantum on took 8.4 s: the exchange of the post-quantum keys timed out after 8 s (the log of the daemon), and then the connect went through.
 
 - With no place it asks NordVPN for the recommended server. That can be another country: once it was the United States from Europe.
-- The place where the VPN already is connects again, to another server of it.
-- `connect --group <group> <country> [<city>]` connects to a group in one place: `connect --group Double_VPN Netherlands` went to "Switzerland - Netherlands #17", and with `Amsterdam` too it stayed there on another server. NordVPN's app sends the same for a country or a city under a specialty server, and its Reconnect sends the group, the country and the city of the last request again (source).
+- The place where the VPN already is connects again, mostly to another server of it: the daemon takes one of the ten best at random ([below](#nordvpns-public-api)).
+- `connect --group <group> <country> [<city>]` connects to a group in one place: `connect --group Double_VPN Netherlands` went to "Switzerland - Netherlands #17", and with `Amsterdam` too it stayed there on another server. NordVPN's app sends the same for a country or a city under a specialty server, and its Reconnect sends the group, the country and the city of the last request again, or only the name when it was for a server (source).
   - `Double_VPN` and `Onion_Over_VPN` have servers in few places (12 cities and 3 on 2026-12-23, API). Another place is refused as "not available". The place of a Double VPN server is where it ends.
   - `Obfuscated` with NordWhisper takes every place: it is the ordinary servers over that protocol.
   - `Dedicated_IP` and `Dedicated_Server` come from the account and ignore the place. With several dedicated IPs the daemon takes one at random.
@@ -163,6 +164,8 @@ The first line comes after 0.12-0.22 s, when the server is chosen. The whole com
 | too many in a short time | [below](#too-many-connects) | 1 |
 
 These refusals take 0.05-0.13 s and leave a VPN that is up as it is. The two links hold a pass for the user's Nord Account when the daemon has one (`trusted_pass_token=`, source), and so does the link of an expired subscription: never show or log them.
+
+Two more refusals that the parser knows, rc 1 (source): `Your account has expired. Renew your subscription now to continue enjoying the ultimate privacy and security with NordVPN. ` and a link on the same line, and for a dedicated IP with no server picked `Please select the preferred server location for your dedicated IP in Nord Account.`
 
 ### A server by its name
 
@@ -240,7 +243,7 @@ Connection to Germany #1675 (de1675.nordvpn.com) canceled.
 - **A refused `connect` ends the pause**, one to a server's name too. Paused, `connect Nowhere` printed `The specified server does not exist.`, `status` said `Disconnected`, and the VPN does not come back by itself. Any `connect` drops the timer before it looks at the place (source).
 - `connect` with no place ends the pause too, and goes to the recommended server, not to the one that was paused (source).
 - At its end the VPN comes back by itself, to the same place on another server (Poland #1277 before the pause, #1280 after it). After `connect pl277` or `connect --group Double_VPN nl-uk21` it comes back to that same server (2026-12-29). While the computer sleeps the time of a pause stands still: 3 and a half minutes were left before four hours of sleep, and after it the VPN came back 3 and a half minutes later (2026-12-29). `status`, asked every second through 5 minutes, went from `Pause time left: 00:01` to one answer with `Status: Paused` alone, with no time line, and then to `Connected`. It never said `Connecting` or `Disconnected`.
-- **The daemon tries once** (`daemon/reconnection_scheduler.go`). Seen with the ports of the servers blocked: after the one `Status: Paused` with no time line, `status` said `Connecting` for 31 s and then `Disconnected`, as after a disconnect, never `Disconnected` before `Connecting`. No command says that it failed, and with `notify` on and `tray` off no notification came. By the source, NordVPN's app opens a window: "It didn't work this time", "We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support." The tray icon sends the same sentence as a notification, only while both `notify` and `tray` are on.
+- **The daemon tries once** (`daemon/reconnection_scheduler.go`). Seen with the ports of the servers blocked: after the one `Status: Paused` with no time line, `status` said `Connecting` for 31 s and then `Disconnected`, as after a disconnect, never `Disconnected` before `Connecting`. No command says that it failed, and with `notify` on and `tray` off no notification came. By the source, NordVPN's app opens a window: "It didn't work this time", "We couldn't connect you to the VPN. Please check your internet connection and try again. If the issue persists, contact our customer support." The tray icon sends the same sentence, after "Connect error: ", as a notification, only while both `notify` and `tray` are on.
 - `disconnect`, `logout` and `set defaults` end the pause at once, and so does a restart of the daemon, which forgets it: no try, no message (source).
 
 ## `set`
@@ -263,7 +266,7 @@ Each `set` takes 0.04-0.14 s; signed out too, except `set autoconnect`, `on` and
 
 - While connected, a new protocol or post-quantum value prints a second line, `You're connected to the VPN. Please reconnect to apply the setting.` The tunnel stays as it is. Paused or disconnected, there is no second line.
 - `set killswitch on` or `off` with `Firewall: disabled` prints `Firewall must be enabled to use 'Kill Switch'.`, changes nothing and exits **0**.
-- A value or a name it does not know: `The command you entered is not valid. Run 'nordvpn set <name> --help' to view available options.` rc 1.
+- A value it does not know: `The command you entered is not valid. Run 'nordvpn set <name> --help' to view available options.` rc 1. A name it does not know: `Command '<name>' doesn't exist.` rc 1.
 
 ### The place of auto-connect
 
@@ -500,14 +503,15 @@ What `https://api.nordvpn.com/v1/servers` says about servers and groups, with no
 - **57 of them are no VPN servers**: `socks-nl1.nordvpn.com` and the like, with technology 7 and in none of the four groups. The daemon's own list had exactly the other 6699.
 - Every server but these has NordLynx and both OpenVPN. NordWhisper is missing on all Double VPN, Onion Over VPN and dedicated IP servers and on 28 ordinary ones, in Australia and Japan.
 - **Obfuscated is no group of the API.** It is group 11 with technology 51, and so the daemon asks for it.
+- `filters[servers.name]=Poland #277` gives that one server, or `[]` when there is none; the panel reads its `load` this way. A filter by the host name is ignored.
 
 **The recommendations**, `/v1/servers/recommendations?limit=100&filters[servers_groups]=1&filters[country_id]=153&filters[servers_technologies]=35`: the servers of a group in a country (or `filters[country_city_id]`) with a technology, 0.2 s. The ids of the countries and cities are those of `/v1/servers/countries`.
 
 - **Nothing to give is an empty list**, `[]` with HTTP 200: a country or a city where the group has no server (Double VPN in Poland), an unknown country or city, an unknown technology, a technology the group does not have (Double VPN with 51), group 100 (the daemon's own number for Obfuscated).
-- **A filter it does not understand is ignored**, also with HTTP 200: `filters[servers_groups]=abc` gave ordinary servers, an empty `filters[country_id]=` gave the whole world, and a filter by the entry, the name or the host name changed nothing. So check that each server of the answer is what was asked for.
+- **A filter it does not understand is ignored**, also with HTTP 200: `filters[servers_groups]=abc` gave ordinary servers, an empty `filters[country_id]=` gave the servers of no filter, and a filter by the entry, the name or the host name changed nothing. So check that each server of the answer is what was asked for.
 - **`limit` is how many of the best come back, and their order is random.** Asked six times each, `limit=5` and `limit=10` gave the same servers every time, those with the lowest `load` in the city, in another order each time. The daemon asks for 10 and takes the first, so it takes one of the ten best at random.
 - So with a high `limit` the first server is any server, not the best one: with `limit=100` Double VPN in the Netherlands gave all its 20, and the first had a load from 4 to 18 (the lowest was 3). And a low one can leave a pair out: of the ten best only one came in from Switzerland, of the five best none.
-- With no `limit` there are 20 at most; `limit=0` gives all. `fields[...]` works as for the list: the 20 of Double VPN in the Netherlands are 9 KB with what the panel reads, and 54 KB without it.
+- With no `limit` there are 20 at most. `limit=0` gives all of Double VPN in a country, but of the ordinary ones in the United States 1375 of 1587. With no country it gives those of one country only: asked from the United Kingdom, its 660, where `limit=5000` gave 4408 in 69 countries (2026-12-30). `fields[...]` works as for the list: the 20 of Double VPN in the Netherlands are 9 KB with what the panel reads, and 54 KB without it.
 
 ## When two commands meet
 
@@ -603,6 +607,7 @@ Then the prompt, with no newline and no space after it: `Your choice: [y/n]`. `s
 | signed in | `You're already logged in.` | 1 | 0.08 s |
 
 - After about 40 calls in 25 minutes from one address NordVPN's API answered HTTP 429 for a while, and `login` printed `Something went wrong. Please try again. If the problem persists, contact our customer support.` rc 1.
+- When NordVPN's API cannot be reached (source): `You’re offline.` and on the next line `We can’t run this action without an internet connection. Please check it and try again.`, with typographic apostrophes, rc 1. A login with a token [says something else](#login---token-token).
 - Every call makes a new `attempt`. The CLI opens no browser and does not wait: it exits at once. Extra arguments are ignored.
 - `register` is the same with the sign-up type: the same line, and its Continue link carries `action=signup` (6.1.1).
 - In the browser (6.1.1), the URL leads to Nord Account's sign-in, then to the success page `https://nordaccount.com/product/nordvpn/login/success?exchange_token=<base64>&redirect_upon_open=1&return=1`. Its **Continue** link is `nordvpn://login?action=login&exchange_token=<base64, = as %3D>&status=done`.
@@ -630,7 +635,7 @@ Only the scheme is checked: host and `action` are ignored. No terminal needed. W
 | valid (64 hex characters); spaces around it are trimmed | the Welcome text; signed in | 0, 0.65-0.8 s (2.3 s on 6.1.1) |
 | signed in | `You're already logged in.` | 1 |
 
-The same with Kill Switch on, which stays on. A token passes MFA. A second argument is ignored. Not seen (source): `Username or password is not correct. Please try again.` (HTTP 400), `We couldn't log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command.` (401). Offline, any `login`: `You’re offline.` and `We can’t run this action without an internet connection. Please check it and try again.`, with typographic apostrophes. Tokens are made on the Nord Account page `https://my.nordaccount.com/dashboard/nordvpn/access-tokens`, for 30 days or without an end; a new token does not replace older ones.
+The same with Kill Switch on, which stays on. A token passes MFA. A second argument is ignored. The client also holds `Username or password is not correct. Please try again.` and `We couldn't log you in. Make sure your credentials are correct. If you have turned on MFA, log in using the 'nordvpn login' command.`, but the daemon never asks for them (source). Tokens are made on the Nord Account page `https://my.nordaccount.com/dashboard/nordvpn/access-tokens`, for 30 days or without an end; a new token does not replace older ones.
 
 **With no token and stdin a terminal the client asks for it**, at a prompt that hides the answer: `Enter access token: `, with no newline after it. In its [source](https://github.com/NordSecurity/nordvpn-linux/blob/6.2.1/cli/cli_login.go#L106-L118) this is the secure way, and the token as an argument is only for "backwards compatibility". From a pipe it is refused, as the table says. Seen with a wrong and with a valid token in the terminal that util-linux's `script -qe -E never -c 'nordvpn login --token' /dev/null` makes, stdin and stdout pipes, as the panel runs it:
 
@@ -639,7 +644,7 @@ The same with Kill Switch on, which stays on. A token passes MFA. A second argum
 - **The echo**: the client prints the prompt first and turns the terminal's echo off a moment later. In a terminal with the echo on, a token that was sent early came back in the output. `-E never` has the echo off from the start, and nothing came back.
 - **In a terminal** the texts have colours and the lines end with `\r\n`. A spinner runs in front of them while the daemon works (`\r-`, `\r  \r`); `DISABLE_TUI_LOADER=1` in the environment turns it off. With a newer version out, every command names it first: `NordVPN <version> is available.`, then `See what's changed: https://github.com/NordSecurity/nordvpn-linux/releases` (source).
 - **How it stops**: the end of stdin (Ctrl+D) does not end the prompt. SIGKILL to `script` takes the terminal away, and the client ends at once. After SIGTERM `script` prints a line of its own, waits 2 s for the client and exits with 0.
-- **No network, and the daemon has not noticed yet**: after 15 s `It's not you, it's us. We're having trouble reaching our servers. If the issue persists, please contact our customer support.` rc 1.
+- **No answer from NordVPN's API**: after 15 s `It's not you, it's us. We're having trouble reaching our servers. If the issue persists, please contact our customer support.` rc 1. The same, sooner, for any other error of the API but HTTP 401, which is the "not valid" of the table, and HTTP 500, which [prints nothing](#rules-for-every-command) (source).
 
 The Welcome text of both `--callback` and `--token`:
 
@@ -670,6 +675,8 @@ Manage tokens: https://my.nordaccount.com/dashboard/nordvpn/access-tokens
 
 `login --help` says tokens are revoked at logout; only `--revoke-token` revokes.
 
+A logout after a login in the browser needs NordVPN's API. When that fails, it prints `Please check your internet connection and try again.`, rc 1: the user stays signed in, but the VPN is down already (source).
+
 ## `account`
 
 Signed out: `You're not logged in.` rc 1, 0.07 s. Signed in, rc 0, 0.6-0.9 s (1.1-1.4 s on 6.1.1); for a minute after that the daemon answers from memory in 0.08 s, with no internet too. Then it asks Nord's API again (source; seen as 0.55 s after 62 s). Signed out, it does not ask the API (source). When the API gives no answer, `account` prints `Something went wrong. Please try again. If the problem persists, contact our customer support.`, rc 1, after 30 s. The daemon does not keep that: the next `account` asks the API again and took 30 s too (seen with the daemon's calls to the API blocked and the plan known; with the API back the answer came in 0.6 s). Not seen (source: `daemon/rpc_account.go`): `We couldn't load your account data. Check your internet connection and try again. If the issue persists, please contact our customer support.`, rc 1, when it is the plan or the dedicated IP that the daemon cannot read. A good answer:
@@ -687,6 +694,12 @@ Terms of Service - https://my.nordaccount.com/legal/terms-of-service/?utm_medium
 Auto-renewal terms - https://my.nordaccount.com/legal/terms-of-service/subscription/?utm_medium=app&utm_source=nordvpn-linux-cli
 Privacy Policy - https://my.nordaccount.com/legal/privacy-policy/?utm_medium=app&utm_source=nordvpn-linux-cli
 ```
+
+When NordVPN does not take the access token any more (it was revoked, or its time is over), the daemon signs the user out and takes the VPN down. The command that found it out prints `You're not logged in.` or `Your current access token has expired or been revoked. Please request a new one to continue.`, rc 1 (source).
+
+## `countries`
+
+The countries with servers for the protocol, 150 with NordLynx on 2026-12-30, signed in or out, rc 0. With no terminal it is one name a line, as `groups` prints its names: `_` for a space and no apostrophe, `Lao_Peoples_Democratic_Republic`. With no list yet both print `We couldn’t load the list of [...]. Please try again later.`, rc 1 (source).
 
 ## Kill Switch
 
@@ -709,7 +722,11 @@ All of this on 6.1.1.
 - **The start of a state**: signed in, consent answered, LAN discovery on, notifications and the tray icon off. The rest is as in [a fresh install](#settings), so post-quantum is on.
 - **Texts cut short**: the daemon that is stopped and the user without access get only the first sentences, and `set fwmark` does not name the command that restarts the daemon, so `tools/` holds no command that asks for root. The links for a subscription go to `https://nordvpn.com/` with the pass `fake-pass`.
 - **Times**: every answer comes at once, a connect takes 0.2 s, and a lookup of the server takes no time, so no SIGINT is lost, unless a case sets the time. The sign-ins are at once too (the real `--callback` takes 3.5 s, `--token` 0.7 s).
-- **The servers** are the 262 of [tools/look-panel/servers.json](../tools/look-panel/servers.json), a part of the API's answer; eight of them are made up (`pl318`, `de1234`). A place gives the first one there, and connected to that one, the next number, which may not be in the list. `--group` in a place looks there too.
+- **The servers** are the 262 of [tools/look-panel/servers.json](../tools/look-panel/servers.json), a part of the API's answer; eight of them are made up (`pl318`, `de1234`). A place gives the first one there, and connected to that one, the next number, which may not be in the list. Poland, Germany, the Netherlands, Sweden, the United Kingdom, France, the United States and Japan have one fixed server each instead, for a city that does not exist too; Krakow, Berlin and New York have their own. `--group` in a place looks in the list.
+- **`status`**: `Uptime:` is always in the plural, stops at hours and keeps `0 seconds`. `Transfer:` never changes, and every connect gets the same `IP:`.
+- **`countries`** prints seven names.
+- **An unknown name after `set`** gets the text of an unknown value.
+- **A logout that fails** (`LOGOUT_FAIL`) leaves the VPN up.
 - **The limit on connects** is off unless `CONNECT_LIMIT` is set, and only `CONNECTS=0` ends it.
 - **The end of a pause** shows with the next command: the daemon's try starts then, not at the second the time is up.
 - **The daemon**: `restart` does not wait for a running connect, it ends it. Auto-connect tries once after it. The preset `connecting` connects for good.
@@ -722,7 +739,7 @@ All of this on 6.1.1.
 
 - Whether a newer `login` makes an older attempt's Continue link fail. Two sign-ins failed while several attempts were open: one with HTTP 400, one on the real bar with `Invalid exchange token: Bad Request.`; which attempt's link was pressed is not known. A new `login` and the newest tab's Continue then worked.
 - Whether the portal's terminal really closes by itself 10 s after a successful sign-in, as the source says.
-- The real text for MFA turned off and for an account with no subscription.
+- The real text for MFA turned off and for an account with no subscription. The source has `Turned off` and `Subscription: Inactive`.
 - The region auto-grant live, and Kill Switch on at daemon start with consent undefined.
 - Dedicated IP and Dedicated Server on an account that has them, and Meshnet.
 - What makes the servers' limit on connects start and end.

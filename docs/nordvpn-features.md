@@ -1,6 +1,6 @@
 # NordVPN features
 
-Every feature of the NordVPN Linux client 6.2.1 and whether the panel has it. NordVPN lists the commands in [How to install the NordVPN app on Linux](https://support.nordvpn.com/hc/en-us/articles/20196094470929-How-to-install-the-NordVPN-app-on-Linux-distributions), and `man nordvpn` explains each one. `nordvpn gui`, new in 6.2, only opens NordVPN's own app, so it has no row.
+Every feature of the NordVPN Linux client 6.2.1 and whether the panel has it. NordVPN lists the commands in [How to install the NordVPN app on Linux](https://support.nordvpn.com/hc/en-us/articles/20196094470929-How-to-install-the-NordVPN-app-on-Linux-distributions), and `man nordvpn` explains each one. `nordvpn gui`, which only opens NordVPN's own app, `nordvpn version` and `nordvpn help` have no row.
 
 This file is the one list. CI draws it as the features picture of the README and counts it for the numbers card (`.github/ci/features-card.mjs`): a Yes row counts as one, a Partly row as half, a Not yet row as zero. When the panel gets a feature, change its status here in the same PR. Each `##` area is one block of the picture; the picture splits the areas into two columns in this order, so keep the two halves about the same length.
 
@@ -8,9 +8,9 @@ This file is the one list. CI draws it as the features picture of the README and
 
 | Feature | Command | Status | Notes |
 |---|---|---|---|
-| Connect to the recommended server | `nordvpn connect` | Yes | **Quick connect**, a right click on the bar icon, or **Fastest server** on Favorites |
+| Connect to the recommended server | `nordvpn connect` | Yes | **Quick connect**, a right click on the bar icon, or **Fastest server** on Favorites and Locations |
 | Connect to a country | `nordvpn connect <country>` | Yes | Locations tab or search: by name, ISO code (`UK` finds `GB`) or translated name |
-| Connect to a city | `nordvpn connect <country> <city>` | Yes | Open a country with `→` or a click |
+| Connect to a city | `nordvpn connect <country> <city>` | Yes | Open a country with `→` or its arrow |
 | Connect to a server group | `nordvpn connect <group>` | Yes | Specialty tab: Double VPN, Onion Over VPN, Dedicated IP and more |
 | Disconnect | `nordvpn disconnect` | Yes | **Disconnect**, or a right click on the bar icon |
 | Browse countries | `nordvpn countries` | Yes | Flags and server counts |
@@ -18,7 +18,7 @@ This file is the one list. CI draws it as the features picture of the README and
 | Browse server groups | `nordvpn groups` | Yes | Each group with a line on what it is for |
 | View connection status | `nordvpn status` | Yes | On the panel; the host name of the server, post-quantum encryption and ECH when you hold the pointer on the shield in the bar or on the line with the place |
 | Connect to a specific server | `nordvpn connect <server>` | Yes | Search for `#277`, `pl277` or `Poland 277` |
-| Connect to a group in a country | `nordvpn connect --group <group> <country>` | Yes | Open Double VPN, Onion Over VPN or Obfuscated on the Specialty tab with `→` or a click; also a city there, and for Double VPN the entry country |
+| Connect to a group in a country | `nordvpn connect --group <group> <country>` | Yes | Open Double VPN, Onion Over VPN or Obfuscated on the Specialty tab with `→` or its arrow; also a city there, and for Double VPN the entry country |
 
 ## Pause and resume
 
