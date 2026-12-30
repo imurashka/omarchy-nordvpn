@@ -11,7 +11,7 @@
 // waits only where the order of the presses matters (waitsFor).
 //
 // Not here: the reads (`status`, `settings`, ...) and `login`, which has a
-// screen of its own and is read line by line (Service.qml).
+// screen of its own and is read while it runs (Login.qml).
 
 // The daemon ends a connect by itself after 30 s, and until then most other
 // commands wait for it (docs/nordvpn-cli.md, "When two commands meet"). A

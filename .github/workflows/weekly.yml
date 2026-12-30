@@ -28,6 +28,7 @@ on:
       - docs/nordvpn-features.md
       - app/logic/Cli.js
       - app/logic/Answer.js
+      - app/logic/Login.js
       - tests/unit/load.mjs
       - tests/unit/page.mjs
       - .github/ci/client-*

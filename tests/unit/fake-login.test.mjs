@@ -10,7 +10,7 @@ import { fake, TOKEN, fresh, sleep, until } from "./fake.mjs"
 import { load } from "./load.mjs"
 import { block, outputPattern, quoted, rows as pageRows, said, section } from "./page.mjs"
 
-const Cli = load("Cli.js")
+const Login = load("Login.js")
 const CONSENT_TEXT = block("The consent question")
 const PROMPT = quoted(/Then the prompt.*/.exec(section("The consent question"))[0])[0]
 const INVALID = PROMPT + "Invalid response. Please answer with yes/no.\n"
@@ -35,14 +35,14 @@ test("fake: a token sign-in, and the sign-out after it", t => {
   assert.deepEqual([r.stdout, r.status], ["You’re offline.\n", 1])
 })
 
-// The panel's login with a token (Cli.TOKEN_LOGIN) with the fake as `nordvpn`:
+// The panel's login with a token (Login.TOKEN_COMMAND) with the fake as `nordvpn`:
 // a terminal of its own, stdin and stdout pipes. `echo` is that of the terminal
 // at the start.
 function tokenLogin(f) {
   f.running = true
   mkdirSync(join(f.dir, "bin"), { recursive: true })
   writeFileSync(join(f.dir, "bin/nordvpn"), `#!/bin/bash\nexec bash '${fake}' "$@"\n`, { mode: 0o755 })
-  return { command: [...Cli.TOKEN_LOGIN], env: { ...f.env, ...Cli.LOGIN_ENV, PATH: join(f.dir, "bin") + ":" + process.env.PATH } }
+  return { command: [...Login.TOKEN_COMMAND], env: { ...f.env, ...Login.ENV, PATH: join(f.dir, "bin") + ":" + process.env.PATH } }
 }
 function inTerminal(f, echo = "never") {
   const { command: [program, ...args], env } = tokenLogin(f)

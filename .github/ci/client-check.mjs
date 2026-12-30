@@ -14,6 +14,7 @@ import { block, doc, networkValues, outputPattern, pattern, quoted, rows, said, 
 
 const Cli = load("Cli.js")
 const Answer = load("Answer.js")
+const Login = load("Login.js")
 const PAGE = "docs/nordvpn-cli.md"
 const API = "api.nordvpn.com"
 const LOG = "/tmp/nordvpnd.log"
@@ -64,19 +65,19 @@ function nordvpn(args, options = {}) {
   return { name, out: r.stdout, rc: r.status, ms: Date.now() - began }
 }
 
-// The panel's own login with a token (Cli.TOKEN_LOGIN), in the terminal that
+// The panel's own login with a token (Login.TOKEN_COMMAND), in the terminal that
 // script(1) gives it, step by step as the panel does it. `asked`: the token
 // went to the hidden prompt. It ends with the client, or after 40 s.
 function tokenLogin(token) {
   return new Promise((resolve, reject) => {
-    const [command, ...args] = Cli.TOKEN_LOGIN
-    const child = spawn(command, args, { env: { ...process.env, ...Cli.LOGIN_ENV } })
+    const [command, ...args] = Login.TOKEN_COMMAND
+    const child = spawn(command, args, { env: { ...process.env, ...Login.ENV } })
     const limit = setTimeout(() => child.kill("SIGKILL"), 40000)
     let out = "", asked = false
     const read = data => {
       out += data
-      const step = Cli.loginStep(out, !asked)
-      if (step === "consent" || step === "flood") child.kill("SIGKILL")
+      const step = Login.step(out, !asked)
+      if (step === "stop") child.kill("SIGKILL")
       else if (step === "token") { asked = true; child.stdin.write(token + "\n") }
     }
     child.stdout.on("data", read)
@@ -168,7 +169,7 @@ reads("a client that is signed out", Cli.parseAccount(r.out, r.rc).loggedIn, fal
 const question = block("The consent question")
 const prompt = quoted(/Then the prompt.*/.exec(section("The consent question"))[0])[0]
 r = await tokenLogin("y".repeat(64))
-reads("the consent question before a pasted token", Cli.asksConsent(r.out), true)
+reads("the consent question before a pasted token", Login.asksConsent(r.out), true)
 reads("no prompt for the token there", r.asked, false)
 await sleep(500)
 reads("a client that ends with its terminal", spawnSync("pgrep", ["-r", "D,R,S", "-x", "nordvpn"], { encoding: "utf8" }).stdout, "")
@@ -176,8 +177,8 @@ reads("the consent after it", readSettings().consent, "undefined")
 r = nordvpn("login", { input: "n\n" })
 const asked = question + prompt + said("Analytics has been successfully set to 'disabled'.") + "\n"
 compare(r.name + ", the consent not given yet", r.out.startsWith(asked), asked, r.out)
-reads("the first line of the consent question", Cli.asksConsent(r.out.split("\n")[0]), true)
-reads("the prompt of the consent question", Cli.asksConsent(r.out.split("\n").find(l => l.includes("Analytics has been")) || ""), true)
+reads("the first line of the consent question", Login.asksConsent(r.out.split("\n")[0]), true)
+reads("the prompt of the consent question", Login.asksConsent(r.out.split("\n").find(l => l.includes("Analytics has been")) || ""), true)
 writeFileSync("/etc/hosts", hosts)
 
 // Asked with a closed stdin, the question comes again and again; maxBuffer ends it.
@@ -324,13 +325,13 @@ nordvpn("set analytics off")
 const WRONG = "0".repeat(64)
 for (const [title, key, call, read] of [
   ["`login` (browser) and `register`", "signed out, Kill Switch on or off", "login",
-    r => reads("the page to sign in on", Cli.signinResult(r.rc, r.out, false, "").url?.startsWith(`https://${API}/`), true)],
+    r => reads("the page to sign in on", Login.result(r.rc, r.out, "").url?.startsWith(`https://${API}/`), true)],
   ["`login --callback <link>`", "an unknown or used exchange token", "login --callback nordvpn://login?action=login&exchange_token=abc&status=done"],
   ["`login --token <token>`", "wrong, revoked or too long", "login --token abc",
-    r => reads("a wrong token", Cli.signinResult(r.rc, r.out, false, "abc").error, "signin.badToken")],
+    r => reads("a wrong token", Login.result(r.rc, r.out, "abc").error, "signin.badToken")],
   ["`login --token <token>`", "wrong, revoked or too long", () => tokenLogin(WRONG), r => {
     reads("the hidden prompt", r.asked, true)
-    reads("a wrong token at the hidden prompt", Cli.signinResult(r.rc, r.out, false, WRONG).error, "signin.badToken")
+    reads("a wrong token at the hidden prompt", Login.result(r.rc, r.out, WRONG).error, "signin.badToken")
     reads("no token in what the client prints", r.out.includes(WRONG), false)
   }]
 ]) {
