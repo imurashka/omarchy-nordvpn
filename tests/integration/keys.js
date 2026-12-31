@@ -235,6 +235,9 @@ var cases = [
     var seen = []
     for (var i = 0; i < 2; i++) { t.key(K.right); t.wait(100); seen.push(cur(t)) }
     t.eq(seen, ["tabs:locations", "tabs:specialty"], "cursor")
+    // Out of the list in one move, to the map, where there is nothing to press.
+    t.key(K.left); t.wait(100); t.move(t.panel.keyCatcher, 200, 150); t.wait(50)
+    t.eq(cur(t), "tabs:locations", "the pointer left the list"); t.key(K.right); t.wait(100)
     // A real move of the pointer still takes the cursor.
     t.hover(C.groupItem(t, "Double VPN"))
     t.eq(cur(t), "content:Double VPN", "the pointer moved onto Double VPN, the second group")
@@ -652,6 +655,18 @@ var cases = [
     t.eq([t.panel.area, C.errorLink(t).hasCursor], ["main", true], "the link under an error")
     C.settingAt(t, "notify"); t.hover(C.pageHead(t))
     t.eq([t.panel.cursorActive, t.panel.area], [true, "back"], "the way back of a page")
+  } },
+  { id: "KEY-211", state: "connected", title: "After the keys have moved the cursor away, a pointer that moves inside its row or button takes it back", run: function(t) {
+    function back(item, key) {
+      t.hover(item); var out = [cur(t)]
+      t.key(key); t.wait(100); out.push(cur(t))
+      t.move(item, item.width / 2 + 3, item.height / 2); t.wait(50); out.push(cur(t))
+      return out
+    }
+    t.eq(back(t.row("Poland"), K.down), ["content:Poland", "content:United Kingdom", "content:Poland"], "a place: hover, key, move")
+    t.eq(back(t.button("Pause"), K.right), ["main:1", "main:2", "main:1"], "a button: hover, key, move")
+    toView(t, "settings")
+    t.eq(back(t.panel.settingsFlick.rowAt(0), K.down), ["content:killswitch", "content:autoconnect", "content:killswitch"], "a setting: hover, key, move")
   } },
   { id: "KEY-141", state: "connected", title: "A click on a row, a card or a button does what Enter does", run: function(t) {
     t.click(t.button("Pause"))
@@ -1137,9 +1152,10 @@ var cases = [
     ;[["Alt+4", function() { t.key(Qt.Key_4, Qt.AltModifier) }], ["openView", function() { C.ipc(t, "openView").openView("settings") }],
       ["Alt+3", function() { t.key(Qt.Key_3, Qt.AltModifier); C.setView(t, "settings") }],
       ["close", function() { t.panel.close(); t.wait(100); C.ipc(t, "openView").openView("settings"); t.wait(150); t.panel.cursorActive = false }]].forEach(function(way) {
-      toView(t, "settings"); C.settingAt(t, "notify"); t.panel.cursorActive = false; t.clearCalls()
+      // Of the last row of the tab, which is out of sight at its top.
+      toView(t, "settings"); C.settingAt(t, "terms"); t.panel.cursorActive = false; t.clearCalls()
       way[1](); t.wait(100)
-      t.eq([t.panel.view, t.panel.settingsPage, t.shows("Kill Switch"), t.shows("Favorites")], ["settings", "", true, true], way[0] + ": tab, page")
+      t.eq([t.panel.view, t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY), t.shows("Favorites")], ["settings", "", 0, true], way[0] + ": tab, page, scroll")
       t.key(K.enter); t.wait(200)
       t.eq([C.changes(t), t.panel.settingsPage], [[], ""], way[0] + ": Enter ran, page")
     })

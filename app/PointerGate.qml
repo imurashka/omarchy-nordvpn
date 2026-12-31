@@ -51,7 +51,10 @@ Item {
   // The pointer is over an item. A new tab or a scroll puts other items under a
   // pointer that did not move, and Qt sends them a hover: that must not pull the
   // cursor off the place the keys put it. Such a hover is held until the pointer moves.
-  function hover(name, indexes) {
+  // An item that says every move, with the place of the pointer (`at`), says that one
+  // too, so for it nothing is held: the pointer may leave the item with that move.
+  function hover(name, indexes, at) {
+    if (at && still(at)) return
     if (still()) {
       _held = { name: name, indexes: indexes || {} }
       return
@@ -61,7 +64,8 @@ Item {
     pointed(name, indexes || {})
   }
 
-  function still() {
+  // `at` is where an item has the pointer, a moment before `watch` has it there.
+  function still(at) {
     if (!watch) return false
     if (unseen) {
       if (watch.hovered) {
@@ -71,7 +75,7 @@ Item {
       return true
     }
     if (!watch.hovered) return false
-    var p = watch.point.scenePosition
+    var p = at || watch.point.scenePosition
     return p.x === _rest.x && p.y === _rest.y
   }
 

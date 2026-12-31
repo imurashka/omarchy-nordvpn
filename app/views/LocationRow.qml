@@ -27,14 +27,15 @@ CursorSurface {
   implicitHeight: panel.metrics.rowHeight
   // A scroll changes which row the kept one is (LocationsView.qml), with no hover
   // for a pointer that is on it already.
-  onRowIndexChanged: if (rowHover.hovered && rowIndex >= 0) panel.gate.hover("content", { locIndex: rowIndex })
+  onRowIndexChanged: point()
+  function point() { if (rowHover.hovered && rowIndex >= 0) panel.gate.hover("content", { locIndex: rowIndex }, rowHover.point.scenePosition) }
 
   // Not the MouseArea: it lies under the star and the chevron, and hears of no
   // pointer that is on one of them.
   HoverHandler {
     id: rowHover
     enabled: !locRow.isHeader
-    onHoveredChanged: if (hovered) panel.gate.hover("content", { locIndex: locRow.rowIndex })
+    onPointChanged: locRow.point()
   }
 
   Rectangle {

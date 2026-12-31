@@ -376,6 +376,17 @@ var cases = [
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the token did not log in")
     t.eq([tokenLogins(t), C.count(t, "nordvpn login"), pages(t)], [1, 0, []], "logins by token, in the browser, pages")
   } },
+  { id: "SIGN-68", state: "signed-out", vars: ["KILLSWITCH=enabled"], title: "Kill Switch on: a pointer over Get an access token, which is off, leaves the cursor on what Enter presses", run: function(t) {
+    t.check(signinShown(t), "no login card")
+    t.hover(t.button("Get an access token"))
+    t.check(t.button("Turn off Kill Switch").hasCursor, "cursor not on Turn off Kill Switch")
+    paste(t, TOKEN); t.clearCalls()
+    t.hover(t.button("Turn off Kill Switch")); t.hover(submit(t)); t.hover(t.button("Get an access token"))
+    t.check(submit(t).hasCursor, "cursor not on Log in")
+    t.key(Qt.Key_Return)
+    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the token did not log in")
+    t.eq([tokenLogins(t), sets(t)], [1, []], "logins by token, settings changed")
+  } },
   { id: "SIGN-67", state: "connected", title: "A logout elsewhere during a search ends the search: the login has the cursor, and the next login shows the tab", run: function(t) {
     C.setView(t, "locations"); t.type("ger"); t.wait(150)
     t.fake("logout")

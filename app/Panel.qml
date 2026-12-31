@@ -103,7 +103,8 @@ Panel {
   // The page of Settings on show (Settings.js), "" for the tab itself. Every
   // way into and out of a page only sets it; onSettingsPageChanged does the rest.
   property string settingsPage: ""
-  property string settingsPageBefore: ""
+  // The page that the way back leaves (goBack), while it does.
+  property string leftPage: ""
   // How far each page was scrolled when a row of it opened another one.
   property var settingsTops: ({})
   // The way back stands where the tabs are: over a page of Settings, unless a
@@ -411,12 +412,7 @@ Panel {
       return
     }
     endQuestion()
-    if (settingsPage !== "") {
-      settingsTops = {}
-      settingsPage = ""
-      // An Enter meant for what was open must press no row of the tab.
-      cursorActive = false
-    }
+    settingsPage = ""
     view = next
     // Each tab starts at its first row with nothing open: a group of 150
     // countries that is a favorite too would fill Favorites.
@@ -439,13 +435,14 @@ Panel {
   // where there is none.
   function goBack() {
     if (settingsPage === "") return false
+    leftPage = settingsPage
     settingsPage = Settings.pageOf(settingsPage)
     return true
   }
 
   // A page opens at its first row with no cursor, so a second Enter presses
-  // nothing on it. Back on the page before, the cursor is on the row it left by,
-  // and the page is scrolled as it was.
+  // nothing on it, and so does the tab when a page of it closes. By the way back
+  // the cursor is on the row of the page it left, scrolled as it was.
   // `settingIds`, `picking` and `keyOwner` are not read here: they may not have
   // caught up yet.
   onSettingsPageChanged: {
@@ -455,8 +452,8 @@ Panel {
     lostField = ""
     listWanted = false
     portProtocols = Cli.PORT_PROTOCOLS[0]
-    var left = Settings.rows(settingsPage).indexOf(settingsPageBefore)
-    settingsPageBefore = settingsPage
+    var left = Settings.rows(settingsPage).indexOf(leftPage)
+    leftPage = ""
     gate.changed()
     area = "content"
     settingIndex = Math.max(0, left)
@@ -745,7 +742,7 @@ Panel {
     }
     // A row that comes under a resting pointer does not get the cursor.
     if (rebuilt || (hot("content") && (moved || !c.active))) {
-      gate.changed(function(name, at) { return name !== "content" || (!!before && Rows.follow(listing.rows, before.rows, at.locIndex) === at.locIndex) })
+      gate.changed(function(name) { return name !== "content" })
     }
     cursorActive = c.active
     area = c.area
