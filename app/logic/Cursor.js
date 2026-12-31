@@ -157,10 +157,14 @@ function moveInContent(c, page, dx, dy) {
       return c
     }
     if (dy < 0 && c.settingIndex <= 0) return stepArea(c, page, -1)
-    c.settingIndex = clampIndex(c.settingIndex + dy, ids.length)
-    if (ids[c.settingIndex] === "protocol") c.protocolIndex = page.currentProtocol
+    toSetting(c, page, c.settingIndex + dy)
   }
   return c
+}
+
+function toSetting(c, page, index) {
+  c.settingIndex = clampIndex(index, page.settingIds.length)
+  if (page.settingIds[c.settingIndex] === "protocol") c.protocolIndex = page.currentProtocol
 }
 
 // Enter: what the item under the cursor does, for Panel.activateCursor, or null:
@@ -213,6 +217,26 @@ function searchStep(cursor, page, dy) {
     return move(c, page, 0, -1)
   } else {
     c.locIndex = Rows.stepIndex(page.rows, c.locIndex, dy)
+  }
+  return c
+}
+
+// PageUp (dy -1) and PageDown (1): to the row `to`, or the next one that can have the
+// cursor. They end at the first and the last row. With no cursor they show it on the first
+// one, and from the areas above PageDown goes there.
+function pageStep(cursor, page, dy, to) {
+  var c = Object.assign({}, cursor)
+  if (!c.active || c.area !== "content") {
+    if (c.active && dy < 0) return c
+    c.active = true
+    c.area = "content"
+    to = 0
+  }
+  if (!page.list) toSetting(c, page, to)
+  else {
+    to = clampIndex(to, page.rows.length)
+    if (!Rows.isSelectable(page.rows[to])) to = Rows.stepIndex(page.rows, to, dy)
+    c.locIndex = Rows.isSelectable(page.rows[to]) ? to : Math.max(0, Rows.firstSelectable(page.rows))
   }
   return c
 }

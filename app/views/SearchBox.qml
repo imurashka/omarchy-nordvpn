@@ -60,7 +60,7 @@ TextField {
     else if (panel.cursorActive && arrowActs(Util.readingKey(event))) panel.moveCursor(Util.readingKey(event) === Qt.Key_Right ? 1 : -1, 0)
     else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
     else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_S) panel.favoriteCursor()
-    else if (!panel.tabKey(event)) return
+    else if (!panel.tabKey(event) && !panel.pageKey(event)) return
     event.accepted = true
   }
 }

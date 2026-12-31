@@ -735,7 +735,7 @@ var cases = [
     t.eq([a, t.panel.openPath], ["c:GB", ""], "open, closed")
     t.check(C.notCalled(t, "nordvpn connect") && C.notCalled(t, "nordvpn disconnect", 10), "calls " + t.calls())
   } },
-  { id: "KEY-145", state: "connected", title: "The wheel scrolls the list; the cursor stays where the keys put it", run: function(t) {
+  { id: "KEY-145", state: "connected", title: "A notch of the wheel is three rows, in the lists and in Settings; the cursor stays where the keys put it", run: function(t) {
     // The pointer rests on the list; the keys move the cursor; then the wheel.
     // Rows passing under the still pointer must not take the cursor (PointerGate.hover).
     toView(t, "locations")
@@ -743,11 +743,53 @@ var cases = [
     t.hover(row)
     t.key(K.down); t.key(K.down)
     var at = cur(t), list = t.panel.locationList, y = list.contentY
-    for (var i = 0; i < 3; i++) t.wheel(row, -120)
-    t.check(t.until(function() { return list.contentY > y + 50 }, 2000), "did not scroll: " + y + " to " + list.contentY)
+    for (var i = 0; i < 3; i++) t.wheel(list, -120)
     t.wait(200)
-    t.eq(cur(t), at, "cursor")
-    t.check(list.contentY > y + 50, "the list jumped back to the cursor")
+    t.eq([cur(t), list.contentY - y], [at, 9 * list.slot], "cursor, scrolled by three notches")
+    t.wheel(list, 120); t.eq(list.contentY - y, 6 * list.slot, "one back")
+    toView(t, "settings"); t.wait(100)
+    var box = t.panel.settingsFlick
+    t.wheel(box, -120); t.eq(box.contentY, 3 * (t.panel.metrics.rowHeight + t.panel.metrics.row), "Settings: scrolled by a notch")
+    t.wheel(box, -120); t.eq(box.contentY, box.contentHeight - box.height, "Settings: the end")
+  } },
+  { id: "KEY-213", state: "connected", title: "On a screen where the page scrolls too, the wheel goes on from the end of the list to the page", run: function(t) {
+    var page = C.room(t, 480), list = t.panel.locationList, end = page.contentHeight - page.height
+    toView(t, "locations"); t.wait(100)
+    t.check(page.interactive, "the page fits")
+    page.contentY = end - 40; list.contentY = list.originY + list.contentHeight - list.height - 200; t.wait(50)
+    var y = list.contentY
+    t.wheel(list, -120); t.wait(300)
+    t.eq([list.contentY > y, page.contentY], [true, end - 40], "the list scrolls, the page")
+    for (var i = 0; i < 4; i++) t.wheel(list, -120)
+    t.check(t.until(function() { return list.atYEnd && page.contentY === end }, 1000), "at the end of the list the page stays: " + page.contentY + " of " + end)
+  } },
+  { id: "KEY-214", state: "connected", vars: ["PORTS=22 80 443 8080 9000 9999"], title: "PageUp and PageDown move by the rows in sight, in the lists, a search and Settings; Home and End move the caret", run: function(t) {
+    function press(key, times) { for (var i = 0; i < times; i++) t.key(key); t.wait(50) }
+    function whole(what) {
+      var list = t.panel.locationList, row = list.itemAtIndex(t.panel.locIndex), y = row.mapToItem(list, 0, 0).y
+      t.check(y >= 0 && y + row.height <= list.height, what + ": " + cur(t) + " is not whole in sight")
+    }
+    t.key(Qt.Key_PageUp); t.eq(cur(t), "main:0", "PageUp on the buttons")
+    toView(t, "locations")
+    var seen = []
+    ;[Qt.Key_PageDown, Qt.Key_PageDown, Qt.Key_PageDown, Qt.Key_PageUp].forEach(function(key) { press(key, 1); seen.push(t.panel.locIndex); whole("Locations") })
+    t.eq([t.panel.area, seen, searchFocused(t)], ["content", [0, 6, 12, 6], true], "area, rows, keyboard in the search")
+    press(Qt.Key_PageDown, 40); t.eq(t.panel.locIndex, t.panel.rows.length - 1, "the last row"); whole("the end")
+    press(Qt.Key_PageUp, 40); t.eq(cur(t), "content:Fastest server", "the first row")
+    C.room(t, 639); press(Qt.Key_PageDown, 1)
+    t.eq(t.panel.locIndex, t.panel.locationList.at(t.panel.locationList.height + t.panel.locationList.spacing), "a short screen: the rows in sight"); whole("a short screen")
+    C.room(t, 0)
+    t.type("united"); t.key(Qt.Key_Home); t.eq(t.panel.searchField.cursorPosition, 0, "Home")
+    t.key(Qt.Key_End); t.eq(t.panel.searchField.cursorPosition, 6, "End")
+    press(Qt.Key_PageDown, 9); t.eq([t.panel.locIndex, t.panel.query], [t.panel.rows.length - 1, "united"], "a search: the last row, the query")
+    t.key(K.esc)
+    C.settingCursor(t, "allowlist-use"); seen = []
+    ;[Qt.Key_PageDown, Qt.Key_PageDown, Qt.Key_PageUp].forEach(function(key) { press(key, 1); seen.push(cur(t)) })
+    t.eq(seen, ["content:port:22/UDP|TCP", "content:port:9999/UDP|TCP", "content:port:22/UDP|TCP"], "the allowlist, whose first rows are high")
+    C.settingCursor(t, "allowlist-port"); t.key(K.enter)
+    t.check(C.named(t, "portField").activeFocus, "the keyboard is not in the field")
+    press(Qt.Key_PageDown, 1)
+    t.eq([C.named(t, "portField").activeFocus, t.panel.area, t.panel.settingIndex > 3], [false, "content", true], "from a field: its keyboard, area, on an entry")
   } },
   { id: "KEY-146", state: "connected", title: "A short screen: the page scrolls to the list and back to the buttons", run: function(t) {
     var page = C.room(t, 400)

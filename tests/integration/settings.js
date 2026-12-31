@@ -55,6 +55,12 @@ function bin(t, server) {
 }
 // The title and the line of each row of the page on show.
 function details(t) { return t.panel.settingIds.map(function(id, index) { var row = t.panel.settingsFlick.rowAt(index); return [row.title, row.description] }) }
+// The rows of the page that are whole in sight.
+function inSight(t) {
+  var box = t.panel.settingsFlick
+  t.wait(50)
+  return t.panel.settingIds.filter(function(id, i) { var row = box.rowAt(i); return row.y >= box.contentY && row.y + row.height <= box.contentY + box.height })
+}
 function cursorId(t) { return t.panel.settingIds[t.panel.settingIndex] }
 function hasDns(t, want) {
   var rows = want === "disabled" ? [] : want.split(", ")
@@ -452,6 +458,7 @@ var cases = [
     hasDns(t, "1.1.1.1, 9.9.9.9")
     t.type("8.8.8.8"); t.key(Qt.Key_Return); hasDns(t, "1.1.1.1, 9.9.9.9, 8.8.8.8")
     t.eq(C.changes(t), ["nordvpn set dns 1.1.1.1", "nordvpn set dns 1.1.1.1 9.9.9.9", "nordvpn set dns 1.1.1.1 9.9.9.9 8.8.8.8"], "commands")
+    t.eq(inSight(t), ["dns-add", "dns:1.1.1.1", "dns:9.9.9.9", "dns:8.8.8.8"], "in sight after the third")
     t.check(t.until(function() { return !dns(t).enabled }, 1000), "a fourth can be typed")
     t.key(Qt.Key_Down); t.eq(cursorId(t), "dns:1.1.1.1", "the arrow after the last one")
     t.key(Qt.Key_Escape); t.eq([t.panel.settingsPage, t.panel.opened, cursorId(t)], ["security", true, "dns"], "Esc")
@@ -559,6 +566,7 @@ var cases = [
     })
     C.named(t, "portField").text = ""; t.type("53"); t.key(Qt.Key_Return); onList(t, ["port:53/UDP|TCP"])
     t.eq([C.named(t, "portField").text, C.named(t, "portField").activeFocus], ["", true], "after Add: text, keyboard")
+    t.eq(inSight(t), ["allowlist-port", "allowlist-subnet", "port:53/UDP|TCP"], "in sight after Add")
     t.type("53"); t.eq(line(t, "allowlist-port"), DOUBLE, "a double port")
     t.key(Qt.Key_Escape); t.eq([t.panel.settingsPage, cursorId(t)], ["allowlist", "allowlist-port"], "Esc in the field")
     t.key(Qt.Key_Right); t.key(Qt.Key_Return); t.type("3000-3010"); t.key(Qt.Key_Return)
@@ -567,9 +575,10 @@ var cases = [
     t.key(Qt.Key_Down); t.eq(cursorId(t), "allowlist-subnet", "Down"); t.key(Qt.Key_Return)
     t.type("192.0.2.1"); t.key(Qt.Key_Return); t.eq(line(t, "allowlist-subnet"), "Invalid format. Example: 192.168.1.0/24", "no prefix")
     t.type("/24"); t.key(Qt.Key_Return); onList(t, ["port:53/UDP|TCP", "port:3000-3010/TCP", "subnet:192.0.2.1/24"])
+    t.eq(inSight(t), ["allowlist-subnet", "port:53/UDP|TCP", "port:3000-3010/TCP", "subnet:192.0.2.1/24"], "in sight after the third")
     t.type("192.0.2.128/25"); t.key(Qt.Key_Return); t.eq(line(t, "allowlist-subnet"), DOUBLE, "a subnet inside another")
     t.eq(C.changes(t), ["nordvpn allowlist add port 53", "nordvpn allowlist add ports 3000 3010 protocol TCP", "nordvpn allowlist add subnet 192.0.2.1/24"], "commands")
-    t.click(t.button("UDP")); t.key(Qt.Key_Escape); t.key(Qt.Key_Escape)
+    show(t, 1); t.click(t.button("UDP")); t.key(Qt.Key_Escape); t.key(Qt.Key_Escape)
     t.eq([cursorId(t), line(t, "allowlist")], ["allowlist", "53, 3000-3010, 192.0.2.1/24"], "the row that opens the page")
     t.key(Qt.Key_Return); t.eq(t.panel.portProtocols, "UDP|TCP", "the protocols at the next opening of the page")
   } },
@@ -594,6 +603,19 @@ var cases = [
     t.eq(C.changes(t), ["nordvpn allowlist remove port 53 protocol UDP", "nordvpn allowlist remove port 80", "nordvpn allowlist remove subnet 192.0.2.77/24"], "keys")
     t.panel.gate.hover("content", { settingIndex: 3 }); t.key(Qt.Key_Delete); onList(t, [])
     t.eq([toggle(t, "Use allowlist").checked, C.named(t, "portField").enabled, C.told(t)], [false, false, ""], "the last one: switch, field, error")
+  } },
+  { id: "SET-140", state: "off", title: "The second click of a double click on Add deletes no entry that has come under it", run: function(t) {
+    C.openPage(t, "allowlist"); t.click(toggle(t, "Use allowlist")); show(t, 2); t.clearCalls()
+    var add = C.named(t, "subnetButton")
+    C.named(t, "subnetField").text = "192.0.2.0/24"; t.hover(add)
+    var spot = add.mapToItem(t.panel.keyCatcher, add.width - 5, add.height - 5)
+    t.clickAt(t.panel.keyCatcher, spot.x, spot.y)
+    var entry = "subnet:192.0.2.0/24", box = t.panel.settingsFlick
+    t.check(t.until(function() { return t.panel.settingIds[3] === entry && !t.vpn.saving("allowlist") && box.contentY > 0 }, 4000), "not added, or not scrolled")
+    var under = box.rowAt(3).controlItem.mapFromItem(t.panel.keyCatcher, spot.x, spot.y)
+    t.check(under.x >= 0 && under.y >= 0 && under.x <= box.rowAt(3).controlItem.width, "its bin is not under the pointer: " + under)
+    t.clickAt(t.panel.keyCatcher, spot.x, spot.y); t.wait(400)
+    t.eq([C.changes(t), t.panel.settingIds[3]], [["nordvpn allowlist add subnet 192.0.2.0/24"], entry], "commands, the entry")
   } },
   { id: "SET-99", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 192.0.2.64/26"], title: "A subnet that covers others asks and names them; one that came from a terminal is never deleted unasked", run: function(t) {
     C.openPage(t, "allowlist"); t.clearCalls()

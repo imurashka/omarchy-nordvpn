@@ -119,6 +119,9 @@ Row {
       } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
         field.leave()
         field.panel.moveCursor(0, event.key === Qt.Key_Down ? 1 : -1)
+      } else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) {
+        field.leave()
+        field.panel.pageKey(event)
       } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) field.panel.switchPanel(event.key === Qt.Key_Backtab ? -1 : 1)
       else if (!field.panel.tabKey(event)) return
       event.accepted = true

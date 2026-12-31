@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import qs.Ui
 
 // The same box as a list.
 ListView {
@@ -16,4 +17,9 @@ ListView {
   interactive: contentHeight > height
   clip: true
   ScrollBar.vertical: ListScrollBar { list: scrollList; panel: scrollList.panel }
+  WheelScroll {
+    flickable: scrollList
+    stepHeight: panel.metrics.rowHeight + scrollList.spacing
+    enabled: !(panel.panelFlick && panel.panelFlick.interactive)
+  }
 }

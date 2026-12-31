@@ -136,6 +136,8 @@ After an update in a terminal of your own, the old version still runs. The panel
 | `/` | is typed | goes to the search, but not from a page of **Settings** |
 | `↑` `↓` | move; `↑` from the first row goes on to the tabs, the buttons, the link under an error, and **Support** or **Update** at the top | the same; a page of **Settings** opens with no cursor, and the first press shows it |
 | `←` `→` | `→` at the end of the query opens a group or a country, `←` goes back one level; on the tabs, the buttons and at the top, with the field empty, they move between those; else they move the caret | move between buttons, tabs or protocols, and between **Update** and **What's new** |
+| `PgUp` `PgDn` | move by the rows in sight | the same, in **Settings** too |
+| `Home` `End` | move the caret | |
 | `Enter` | does what the cursor shows | the same, and so does `Space` |
 | `Ctrl+S` | stars or unstars the place | |
 | `Delete` | on **Favorites**, with the field empty, takes the place out | deletes an entry of **Allowlist** or **Custom DNS** |

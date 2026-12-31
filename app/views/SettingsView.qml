@@ -27,6 +27,21 @@ ScrollBox {
       contentY = Math.min(y, Math.max(contentY, y + row.height - height))
     })
   }
+  // The row a page down (1) or up (-1) from this one. They are not all as high.
+  function pageFrom(index, dy) {
+    var from = rowAt(index), next
+    while ((next = rowAt(index + dy)) && Math.abs(next.y - from.y) <= height + panel.metrics.row) index += dy
+    return index
+  }
+  // An entry was added with the field of this row: the entries come into sight, and the
+  // row stays. The Add button moves away under a double click.
+  function showEntries(row) {
+    Qt.callLater(function() {
+      settingsColumn.forceLayout()
+      contentY = Math.max(contentY, Math.min(row.y, contentHeight - height))
+      panel.gate.swap()
+    })
+  }
   // Puts the keyboard into the field of a row.
   function edit(index) {
     var row = rowAt(index)
@@ -122,9 +137,9 @@ ScrollBox {
           }
         }
         Component { id: mark; MarkField { panel: settingsBox.panel; onPointed: setting.hovered() } }
-        Component { id: dnsServer; DnsField { panel: settingsBox.panel; onPointed: setting.hovered() } }
-        Component { id: port; PortField { panel: settingsBox.panel; onPointed: setting.hovered() } }
-        Component { id: subnet; SubnetField { panel: settingsBox.panel; onPointed: setting.hovered() } }
+        Component { id: dnsServer; DnsField { panel: settingsBox.panel; onPointed: setting.hovered(); onAdded: settingsBox.showEntries(setting) } }
+        Component { id: port; PortField { panel: settingsBox.panel; onPointed: setting.hovered(); onAdded: settingsBox.showEntries(setting) } }
+        Component { id: subnet; SubnetField { panel: settingsBox.panel; onPointed: setting.hovered(); onAdded: settingsBox.showEntries(setting) } }
         // The bin of an entry, or the chevron of a row that opens a page.
         Component {
           id: sign
