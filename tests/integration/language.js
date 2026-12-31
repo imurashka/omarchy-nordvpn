@@ -510,6 +510,9 @@ var cases = [
   { id: "L10N-03", language: "ru", state: "off", title: "Russian: one, two, five and twenty-one servers have their own forms", run: function(t) {
     t.eq([1, 2, 5, 21].map(function(n) { return t.panel.tr.tn("servers", n, n) }), ["1 сервер", "2 сервера", "5 серверов", "21 сервер"], "forms")
   } },
+  { id: "L10N-22", language: "ru", state: "connected", title: "Russian: the traffic has the decimal comma of the shell", run: function(t) {
+    t.eq([t.panel.stats[1].value, t.panel.stats[2].value], ["1,81 GiB", "3,26 GiB"], "down, up")
+  } },
   { id: "L10N-04", language: "fa", state: "connected", title: "Persian digits (the shell writes Arabic with Latin ones, ar-AE)", run: function(t) {
     var shown = [t.panel.stats[0].value, t.panel.stats[1].value, t.panel.tr.tn("servers", 12, t.panel.tr.num(12))]
     t.check(shown.every(function(s) { return !/[0-9]/.test(s) && /[۰-۹]/.test(s) }), "digits: " + JSON.stringify(shown))

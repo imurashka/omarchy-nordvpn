@@ -55,9 +55,10 @@ function clock(seconds, tr) {
   return h > 0 ? tr.num(h) + ":" + two(m) + ":" + two(sec) : tr.num(m) + ":" + two(sec)
 }
 
-// A size as NordVPN writes it, "1.81 GiB", in the user's digits.
+// A size of NordVPN's, "1.81 GiB", with the user's digits and decimal sign:
+// "1,81 GiB". Sign by sign, since a number would lose the zero of "312.40".
 function size(text, tr) {
-  return text.replace(/\d/g, function(digit) { return tr.num(digit) })
+  return text.replace(/[\d.]/g, function(c) { return c === "." ? tr.num(0.5).charAt(1) : tr.num(c) })
 }
 
 function tabs(tr) {
