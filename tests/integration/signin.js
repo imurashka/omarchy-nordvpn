@@ -847,7 +847,7 @@ function languageCases(language) {
       t.check(policy(t) && policy(t).lineCount === 1 && C.inside(policy(t)), "the link does not fit")
     }
   }, { id: "SIGN-23-" + language, language: language, state: "signed-out", vars: ["KILLSWITCH=enabled"],
-    title: "The login's buttons fit one line, Log in beside the paste field and Turn on Kill Switch too; the error of a wrong text shows whole",
+    title: "The login's buttons fit one line, beside the paste field and for Kill Switch too; the error of a wrong text is not cut",
     run: function(t) {
       t.check(signinShown(t), "no login card")
       paste(t, "-x")
