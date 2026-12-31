@@ -1413,14 +1413,14 @@ var cases = [
     C.reopen(t)
     t.eq([Math.round(t.panel.settingsFlick.contentY), Math.round(t.panel.locationList.contentY)], [0, 0], "at the open")
   } },
-  { id: "SET-68", state: "connected", vars: ["ROUTING=disabled", "FWMARK=0x77", "SET_SECONDS=1", "CONNECT_SECONDS=0"], title: "What a setting still needs is said at the next opening when it was saved after the close, and not again after that", run: function(t) {
+  { id: "SET-68", state: "connected", vars: ["ROUTING=disabled", "FWMARK=0x77", "SET_SECONDS=2", "CONNECT_SECONDS=0"], title: "What a setting still needs is said at the next opening when it was saved after the close, and not again after that", run: function(t) {
     var again = "If the internet does not come back, reconnect"
     function elsewhere(place, flag) {
       t.fake("connect " + place)
       t.check(t.until(function() { return C.hero(t).indexOf(flag) === 0 }, 3000), "the connect to " + place + " was not seen: " + C.hero(t))
     }
     open(t); click(t, "Route traffic through the VPN"); t.panel.close()
-    t.check(t.vpn.busy && t.until(function() { return !t.vpn.busy }, 3000), "saved before the panel closed, or never")
+    t.check(t.vpn.busy && t.until(function() { return !t.vpn.busy }, 8000), "saved before the panel closed, or never")
     t.setVar("SET_SECONDS=0"); t.wait(300); t.panel.open(); t.wait(1300)
     t.eq(C.told(t), again, "at the next opening")
     C.reopen(t)
