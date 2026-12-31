@@ -459,11 +459,13 @@ var cases = [
     t.check(signinShown(t), "no login card")
     var bad = [], none = "This is not an access token. Copy it again, or make a new one in Nord Account"
     function tokensAt() { t.wait(40); return t.button("Get an access token").mapToItem(null, 0, 0).y }
+    function said() { return [caption(t), (signinError(t) || { text: "" }).text].filter(function(line) { return line === none }).length }
     var at = tokensAt()
     ;["-x", "hello world", "nordvpn://login?action=login&exchange_token=0123456789abcdef&status=done", "https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"].forEach(function(text) {
       t.clearCalls()
       t.type(text)
-      if (caption(t) !== none) bad.push(text + ": caption " + caption(t))
+      // The error of the text before it says the same already.
+      if (said() !== 1) bad.push(text + ": said " + said() + " times")
       if (tokensAt() !== at) bad.push(text + ": the caption moved the button")
       t.key(Qt.Key_Return)
       t.wait(300)

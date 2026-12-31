@@ -127,12 +127,12 @@ ColumnLayout {
   }
 
   // The lines that come and go are last, so none of them moves a control.
-  // A text that is not a token; else the token login that runs.
+  // A text that is not a token, unless the error under it says the same; else the token login that runs.
   Note {
     objectName: "signinCaption"
     readonly property var pasted: field.text !== "" ? Login.accessToken(field.text) : null
     visible: text !== ""
-    text: pasted && pasted.error ? panel.strings.t(pasted.error)
+    text: pasted && pasted.error ? (pasted.error === panel.vpn.lastError ? "" : panel.strings.t(pasted.error))
       : panel.vpn.tokenSigningIn ? panel.strings.t("signin.working") : ""
   }
 
