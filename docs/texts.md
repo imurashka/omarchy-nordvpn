@@ -125,7 +125,7 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 | **Note** under a field | 60 a line | L10N-13 |
 | **Question** | 39 a line; the yes button 13 | L10N-19, the buttons only |
 | **Card** (setup, login) | title 46, the grey text 55 a line | no case |
-| **Login line** | 64 a line | no case |
+| **Login line** | 64 a line | SIGN-23, `signin.notSecret` only |
 | **Login button** | 52; `signin.submit` beside the field 40 | SIGN-23 |
 | **Consent** | title 51 a line, a heading 52, a text 57 a line, a button 25 | SIGN-13, the link and the buttons only |
 | **Key hints** | 64 | L10N-13, except `keys.entries` |
