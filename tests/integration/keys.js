@@ -746,16 +746,24 @@ var cases = [
       t.wait(100)
       var under = Math.round(hints.mapToItem(page, 0, hints.height).y - page.height)
       var list = t.panel.listView ? t.panel.locationList : t.panel.settingsFlick, row = t.panel.metrics.rowHeight
-      var slot = row + (t.panel.listView ? list.spacing : t.panel.metrics.row)
-      t.eq([page.interactive, under <= 0, list.height % slot], [false, true, row], what + ": the page scrolls, the hints are in the card, what is left for the last row")
+      var shown = t.panel.listView ? list.at(list.height + list.spacing) : 0
+      var left = t.panel.listView ? list.height - list.rowY(shown) + list.spacing : list.height % (row + t.panel.metrics.row) - row
+      t.eq([page.interactive, under <= 0, left], [false, true, 0], what + ": the page scrolls, the hints are in the card, what is left under the last row")
+      if (shown > 0) t.check(list.rows[shown - 1].type !== "header", what + ": the last thing in sight is a title")
     }
+    // 1080p at scale 1.5: the first recent place is whole, right under its title.
+    C.room(t, 684)
+    var recent = t.panel.locationList
+    t.eq(C.rowTitles(t).slice(4, 6), ["# recent", "Netherlands"], "684 px: the title and the first recent place")
+    t.eq([recent.at(recent.height + recent.spacing), Math.round(recent.itemAtIndex(5).y + recent.itemAtIndex(5).height - recent.contentY) <= recent.height], [6, true], "684 px: rows in sight, Netherlands whole")
+    C.room(t, 639)
     ;["favorites", "locations", "specialty", "settings"].forEach(function(view) { toView(t, view); shown(view) })
     C.settingAt(t, "notify"); shown("a page of Settings")
     toView(t, "locations"); t.type("united"); shown("a search"); t.key(K.esc)
     page = C.room(t, 480)
     var list = t.panel.locationList, bar = t.find(function(i) { return i.list === page && i.minimumSize !== undefined })
-    t.eq([list.height, page.interactive, bar.visible, bar.width], [t.panel.metrics.leastTabHeight, true, true, t.panel.metrics.scrollThumb], "480 px: the list, the page scrolls, its bar")
-    t.eq(hints.mapToItem(list, 0, 0).y - list.height, t.panel.metrics.section, "480 px: from the list to the hints")
+    t.eq([list.height, page.interactive, bar.visible, bar.width], [list.rowY(3) - list.spacing, true, true, t.panel.metrics.scrollThumb], "480 px: three rows, the page scrolls, its bar")
+    t.check(hints.mapToItem(list, 0, 0).y - list.height < t.panel.metrics.section + t.panel.metrics.row, "480 px: from the list to the hints")
     C.room(t, 0)
     t.eq([list.height, page.interactive, page.height], [t.panel.metrics.tabHeight, false, tall], "with room again: the list, the page scrolls, its height")
   } },

@@ -900,6 +900,7 @@ Panel {
     readonly property real rowLineBaseline: rowTitleHeight + Style.spacing.hairline + rowLineSample.baselineOffset
     readonly property real rowTextHeight: rowTitleHeight + Style.spacing.hairline + rowLineSample.implicitHeight
     readonly property int rowHeight: Math.max(Style.space(40), Math.ceil(rowTextHeight + 2 * Style.spacing.hairline))
+    readonly property int lowTitleHeight: Math.ceil(rowLineSample.implicitHeight) // of a title in a list, with no room over it
     readonly property real buttonHeight: buttonSample.implicitHeight // one with an icon; without it a button is lower
     readonly property real offOpacity: 0.55                // a control that cannot be pressed now
     // Between the letters of the small labels. Arabic letters join, and those of Hindi and
@@ -1101,8 +1102,10 @@ Panel {
             Layout.fillHeight: true
             Layout.preferredHeight: tabRow.implicitHeight + metrics.section + metrics.tabHeight
             Layout.maximumHeight: Layout.preferredHeight
+            readonly property bool tight: height < Layout.preferredHeight
+            readonly property real room: height - (root.searching && !root.deeper ? 0 : tabRow.implicitHeight + spacing)
             // What a short screen leaves under the last whole row of the tab: it stays empty.
-            readonly property real spare: (height - (root.searching && !root.deeper ? 0 : tabRow.implicitHeight + spacing) + locationsView.list.spacing) % locationsView.list.slot
+            readonly property real spare: root.listView ? room - locationsView.whole(room) : (room + metrics.row) % (metrics.rowHeight + metrics.row)
             spacing: metrics.section
             visible: root.ready
 
@@ -1112,6 +1115,7 @@ Panel {
               panel: root
               id: locationsView
               searchHeight: tabArea.Layout.preferredHeight
+              tight: tabArea.tight
               Layout.fillWidth: true
               Layout.fillHeight: true
               Layout.minimumHeight: metrics.leastTabHeight - tabArea.spare
