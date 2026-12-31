@@ -439,7 +439,7 @@ var cases = [
     openPairs(t)
     t.check(t.shows("\u200fالسويد \u200f› هولندا"), "rows " + C.rowTitles(t))
     C.clickRow(t, "\u200fالسويد \u200f› هولندا"); C.state(t, "connected")
-    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "").split("\n")[0]], ["\u200f🇸🇪 السويد \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN · السويد › Amsterdam، هولندا"], "head, tooltip")
+    t.eq([C.hero(t), t.panel.tooltip.replace(/\u200f/g, "").split("\n")[0]], ["🇸🇪 \u200fالسويد \u200f› 🇳🇱 Amsterdam · " + C.LTR("#15"), "NordVPN: Double VPN · السويد › Amsterdam، هولندا"], "head, tooltip")
     // The line under it on Favorites starts with "Double VPN", and still reads from the right.
     C.setView(t, "favorites")
     var line = t.find(function(i) { return i.objectName === "rowDescription" && i.visible && i.text.indexOf("Double VPN · ") !== -1 })
