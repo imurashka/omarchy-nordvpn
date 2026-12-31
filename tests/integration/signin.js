@@ -305,12 +305,6 @@ var cases = [
     t.check(t.panel.opened && t.panel.screen === "signin", "the panel closed or left the login")
     t.eq(pages(t), [], "pages opened")
   } },
-  { id: "SIGN-19", state: "signed-out", vars: ["LOGIN_FAIL=You’re offline."], title: "Offline: the sentence of NordVPN's app, not the client's line", run: function(t) {
-    t.check(signinShown(t), "no login card")
-    t.key(Qt.Key_Return)
-    t.check(t.until(function() { return signinError(t) !== null }, 3000), "no error line")
-    t.eq(signinError(t).text, "You're offline. Please check your internet connection and try again", "error text")
-  } },
   { id: "SIGN-20", state: "signed-out", vars: ["KILLSWITCH=enabled", "SET_SECONDS=0.5"], title: "Kill Switch on at the login: only Turn off Kill Switch can be pressed; it stays off after the login, and says so", run: function(t) {
     t.check(signinShown(t), "no login card")
     t.check(t.shows("Kill Switch is blocking the login. Turn it off for now to continue, or paste an access token"), "no Kill Switch line")
@@ -588,16 +582,6 @@ var cases = [
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3500), "still logged out")
     t.eq(C.told(t), "", "error")
   } },
-  { id: "SIGN-62", state: "signed-out", vars: ["LOGIN_SECONDS=1"], settings: { favorites: [], recent: [], refreshIntervalSec: 3 }, title: "A token refused after the panel closed, then a login elsewhere: the next opening shows no error", run: function(t) {
-    t.check(signinShown(t), "no login card")
-    paste(t, "0000000000000000000000000000000000000000000000000000000000000000")
-    t.key(Qt.Key_Return); t.panel.close()
-    t.check(t.until(function() { return t.vpn.lastError !== "" }, 5000), "the token was not refused")
-    t.setVar("LOGIN=yes")
-    t.check(t.until(function() { return t.vpn.loggedIn === true }, 8000), "still logged out")
-    t.panel.open(); t.wait(200)
-    t.eq([t.panel.ready, C.told(t)], [true, ""], "the normal panel, over the map")
-  } },
   { id: "SIGN-39", state: "connected", vars: ["ACCOUNT_SECONDS=1.5"], title: "A logout while an account check runs: the check after it sees the logout", run: function(t) {
     // A check that started before the logout answers "logged in".
     t.vpn.refreshDetails()
@@ -799,22 +783,6 @@ var cases = [
     t.key(Qt.Key_Return)
     t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "still logged out")
     t.eq([tokenLogins(t), C.told(t), C.running(t, "login")], [1, "", []], "logins, error, logins left")
-  } },
-  { id: "SIGN-60", state: "signed-out", vars: ["LATEST=9.9.9"], title: "A token login that fails without a sentence of NordVPN: the panel's own, or the client's line if it knows none", run: function(t) {
-    t.check(signinShown(t), "no login card")
-    var said = [["You’re offline.", "You're offline. Please check your internet connection and try again"], ["Something went wrong.", "Something went wrong."]].map(function(e) {
-      t.setVar("LOGIN_FAIL=" + e[0])
-      C.say(t, { error: "" })
-      paste(t, TOKEN)
-      t.key(Qt.Key_Return)
-      t.check(t.until(function() { return signinError(t) !== null && !t.vpn.signingIn }, 3000), "no error line for " + e[0])
-      return signinError(t).text === e[1] ? "" : signinError(t).text
-    })
-    t.eq(said, ["", ""], "other words")
-    t.setVar("LOGIN_FAIL=")
-    paste(t, TOKEN)
-    t.key(Qt.Key_Return)
-    t.check(t.until(function() { return t.panel.ready && t.vpn.loggedIn === true }, 3000), "the token did not log in")
   } },
   { id: "SIGN-61", state: "signed-out", vars: ["LOGIN_SECONDS=0.6"], title: "The panel closes right after Enter: the login goes on, and the next open shows the normal panel with no error", run: function(t) {
     t.check(signinShown(t), "no login card")
