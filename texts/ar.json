@@ -230,7 +230,7 @@
   "signin.timeout": "لم يستجب NordVPN. حاول مرة أخرى",
   "signin.offline": "لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى",
   "signin.pasteToken": "أو الصق رمز وصول",
-  "signin.notSecret": "هذا ليس رمز وصول",
+  "signin.notSecret": "هذا ليس رمز وصول. انسخه مجددًا، أو أنشئ رمزًا جديدًا في Nord Account",
   "signin.badToken": "تعذّر تسجيل دخولك: رمز الوصول غير صالح. انسخه مجددًا، أو أنشئ رمزًا جديدًا في Nord Account",
   "signin.submit": "تسجيل الدخول",
   "signin.tokens": "الحصول على رمز وصول",

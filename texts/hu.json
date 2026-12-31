@@ -230,7 +230,7 @@
   "signin.timeout": "A NordVPN nem válaszolt. Próbáld újra",
   "signin.offline": "Nincs internet. Ellenőrizd az internetkapcsolatot, és próbáld újra",
   "signin.pasteToken": "Vagy illessz be egy hozzáférési tokent",
-  "signin.notSecret": "Ez nem hozzáférési token",
+  "signin.notSecret": "Ez nem hozzáférési token. Másold ki újra, vagy hozz létre egy újat a Nord Accountban",
   "signin.badToken": "A NordVPN nem fogadta el ezt a tokent. Másold ki újra, vagy hozz létre egy újat a Nord Accountban",
   "signin.submit": "Bejelentkezés",
   "signin.tokens": "Hozzáférési token létrehozása",

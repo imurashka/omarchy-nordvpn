@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN neatbildēja. Mēģini vēlreiz",
   "signin.offline": "Nav interneta. Pārbaudi interneta savienojumu un mēģini vēlreiz",
   "signin.pasteToken": "Vai arī ielīmē piekļuves tokenu",
-  "signin.notSecret": "Tas nav piekļuves tokens",
+  "signin.notSecret": "Tas nav piekļuves tokens. Nokopē to vēlreiz vai izveido jaunu vietnē Nord Account",
   "signin.badToken": "NordVPN nepieņēma šo tokenu. Nokopē to vēlreiz vai izveido jaunu vietnē Nord Account",
   "signin.submit": "Pierakstīties",
   "signin.tokens": "Iegūt piekļuves tokenu",

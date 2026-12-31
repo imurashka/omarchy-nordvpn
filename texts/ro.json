@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN nu a răspuns. Încearcă din nou",
   "signin.offline": "Ești offline. Verifică conexiunea la internet și încearcă din nou",
   "signin.pasteToken": "Sau lipește un token de acces",
-  "signin.notSecret": "Acesta nu este un token de acces",
+  "signin.notSecret": "Acesta nu este un token de acces. Copiază-l din nou sau creează unul nou în Nord Account",
   "signin.badToken": "NordVPN nu a acceptat acest token. Copiază-l din nou sau creează unul nou în Nord Account",
   "signin.submit": "Autentifică-te",
   "signin.tokens": "Obține un token de acces",

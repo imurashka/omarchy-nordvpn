@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN не отговори. Опитай отново",
   "signin.offline": "Няма интернет. Провери интернет връзката си и опитай отново",
   "signin.pasteToken": "Или постави токен за достъп",
-  "signin.notSecret": "Това не е токен за достъп",
+  "signin.notSecret": "Това не е токен за достъп. Копирай го отново или създай нов в Nord Account",
   "signin.badToken": "NordVPN не прие този токен. Копирай го отново или създай нов в Nord Account",
   "signin.submit": "Влез",
   "signin.tokens": "Вземи токен за достъп",

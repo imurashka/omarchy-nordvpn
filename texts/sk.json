@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN neodpovedal. Skúste to znova",
   "signin.offline": "Ste offline. Skontrolujte pripojenie na internet a skúste to znova",
   "signin.pasteToken": "Alebo vložte prístupový token",
-  "signin.notSecret": "Toto nie je prístupový token",
+  "signin.notSecret": "Toto nie je prístupový token. Skopírujte ho znova alebo si v Nord Account vytvorte nový",
   "signin.badToken": "NordVPN tento token neprijal. Skopírujte ho znova alebo si v Nord Account vytvorte nový",
   "signin.submit": "Prihlásiť sa",
   "signin.tokens": "Získať prístupový token",

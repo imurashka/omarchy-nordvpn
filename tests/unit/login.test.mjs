@@ -86,10 +86,9 @@ test("a login in the browser: the page after 'Continue in the browser:', https o
     "https://evil.example\\.nordvpn.com/x",             // a browser reads a backslash as a slash
   ]) assert.equal(url(bad), undefined, bad)
   assert.equal(Login.result(0, attempt, "").url, undefined, "no lead text")
-  // It is not opened then: the client's line is the error. Nor after an exit code, or for a pasted token.
-  assert.deepEqual(Login.result(0, "Continue in the browser: https://example.com/x\n", ""), { error: "Continue in the browser: https://example.com/x" })
-  assert.deepEqual(Login.result(1, `Continue in the browser: ${attempt}\n`, ""), { error: `Continue in the browser: ${attempt}` })
-  assert.deepEqual(Login.result(1, `Continue in the browser: ${attempt}\n`, token), { error: `Continue in the browser: ${attempt}` })
+  // It is not opened then: the client's line is the error, without the link. Nor after an exit code, or for a pasted token.
+  for (const [code, page, pasted] of [[0, "https://example.com/x", ""], [1, attempt, ""], [1, attempt, token]])
+    assert.deepEqual(Login.result(code, `Continue in the browser: ${page}\n`, pasted), { error: "Continue in the browser." })
 })
 
 test("a login that did not work, in the browser", () => {
@@ -100,6 +99,10 @@ test("a login that did not work, in the browser", () => {
   assert.deepEqual(Login.result(1, "\nSomething went wrong.\n", ""), { error: "Something went wrong." })
   assert.deepEqual(Login.result(1, `${markup}\n`, ""), { error: markup })
   assert.deepEqual(Login.result(143, "", ""), { error: "nordvpn exited with 143" })
+  // The login has no link to the Support Center, so NordVPN's sentence about it stays.
+  const noServers = "It's not you, it's us. We're having trouble reaching our servers. If the issue persists, please contact our customer support."
+  assert.deepEqual(Login.result(1, noServers + "\n", ""), { error: noServers })
+  assert.deepEqual(Login.result(1, `${attempt}\nRenew now: https://my.nordaccount.com/plans/?trusted_pass_token=0a1b2c.\n`, ""), { error: "Renew now." }, "no link shows")
 })
 
 test("a pasted token logs in at exit code 0; the client's refusals have the panel's words; the token never shows", () => {

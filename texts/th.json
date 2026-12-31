@@ -203,7 +203,7 @@
   "defaults.dns": "เซิร์ฟเวอร์ DNS ที่คุณเพิ่มไว้จะถูกลบ",
 
   "account.title": "บัญชี",
-  "plan.title": "แพ็กเกจ",
+  "plan.title": "การสมัครสมาชิก",
   "plan.manage": "จัดการ",
   "plan.unknown": "ไม่ทราบสถานะการสมัครสมาชิก",
   "account.unknown": "ไม่ทราบอีเมล",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN ไม่ตอบสนอง ลองอีกครั้ง",
   "signin.offline": "คุณออฟไลน์อยู่ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
   "signin.pasteToken": "หรือวางโทเค็นการเข้าถึง",
-  "signin.notSecret": "นี่ไม่ใช่โทเค็นการเข้าถึง",
+  "signin.notSecret": "นี่ไม่ใช่โทเค็นการเข้าถึง คัดลอกอีกครั้ง หรือสร้างโทเค็นใหม่ใน Nord Account",
   "signin.badToken": "NordVPN ไม่ยอมรับโทเค็นนี้ คัดลอกอีกครั้ง หรือสร้างโทเค็นใหม่ใน Nord Account",
   "signin.submit": "เข้าสู่ระบบ",
   "signin.tokens": "รับโทเค็นการเข้าถึง",

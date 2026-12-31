@@ -84,7 +84,7 @@ var cases = [
       C.openPage(t, page)
       order[page] = t.panel.settingIds.map(function(id, index) { return t.panel.settingsFlick.rowAt(index).title })
     })
-    t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Plan", "Account details"],
+    t.eq(order, { "": ["Kill Switch", "Auto-connect", "Auto-connect to", "Protocol", "Security and privacy", "Real-time protection", "General", "Account", "Subscription", "Account details"],
       "autoconnect-place": [],
       security: ["Post-quantum encryption", "Allowlist", "Custom DNS", "LAN discovery", "Firewall", "Route traffic through the VPN", "Firewall mark", "Ignore ARP requests", "Encrypted Client Hello"],
       allowlist: ["Use allowlist", "Add a port or a range", "Add a subnet"],
@@ -1211,7 +1211,7 @@ var cases = [
   } },
 
   // Account
-  { id: "SET-40", state: "off", title: "Account row: the email and Log out; Plan row: the subscription and Manage", run: function(t) {
+  { id: "SET-40", state: "off", title: "Account row: the email and Log out; Subscription row: until when, and Manage", run: function(t) {
     open(t); show(t, at(t, "plan"))
     var list = t.panel.settingsFlick
     t.eq([list.rowAt(at(t, "account")).description, list.rowAt(at(t, "plan")).description], ["someone@example.com", "Active until Aug 14, 2027"], "lines")
@@ -1255,7 +1255,7 @@ var cases = [
       t.check(i.lineCount === 1 && i.contentWidth <= i.width + 0.01, "description does not fit: " + i.text)
     })
   } },
-  { id: "SET-46", state: "off", vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon"], title: "A long subscription gives Plan two whole slots", run: function(t) {
+  { id: "SET-46", state: "off", vars: ["SUBSCRIPTION=Active until Saturday, August 14, 2027 at noon"], title: "A long line gives Subscription two whole slots", run: function(t) {
     open(t)
     var list = t.panel.settingsFlick
     show(t, t.panel.settingIds.length - 1)

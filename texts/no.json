@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN svarte ikke. Prøv igjen",
   "signin.offline": "Du er ikke på nett. Sjekk internettforbindelsen og prøv igjen",
   "signin.pasteToken": "Eller lim inn et tilgangstoken",
-  "signin.notSecret": "Dette er ikke et tilgangstoken",
+  "signin.notSecret": "Dette er ikke et tilgangstoken. Kopier det på nytt, eller lag et nytt i Nord Account",
   "signin.badToken": "NordVPN godtok ikke dette tokenet. Kopier det på nytt, eller lag et nytt i Nord Account",
   "signin.submit": "Logg inn",
   "signin.tokens": "Hent et tilgangstoken",

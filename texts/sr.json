@@ -203,7 +203,7 @@
   "defaults.dns": "DNS сервери које сте додали биће уклоњени",
 
   "account.title": "Налог",
-  "plan.title": "Пакет",
+  "plan.title": "Претплата",
   "plan.manage": "Управљај",
   "plan.unknown": "Претплата непозната",
   "account.unknown": "Имејл непознат",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN није одговорио. Покушајте поново",
   "signin.offline": "Нисте повезани на интернет. Проверите интернет везу и покушајте поново",
   "signin.pasteToken": "Или налепите приступни токен",
-  "signin.notSecret": "Ово није приступни токен",
+  "signin.notSecret": "Ово није приступни токен. Копирајте га поново или направите нови у Nord Account-у",
   "signin.badToken": "NordVPN није прихватио овај приступни токен. Копирајте га поново или направите нови у Nord Account-у",
   "signin.submit": "Пријави се",
   "signin.tokens": "Направи приступни токен",

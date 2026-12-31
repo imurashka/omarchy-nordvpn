@@ -203,7 +203,7 @@
   "defaults.dns": "你添加的 DNS 服务器将被移除",
 
   "account.title": "账户",
-  "plan.title": "套餐",
+  "plan.title": "订阅",
   "plan.manage": "管理",
   "plan.unknown": "订阅状态未知",
   "account.unknown": "邮箱未知",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN 没有响应，请重试",
   "signin.offline": "没有网络连接。请检查后重试",
   "signin.pasteToken": "或粘贴访问令牌",
-  "signin.notSecret": "这不是访问令牌",
+  "signin.notSecret": "这不是访问令牌。请重新复制，或在 Nord Account 中创建新令牌",
   "signin.badToken": "无法登录：访问令牌无效。请重新复制，或在 Nord Account 中创建新令牌",
   "signin.submit": "登录",
   "signin.tokens": "获取访问令牌",

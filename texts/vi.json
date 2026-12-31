@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN không phản hồi. Hãy thử lại",
   "signin.offline": "Không có kết nối internet. Hãy kiểm tra và thử lại",
   "signin.pasteToken": "Hoặc dán mã truy cập",
-  "signin.notSecret": "Đây không phải là mã truy cập",
+  "signin.notSecret": "Đây không phải là mã truy cập. Hãy sao chép lại, hoặc tạo mã mới trong Nord Account",
   "signin.badToken": "NordVPN không chấp nhận mã này. Hãy sao chép lại, hoặc tạo mã mới trong Nord Account",
   "signin.submit": "Đăng nhập",
   "signin.tokens": "Lấy mã truy cập",

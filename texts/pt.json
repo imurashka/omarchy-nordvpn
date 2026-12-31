@@ -203,7 +203,7 @@
   "defaults.dns": "Os servidores DNS que adicionaste serão removidos",
 
   "account.title": "Conta",
-  "plan.title": "Plano",
+  "plan.title": "Subscrição",
   "plan.manage": "Gerir",
   "plan.unknown": "Subscrição desconhecida",
   "account.unknown": "E-mail desconhecido",
@@ -230,7 +230,7 @@
   "signin.timeout": "A NordVPN não respondeu. Tenta de novo",
   "signin.offline": "Estás offline. Verifica a tua ligação à internet e tenta de novo",
   "signin.pasteToken": "Ou cola um token de acesso",
-  "signin.notSecret": "Isto não é um token de acesso",
+  "signin.notSecret": "Isto não é um token de acesso. Copia-o de novo ou cria um novo na Nord Account",
   "signin.badToken": "A NordVPN não aceitou este token. Copia-o de novo ou cria um novo na Nord Account",
   "signin.submit": "Iniciar sessão",
   "signin.tokens": "Obter um token de acesso",

@@ -203,7 +203,7 @@
   "defaults.dns": "你新增的 DNS 伺服器都會被移除",
 
   "account.title": "帳戶",
-  "plan.title": "方案",
+  "plan.title": "訂閱",
   "plan.manage": "管理",
   "plan.unknown": "訂閱狀態不明",
   "account.unknown": "電子郵件不明",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN 沒有回應，請重試",
   "signin.offline": "你目前處於離線狀態。請檢查你的網路連線，然後再試一次",
   "signin.pasteToken": "或貼上存取權杖",
-  "signin.notSecret": "這不是存取權杖",
+  "signin.notSecret": "這不是存取權杖。請重新複製，或在 Nord Account 中產生新權杖",
   "signin.badToken": "無法登入：存取權杖無效。請重新複製，或在 Nord Account 中產生新權杖",
   "signin.submit": "登入",
   "signin.tokens": "取得存取權杖",

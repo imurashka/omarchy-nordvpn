@@ -203,7 +203,7 @@
   "defaults.dns": "Ваші DNS-сервери буде видалено",
 
   "account.title": "Обліковий запис",
-  "plan.title": "Тариф",
+  "plan.title": "Підписка",
   "plan.manage": "Керувати",
   "plan.unknown": "Немає даних про підписку",
   "account.unknown": "Електронна адреса невідома",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN не відповів. Спробуйте ще раз",
   "signin.offline": "Ви не в мережі. Перевірте з’єднання з інтернетом і спробуйте ще раз",
   "signin.pasteToken": "Або вставте токен доступу",
-  "signin.notSecret": "Це не токен доступу",
+  "signin.notSecret": "Це не токен доступу. Скопіюйте його ще раз або створіть новий у Nord Account",
   "signin.badToken": "NordVPN не прийняв цей токен. Скопіюйте його ще раз або створіть новий у Nord Account",
   "signin.submit": "Увійти",
   "signin.tokens": "Отримати токен доступу",

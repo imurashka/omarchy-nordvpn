@@ -203,7 +203,7 @@
   "defaults.dns": "आपके जोड़े गए DNS सर्वर हट जाएँगे",
 
   "account.title": "खाता",
-  "plan.title": "प्लान",
+  "plan.title": "सदस्यता",
   "plan.manage": "मैनेज करें",
   "plan.unknown": "सदस्यता की जानकारी नहीं मिली",
   "account.unknown": "ईमेल की जानकारी नहीं मिली",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN ने जवाब नहीं दिया। फिर कोशिश करें",
   "signin.offline": "आप ऑफ़लाइन हैं। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें",
   "signin.pasteToken": "या एक्सेस टोकन पेस्ट करें",
-  "signin.notSecret": "यह एक्सेस टोकन नहीं है",
+  "signin.notSecret": "यह एक्सेस टोकन नहीं है। इसे फिर से कॉपी करें, या Nord Account में नया टोकन बनाएँ",
   "signin.badToken": "NordVPN ने यह टोकन स्वीकार नहीं किया। इसे फिर से कॉपी करें, या Nord Account में नया टोकन बनाएँ",
   "signin.submit": "लॉग इन करें",
   "signin.tokens": "एक्सेस टोकन पाएँ",

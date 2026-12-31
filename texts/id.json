@@ -203,7 +203,7 @@
   "defaults.dns": "Server DNS yang Anda tambahkan akan dihapus",
 
   "account.title": "Akun",
-  "plan.title": "Paket",
+  "plan.title": "Langganan",
   "plan.manage": "Kelola",
   "plan.unknown": "Langganan tidak diketahui",
   "account.unknown": "Email tidak diketahui",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN tidak merespons. Coba lagi",
   "signin.offline": "Anda sedang offline. Periksa koneksi internet Anda dan coba lagi",
   "signin.pasteToken": "Atau tempel token akses",
-  "signin.notSecret": "Ini bukan token akses",
+  "signin.notSecret": "Ini bukan token akses. Salin lagi, atau buat token baru di Nord Account",
   "signin.badToken": "NordVPN tidak menerima token ini. Salin lagi, atau buat token baru di Nord Account",
   "signin.submit": "Masuk",
   "signin.tokens": "Dapatkan token akses",

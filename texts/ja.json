@@ -203,7 +203,7 @@
   "defaults.dns": "自分で設定した DNS サーバーは削除されます",
 
   "account.title": "アカウント",
-  "plan.title": "プラン",
+  "plan.title": "サブスクリプション",
   "plan.manage": "管理",
   "plan.unknown": "サブスクリプション不明",
   "account.unknown": "メールアドレス不明",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN から応答がありませんでした。もう一度お試しください",
   "signin.offline": "オフラインです。インターネット接続を確認して、もう一度お試しください",
   "signin.pasteToken": "またはアクセストークンを貼り付け",
-  "signin.notSecret": "これはアクセストークンではありません",
+  "signin.notSecret": "これはアクセストークンではありません。もう一度コピーするか、Nord Account で新しいトークンを作成してください",
   "signin.badToken": "アクセストークンが無効なため、ログインできませんでした。もう一度コピーするか、Nord Account で新しいトークンを作成してください",
   "signin.submit": "ログイン",
   "signin.tokens": "アクセストークンを取得",

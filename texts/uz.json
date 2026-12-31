@@ -203,7 +203,7 @@
   "defaults.dns": "Siz qoʻshgan DNS serverlar olib tashlanadi",
 
   "account.title": "Hisob",
-  "plan.title": "Tarif",
+  "plan.title": "Obuna",
   "plan.manage": "Boshqarish",
   "plan.unknown": "Obuna nomaʼlum",
   "account.unknown": "Email nomaʼlum",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN javob bermadi. Qayta urinib koʻring",
   "signin.offline": "Internet aloqasi yoʻq. Uni tekshirib, qayta urinib koʻring",
   "signin.pasteToken": "Yoki kirish tokenini joylashtiring",
-  "signin.notSecret": "Bu kirish tokeni emas",
+  "signin.notSecret": "Bu kirish tokeni emas. Uni qayta nusxalang yoki Nord Accountda yangisini yarating",
   "signin.badToken": "NordVPN bu tokenni qabul qilmadi. Uni qayta nusxalang yoki Nord Accountda yangisini yarating",
   "signin.submit": "Kirish",
   "signin.tokens": "Kirish tokenini olish",

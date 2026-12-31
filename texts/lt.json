@@ -203,7 +203,7 @@
   "defaults.dns": "Jūsų pridėti DNS serveriai bus pašalinti",
 
   "account.title": "Paskyra",
-  "plan.title": "Planas",
+  "plan.title": "Prenumerata",
   "plan.manage": "Tvarkyti",
   "plan.unknown": "Prenumerata nežinoma",
   "account.unknown": "El. paštas nežinomas",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN neatsakė. Bandykite dar kartą",
   "signin.offline": "Nesate prisijungę prie interneto. Patikrinkite interneto ryšį ir bandykite dar kartą",
   "signin.pasteToken": "Arba įklijuokite prieigos raktą",
-  "signin.notSecret": "Tai ne prieigos raktas",
+  "signin.notSecret": "Tai ne prieigos raktas. Nukopijuokite jį dar kartą arba sukurkite naują raktą Nord Account svetainėje",
   "signin.badToken": "Nepavyko prisijungti: prieigos raktas negalioja. Nukopijuokite jį dar kartą arba sukurkite naują raktą Nord Account svetainėje",
   "signin.submit": "Prisijungti",
   "signin.tokens": "Gauti prieigos raktą",

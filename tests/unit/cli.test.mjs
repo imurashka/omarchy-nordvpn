@@ -196,9 +196,8 @@ test("clean removes terminal codes and control characters", () => {
   assert.equal(Cli.clean("\u001b[33mWarning\u001b[0m\u0007 text"), "Warning  text")
 })
 
-test("an error line loses its colors and is cut to 200 characters", () => {
-  const line = Cli.firstLine("\u001b[31m" + "e".repeat(500) + "\u001b[0m\n")
-  assert.equal(line, "e".repeat(200))
+test("an error loses its colors and is cut to 400 characters", () => {
+  assert.equal(Cli.reason("\u001b[31m" + "e".repeat(500) + "\u001b[0m\n"), "e".repeat(400))
 })
 
 test("polls every second while open, faster while busy, else as set", () => {
@@ -498,8 +497,7 @@ Transfer: <b>x</b> received, <img src=x> sent
   assert.deepEqual([status.received, status.sent], ["<b>x</b>", "<img src=x>"])
   assert.deepEqual(Cli.parseAccount(`Account information\nEmail address: ${markup}\nSubscription: ${markup}\nDedicated IP: ${markup}\n`, 0),
     { loggedIn: true, email: markup, subscription: markup, details: { "account-created": "", "dedicated-ip": markup, "dedicated-server": "", mfa: "" } })
-  assert.equal(Cli.firstLine(`\n\u001b[31m${markup}\u001b[0m\n`), markup)
-  assert.equal(Cli.actionResult(["connect"], 1, `${markup}\n`, "").error, markup)
+  assert.equal(Cli.actionResult(["connect"], 1, `\n\u001b[31m${markup}\u001b[0m\n`, "").error, markup)
 })
 
 test("NordVPN's longest reason is read whole: a Restore that worked in part", () => {

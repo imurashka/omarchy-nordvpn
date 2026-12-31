@@ -203,7 +203,7 @@
   "defaults.dns": "আপনার যোগ করা DNS সার্ভারগুলো মুছে যাবে",
 
   "account.title": "অ্যাকাউন্ট",
-  "plan.title": "প্ল্যান",
+  "plan.title": "সাবস্ক্রিপশন",
   "plan.manage": "পরিচালনা করুন",
   "plan.unknown": "সাবস্ক্রিপশন অজানা",
   "account.unknown": "ইমেল অজানা",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN সাড়া দেয়নি। আবার চেষ্টা করুন",
   "signin.offline": "আপনি অফলাইনে আছেন। ইন্টারনেট সংযোগ ঠিক আছে কি না দেখে আবার চেষ্টা করুন",
   "signin.pasteToken": "অথবা একটি অ্যাক্সেস টোকেন পেস্ট করুন",
-  "signin.notSecret": "এটি অ্যাক্সেস টোকেন নয়",
+  "signin.notSecret": "এটি অ্যাক্সেস টোকেন নয়। আবার কপি করুন, বা Nord Account-এ একটি নতুন টোকেন তৈরি করুন",
   "signin.badToken": "NordVPN এই টোকেন গ্রহণ করেনি। আবার কপি করুন, বা Nord Account-এ একটি নতুন টোকেন তৈরি করুন",
   "signin.submit": "লগইন করুন",
   "signin.tokens": "অ্যাক্সেস টোকেন নিন",
