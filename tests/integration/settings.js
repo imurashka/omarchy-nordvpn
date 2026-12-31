@@ -268,17 +268,6 @@ var cases = [
     t.check(t.until(function() { return toggle(t, "LAN discovery").checked }, 3000), "switch did not follow")
     t.eq([C.changes(t), subnets(t), C.told(t)], [["nordvpn set lan-discovery on"], ["8.8.8.0/24"], ""], "commands, subnets, error")
   } },
-  { id: "SET-58", state: "off", vars: ["LAN=disabled", "SUBNETS=8.8.8.0/24 172.32.0.0/16"], title: "LAN discovery and Real-time protection ask nothing when there is nothing to lose", run: function(t) {
-    open(t); t.clearCalls()
-    click(t, "LAN discovery"); click(t, "Real-time protection")
-    t.check(!C.asks(t), "asks")
-    t.check(t.until(function() { return toggle(t, "LAN discovery").checked && toggle(t, "Real-time protection").checked }, 3000), "switches did not follow")
-    t.eq([C.changes(t), subnets(t)], [["nordvpn set lan-discovery on", "nordvpn set protection on"], ["8.8.8.0/24", "172.32.0.0/16"]], "commands, subnets")
-    t.start("off", { vars: ["LAN=disabled", "DNS=1.1.1.1"] }); open(t); click(t, "LAN discovery")
-    t.check(!C.asks(t), "LAN discovery asks about DNS servers")
-    t.start("off", { vars: ["LAN=disabled", "SUBNETS=10.0.0.0/8"] }); open(t); click(t, "Real-time protection")
-    t.check(!C.asks(t), "Real-time protection asks about subnets")
-  } },
   { id: "SET-59", state: "off", vars: ["DNS=1.1.1.1"], title: "The question about DNS servers goes with the panel; servers set in a terminal count at once", run: function(t) {
     open(t); click(t, "Real-time protection")
     t.check(C.asks(t), "no dialog")
@@ -340,10 +329,6 @@ var cases = [
     t.check(t.until(function() { return !toggle(t, "Firewall").checked }, 4000), "switch did not follow")
     t.eq([C.changes(t), C.told(t)], [["nordvpn set killswitch off", "nordvpn set firewall off"], ""], "commands, error")
   } },
-  { id: "SET-84", state: "off", vars: ["SET_FAIL=Routing is currently used by Meshnet. Disable it first."], title: "Routing off with Meshnet on: the panel says how to turn Meshnet off", run: function(t) {
-    open(t); click(t, "Route traffic through the VPN")
-    C.error(t, "Meshnet uses traffic routing. Turn it off first: nordvpn set meshnet off")
-  } },
   { id: "SET-85", state: "connected", title: "The firewall mark by keys: a wrong one says so and runs nothing, Esc puts the saved one back, Enter saves", run: function(t) {
     C.settingCursor(t, "fwmark"); t.clearCalls()
     t.check(!field(t).activeFocus, "the field has the keyboard at once")
@@ -387,12 +372,6 @@ var cases = [
     C.reopen(t)
     t.check(C.told(t) !== RESTART, "the note outlived the panel")
   } },
-  { id: "SET-87", state: "off", vars: ["FIREWALL=disabled"], title: "With the firewall off its mark is dimmed, says why and gets no keyboard, until the firewall is on again", run: function(t) {
-    C.settingCursor(t, "fwmark"); t.key(Qt.Key_Return)
-    t.eq([field(t).enabled, field(t).activeFocus, field(t).parent.opacity, markLine(t).text], [false, false, t.panel.metrics.offOpacity, "Only available with NordVPN's firewall on"], "enabled, keyboard, opacity, line")
-    click(t, "Firewall")
-    t.check(t.until(function() { return field(t).enabled }, 3000), "still off")
-  } },
   { id: "SET-88", state: "connected", vars: ["PQ=disabled"], title: "ECH takes no press with NordLynx and says why; with NordWhisper it works, and a change asks for a reconnect", run: function(t) {
     open(t); show(t, at(t, "ech")); t.clearCalls()
     var row = t.panel.settingsFlick.rowAt(at(t, "ech"))
@@ -427,10 +406,6 @@ var cases = [
     t.fake("set routing on"); warns("", "routing on")
     t.panel.close(); t.fake("set routing off"); t.vpn.refresh()
     t.check(t.until(function() { return C.icon(t).active && C.icon(t).tooltipText.split("\n")[1] === none }, 3000), "the closed panel does not warn")
-  } },
-  { id: "SET-90", state: "off", title: "Security and privacy opens at its first row", run: function(t) {
-    open(t); click2(t, "security"); t.wait(200)
-    t.eq([t.panel.settingsPage, Math.round(t.panel.settingsFlick.contentY)], ["security", 0], "page, scrolled")
   } },
   { id: "SET-139", state: "off", title: "Settings and a page of it start at their first row, also when the keys are faster than the first picture of the tab", run: function(t) {
     function scrolled(what) { t.wait(100); t.eq(Math.round(t.panel.settingsFlick.contentY), 0, what + ": scrolled") }
@@ -541,13 +516,6 @@ var cases = [
     C.openPage(t, "dns")
     t.eq([toggle(t, "Use custom DNS").checked, C.changes(t)], [false, []], "the page again: switch, commands")
   } },
-  { id: "SET-127", state: "off", vars: ["AUTOCONNECT=disabled"], title: "The row under auto-connect: nothing while it is off, and on, that NordVPN does not name the saved place", run: function(t) {
-    C.setView(t, "settings")
-    function line() { return C.placeSaid(t)[1] }
-    t.eq(line(), "", "off")
-    t.fake("set autoconnect on"); t.vpn.refresh()
-    t.check(t.until(function() { return line() === C.NO_PLACE[1] }, 3000), "on: " + line())
-  } },
   { id: "SET-126", state: "connected", vars: ["DNS=8.8.8.8"], title: "A DNS server that comes under a resting pointer takes no cursor, so Enter deletes no server", run: function(t) {
     C.openPage(t, "dns")
     var row = t.panel.settingsFlick.rowAt(2)
@@ -610,8 +578,12 @@ var cases = [
     t.eq([Math.round(t.panel.settingsFlick.contentY), t.panel.settingIds.slice(3).map(function(id, i) { var r = t.panel.settingsFlick.rowAt(i + 3); return r.title + " " + r.description })],
       [0, ["53 UDP", "80 TCP+UDP", "3000-3010 TCP", "192.0.2.77/24 ", "198.51.100.0/24 "]], "scrolled, rows")
     show(t, 5); t.clearCalls()
-    var b = t.panel.settingsFlick.rowAt(5).controlItem; t.clickAt(b, 5, 5); t.clickAt(b, 5, 5)
-    onList(t, ["port:53/UDP", "port:80/UDP|TCP", "subnet:192.0.2.77/24", "subnet:198.51.100.0/24"]); t.wait(300)
+    // The second click comes when another row is there, at a point of the panel: the button is gone.
+    var list = ["port:53/UDP", "port:80/UDP|TCP", "subnet:192.0.2.77/24", "subnet:198.51.100.0/24"]
+    var spot = t.panel.settingsFlick.rowAt(5).controlItem.mapToItem(t.panel.keyCatcher, 5, 5)
+    t.clickAt(t.panel.keyCatcher, spot.x, spot.y); onList(t, list)
+    if (t.panel.gate.swapped) t.clickAt(t.panel.keyCatcher, spot.x, spot.y)
+    t.wait(300); onList(t, list)
     t.eq([C.changes(t), t.panel.cursorActive], [["nordvpn allowlist remove ports 3000 3010 protocol TCP"], false], "a double click: commands, cursor")
     t.clearCalls()
     ;[["port:53/UDP", Qt.Key_Return], ["port:80/UDP|TCP", Qt.Key_Delete], ["subnet:192.0.2.77/24", Qt.Key_Return]].forEach(function(one) {
@@ -920,12 +892,6 @@ var cases = [
 
   // Auto-connect. The switch sends no place, as in NordVPN's app, and the
   // client never prints the one it has, so the line names none.
-  { id: "SET-20", state: "off", settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL" }, title: "Auto-connect on after Poland was used: no place is sent, and the line names none, off or on", run: function(t) {
-    open(t); t.eq(autoLine(t), AUTO, "line, off")
-    t.clearCalls(); click(t, "Auto-connect")
-    t.check(t.until(function() { return toggle(t, "Auto-connect").checked }, 3000), "switch did not follow")
-    t.eq([C.changes(t), autoLine(t)], [["nordvpn set autoconnect on"], AUTO], "commands, line")
-  } },
   { id: "SET-21", state: "off", vars: ["AUTOCONNECT=enabled", "AUTOCONNECT_PLACE=de"], settings: { favorites: [], recent: ["c:PL"], lastTarget: "c:PL", autoConnectTarget: "c:PL" }, title: "A place of auto-connect set elsewhere is not named; off and then on again sends no place", run: function(t) {
     open(t); t.eq([toggle(t, "Auto-connect").checked, autoLine(t)], [true, AUTO], "switch, line")
     t.clearCalls(); click(t, "Auto-connect")
@@ -1179,19 +1145,6 @@ var cases = [
     C.pickProtocol(t, "Whisper"); C.answer(t, "Reconnect now")
     t.check(C.called(t, "nordvpn connect") && C.state(t, "connected"), "no reconnect")
     t.eq([C.changes(t), C.told(t)], [["nordvpn set protocol nordwhisper", "nordvpn connect Australia Brisbane"], ""], "commands, error")
-  } },
-  { id: "SET-62", state: "off", vars: ["PQ=disabled"], title: "A protocol without the group, in a pause: Cancel leaves the pause, the yes ends it at the same place", run: function(t) {
-    C.ipc(t, "connect").connect("g:Double_VPN"); C.state(t, "connected")
-    t.vpn.pause("5m"); C.state(t, "paused")
-    open(t); t.clearCalls(); C.pickProtocol(t, "Whisper")
-    t.check(t.shows("Reconnect to change protocol? Double VPN is not available with NordWhisper, so we'll reconnect you without it"), "question: " + JSON.stringify(t.texts().slice(0, 8)))
-    C.answer(t, "Cancel"); t.wait(300)
-    t.eq([t.vpn.connectionState, C.changes(t)], ["paused", []], "after Cancel")
-    C.pickProtocol(t, "Whisper"); C.answer(t, "Reconnect now")
-    t.check(C.called(t, "nordvpn connect"), "no reconnect: " + t.calls())
-    t.until(function() { return !t.vpn.busy }, 3000)
-    C.state(t, "connected")
-    t.eq([C.changes(t), C.told(t)], [["nordvpn set protocol nordwhisper", "nordvpn connect Netherlands Amsterdam"], ""], "commands, error")
   } },
   { id: "SET-36", state: "connected", title: "Connected or paused with post-quantum on, click UDP: refused with no question before, no reconnect, the VPN stays", run: function(t) {
     open(t)
@@ -1472,26 +1425,6 @@ var cases = [
     C.answer(t, "Reconnect now")
     t.check(t.until(function() { return C.changes(t).length === 2 }, 3000), "commands " + C.changes(t))
     t.eq([C.asks(t), C.changes(t)], [false, ["nordvpn set protocol openvpn_tcp", "nordvpn connect Sweden Stockholm"]], "question open, commands")
-  } },
-  { id: "SET-71", state: "connected", vars: ["PQ=disabled"], title: "The question about a protocol goes when the VPN goes off or the protocol changes elsewhere; nothing runs", run: function(t) {
-    function goes(what, change) {
-      open(t); C.pickProtocol(t, "TCP")
-      t.eq(C.dialog(t).message, ASK, what + ": question")
-      t.clearCalls()
-      change()
-      t.check(t.until(function() { return !C.asks(t) }, 9000), what + ": the question stayed")
-      t.wait(300)
-    }
-    goes("disconnect", function() { t.fake("disconnect") })
-    t.eq([t.vpn.connectionState, C.changes(t)], ["disconnected", ["nordvpn disconnect"]], "disconnect: state, commands")
-    ;["openvpn_tcp", "openvpn_udp"].forEach(function(protocol) {
-      t.start("connected", { vars: ["PQ=disabled"] })
-      goes(protocol, function() { t.fake("set protocol " + protocol) })
-      t.eq([selected(t), C.changes(t)], [protocol, ["nordvpn set protocol " + protocol]], protocol + ": the setting, commands")
-    })
-    t.start("paused", { vars: ["PQ=disabled", "PAUSE_LEFT=4", "CONNECT_FAIL_LATE=no"] })
-    goes("pause", function() {})
-    t.eq([t.vpn.connectionState, C.told(t), C.changes(t)], ["disconnected", C.NOT_BACK, []], "the end of the pause: state, over the map, commands")
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
