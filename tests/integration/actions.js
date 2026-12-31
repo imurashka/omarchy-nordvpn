@@ -189,6 +189,10 @@ var cases = [
     t.check(C.notCalled(t, "nordvpn pause"), "pause ran")
     t.move(page, at.x + 2, at.y); t.wait(50)
     t.check(t.panel.mainIndex > 0, "the pointer moved, cursor " + t.panel.mainIndex)
+    t.key(Qt.Key_Escape); t.click(t.button("Pause")); t.wait(150)
+    // To the map, where there is nothing to press.
+    t.move(page, 200, 150); t.wait(50)
+    t.eq([t.panel.pauseOpen, t.panel.hot("main"), t.panel.mainIndex], [true, true, 0], "the pointer left the lengths in one move: open, cursor on 5m")
   } },
   { id: "ACT-21", state: "connected", title: "A pause runs for the length that was pressed: the head counts down, the buttons are Resume now and Disconnect", run: function(t) {
     t.clearCalls()
@@ -699,9 +703,9 @@ var cases = [
     t.check(t.until(function() { return C.told(t) !== "" }, 2000), "no error")
     t.eq(C.told(t), "Connecting to NordVPN is already in progress.", "over the map")
     t.eq([t.settings.recent, t.vpn.pendingKey], [[], ""], "recent, place")
-    // The VPN goes elsewhere while the panel is closed: the error is old at the opening.
-    C.state(t, "connected"); t.setVar("CONNECT_SECONDS=0"); t.fake("connect nl")
-    t.panel.open()
-    t.check(t.until(function() { return C.hero(t).indexOf("🇳🇱 ") === 0 && C.told(t) === "" }, 2000), "the old error over the new connection: " + C.told(t) + ", " + C.hero(t))
+    // That one lands while the panel is closed: the error is old at the opening.
+    C.state(t, "connected")
+    t.panel.open(); t.wait(200)
+    t.eq([C.hero(t).indexOf("🇸🇪 "), C.told(t)], [0, ""], "the head names Sweden, the old error over the new connection")
   } },
 ]

@@ -45,6 +45,7 @@ CursorSurface {
     hoverEnabled: true
     cursorShape: setting.clickable && setting.usable ? Qt.PointingHandCursor : Qt.ArrowCursor
     onEntered: setting.hovered()
+    onPositionChanged: setting.hovered()
     onClicked: if (setting.clickable) setting.clicked()
   }
 

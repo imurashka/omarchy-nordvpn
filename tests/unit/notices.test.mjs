@@ -6,7 +6,7 @@ import { load } from "./load.mjs"
 const Notices = load("Notices.js")
 
 const tunnel = (server, uptime) => ({ state: "connected", server, uptime })
-const [paused, off, silent] = ["paused", "disconnected", "unknown"].map(state => ({ state, server: "", uptime: -1 }))
+const [paused, off, silent, connecting] = ["paused", "disconnected", "unknown", "connecting"].map(state => ({ state, server: "", uptime: -1 }))
 const WARSAW = tunnel("Poland #282", 100)
 const BERLIN = tunnel("Germany #1234", 5)
 
@@ -93,6 +93,13 @@ test("a change that the command itself made is not a new one", () => {
   // One with no answer is not the first one either.
   assert.equal(said(after(status(WARSAW, closed), FAILS, status(silent, closed), status(off, closed))), "error")
   assert.equal(said(after(...failed, status(silent, closed), status(BERLIN, closed))), "")
+  // Refused, since a connect from elsewhere runs. That one lands, or it does not.
+  const refused = [status(off, closed), FAILS, status(connecting, closed)]
+  assert.equal(said(after(...refused, status(BERLIN, closed))), "")
+  assert.equal(said(after(...refused, status(off, closed))), "error")
+  // A panel that is open keeps the error, and any panel the note: that connect can be older than the setting.
+  assert.equal(said(after(RECONNECT, FAILS, status(connecting), status(BERLIN))), "error reconnect")
+  assert.equal(said(after(RECONNECT, FAILS, status(connecting, closed), status(BERLIN, closed))), "reconnect")
   // The panel opened, and the status of the opening brings the change.
   assert.equal(said(after(...failed, status(BERLIN))), "")
   // The x of an error does not make the next change the first one for a note under it.

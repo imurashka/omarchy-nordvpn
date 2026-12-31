@@ -88,10 +88,14 @@ function next(before, event, what) {
   } else if (event === "status") {
     // No answer says nothing of a change: the next status is compared with the last one.
     if (what.status.state === "unknown") return before
-    if (!before.fresh && Answer.changed(before.status, what.status)) {
-      end(["reconnect", "routing"])
+    if (!before.fresh) {
+      var changed = Answer.changed(before.status, what.status)
+      // A connect that was on its way may have the old settings still, so a note
+      // stays, but an error is old once it has landed.
+      var landed = before.status.state === "connecting" && what.status.state === "connected"
+      if (changed) end(["reconnect", "routing"])
       // An open panel keeps its error to be read.
-      if (!before.seen) end(["error"])
+      if ((changed || landed) && !before.seen) end(["error"])
     }
     if (!what.again) out.fresh = false
     out.status = what.status
