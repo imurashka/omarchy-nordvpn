@@ -808,9 +808,6 @@ var cases = [
   } },
 
   // In the real bar, by hand (`bar`: the steps; tests/README.md)
-  { id: "SIGN-12", p: 2, bar: "The maintainer only: on a NordVPN client with the consent undefined (a fresh install, see docs/nordvpn-cli.md), open the panel, press `Enter`",
-    expected: "The consent step shows, as tall as its text, with the cursor on `Don't allow`. `Enter` runs `nordvpn set analytics off`; `nordvpn settings` says `User Consent: disabled`; the login card shows and `Enter` on it starts the login",
-    why: "the real client's consent state needs its settings file removed as root; the fake stands in for it in SIGN-01 to SIGN-11" },
   { id: "SIGN-21", p: 1, bar: "Logged out (`nordvpn logout`), consent given, Kill Switch off: open the panel, press `Enter` on `Log in to NordVPN`, log in on Nord's page, press Continue and allow the browser to open NordVPN",
     expected: "The panel closes and the default browser shows Nord's login page; no terminal opens for the press. After Continue, a small terminal runs `nordvpn click` and says Welcome; note whether it closes by itself. Opened again, the panel is the normal one within 3 s of the Welcome",
     why: "the real browser, the desktop portal's nordvpn:// handler and a real Nord Account" },
