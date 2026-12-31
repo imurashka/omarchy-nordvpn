@@ -2,7 +2,7 @@
 .import "common.js" as C
 
 // The keyboard. The cursor is the highlight on one item of one area: the
-// buttons under the map (`main`), the tabs, or the content of the tab; setup
+// head, the buttons under the map (`main`), the tabs, or the content of the tab; setup
 // and login are areas of their own. The focus is where typed text goes:
 // the search field on Favorites, Locations and while searching, the panel
 // itself on Specialty and Settings. The mouse moves the cursor too. The logic
@@ -11,7 +11,12 @@
 
 var K = { down: Qt.Key_Down, up: Qt.Key_Up, left: Qt.Key_Left, right: Qt.Key_Right, enter: Qt.Key_Return, esc: Qt.Key_Escape, del: Qt.Key_Delete, space: Qt.Key_Space }
 
-function cur(t) { var p = t.panel; return p.cursorActive ? p.area + ":" + (p.area === "main" ? p.mainIndex : p.area === "tabs" ? p.view : p.listView ? C.rowTitles(t)[p.locIndex] : p.settingIds[p.settingIndex]) : "none" }
+function cur(t) { var p = t.panel; return p.cursorActive ? p.area + ":" + (p.area === "head" ? p.headItem : p.area === "main" ? p.mainIndex : p.area === "tabs" ? p.view : p.listView ? C.rowTitles(t)[p.locIndex] : p.settingIds[p.settingIndex]) : "none" }
+// What is lit in the head.
+function lit(t) {
+  var link = C.named(t, "releaseNotes")
+  return t.findAll(function(i) { return i.objectName === "headCursor" && i.visible && i.hasCursor }).map(function(i) { return i.item }).concat(link && link.hasCursor ? ["notes"] : [])
+}
 function searchFocused(t) { return t.panel.searchField && t.panel.searchField.activeFocus }
 // To the tabs from the buttons.
 function toTabs(t) { for (var i = 0; i < 4 && t.panel.area !== "tabs"; i++) t.key(t.panel.area === "main" ? K.down : K.up) }
@@ -172,10 +177,37 @@ var cases = [
     t.eq(t.panel.area, "tabs", "area")
     t.check(t.panel.pauseOpen, "lengths closed")
   } },
-  { id: "KEY-28", state: "connected", title: "↑ on the buttons stays; the page at its top", run: function(t) {
-    t.key(K.up)
-    t.eq(cur(t), "main:0", "cursor")
+  { id: "KEY-28", state: "connected", title: "↑ on the buttons goes to Support and stays there, the page at its top; Enter opens it, ↓ goes back", run: function(t) {
+    var seen = []
+    t.key(K.right)
+    ;[K.up, K.up, K.right, K.down, K.up].forEach(function(key) { t.key(key); seen.push(cur(t)) })
+    t.eq(seen, ["head:support", "head:support", "head:support", "main:1", "head:support"], "cursor")
+    t.eq([lit(t), C.hint(t)], [["support"], "↑↓ move · Enter press · Alt+1–4 tabs"], "lit, keys")
     t.eq(Math.round(t.panel.panelFlick.contentY), -t.panel.panelFlick.topMargin, "page scroll")
+    t.clearCalls(); t.key(K.enter)
+    t.check(C.called(t, "open https://buymeacoffee.com/imurashka"), "Support " + t.calls())
+    C.closedFor(t, "the browser")
+  } },
+  { id: "KEY-212", state: "connected", release: "99.0.0", title: "By keys to the head: Update, What's new and Restart shell, each does what its click does", run: function(t) {
+    t.check(t.until(function() { return t.vpn.updateVersion !== "" }, 3000), "no update found")
+    var seen = []
+    ;[K.up, K.right, K.right, K.left].forEach(function(key) { t.key(key); seen.push(cur(t)); t.eq(lit(t), [cur(t).slice(5)], "lit") })
+    t.eq(seen, ["head:update", "head:notes", "head:notes", "head:update"], "cursor")
+    t.clearCalls(); t.key(K.enter)
+    t.check(C.called(t, "terminal " + t.vpn.updateCommand), "update " + t.calls())
+    C.closedFor(t, "the terminal")
+    t.key(K.up); t.key(K.right); t.clearCalls(); t.key(K.enter)
+    t.check(C.called(t, "open https://github.com/imurashka/omarchy-nordvpn/releases/tag/v99.0.0"), "page " + t.calls())
+    C.closedFor(t, "the browser")
+    t.key(K.up); t.clearCalls()
+    C.installFiles(t, "99.0.0")
+    t.check(t.until(function() { return t.panel.headItems[0] === "restart" }, 2000), "no Restart shell")
+    t.key(K.enter)
+    t.eq([cur(t), lit(t), t.calls().filter(function(c) { return !/^nordvpn (status|settings)/.test(c) })], ["none", [], []], "Restart shell came under the cursor: cursor, lit, calls after Enter")
+    t.key(K.up); t.key(K.up)
+    t.eq([cur(t), lit(t)], ["head:restart", ["restart"]], "cursor, lit")
+    t.key(K.enter)
+    t.check(C.called(t, "restart-shell"), "restart " + t.calls())
   } },
   { id: "KEY-29", state: "connected", title: "The cursor on Disconnect goes to Quick connect when the VPN turns off", run: function(t) {
     t.key(K.right); t.key(K.right)
@@ -640,17 +672,18 @@ var cases = [
     var out = []
     t.hover(t.row("Netherlands")); out.push(cur(t))
     t.key(K.down); out.push(cur(t))
-    function lit() { return ["favorites", "locations"].filter(function(view) { return tab(t, view).hasCursor }) }
+    function litTab() { return ["favorites", "locations"].filter(function(view) { return tab(t, view).hasCursor }) }
     t.hover(tab(t, "locations")); out.push(cur(t))
-    t.eq(lit(), ["locations"], "the tab that is lit under the mouse")
+    t.eq(litTab(), ["locations"], "the tab that is lit under the mouse")
     t.hover(t.button("Pause")); out.push(cur(t))
     t.key(K.right); out.push(cur(t))
     t.key(K.down)
-    t.eq([cur(t), lit()], ["tabs:favorites", ["favorites"]], "by keys: cursor, the tab that is lit")
+    t.eq([cur(t), litTab()], ["tabs:favorites", ["favorites"]], "by keys: cursor, the tab that is lit")
     toView(t, "specialty")
     t.hover(C.groupItem(t, "Double VPN")); out.push(cur(t))
     t.key(K.down); out.push(cur(t))
     t.eq(out, ["content:Netherlands", "content:Double VPN", "tabs:favorites", "main:1", "main:2", "content:Double VPN", "content:Onion Over VPN"], "cursor")
+    t.hover(C.named(t, "supportText")); t.eq([cur(t), lit(t)], ["head:support", ["support"]], "Support: cursor, lit")
     C.say(t, { error: C.TOO_MANY, of: "connect" }); t.wait(100); t.hover(C.errorLink(t))
     t.eq([t.panel.area, C.errorLink(t).hasCursor], ["main", true], "the link under an error")
     C.settingAt(t, "notify"); t.hover(C.pageHead(t))

@@ -39,10 +39,9 @@ test("a search that finds nothing has no row for a key; the buttons keep theirs"
 })
 
 test("on the buttons and the tabs: the way to the tabs, which a page has none of", () => {
-  assert.equal(line({ area: "main" }), "↑↓ move · Enter press · Alt+1–4 tabs")
-  assert.equal(line({ area: "main", searching: true }), "↑↓ move · Enter press · Alt+1–4 tabs")
+  for (const area of ["head", "main"]) for (const searching of [false, true]) assert.equal(line({ area, searching }), "↑↓ move · Enter press · Alt+1–4 tabs")
   assert.equal(line({ area: "tabs" }), "↑↓ move · ←→ tabs")
-  for (const area of ["main", "back"]) assert.equal(line({ view: "settings", page: "general", area }), "↑↓ move · Enter toggle · Esc back", area)
+  for (const area of ["head", "main", "back"]) assert.equal(line({ view: "settings", page: "general", area }), "↑↓ move · Enter toggle · Esc back", area)
 })
 
 test("on a place: open and close, and Ctrl+S and Delete only where they do something", () => {

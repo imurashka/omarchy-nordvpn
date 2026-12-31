@@ -13,6 +13,9 @@ RowLayout {
   spacing: Style.spacing.lg
   readonly property bool restart: panel.vpn.restartVersion !== ""
   readonly property bool updating: panel.vpn.updateVersion !== "" || restart
+  function hasCursor(id) { return panel.hot("head") && panel.headItem === id }
+  // On the other screens the cursor does not come here.
+  function point(id) { if (panel.ready) panel.gate.hover("head", { headItem: id }) }
 
   Text {
     id: glyph
@@ -60,14 +63,17 @@ RowLayout {
         }
       }
       Rectangle {
+        id: updateButton
         objectName: "updateButton"
+        readonly property string item: hero.restart ? "restart" : "update"
         visible: hero.updating
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: updateRow.implicitWidth + Style.spacing.lg * 2
         height: updateRow.implicitHeight + Style.spacing.xs * 2
-        radius: height / 2
+        radius: Style.cornerRadius
         color: updateMouse.containsMouse ? Util.alpha(panel.foreground, 0.85) : panel.foreground
+        CursorBox { item: updateButton.item; anchors.margins: -Style.spacing.xs }
         Row {
           id: updateRow
           anchors.centerIn: parent
@@ -94,7 +100,9 @@ RowLayout {
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: hero.restart ? panel.vpn.restartShell() : panel.update()
+          onEntered: hero.point(updateButton.item)
+          onPositionChanged: hero.point(updateButton.item)
+          onClicked: panel.pressHead(updateButton.item)
         }
       }
     }
@@ -185,7 +193,9 @@ RowLayout {
         panel: hero.panel
         visible: panel.vpn.updateUrl !== ""
         text: panel.tr.t("update.notes", panel.vpn.updateVersion)
-        onClicked: panel.openPage(panel.vpn.updateUrl)
+        hasCursor: hero.hasCursor("notes")
+        onPointed: hero.point("notes")
+        onClicked: panel.pressHead("notes")
       }
     }
   }
@@ -206,6 +216,7 @@ RowLayout {
       y: parent.gap - panel.cardPadding
       width: parent.size
       height: parent.size
+      CursorBox { id: supportBox; item: "support"; anchors.leftMargin: -Style.spacing.xs; anchors.rightMargin: -Style.spacing.xs }
       Column {
         anchors.centerIn: parent
         spacing: supportCup.height / Coffee.SIZE * 2
@@ -223,7 +234,7 @@ RowLayout {
           objectName: "supportText"
           anchors.horizontalCenter: parent.horizontalCenter
           text: "Support"
-          color: supportMouse.containsMouse ? panel.foreground : panel.dim
+          color: supportMouse.containsMouse || supportBox.hasCursor ? panel.foreground : panel.dim
           font.pixelSize: Style.font.caption
         }
       }
@@ -232,11 +243,22 @@ RowLayout {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: panel.openPage(panel.vpn.supportUrl)
+        onEntered: hero.point("support")
+        onPositionChanged: hero.point("support")
+        onClicked: panel.pressHead("support")
       }
     }
   }
 
+  // The cursor behind an item of the head.
+  component CursorBox: CursorSurface {
+    required property string item
+    objectName: "headCursor"
+    z: -1
+    anchors.fill: parent
+    foreground: hero.panel.foreground
+    hasCursor: hero.hasCursor(item)
+  }
   // A line that is only measured, in the font of the status.
   component Sample: Text { visible: false; textFormat: Text.PlainText; font.family: hero.panel.fontFamily; font.pixelSize: Style.font.bodySmall }
   // A flag of the line under the title, or the icon of a place with none.
