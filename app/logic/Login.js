@@ -43,7 +43,7 @@ function step(out, waiting) {
 //   { consent: true }   it asked the consent question (re-read the settings, no error)
 //   { signedIn: true }  signed in, or "You're already logged in." (read the account)
 //   { url }             the page to open in the browser
-//   { error }           a `signin.*` key, or the client's first line
+//   { error }           a `signin.*` key, or the client's reason
 // `token` is the pasted one, "" for the login in the browser.
 function result(exitCode, out, token) {
   if (asksConsent(out)) return { consent: true }
@@ -61,7 +61,7 @@ function result(exitCode, out, token) {
   if (/you.{1,3}re offline/i.test(s)) return { error: "signin.offline" }
   // The client never repeats what was pasted; if one did, no part of it must
   // show, also where the line is cut.
-  var line = token && s.indexOf(token) !== -1 ? "" : Cli.firstLine(s)
+  var line = token && s.indexOf(token) !== -1 ? "" : Cli.reason(s, true)
   return { error: line || "nordvpn exited with " + exitCode }  // i18n: ignore
 }
 

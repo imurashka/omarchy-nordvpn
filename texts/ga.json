@@ -230,7 +230,7 @@
   "signin.timeout": "Níor fhreagair NordVPN. Bain triail eile as",
   "signin.offline": "Tá tú as líne. Seiceáil do cheangal idirlín agus bain triail eile as",
   "signin.pasteToken": "Nó greamaigh ceadchomhartha rochtana",
-  "signin.notSecret": "Ní ceadchomhartha rochtana é seo",
+  "signin.notSecret": "Ní ceadchomhartha rochtana é seo. Cóipeáil arís é, nó cruthaigh ceann nua i Nord Account",
   "signin.badToken": "Níor ghlac NordVPN leis an gceadchomhartha seo. Cóipeáil arís é, nó cruthaigh ceann nua i Nord Account",
   "signin.submit": "Logáil isteach",
   "signin.tokens": "Faigh ceadchomhartha rochtana",

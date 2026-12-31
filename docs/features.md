@@ -20,7 +20,7 @@ When NordVPN answers but its settings cannot be read, the line over the buttons 
 
 What you change in a terminal or in NordVPN's app shows here too: after a second in the open panel, and after 10 seconds on the shield in the bar (`omarchy bar set imurashka.nordvpn refreshIntervalSec 30` makes it 30 seconds; 3 to 600 are possible). That includes Kill Switch when it blocks the internet. One thing waits until you open the panel: a logout made elsewhere while the VPN is off.
 
-When something does not work, the map goes dark and the panel says over it what did not work, and why in NordVPN's own words. The line at the top goes on saying where you are, since your old connection may still be up. This notice goes when you next connect, disconnect, pause or change a setting, with its **✕** or `Esc`, and when the panel closes. Another tab, a search or a star leaves it. Some errors have a link to a page of NordVPN's under them: **Open help guide** after too many connects, **Get help** (NordVPN's Support Center) after a failed connect, **Renew subscription** when your plan has expired, and **Get dedicated IP** or **Select location** for Dedicated IP.
+When something does not work, the map goes dark and the panel says over it what did not work, and why in NordVPN's own words. The line at the top goes on saying where you are, since your old connection may still be up. This notice goes when you next connect, disconnect, pause or change a setting, with its **✕** or `Esc`, and when the panel closes. Another tab, a search or a star leaves it. Some errors have a link to a page of NordVPN's under them: **Open help guide** after too many connects, **Get help** (NordVPN's Support Center) after a failed connect, **Renew subscription** when your subscription has expired, and **Get dedicated IP** or **Select location** for Dedicated IP.
 
 With Kill Switch on, the computer has no internet while the VPN is off or paused. The icon is then in the warning color, and the panel says why: at the top, or in a pause over the buttons. The same warning comes while you are connected with [Route traffic through the VPN](#security-and-privacy) off.
 
@@ -51,7 +51,7 @@ What you change most is on **Settings** itself. The rest is one level deeper, in
 - **Real-time protection**: when it goes on, NordVPN removes your own DNS servers. If you have any, the panel asks first, and **Cancel** changes nothing.
 - **General** opens [its page](#general).
 - **Account** shows the email you are logged in with and **Log out**. The prompt selects **Cancel** first. It says that the VPN disconnects only while you are connected. With Kill Switch on, it also says that the computer has no internet until you connect again, as Kill Switch stays on. After the logout the panel shows the login. If you logged in with an access token, a note under the login says that the token still works until you revoke it in Nord Account (**Get an access token** opens that page); the panel never revokes it, as the same token may log in other computers. The note goes when the panel closes or a login starts. If the logout fails, the panel shows the error and you stay logged in.
-- **Plan** shows your subscription, and **Manage** opens your subscriptions in Nord Account in the browser.
+- **Subscription** shows until when yours is active, and **Manage** opens your subscriptions in Nord Account in the browser.
 - **Account details** opens a [page](#account-details) with the date of your account, your paid add-ons, MFA and NordVPN's terms.
 
 ### Security and privacy

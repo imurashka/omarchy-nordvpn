@@ -203,7 +203,7 @@
   "defaults.dns": "שרתי ה-DNS שהוספתם יוסרו",
 
   "account.title": "חשבון",
-  "plan.title": "מסלול",
+  "plan.title": "מינוי",
   "plan.manage": "ניהול",
   "plan.unknown": "פרטי המינוי אינם ידועים",
   "account.unknown": "כתובת הדוא״ל אינה ידועה",
@@ -230,7 +230,7 @@
   "signin.timeout": "לא התקבלה תגובה מ-NordVPN. נסו שוב",
   "signin.offline": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
   "signin.pasteToken": "או הדביקו אסימון גישה",
-  "signin.notSecret": "זה לא אסימון גישה",
+  "signin.notSecret": "זה לא אסימון גישה. העתיקו אותו שוב, או צרו אסימון חדש ב-Nord Account",
   "signin.badToken": "הכניסה לחשבון נכשלה: אסימון הגישה אינו תקף. העתיקו אותו שוב, או צרו אסימון חדש ב-Nord Account",
   "signin.submit": "כניסה",
   "signin.tokens": "קבלת אסימון גישה",

@@ -457,19 +457,19 @@ var cases = [
   } },
   { id: "SIGN-29", state: "signed-out", title: "A text that is no token says so while it is typed, and Enter runs nothing; the button under it does not move", run: function(t) {
     t.check(signinShown(t), "no login card")
-    var bad = []
+    var bad = [], none = "This is not an access token. Copy it again, or make a new one in Nord Account"
     function tokensAt() { t.wait(40); return t.button("Get an access token").mapToItem(null, 0, 0).y }
     var at = tokensAt()
     ;["-x", "hello world", "nordvpn://login?action=login&exchange_token=0123456789abcdef&status=done", "https://nordaccount.com/product/nordvpn/login/success?exchange_token=abc"].forEach(function(text) {
       t.clearCalls()
       t.type(text)
-      if (caption(t) !== "This is not an access token") bad.push(text + ": caption " + caption(t))
+      if (caption(t) !== none) bad.push(text + ": caption " + caption(t))
       if (tokensAt() !== at) bad.push(text + ": the caption moved the button")
       t.key(Qt.Key_Return)
       t.wait(300)
       if (t.calls().some(function(c) { return c.indexOf("nordvpn login") === 0 })) bad.push(text + ": ran " + t.calls())
       var line = signinError(t)
-      if (!line || line.text !== "This is not an access token" || !C.sameColor(line.color, t.panel.urgent)) bad.push(text + ": error " + (line ? line.text : "none"))
+      if (!line || line.text !== none || !C.sameColor(line.color, t.panel.urgent)) bad.push(text + ": error " + (line ? line.text : "none"))
       if (tokensAt() !== at) bad.push(text + ": the error moved the button")
       if (field(t).text !== "") bad.push(text + ": the field kept it")
     })
@@ -847,9 +847,12 @@ function languageCases(language) {
       t.check(policy(t) && policy(t).lineCount === 1 && C.inside(policy(t)), "the link does not fit")
     }
   }, { id: "SIGN-23-" + language, language: language, state: "signed-out", vars: ["KILLSWITCH=enabled"],
-    title: "The login's buttons fit one line, Log in beside the paste field and Turn on Kill Switch too",
+    title: "The login's buttons fit one line, beside the paste field and for Kill Switch too; the error of a wrong text is not cut",
     run: function(t) {
       t.check(signinShown(t), "no login card")
+      paste(t, "-x")
+      t.key(Qt.Key_Return)
+      t.check(t.until(function() { return signinError(t) !== null }, 1000) && !signinError(t).truncated, "no error, or it is cut")
       // Text in the field shows its Log in button.
       paste(t, TOKEN)
       t.eq(buttonsFit(t, ["signin.killSwitchOff", "signin.submit", "signin.tokens"]), [], "text that does not fit")

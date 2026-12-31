@@ -543,7 +543,7 @@ var cases = [
     C.settingCursor(t, "account-details"); t.key(K.down)
     t.eq(cur(t), "content:account-details", "cursor")
   } },
-  { id: "KEY-174", state: "connected", title: "Enter on Plan opens Nord Account's subscriptions and closes the panel", run: function(t) {
+  { id: "KEY-174", state: "connected", title: "Enter on Subscription opens Nord Account's subscriptions and closes the panel", run: function(t) {
     C.settingCursor(t, "plan"); t.clearCalls(); t.key(K.enter)
     t.check(C.called(t, "open https://my.nordaccount.com/billing/my-subscriptions/"), "no subscriptions page: " + t.calls())
     t.check(t.until(function() { return !t.panel.opened }, 2000), "the panel stayed open over the browser")

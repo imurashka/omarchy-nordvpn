@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN ei vastannut. Yritä uudelleen",
   "signin.offline": "Olet offline-tilassa. Tarkista internetyhteytesi ja yritä uudelleen",
   "signin.pasteToken": "Tai liitä käyttöoikeustunnus",
-  "signin.notSecret": "Tämä ei ole käyttöoikeustunnus",
+  "signin.notSecret": "Tämä ei ole käyttöoikeustunnus. Kopioi se uudelleen tai luo uusi Nord Accountissa",
   "signin.badToken": "NordVPN ei hyväksynyt käyttöoikeustunnusta. Kopioi se uudelleen tai luo uusi Nord Accountissa",
   "signin.submit": "Kirjaudu",
   "signin.tokens": "Luo käyttöoikeustunnus",

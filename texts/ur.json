@@ -203,7 +203,7 @@
   "defaults.dns": "آپ کے شامل کردہ DNS سرورز ہٹا دیے جائیں گے",
 
   "account.title": "اکاؤنٹ",
-  "plan.title": "پلان",
+  "plan.title": "سبسکرپشن",
   "plan.manage": "نظم کریں",
   "plan.unknown": "سبسکرپشن نامعلوم",
   "account.unknown": "ای میل نامعلوم",
@@ -230,7 +230,7 @@
   "signin.timeout": "‏NordVPN نے جواب نہیں دیا۔ دوبارہ کوشش کریں",
   "signin.offline": "آپ آف لائن ہیں۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں",
   "signin.pasteToken": "یا رسائی ٹوکن چسپاں کریں",
-  "signin.notSecret": "یہ رسائی ٹوکن نہیں ہے",
+  "signin.notSecret": "یہ رسائی ٹوکن نہیں ہے۔ اسے دوبارہ کاپی کریں، یا Nord Account میں نیا ٹوکن بنائیں",
   "signin.badToken": "‏NordVPN نے یہ ٹوکن قبول نہیں کیا۔ اسے دوبارہ کاپی کریں، یا Nord Account میں نیا ٹوکن بنائیں",
   "signin.submit": "لاگ ان",
   "signin.tokens": "رسائی ٹوکن حاصل کریں",

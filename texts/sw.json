@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN haikujibu. Jaribu tena",
   "signin.offline": "Huna intaneti. Angalia muunganisho wako wa intaneti kisha ujaribu tena",
   "signin.pasteToken": "Au bandika tokeni ya ufikiaji",
-  "signin.notSecret": "Hii si tokeni ya ufikiaji",
+  "signin.notSecret": "Hii si tokeni ya ufikiaji. Inakili tena, au tengeneza mpya kwenye Nord Account",
   "signin.badToken": "NordVPN haikukubali tokeni hii. Inakili tena, au tengeneza mpya kwenye Nord Account",
   "signin.submit": "Ingia",
   "signin.tokens": "Pata tokeni ya ufikiaji",

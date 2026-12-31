@@ -214,15 +214,6 @@ function linesOf(text) {
   return stripAnsi(text).split(/\r?\n/).map(function(line) { return line.slice(0, 1000) })
 }
 
-function firstLine(text) {
-  var lines = linesOf(text)
-  for (var i = 0; i < lines.length; i++) {
-    var s = clean(lines[i])
-    if (s !== "") return s
-  }
-  return ""
-}
-
 // What NordVPN says after a reason and is none itself: where to ask for help,
 // and two offers of a dedicated server.
 var ASIDES = /(If the issue persists,|Enjoy your own IP with|Use it with port forwarding)[^.]*\.\s*/g
@@ -230,13 +221,14 @@ var ASIDES = /(If the issue persists,|Enjoy your own IP with|Use it with port fo
 // Why a command failed, in NordVPN's words: the first line that tells it. A
 // connect prints "Connecting to Poland #1281 (pl1281.nordvpn.com)" before
 // it. No link comes through: those for a subscription hold a pass for the
-// user's Nord Account.
-function reason(text) {
+// user's Nord Account. `withAsides` keeps the ASIDES, for a place that has no
+// link of the panel's own (errorPage).
+function reason(text, withAsides) {
   var lines = linesOf(text)
   for (var i = 0; i < lines.length; i++) {
     if (/^\s*Connecting to /.test(lines[i]) && !/already in progress/i.test(lines[i])) continue
     var s = lines[i].replace(/\S+:\/\/\S*/g, "").trim().replace(/\s*:$/, ".")
-    s = clean(s.replace(ASIDES, ""), MAX_REASON)
+    s = clean(withAsides ? s : s.replace(ASIDES, ""), MAX_REASON)
     if (s !== "") return s
   }
   return ""

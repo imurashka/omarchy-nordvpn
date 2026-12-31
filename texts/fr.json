@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN n'a pas répondu. Réessayez",
   "signin.offline": "Vous êtes hors ligne. Vérifiez votre connexion Internet et réessayez",
   "signin.pasteToken": "Ou collez un jeton d'accès",
-  "signin.notSecret": "Ce n'est pas un jeton d'accès",
+  "signin.notSecret": "Ce n'est pas un jeton d'accès. Copiez-le à nouveau, ou créez-en un nouveau dans Nord Account",
   "signin.badToken": "NordVPN n'a pas accepté ce jeton. Copiez-le à nouveau, ou créez-en un nouveau dans Nord Account",
   "signin.submit": "Se connecter",
   "signin.tokens": "Obtenir un jeton d'accès",

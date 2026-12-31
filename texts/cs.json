@@ -203,7 +203,7 @@
   "defaults.dns": "Vaše vlastní servery DNS se odeberou",
 
   "account.title": "Účet",
-  "plan.title": "Tarif",
+  "plan.title": "Předplatné",
   "plan.manage": "Spravovat",
   "plan.unknown": "Neznámé předplatné",
   "account.unknown": "Neznámý e-mail",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN neodpověděl. Zkuste to znovu",
   "signin.offline": "Jste offline. Zkontrolujte připojení k internetu a zkuste to znovu",
   "signin.pasteToken": "Nebo vložte přístupový token",
-  "signin.notSecret": "Toto není přístupový token",
+  "signin.notSecret": "Toto není přístupový token. Zkopírujte ho znovu, nebo si v Nord Account vytvořte nový",
   "signin.badToken": "NordVPN tento token nepřijal. Zkopírujte ho znovu, nebo si v Nord Account vytvořte nový",
   "signin.submit": "Přihlásit se",
   "signin.tokens": "Získat přístupový token",

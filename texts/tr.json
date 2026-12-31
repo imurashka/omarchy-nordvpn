@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN yanıt vermedi. Tekrar deneyin",
   "signin.offline": "İnternet bağlantısı yok. Kontrol edip tekrar deneyin",
   "signin.pasteToken": "Ya da bir erişim belirteci yapıştırın",
-  "signin.notSecret": "Bu bir erişim belirteci değil",
+  "signin.notSecret": "Bu bir erişim belirteci değil. Yeniden kopyalayın veya Nord Account'ta yeni bir tane oluşturun",
   "signin.badToken": "NordVPN bu belirteci kabul etmedi. Yeniden kopyalayın veya Nord Account'ta yeni bir tane oluşturun",
   "signin.submit": "Oturum aç",
   "signin.tokens": "Erişim belirteci al",

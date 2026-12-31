@@ -203,7 +203,7 @@
   "defaults.dns": "Sinu lisatud DNS-serverid eemaldatakse",
 
   "account.title": "Konto",
-  "plan.title": "Pakett",
+  "plan.title": "Tellimus",
   "plan.manage": "Halda",
   "plan.unknown": "Tellimus teadmata",
   "account.unknown": "E-post teadmata",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN ei vastanud. Proovi uuesti",
   "signin.offline": "Internetiühendust pole. Kontrolli seda ja proovi uuesti",
   "signin.pasteToken": "Või kleebi juurdepääsuluba",
-  "signin.notSecret": "See ei ole juurdepääsuluba",
+  "signin.notSecret": "See ei ole juurdepääsuluba. Kopeeri see uuesti või loo Nord Accountis uus",
   "signin.badToken": "Sisselogimine ebaõnnestus: juurdepääsuluba ei kehti. Kopeeri see uuesti või loo Nord Accountis uus",
   "signin.submit": "Logi sisse",
   "signin.tokens": "Loo juurdepääsuluba",

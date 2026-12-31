@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN svarade inte. Försök igen",
   "signin.offline": "Du är offline. Kontrollera din internetanslutning och försök igen",
   "signin.pasteToken": "Eller klistra in en åtkomsttoken",
-  "signin.notSecret": "Det här är ingen åtkomsttoken",
+  "signin.notSecret": "Det här är ingen åtkomsttoken. Kopiera den igen, eller skapa en ny i Nord Account",
   "signin.badToken": "NordVPN godtog inte denna token. Kopiera den igen, eller skapa en ny i Nord Account",
   "signin.submit": "Logga in",
   "signin.tokens": "Hämta en åtkomsttoken",

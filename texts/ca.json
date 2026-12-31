@@ -203,7 +203,7 @@
   "defaults.dns": "S'eliminaran els servidors DNS que has afegit",
 
   "account.title": "Compte",
-  "plan.title": "Pla",
+  "plan.title": "Subscripció",
   "plan.manage": "Gestiona",
   "plan.unknown": "Subscripció desconeguda",
   "account.unknown": "Correu desconegut",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN no ha respost. Torna-ho a provar",
   "signin.offline": "No hi ha connexió a internet. Comprova-la i torna-ho a provar",
   "signin.pasteToken": "O enganxa un token d'accés",
-  "signin.notSecret": "Això no és un token d'accés",
+  "signin.notSecret": "Això no és un token d'accés. Torna'l a copiar o crea'n un de nou a Nord Account",
   "signin.badToken": "No hem pogut iniciar la sessió: el token d'accés no és vàlid. Torna'l a copiar o crea'n un de nou a Nord Account",
   "signin.submit": "Inicia sessió",
   "signin.tokens": "Obtén un token d'accés",

@@ -56,7 +56,7 @@ A tooltip cannot be drawn this way.
 
 **What stays in English** in every language: brand and product names, NordVPN's feature names, units and keys. In the texts these are NordVPN, Nord Account, Kill Switch, Real-time protection, Meshnet, Encrypted Client Hello, NordLynx, NordWhisper, WireGuard, OpenVPN, Tor, Dedicated IP; VPN, MFA, IP, IPv4, DNS, UDP, TCP, ARP; `nordvpnd` (the service), `nordvpn` (the user group), `nordvpn set meshnet off` (a command); the keys Enter, Ctrl+S, Delete, Esc and the arrows; the examples (`3000-3010`, `192.168.1.0/24`, `1.1.1.1`, `0x1234`, `.onion`). All other names of settings are translated: Auto-connect, LAN discovery, Allowlist (German keeps it, as NordVPN's German pages do), Custom DNS, Firewall, Firewall mark, Post-quantum encryption, App performance data.
 
-**What is not in this file**, so it shows in English or as it is: "NordVPN", "Support" and the protocol in the head; the protocol buttons NordLynx, UDP, TCP, Whisper; the names of the server groups (Double VPN, Onion Over VPN, Dedicated IP, Dedicated Server, Obfuscated, Standard VPN Servers); city names; the host name of the server in the tooltips; NordVPN's own error sentences; the plan ("Active until Aug 14, 2027") and the values on the page Account details ("Jan 3, 2020", "Inactive", "Turned on"); the units of a size ("GiB"); "TCP+UDP", "1 - 65535" and "IPv4" on the page of the allowlist.
+**What is not in this file**, so it shows in English or as it is: "NordVPN", "Support" and the protocol in the head; the protocol buttons NordLynx, UDP, TCP, Whisper; the names of the server groups (Double VPN, Onion Over VPN, Dedicated IP, Dedicated Server, Obfuscated, Standard VPN Servers); city names; the host name of the server in the tooltips; NordVPN's own error sentences; the subscription ("Active until Aug 14, 2027") and the values on the page Account details ("Jan 3, 2020", "Inactive", "Turned on"); the units of a size ("GiB"); "TCP+UDP", "1 - 65535" and "IPv4" on the page of the allowlist.
 
 **Who speaks.** "You" is the person at the computer. "We", "us" and "our" is NordVPN, in sentences taken from it; the panel itself is "the panel". The form of address is the one that Omarchy's own strings use in the language (`$OMARCHY_PATH/default/i18n/<code>/shell.json`), and only that one in the whole file.
 
@@ -125,7 +125,7 @@ The table gives the room in **characters of one line, spaces included**. Omarchy
 | **Note** under a field | 60 a line | L10N-13 |
 | **Question** | 39 a line; the yes button 13 | L10N-19, the buttons only |
 | **Card** (setup, login) | title 46, the grey text 55 a line | no case |
-| **Login line** | 64 a line | no case |
+| **Login line** | 64 a line | SIGN-23, `signin.notSecret` only |
 | **Login button** | 52; `signin.submit` beside the field 40 | SIGN-23 |
 | **Consent** | title 51 a line, a heading 52, a text 57 a line, a button 25 | SIGN-13, the link and the buttons only |
 | **Key hints** | 64 | L10N-13, except `keys.entries` |
@@ -266,7 +266,7 @@ The grey line under the name of a group. The name is always in English. It shows
 
 ## Settings
 
-The rows of the **Settings** tab, from top to bottom: Kill Switch, Auto-connect, Auto-connect to, Protocol, Security and privacy, Real-time protection, General, Account, Plan, Account details. A title is the name of the setting, a noun or a short order; the grey line under it says what the setting does when it is on, or why it cannot be used now. What cannot be used is dimmed: a switch, buttons or a field alone, a row with an arrow whole.
+The rows of the **Settings** tab, from top to bottom: Kill Switch, Auto-connect, Auto-connect to, Protocol, Security and privacy, Real-time protection, General, Account, Subscription, Account details. A title is the name of the setting, a noun or a short order; the grey line under it says what the setting does when it is on, or why it cannot be used now. What cannot be used is dimmed: a switch, buttons or a field alone, a row with an arrow whole.
 
 - `setting.killswitch`: "Kill Switch". The first row, with a switch. NordVPN's feature name, in English in every language. Room: 39, switch row.
 - `setting.killswitch.help`: "Block the internet whenever the VPN is down". The line under it while `setting.firewall` is on. With the switch on, the computer has no internet at any time when the VPN is not connected, in a pause too. "Down" is "not connected", not the number `stat.down`. Room: 47, switch row.
@@ -396,12 +396,12 @@ The page, from top to bottom: Notifications, Tray icon, App performance data, De
 - `defaults.allowlist`: "Everything on your allowlist will be removed". The last paragraph of these questions when the allowlist has entries. A consequence, so future or passive. The word of `setting.allowlist`. Room: 39 a line, question.
 - `defaults.dns`: "Your own DNS servers will be removed". A paragraph before `defaults.allowlist` when the user has added DNS servers. Those the user has added, not servers the user owns. Room: 39 a line, question.
 
-## The account and the plan: `account`, `plan`
+## The account and the subscription: `account`, `plan`
 
 - `account.title`: "Account". NordVPN's words. The title of a row at the end of the Settings tab, with the email under it and the button `account.signOut`. The user's NordVPN account. Room: 46, button row; 32 beside the English button.
-- `plan.title`: "Plan". The title of the row under it, with the subscription under it ("Active until Aug 14, 2027", NordVPN's text in English) and the button `plan.manage`. The paid plan: a tariff or subscription, not a plan to do something. Room: 46, button row; 33 beside the English button.
-- `plan.manage`: "Manage". The button of the row Plan: opens the user's subscriptions in Nord Account in the browser. Look at or change the subscription. Room: as short as the English, as it takes its width from the plan's text; button row.
-- `plan.unknown`: "Subscription unknown". The line under Plan when NordVPN has not told the subscription. The panel does not know it; it does not say that there is none. Room: 55, button row; 40 beside the English button.
+- `plan.title`: "Subscription". NordVPN's word. The title of the row under it, with NordVPN's text in English under it ("Active until Aug 14, 2027") and the button `plan.manage`. What the user pays for, not a list of plans to buy. The word of `plan.unknown`. Room: 46, button row; 33 beside the English button.
+- `plan.manage`: "Manage". The button of the row Subscription: opens the user's subscriptions in Nord Account in the browser. Look at or change the subscription. Room: as short as the English, as it takes its width from the subscription's text; button row.
+- `plan.unknown`: "Subscription unknown". The line under Subscription when NordVPN has not told the subscription. The panel does not know it; it does not say that there is none. Room: 55, button row; 40 beside the English button.
 - `account.unknown`: "Email unknown". The line under Account when NordVPN has not told the email address. Room: 55, button row; 39 beside the English button.
 - `account.signOut`: "Log out". NordVPN's words. The button of the row Account, and the yes of the question it opens. Of the NordVPN account on this computer. The opposite of `signin.submit`; not `main.disconnect`. The next four keys start with this verb. Room: 13, yes button.
 - `account.signOutConfirm`: "Log out of NordVPN on this computer? The VPN disconnects". The question while the VPN is connected and Kill Switch is off. The second sentence is what will happen. The yes is `account.signOut`. Room: 39 a line, question; two lines in English.
@@ -414,7 +414,7 @@ The page, from top to bottom: Notifications, Tray icon, App performance data, De
 
 The page that the last row of the Settings tab opens. Four rows that only say something, then three documents of NordVPN's with the button **Open**, which is Omarchy's own word. The third document is `consent.policy`; Dedicated IP and Dedicated Server are names, and no text of this file.
 
-- `setting.account-details`: "Account details". The row that opens this page, and the bold title over the page. What NordVPN knows about the user's account: "details of the account" or "about the account". It stands right under Account and Plan, so not the same word as `account.title` alone. Room: 41, arrow row.
+- `setting.account-details`: "Account details". The row that opens this page, and the bold title over the page. What NordVPN knows about the user's account: "details of the account" or "about the account". It stands right under Account and Subscription, so not the same word as `account.title` alone. Room: 41, arrow row.
 - `setting.account-details.help`: "Date created, MFA, terms". The line under the row: what is on the page. The date the account was created, multi-factor authentication, and NordVPN's terms. MFA stays in Latin letters. Room: 50, arrow row.
 - `setting.account-created`: "Account created". NordVPN's words. A title with a date under it, "Jan 3, 2020" in English: the day the user made the NordVPN account. "Date of creation" is as good. Room: 46.
 - `setting.mfa`: "Multi-factor authentication (MFA)". NordVPN's words. A title with NordVPN's "Turned on" or "Turned off" under it: whether a login to the account asks for more than the password. The usual name in the language, with "(MFA)" after it. Room: 46.
@@ -435,7 +435,7 @@ The screen when nobody is logged in, from top to bottom: the line and the button
 - `signin.timeout`: "NordVPN did not answer. Try again". An error in two places: under the login, when a login got no answer or the settings were not read yet; and over the map, when a command of the panel had no answer in 40 seconds, or when a change of the allowlist or the DNS servers could not read the settings first. So it says nothing about the login. The past: one try failed; compare `state.noAnswer`. Room: 56 a line, notice; 64, login line.
 - `signin.offline`: "You're offline. Please check your internet connection and try again". NordVPN's words. An error under the login: the computer has no internet. The second sentence as in `pause.failed`. Room: 64 a line, up to three lines, login line.
 - `signin.pasteToken`: "Or paste an access token". The grey text in the empty field under the browser card: "or" is the second way, after the card. Paste from the clipboard. Room: 50, as the search field.
-- `signin.notSecret`: "This is not an access token". Under the login while the text in the field cannot be a token (a token is 32 to 256 letters and digits), and as an error after Enter. About the pasted text. Room: 64, login line.
+- `signin.notSecret`: "This is not an access token. Copy it again, or make a new one in Nord Account". Under the login while the text in the field cannot be a token (a token is 32 to 256 letters and digits), and as an error after Enter. The first sentence is about the pasted text, the second is that of `signin.badToken`. Room: 64 a line, up to three lines, login line.
 - `signin.badToken`: "We couldn't log you in - the access token is not valid. Copy it again, or make a new one in Nord Account". The first sentence is NordVPN's. An error under the login: the text looks like a token, but NordVPN has refused it (wrong, expired or revoked). "We" is NordVPN; "it" and "one" are the token. Room: 64 a line, up to three lines, login line.
 - `signin.submit`: "Log in". NordVPN's words. The button beside the field, only while there is text in it: logs in with this token. The opposite of `account.signOut`. Room: 40; the button takes its width from the field.
 - `signin.tokens`: "Get an access token". The last button, small, with a key icon: opens the page of Nord Account where the user makes access tokens. "Get" is "make one there", not "buy". Room: 52.

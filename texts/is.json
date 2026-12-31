@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN svaraði ekki. Reyndu aftur",
   "signin.offline": "Ekkert netsamband. Athugaðu nettenginguna og reyndu aftur",
   "signin.pasteToken": "Eða límdu inn aðgangslykil",
-  "signin.notSecret": "Þetta er ekki aðgangslykill",
+  "signin.notSecret": "Þetta er ekki aðgangslykill. Afritaðu hann aftur eða búðu til nýjan í Nord Account",
   "signin.badToken": "NordVPN samþykkti ekki þennan aðgangslykil. Afritaðu hann aftur eða búðu til nýjan í Nord Account",
   "signin.submit": "Skrá inn",
   "signin.tokens": "Búa til aðgangslykil",

@@ -203,7 +203,7 @@
   "defaults.dns": "Vaši strežniki DNS bodo odstranjeni",
 
   "account.title": "Račun",
-  "plan.title": "Paket",
+  "plan.title": "Naročnina",
   "plan.manage": "Upravljaj",
   "plan.unknown": "Naročnina ni znana",
   "account.unknown": "E-poštni naslov ni znan",
@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN se ni odzval. Poskusite znova",
   "signin.offline": "Niste povezani z internetom. Preverite internetno povezavo in poskusite znova",
   "signin.pasteToken": "Ali prilepite žeton za dostop",
-  "signin.notSecret": "To ni žeton za dostop",
+  "signin.notSecret": "To ni žeton za dostop. Znova ga kopirajte ali ustvarite novega v Nord Account",
   "signin.badToken": "Prijava ni uspela: žeton za dostop ni veljaven. Znova ga kopirajte ali ustvarite novega v Nord Account",
   "signin.submit": "Prijava",
   "signin.tokens": "Pridobi žeton za dostop",

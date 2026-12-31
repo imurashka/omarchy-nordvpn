@@ -230,7 +230,7 @@
   "signin.timeout": "NordVPN hat nicht geantwortet. Versuche es erneut",
   "signin.offline": "Du bist offline. Prüfe deine Internetverbindung und versuche es erneut",
   "signin.pasteToken": "Oder Zugriffstoken einfügen",
-  "signin.notSecret": "Das ist kein Zugriffstoken",
+  "signin.notSecret": "Das ist kein Zugriffstoken. Kopiere es erneut oder erstelle ein neues in deinem Nord Account",
   "signin.badToken": "Wir konnten dich nicht anmelden: Das Zugriffstoken ist ungültig. Kopiere es erneut oder erstelle ein neues in deinem Nord Account",
   "signin.submit": "Anmelden",
   "signin.tokens": "Zugriffstoken erstellen",

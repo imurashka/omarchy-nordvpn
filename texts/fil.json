@@ -230,7 +230,7 @@
   "signin.timeout": "Hindi sumagot ang NordVPN. Subukan muli",
   "signin.offline": "Offline ka. Suriin ang koneksyon mo sa internet at subukan muli",
   "signin.pasteToken": "O mag-paste ng access token",
-  "signin.notSecret": "Hindi ito access token",
+  "signin.notSecret": "Hindi ito access token. Kopyahin itong muli, o gumawa ng bago sa Nord Account",
   "signin.badToken": "Hindi tinanggap ng NordVPN ang token na ito. Kopyahin itong muli, o gumawa ng bago sa Nord Account",
   "signin.submit": "Mag-log in",
   "signin.tokens": "Kumuha ng access token",
