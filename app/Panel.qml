@@ -1124,7 +1124,7 @@ Panel {
             readonly property bool tight: height < Layout.preferredHeight
             readonly property real room: height - (root.searching && !root.deeper ? 0 : tabRow.implicitHeight + spacing)
             // What a short screen leaves under the last whole row of the tab: it stays empty.
-            readonly property real spare: root.listView ? room - locationsView.whole(room) : (room + metrics.row) % (metrics.rowHeight + metrics.row)
+            readonly property real spare: root.listView ? room - locationsView.whole : (room + metrics.row) % (metrics.rowHeight + metrics.row)
             spacing: metrics.section
             visible: root.ready
 
@@ -1135,6 +1135,7 @@ Panel {
               id: locationsView
               searchHeight: tabArea.Layout.preferredHeight
               tight: tabArea.tight
+              room: tabArea.room
               Layout.fillWidth: true
               Layout.fillHeight: true
               Layout.minimumHeight: metrics.leastTabHeight - tabArea.spare

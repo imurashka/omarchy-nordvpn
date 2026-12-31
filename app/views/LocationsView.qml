@@ -15,11 +15,12 @@ ColumnLayout {
   required property real searchHeight
   // A screen too short for the whole panel.
   required property bool tight
-  // How much of `room` the whole rows take. On a short screen a title with nothing under it stays out.
-  function whole(room) {
-    var count = locationList.at(room + locationList.spacing)
-    if (tight && count < locationList.count && Rows.isTitle(locationList.rows[count - 1])) count--
-    return locationList.rowY(count) - locationList.spacing
+  required property real room
+  // How much of the room the whole rows take. On a short screen no title with nothing under it.
+  readonly property real whole: {
+    var list = locationList, first = list.firstSight * list.slot - (list.titleIndex !== -1 && list.titleIndex < list.firstSight ? list.titleRoom : 0)
+    var later = list.titleIndex === -1 ? first : list.inSight * list.slot
+    return later + (first - later) * list.lowered - list.spacing
   }
   // Why there is nothing, or not all of it: a search with no result, no server
   // list yet, or no saved place and how to get one.
@@ -43,49 +44,64 @@ ColumnLayout {
     model: rows
     Component.onCompleted: take(panel.rows, null)
 
-    // Every row is as high as the others, but for the title of the recent places on a
-    // short screen: the empty room over it goes to one more place.
+    // Every row is as high as the others.
     readonly property int slot: panel.metrics.rowHeight + spacing
-    readonly property int lowTitle: view.tight ? rows.findIndex(function(row) { return Rows.isTitle(row) && row.label === "recent" }) : -1
-    readonly property int saved: panel.metrics.rowHeight - panel.metrics.lowTitleHeight
-    // Else the list guesses where the rows are that it has not made yet.
-    cacheBuffer: lowTitle === -1 ? 320 : 4000
-    // Where a row starts, and which one is there.
-    function rowY(index) { return index * slot - (lowTitle !== -1 && index > lowTitle ? saved : 0) }
-    function at(y) {
-      if (lowTitle !== -1) y = y >= rowY(lowTitle + 1) ? y + saved : Math.min(y, rowY(lowTitle))
-      return Math.floor(y / slot)
-    }
+    readonly property int inSight: Math.floor((view.room + spacing) / slot)
     // The row a page down (1) or up (-1) from this one.
-    function pageFrom(index, dy) { return at(rowY(index) + dy * (height + spacing)) }
+    function pageFrom(index, dy) { return index + dy * Math.floor((height + spacing) / slot) }
     readonly property real scrolled: contentY - originY
+    // But at the top of the list on a short screen the title of the recent places has no
+    // room over it, so one more place fits. It gets it back as the list scrolls, while the
+    // rows under it wait: from there on the rows are all as high again.
+    readonly property int titleIndex: view.tight ? rows.findIndex(function(row) { return Rows.isTitle(row) && row.label === "recent" }) : -1
+    readonly property int titleRoom: panel.metrics.rowHeight - panel.metrics.lowTitleHeight
+    readonly property real lowered: titleIndex === -1 || jumps ? 0 : 1 - Math.min(1, Math.max(0, scrolled) / titleRoom)
+    property bool jumps: false
+    // How many rows show whole at the top of the list.
+    readonly property int firstSight: {
+      var more = Math.floor((view.room + spacing + titleRoom) / slot)
+      if (titleIndex !== -1 && more > titleIndex + 1) return more
+      return view.tight && inSight < rows.length && Rows.isTitle(rows[inSight - 1]) ? inSight - 1 : inSight
+    }
     // An open row stays at the top while the rows under it scroll by, so it is
     // clear what they belong to, and one press closes it: a server group can
     // have 150 countries.
-    readonly property int topIndex: Math.max(0, at(scrolled))
-    readonly property int nextIndex: at(scrolled + slot / 2) + 1
+    readonly property int topIndex: Math.max(0, Math.floor(scrolled / slot))
+    readonly property int nextIndex: Math.round(scrolled / slot) + 1
     readonly property int headIndex: Rows.headIndex(rows, topIndex, nextIndex)
-    readonly property bool headKept: headIndex !== -1 && scrolled > rowY(headIndex)
+    readonly property bool headKept: headIndex !== -1 && scrolled > headIndex * slot
 
     // Takes new rows, which put a list at its top. The same list stays scrolled as it
     // was, and the row at `anchor.from`, now at `anchor.to`, stays where it is on the
     // screen. Another list has no anchor (null).
     function take(next, anchor) {
-      var y = scrolled, from = anchor ? rowY(anchor.from) : 0
+      var y = scrolled, stays = anchor && y > 0
+      // With rows of two heights the list guesses where a far one is.
+      jumps = stays
       rows = next
-      if (!anchor || y <= 0) {
+      if (!stays) {
         positionViewAtBeginning()
         return
       }
-      contentY = originY + Math.max(0, Math.min(y + rowY(anchor.to) - from, contentHeight - height))
+      // Not from contentHeight: with new rows it is a guess.
+      var last = rows.length * slot - spacing + footerItem.height - (titleIndex === -1 ? height : inSight * slot - spacing)
+      contentY = originY + Math.max(0, Math.min(y + (anchor.to - anchor.from) * slot, last))
+      jumps = false
       showRow(anchor.to)
     }
 
     // Scrolls just enough to show a whole row, not under the kept one.
     function showRow(index) {
       if (index < 0) return
-      positionViewAtIndex(index, ListView.Contain)
-      if (Rows.standsUnder(rows[index])) contentY = Math.min(contentY, originY + rowY(index) - slot)
+      if (titleIndex === -1) positionViewAtIndex(index, ListView.Contain)
+      // The title and the list get another height as it scrolls, so it is told where to go.
+      else if (scrolled > 0 || index >= firstSight) {
+        jumps = true
+        forceLayout()
+        contentY = originY + Math.max((index + 1 - inSight) * slot, Math.min(scrolled, index * slot))
+        jumps = false
+      }
+      if (Rows.standsUnder(rows[index])) contentY = Math.min(contentY, originY + (index - 1) * slot)
     }
 
     Rectangle {
@@ -95,7 +111,7 @@ ColumnLayout {
       visible: locationList.headKept
       x: locationList.leftMargin
       // The last row under it takes it along out of the list.
-      y: Rows.standsUnder(locationList.rows[locationList.topIndex + 1]) ? 0 : locationList.rowY(locationList.topIndex) - locationList.scrolled
+      y: Rows.standsUnder(locationList.rows[locationList.topIndex + 1]) ? 0 : locationList.topIndex * locationList.slot - locationList.scrolled
       width: locationList.contentWidth
       height: locationList.slot
       // The color of the panel, never see-through.
@@ -139,7 +155,7 @@ ColumnLayout {
       width: ListView.view.contentWidth
       row: modelData
       rowIndex: index
-      low: index === locationList.lowTitle
+      lowered: index === locationList.titleIndex ? locationList.lowered : 0
     }
   }
 }
