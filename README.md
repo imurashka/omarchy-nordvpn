@@ -53,7 +53,7 @@ An access token you paste goes into the NordVPN client's own hidden prompt, and 
 
 ## Contributing
 
-Bugs and ideas go to [Issues](https://github.com/imurashka/omarchy-nordvpn/issues). A pull request goes to `develop` from its own branch and passes `node tools/check.mjs`, `node --test tests/` and the integration cases in English. [How it works](docs/how-it-works.md) says which file holds what, and the [test guide](tests/README.md) says how a change is checked.
+Bugs and ideas go to [Issues](https://github.com/imurashka/omarchy-nordvpn/issues). A pull request goes to `develop` from its own branch and passes `node tools/check.mjs`, `node --test tests/` and the integration cases in English, Arabic and Russian. [How it works](docs/how-it-works.md) says which file holds what, and the [test guide](tests/README.md) says how a change is checked.
 
 ## License
 
