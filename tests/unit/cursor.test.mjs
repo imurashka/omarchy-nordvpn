@@ -357,6 +357,28 @@ test("the search field steps the list, starting at its first row", () => {
   assert.equal(c.area, "tabs")
 })
 
+test("PageUp and PageDown go to the row a page away, past a header, and end at the first and the last row", () => {
+  const p = favoritesPage(), last = p.rows.length - 1, header = p.rows.findIndex(r => r.type === "header")
+  const on = locIndex => ({ ...start, active: true, view: "favorites", locIndex })
+  const to = (from, dy, index) => Cursor.pageStep(on(from), p, dy, index).locIndex
+  assert.deepEqual([to(0, 1, 2), to(0, 1, header), to(last, -1, header)], [2, header + 1, header - 1])
+  assert.deepEqual([to(2, 1, 99), to(2, -1, -4)], [last, 0])
+  // Servers start with a header, and a search can find nothing.
+  const servers = page({ rows: [{ type: "header" }, { type: "server" }, { type: "server" }] })
+  assert.equal(Cursor.pageStep(on(2), servers, -1, -4).locIndex, 1)
+  assert.equal(Cursor.pageStep(on(0), page({ rows: [] }), 1, 6).locIndex, 0)
+  // From above PageDown enters the list, and PageUp stays; the first press shows a cursor that does not show.
+  const main = { ...start, active: true, area: "main", mainIndex: 1, locIndex: 3 }
+  assert.deepEqual(Cursor.pageStep(main, p, -1, 0), main)
+  const entered = Cursor.pageStep(main, p, 1, 9)
+  assert.deepEqual([entered.area, entered.locIndex], ["content", 0])
+  for (const dy of [-1, 1]) assert.deepEqual([Cursor.pageStep(start, p, dy, 6).active, Cursor.pageStep(start, p, dy, 6).locIndex], [true, 0])
+  // Settings, where the protocol starts on the one in use.
+  const settings = Cursor.pageStep({ ...on(0), view: "settings" }, page({ list: false }), 1, 2)
+  assert.deepEqual([settings.settingIndex, settings.protocolIndex], [2, 2])
+  assert.equal(Cursor.pageStep(settings, page({ list: false }), 1, 9).settingIndex, settingIds.length - 1)
+})
+
 test("the cursor can leave an empty result list for the buttons", () => {
   const p = page({ areas: ["main", "content"], rows: [] })
   const first = Cursor.searchStep({ ...start, locIndex: 2 }, p, 1)

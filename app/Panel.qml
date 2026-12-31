@@ -652,6 +652,15 @@ Panel {
     applyCursor(Cursor.searchStep(cursorState(), cursorPage(), dy))
   }
 
+  // PageUp and PageDown, in the search field too. True when the key is used up.
+  function pageKey(event) {
+    var dy = event.key === Qt.Key_PageDown ? 1 : event.key === Qt.Key_PageUp ? -1 : 0
+    if (dy === 0 || !ready) return false
+    lostField = ""
+    applyCursor(Cursor.pageStep(cursorState(), cursorPage(), dy, listView ? locationList.pageFrom(locIndex, dy) : settingsFlick.pageFrom(settingIndex, dy)))
+    return true
+  }
+
   // Delete on a place of the Favorites tab, or on an entry of a list in Settings.
   function removeCursor() {
     var at = Cursor.activate(cursorState(), cursorPage())
@@ -1041,7 +1050,7 @@ Panel {
       Keys.forwardTo: [firstKeys]
       Item {
         id: firstKeys
-        Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.gate.heldKey(event) || root.tabKey(event) || root.typeKey(event)) }
+        Keys.onPressed: function(event) { event.accepted = !keyCatcher.blocked && (root.gate.heldKey(event) || root.tabKey(event) || root.pageKey(event) || root.typeKey(event)) }
       }
 
       // On a short screen the tab gives up height, down to three rows; then the

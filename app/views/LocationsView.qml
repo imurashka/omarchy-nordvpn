@@ -56,6 +56,8 @@ ColumnLayout {
       if (lowTitle !== -1) y = y >= rowY(lowTitle + 1) ? y + saved : Math.min(y, rowY(lowTitle))
       return Math.floor(y / slot)
     }
+    // The row a page down (1) or up (-1) from this one.
+    function pageFrom(index, dy) { return at(rowY(index) + dy * (height + spacing)) }
     readonly property real scrolled: contentY - originY
     // An open row stays at the top while the rows under it scroll by, so it is
     // clear what they belong to, and one press closes it: a server group can
