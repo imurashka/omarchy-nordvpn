@@ -176,6 +176,16 @@ function room(t, height) {
   return t.panel.panelFlick
 }
 
+// The last row of the list that shows whole: its index, and where it ends in the list.
+function lastWhole(t) {
+  var list = t.panel.locationList, last = { index: -1, bottom: 0 }
+  list.rows.forEach(function(row, i) {
+    var item = list.itemAtIndex(i), bottom = item ? item.y + item.height - list.contentY : 0
+    if (item && item.y >= list.contentY - 0.5 && bottom <= list.height + 0.5) last = { index: i, bottom: bottom }
+  })
+  return last
+}
+
 // The buttons under the map, as their texts.
 function mainTexts(t) {
   return t.findAll(function(i) { return i.iconText !== undefined && i.text !== undefined && i.visible && i.hasCursor !== undefined && i.parent && i.parent.parent && String(i.parent).indexOf("QQuickRowLayout") === 0 && i.width > 0 }).map(function(i) { return i.text })

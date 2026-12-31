@@ -10,7 +10,7 @@ CursorSurface {
   id: locRow
   property var row: null
   property int rowIndex: 0
-  property bool low: false // a title with no room over it
+  property real lowered: 0 // a title: 1 with no room over it, 0 as high as every row
   readonly property bool isHeader: row && row.type === "header"
   readonly property bool isCurrent: panel.rowIsCurrent(row)
   // While no place can be pressed; its star and its chevron can.
@@ -25,7 +25,7 @@ CursorSurface {
   hasCursor: !isHeader && panel.hot("content") && panel.listView && panel.locIndex === rowIndex
   current: !isHeader && isCurrent
   foreground: panel.foreground
-  implicitHeight: low ? panel.metrics.lowTitleHeight : panel.metrics.rowHeight
+  implicitHeight: panel.metrics.rowHeight - lowered * (panel.metrics.rowHeight - panel.metrics.lowTitleHeight)
   // A scroll changes which row the kept one is (LocationsView.qml), with no hover
   // for a pointer that is on it already.
   onRowIndexChanged: point()
@@ -58,7 +58,7 @@ CursorSurface {
     anchors.leftMargin: panel.metrics.listRowInset
     anchors.rightMargin: panel.metrics.listRowInset
     // Nearer to its rows than to the one over it.
-    anchors.bottomMargin: locRow.low ? -Style.spacing.xxs : Style.spacing.xxs
+    anchors.bottomMargin: Style.spacing.xxs * (1 - 2 * locRow.lowered)
     horizontalAlignment: Text.AlignLeft
     text: locRow.isHeader ? Rows.title(locRow.row, panel.tr) : ""
     foreground: panel.foreground

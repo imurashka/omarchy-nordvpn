@@ -620,6 +620,13 @@ var cases = [
     t.clickAt(t.panel.keyCatcher, spot.x, spot.y); t.wait(400)
     t.eq([C.changes(t), t.panel.settingIds[3]], [["nordvpn allowlist add subnet 192.0.2.0/24"], entry], "commands, the entry")
   } },
+  { id: "SET-141", state: "off", vars: ["PORTS=22 80", "SET_SECONDS=1"], title: "The entries do not scroll into sight when the cursor has left the field while the port is saved", run: function(t) {
+    C.openPage(t, "allowlist"); C.settingCursor(t, "allowlist-port"); t.key(Qt.Key_Return)
+    t.type("443"); t.key(Qt.Key_Return); t.key(Qt.Key_Up)
+    t.eq([cursorId(t), t.vpn.saving("allowlist")], ["allowlist-use", true], "cursor, saving")
+    onList(t, ["port:22/UDP|TCP", "port:80/UDP|TCP", "port:443/UDP|TCP"]); t.wait(200)
+    t.eq([cursorId(t), inSight(t).indexOf("allowlist-use")], ["allowlist-use", 0], "cursor, its row in sight")
+  } },
   { id: "SET-99", state: "off", vars: ["SUBNETS=192.0.2.0/26 198.51.100.0/24 192.0.2.64/26"], title: "A subnet that covers others asks and names them; one that came from a terminal is never deleted unasked", run: function(t) {
     C.openPage(t, "allowlist"); t.clearCalls()
     var add = function(value) { show(t, 2); t.click(C.named(t, "subnetField")); C.named(t, "subnetField").text = value; t.click(C.named(t, "subnetButton")) }

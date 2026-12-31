@@ -34,9 +34,10 @@ ScrollBox {
     return index
   }
   // An entry was added with the field of this row: the entries come into sight, and the
-  // row stays. The Add button moves away under a double click.
+  // row stays, unless the cursor has left it. The Add button moves away under a double click.
   function showEntries(row) {
     Qt.callLater(function() {
+      if (!row.hasCursor) return
       settingsColumn.forceLayout()
       contentY = Math.max(contentY, Math.min(row.y, contentHeight - height))
       panel.gate.swap()
