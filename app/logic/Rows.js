@@ -340,6 +340,10 @@ function parentIndex(rows, index) {
   return -1
 }
 
+function isTitle(row) {
+  return !!row && row.type === "header"
+}
+
 function standsUnder(row) {
   return !!row && row.depth > 0
 }
