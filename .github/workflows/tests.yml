@@ -2,10 +2,10 @@ name: tests
 
 # The gate of `develop`: a PR merges only with the check `test` green. `fast`
 # runs the checks and the unit tests on every PR, because some of them read the
-# docs. `panel` lints the QML and opens the panel for the English integration
-# cases, split over parallel jobs so a PR waits less than two minutes; a PR
-# that changes only docs skips its steps. After the merge integration.yml runs
-# all of it again, with the cases in every language.
+# docs. `panel` lints the QML and opens the panel for the integration cases in
+# English, Arabic and Russian, in parallel jobs so a PR waits less than two
+# minutes; a PR that changes only docs skips its steps. After the merge
+# integration.yml runs all of it again, with the cases in every language.
 on:
   pull_request:
 
@@ -41,7 +41,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        language: [en]
+        part: [1/12, 2/12, 3/12, 4/12, 5/12, 6/12, 7/12, 8/12, 9/12, 10/12, 11/12, 12/12]
+        # Right to left, and long words: most of what breaks only outside English.
+        include:
+          - { language: ar, part: 1/1 }
+          - { language: ru, part: 1/1 }
     steps:
       # A moved file counts under both its names.
       - name: Whether the PR touches more than docs
@@ -62,11 +67,11 @@ jobs:
           docker run --detach --name panel --volume "$PWD:/repo" --workdir /repo archlinux:latest sleep infinity
           docker exec panel .github/ci/arch-setup.sh
       - name: Lint
-        if: steps.scope.outputs.panel == 'true' && matrix.part == 1
+        if: steps.scope.outputs.panel == 'true' && matrix.part == '1/12'
         run: docker exec panel .github/ci/lint.sh
-      - name: Integration cases in English
+      - name: Integration cases
         if: ${{ !cancelled() && steps.scope.outputs.panel == 'true' }}
-        run: docker exec panel tests/integration/run.sh --language en --part ${{ matrix.part }}/${{ strategy.job-total }}
+        run: docker exec panel tests/integration/run.sh --language ${{ matrix.language }} --part ${{ matrix.part }}
 
   # The one check the protection of `develop` names. It always runs, because
   # GitHub takes a skipped check as passed.

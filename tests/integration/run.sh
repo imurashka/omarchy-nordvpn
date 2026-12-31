@@ -18,7 +18,8 @@
 # (cases.mjs plans them), and when none ran.
 # --language runs only the cases of one language (Omarchy's code, as in
 # texts/), --part only every n-th of them: a PR runs the English ones in
-# parts, one CI job each (.github/workflows/tests.yml).
+# parts and the Arabic and Russian ones whole, one CI job each
+# (.github/workflows/tests.yml).
 # --bar prints the cases done by hand in the real bar instead, as a list.
 
 set -uo pipefail
