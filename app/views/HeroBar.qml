@@ -73,7 +73,7 @@ RowLayout {
         height: updateRow.implicitHeight + Style.spacing.xs * 2
         radius: Style.cornerRadius
         color: updateMouse.containsMouse ? Util.alpha(panel.foreground, 0.85) : panel.foreground
-        CursorBox { item: updateButton.item; anchors.margins: -Style.spacing.xs }
+        CursorBox { item: updateButton.item; anchors.fill: parent; anchors.margins: -Style.spacing.xs }
         Row {
           id: updateRow
           anchors.centerIn: parent
@@ -216,7 +216,7 @@ RowLayout {
       y: parent.gap - panel.cardPadding
       width: parent.size
       height: parent.size
-      CursorBox { id: supportBox; item: "support"; anchors.leftMargin: -Style.spacing.xs; anchors.rightMargin: -Style.spacing.xs }
+      CursorBox { id: supportBox; item: "support"; anchors.fill: parent; anchors.leftMargin: -Style.spacing.xs; anchors.rightMargin: -Style.spacing.xs }
       Column {
         anchors.centerIn: parent
         spacing: supportCup.height / Coffee.SIZE * 2
@@ -255,7 +255,6 @@ RowLayout {
     required property string item
     objectName: "headCursor"
     z: -1
-    anchors.fill: parent
     foreground: hero.panel.foreground
     hasCursor: hero.hasCursor(item)
   }
