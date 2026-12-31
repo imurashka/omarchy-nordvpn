@@ -28,7 +28,7 @@ function line(at, tr) {
   // Under the mouse the line stands still, whatever row it is on.
   var area = at.pointed ? "" : at.area
   // Over the list the way to the tabs, which a page has none of.
-  if (page === "" && area === "main") return write("main", {}, tr)
+  if (page === "" && (area === "main" || area === "head")) return write("main", {}, tr)
   if (page === "" && area === "tabs") return write("main", { "Enter": "" }, tr, "←→")
   // No row to move to.
   if (at.missed) return ""

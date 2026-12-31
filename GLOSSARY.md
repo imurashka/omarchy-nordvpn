@@ -48,7 +48,7 @@ _Avoid_: hero (in a text).
 **Notice**: what the panel says over the map, which goes dark behind it: an error, what a change of a setting still needs, or a warning of NordVPN's. It has a title, a text, sometimes a link, and an x. In the code `Notices.js` keeps these and the notes that stand elsewhere: "Reconnect to apply changes" in the caption, and at the login that the access token still works.
 _Avoid_: message, banner.
 
-**Area**: one part of the panel that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), main (the buttons under the map), tabs, back (in the place of the tabs over a page), content.
+**Area**: one part of the panel that the keyboard cursor moves between: setup, waiting (no answer: nothing to press), consent, login (`signin` in the code), head (Support, or Update and What's new, or Restart shell), main (the buttons under the map), tabs, back (in the place of the tabs over a page), content.
 
 **Page**: a group of rows one level deeper than the Settings tab, opened by a row and closed by `Esc`: the places for auto-connect, Security and privacy, General, Account details, and on Security and privacy the pages Allowlist and Custom DNS.
 _Avoid_: submenu, section.

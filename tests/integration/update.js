@@ -23,6 +23,11 @@ var cases = [
     t.check(found(t), "no update found")
     t.check(shown(t, "updateButton"), "no Update button")
     t.check(C.textItem(t, "Update", C.named(t, "updateButton")), "button text")
+    var square = t.style.cornerRadius
+    t.style.cornerRadius = 7
+    var radius = C.named(t, "updateButton").radius
+    t.style.cornerRadius = square
+    t.eq([radius, C.named(t, "updateButton").radius], [7, square], "its corners in a theme with round ones, and in this one")
     t.check(shown(t, "releaseNotes") && C.named(t, "releaseNotes").text === "What's new in 99.0.0", "link " + (C.named(t, "releaseNotes") || {}).text)
     t.check(shown(t, "updateDot"), "no dot on the shield")
   } },
@@ -136,10 +141,13 @@ cases.push(
     var still = !moves()
     t.style.reduceMotion = false
     t.eq([animated, still], [true, true], "the cup moves, and stands still with the animations off")
+    t.hover(C.named(t, "supportText"))
+    t.check(t.panel.hot("head"), "the pointer on Support has no cursor")
     t.sh("echo 99.0.0 >\"$FAKE_NORDVPN_DIR/release\"")
     t.vpn.checkRelease()
     t.check(found(t), "no update found")
-    t.eq([shown(t, "support"), shown(t, "updateButton")], [false, true], "support, update")
+    t.wait(100)
+    t.eq([shown(t, "support"), shown(t, "updateButton"), t.panel.cursorActive], [false, true, false], "support, update, the cursor under a pointer that rests")
   } },
   { id: "UPD-10", state: "connected", release: "99.0.0", title: "After an update the old code runs until the shell restarts: Restart shell, the dot and the tooltip say so", run: function(t) {
     C.installFiles(t, "99.0.0")

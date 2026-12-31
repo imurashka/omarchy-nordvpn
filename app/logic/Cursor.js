@@ -2,12 +2,13 @@
 .import "Rows.js" as Rows
 
 // The panel's keyboard cursor. It sits in one area of the page at a time
-// (setup, waiting, consent, sign-in, main, tabs, back, content) and, inside it,
+// (setup, waiting, consent, sign-in, head, main, tabs, back, content) and, inside it,
 // on one item. Every function takes the cursor and the page and returns a new
 // cursor or what to do; the panel applies it, scrolls and focuses.
 //
-// cursor: { active, area, view, mainIndex, locIndex,
+// cursor: { active, area, view, headItem, mainIndex, locIndex,
 //           settingIndex, protocolIndex, consentIndex, signinIndex, openPath }
+//   `headItem` is the one of `page.head` in the panel's head.
 //   `mainIndex` is the button under the map, or PAGE the link under the
 //   error over the map, above them.
 //   `consentIndex` is on the consent step: 0 Don't allow, 1 Allow (in
@@ -15,10 +16,10 @@
 //   `signinIndex` is the item of `page.signin` on the sign-in screen.
 //   `openPath` is the path of the row that is open (Rows.js), "" for none.
 //   `active` is false until a key moves the cursor or the mouse points.
-// page:   { areas, tabs, main, list, rows, settingIds,
+// page:   { areas, tabs, head, main, list, rows, settingIds,
 //           protocolCount, currentProtocol, signin, pasteText, errorPage }
 //   `tabs` lists the tabs' values and `main` the ids of the buttons under
-//   the map (Labels.mainActions); `list` is true while the content is a
+//   the map (Labels.mainActions); `head` is headItems; `list` is true while the content is a
 //   list of `rows` (Rows.js): every tab but Settings, a search, or the places
 //   for auto-connect.
 //   `currentProtocol` is the index of the protocol in use. `signin` lists
@@ -32,19 +33,31 @@
 var POLICY = -1
 var PAGE = -1
 
-// The areas of the page, top to bottom. While NordVPN does not answer there is
-// "waiting" alone, with nothing to press. A search hides the tabs. One level
-// deeper (`deeper`: a page of Settings, or the places for auto-connect, also
-// during a search there) the way back stands where the tabs are. Signed out, NordVPN's analytics consent is asked before the sign-in, so no
-// `login` asks it in a hidden process (it would print the question again
-// and again).
+// The screen on show; "main" is the normal panel. While NordVPN does not answer it is
+// "waiting", with nothing to press. Signed out, NordVPN's analytics consent is asked
+// before the sign-in, so no `login` asks it in a hidden process (it would print the
+// question again and again).
+function screen(vpn) {
+  if (!vpn.installed || vpn.problem === "daemon" || vpn.problem === "access") return "setup"
+  if (vpn.problem) return "waiting"
+  if (vpn.loggedIn !== false) return "main"
+  return vpn.vpnSettings && vpn.vpnSettings.known && vpn.vpnSettings.consent === "undefined" ? "consent" : "signin"
+}
+
+// The areas of the page, top to bottom: every screen but the normal panel is one. A
+// search hides the tabs. One level deeper (`deeper`: a page of Settings, or the places
+// for auto-connect, also during a search there) the way back stands where the tabs are.
 function areas(vpn, searching, deeper) {
-  if (!vpn.installed || vpn.problem === "daemon" || vpn.problem === "access") return ["setup"]
-  if (vpn.problem) return ["waiting"]
-  if (vpn.loggedIn === false && vpn.vpnSettings && vpn.vpnSettings.known && vpn.vpnSettings.consent === "undefined") return ["consent"]
-  if (vpn.loggedIn === false) return ["signin"]
-  if (deeper) return ["main", "back", "content"]
-  return searching ? ["main", "content"] : ["main", "tabs", "content"]
+  var on = screen(vpn)
+  if (on !== "main") return [on]
+  return ["head", "main"].concat(deeper ? ["back"] : searching ? [] : ["tabs"], ["content"])
+}
+
+// What can be pressed in the head, the main one first.
+function headItems(vpn) {
+  if (vpn.restartVersion !== "") return ["restart"]
+  if (vpn.updateVersion === "") return ["support"]
+  return vpn.updateUrl !== "" ? ["update", "notes"] : ["update"]
 }
 
 // The sign-in screen's items. Kill Switch leaves the browser no internet, so
@@ -68,10 +81,11 @@ function clampIndex(index, count) {
 }
 
 // Moves into the next or previous area. The content is the last one, and
-// entering it lands on its first item.
+// entering it or the head lands on its first item.
 function stepArea(c, page, delta) {
   c.area = page.areas[clampIndex(page.areas.indexOf(c.area) + delta, page.areas.length)]
-  if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex, page.main.length)
+  if (c.area === "head") c.headItem = page.head[0]
+  if (c.area === "main") c.mainIndex = delta > 0 && page.errorPage ? PAGE : clampIndex(c.mainIndex, page.main.length)
   if (c.area !== "content") return c
   if (page.list) c.locIndex = Math.max(0, Rows.firstSelectable(page.rows))
   else c.settingIndex = 0
@@ -98,13 +112,14 @@ function move(cursor, page, dx, dy) {
     if (items[next] !== "paste" || page.pasteText) c.signinIndex = next
     return c
   }
-  if (c.area === "main" && page.errorPage && (dy < 0 || c.mainIndex === PAGE)) {
-    // Up goes to the link over the buttons, Down back to them.
+  if (c.area === "main" && page.errorPage && (c.mainIndex === PAGE ? dy >= 0 : dy < 0)) {
+    // The link stands between the head and the buttons.
     if (dy !== 0) c.mainIndex = dy < 0 ? PAGE : 0
     return c
   }
   if (dy !== 0) return stepArea(c, page, dy)
-  if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex + dx, page.main.length)
+  if (c.area === "head") c.headItem = page.head[clampIndex(page.head.indexOf(c.headItem) + dx, page.head.length)]
+  else if (c.area === "main") c.mainIndex = clampIndex(c.mainIndex + dx, page.main.length)
   else if (c.area === "tabs") c.view = page.tabs[clampIndex(page.tabs.indexOf(c.view) + dx, page.tabs.length)]
   return c
 }
@@ -149,12 +164,14 @@ function moveInContent(c, page, dx, dy) {
 }
 
 // Enter: what the item under the cursor does, for Panel.activateCursor, or null:
-// { action }, with the `id` of a button or a row of Settings, or the `row` of a list.
+// { action }, with the `id` of an item of the head, a button or a row of Settings, or
+// the `row` of a list.
 function activate(c, page) {
   if (!c.active) return null
   if (c.area === "setup") return { action: "setup" }
   if (c.area === "signin") return page.signin && page.signin.length > 0 ? { action: page.signin[clampIndex(c.signinIndex, page.signin.length)] } : null
   if (c.area === "consent") return { action: c.consentIndex === POLICY ? "policy" : (c.consentIndex === 1 ? "consentAllow" : "consentDeny") }
+  if (c.area === "head") return { action: "head", id: c.headItem }
   if (c.area === "main" && page.errorPage && c.mainIndex === PAGE) return { action: "errorPage" }
   if (c.area === "main") return page.main.length > 0 ? { action: "main", id: page.main[clampIndex(c.mainIndex, page.main.length)] } : null
   if (c.area === "back") return { action: "back" }
@@ -243,6 +260,11 @@ function fit(cursor, page, resetMain, before, newQuery) {
     if (row >= 0) c.locIndex = row
   }
   if (page.areas.indexOf(c.area) < 0) c.area = page.areas.length > 0 ? page.areas[page.areas.length - 1] : "content"
+  // Update takes the place of Support, and Enter must not press it unseen.
+  if (c.area === "head" && page.head.indexOf(c.headItem) < 0) {
+    c.area = "main"
+    c.active = false
+  }
   if (!Rows.isSelectable(page.rows[c.locIndex])) {
     if (c.view === "favorites" && page.areas.indexOf("tabs") !== -1) {
       // The removed place can leave the Recent header or the end of the list.

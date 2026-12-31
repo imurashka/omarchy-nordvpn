@@ -14,8 +14,9 @@ const favorites = ["c:DE", "c:US", "t:DE:Berlin"]
 
 function page(over = {}) {
   return {
-    areas: ["main", "tabs", "content"],
+    areas: ["head", "main", "tabs", "content"],
     tabs: ["favorites", "locations", "specialty", "settings"],
+    head: ["support"],
     main: ["pause", "disconnect"],
     list: true,
     rows: Rows.locationRows(catalog, favorites, over.open ?? ""),
@@ -46,10 +47,10 @@ test("areas follow what the panel shows; a search hides the tabs", () => {
   assert.deepEqual(Cursor.areas({ installed: true, problem: "silent", loggedIn: false }, false), ["waiting"])
   assert.deepEqual(Cursor.areas({ installed: true, problem: "starting", loggedIn: null }, true), ["waiting"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false), ["signin"])
-  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, false), ["main", "tabs", "content"])
-  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, true), ["main", "content"])
+  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, false), ["head", "main", "tabs", "content"])
+  assert.deepEqual(Cursor.areas({ installed: true, loggedIn: null }, true), ["head", "main", "content"])
   // One level deeper: the way back in the place of the tabs, in a search too.
-  for (const searching of [false, true]) assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, searching, true), ["main", "back", "content"])
+  for (const searching of [false, true]) assert.deepEqual(Cursor.areas({ installed: true, loggedIn: true }, searching, true), ["head", "main", "back", "content"])
   assert.deepEqual(Cursor.areas({ installed: true, loggedIn: false }, false, true), ["signin"])
 })
 
@@ -57,8 +58,8 @@ test("consent undefined: the consent step, only when signed out and the settings
   const consent = (over) => ({ installed: true, loggedIn: false, vpnSettings: { known: true, consent: "undefined" }, ...over })
   assert.deepEqual(Cursor.areas(consent(), false), ["consent"])
   // Unknown account: the full panel, as before the first answer.
-  assert.deepEqual(Cursor.areas(consent({ loggedIn: null }), false), ["main", "tabs", "content"])
-  assert.deepEqual(Cursor.areas(consent({ loggedIn: true }), false), ["main", "tabs", "content"])
+  assert.deepEqual(Cursor.areas(consent({ loggedIn: null }), false), ["head", "main", "tabs", "content"])
+  assert.deepEqual(Cursor.areas(consent({ loggedIn: true }), false), ["head", "main", "tabs", "content"])
   assert.deepEqual(Cursor.areas(consent({ problem: "daemon" }), false), ["setup"])
   assert.deepEqual(Cursor.areas(consent({ vpnSettings: { known: false, consent: "undefined" } }), false), ["signin"])
   // An older client without the line, and an answer given: the sign-in.
@@ -85,13 +86,32 @@ test("consent step: Left and Right between the buttons, Up to the Privacy Policy
   assert.equal(Cursor.activate({ ...c, active: false }, p), null)
 })
 
-test("an error with a page: Up from the buttons goes to its link, Down back to the first button", () => {
+test("the head: Up from the buttons goes to its first item, Left and Right walk it, Down goes back to the button", () => {
+  const items = (updateVersion, restartVersion = "", updateUrl = "https://github.com/x") => Cursor.headItems({ updateVersion, restartVersion, updateUrl })
+  assert.deepEqual([items(""), items("9.0.0"), items("9.0.0", "", ""), items("", "9.0.0")], [["support"], ["update", "notes"], ["update"], ["restart"]])
+  const p = page({ head: items("9.0.0") })
+  const c = { ...start, active: true, area: "main", mainIndex: 1 }
+  const update = keys(c, p, [0, -1])
+  assert.deepEqual([update.area, Cursor.activate(update, p)], ["head", { action: "head", id: "update" }])
+  assert.deepEqual(keys(update, p, [0, -1], [-1, 0]), update)
+  const notes = keys(update, p, [1, 0], [1, 0])
+  assert.deepEqual(Cursor.activate(notes, p), { action: "head", id: "notes" })
+  assert.deepEqual([keys(notes, p, [0, 1]).area, keys(notes, p, [0, 1]).mainIndex], ["main", 1])
+  // Another item in the place of the one with the cursor does not get it.
+  assert.deepEqual([Cursor.fit(notes, p).headItem, Cursor.fit(notes, p).active], ["notes", true])
+  const gone = Cursor.fit(notes, page({ head: ["restart"] }))
+  assert.deepEqual([gone.area, gone.active], ["main", false])
+})
+
+test("an error with a page: its link stands between the head and the buttons", () => {
   const p = page({ errorPage: true })
   const c = { ...start, active: true, area: "main", mainIndex: 1 }
   const link = keys(c, p, [0, -1])
   assert.deepEqual([link.area, link.mainIndex], ["main", Cursor.PAGE])
   assert.deepEqual(Cursor.activate(link, p), { action: "errorPage" })
-  assert.deepEqual(keys(link, p, [0, -1], [1, 0], [-1, 0]), link)
+  assert.deepEqual(keys(link, p, [1, 0], [-1, 0]), link)
+  assert.equal(keys(link, p, [0, -1]).area, "head")
+  assert.deepEqual(keys(link, p, [0, -1], [0, 1]).mainIndex, Cursor.PAGE)
   assert.deepEqual([keys(link, p, [0, 1]).area, keys(link, p, [0, 1]).mainIndex], ["main", 0])
   assert.equal(keys(link, p, [0, 1], [0, 1]).area, "tabs")
   // From the tabs Up stops at the buttons first.
@@ -101,7 +121,7 @@ test("an error with a page: Up from the buttons goes to its link, Down back to t
   assert.equal(Cursor.fit(link, p, true).mainIndex, 0)
   assert.equal(Cursor.fit(link, page()).mainIndex, 0)
   // With no page there is no link.
-  assert.deepEqual(keys(c, page(), [0, -1]), c)
+  assert.equal(keys(c, page(), [0, -1]).area, "head")
   assert.deepEqual(Cursor.activate({ ...c, mainIndex: Cursor.PAGE }, page()), { action: "main", id: "pause" })
 })
 
@@ -114,14 +134,14 @@ test("the first key only shows the cursor, and leaves the input alone", () => {
   assert.equal(c.locIndex, 0)
 })
 
-test("up from the list's top goes through the tabs to the buttons under the map", () => {
+test("up from the list's top goes through the tabs and the buttons under the map to the head", () => {
   const p = page()
   let c = keys({ ...start, active: true }, p, [0, -1])
   assert.equal(c.area, "tabs")
   c = keys(c, p, [0, -1])
   assert.deepEqual([c.area, c.mainIndex], ["main", 0])
-  c = keys(c, p, [0, -1])
-  assert.equal(c.area, "main")
+  c = keys(c, p, [0, -1], [0, -1])
+  assert.equal(c.area, "head")
 })
 
 test("the places for auto-connect: up from the top is the way back, which Enter takes; left and right open no tab", () => {

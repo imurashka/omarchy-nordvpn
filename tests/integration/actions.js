@@ -561,14 +561,18 @@ var cases = [
     t.eq(C.errorPage(t), "Get help", "link")
     C.openErrorPage(t, "https://support.nordvpn.com/")
   } },
-  { id: "ACT-71", state: "off", vars: ["CONNECT_LIMIT=0"], title: "By keys: Up goes to the link under an error, Enter opens it and closes the panel, and the next command takes it away", run: function(t) {
+  { id: "ACT-71", state: "off", vars: ["CONNECT_LIMIT=0"], title: "By keys: Up goes to the link under an error and then to the head, Enter opens it, and the next command takes it away", run: function(t) {
     t.key(Qt.Key_Return)
     C.error(t, C.TOO_MANY)
     C.state(t, "disconnected")
     t.key(Qt.Key_Up)
     t.check(C.errorLink(t).hasCursor && !t.button("Quick connect").hasCursor, "cursor not on the link")
-    t.key(Qt.Key_Left); t.key(Qt.Key_Up)
-    t.check(C.errorLink(t).hasCursor, "Left or Up moved the cursor off the link")
+    t.key(Qt.Key_Left)
+    t.check(C.errorLink(t).hasCursor, "Left moved the cursor off the link")
+    t.key(Qt.Key_Up)
+    t.check(t.panel.hot("head") && !C.errorLink(t).hasCursor, "Up is not on Support: " + t.panel.area)
+    t.key(Qt.Key_Down)
+    t.check(C.errorLink(t).hasCursor, "Down from Support is not on the link")
     t.key(Qt.Key_Down)
     t.check(!C.errorLink(t).hasCursor && t.button("Quick connect").hasCursor, "Down is not back on the button")
     t.key(Qt.Key_Up); t.clearCalls(); t.key(Qt.Key_Return)

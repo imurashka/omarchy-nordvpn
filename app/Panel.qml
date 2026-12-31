@@ -81,6 +81,7 @@ Panel {
   property string lostField: ""
   // Pause has turned the buttons under the map into the pause lengths.
   property bool pauseOpen: false
+  property string headItem: ""
   property int mainIndex: 0
   property int locIndex: 0
   property int settingIndex: 0
@@ -214,10 +215,13 @@ Panel {
   readonly property string protocolName: Labels.protocolName(vpn.connected && vpn.status.protocol !== "" ? vpn.status.protocol : vpn.vpnSettings.protocol)
   readonly property var tabOptions: Labels.tabs(tr)
   readonly property var areas: Cursor.areas(vpn, searching, deeper)
-  // The screen on show: setup, waiting, consent, signin, or main (the normal panel).
-  // Not from `areas`: a change of screen closes the places for auto-connect,
-  // and that changes them.
-  readonly property string screen: Cursor.areas(vpn)[0]
+  readonly property string screen: Cursor.screen(vpn)
+  readonly property var headItems: Cursor.headItems(vpn)
+  onHeadItemsChanged: {
+    // Another button can come under a pointer that rests.
+    gate.changed(function(name) { return name !== "head" })
+    fitCursor()
+  }
   // The sign-in screen's items, top to bottom (Cursor.signinItems). When
   // Kill Switch changes, the cursor goes back to where it starts, or to the
   // paste field while it has text; every settings read makes a new list, and
@@ -540,12 +544,12 @@ Panel {
   function hot(name) { return cursorActive && area === name }
 
   function cursorState() {
-    return { active: cursorActive, area: area, view: view, mainIndex: mainIndex, locIndex: locIndex,
+    return { active: cursorActive, area: area, view: view, headItem: headItem, mainIndex: mainIndex, locIndex: locIndex,
       settingIndex: settingIndex, protocolIndex: protocolIndex, consentIndex: consentIndex, signinIndex: signinIndex, openPath: openPath }
   }
 
   function cursorPage() {
-    return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), main: mainActions, list: listView,
+    return { areas: areas, tabs: tabOptions.map(function(o) { return o.value }), head: headItems, main: mainActions, list: listView,
       rows: rows, settingIds: settingIds,
       protocolCount: protocols.length, currentProtocol: Labels.protocolIndex(vpn.vpnSettings.protocol), signin: signinItems,
       pasteText: !!pasteField && pasteField.text !== "", errorPage: errorPage !== null }
@@ -557,6 +561,7 @@ Panel {
     var areaChanged = c.area !== area
     cursorActive = c.active
     area = c.area
+    headItem = c.headItem
     mainIndex = c.mainIndex
     settingIndex = c.settingIndex
     protocolIndex = c.protocolIndex
@@ -598,6 +603,7 @@ Panel {
     else if (a.action === "consentDeny") vpn.setOption("analytics", false)
     else if (a.action === "consentAllow") vpn.setOption("analytics", true)
     else if (a.action === "policy") openPage(Settings.ROWS.privacy.url)
+    else if (a.action === "head") pressHead(a.id)
     else if (a.action === "main") pressMain(a.id, true)
     else if (a.action === "errorPage") openPage(errorPage.url)
     else if (a.action === "back") goBack()
@@ -624,9 +630,13 @@ Panel {
     vpn.setup()
     close()
   }
-  function update() {
-    vpn.update()
-    close()
+  // A press on an item of the head (Cursor.headItems), by the pointer or by Enter.
+  function pressHead(id) {
+    if (id === "restart") vpn.restartShell()
+    else if (id === "update") {
+      vpn.update()
+      close()
+    } else openPage(id === "notes" ? vpn.updateUrl : vpn.supportUrl)
   }
 
   // The paste field got text, or lost it: the cursor follows (Cursor.followPaste).
@@ -661,7 +671,7 @@ Panel {
 
   function scrollAreaIntoView() {
     if (!panelFlick) return
-    var target = area === "main" ? -panelFlick.topMargin : (area === "content" ? panelFlick.contentHeight : null)
+    var target = area === "main" || area === "head" ? -panelFlick.topMargin : (area === "content" ? panelFlick.contentHeight : null)
     if (target === null) return
     Qt.callLater(function() { if (panelFlick) panelFlick.contentY = Math.max(-panelFlick.topMargin, Math.min(target, panelFlick.contentHeight - panelFlick.height)) })
   }
